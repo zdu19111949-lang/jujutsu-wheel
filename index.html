@@ -1030,7 +1030,7 @@ const TRAITS = {
     { id: 'hybrid', n: '咒灵混血', w: 9, t: 8, d: '半人半咒灵，和胀相他们一样，体内的咒力可以直接转化成血液，打仗时不占出招就能把伤补上。', k: { cap: .28, body: .15 } },
     { id: 'plasma', n: '星浆体', w: 8, t: 8, d: '能和天元同化的人，盯上你的势力会比你认识的人还多。' },
     { id: 'haunt', n: '怨灵附身', w: 7, t: 10, d: '被特级过咒怨灵缠上，咒力多到自己管不住，和刚进高专的乙骨忧太一样。打仗时能让怨灵完全显现三轮，咒力随便用。', k: { cap: .35, ctl: -.2 }, min: { cap: 7 } },
-    { id: 'thunder', n: '雷电咒力', w: 0, t: 8, d: '咒力自带电的性质，对手格挡也会被电麻，和鹿紫云一是同一类。', k: { out: .28 } },
+    { id: 'thunder', n: '雷电咒力', w: 8, t: 10, d: '咒力自带电的性质，和鹿紫云一是同一类。打中一下就在对手身上攒一层电荷，对手打中你也会沾上一层，满五层当场劈下一道躲不掉的雷，还会麻掉他一招。', k: { out: .28 } },
     { id: 'rough', n: '砂砾咒力', w: 0, t: 6, d: '咒力像锉刀一样粗糙，挨一下会格外疼，和秤金次是同一类。', k: { out: .15, fight: .1 } },
     { id: 'twin', n: '同卵双生', s: '双生', w: 8, t: 3, d: '咒术上双胞胎算同一个人，另一个还活着，两边的才能就会互相拖累，真希和真依便是如此。', k: { out: -.3, ctl: -.15, cap: -.35, gift: -.1 } },
     { id: 'soulsense', n: '灵魂感知', w: 0, t: 8, d: '天生能摸到灵魂的轮廓，打在别人身上的伤会直接落到灵魂上。', k: { ctl: .15 } },
@@ -5254,7 +5254,7 @@ const bulk = (pow, body, out, cap, mid) => worth(pow + (Math.max(body, (out + ca
 // 咒总量定槽有多长；一招花多少看招式轻重和咒强，咒操越高越省
 const SWELL = v => 1.22 ** (Math.max(1, v) - 1), waste = v => 2.3 * .925 ** (Math.max(1, v) - 1);
 const tank = v => v > 0 ? Math.round(100 * SWELL(v)) : 0;
-const COST = { punch: 4, diverge: 3, flash: 5, kage: 2, simple: 7, petal: 6, basket: 6, amplify: 8, veil: 4, shiki: 6, golem: 7, smith: 6, science: 6, chant: 5, vow: 3, soul: 8, domain: 40, open: 50, ext: 14, max: 21, rev: 17, dread: 7, haunt: 9, swap: 4, out: 14 };
+const COST = { punch: 4, diverge: 3, flash: 5, kage: 2, simple: 7, petal: 6, basket: 6, amplify: 8, veil: 4, shiki: 6, golem: 7, smith: 6, science: 6, chant: 5, vow: 3, soul: 8, domain: 40, open: 50, ext: 14, max: 21, rev: 17, dread: 7, haunt: 9, discharge: 8, callbolt: 8, swap: 4, out: 14 };
 // 六眼几乎不费咒力
 const thrift = c => waste(c.stats.ctl || 1) * (c.trait?.id === 'eyes' ? .25 : 1);
 const costOf = (c, id, p) => Math.round((/^m\d/.test(id) ? 5 + 8 * p : /^b\d/.test(id) ? 5 + 5 * p : COST[id] || 0) * SWELL(c.stats.out || 1) * thrift(c));
@@ -5457,6 +5457,10 @@ function myMoves(c) {
     if (dom) [c.art, ...(c.arts || []).map(artById).filter(a => a?.dom)].forEach((a, k) => [['', 0, 1], ['+', 1.2, 1.5, '灌1.5倍开领域'], ['x', 2.3, 2, '灌2倍开领域']].forEach(([s, inv, m, say]) => { const p = dom === 'open' ? 2.2 : 1.9, cost = Math.round(costOf(c, dom) * m); add(dom + (k || '') + s, say || a.dom || '领域展开', dom === 'open' && !k ? SKILL_MOVE.open[1] : DOMAIN_LINE[a.dom] || '展开领域，把对手关进了你的主场', p, { k: 'dom', dom: 1, wide: 1, inv, den: a.id, gi: k ? 5 + c.arts.indexOf(a.id) : 0, c: TINT[a.id] || '', cd: 0, void: a.dom === '无量空处' ? 1 : 0, cost: inv ? cost : Math.min(cost, Math.round(tank(S.cap || 0) * .9)), t: 12, base: value(c, dom, p * grain('领域')), full: '领域展开' + (a.dom ? '·' + a.dom : '') }); }));
   }
   for (const s of c.skills) { const m = SKILL_MOVE[s.id]; if (!m || s.id === 'smith' && c.gear?.length || ['ext', 'max', 'rev', 'open', 'repair', 'rct', 'rctout'].includes(s.id)) continue; if (FAMED[s.id]) { const q = gearMove(c, { n: s.n, g: 5, q: [FAMED[s.id]] }, 0); add(s.id, m[0], m[1], q.p, { ...q.x, tool: undefined, frail: 0, base: Math.max(1, Math.round(value(c, 't9', q.p * grain(m[0])) * q.mul)) }); continue; } const tool = ['weapon', 'kage', 'host', 'hide'].includes(s.id); add(s.id, m[0], m[1], m[2], { ...(s.id === 'weapon' || s.id === 'smith' ? { gi: 4 } : 0), k: tool ? 'cut' : ['simple', 'petal', 'basket'].includes(s.id) ? 'ward' : ['chant', 'vow'].includes(s.id) ? 'rise' : s.id === 'soul' || s.id === 'diverge' || s.id === 'amplify' ? 'hit' : 'art', ...(s.id === 'hide' ? { once: 1, base: value(c, 'hide', 1.6) } : s.id === 'diverge' ? { fist: 1 } : 0) }); }
+  if (c.trait?.id === 'thunder') {
+    add('discharge', '放电', '把身上的咒力往四周一放，电弧顺着地面窜到了每个人脚下', 1.2, { k: 'wave', volt: 2, wide: 1, cd: 2, t: 9 });
+    if (!hasArt(c, 'amber')) add('callbolt', '引雷', '抬手往下一压，留在对手身上的电荷引着雷劈了下来', 1.5, { k: 'art', zap: 1, pierce: 1, cd: 1, t: 10 });
+  }
   if (c.trait?.id === 'haunt') add('haunt', '怨灵出手', '让身后的怨灵伸出巨手，把对手攥在了掌心', 1.7, { k: 'art' });
   if (h === 'zero' && !owns(c, 'weapon')) add('blade', '随身咒具', '抽出随身带着的咒具，一刀砍在了对手的要害上', 1, { k: 'cut', gi: 4 });
   (c.gear || []).forEach((g, i) => {
@@ -5603,7 +5607,7 @@ const bane = (fate, v, hp) => fate === 'slay' ? hp : Math.max(1, Math.round(v * 
 const verdict = (f, odds) => { const v = f.fate; f.fate = ''; return v || Object.keys(odds).reduce((a, b) => odds[b] > odds[a] ? b : a); };
 function kit(c) {
   const f = c.st.fight, mine = myMoves(c), lv = rctLv(c), pk = {};
-  return { mine, on: Object.fromEntries(mine.map(o => [o.id, o])), fire: mine.find(o => o.fire)?.base || 0, boost: c.st.ev?.boost || 1, curse: c.kind.id === 'curse', zero: noCE(c), tr: c.trait?.id, revive: { soulbody: .4, spare: .5 }[c.trait?.id] || 0, ceGen: { bound: .3, core: .15 }[c.trait?.id] || 0, hpGen: c.trait?.id === 'fairy' ? .1 : 0, rika: c.trait?.id === 'haunt' ? value(c, 'haunt', 2.4) : 0, favor: FAVOR[c.heaven?.id] || {}, fixN: fixOf(lv), rt: lv ? c.rt : '', regen: lv ? regenOf(lv, c.rt) : 0, amber: hasArt(c, 'amber'), last: hasArt(c, 'amber') && !endless(c), blood: bleeds(c), makeCost: Math.round(9 * SWELL(blendOf(c).C) * thrift(c)), pow: c.power,
+  return { mine, on: Object.fromEntries(mine.map(o => [o.id, o])), fire: mine.find(o => o.fire)?.base || 0, boost: c.st.ev?.boost || 1, curse: c.kind.id === 'curse', zero: noCE(c), tr: c.trait?.id, volts: c.trait?.id === 'thunder' ? 1 : 0, bolt: c.trait?.id === 'thunder' ? Math.round(value(c, 'haunt', 5.5) * favorOf(c, 'ce')) : 0, revive: { soulbody: .4, spare: .5 }[c.trait?.id] || 0, ceGen: { bound: .3, core: .15 }[c.trait?.id] || 0, hpGen: c.trait?.id === 'fairy' ? .1 : 0, rika: c.trait?.id === 'haunt' ? value(c, 'haunt', 2.4) : 0, favor: FAVOR[c.heaven?.id] || {}, fixN: fixOf(lv), rt: lv ? c.rt : '', regen: lv ? regenOf(lv, c.rt) : 0, amber: hasArt(c, 'amber'), last: hasArt(c, 'amber') && !endless(c), blood: bleeds(c), makeCost: Math.round(9 * SWELL(blendOf(c).C) * thrift(c)), pow: c.power,
     hold: holdCost(c), guards: guardsOf(c), punch: value(c, 'rush', 1), ghost: (g => g && { n: g.n, v: gearHit(c, g) * halfOf(g) * favorOf(c, 'body'), thru: g.q.some(q => q === 'tangle' || q === 'seal') })(relicOf(c, 'ghost')), casts: castsFor(c), flash: flashRate(c), domS: c.art ? gripOf(c.stats.out || 0, c.stats.eff || 0, owns(c, 'barrier'), owns(c, 'open')) : 0, tick: value(c, 'domain', 1) * favorOf(c, 'ce'), art: !!c.art,
     foes: f.foes.map((u, i) => {
       const v = FOE[u.id].v, his = foeMoves(c, u);
@@ -5696,7 +5700,9 @@ const boltOf = (K, f, o, v) => v && lit(K, f) && !o.help && !o.form ? Math.round
 // 落雷会引爆电荷，附了魔的黑闪也会
 const blast = (K, f, o) => o.zap || o.need && lit(K, f);
 // 这一招打中了留几层电荷
-const chargeOf = (K, f, o) => !K.amber || !o.base || o.help || blast(K, f, o) || o.all || o.k === 'holy' || o.dom ? 0 : lit(K, f) ? o.volt || 1 : o.volt || o.fist || o.k === 'hit' || o.k === 'cut' ? 1 : 0;
+// 雷电咒力攒满五层就落雷：躲不掉，防御和适应都不管用，还麻掉他一招。会幻兽琥珀的人不自动落，电荷留着给那几招用
+const skyfall = (K, f, i, x) => { const u = f.foes[i]; if (!K.volts || K.amber || u.volt < VOLT || u.hp <= 0) return 0; u.volt = 0; const d = hurtFoe(u, K.bolt); x.push(`${u.nm}身上的电荷满了，一道雷直直劈下来，掉了${d}血`); return d; };
+const chargeOf = (K, f, o) => K.volts && o.base && !o.help && !blast(K, f, o) && !o.all && o.k !== 'holy' && !o.dom ? K.amber ? (o.volt || 1) + 1 : o.volt || 1 : !K.amber || !o.base || o.help || blast(K, f, o) || o.all || o.k === 'holy' || o.dom ? 0 : lit(K, f) ? o.volt || 1 : o.volt || o.fist || o.k === 'hit' || o.k === 'cut' ? 1 : 0;
 // 赤鳞跃动开着没有，术式熔断的时候跟着停
 const geared = f => f.burn ? 0 : f.scale || 0;
 const GEAR_FIST = [1, 1.5, 1.8], GEAR_ART = [1, 1.2, 1.35], gearOf = (f, o) => o.help ? 1 : (o.fist || ['hit', 'cut', 'dark'].includes(o.k) ? GEAR_FIST : GEAR_ART)[geared(f)];
@@ -5834,9 +5840,9 @@ function act(K, f, id, log) {
   }
   if (blast(K, f, o)) for (const i of T) { const u = f.foes[i]; if (u.volt) { x.push(`${T.length > 1 ? u.nm + '身上的' : ''}${u.volt}层电荷一起炸开了`); hitOf(i).boom = u.volt; u.volt = 0; } } if (o.all) T.forEach(i => f.foes[i].volt = 0);
   const add = o.form ? 0 : chargeOf(K, f, o);
-  if (add) for (const i of live) { const u = f.foes[i], was = u.volt; u.volt = Math.min(VOLT, was + add); hitOf(i).zap = 1; if (lit(K, f) && was < VOLT && u.volt === VOLT) stun(i, '被电麻了'); }
+  if (add) for (const i of live) { const u = f.foes[i], was = u.volt; u.volt = Math.min(VOLT, was + add); hitOf(i).zap = 1; if (lit(K, f) && was < VOLT && u.volt === VOLT) stun(i, '被电麻了'); const d = skyfall(K, f, i, x); if (d) { hitOf(i).chase = (hitOf(i).chase || 0) + d; if (u.hp > 0) stun(i, '被电麻了'); } }
   if (o.daze) for (const i of live) stun(i, '被劈得动弹不得');
-  if (T.length) { let sum = 0; for (const i of live) { let d = boltOf(K, f, o, hitOf(i).v); if (d) { d = hurtFoe(f.foes[i], d); hitOf(i).chase = d; sum += d; } } if (sum) x.push(`附着的雷又劈掉${sum}血`); }
+  if (T.length) { let sum = 0; for (const i of live) { let d = boltOf(K, f, o, hitOf(i).v); if (d) { d = hurtFoe(f.foes[i], d); hitOf(i).chase = (hitOf(i).chase || 0) + d; sum += d; } } if (sum) x.push(`附着的雷又劈掉${sum}血`); }
   // 解和捌都落在同一个人身上，就算调理好了
   if (o.slit) { const ok = live.filter(i => { const u = f.foes[i], was = u.slit; u.slit |= o.slit; return u.slit === 3 && was !== 3; }); if (ok.length && K.fire) x.push(`${they(ok)}已经调理好了，可以咏唱开了`); }
   if (o.fire) T.forEach(i => f.foes[i].slit = 0);
@@ -6025,6 +6031,8 @@ function foeAct(K, f, i, to, log) {
     if (sword && K.curse && fate) judged(fate, [['e-me', '你']], x, pop);
     hits.push({ me: 1, v: hurtMe(f, mine) }); if (rose(f, x) && e) e.risen = 1; brace(K, f, i, mine, x, pop);
     if (o.void && f.hp > 0) { f.q = f.q.filter(s => s !== 'me'); x.push(f.dazed ? '你又被定住了，这一轮剩下的招全放不出来' : '你脑子里被塞满了东西，到下一轮结束都动不了'); if (!f.dazed) f.daze = f.dazed = 1; }
+    // 雷电咒力：谁碰你，谁身上就沾一层电荷
+    if (K.volts && f.hp > 0 && u.hp > 0 && mine) { u.volt = Math.min(VOLT, u.volt + 1); const d = skyfall(K, f, i, x); if (d) { if (e) e.back = d; if (u.hp > 0) { jam(f, i); x.push(`${u.nm}被电麻了，少出一招`); } } }
     // 身上全是电，谁打谁麻手
     if (lit(K, f) && f.amber > 1 && f.hp > 0) { const d = hurtFoe(u, Math.round(mine * .12)); x.push(`${u.nm}碰到你，被电掉${d}血`); if (e) e.back = d; }
   }
@@ -6695,7 +6703,7 @@ const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parse
 const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, hold: 800 }, { n: '瞬间', ms: 0, hold: 60 }];
 const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
 // RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
-const RULE = 35, KEY = 'jujutsu-wheel-5', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
+const RULE = 36, KEY = 'jujutsu-wheel-5', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
 
 // 这几个转盘接在上一个后面自己转，不用再点
 const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield']);
@@ -7261,11 +7269,11 @@ function mood(c, f, v) {
   const gds = armedOf(guardsOf(c), v), gw = gds.filter(g => g.wear), gh = gds.find(g => g.hits && !g.wear);
   put($('s-me'), [v.aegis > 0 && ['刀枪不入', '#D1F7FD'], gh && [`${gh.k}还能挡${v.liftN}下`, '#A9BBFF'], gw.length && [`${gw.length > 1 ? '贴身' : gw[0].k} −${Math.round((1 - gw.reduce((a, g) => a * (1 - g.cut), 1)) * 100)}%`, '#A9BBFF'], v.hold && ['无下限', inf], v.blue > 0 && ['苍附拳', '#6E9BFF'], v.amp > 0 && v.foes.some(u => u.wall) && ['裹着展延', W], on && [`琥珀${'一二三'[v.amber - 1]}重`, Y], amber && v.amber > 0 && v.burn && ['雷光熄了', '#8C8E9B'], sc > 0 && [sc > 1 ? '赤鳞·载' : '赤鳞', '#FF7583'], v.multi > 0 && c.art && [`同时施术${v.multi}`, W], bleeds(c) && [v.bag ? `血袋${v.bag}` : v.make ? `能造血${v.make}次` : '在流自己的血', '#FF7583'], v.guard < 1 && ['减伤', W], v.rise > 1 && ['蓄力', '#FFC83D'], v.fguard < 1 && ['招式减半', R], v.slit === 3 && ['被调理好了', O], v.ward && v.foes.some(u => u.dom) && ['挡住必中', W]]);
   const bolts = n => `<svg viewBox="0 0 96 18" preserveAspectRatio="xMaxYMid" class="${n > 4 ? 'full' : ''}" role="img" aria-label="电荷${n}层">${[0, 1, 2, 3, 4].map(i => `<path class="${i < n ? 'on' : ''}" transform="translate(${i * 19 + 3})" d="M10 0 1 10h6l-3 8L15 7H9Z"/>`).join('')}</svg>`;
-  put($('s-foe'), one ? [u.wall ? ['无下限', inf] : f.foes[A[0] ?? 0].wall && u.hp > 0 && ['碰得到了', '#FFC83D'], amber && [bolts(u.volt), Y], cook && u.slit && [['', '还差捌', '还差解', '调理好了'][u.slit], O], u.crack && [`碎骨${u.crack}`, '#fff'], u.sear && [`灼烧${u.sear}`, '#FF8A1E'], u.chill > 0 && [`结霜${u.chill}`, '#A3EEFF'], u.zip > 0 && [`电荷${u.zip}`, '#FEDF80'], u.numb && [u.numb > 1 ? '动不了' : '电麻', Y], u.weak < 1 && ['招式减半', W]] : []);
+  put($('s-foe'), one ? [u.wall ? ['无下限', inf] : f.foes[A[0] ?? 0].wall && u.hp > 0 && ['碰得到了', '#FFC83D'], (amber || now.c.trait?.id === 'thunder') && [bolts(u.volt), Y], cook && u.slit && [['', '还差捌', '还差解', '调理好了'][u.slit], O], u.crack && [`碎骨${u.crack}`, '#fff'], u.sear && [`灼烧${u.sear}`, '#FF8A1E'], u.chill > 0 && [`结霜${u.chill}`, '#A3EEFF'], u.zip > 0 && [`电荷${u.zip}`, '#FEDF80'], u.numb && [u.numb > 1 ? '动不了' : '电麻', Y], u.weak < 1 && ['招式减半', W]] : []);
   // 好几个对手的时候，状态缩成一两个字贴在各自眼睛上，底下写着他接下来要放的招
   document.querySelectorAll('#duo .foe').forEach(e => {
     const i = +e.dataset.at, u = v.foes[i], p = phase === 'pick' ? P?.[i] : null; e.classList.toggle('on', !one && i === v.at && u.hp > 0);
-    put(e.querySelector('small'), one || u.hp <= 0 ? [] : [u.wall && ['无下限', inf], amber && u.volt && [`电${u.volt}`, Y], cook && u.slit && [['', '解', '捌', '调理好'][u.slit], O], u.crack && [`碎${u.crack}`, '#fff'], u.sear && ['烧', '#FF8A1E'], u.chill > 0 && [`霜${u.chill}`, '#A3EEFF'], u.zip > 0 && [`电${u.zip}`, '#FEDF80'], u.numb && [u.numb > 1 ? '定' : '麻', Y], u.weak < 1 && ['弱', W], u.dom ? ['领域', '#fff'] : u.burn && ['熔断', '#FFB020']]);
+    put(e.querySelector('small'), one || u.hp <= 0 ? [] : [u.wall && ['无下限', inf], (amber || now.c.trait?.id === 'thunder') && u.volt && [`电${u.volt}`, Y], cook && u.slit && [['', '解', '捌', '调理好'][u.slit], O], u.crack && [`碎${u.crack}`, '#fff'], u.sear && ['烧', '#FF8A1E'], u.chill > 0 && [`霜${u.chill}`, '#A3EEFF'], u.zip > 0 && [`电${u.zip}`, '#FEDF80'], u.numb && [u.numb > 1 ? '定' : '麻', Y], u.weak < 1 && ['弱', W], u.dom ? ['领域', '#fff'] : u.burn && ['熔断', '#FFB020']]);
     const t = e.querySelector('.cap em'); t.textContent = p?.miss ? p.n.slice(0, 5) + ' 碰不到你' : p ? p.n.replace(/^极之番·/, '').slice(0, 6) + (p.val ? ' ' + p.val : '') : ''; t.className = p ? (p.next ? 'next' : p.soon ? '' : 'wait') + (p.to && p.to !== '你' ? ' aside' : '') : '';
   });
   // 没调伏的魔虚罗接下来要打谁
