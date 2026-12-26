@@ -2,7 +2,10 @@
 
 《咒术回战》同人转盘小游戏。先选天赋和时代，再转身份、术式和属性，然后从那个年代开始剧情，战斗里每一招都自己挑。
 
-在线玩：https://zdu19111949-lang.github.io/jujutsu-wheel/
+在线玩：
+
+- https://zdu19111949-lang.github.io/jujutsu-wheel/ （更新最快）
+- https://jujutsu-wheel.netlify.app/ （国内打不开上面那个的话，试试这个）
 
 整个游戏就是 `index.html` 这一个文件，下载下来用浏览器打开也能玩。存档保存在你自己的浏览器里，换设备或者清掉浏览器数据就没有了。
 
