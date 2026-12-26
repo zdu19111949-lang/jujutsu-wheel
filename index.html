@@ -13,7 +13,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark;--sky:#2740E0;--sky2:#5F86FF;--bone:#F6F2E6;--red:#FF3B30;--vio:#8F3DFF;--fg:#F5F5F7;--dim:#A2A5B4;--line:#2B2C34;
---big:Stamp,"Songti SC","Noto Serif SC","Source Han Serif SC",serif;--h:45vh;--h:clamp(268px,45svh,520px);--d:min(100vw - 8px,var(--h)*1.24)}
+--big:Stamp,"Songti SC","Noto Serif SC","Source Han Serif SC",serif;--vh:1vh;--h:clamp(268px,var(--vh)*45,520px);--d:min(100vw - 8px,var(--h)*1.24)}
+/* 老浏览器不认得 svh，直接写进变量里整条都会作废，转盘就没了。先用 vh，认得的再换 */
+@supports(height:1svh){:root{--vh:1svh}}
 *{box-sizing:border-box;min-width:0}
 html,body{background:#000}
 body{margin:0;color:var(--fg);font:16px/1.5 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
@@ -401,12 +403,12 @@ dialog th,dialog td{padding:6px 0;text-align:right;font-weight:400;border-bottom
 .run{display:grid;grid-template-columns:5em 1fr;gap:2px 12px;width:100%;padding:12px 0;text-align:left;border-top:1px solid var(--line)}
 .run b{font:900 19px/1.3 var(--big);grid-row:1/span 4}
 .run span{font-size:15px}.run small{grid-column:2;font-size:14px;line-height:1.5;color:var(--dim)}.run .grew{color:#A9BBFF}
-@media(max-width:919px){#stage.fight{position:sticky;top:0;z-index:5}.fight #name{display:none}:root.story{--h:clamp(250px,40svh,480px)}:root.story.crowd{--h:clamp(280px,43svh,500px)}.story #card{padding-top:5px}}
+@media(max-width:919px){#stage.fight{position:sticky;top:0;z-index:5}.fight #name{display:none}:root.story{--h:clamp(250px,var(--vh)*40,480px)}:root.story.crowd{--h:clamp(280px,var(--vh)*43,500px)}.story #card{padding-top:5px}}
 @media(min-width:920px){
-:root{--h:100vh;--h:100svh;--d:min(52vw - 20px,100svh - 60px)}
+:root{--h:calc(var(--vh)*100);--d:min(52vw - 20px,var(--vh)*100 - 60px)}
 main{display:grid;grid-template-columns:52vw 1fr}
 #stage{position:sticky;top:0;grid-row:1/9}
-#wheel{top:calc((var(--h) - var(--d))/2 - 14px)}.bout #wheel{--d:min(52vw - 20px,100svh - 150px);top:calc((var(--h) - var(--d))/2 + 24px)}
+#wheel{top:calc((var(--h) - var(--d))/2 - 14px)}.bout #wheel{--d:min(52vw - 20px,var(--vh)*100 - 150px);top:calc((var(--h) - var(--d))/2 + 24px)}
 #town{height:min(24%,210px)}
 #say,#card,#more{width:100%;max-width:640px;margin:0;padding-inline:36px}
 #say{padding-top:40px}#card{padding-top:28px}
@@ -417,6 +419,11 @@ main{display:grid;grid-template-columns:52vw 1fr}
 #cast{inset:78px 0 60px;padding:0 26px}#cast b{font-size:min(12vw,calc((52vw - 52px)/var(--n)))}#cast span{font-size:28px}
 .wild,.team .wild,.mob .wild{top:11%;--w:min(8vw,120px)}.team .wild{left:57%}.fight #name{display:none}#duo,#moods{inset:78px 0 60px}#stage{--e:min(17vw,240px);--fe:min(17vw,240px);--a:calc(var(--h) - 138px)}.team{--e:min(13vw,190px)!important}.unit.me,.team .unit.me{left:3vw}.foe.n0{right:3vw}.pal{--w:min(7vw,110px);left:calc(var(--e) + 4.6vw)}.p2 .pal.n0{top:14%}.p2 .pal.n1{bottom:14%}:is(.p3,.p4,.p5) .pal{--w:min(5.4vw,86px)}:is(.p3,.p4,.p5) .pal.n0{top:12%}:is(.p3,.p4,.p5) .pal.n1{bottom:12%}:is(.p3,.p4,.p5) :is(.pal.n2,.pal.n3){left:calc(var(--e) + 6vw + var(--w))}:is(.p4,.p5) .pal.n2{top:12%}:is(.p4,.p5) .pal.n3{bottom:12%}.p5 .pal.n4{left:calc(var(--e) + 7.4vw + 2*var(--w));top:12%}.mob .unit.foe{--w:min(11.5vw,170px)}.mob .f3 .unit.foe{--w:min(9.5vw,140px)}.f2 .foe.n0{bottom:16%}.f2 .foe.n1{right:3vw;top:14%}.f3 .foe.n1{right:3vw;top:9%}.f3 .foe.n2{right:3vw;bottom:9%}.mob .foe .cap,.pal .cap,.mob .foe small{font-size:16px;line-height:20px}.cap s{height:7px}#s-me{left:3vw}#s-foe{right:3vw}.mood{top:calc(50% + var(--e)/2 + 4px);font-size:17px;line-height:23px;max-width:none;width:24vw}.mood svg{width:126px;height:24px}#blow{font-size:min(96px,calc((52vw - 40px)/var(--n,4)))}
 .tool{right:12px;bottom:6px}
+}
+/* Chrome 122 和更早的版本会把描边盖在字上面，小字全糊成黑块。这些版本改用一圈影子来描边 */
+@supports (-webkit-app-region:none) and (not (color:light-dark(red,red))){
+:is(#hud q,#g-n,#cast b,#blow,.mob .foe .cap,.mob .foe small,.pal .cap,.wild .cap,.fit,.mood,#chant.s2 p){-webkit-text-stroke:0!important;--x:calc(var(--rim)*.7);--y:calc(var(--rim)*-.7);text-shadow:var(--rim) 0 #000,calc(var(--rim)*-1) 0 #000,0 var(--rim) #000,0 calc(var(--rim)*-1) #000,var(--x) var(--x) #000,var(--x) var(--y) #000,var(--y) var(--x) #000,var(--y) var(--y) #000,0 0 2px #000}
+:is(.cap,.mob .foe small,.fit){--rim:1.5px}.mood{--rim:2px}#g-n{--rim:2.5px}#hud q{--rim:3px}#cast b,#blow{--rim:4.5px}#chant.s2 p{--rim:6px}
 }
 </style>
 <dialog id="odds" aria-labelledby="odds-h"><header><h2 id="odds-h">概率</h2><button class="tool" style="position:static" data-close>关闭</button></header><div id="odds-b"></div></dialog>
