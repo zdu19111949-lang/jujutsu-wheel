@@ -6965,7 +6965,7 @@ function aimAtFoe(i) {
 function deck() {
   deck.sure = '';
   const more = (now.c.arts || []).map(artById), short = a => a.s && a.s.length < a.n.length ? a.s : a.n, beasts = hasArt(now.c, 'shadow'), names = [more.length ? short(now.c.art) : TABS[0], ...TABS.slice(1, 3), beasts ? '式神' : TABS[3], TABS[4], ...more.map(short)], order = beasts ? [0, 3, ...more.map((_, k) => 5 + k), 4, 1, 2] : [0, ...more.map((_, k) => 5 + k), 4, 1, 2, 3];
-  const L = now.step.pick.map((o, i) => ({ ...o, i })), f = now.c.st.fight, G = names.map((_, g) => L.filter(o => o.g === g)), many = L.length > 9, live = g => G[g]?.some(o => !o.off);
+  const L = now.step.pick.map((o, i) => ({ ...o, i })), f = now.c.st.fight, G = names.map((_, g) => L.filter(o => o.g === g)), many = G.filter(l => l.length).length > 1, live = g => G[g]?.some(o => !o.off);
   if (many && !live(arms.tab)) arms.tab = order.find(live) ?? 0;
   // 有急事的那一页点个小点：快不行了或者脑子烧坏了去辅助，黑闪打得出来了去拳脚，刚解锁了去术式，调理好了也去术式
   const red = geared(f) > 0, on = red || hasArt(now.c, 'amber') && f.amber > 0 && !f.burn, has = (g, k) => G[g].some(o => (o.k === k || o.id === k) && !o.off), dot = names.map((_, g) => has(g, 'fire') ? '#FF8A1E' : has(g, 'scale') ? '#FF3B4E' : f.amber < 3 && has(g, 'amber') ? '#5CEBFF' : g === 1 && has(1, 'flash') || g === 4 && has(4, 'flashg') ? '#FF3B30' : g === 2 && (f.hp < f.hpM * .4 && has(2, 'mend') || has(2, 'fix')) ? '#8CF0B0' : g === 3 && beasts && !packOf(f).length && has(3, 'call') ? '#B9B0F0' : 0);
