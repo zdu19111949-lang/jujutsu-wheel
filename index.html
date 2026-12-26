@@ -265,7 +265,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <style>
 #card{display:grid;grid-template-columns:1fr 168px;gap:0 10px;padding-top:10px}
 .rows{margin:0;border-top:1px solid var(--line)}
-.rows .pair{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px}.rows .pair div{border:0;min-width:0}
+/* 一行放得下就并排，放不下就自己分成两行 */
+.rows .pair{display:flex;flex-wrap:wrap;gap:0;border:0}.rows .pair div{flex:1 0 0px;min-width:max-content}.rows #r-sex{padding-right:6px}.rows #r-age{flex-grow:1.3}
 .rows div,#know,#theirs,#kit,#toys{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:baseline;min-height:32px;border-bottom:1px solid var(--line)}
 dt,#know>span,#theirs>span,#kit>span,#toys>span{font-size:14px;color:var(--dim)}
 dd{margin:0}
@@ -286,7 +287,7 @@ dd.sm{font-size:15px}dd.xs{font-size:13px}
 @keyframes lock{0%{transform:scale(1.35)}}
 .lock{animation:lock .25s;transform-origin:0 50%}
 @media(max-width:379px){#name{font-size:15px}dd.sm{font-size:14px}dd.xs{font-size:12px}}
-@media(min-width:600px){.deck{grid-template-columns:repeat(4,1fr)}#card{grid-template-columns:1fr 270px;gap:0 32px;padding-top:18px}.rows div{min-height:51px}dd,#f-skill,#f-foe,#f-gear,#f-toys{font-size:20px;line-height:50px}dd.sm{font-size:19px}dd.xs{font-size:17px}dt,#know>span,#theirs>span{font-size:15px}.rows div,#know,#theirs,#kit,#toys{grid-template-columns:44px 1fr}#hit{--f:38px;height:48px;line-height:48px}#tell{font-size:16px;line-height:25px}}
+@media(min-width:600px){.deck{grid-template-columns:repeat(4,1fr)}#card{grid-template-columns:1fr clamp(168px,100% - 232px,270px);gap:0 32px;padding-top:18px}.rows div{min-height:51px}dd,#f-skill,#f-foe,#f-gear,#f-toys{font-size:20px;line-height:50px}dd.sm{font-size:19px}dd.xs{font-size:17px}dt,#know>span,#theirs>span{font-size:15px}.rows div,#know,#theirs,#kit,#toys{grid-template-columns:44px 1fr}#hit{--f:38px;height:48px;line-height:48px}#tell{font-size:16px;line-height:25px}}
 </style>
 <section id="card" aria-label="属性面板">
   <dl id="anvil" hidden aria-label="正在做的咒具"></dl>
