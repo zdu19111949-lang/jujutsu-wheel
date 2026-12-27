@@ -8700,7 +8700,7 @@ $('disc').onpointerdown = e => { const p = naming && spot(e); if (!p || p.r < .2
 $('disc').onpointermove = e => { if (!naming || !grab) return; const u = spot(e).u, d = (((u - grab.u) % 1 + 1.5) % 1 - .5) * 360; grab.u = u; grab.sum += d; grab.far += Math.abs(d); if (grab.far > 4) { turn(grab.ang + grab.sum, 0); point(under(), 0); } };
 $('disc').onpointerup = e => { if (!naming || !grab) return; const far = grab.far, u = ((spot(e).u - ang / 360) % 1 + 1) % 1; grab = null; if (far <= 4) point(segs.find(s => u < s.b) || segs[segs.length - 1]); };
 $('disc').onpointercancel = () => { grab = null; };
-const restNow = c => c.st?.rest?.at === c.st?.i && !c.st.end;
+const restNow = c => !!c.st?.rest && c.st.rest.at === c.st.i && !c.st.end;
 // 从存档或重开进入：停在下一抽之前
 function show() {
   clearTimeout(timer); halt(); view = null; place(); chained = false; last = ''; $('hist').open = !S.on;
