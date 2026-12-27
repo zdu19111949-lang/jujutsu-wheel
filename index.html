@@ -124,7 +124,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #turns{position:absolute;left:8px;right:66px;bottom:0;height:46px;display:none;align-items:center;gap:3px;margin:0;padding:0;list-style:none;overflow:hidden}.fight #turns{display:flex}.fight:not(.bout) #when,.bout #turns{display:none}
 #turns li{flex:none;display:grid;place-items:center;width:22px;height:22px;border:1.5px solid var(--c);border-radius:50%;background:#000;font:900 12px/1 var(--big);color:var(--c)}#turns .on{width:28px;height:28px;background:var(--c);color:#000;font-size:15px}#turns .later{opacity:.42}#turns .cut{width:2px;height:20px;border:0;border-radius:0;background:#555866;margin:0 2px}
 #g-foe,#g-me{pointer-events:auto;cursor:pointer}#g-foe p b::before{content:"‹ ";color:var(--dim)}
-#stage::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 30% 60%,transparent,#000 78%);opacity:0;pointer-events:none;transition:opacity .25s}#stage.dusk::after{opacity:.8}#duo{z-index:1}#moods,#hud,#fx,#blow,#cast,#turns{z-index:2}#b-menu{z-index:3}
+#stage::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 30% 60%,transparent,#000 78%);opacity:0;pointer-events:none;transition:opacity .25s}#stage.dusk::after{opacity:.8}#duo{z-index:1}#moods,#hud,#fx,#blow,#cast,#turns{z-index:2}#b-menu{z-index:3}.unit.tiny .cap{font-size:10px!important}.unit.tiny .cap em,.unit.tiny .fit{display:none!important}.unit.cell.god .eye{width:88%;margin:12% auto 0}#b-art{position:absolute;z-index:3;right:76px;bottom:11px;height:36px;padding:0 14px;border:2px solid #FFD05A;border-radius:18px;background:#FFD05A;color:#1a1206;font-size:15px;font-weight:700;white-space:nowrap}#b-art[aria-pressed=true]{background:rgba(0,0,0,.6);color:#FFD05A}#turns{margin-right:100px;overflow:hidden}
 .pool{position:absolute;z-index:-1;left:50%;top:52%;width:210%;height:62%;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,#000 62%,#5B4FA8 66%,#000 72%,transparent);animation:pool calc(1.2s*var(--k,1)) both}@keyframes pool{0%{transform:scale(0)}25%{transform:scale(1.08)}70%{transform:scale(1);opacity:1}100%{transform:scale(.2);opacity:0}}
 .in-shadow .eye{animation:emerge calc(.95s*var(--k,1)) cubic-bezier(.2,1.2,.4,1) both}@keyframes emerge{0%,18%{transform:translateY(62%) scale(.7,.04);filter:brightness(0)}48%{transform:translateY(-14%) scale(.92,1.22);filter:brightness(0)}64%{transform:translateY(3%) scale(1.12,.86);filter:brightness(0)}72%{filter:brightness(2.4)}100%{transform:none;filter:none}}
 .in-shadow .cap,.in-drop .cap,.in-dash .cap,.in-foe .cap{animation:late .3s calc(.7s*var(--k,1)) both}@keyframes late{from{opacity:0}}
@@ -203,6 +203,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <ol id="turns" aria-label="出手顺序"></ol>
   <h1 id="name">咒术回战转盘</h1>
   <div id="luck" hidden><button id="b-re">重转<i></i></button><button id="b-own">指定</button></div>
+  <button id="b-art" aria-pressed="false">换头像</button>
   <button class="tool" id="b-menu" aria-expanded="false" aria-controls="menu">菜单</button>
   <div id="menu" hidden><button id="b-past">记录</button><button id="b-odds">概率</button><button id="b-reset">重来</button><button id="b-auto" aria-pressed="false">自动 关</button><button id="b-spd">速度 常规</button><button id="b-rct">反转术式</button><button id="b-net">因果</button><button id="b-face">头像</button><button id="b-mode">剧情 演算</button></div>
   <p id="when"><small></small><b></b></p>
@@ -8502,7 +8503,9 @@ const FKEY = 'jujutsu-faces', okPic = v => typeof v === 'string' && /^data:image
 // 自带的那套图默认不用，大家看到的都是眼珠子，要用在“头像”里自己开
 let FACE = {}, FACE0 = {}, useArt = false; try { useArt = localStorage.getItem('jujutsu-drawn') === '1'; } catch {} try { FACE = clean(JSON.parse(localStorage.getItem(FKEY))); } catch {}
 const SAME = {}; for (const k in WHO) if (!/^ghost/.test(k)) SAME[WHO[k].n] ||= k; for (const k in FOE) { const n = FOE[k].nm || FOE[k].n; if (n && !FOE[k].who && !WHO[k] && !SAME[n]) SAME[n] = k; }
-const faceId = i => { const id = FOE[i]?.who || i; return SAME[WHO[id]?.n || FOE[id]?.nm || FOE[id]?.n] || id; }, faceOf = id => { const k = faceId(id), late = k === SAME['禅院真希'] && now?.c?.st && whenOf(now.c) >= WHEN.shibuya; return FACE[k] || useArt && (late && FACE0.maki_late || id === 'sukunaT' && FACE0.sukuna_ten || (id === 'geto06' || id === 'geto07' || id === 'geto' && now?.c?.st && whenOf(now.c) < WHEN.geto) && FACE0.geto_young || k === SAME['羂索'] && now?.c?.st && Math.floor(whenOf(now.c) / 100) === 18 && FACE0.kamo_meiji || FACE0[k]) || ''; }, thumb = id => { const s = faceOf(id); return s ? `<img class="fc" src="${s}" alt="">` : ''; };
+// 五条悟按年代换样子：小时候、高专、蒙眼的老师、提前脱困、新宿决战
+const gojoLook = id => { const c = now?.c, t = c?.st ? whenOf(c) : 0; if (id === 'gojo06' || t >= 2004 && t < 2009) return 'gojo_young'; if (t && t < 2004) return 'gojo_child'; if (id === 'gojo24' || t >= WHEN.shinjuku && t < 2020) return 'gojo_shinjuku'; return t && (flagged(c, 'gojofree') || c.st.flags?.includes('五条悟没有被封印')) ? 'gojo_white' : 'gojo'; };
+const faceId = i => { const id = FOE[i]?.who || i; return SAME[WHO[id]?.n || FOE[id]?.nm || FOE[id]?.n] || id; }, faceOf = id => { const k = faceId(id), late = k === SAME['禅院真希'] && now?.c?.st && whenOf(now.c) >= WHEN.shibuya; return FACE[k] || useArt && (late && FACE0.maki_late || id === 'sukunaT' && FACE0.sukuna_ten || k === 'gojo' && FACE0[gojoLook(id)] || (id === 'geto06' || id === 'geto07' || id === 'geto' && now?.c?.st && whenOf(now.c) < WHEN.geto) && FACE0.geto_young || k === SAME['羂索'] && now?.c?.st && Math.floor(whenOf(now.c) / 100) === 18 && FACE0.kamo_meiji || FACE0[k]) || ''; }, thumb = id => { const s = faceOf(id); return s ? `<img class="fc" src="${s}" alt="">` : ''; };
 function dress(e, id) {
   const s = faceOf(id), g = e?.querySelector(':scope > g:last-of-type'); if (!g) return; let f = g.querySelector('.face'); e.classList.toggle('pic', !!s); if (!s) return f?.remove();
   if (!f) { g.insertAdjacentHTML('beforeend', '<image class="face" x="-46.9" y="-46.9" width="93.8" height="93.8" preserveAspectRatio="xMidYMid slice" clip-path="url(#faceclip)"/>'); f = g.querySelector('.face'); } if (f.getAttribute('href') !== s) f.setAttribute('href', s);
@@ -8552,7 +8555,9 @@ $('face-j').onchange = async e => { const f = e.target.files[0]; if (!f) return;
 $('faces-no').onclick = e => { if (!Object.keys(FACE).length) return; if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = '再点一次全部去掉'; setTimeout(() => { e.target.dataset.sure = ''; e.target.textContent = '全部换回眼睛'; }, 2500); return; } FACE = {}; saveFaces(); e.target.dataset.sure = ''; e.target.textContent = '全部换回眼睛'; reopen(); };
 const fetchFaces = () => /^http/.test(location.protocol) ? fetch('npc.json').then(r => r.ok ? r.json() : null).then(o => { FACE0 = clean(o); if (!Object.keys(FACE0).length) throw 0; reopen(); }) : Promise.reject();
 if (useArt) fetchFaces().catch(() => {});
-const dressAs = v => { useArt = v; try { localStorage.setItem('jujutsu-drawn', v ? '1' : ''); } catch {} $('faces-m').textContent = ''; reopen(); if (v && !Object.keys(FACE0).length) fetchFaces().catch(() => { $('faces-m').textContent = '头像没有下载下来，过一会儿再试。'; }); };
+const dressAs = v => { useArt = v; queueMicrotask(() => artLabel()); try { localStorage.setItem('jujutsu-drawn', v ? '1' : ''); } catch {} $('faces-m').textContent = ''; reopen(); if (v && !Object.keys(FACE0).length) fetchFaces().catch(() => { $('faces-m').textContent = '头像没有下载下来，过一会儿再试。'; }); };
+const artLabel = () => { $('b-art').textContent = useArt ? '用眼珠子' : '换头像'; $('b-art').setAttribute('aria-pressed', useArt); };
+$('b-art').onclick = () => { dressAs(!useArt); artLabel(); }; artLabel();
 $('faces-eye').onclick = () => dressAs(false); $('faces-pic').onclick = () => dressAs(true);
 // 魔虚罗头上戴着的轮子，八根辐条。平时慢慢转，适应了一样东西就咔地转过去一格，旁边写着它适应了什么
 const COG = (() => { const S = Array.from({ length: 8 }, (_, i) => `<g transform="rotate(${i * 45})"><path d="M0-14V-78"/><circle cy="-86" r="5"/></g>`).join('') + '<circle r="56"/><circle r="13"/>'; return `<span class="fa" aria-hidden="true"><i><svg viewBox="-100 -100 200 200"><g class="o">${S}</g><g>${S}</g></svg></i></span><span class="fit"></span>`; })();
@@ -8561,16 +8566,35 @@ function cog(id, q, was) {
   e.style.setProperty('--g', g * 45 + 'deg'); if (was !== undefined && g > was && flashy()) { e.classList.remove('tick'); e.getBoundingClientRect(); e.classList.add('tick'); }
   const h = (q?.l || []).map(([n, p]) => `<em>${esc([...n].length < 6 ? n : n.includes('·') ? n.split('·').pop() : n.slice(0, 4))} <b>${p > 100 ? '免疫' : p > 99 ? '打穿' : `−${p}%`}</b></em>`).join(''); if (t.dataset.h !== h) { t.dataset.h = h; t.innerHTML = h && '<em>适应</em>' + h; }
 }
+// 一边不止一个人就排成 2×2，超过四个排 3×3。靠中间那一列先站，自己永远在最前头
+function form() {
+  const box = $('duo'), W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
+  const wild = box.querySelector('.wild'), side = W * (wild ? .41 : .48);
+  for (const [sel, left] of [['.unit.me,.unit.pal', 1], ['.unit.foe', 0]]) {
+    const L = [...box.querySelectorAll(sel)], n = L.length, cols = n > 4 ? 3 : 2, rows = Math.max(cols, Math.ceil(n / cols)), cw = side / cols, ch = (H - (left && n > 1 ? 18 : 0)) / rows, cap = left ? 24 : cols > 2 ? 24 : 38;
+    L.forEach((e, i) => {
+      const grid = n > 1, s = e.style; e.classList.toggle('cell', grid); e.classList.toggle('tiny', grid && cols > 2);
+      if (!grid) return ['left', 'top', 'right', 'bottom', 'translate', 'width', '--w'].forEach(k => s.removeProperty(k));
+      const col = Math.floor(i / rows), row = i % rows, w = Math.floor(Math.min(cw - 8, ch - cap, 84)), x = col * cw + (cw - w) / 2 + 3, y = row * ch + Math.max(0, (ch - w - cap) / 2);
+      s.setProperty('--w', w + 'px'); s.width = w + 'px'; s.translate = 'none'; s.right = s.bottom = 'auto'; s.top = y + 'px';
+      s.left = (left ? side - (col + 1) * cw + (cw - w) / 2 + 3 : W - side + col * cw + (cw - w) / 2 - 3) + 'px';
+    });
+  }
+  const me = box.querySelector('.unit.me'), mood = $('s-me'), on = me?.classList.contains('cell');
+  // 排成格子以后，自己身上的状态挪到这一边最底下一行
+  if (me) Object.assign(mood.style, on ? { left: '8px', top: `${H - 16}px`, width: `${side}px`, right: 'auto', bottom: 'auto', translate: 'none', textAlign: 'left', whiteSpace: 'nowrap' } : { left: '', top: '', width: '', right: '', bottom: '', translate: '', textAlign: '', whiteSpace: '' });
+}
+addEventListener('resize', () => requestAnimationFrame(form));
 function field(c, f, v) {
   const box = $('duo'), A = f.foes.map((u, i) => i).filter(i => !v.foes[i].off), k = A.length, P = v.pals.map((p, i) => i).filter(i => v.pals[i].hp > 0 || !v.pals[i].off && field.pals?.includes(i) && phase === 'play'), key = [S.id, A.map(i => i + f.foes[i].nm + (v.foes[i].fit ? '*' : '')), P.map(i => v.pals[i].nm || f.pals[i].id), f.pals.length, v.wild ? 'w' : ''].join('|');
-  if (field.key === key && box.childElementCount > 1) return; field.key = key; field.pals = P;
+  if (field.key === key && box.childElementCount > 1) return form(); field.key = key; field.pals = P;
   const cap = nm => `<span class="cap"><s><i></i></s><b>${esc(nm)}</b><em></em></span>`;
   [...box.querySelectorAll('.foe,.pal,.wild')].forEach(e => e.remove());
   box.insertAdjacentHTML('beforeend', A.map((i, j) => { const u = f.foes[i], god = v.foes[i].fit; return `<button class="unit foe n${j}${god ? ' god' : ''}" data-at="${i}" tabindex="${k > 1 ? 0 : -1}" aria-label="${esc(u.nm)}">${eyeSvg('e-f' + i, '#FF3B30')}${god ? COG : ''}<small></small>${cap(u.nm)}</button>`; }).join('') + P.map((i, j) => `<div data-pal="${i}" class="unit pal n${j}${f.pals[i].learn ? ' god' : ''}">${(isDoll(f.pals[i]) ? buttonSvg : eyeSvg)('e-p' + i, '#A9BBFF')}${f.pals[i].learn ? COG : ''}${cap(v.pals[i].nm || f.pals[i].nm)}</div>`).join('') + (v.wild ? `<div class="unit wild god">${eyeSvg('e-w', '#C9CBD6')}${COG}${cap(f.wild?.nm || '魔虚罗')}</div>` : ''));
   if (v.wild) $('e-w').style.color = '#A7A9B8'; $('stage').classList.toggle('third', !!v.wild);
   box.className = `f${k} p${P.length}`; $('stage').classList.toggle('team', P.length > 0); $('stage').classList.toggle('mob', k > 1); document.documentElement.classList.toggle('crowd', k > 1 || P.length > 0);
   A.forEach(i => { $('e-f' + i).style.color = iris(foeGrade(f.foes[i].id), f.foes[i].id); }); P.forEach(i => $('e-p' + i).style.color = iris(gradeOf(f.pals[i].lv), f.pals[i].id));
-  A.forEach(i => dress($('e-f' + i), f.foes[i].id)); P.forEach(i => dress($('e-p' + i), f.pals[i].id)); if (v.wild) dress($('e-w'), 'mahoraga'); dress($('e-me'), 'me');
+  A.forEach(i => dress($('e-f' + i), f.foes[i].id)); P.forEach(i => dress($('e-p' + i), f.pals[i].id)); if (v.wild) dress($('e-w'), 'mahoraga'); dress($('e-me'), 'me'); form(); requestAnimationFrame(form);
 }
 // 没选中的先选中，选中的再点一下就翻开他的面板。队友也点得开
 $('duo').onclick = e => { const u = e.target.closest('.unit'); if (!u || phase !== 'pick') return; const f = now.c.st?.fight; if (!f) return; if (u.dataset.at !== undefined) { const i = +u.dataset.at; if (!(f.foes[i]?.hp > 0)) return; return f.at === i ? unitPage(i) : aimAtFoe(i); } if (u.dataset.pal !== undefined) return unitPage(+u.dataset.pal, 1); if (u.classList.contains('me')) buffPage(); };
