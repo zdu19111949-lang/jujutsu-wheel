@@ -505,7 +505,7 @@ function foeOf(c, id) {
 // 跟着他一起上的有谁：写好的照写好的来，平常的任务看运气。和你有交情的不会站到对面
 function crewOf(c, e, id) {
   const p = PACK[e?.id], m = MOB[id], sane = l => l.filter(x => !(e.kill !== 0 && FOE[x].who && good(c, FOE[x].who))); if (!e) return [];
-  if (p) return sane(p[id] || []); if (!m || e.kill === 0 || e.big || e.boost) return [];
+  if (e.gang) return sane(e.gang.filter(x => x !== id)); if (p) return sane(p[id] || []); if (!m || e.kill === 0 || e.big || e.boost) return [];
   const h = hash([e.id, c.st.i, id, c.st.wins, c.st.loss].join('|')) % 100; return sane(m.slice(0, h < 25 ? 1 : h < 50 ? 2 : 0));
 }
 function foeList(c, e) {
@@ -541,7 +541,7 @@ function highList(c) {
   const h = c.heaven?.id, S = c.stats, big3 = c.clan && BIG3.includes(c.clan.id), curse = c.kind.id === 'curse', old = here(c)?.old, nara = /^nara/.test(c.st?.path[c.st.i]);
   if (h === 'zero') return owns(c, 'soul') ? [] : [{ ...SKILLS.find(s => s.id === 'soul'), w: 1 }];
   const can = {
-    rct: !h && !curse && c.kind.id !== 'corpse' && S.ctl >= 3, rctout: owns(c, 'rct'), rev: owns(c, 'rct') && c.art, domain: c.art && Math.min(S.ctl, S.cap) >= (owns(c, 'barrier') ? 3 : 4), open: owns(c, 'domain') && S.ctl >= 8, barrier: S.ctl >= 6, repair: owns(c, 'domain') && owns(c, 'rct') && S.ctl >= 7,
+    rct: !h && !curse && c.kind.id !== 'corpse' && S.ctl >= 3, rctout: owns(c, 'rct'), rev: c.art && (owns(c, 'rct') || hasArt(c, 'infinity') && !c.heaven), domain: c.art && Math.min(S.ctl, S.cap) >= (owns(c, 'barrier') ? 3 : 4), open: owns(c, 'domain') && S.ctl >= 8, barrier: S.ctl >= 6, repair: owns(c, 'domain') && owns(c, 'rct') && S.ctl >= 7,
     max: c.art && S.ctl >= 4, ext: c.art, amplify: S.ctl >= 6, flash: S.fight >= 4 && S.out >= 3, simple: !curse && !nara && !owns(c, 'kage'), kage: !curse && !nara && S.fight >= 4, basket: old || c.st.reborn, petal: big3, soul: S.ctl >= 6 || c.trait?.id === 'vessel', science: !curse && S.ctl >= 5, smith: S.ctl >= 3, vow: S.ctl >= 2, object: old && !FORM_OF[c.kind.id], chant: c.art,
   };
   return SKILLS.filter(s => HIGH[s.id] && can[s.id] && !owns(c, s.id)).map(s => ({ ...s, raw: s.n, n: skillName(c, s), s: s.s || s.n, w: HIGH[s.id] * (s.id === 'domain' ? (S.ctl >= 7 ? 1.5 : 1) * (owns(c, 'barrier') ? 3 : owns(c, 'veil') ? 1.3 : 1) : 1) * (s.id === 'smith' && curse ? .5 : 1) }));
@@ -633,6 +633,17 @@ function won(c) {
   if (e.pays && st.rel[e.pays]) { deepen(st.rel[e.pays]); note(c, `你和${WHO[e.pays].n}的交情又深了一层。`, 'rel'); }
   st.hurt = 0; scarWon(c); if (e.arcfx) { arcGive(c, e.arcfx); if (e.arcfx.gear) st.prizeG = e.arcfx.gear; } afterWin(c);
 }
+// 被打败的时候有百分之五在生死之间开窍：咒操、咒强各涨一级，领悟一个新招。无下限头一次悟到的是赫
+const WAKE_P = 5;
+function awaken(c) {
+  const st = c.st;
+  if (noCE(c) || !chanceOf(c, '觉醒' + st.loss, WAKE_P)) return false;
+  note(c, '意识快要断掉的那一刻，你忽然看清了咒力是怎么走的。', 'up');
+  apply(c, Object.fromEntries(['ctl', 'out'].filter(id => canUp(c, id) && c.stats[id] < MAX).map(id => [id, 1])));
+  const L = highList(c), red = !c.heaven && hasArt(c, 'infinity') && !owns(c, 'rev') && SKILLS.find(s => s.id === 'rev'), got = red ? { ...red, n: '术式反转·赫' } : L[st.seed % (L.length || 1)];
+  if (got) { c.skills.push({ ...got, free: 1 }); note(c, red ? '你领悟了术式反转。把无下限反过来用，指尖亮起了赫。' : `你领悟了${got.n}。${got.d}`, 'up'); }
+  return true;
+}
 function lost(c) {
   const st = c.st, f = st.fight; st.won = 0; st.loss++; if (!st.ev.job) st.ch[st.ch.length - 1].win = 0;
   // 被自己叫出来的魔虚罗一拳打死，没有落败之后那一转。有备用身体的人还能换一具
@@ -642,7 +653,10 @@ function lost(c) {
   if (st.ev.arc) { st.saga[st.ev.arc] = { k: 9, at: -9 }; note(c, '这件事就这么断了。'); }
   if (st.ev.pays && st.rel[st.ev.pays]) { st.rel[st.ev.pays].lv = 1; }
   if (st.ev.rite && st.ev.rite !== 'mahoraga') { note(c, `${SK[st.ev.rite].n}钻回了影子里，下次还得从头打过。`); turn(c); st.fight = f; return; }
-  st.ph = f.kill === 0 ? 'grow' : 'fate';
+  // 开了窍就不用再转落败之后那一转
+  const woke = awaken(c);
+  if (woke && f.kill !== 0) note(c, '对手以为你已经断气了，转身走远。你撑着地站了起来。');
+  st.ph = f.kill === 0 || woke ? 'grow' : 'fate';
 }
 function fate(c, o) {
   const st = c.st, f = st.fight, last = (f.foes.find(u => u.hp > 0) || f.foes[0]).id, foe = foeOf(c, last), rct = owns(c, 'rct'); if (st.ev?.costs) (st.life ||= {})[st.ev.costs] = 'no';
@@ -797,7 +811,14 @@ function storyNext(c) {
   callGhosts(c); if (!c.shiki && hasArt(c, 'shadow')) c.shiki = ['k_dog'];
   // 身上每多一道刻印咒操加两级，还没给过的在这里补上
   const less = c.st.end ? 0 : (c.arts?.length || 0) - (c.arted || 0); if (less > 0) { c.arted = c.arts.length; if (!c.heaven && c.stats.ctl) { c.stats.ctl = Math.min(TIER.length - 1, c.stats.ctl + 2 * less); finish(c); } }
-  const st = c.st; if (st.end) return null;
+  const st = c.st;
+  // 咒灵用不着被做成咒物，碰不上羂索的契约；后面的年代只能一年一年活过去，不能自己挑
+  if (c.kind?.id === 'curse') {
+    if (st.path.indexOf('pact', st.i + 1) > 0) st.path = st.path.filter((id, k) => k <= st.i || id !== 'pact');
+    if (!st.end && (st.ph === 'pact' || st.ph === 'live')) { if (st.rest) st.ph = 'rest'; else turn(c); }
+    else if (!st.end && !st.fight && !st.path[st.i + 1] && (st.ph === 'turn' || st.ph === 'daily' && !st.rest)) toEnd(c);
+  }
+  if (st.end) return null;
   if (c.kind?.id === 'curse' && c.grade) { c.tongue = c.grade > 8 ? 2 : tongue(c); if (st.rel.geto) { delete st.rel.geto; note(c, '夏油杰对咒灵没有感情，在他眼里你只是一只还没有收下的咒灵。', 'rel'); } } if (st.ph === 'fguard' || st.ph === 'ffeel') unfeeling(c);
   if (c.tier === undefined || c.art === undefined) {
     const b = nextStep(c), first = c.tier === undefined;

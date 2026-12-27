@@ -209,7 +209,7 @@ function skillPool(c) {
     amplify: ctl >= 6 ? up(ctl, .3, 7) : 0,
     rct: ctl >= 4 ? up(ctl, .45, 6) : 0,
     rctout: has('rct') ? 1 : 0,
-    rev: has('rct') && isArt(c) ? 1 : 0,
+    rev: isArt(c) && (has('rct') || c.art.id === 'infinity') ? 1 : 0,
     domain: isArt(c) && ctl >= (has('barrier') ? 3 : 5) ? up(ctl, .5, 7) * (has('barrier') ? 3 : has('veil') ? 1.3 : 1) : 0,
     open: has('domain') && ctl >= 8 ? 1 : 0, barrier: ctl >= 6 ? has('domain') ? 1 : .5 : 0,
     repair: has('rct') && has('domain') && ctl >= 8 ? 1 : 0,
