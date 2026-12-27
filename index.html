@@ -44,7 +44,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #start-news{position:relative;padding:0 2px;border:0;background:none;color:#F6F2E6;font:900 18px/44px var(--big);cursor:pointer}
 #start-news i{position:absolute;right:-9px;top:9px;width:8px;height:8px;border-radius:50%;background:#FF3B30}
 #start-ver{margin:0;color:var(--dim);font-size:14px}
-.fight :is(.unit.me,.pal) .face.lf{transform:scaleX(-1)}.fight .unit.foe .face.rf{transform:none}
 #news h3{margin:18px 0 6px;font:900 22px/1.3 var(--big)}#news li{line-height:1.8}
 </style>
 </head>
@@ -512,7 +511,7 @@ main{display:grid;grid-template-columns:52vw 1fr}
 <div id="chant" hidden></div>
 <dialog id="net" aria-labelledby="net-h"><header><h2 id="net-h">因果</h2><button class="tool" style="position:static" data-close>关闭</button></header><div id="net-b"></div></dialog>
 <dialog id="unit" aria-labelledby="unit-h"><header><h2 id="unit-h"></h2><button class="tool" style="position:static" data-close>关闭</button></header><div id="unit-b"></div></dialog>
-<dialog id="fuse" aria-labelledby="fuse-h"><header><h2 id="fuse-h">嵌合兽</h2><button class="tool" style="position:static" data-close>关闭</button></header><p>挑两种以上。嵌出来的东西带着它们各自的特性，这一场里这几种没法再单独叫。</p><p id="fuse-tip"></p><div id="fuse-g"></div><p><button class="plain" id="fuse-ok"></button></p></dialog>
+<dialog id="fuse" aria-labelledby="fuse-h"><header><h2 id="fuse-h">嵌合兽</h2><button class="tool" style="position:static" data-close>关闭</button></header><p>挑两种以上。嵌出来的东西带着它们各自的特性，这一场里这几种没法再单独叫。</p><div id="fuse-g"></div><p><button class="plain" id="fuse-ok"></button></p></dialog>
 <dialog id="faces" aria-labelledby="faces-h"><header><h2 id="faces-h">头像</h2><button class="tool" style="position:static" data-close>关闭</button></header><div class="fb two" role="group" aria-label="人物的样子"><button class="plain" id="faces-eye" aria-pressed="true">用眼珠子</button><button class="plain" id="faces-pic" aria-pressed="false">用画好的头像</button></div>
 <p>点一个人，还可以从相册里选一张图给他。自己选的图一直会显示。<span id="faces-n"></span></p>
 <div class="fb"><button class="plain" id="faces-all">一次选很多张</button><button class="plain" id="faces-out">打包导出</button><button class="plain" id="faces-in">导入</button><button class="plain" id="faces-no">全部换回眼睛</button></div>
@@ -2349,7 +2348,7 @@ const FMOVE = {
   yuji86: ['3灵魂打击|一拳打在你的灵魂上，力气比八十年前大了不知道多少', '3解|抬手一划，一道解从你耳边切了过去', '4连续黑闪|接连打出好几记黑闪，黑色的火花把天都遮住了', '3穿血|合掌射出一道穿血，你听见声音的时候已经被打穿了', 'D无名领域|展开领域，四周变成了他老家的街道，拳头和斩击从四面八方一起朝你招呼过来'],
   dabra: ['3光|一道光笔直穿了过来，你低头才看见自己身上多了个窟窿', '3亚光速|用快要追上光的速度冲到你面前，一拳把你打进了地底', '4有重量的杀意|看了你一眼，光是杀意就把你脚下的地面整块压塌了', '2威压|往前走了一步，你的膝盖先弯了下去', 'D幽明异境·逆越|展开领域幽明异境·逆越，天和地在你眼前换了个位置'],
   // 十种影法术的式神，还有平常会碰上的那些
-  k_dog: ['2撕咬|扑上来，一口咬住了你的胳膊', '2追咬|绕到背后，一口咬在了你的肩膀上'],
+  k_dog: ['2撕咬|一左一右扑上来，咬住了你的胳膊和腿', '2追咬|绕到背后，一口咬在了你的肩膀上'],
   k_nue: ['3俯冲|带着一身的电从天上俯冲下来，把你撞翻在地', '2带电的翅膀|扇了一下带电的翅膀，电得你手脚发麻', '2利爪|抓住你的肩膀飞到半空，松开了爪子'],
   k_toad: ['2长舌|舌头一甩，把你卷到跟前又甩了出去', '2蹦压|高高蹦起来，一屁股坐在了你身上'],
   k_orochi: ['3巨口|从你脚底下窜出来，一口咬住了你', '2缠身|用身子把你缠了三圈，越勒越紧'],
@@ -2439,7 +2438,7 @@ function poolOf(c, k) {
 /* ---------- 十种影法术 ---------- */
 // 一开始只有玉犬听你的，剩下的按顺序一只一只调伏。lv 比你强多少，p 出手轻重，hp 扛不扛打，c 叫一次花多少咒力，job 上场以后管什么用
 const SHIKI = [
-  { id: 'k_dog', tg: '变浑', tr: '承继', n: '玉犬', t: 5, lv: -.8, p: 1.65, hp: 0.4, c: 0.75, say: '你合上双手，玉犬从影子里扑了出来', job: '叫出来是白、黑两只，各有各的血，各咬各的。一只被打散，另一只会接过它的力量变成玉犬·浑，血回满，咬得更重' },
+  { id: 'k_dog', tg: '变浑', tr: '承继', n: '玉犬', t: 5, lv: -.8, p: 1.65, hp: 0.4, c: 0.75, say: '你合上双手，玉犬从影子里扑了出来', job: '白的那只被打散以后，黑的会接过它的力量变成玉犬·浑，满血再站起来一次，咬得也更重' },
   { id: 'k_nue', tg: '雷翼', tr: '雷翼', n: '鵺', t: 6, lv: -.6, p: 1.8, hp: 0.34, c: 1.2, say: '你合上双手，鵺拍着翅膀从影子里飞了出来', job: '头一回电到谁，谁就少出一招，往后每次都让他下一招轻三成', d: '你在荒山里合上双手，把影子铺了满地。一只戴着骷髅面具的大鸟带着电从影子里冲了出来，你得把它打服。', win: '鵺收起翅膀落在了你的手臂上，从今往后听你使唤。' },
   { id: 'k_toad', tg: '救命', tr: '卷舌', n: '虾蟆', t: 5, lv: -.8, p: 1.5, hp: 0.46, c: 1.05, say: '你合上双手，虾蟆从影子里蹦了出来', job: '你要被一招打倒的时候，它会把你拽开躲过去，一场一次。平时用长舌把你往后拽，你下一次挨打少三成', d: '你把影子铺在水塘边上，一只比人还高的虾蟆从里面跳了出来，舌头一甩就把旁边的树连根拔了。', win: '虾蟆鼓着肚子叫了两声，乖乖跳回了你的影子里。' },
   { id: 'k_orochi', tg: '缠人', tr: '绞缠', n: '大蛇', t: 7, lv: -.2, p: 1.95, hp: 0.46, c: 1.55, say: '你合上双手，大蛇顶破地面从影子里钻了出来', job: '被它缠住的人，下一招只能冲着它去，还会轻四成', d: '影子刚铺开，一颗比你还大的蛇头就顶破了地面，张着嘴朝你咬了下来。', win: '大蛇把头伏在地上不动了，往后你一招手它就会出来。' },
@@ -3490,11 +3489,7 @@ function dollMoves(c, d) {
 const isDoll = q => q.doll !== undefined;
 // 倒了下去。带着“倒下就炸”的会炸到所有对手
 function fallen(f, q, x) {
-  x.push(downOf(q));
-  // 玉犬散了一只，力量归到另一只身上，变成浑
-  const mate = q.dog && !q.hun && f.pals.find(p => p !== q && p.pair === q.pair && p.dog && p.hp > 0);
-  if (mate) { Object.assign(mate, { hun: 1, nm: '玉犬·浑' + tailOf(mate), p: mate.p * 2.7, hpM: mate.hpM + q.hpM, cd: {} }); mate.hp = mate.hpM; x.push(`另一只接过它的力量，变成了玉犬·浑`); }
-  if (q.trait !== 'boom' || q.burst) return; q.burst = 1;
+  x.push(downOf(q)); if (q.trait !== 'boom' || q.burst) return; q.burst = 1;
   const v = Math.round(q.hpM * .55), L = foesUp(f), d = L.map(i => hurtFoe(f.foes[i], v)); if (L.length) x.push(`${q.nm}当场炸开，${L.length > 1 ? '每个对手都' : f.foes[L[0]].nm}掉了${Math.max(...d)}血`);
 }
 // 要命的那一下，护主的咒骸扑上来替你挨
@@ -6018,7 +6013,7 @@ function won(c) {
   note(c, e.win || F_(c, say1(c, f.kill === 0 ? TALK.spar : TALK.end)));
   if (f.wild?.hp > 0) note(c, '魔虚罗打完了人，自己沉回了你的影子里。');
   if (e.any && f.kill !== 0 && FOE[f.id].who) note(c, `有人赶来把${FOE[f.id].n}背走了，你没有再追。`);
-  if (e.rite) { c.shiki = [...tamedOf(c), e.rite]; if (e.flag) flag(c, e.flag); if (SHIKI.some(q => q.fuse && q.fuse.includes(e.rite) && q.fuse.every(x => c.shiki.includes(x)))) note(c, '鵺、大蛇、圆鹿和虎葬都到齐了。会了扩张术式，把这四种嵌合起来就是颚吐。', 'up'); turn(c); st.fight = f; return; }
+  if (e.rite) { c.shiki = [...tamedOf(c), e.rite]; if (e.flag) flag(c, e.flag); if (SHIKI.some(q => q.fuse && q.fuse.includes(e.rite) && q.fuse.every(x => c.shiki.includes(x)))) note(c, '四种式神都到齐了，你把它们的影子叠在一起，叫得出嵌合兽颚吐了。', 'up'); turn(c); st.fight = f; return; }
   if (e.flag) flag(c, e.flag); if (e.saves) rescued(c, e.saves); neverCame(c, e); meet(c, st.later); if (e.winup) apply(c, e.winup); if (e.up) apply(c, e.up);
   for (const u of f.foes) { const w = FOE[u.id].who; if (w && st.rel[w]?.k === 'nemesis') st.rel[w].k = 'rival'; }
   if (e.ghost !== undefined) { const m = moveFrom(c, 'ghost' + e.ghost); if (m) gainMove(c, m); }
@@ -6683,20 +6678,17 @@ function shadowMoves(c, base, put) {
   if (f.pals?.some(p => SK[p.id])) put('m' + (base + 1), '一起扑上去', '你一挥手，场上的式神一起扑了上去', 0, { k: 'call', t: 9, pack: 1, cd: 1, cost: co(.5 * packOf(f).length) });
   if (owns(c, 'ext') && T.includes('k_nue') && T.includes('k_toad')) put('m' + (base + 2), '不知井底', '放出一群带翅膀的蛙，用舌头捆住了对手', 1.1);
   const stock = fuseStock(c);
-  if (stock.length > 1 && owns(c, 'ext')) put('fz', '嵌合兽', '挑几种式神，把它们的影子叠在一起', 0, { gi: 3, k: 'call', t: 12, fuseAsk: 1, cost: fuseCost(c, stock.slice(0, 2)) });
+  if (stock.length > 1) put('fz', '嵌合兽', '挑几种式神，把它们的影子叠在一起', 0, { gi: 3, k: 'call', t: 12, fuseAsk: 1, cost: fuseCost(c, stock.slice(0, 2)) });
   SHIKI.forEach((q, i) => {
-    if (q.fuse) return; // 颚吐只能从嵌合兽里出来
     if (q.id === 'mahoraga') return f.id === 'mahoraga' || put('w' + i, q.n, T.includes(q.id) ? '你抬起双拳，魔虚罗从影子里站起来，挡在了你身前' : '抬起双拳念完咒词，把还没调伏的魔虚罗叫了出来', 0, { gi: 3, k: 'call', t: 12, cost: Math.min(co(T.includes(q.id) ? q.c : 3), Math.round(tank(c.stats.cap || 0) * .9)), ...(T.includes(q.id) ? { join: q.id } : { wild: 1, once: 1 }) });
     if (q.fuse ? q.fuse.every(x => T.includes(x)) : T.includes(q.id)) put('w' + i, q.n, q.say, 0, { gi: 3, k: 'call', t: q.t, join: q.id, cost: Math.min(co(q.c), Math.round(tank(c.stats.cap || 0) * .9)) });
   });
 }
 // 能拿来嵌合的：调伏过的，这一场没被嵌掉、也没被打散的。魔虚罗和颚吐不算
-const fuseStock = c => { const f = c.st.fight; return tamedOf(c).filter(id => SK[id] && id !== 'mahoraga' && !SK[id].fuse && !f.fused?.includes(id) && !(id === 'k_dog' ? f.pals?.some(p => p.id === id) && !f.pals.some(p => p.id === id && p.hp > 0) : f.pals?.some(p => p.id === id && p.hp <= 0))); };
+const fuseStock = c => { const f = c.st.fight; return tamedOf(c).filter(id => SK[id] && id !== 'mahoraga' && !SK[id].fuse && !f.fused?.includes(id) && !f.pals?.some(p => p.id === id && p.hp <= 0)); };
 const fuseCost = (c, ids) => Math.min(Math.round((5 + 8 * ids.reduce((s, id) => s + SK[id].c, 0) * .7) * SWELL(c.stats.out || 1) * thrift(c)), Math.round(tank(c.stats.cap || 0) * .9));
 // 嵌出来的东西：等级取最高的那只，出手和血量按材料往上加
-const fused = (c, ids, H) => { const L = ids.map(id => SK[id]), lv = Math.max(1, c.power + Math.max(...L.map(q => q.lv)) + .4 * (L.length - 1)), top = k => Math.max(...L.map(q => q[k])), sum = k => L.reduce((s, q) => s + q[k], 0), hpM = Math.round(worth(lv) * H * Math.min(1.4, top('hp') + .15 * (L.length - 1)) * THEIRS); return { id: 'k_fuse', mix: ids, nm: '嵌合兽·' + L.map(q => q.n[0]).join(''), lv, p: (top('p') + .15 * (L.length - 1)) * favorOf(c, 'ce'), hpM, hp: hpM, last: '', cd: {}, slit: 0, off: 0, bait: ids.includes('k_hare') ? 1 : 0, avg: sum('p') / L.length, ...(isAgito(ids) ? { id: 'k_agito', nm: '嵌合兽·颚吐', p: SK.k_agito.p * favorOf(c, 'ce') } : {}) }; };
-// 鵺、大蛇、圆鹿、虎葬四种正好嵌在一起，出来的就是颚吐
-const isAgito = ids => ids.length === SK.k_agito.fuse.length && SK.k_agito.fuse.every(x => ids.includes(x));
+const fused = (c, ids, H) => { const L = ids.map(id => SK[id]), lv = Math.max(1, c.power + Math.max(...L.map(q => q.lv)) + .4 * (L.length - 1)), top = k => Math.max(...L.map(q => q[k])), sum = k => L.reduce((s, q) => s + q[k], 0), hpM = Math.round(worth(lv) * H * Math.min(1.4, top('hp') + .15 * (L.length - 1)) * THEIRS); return { id: 'k_fuse', mix: ids, nm: '嵌合兽·' + L.map(q => q.n[0]).join(''), lv, p: (top('p') + .15 * (L.length - 1)) * favorOf(c, 'ce'), hpM, hp: hpM, last: '', cd: {}, slit: 0, off: 0, bait: ids.includes('k_hare') ? 1 : 0, avg: sum('p') / L.length }; };
 const has = (p, id) => p.id === id || !!p.mix?.includes(id);
 // 撑一轮无下限要多少咒力
 // 咒操越高越能一心多用。一轮里放过一个术式，再放别的不占出招，咒力只要六成，能连着放几个看咒操
@@ -6881,7 +6873,7 @@ const PAL = .42;
 // 队友是哪个年份的样子，跟着眼下的时间节点走
 function palMoves(c, p) {
   const at = c.st.path[c.st.i], fit = FORM[p.id]?.(at, c), fid = fit && FMOVE[fit] ? fit : Object.keys(FOE).filter(k => FOE[k].who === p.id && FMOVE[k]).sort((a, b) => fpow(FOE[b]) - fpow(FOE[a]))[0], W = worth(p.lv) * PAL * p.p;
-  let L = p.mix && p.id !== 'k_agito' ? p.mix.flatMap(id => (PAL_MOVE[id] || []).slice(0, 2)) : p.hun ? HUN : PAL_MOVE[p.id] || (FMOVE[fid] || []).filter(x => /^[234]/.test(x) && !FSHIELD.has(x.slice(1).split('|')[0]) && !/^4开/.test(x)); if (!L.length) L = ['2抢攻|抢上去给了你一拳'];
+  let L = p.mix ? p.mix.flatMap(id => (PAL_MOVE[id] || []).slice(0, 2)) : p.hun ? HUN : PAL_MOVE[p.id] || (FMOVE[fid] || []).filter(x => /^[234]/.test(x) && !FSHIELD.has(x.slice(1).split('|')[0]) && !/^4开/.test(x)); if (!L.length) L = ['2抢攻|抢上去给了你一拳'];
   if (here(c).old) { const o = L.filter(x => !/天花板|楼|水泥|走廊|斩断世界|街/.test(x)); if (o.length) L = o; }
   return L.map((x, i) => { const k = x[0], [n, d] = x.slice(1).split('|'), same = L.filter(y => y[0] === k), rank = same.length > 1 ? 1.1 - .2 * same.indexOf(x) / (same.length - 1) : 1; return { id: 'm' + i, n, d, way: wayOf(n), base: Math.max(1, Math.round(HEAVY[k] * rank * grain(n) * W)), wide: FWIDE.has(n) || WIDE.has(n) || has(p, 'k_elephant') ? 1 : 0, cd: { 4: 2, 3: 1 }[k] || 0, t: hue(HEAVY[k]), k: /刀|斩|居合|斧|解|捌|剑|枪/.test(n) ? 'cut' : BLUNT.test(n) ? 'hit' : 'art' }; });
 }
@@ -7035,7 +7027,7 @@ function block(K, f, o) {
   if (o.aid && aidWho(f) < 0) return '-';
   if (o.holy && !CURSED.has(u.id)) return foesUp(f).some(i => CURSED.has(f.foes[i].id)) ? '只对咒灵有用' : '-';
   if (o.join && (f.fused?.includes(o.join) || SK[o.join]?.fuse?.some(m => f.fused?.includes(m)))) return '嵌合掉了';
-  if (o.fuseAsk && f.pals.some(p => p.mix && p.hp > 0 && !p.off)) return '场上有一只了';
+  if (o.fuseAsk && f.pals.some(p => p.id === 'k_fuse' && p.hp > 0 && !p.off)) return '场上有一只了';
   if (o.join) { const L = f.pals.filter(p => p.id === o.join), again = SK[o.join] && inDen(f, 'shadow'); if (L.length && !again && !L.some(p => p.hp > 0 && p.off)) return L.some(p => p.hp > 0) ? '-' : SK[o.join] ? '被打散了' : '已经倒下了'; if (!SK[o.join] && folkOf(f).length > 1) return '场上站满了'; if (o.tech && f.burn) return '术式熔断'; }
   if (o.pack && !packOf(f).length) return '-';
   if (o.inv && domRival(K, f) < 0) return '-';
@@ -7104,17 +7096,11 @@ function act(K, f, id, log) {
   }
   if (o.join) {
     // 场上站满了再叫，就把血少的那只换下来，换下来的还能再叫。有人在场的时候给他们留位置
-    const dog = o.join === 'k_dog', back = f.pals.map((p, i) => i).filter(i => f.pals[i].id === o.join && f.pals[i].hp > 0 && f.pals[i].off), need = dog ? back.length || 2 : 1, left = j => f.pals[j].hp / f.pals[j].hpM;
-    if (SK[o.join]) while (packOf(f).length && packOf(f).length + need > roomOf(f)) { const j = packOf(f).reduce((a, b) => left(b) < left(a) ? b : a); f.pals[j].off = 1; x.push(`${f.pals[j].nm}退回了影子里`); }
-    let ids = dog ? back : back.slice(0, 1);
-    if (ids.length) for (const i of ids) f.pals[i].off = 0;
-    else {
-      // 同一种式神叫出来好几只的，从第二只起在名字后面编号
-      const had = f.pals.filter(p => p.id === o.join && p.hp > 0).map(p => p.no || 1), pair = f.pals.length; let no = 1; while (had.includes(no)) no++;
-      // 玉犬一次出来白、黑两只，各有各的血，各咬各的
-      ids = (dog ? ['w', 'b'] : ['']).map(d => { const q = K.recruit(o.join); q.no = no; if (d) { Object.assign(q, { dog: d, pair, nm: d === 'w' ? '玉犬·白' : '玉犬·黑', p: q.p * .55, hpM: Math.round(q.hpM * .6) }); q.hp = q.hpM; } q.nm += tailOf(q); return f.pals.push(q) - 1; });
-    }
-    if (log) log.push({ ...e, join: ids[0], join2: ids[1], s: mark(f) }); f.q.unshift(...ids.map(i => 'p' + i)); return;
+    let i = f.pals.findIndex(p => p.id === o.join && p.hp > 0 && p.off); const on = SK[o.join] ? packOf(f) : [], left = j => f.pals[j].hp / f.pals[j].hpM;
+    if (on.length >= roomOf(f)) { const j = on.reduce((a, b) => left(b) < left(a) ? b : a); f.pals[j].off = 1; x.push(`${f.pals[j].nm}退回了影子里`); }
+    // 同一种式神叫出来好几只的，从第二只起在名字后面编号
+    if (i < 0) { const q = K.recruit(o.join), had = f.pals.filter(p => p.id === o.join && p.hp > 0).map(p => p.no || 1); q.no = 1; while (had.includes(q.no)) q.no++; q.nm += tailOf(q); i = f.pals.push(q) - 1; } else f.pals[i].off = 0;
+    if (log) log.push({ ...e, join: i, s: mark(f) }); f.q.unshift('p' + i); return;
   }
   if (o.pack) { if (log) log.push({ ...e, s: mark(f) }); f.q.unshift(...packOf(f).map(i => 'p' + i)); return; }
   if (o.wild) { f.wild = K.beast(); f.q = f.q.map(s => /^f\d+$/.test(s) ? s + '>w' : s); f.q.unshift('x'); f.q.push('w'); x.push('它不认你这个主人'); if (log) log.push({ ...e, wild: 1, s: mark(f) }); return; }
@@ -7246,7 +7232,7 @@ function wound(q, v, o, x, pop, eye) {
   if (q.id === 'mahoraga' && !o?.fire) v = Math.min(v, Math.round(q.hpM * .3)); if (q.trait === 'thick') v = Math.max(1, Math.round(v * .7));
   q.hp = Math.max(0, q.hp - v);
   if (q.id === 'mahoraga' && v && q.hp > 0) { const h = Math.min(q.hpM - q.hp, Math.round(q.hpM * (!q.loose ? .1 : q.fresh ? .06 : .01))); q.spin = Math.min(5, (q.spin || 0) + 1); q.hp += h; x.push('法阵转了一格'); pop.push([eye, '适应']); }
-  if (q.id === 'k_dog' && !q.dog && q.hp <= 0 && !q.hun) { q.hun = 1; q.nm = '玉犬·浑' + tailOf(q); q.p *= 1.5; q.hp = q.hpM; q.cd = {}; x.push('白的那只被打散了，黑的接过它的力量，变成了玉犬·浑'); pop.push([eye, '玉犬·浑']); }
+  if (q.id === 'k_dog' && q.hp <= 0 && !q.hun) { q.hun = 1; q.nm = '玉犬·浑' + tailOf(q); q.p *= 1.5; q.hp = q.hpM; q.cd = {}; x.push('白的那只被打散了，黑的接过它的力量，变成了玉犬·浑'); pop.push([eye, '玉犬·浑']); }
   if (q.trait === 'spare' && q.hp <= 0 && !q.sp) { q.sp = 1; q.hp = Math.round(q.hpM * .5); q.cd = {}; x.push(`${q.nm}换上备用的身体，又站了起来`); pop.push([eye, '换身体']); }
   if (q.core === 'mutant' && q.hp <= 0 && (q.mu || 0) < 2) { q.mu = (q.mu || 0) + 1; q.hp = Math.round(q.hpM * .4); q.cd = {}; x.push(`${q.nm}换了一颗核，又站了起来`); pop.push([eye, '换核']); }
   return v;
@@ -8029,7 +8015,7 @@ const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parse
 const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, hold: 800 }, { n: '瞬间', ms: 0, hold: 60 }];
 const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
 // RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
-const RULE = 52, KEY = 'jujutsu-wheel-5', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
+const RULE = 51, KEY = 'jujutsu-wheel-5', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
 
 // 这几个转盘接在上一个后面自己转，不用再点
 const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield']);
@@ -8325,8 +8311,7 @@ let mixing = [];
 function fuseDraw() {
   const c = now.c, stock = fuseStock(c), K = kit(c), cost = mixing.length > 1 ? K.fz(mixing) : 0, poor = cost > c.st.fight.ce;
   $('fuse-g').innerHTML = stock.map(id => `<button data-mix="${id}" aria-pressed="${mixing.includes(id)}">${SK[id].n}<small>${SK[id].tr}</small></button>`).join('');
-  const b = $('fuse-ok'); b.disabled = mixing.length < 2 || poor; b.textContent = mixing.length < 2 ? '再挑几个' : poor ? `咒力不够，要${cost}` : `${isAgito(mixing) ? '嵌合出颚吐' : '嵌合'}，用${cost}咒力`;
-  $('fuse-tip').textContent = SK.k_agito.fuse.every(x => stock.includes(x)) ? '只挑鵺、大蛇、圆鹿、虎葬这四种，嵌出来的是颚吐。' : '';
+  const b = $('fuse-ok'); b.disabled = mixing.length < 2 || poor; b.textContent = mixing.length < 2 ? '再挑几个' : poor ? `咒力不够，要${cost}` : `嵌合，用${cost}咒力`;
 }
 function fuseOpen() { mixing = []; fuseDraw(); $('fuse').showModal(); }
 $('fuse-g').onclick = e => { const b = e.target.closest('[data-mix]'); if (!b) return; const id = b.dataset.mix; mixing = mixing.includes(id) ? mixing.filter(x => x !== id) : [...mixing, id]; fuseDraw(); };
@@ -8437,7 +8422,7 @@ const ARRIVE = { k_nue: ['amber', '#FFE36B', 1], k_orochi: ['rise', '#B9B0F0', 1
 function enterAs(el, how, ms) { if (!el || !flashy()) return; el.classList.remove('in-shadow', 'in-drop', 'in-dash', 'in-foe'); el.getBoundingClientRect(); el.classList.add(how); if (how === 'in-shadow') { const p = document.createElement('i'); p.className = 'pool'; el.prepend(p); setTimeout(() => p.remove(), 1300); } setTimeout(() => el.classList.remove(how), ms); }
 function entrance(e, f, k, show, later) {
   const p = f.pals[e.join], id = 'e-p' + e.join, U = $(id)?.parentElement, sk = SK[p.id], doll = isDoll(p), how = sk ? 'in-shadow' : doll ? 'in-drop' : 'in-dash', g = $('stage');
-  U?.style.setProperty('--k', k); enterAs(U, how, 1250 * k); if (e.join2 !== undefined) { const U2 = $('e-p' + e.join2)?.parentElement; U2?.style.setProperty('--k', k); enterAs(U2, how, 1250 * k); } show(); if (sk) { g.classList.add('dusk'); setTimeout(() => g.classList.remove('dusk'), 900 * k); }
+  U?.style.setProperty('--k', k); enterAs(U, how, 1250 * k); show(); if (sk) { g.classList.add('dusk'); setTimeout(() => g.classList.remove('dusk'), 900 * k); }
   later(() => { blow(p.nm, sk ? 9 : 8, ''); const [fx, col, z] = ARRIVE[p.id] || (doll ? ['tick', '#F6F2E6', 1] : ['fix', '', 1.1]); Fx.play(fx, id, id, col, z, 720 * k); if (sk || doll) quake(); }, sk ? 430 : doll ? 300 : 260);
   return (sk ? 1300 : 1000) * k;
 }
@@ -8574,17 +8559,14 @@ const SAME = {}; for (const k in WHO) if (!/^ghost/.test(k)) SAME[WHO[k].n] ||= 
 // 五条悟按年代换样子：小时候、高专、蒙眼的老师、提前脱困、新宿决战
 const gojoLook = id => { const c = now?.c, t = c?.st ? whenOf(c) : 0; if (id === 'gojo06' || t >= 2004 && t < 2009) return 'gojo_young'; if (t && t < 2004) return 'gojo_child'; if (id === 'gojo24' || t >= WHEN.shinjuku && t < 2020) return 'gojo_shinjuku'; return t && (flagged(c, 'gojofree') || c.st.flags?.includes('五条悟没有被封印')) ? 'gojo_white' : 'gojo'; };
 const faceId = i => { const id = FOE[i]?.who || i; return SAME[WHO[id]?.n || FOE[id]?.nm || FOE[id]?.n] || id; }, faceOf = id => { const k = faceId(id), late = k === SAME['禅院真希'] && now?.c?.st && whenOf(now.c) >= WHEN.shibuya; return FACE[k] || useArt && (late && FACE0.maki_late || id === 'sukunaT' && FACE0.sukuna_ten || k === 'gojo' && FACE0[gojoLook(id)] || (id === 'geto06' || id === 'geto07' || id === 'geto' && now?.c?.st && whenOf(now.c) < WHEN.geto) && FACE0.geto_young || k === SAME['羂索'] && now?.c?.st && Math.floor(whenOf(now.c) / 100) === 18 && FACE0.kamo_meiji || FACE0[k]) || ''; }, thumb = id => { const s = faceOf(id); return s ? `<img class="fc" src="${s}" alt="">` : ''; };
-// 自带头像原本朝哪边：打起来我方要朝右看、对面朝左看，反了的就翻过来。正脸的不动
-const LOOK_L = new Set('k_dog k_dog_b k_agito k_elephant k_hare geto toji utahime ijichi naobito mai yaga riko yuki naoya kirara higuruma kashimo hakari kamoN maki_late kusakabe shoko k_tiger k_nue k_orochi k_deer jinichi ogi nobu kenjaku24 geto_young kamo_meiji uraume todo panda86 hanami miwa momo mecha ino nanako haruta juzo larue kong eso yorozu uro yuka amai gojo_child gojo_young gojo_white gojo_shinjuku'.split(' ')), LOOK_R = new Set('sukuna nobara maki mahito meimei'.split(' '));
 function dress(e, id) {
   const s = faceOf(id), g = e?.querySelector(':scope > g:last-of-type'); if (!g) return; let f = g.querySelector('.face'); e.classList.toggle('pic', !!s); if (!s) return f?.remove();
   if (!f) { g.insertAdjacentHTML('beforeend', '<image class="face" x="-46.9" y="-46.9" width="93.8" height="93.8" preserveAspectRatio="xMidYMid slice" clip-path="url(#faceclip)"/>'); f = g.querySelector('.face'); } if (f.getAttribute('href') !== s) f.setAttribute('href', s);
-  const k = Object.keys(FACE0).find(k => FACE0[k] === s); f.classList.toggle('lf', LOOK_L.has(k)); f.classList.toggle('rf', LOOK_R.has(k));
 }
 function refaced() { field.key = ''; if (now) { dress($('e-me'), 'me'); if (arena) gauge(); ties(now.c); } }
 const saveFaces = () => { try { localStorage.setItem(FKEY, JSON.stringify(FACE)); return true; } catch { return false; } };
 // 能换图的都在这里：人物、咒灵、式神
-const roster = () => { const N = { me: '你自己' }, put = (k, n) => { if (n && !N[k]) N[k] = n; }; for (const k in WHO) if (!/^ghost/.test(k)) put(faceId(k), WHO[k].n); for (const k in FOE) if (!/^ghost/.test(k)) put(faceId(k), WHO[faceId(k)]?.n || FOE[k].nm || FOE[k].n); for (const q of SHIKI) put(q.id, q.n); put('k_dog_b', '玉犬·黑'); return N; };
+const roster = () => { const N = { me: '你自己' }, put = (k, n) => { if (n && !N[k]) N[k] = n; }; for (const k in WHO) if (!/^ghost/.test(k)) put(faceId(k), WHO[k].n); for (const k in FOE) if (!/^ghost/.test(k)) put(faceId(k), WHO[faceId(k)]?.n || FOE[k].nm || FOE[k].n); for (const q of SHIKI) put(q.id, q.n); return N; };
 let hunting = '';
 function facesPage() {
   $('faces-eye').setAttribute('aria-pressed', !useArt); $('faces-pic').setAttribute('aria-pressed', useArt);
@@ -8665,7 +8647,7 @@ function field(c, f, v) {
   if (v.wild) $('e-w').style.color = '#A7A9B8'; $('stage').classList.toggle('third', !!v.wild);
   box.className = `f${k} p${P.length}`; $('stage').classList.toggle('team', P.length > 0); $('stage').classList.toggle('mob', k > 1); document.documentElement.classList.toggle('crowd', k > 1 || P.length > 0);
   A.forEach(i => { $('e-f' + i).style.color = iris(foeGrade(f.foes[i].id), f.foes[i].id); }); P.forEach(i => $('e-p' + i).style.color = iris(gradeOf(f.pals[i].lv), f.pals[i].id));
-  A.forEach(i => dress($('e-f' + i), f.foes[i].id)); P.forEach(i => dress($('e-p' + i), f.pals[i].dog === 'b' ? 'k_dog_b' : f.pals[i].id)); if (v.wild) dress($('e-w'), 'mahoraga'); dress($('e-me'), 'me'); form(); requestAnimationFrame(form);
+  A.forEach(i => dress($('e-f' + i), f.foes[i].id)); P.forEach(i => dress($('e-p' + i), f.pals[i].id)); if (v.wild) dress($('e-w'), 'mahoraga'); dress($('e-me'), 'me'); form(); requestAnimationFrame(form);
 }
 // 没选中的先选中，选中的再点一下就翻开他的面板。队友也点得开
 $('duo').onclick = e => { const u = e.target.closest('.unit'); if (!u || phase !== 'pick') return; const f = now.c.st?.fight; if (!f) return; if (u.dataset.at !== undefined) { const i = +u.dataset.at; if (!(f.foes[i]?.hp > 0)) return; return f.at === i ? unitPage(i) : aimAtFoe(i); } if (u.dataset.pal !== undefined) return unitPage(+u.dataset.pal, 1); if (u.classList.contains('me')) buffPage(); };
