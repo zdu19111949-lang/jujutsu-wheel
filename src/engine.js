@@ -1,0 +1,344 @@
+// 规则：角色由一串抽取结果推出来，nextStep 给出下一个转盘
+const sum = a => a.reduce((x, y) => x + y, 0);
+const CE = ['out', 'ctl', 'cap', 'eff'];
+const BIG3 = ['gojo', 'zenin', 'kamo'];
+const isArt = c => !!c.art;
+
+// 开局天赋：开始之前选三个。luck 是能左右转盘的次数，up 是直接涨的属性
+const BOONS = [
+  { id: 're', n: '后悔药', d: '转出来不满意就重转，一共3次', luck: { re: 3 } }, { id: 'own', n: '我命由我', d: '转完能把指针挪到想要的那一格，只有1次', luck: { own: 1 } },
+  { id: 'trim', n: '鸿运当头', d: '前4次抽属性，不会抽到三级以下', luck: { trim: 4 } }, { id: 'bias', n: '天道偏心', d: '前4次抽属性，一级以上的格子大一倍', luck: { bias: 4 } },
+  { id: 'body', n: '铜皮铁骨', d: '体质和体术各涨2级', up: { body: 2, fight: 2 } }, { id: 'flow', n: '咒力如海', d: '咒强和咒总量各涨2级', up: { out: 2, cap: 2 } },
+  { id: 'fine', n: '心细如发', d: '咒操和咒效各涨2级', up: { ctl: 2, eff: 2 } }, { id: 'late', n: '大器晚成', d: '天赋往上跳3档，往后长得更快', up: { gift: 3 } },
+  { id: 'rct', n: '天生反转', d: '生下来就会反转术式，学不了的改成体质涨2级' }, { id: 'twin', n: '刻印松动', d: '开局更容易抽到多个术式，剧情里还有三条路能再得' },
+  // 这两个不再给人选，先前选过的那几局还留着
+  { id: 'smith', gone: 1, n: '天生巧手', d: '生下来就会制作咒具，手艺从熟手起步，还带着一件二级咒具' }, { id: 'barrier', gone: 1, n: '天生结界', d: '生下来就会超级结界术，也更容易觉醒领域展开' },
+  { id: 'flash', n: '黑闪眷顾', d: '生下来就练成了黑闪，拳脚和咒具打出黑闪的概率翻倍' }, { id: 'multi', n: '一心多用', d: '每轮能多同时放一个术式，没有术式的改成体术涨2级' },
+  { id: 'tough', n: '命硬', d: '打输了很难死，没调伏的魔虚罗也更难一拳打死你' }, { id: 'charm', n: '人见人爱', d: '认识的人多半会变成朋友，很少结仇，打输了也更常有人来救' },
+  // wide 是占一整行的那种
+  { id: 'cicada', n: '春秋必成', d: '死后回到从前的任意节点，属性也变回去。第一次必成，之后35%起，每次少5%' },
+];
+const OFFER = BOONS.filter(b => !b.gone).sort((a, b) => (a.id === 'cicada') - (b.id === 'cicada'));
+// 先前安排过的开局：头两道刻印定死是无下限和十种影法术。现在不再给了，正走着的那一局照旧
+// 开局前自己挑好的术式，只管出生时抽的那一回
+const wished = c => c.wish && !c.st ? ['common', 'strong', 'clan', 'special', 'origin'].find(t => artsIn(t).some(a => a.id === c.wish)) : '', artsIn = t => t === 'origin' ? Object.values(ARTS.origin) : ARTS[t];
+const FATE_ART = ['infinity', 'shadow'], fated = c => !!c.boon?.includes('pair');
+const blessed = (c, id) => !!c.boon?.includes(id), noRct = c => c.kind?.id === 'corpse' || !!c.heaven;
+// 天赋给的本事用不上的时候，改成涨体质或者体术
+const spareUp = (c, id) => id === 'body' ? 2 * [blessed(c, 'rct') && noRct(c), blessed(c, 'barrier') && noCE(c), blessed(c, 'flash') && noCE(c)].filter(Boolean).length : id === 'fight' && blessed(c, 'multi') && !c.art ? 2 : 0;
+const noCE = c => c.heaven?.id === 'zero';
+// 抽到的那一项再加上开局天赋的份
+function bless(c, id) {
+  // 身上多一道刻印，咒操就多两级
+  const more = id === 'ctl' && c.arts?.length && !c.heaven ? c.arts.length * 2 : 0; if (id === 'ctl') c.arted = c.arts?.length || 0; if (more && c.stats.ctl > 0) { const a = c.stats.ctl, b = Math.min(TIER.length - 1, a + more); c.stats.ctl = b; c.shift = { t: (c.shift?.t || '') + `多出来的刻印让${nameOf(id)}从${lvn(id, a)}升到${lvn(id, b)}。`, ups: { ...c.shift?.ups, ctl: (c.shift?.ups.ctl || 0) + b - a } }; }
+  const n = sum(BOONS.filter(b => blessed(c, b.id)).map(b => b.up?.[id] || 0)) + spareUp(c, id), a = c.stats[id];
+  if (!n || !(a > 0) || c.heaven && id !== 'gift' && PACT[c.heaven.id].from.includes(id)) return;
+  const b = Math.max(a, Math.min(id === 'gift' ? 12 : 14, a + n)); if (b === a) return; c.stats[id] = b;
+  const t = `开局天赋让${nameOf(id)}从${lvn(id, a)}升到${lvn(id, b)}。`; c.shift = { t: (c.shift?.t || '') + t, ups: { ...c.shift?.ups, [id]: (c.shift?.ups[id] || 0) + b - a } };
+}
+
+// 身处哪个大时段，1989年以后都算现代
+const ageOf = c => AGE[c.era?.id] || 'now', oldAge = c => ageOf(c) !== 'now';
+const asIn = (c, o) => { const x = oldAge(c) && BRANCH_OLD[c.kind?.id]?.[o.id]; if (!x) return o; const { nara, heian, edo, meiji, ...y } = x; let { f, ...z } = x[ageOf(c)] || y; if (f && c.sex === 'f') z = f; return { ...o, ...(z.n ? { s: undefined } : {}), ...z }; };
+const kindList = c => KINDS.map(o => o.id === 'human' && SWARM[c.era?.id] ? { ...o, w: o.w * 1.6 } : o);
+// 觉醒和受肉都是羂索在2018年弄出来的，别的年代没有这两种人
+const branchList = c => BRANCH[c.kind.id].list.filter(o => o.id === 'awake' ? c.era.y > 2018.85 && c.era.y < 2020 : o.id === 'vessel' ? c.era.y > 2018.6 : true).map(o => asIn(c, { ...o, w: o.w * (SWARM[c.era.id]?.[o.id] || 1) }));
+// 五条家是菅原道真的后代，奈良时代还没有这一家，也没有无下限
+const absent = (c, id) => oldAge(c) && MODERN_ART.has(id) || ageOf(c) === 'nara' && id === 'infinity';
+
+// 性别和年纪
+const flesh = c => ['sorcerer', 'human'].includes(c.kind?.id), cn2 = n => n <= 10 ? CN[n] : n < 20 ? '十' + CN[n % 10] : CN[Math.floor(n / 10)] + '十' + (n % 10 ? CN[n % 10] : '');
+const sexList = c => { const p = flesh(c) ? 'person' : c.kind.id, d = SEX_D[c.kind.id + (oldAge(c) ? 'O' : '')]; return SEX[p].map(o => ({ ...o, d: o.d || d[o.id] })); };
+const sexText = c => { const o = c.sex && c.kind && SEX[flesh(c) ? 'person' : c.kind.id].find(o => o.id === c.sex); return o ? o.c || o.n : null; };
+const bandOf = a => BAND.find(b => a < b.to), rung = (L, y) => L.filter(o => o.y <= y + .01).pop();
+const ageK = c => c.age === undefined || !c.kind ? null : c.kind.id === 'curse' ? rung(AGE_CURSE, c.age).k : c.kind.id === 'corpse' ? rung(AGE_CORPSE, c.age).k : c.age > 129 ? (AGE_SOUL.find(o => c.era && o.at < c.era.y - c.age + 9 && o.at > c.era.y - c.age - 9) || AGE_SOUL[0]).k : bandOf(c.age).k;
+// 现在多大了：开局的年纪，加上从那以后过去的年数
+const livedOf = c => c.st && c.st.i >= 0 ? Math.max(0, whenOf(c) - WHEN[c.st.path[0]]) : 0, ageNow = c => c.age === undefined ? undefined : c.still !== undefined && c.lab?.life > 1 ? c.still : c.age + livedOf(c);
+const ageText = (c, n = ageNow(c)) => n === undefined || !c.kind ? null : flesh(c) ? (n < 130 ? Math.floor(n + 1e-6) + '岁' : longFor(n).replace('年', '岁')) : n < .3 ? (c.kind.id === 'curse' ? '刚诞生' : '刚做好') : n < 1 ? '几个月' : n < 10 ? '几年' : n < 20 ? '十几年' : n < 100 ? '几十年' : longFor(n);
+function ageList(c) {
+  const k = c.kind.id, b = c.branch.id, lived = livedOf(c);
+  if (k === 'curse') return AGE_CURSE.filter(o => !oldAge(c) || o.y < 900).map(o => o.id === 'c5' && oldAge(c) ? { ...o, d: '你活得太久，连自己是哪一年生出来的都记不清了。' } : o);
+  if (k === 'corpse') return AGE_CORPSE;
+  if (b === 'vessel') return AGE_SOUL.map(o => ({ ...o, y: Math.floor(c.era.y) - o.at }));
+  if (b === 'student' && !oldAge(c) && !lived) return [30, 28, 24, 13, 5].map((w, i) => yearsOld(c, 15 + i, w));
+  // 别的身份分成十来段，每一段里具体是几岁看前面抽到了什么，所以每一局盘上的岁数都不一样
+  const R = oldAge(c) && AGE_OLD[b] || AGE_AT[b] || [18, 60, 28], lo = Math.max(R[0], 14 + Math.ceil(lived)), hi = Math.max(lo + 8, Math.min(R[1], 96 - spanOf(c) + lived)), n = Math.min(10, hi - lo + 1), s = hash(c.log.map(l => l.o.id).join() + c.sex), top = Math.max(lo, R[2]);
+  return Array.from({ length: n }, (_, i) => { const a = Math.floor(lo + (i + hash(s + '|' + i) % 997 / 997) * (hi - lo + 1) / n); return yearsOld(c, a, Math.max(.8, 10 * Math.exp(-(((a - top) / ((hi - lo) / 2.4)) ** 2)))); });
+}
+const yearsOld = (c, a, w) => { const b = bandOf(a); return { id: a, n: a + '岁', s: cn2(a) + '岁', y: a, w, t: b.t, d: b.d + (!oldAge(c) && AGE_SAY[a] || '') }; };
+const sexStep = c => ({ key: 'sex', title: '抽取性别', ask: { curse: '咒灵从人的恐惧里长出来，多半没有性别。', corpse: '咒骸有没有性别，全看做它的人怎么想。' }[c.kind.id] || '男女对半开，极少数人从来不说。', list: sexList(c), put: o => { c.sex = o.id; if (c.branch) c.branch = asIn(c, byId(BRANCH[c.kind.id].list, c.branch)); } });
+const ageStep = c => ({ key: 'age', title: c.kind.id === 'curse' ? '诞生了多久' : c.kind.id === 'corpse' ? '做好了多久' : '抽取年龄', ask: c.kind.id === 'curse' ? '活得越久咒力越厚，刚诞生的长得最快。' : c.kind.id === 'corpse' ? '用得越久越顺手，刚做好的学得最快。' : c.branch.id === 'vessel' ? '看看住在你身体里的那个人是哪一年死的。' : c.branch.id === 'student' && !oldAge(c) ? '高专的学生都在十五到十九岁之间。' : '年纪越轻长得越快，年纪越大手越稳，身子骨也越经不起折腾。', list: ageList(c), put: o => { c.age = Math.max(0, o.y - livedOf(c)); } });
+
+function newChar() {
+  return { boon: newChar.boon || [], ...(newChar.wish ? { wish: newChar.wish } : {}), raw: {}, pend: {}, shift: null, kind: null, branch: null, clan: undefined, tier: undefined, art: undefined, seals: undefined, xtier: null, lost: null, has: undefined, trait: undefined, heaven: undefined, stats: {}, want: undefined, skills: [], era: null, log: [] };
+}
+
+// 某项属性受到的倾向，以及是谁造成的
+function lean(c, id) {
+  const src = [[c.kind?.n, KIND_K[c.kind?.id]], [c.branch?.n, c.branch?.k], [c.clan?.n, c.clan?.k], [c.trait?.n, c.trait?.k], ['年纪', ageK(c)], ['你的手艺', c.maker]];
+  let k = 0; const up = [], down = [];
+  for (const [n, m] of src) {
+    if (!m) continue;
+    const v = (m[id] || 0) + (id === 'gift' ? 0 : m.all || 0);
+    k += v;
+    if (v >= .1) up.push(n); else if (v <= -.1) down.push(n);
+  }
+  // 前面几项抽得好，身体底子好，后面的战斗属性也会跟着偏高，反过来一样
+  if (id !== 'gift') {
+    const v = Math.max(-.4, Math.min(.4, .045 * sum(STATS.filter(s => s.id !== 'gift' && c.stats[s.id] !== undefined && fixed(c, s.id) === undefined).map(s => (c.raw[s.id] ?? c.stats[s.id]) - 5))));
+    k += v;
+    if (v >= .1) up.push('前面的底子'); else if (v <= -.1) down.push('前面的底子');
+  }
+  return { k, up, down };
+}
+// 天与咒缚拿走一头补另一头。每项照常抽，抽完自动转移：keep 是拿走之后还剩多少，rate 是一级能换几级
+const PACT = {
+  zero: { from: CE, keep: 0, rate: 1 / 3, to: { out: 'body', cap: 'body', ctl: 'body', eff: 'body' }, side: ['body'] },
+  force: { from: ['body', 'fight'], keep: 1, rate: 1, to: { body: 'out', fight: 'ctl' }, side: ['out', 'cap', 'ctl', 'eff'] },
+};
+// 肉体那一头还留着咒力或者术式的，只有老存档里才有
+const mixed = c => c.heaven?.id === 'half' || c.heaven?.id === 'zero' && !!c.st && (!!c.art || CE.some(id => c.stats[id] > 0));
+// 从前还有一种留着一点咒力的肉体，零咒力的普通人也能在死灭回游里觉醒出咒力，现在都没有了。这些人把剩下的咒力全转进肉体，算成零咒力
+function rebind(c) {
+  if (!c.heaven || c.st?.end) return;
+  if (mixed(c)) {
+    c.heaven = HEAVEN[0]; for (const l of c.log || []) if (l.key === 'heaven') l.o = HEAVEN[0];
+    for (const id of CE) if (c.stats[id] > 0) { c.frac = (c.frac || 0) + c.stats[id] * PACT.zero.rate; c.stats[id] = 0; const n = Math.floor(c.frac); c.frac -= n; pour(c, PACT.zero.to[id], n); }
+    if (c.st) { c.art = null; c.arts = undefined; c.tier ??= 'none'; }
+    c.skills = c.skills.filter(s => ['weapon', 'trace', 'hide', 'soul', 'smith'].includes(s.id) || TOOLS.some(t => t.id === s.id));
+  }
+}
+const nameOf = id => STATS.find(s => s.id === id).n;
+// 把 n 级加到收益的那一头。还没抽到的先记着，等抽到那一项时一起算
+function pour(c, first, n) {
+  const side = PACT[c.heaven.id].side, order = [first, ...side.slice(side.indexOf(first) + 1), ...side.slice(0, side.indexOf(first))], got = {};
+  for (let k = 0; n > 0 && k < 40; k++) {
+    // 咒力那一头有四项，一级一级轮着分；肉体那一头先补满对应的那项
+    const l = order.filter(id => (c.stats[id] ?? 5) + (c.stats[id] === undefined ? c.pend[id] || 0 : 0) < 14); if (!l.length) break;
+    const id = side.length > 2 ? l[k % l.length] : l[0]; n--;
+    if (c.stats[id] === undefined) c.pend[id] = (c.pend[id] || 0) + 1; else c.stats[id]++;
+    got[id] = (got[id] || 0) + 1;
+  }
+  return got;
+}
+function drawStat(c, id, v) {
+  c.stats[id] = v; c.raw[id] = v;
+  const m = c.heaven && PACT[c.heaven.id]; if (!m || id === 'gift') return;
+  const say = [], ups = {};
+  if (m.from.includes(id)) {
+    const left = Math.min(v, m.keep), lose = v - left, before = { ...c.stats };
+    c.stats[id] = left; c.frac = (c.frac || 0) + lose * m.rate; const n = Math.floor(c.frac + 1e-6); c.frac = Math.max(0, c.frac - n);
+    ups[id] = left - v;
+    const got = pour(c, m.to[id], n), now = [], later = [];
+    for (const k in got) if (before[k] === undefined) later.push(nameOf(k)); else { now.push(`${nameOf(k)}从${TIER[before[k]]}升到${TIER[c.stats[k]]}`); ups[k] = got[k]; }
+    say.push(!lose ? `天与咒缚没有从${nameOf(id)}里拿走什么。` : `天与咒缚把${nameOf(id)}收到只剩${TIER[left]}，` + (now.length ? now.join('，') : later.length ? `先记到${later.join('和')}头上` : n ? '另一头已经满了，多出来的散掉了' : '攒着等下一项一起转') + (now.length && later.length ? `，剩下的记到${later.join('和')}头上` : '') + '。');
+  } else if (c.pend[id]) {
+    const to = Math.min(14, Math.max(v, 0) + c.pend[id]); ups[id] = to - v; c.stats[id] = to; delete c.pend[id];
+    if (to > v) say.push(`加上天与咒缚转过来的部分，${nameOf(id)}从${TIER[v]}升到${TIER[to]}。`);
+  }
+  if (say.length) c.shift = { t: say.join(''), ups };
+}
+// 六眼直接给满咒操，咒效也不会低
+function fixed(c, id) {
+  if (c.trait?.id === 'eyes' && id === 'ctl') return 15;
+}
+function range(c, id) {
+  let lo = c.trait?.min?.[id] || 1;
+  if (c.trait?.id === 'eyes' && id === 'eff') lo = 10;
+  return [lo, 12];
+}
+
+function artKey(c) {
+  const b = c.branch.id, k = c.kind.id;
+  // 从古代封到后世才放出来的，原来的出身已经换掉了，按种类来
+  if (b === 'ancient') return { curse: 'dead', corpse: 'mutant', human: 'vessel' }[k] || 'base';
+  if (k === 'sorcerer') return c.clan.id !== 'none' ? (b === 'support' && c.clan.id === 'minor' ? 'support' : c.clan.id) : b === 'support' ? 'support' : 'base';
+  if (k === 'human') return ART_W[b] ? b : 'human';
+  if (k === 'curse') return b === 'school' || b === 'dead' ? b : ['legend', 'insect'].includes(b) ? 'curse' : 'bigcurse';
+  return b;
+}
+// 在古代抽到的术式，说明里不提后世的人和事
+const thenD = (c, a) => a?.dOld && (a.id === 'seance' ? (c.st ? whenOf(c) : c.era.y) < 2007 : c.st ? NODES[c.st.path[c.st.i]]?.old : oldAge(c)) ? { ...a, d: a.dOld } : a, artList = c => artsFor(c).map(a => thenD(c, a));
+function artsFor(c) {
+  const clan = c.clan?.id;
+  if (c.tier === 'origin') return ARTS.origin[c.branch.id] ? [ARTS.origin[c.branch.id]] : ARTS.strong;
+  if (c.tier === 'clan') {
+    const all = ARTS.clan.filter(a => !absent(c, a.id)), own = all.filter(a => a.clan === clan);
+    return own.length ? own : all;
+  }
+  return ARTS[c.tier].filter(a => !absent(c, a.id)).map(a => {
+    let w = a.w;
+    if (a.clan) w *= a.clan === clan ? 3 : .5;
+    if (c.kind.id === 'curse') w *= { ladder: 0, undying: .3, brain: .4, soul: 2 }[a.id] ?? 1;
+    if (c.branch.id === 'awake') w *= { court: 2.5, comic: 2.5, gamble: 1.5, brain: 0, undying: 0, shrine: .5 }[a.id] ?? 1;
+    if (c.branch.id === 'vessel') w *= { amber: 2.5, ladder: 2.5, court: 0, comic: 0, gamble: 0 }[a.id] ?? 1;
+    return { ...a, w };
+  }).filter(a => a.w > 0);
+}
+// 多出来的刻印很少见。受肉体和突变咒骸的身体里本来就不止一个人，换脑和模仿靠的也是别人的术式
+const sealRate = c => (blessed(c, 'twin') ? 6 : 1) * ({ vessel: 2, mutant: 3 }[c.branch.id] || 1) * (['brain', 'copy'].includes(c.art.id) ? 2 : 1);
+function traitRate(c) {
+  return TRAIT_RATE[c.clan?.id] || TRAIT_RATE[c.branch.id] || TRAIT_RATE[c.kind.id] || TRAIT_RATE.base;
+}
+function traitList(c) {
+  const k = c.kind.id, clan = c.clan?.id, b = c.branch.id;
+  const m = {};
+  if (clan === 'gojo') m.eyes = 9;
+  if (clan === 'zenin') { m.heaven = 1.7; m.twin = 1.5; }
+  if (k === 'human') { m.eyes = .5; m.vessel = 1.6; }
+  // 宿傩还活着的时候，世上没有他的手指
+  if (['nara', 'heian'].includes(ageOf(c))) m.finger = 0;
+  if (k === 'curse') { m.former = b === 'dead' ? 4 : 0; if (b === 'forest') m.fairy = 4; if (b === 'man') m.soulbody = 8; m.bound = b === 'dead' ? 2 : .7; }
+  return TRAITS[k === 'curse' ? 'curse' : k === 'corpse' ? 'corpse' : 'person'].map(t => ({ ...t, w: t.w * (m[t.id] ?? 1) })).filter(t => t.w > 0);
+}
+
+function skillPool(c) {
+  const has = id => c.skills.some(s => s.id === id);
+  const { ctl = 0, fight = 0, gift = 0 } = c.stats, k = c.kind.id, b = c.branch.id, clan = c.clan?.id, h = c.heaven?.id;
+  const up = (x, r, m) => Math.exp(r * (Math.min(x, 10) - m));
+  const m = {
+    veil: b === 'support' ? 3 : 1,
+    weapon: clan === 'zenin' ? 2 : 1,
+    simple: has('kage') ? 0 : 1,
+    kage: fight >= 3 ? 1 : 0,
+    petal: BIG3.includes(clan) ? 6 : 0,
+    basket: b === 'vessel' || oldAge(c) ? 5 : 1,
+    object: oldAge(c) ? 4 : 1,
+    diverge: fight >= 4 && ctl <= 6 ? 1 : 0,
+    flash: fight >= 4 && ctl >= 3 ? up(fight, .3, 6) : 0,
+    amplify: ctl >= 6 ? up(ctl, .3, 7) : 0,
+    rct: ctl >= 4 ? up(ctl, .45, 6) : 0,
+    rctout: has('rct') ? 1 : 0,
+    rev: isArt(c) && (has('rct') || c.art.id === 'infinity') ? 1 : 0,
+    domain: isArt(c) && ctl >= (has('barrier') ? 3 : 5) ? up(ctl, .5, 7) * (has('barrier') ? 3 : has('veil') ? 1.3 : 1) : 0,
+    open: has('domain') && ctl >= 8 ? 1 : 0, barrier: ctl >= 6 ? has('domain') ? 1 : .5 : 0,
+    repair: has('rct') && has('domain') && ctl >= 8 ? 1 : 0,
+    max: isArt(c) && ctl >= 5 ? up(ctl, .3, 7) : 0,
+    ext: isArt(c) ? up(gift, .15, 6) : 0,
+    golem: c.art?.id === 'puppetry' ? 3 : 1,
+    science: b === 'elder' ? 1.5 : 1,
+    soul: c.trait?.id === 'soulsense' ? 0 : c.art?.id === 'soul' ? 6 : 1,
+  };
+  if (k === 'curse') Object.assign(m, { rct: 0, rctout: 0, rev: 0, repair: 0, petal: 0, kage: 0, basket: 0, golem: 0, object: 0, simple: .2, weapon: .3, smith: .15, science: .15, diverge: m.diverge * .5, trace: .6, shiki: .5, veil: .5 });
+  if (h) Object.assign(m, { rct: 0, rctout: 0, rev: 0, repair: 0 });
+  // 简易领域和新阴流是平安时代才有的
+  if (ageOf(c) === 'nara') m.simple = m.kage = 0;
+  if (k === 'corpse') Object.assign(m, { rct: 0, rctout: 0, rev: 0, repair: 0, petal: 0, basket: 0, object: 0 });
+  let only = null;
+  if (h === 'zero') { only = ['weapon', 'trace', 'hide', 'soul', 'smith']; m.weapon = 3; m.soul = 4; m.smith = .4; }
+  else if ((k === 'human' && !['awake', 'vessel'].includes(b))) only = ['weapon', 'trace', 'vow', 'smith', 'science', 'hide', 'simple'];
+  return SKILLS.filter(s => !has(s.id) && (!only || only.includes(s.id))).map(s => ({ ...s, ...(h === 'zero' && NO_CE[s.id]), w: s.w * (m[s.id] ?? 1) })).filter(s => s.w > 0);
+}
+function skillNW(c) {
+  const b = c.branch.id, k = c.kind.id;
+  const base = SKILL_N_W[['awake', 'vessel'].includes(b) ? 'sorcerer' : k];
+  const r = .09 * ((c.stats.gift ?? 5) - 5) + ({ teacher: .25, elder: .15, curser: .08, support: -.15, vessel: .3, awake: -.2, mutant: .3 }[b] || 0);
+  return base.map((w, n) => w * Math.exp(r * (n - 2)));
+}
+function eraList(c) {
+  // 旧存档里先抽了身份的，觉醒和受肉的人去不了古代
+  const from = { awake: 2018.86, vessel: 2018.6 }[c.branch?.id] || 0;
+  return ERAS.filter(e => e.y >= from);
+}
+// 技巧名带上术式对应的原著招名
+function skillName(c, s) {
+  const x = { domain: c.art?.dom, max: c.art?.max, rev: c.art?.rev, ext: c.art?.ext }[s.id];
+  return x ? (s.raw || s.n) + '·' + x : s.n;
+}
+
+function nextStep(c) {
+  if (!c.era) { const list = eraList(c).filter(o => !fated(c) || AGE[o.id] !== 'nara'); return { key: 'era', title: '抽取时代', ask: '先看你睁开眼睛的时候是哪一年，能当什么人要跟着时代走。', list, pick: list, dense: 1, head: '选择时代', askPick: '你想从什么时候开始？能当什么人要跟着时代走，不想挑就交给转盘。', put: o => c.era = o }; }
+  if (!c.kind) return { key: 'kind', title: '抽取身份', ask: `你来到了${c.era.date}，再看你是人、是咒灵，还是一具人偶。`, list: kindList(c).filter(o => !fated(c) || o.id !== 'human'), put: o => c.kind = o };
+  if (c.sex === undefined) return sexStep(c);
+  if (!c.branch) { const B = BRANCH[c.kind.id]; return { key: 'branch', title: B.title, ask: oldAge(c) && BRANCH_OLD[c.kind.id].ask || B.ask, list: branchList(c), put: o => c.branch = o }; }
+  if (c.age === undefined) return ageStep(c);
+  if (c.kind.id === 'sorcerer' && c.clan === undefined) {
+    const elder = c.branch.id === 'elder', W = CLAN_W[elder ? 'elder' : 'other'];
+    const old = oldAge(c), nara = ageOf(c) === 'nara', say = o => elder && o.dElder ? (old ? '没有世家背景，硬是一步步爬到了这个位子。' : o.dElder) : (old ? o.d.replace('与投射咒法', '') : o.d) + (o.id === 'zenin' && c.sex === 'f' ? '这一家的女人连上桌吃饭都要看脸色，你往后得靠拳头让他们闭嘴。' : '');
+    return { key: 'clan', title: '抽取家族', ask: nara ? '菅原道真还没有出生，这个年代也就没有五条家。' : elder ? '高层的位子几乎全攥在御三家手里。' : '多数术师出身普通，抽中御三家的机会不大。', list: CLANS.filter(o => !(nara && o.id === 'gojo')).map(o => ({ ...o, w: W[o.id], d: say(o) })), put: o => c.clan = o };
+  }
+  if (c.tier === undefined) {
+    const mineT = wished(c), W = mineT ? { [mineT]: 1 } : fated(c) ? { clan: 1 } : ART_W[artKey(c)];
+    return {
+      key: 'tier', title: '抽取生得术式', ask: mineT ? '你把眼睛点醒的时候，术式就已经定下来了。' : c.clan && ARTS.clan.some(a => a.clan === c.clan.id) ? c.clan.n + '的血脉让相传术式的格子变大了。' : '术式是刻在身体里的，先看你有没有，再看是哪个档次。',
+      list: Object.keys(W).map(id => ({ id, ...ART_TIERS[id], w: W[id] * (id === 'none' && blessed(c, 'twin') ? .4 : 1) })), put: o => { c.tier = o.id; if (o.id === 'none') c.art = null; },
+    };
+  }
+  if (c.art === undefined) return {
+    key: 'art', title: '抽取' + ART_TIERS[c.tier].n, ask: ART_TIERS[c.tier].d, list: wished(c) ? artsIn(c.tier).filter(a => a.id === c.wish).map(a => thenD(c, a)) : fated(c) ? ARTS.clan.filter(a => a.id === FATE_ART[0]) : artList(c),
+    put: o => { c.art = o; if (o.built) c.skills.push({ ...SKILLS.find(s => s.id === 'domain'), free: 1 }); },
+  };
+  // 有术式的人接着看身上有几道刻印，多出来的每一道都再抽一个
+  if (c.has === undefined && c.art) {
+    const extra = c.arts?.length || 0, nth = '二三四'[extra];
+    if (c.seals === undefined) return {
+      key: 'seals', title: '身上有几道刻印', ask: `绝大多数${{ curse: '咒灵', corpse: '咒骸' }[c.kind.id] || '人'}身上只有一道刻印，多一道就多一个生得术式。`,
+      list: SEALS.map((o, i) => ({ ...o, w: i ? o.w * sealRate(c) : o.w })).filter((o, i) => i || !fated(c)), put: o => { c.seals = SEALS.findIndex(x => x.id === o.id); },
+    };
+    if (extra < c.seals) {
+      const W = ART_W[artKey(c)], due = fated(c) && !extra, pool = t => due ? ARTS.clan.filter(a => a.id === FATE_ART.find(x => x !== c.art.id && (c.wish || x !== FATE_ART[0]))) : artList({ ...c, tier: t }).filter(a => !hasArt(c, a.id));
+      if (!c.xtier) return { key: 'xtier', title: `第${nth}道刻印是什么档次`, ask: '多出来的刻印也是先看档次，再抽具体是哪一个。', list: (due ? ['clan'] : Object.keys(W).filter(id => id !== 'none' && pool(id).length)).map(id => ({ id, ...ART_TIERS[id], w: W[id] || 1 })), put: o => { c.xtier = o.id; } };
+      return { key: 'xart', title: `抽取第${nth}个生得术式`, ask: ART_TIERS[c.xtier].d, list: pool(c.xtier), put: o => { c.arts = [...(c.arts || []), o.id]; c.xtier = null; } };
+    }
+  }
+  if (c.has === undefined) {
+    const r = traitRate(c);
+    return {
+      key: 'has', title: '有没有特殊体质', ask: `特殊体质是天生的，绝大多数${{ curse: '咒灵', corpse: '咒骸' }[c.kind.id] || '人'}都没有。`, put: o => { c.has = o.id === 'yes'; if (!c.has) { c.trait = null; settle(c); } },
+      list: [{ id: 'yes', n: '有', w: r, t: 9, d: '抽中了，接着看是哪一种。' }, { id: 'no', n: '没有', w: 100 - r, t: 3, d: '没有特殊体质，后面全靠属性和技巧。' }],
+    };
+  }
+  if (c.trait === undefined) return { key: 'trait', title: '抽取特殊体质', ask: '抽中之后，后面的属性转盘多半会跟着改变。', list: traitList(c).filter(o => !(fated(c) || wished(c)) || o.id !== 'heaven'), put: o => { c.trait = o; if (o.id !== 'heaven') settle(c); } };
+  if (c.trait?.id === 'heaven' && !c.heaven) return {
+    key: 'heaven', title: '天与咒缚补给了哪一头', ask: '补肉体就拿走咒力，补咒力就拿走肉体。', list: HEAVEN,
+    put: o => { c.heaven = o; if (o.id !== 'force') { if (c.art) c.lost = c.art; c.art = null; c.arts = undefined; c.skills = []; } settle(c); },
+  };
+  if (c.over) { const s = STATS.find(s => s.id === c.over); return { key: 'over', stat: s, title: `${s.n}，超特之上加几`, ask: '抽进这里的人，一只手就数得过来。', list: OVER.map((w, i) => ({ id: 13 + i, n: TIER[13 + i], w, t: 13 + i, d: OVER_D[s.id] })), put: o => { c.over = ''; drawStat(c, s.id, o.id); bless(c, s.id); } }; }
+  for (const s of STATS) if (c.stats[s.id] === undefined) {
+    const [lo, hi] = range(c, s.id), { k, up, down } = lean(c, s.id);
+    const and = a => a.length > 1 ? a.slice(0, -1).join('、') + '和' + a[a.length - 1] : a[0];
+    const hint = [up.length && and(up) + '会把它往上推', down.length && and(down) + '会拖后腿'].filter(Boolean).join('，');
+    return {
+      key: s.id, stat: s, title: '抽取' + s.n, ask: s.ask + (c.heaven && s.id !== 'gift' ? (PACT[c.heaven.id].from.includes(s.id) ? `抽到多少，天与咒缚就自动转走多少。` : c.pend[s.id] ? `已经有${c.pend[s.id]}级从另一头转过来等着。` : '') : hint ? hint + '。' : ''),
+      list: STAT_W.map((w, i) => ({ id: i + 1, n: lvn(s.id, i + 1), w: w * Math.exp(k * ((i < 8 ? i : 7 + (i - 7) * .5) - 4)), t: i + 1, d: STAT_D[s.id][i] })).filter(o => o.id >= lo && o.id <= hi).concat(s.id === 'gift' ? [] : { id: 'over', n: '超特之上', s: '超特+', w: OVER_W * Math.exp(k * 5), t: 13, d: '超特已经装不下，再转一次看往上加几。' }),
+      put: o => { if (o.id === 'over') c.over = s.id; else { drawStat(c, s.id, o.id); bless(c, s.id); } },
+    };
+  }
+  if (c.want === undefined) {
+    const W = skillNW(c), top = Math.min(6, skillPool(c).length);
+    return { key: 'want', title: '能抽几个技巧', ask: '天赋越高，能抽到的技巧越多。', list: SKILL_N.map((o, n) => ({ ...o, id: n, w: W[n] })).filter(o => o.w > 0 && o.id <= top), put: o => c.want = o.id };
+  }
+  const got = c.skills.filter(s => !s.free).length;
+  if (got < c.want) {
+    const pool = skillPool(c);
+    if (pool.length) return { key: 'skill', title: `抽取第${'一二三四五六'[got]}个技巧`, ask: '咒操和体术越高，高级技巧的格子越大，有些要先学会前一个才会出现。', list: pool.map(s => ({ ...s, raw: s.n, n: skillName(c, s), s: s.s || s.n })), put: o => c.skills.push(o) };
+  }
+  return null;
+}
+// 体质定下来之后，把锁死的属性一次填好
+function settle(c) {
+  for (const s of STATS) { const v = fixed(c, s.id); if (v !== undefined) c.stats[s.id] = v; }
+  if (blessed(c, 'rct') && !noRct(c)) { if (c.kind.id === 'curse') c.rx = Math.max(c.rx || 0, 10); else if (!c.skills.some(s => s.id === 'rct')) c.skills.push({ ...SKILLS.find(s => s.id === 'rct'), free: 1 }); }
+  const born = id => { if (!c.skills.some(s => s.id === id)) c.skills.push({ ...SKILLS.find(s => s.id === id), free: 1 }); };
+  if (blessed(c, 'barrier') && !noCE(c)) born('barrier');
+  if (blessed(c, 'flash') && !noCE(c)) born('flash');
+  if (blessed(c, 'smith')) { born('smith'); c.craft = Math.max(c.craft || 0, CRAFT_XP[1]); if (!c.gear) { const h = hash(c.log.map(l => l.o.id).join()), k = GEAR_TYPE[(h >>> 7) % GEAR_TYPE.length].id, L = QUIRK.filter(q => q.lo < 4 && !(q.only && !q.only.includes(k)) && !q.not?.includes(k)), g = { n: '', g: 3, k, m: 1, b: 1, s: 0, q: [L[h % L.length].id] }; g.n = gearName(c, g); c.gear = [g]; } }
+}
+
+function power(c) {
+  const g = id => c.stats[id] ?? 0;
+  const C = .34 * g('out') + .26 * g('ctl') + .22 * g('cap') + .18 * g('eff'), B = .5 * g('body') + .5 * g('fight');
+  let p = .68 * Math.max(C, B) + .32 * Math.min(C, B);
+  if (c.art) p += c.art.p ?? { common: .35, strong: .8 }[c.tier] ?? 1;
+  p += .6 * (c.arts?.length || 0) + Math.min(2, sum(c.skills.map(s => s.p)));
+  p += sum(COMBOS.filter(x => x.p && x.if(c)).map(x => typeof x.p === 'function' ? x.p(c) : x.p));
+  return p;
+}
+//           四级 三级 准二 二级 准一 一级 顶尖 弱特 标特 强特 超特
+const CUT = [2.6, 3.7, 4.7, 5.5, 6.2, 7.2, 8.3, 9.6, 10.7, 12.1, 15, 17.4, 18.6, 19.8, 21, 22.2, 23.4, 24.6, 25.8, 27];
+function finish(c) {
+  c.power = power(c);
+  c.grade = 1 + CUT.filter(x => c.power >= x).length;
+  c.combos = COMBOS.filter(x => x.if(c));
+  return c;
+}
