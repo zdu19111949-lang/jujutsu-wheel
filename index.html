@@ -2553,7 +2553,8 @@ const NODES = {
       { id: 'g3', n: '祓不完的夏天', s: 'A', w: 9, t: 6, d: '咒灵像夏天的虫子一样冒出来，你一个月接了十一单，这是第十二单。', foe: ['g3', 'g2', 'g1h', 'g1'], kill: 1 },
       { id: 'g4', n: '九十九的提问', s: 'A', w: 8, t: 7, d: '九十九由基坐在自动贩卖机旁边问你，想让世界上不再有咒灵，是该让所有人都没有咒力，还是该让所有人都变成术师。你想了一整夜。', up: { ctl: 1 }, rel: { yuki: 1 } },
       { id: 'g5', n: '夏油的讲坛', s: 'B', no: ['curse'], w: 13, t: 7, d: '夏油杰接管了盘星教，披着袈裟坐在高处。他问你愿不愿意帮他造一个只有术师的世界，你在他对面坐了下来。', up: { out: 1 }, rel: { geto: 1 } },
-      { id: 'g6', n: '被夏油盯上', s: 'B', tag: ['curse'], w: 14, t: 10, d: '夏油杰站在巷口看着你，语气很客气，说他正好缺一只你这样的。', foe: ['geto07'], kill: 2, catch: 1, win: '夏油杰擦掉脸上的血，说可惜了。你钻进下水道，一口气游出了两个区。' },
+      { id: 'g6', if: c => c.power <= 12.2, n: '被夏油盯上', s: 'B', tag: ['curse'], w: 14, t: 10, d: '夏油杰站在巷口看着你，语气很客气，说他正好缺一只你这样的。', foe: ['geto07'], kill: 2, catch: 1, win: '夏油杰擦掉脸上的血，说可惜了。你钻进下水道，一口气游出了两个区。' },
+      { id: 'g13', if: c => c.power > 12.2, n: '路口的客人', s: 'B', tag: ['curse'], w: 14, t: 10, d: '夏油杰带着四十多只咒灵找到了你的地盘。他在路口看了你一会儿，把放出来的咒灵一只一只收了回去，掉头就走。你把他来不及带走的两只吃掉了。', up: { cap: 1 } },
       { id: 'g7', n: '空了的笼子', s: 'C', w: 9, t: 5, d: '你路过一座山村，看见两个小女孩被关在木笼里，村里人说她们是妖怪。你半夜回去想撬锁，笼子已经空了，整个村子一点声音也没有。', rel: { nanako: 1 } },
       { id: 'g8', n: '抢地盘', s: 'B', no: ['curse'], w: 8, t: 6, d: '夏天的生意好做，抢生意的人也多。你和另一伙诅咒师同时到了客户楼下。', foe: ['thug', 'curser1', 'curserS'], kill: 1 },
     ],
@@ -2584,7 +2585,8 @@ const NODES = {
       { id: 'h4', n: '空荡荡的高专', s: 'A', w: 11, t: 12, lv: [7.5, 99], d: '新宿和京都都是幌子。你掉头赶回高专，真希、胖达和狗卷已经倒在地上，夏油杰正踩着满地碎瓦朝乙骨走过去。', foe: ['geto17'], big: 1, kill: 2, ally: ['yuta', 'maki'], flag: '看着夏油杰下葬，没让任何人碰他的遗体', win: '乙骨和里香的那一击轰掉了夏油杰的右臂，半座山跟着塌了下去。五条悟来送了他最后一程，你把遗体亲手交给家入硝子处理。' },
       { id: 'h5', n: '陪米格尔拖时间', s: 'B', no: ['curse'], w: 11, t: 8, d: '夏油杰只要十分钟。米格尔去拖五条悟，你负责挡住想过去帮忙的人。', foe: ['ino', 'nanami', 'kusakabe', 'meimei', 's2'], kill: 1, rel: { miguel: 1 } },
       { id: 'h6', n: '跟夏油回高专', s: 'B', no: ['curse'], w: 9, t: 8, d: '帐从高专上空落下来，你跟在夏油杰后面走进空荡荡的校舍，有人从楼上跳下来拦路。', foe: ['maki17', 'panda', 'toge', 'yuta17'], big: 1, kill: 2, ally: ['geto'], rel: { geto: 1 }, flag: '护着夏油杰从高专活着离开', win: '五条悟赶到之前，你背起夏油杰翻过了后山。他一路上都在笑，说今年的圣诞节原来还能这样收场。' },
-      { id: 'h7', n: '两千分之一', s: 'B', tag: ['curse'], w: 14, t: 7, d: '你是那两千只咒灵里的一只，被放出来的时候只收到一道命令，往前冲。', foe: ['s3', 's2', 'ino', 'nanami'], kill: 2 },
+      { id: 'h7', if: c => c.power <= 12.2, n: '两千分之一', s: 'B', tag: ['curse'], w: 14, t: 7, d: '你是那两千只咒灵里的一只，被放出来的时候只收到一道命令，往前冲。', foe: ['s3', 's2', 'ino', 'nanami'], kill: 2 },
+      { id: 'h10', if: c => c.power > 12.2, n: '楼顶上的平安夜', s: 'B', tag: ['curse'], w: 14, t: 9, d: '夏油杰放出来的两千只咒灵把新宿闹得天翻地覆，满城的人都在逃，到处都是哭喊声。你坐在最高的楼顶上，把涌过来的恐惧吃了个够，天亮的时候又长大了一大圈。', up: { cap: 1, out: 1 } },
       { id: 'h8', n: '平安夜', s: 'C', w: 12, t: 4, d: '人群开始往反方向跑，你被挤倒在地，抬头看见路灯上倒挂着一只长满手的东西。', foe: ['fly', 'g4', 'g3', 'g2'], kill: 1 },
     ],
   },
@@ -2805,7 +2807,7 @@ const GO = {
   d14: '接下推荐，去见鹿紫云一', d15: '躲在破庙里看一整夜', d16: '替羂索送推荐信', d17: '去收拾雷后的荒村', d18: '让羂索再找一个对手',
   i1: '推开寺院正殿的门', i2: '挡住加茂家的追兵', i3: '去熊本见那些亡灵', i4: '替加茂宪伦找材料', i5: '装作没看见那盏灯', i6: '去铁路边上吃个饱',
   p1: '跟着去冲绳', p2: '守住酒店的楼梯口', p3: '挡在薨星宫门前', p4: '亲自签下护卫令', p5: '抢在所有人前面动手', p6: '替甚尔跑腿', p7: '坐在信徒中间鼓掌', p8: '去海边走走', p9: '去看海里的影子', p10: '正面等甚尔找上门', p11: '自己走进薨星宫', p12: '收了定金再反水',
-  g1: '赶去山里接应七海和灰原', g2: '顺着残秽去拦夏油杰', g3: '接着出任务', g4: '和九十九由基聊一聊', g5: '坐到夏油杰对面', g6: '会会那个收咒灵的人', g7: '去看那个空笼子', g8: '守住自己的地盘', g9: '跟夏油杰一起走',
+  g1: '赶去山里接应七海和灰原', g2: '顺着残秽去拦夏油杰', g3: '接着出任务', g4: '和九十九由基聊一聊', g5: '坐到夏油杰对面', g6: '会会那个收咒灵的人', g13: '去看看路口是谁', h10: '坐在楼顶上看热闹', g7: '去看那个空笼子', g8: '守住自己的地盘', g9: '跟夏油杰一起走',
   h1: '去守新宿', h2: '去守京都', h3: '去拦米格尔', h4: '掉头赶回高专', h5: '陪米格尔拖住五条悟', h6: '跟夏油杰杀回高专', h7: '混在两千只咒灵里', h8: '照常过平安夜',
   s1: '去拆掉那层帐', s2: '跟冥冥去明治神宫前站', s3: '去救伊地知', s4: '冲进陀艮的领域', s5: '去救七海建人', s6: '去救钉崎野蔷薇', s7: '去抢狱门疆', s8: '去挡两面宿傩', s9: '带普通人出去', s10: '去站台堵五条悟', s11: '拦住下楼的术师', s12: '躲进试衣间', s13: '替五条悟挪开人墙', s14: '和体内的宿傩抢身体', s15: '临阵倒戈，帮术师那边',
   c1: '进东京第1结界', c2: '进东京第2结界', c3: '去仙台支援乙骨忧太', c3b: '去仙台抢点数', c3k: '去仙台抢地盘', c3c: '留在仙台不走', c3r: '去仙台会一会老对手', c4: '去樱岛帮真希', c5: '去薨星宫帮九十九由基', c6: '拦住杀回家的真希', c7: '替加茂家守门', c8: '留在总监部和羂索周旋', c9: '护着虎杖悠仁', c10: '到处收点数', c11: '打开脑子里的开关', c13: '收下另一半', c14: '去御所湖会一会万', c15: '趁早走出结界', c16: '在空城里觅食',
@@ -3885,7 +3887,7 @@ function fatalStep(c) {
   } };
 }
 // 救过命的人往后把你当自己人
-function thank(c, id, soft, tie) { const st = c.st, r = st.rel[id]; if (soft) return bond(c, id, 'pal'); if (tie && (!r || !BOND[r.k].g)) { st.rel[id] = { k: tie, lv: 1 }; note(c, `${WHO[id].n}欠了你一份人情。`, 'rel'); return; } if (r && (tie || ['friend', 'partner', 'savior'].includes(r.k))) { r.lv = Math.min(3, r.lv + 1); note(c, `你和${WHO[id].n}的交情又深了一层。`, 'rel'); return; } st.rel[id] = { k: 'savior', lv: Math.max(2, r?.lv || 0) }; note(c, `和${WHO[id].n}成了${BOND.savior.as}。`, 'rel'); }
+function thank(c, id, soft, tie) { if (aloof(c, id)) return; const st = c.st, r = st.rel[id]; if (soft) return bond(c, id, 'pal'); if (tie && (!r || !BOND[r.k].g)) { st.rel[id] = { k: tie, lv: 1 }; note(c, `${WHO[id].n}欠了你一份人情。`, 'rel'); return; } if (r && (tie || ['friend', 'partner', 'savior'].includes(r.k))) { r.lv = Math.min(3, r.lv + 1); note(c, `你和${WHO[id].n}的交情又深了一层。`, 'rel'); return; } st.rel[id] = { k: 'savior', lv: Math.max(2, r?.lv || 0) }; note(c, `和${WHO[id].n}成了${BOND.savior.as}。`, 'rel'); }
 // 没管到的人照原来的路走
 function settleLives(c) {
   const st = c.st, L = riskNow(c); st.life ||= {}; for (const F of atRisk(c, 1)) st.life[F.id] = 'no'; for (const F of L) note(c, sayOf(c, F.no)); st.hands = st.tried = st.risk = null; turn(c);
@@ -4618,7 +4620,7 @@ function holdGrudge(c, id) {
   if (/^(k_|ghost)/.test(id) || CURSED.has(id) && !FOE[id].who || id === 'mahoraga' || c.st.ev?.rite) return; const f = c.st.fight, K = kit(c), top = Object.keys(f.used || {}).filter(k => K.on[k]?.base).sort((a, b) => f.used[b] - f.used[a])[0]; if (!top) return;
   const G = c.st.grudge ||= {}, k = grudgeKey(id), was = G[k]; G[k] = { id, mv: top, n: K.on[top].n, lv: Math.min(3, (was?.lv || 0) + 1), old: here(c).old ? 1 : 0, at: c.st.i }; note(c, `${foeOf(c, id).nm}记住了你的${K.on[top].n}。`, 'rel');
 }
-const avengers = c => Object.values(c.st.grudge || {}).filter(g => FOE[g.id] && !!here(c).old === !!g.old && !here(c).ship && !(FOE[g.id].who && (good(c, FOE[g.id].who) || buried(c, FOE[g.id].who) || unwoken(c, FOE[g.id].who))) && fpow(FOE[g.id]) < c.power + 2.5 && g.at >= c.st.i - 2);
+const avengers = c => Object.values(c.st.grudge || {}).filter(g => FOE[g.id] && !!here(c).old === !!g.old && !here(c).ship && !(FOE[g.id].who && (good(c, FOE[g.id].who) || buried(c, FOE[g.id].who) || unwoken(c, FOE[g.id].who))) && fpow(FOE[g.id]) < c.power + 2.5 && fpow(FOE[g.id]) > c.power - 3 && g.at >= c.st.i - 2);
 // 羂索盯上你身边的人
 const snatchable = c => !here(c).old && c.st.side !== 'B' && !noBrain(c) && !c.st.calm && c.power >= 9 && !c.st.seen.snatch && ['event', 'bridge', 'culling', 'train'].includes(c.st.path[c.st.i]) && Object.keys(c.st.rel).some(id => good(c, id) && !HAND[id] && id !== 'gojo');
 function snatchStep(c) {
@@ -4961,15 +4963,28 @@ const SOBER = [['请你喝了一罐啤酒', '请你喝了一罐汽水'], ['递�
 function note(c, text, k = '') { if (text) { if (flesh(c) && ageNow(c) < 20) for (const [a, b] of SOBER) text = text.replace(a, b); c.st.ch[c.st.ch.length - 1].p.push({ t: text, k }); c.st.say.push({ t: text, k }); } }
 function flag(c, f) { if (!c.st.flags.includes(f)) { c.st.flags.push(f); c.st.ch[c.st.ch.length - 1].flag = f; note(c, `大事记添了一笔，${f}。`, 'flag'); if (FLAG_ID[f]) c.st.tags.add('f:' + FLAG_ID[f]); if (FLAG_ID[f] === 'geto') brainGone(c, 'out'); if (f === KILLED) brainGone(c, 'dead'); } }
 function learn(c, id, free = 1) { const s = SKILLS.find(s => s.id === id) || TOOLS.find(s => s.id === id); if (!owns(c, id)) c.skills.push({ ...s, free }); return s; }
-function bond(c, id, k) { const r = c.st.rel[id]; if (!r) c.st.rel[id] = { k, lv: 1 }; else if (BOND[r.k].g) r.lv = Math.min(3, r.lv + 1); else if (['dislike', 'hunt'].includes(r.k)) r.k = 'rival'; }
+function bond(c, id, k) { if (aloof(c, id)) return; const r = c.st.rel[id]; if (!r) c.st.rel[id] = { k, lv: 1 }; else if (BOND[r.k].g) r.lv = Math.min(3, r.lv + 1); else if (['dislike', 'hunt'].includes(r.k)) r.k = 'rival'; }
 // 古代的场面里不出现玻璃和火车
 const fit = (c, l) => { if (!here(c)?.old) return l; const k = l.filter(x => !/玻璃|火车|楼|水泥|天花板|整条街|护栏|走廊|路口/.test(x)); return k.length ? k : l; };
 function meet(c, rel) {
   if (c.st.calm || c.st.brain) rel = Object.fromEntries(Object.entries(rel || {}).filter(([id]) => !unwoken(c, id)));
+  if (c.kind.id === 'curse') rel = Object.fromEntries(Object.entries(rel || {}).filter(([id]) => !aloof(c, id)));
   const fresh = Object.keys(rel || {}).filter(id => !c.st.rel[id] && WHO[id]).map(id => WHO[id].n);
   for (const id in rel || {}) bond(c, id, typeof rel[id] === 'string' ? rel[id] : 'pal');
   if (fresh.length) note(c, `和${fresh.join('、')}熟了起来。`, 'rel');
 }
+
+/* ---------- 咒灵说人话 ---------- */
+// 刚诞生的咒灵听不懂人话，要长到一定程度才会开口。0 不会，1 会几个词，2 能聊天。不会说话的只跟同类处得来
+const KIN = new Set(['jogo', 'hanami', 'dagon', 'mahito']), TONGUE = ['不会说话', '会说几个词', '会说人话'];
+const tongue = c => c.kind?.id !== 'curse' ? 2 : c.tongue ?? (['man', 'dead'].includes(c.branch?.id) || c.grade > 8 || c.st && Object.keys(c.st.rel).some(id => !KIN.has(id) && id !== 'geto') ? 2 : c.branch?.id === 'legend' || c.grade > 6 ? 1 : 0);
+// 夏油杰对咒灵没有感情，在他眼里只有收不收得下来
+const aloof = (c, id) => c.kind?.id === 'curse' && (id === 'geto' || tongue(c) < 2 && !KIN.has(id));
+const TALKING = ['你躲在公寓的通风口里，跟着电视里的人学说话，学会了“你好”和“欢迎光临”。', '你把学会的词一个一个连了起来，对着玻璃练了好几天，路过的人已经听不出哪里不对。'];
+const TALKING_O = ['你躲在庙会的戏台底下，跟着唱戏的人学说话，学会了几句招呼。', '你把学会的词一个一个连了起来，对着井水练了好几天，路过的人已经听不出哪里不对。'];
+function speakUp(c) { const t = tongue(c); if (t > 1) return; c.tongue = t + 1; note(c, (here(c).old ? TALKING_O : TALKING)[t]); note(c, t ? '你会说人话了，往后可以和术师打交道。' : '你会说几个词了，离能聊天还差一点。', 'up'); }
+const speakStep = c => { const p = clamp(.22 + .1 * (c.grade - 4) + .14 * (c.mum || 0), .12, .9) * 100; return { key: 'tongue', title: '学说人话', btn: '学着说话', ms: .7, ask: '越强的咒灵越容易学会。', list: [{ id: 'yes', n: '学会了', t: 12, w: p }, { id: 'no', n: '没有学会', t: 2, w: 100 - p }], put: o => {
+  c.st.seen['tongue' + c.st.i] = 1; if (o.id === 'yes') { c.mum = 0; return speakUp(c); } c.mum = (c.mum || 0) + 1; note(c, '你张开嘴，出来的还是一串咕噜声，把路过的人都吓跑了。'); } }; };
 
 function sideOf(c) { const k = c.kind.id, b = c.branch.id; return k === 'curse' || b === 'curser' ? 'B' : k === 'human' ? 'C' : 'A'; }
 function tags(c) {
@@ -4990,7 +5005,7 @@ function castOf(c) {
   for (const F of LIVES) if (F.back && F.who && lifeOk(c, F.id) && WHEN[id] >= WHEN[F.back] && !n.old === !NODES[F.back].old && !n.ship === !NODES[F.back].ship) for (const q of [F.who, ...(F.with || [])]) if (!own.includes(q)) own.push(q);
   if (owns(c, 'golem') && c.st.side !== 'B' && !own.includes('yaga') && (['plasma', 'geto', 'yuta', 'parade', 'finger', 'mahito', 'event', 'bridge', 'shibuya'].includes(id) || lifeOk(c, 'yaga') && ['culling', 'november', 'train', 'shinjuku'].includes(id))) own.push('yaga');
   for (const q of Object.keys(c.st.rel)) if (/^ghost/.test(q) && WHO[q]) own.push(q);
-  return own.filter(q => !unwoken(c, q) && !(q === 'geto' && c.st.side === 'B' && flagged(c, 'geto')) && !(c.st.life && lostNow(c, q)));
+  return own.filter(q => !aloof(c, q) && !unwoken(c, q) && !(q === 'geto' && c.st.side === 'B' && flagged(c, 'geto')) && !(c.st.life && lostNow(c, q)));
 }
 
 /* ---------- 开始与换节点 ---------- */
@@ -5519,9 +5534,9 @@ function pactList(c) {
   const weak = c.power < 4.8, seal = sealOf(c), self = !FORM_OF[c.kind.id] && (owns(c, 'object') || owns(c, 'science'));
   const live = formOf(c), cut = live ? .34 : 1;
   return [
-    live && { id: 'live', n: '一直活着', w: 56, t: 10, via: 'live', d: LIVE_AGAIN[c.st.path.slice(0, c.st.i).filter(id => id === 'pact').length - 1] || (c.st.path.indexOf('pact') < c.st.i ? LIVE_AGAIN[1] : LIVE_SAY[live]) },
+    live && { id: 'live', n: '一直活着', w: 56, t: 10, via: 'live', d: tongue(c) < 2 ? '你听不太懂他在说什么，冲他吼了一声。他等了一会儿，撑开伞走进雨里，说那就到时候见。' : LIVE_AGAIN[c.st.path.slice(0, c.st.i).filter(id => id === 'pact').length - 1] || (c.st.path.indexOf('pact') < c.st.i ? LIVE_AGAIN[1] : LIVE_SAY[live]) },
     { id: 'sign', n: '签下契约', w: (weak ? 14 : 62) * cut, t: 8, d: seal.d },
-    { id: 'deal', n: '讨价还价', w: weak ? 4 : 18, t: 10, d: '你提了三个条件，他笑着全答应了，还多送了你一样，说谈价钱的人往往活得比较久。', up: { cap: 1, ctl: 1 } },
+    tongue(c) > 1 && { id: 'deal', n: '讨价还价', w: weak ? 4 : 18, t: 10, d: '你提了三个条件，他笑着全答应了，还多送了你一样，说谈价钱的人往往活得比较久。', up: { cap: 1, ctl: 1 } },
     self && { id: 'self', n: '自己动手', w: 40, t: 12, d: '你没有让他碰你。你照着自己琢磨出来的法子，把自己一节一节封进了一块骨头里，他在旁边看完，难得鼓了掌。', up: { ctl: 1 } },
     weak && { id: 'pass', n: '他没看上你', w: 46 * cut, t: 3, d: '他看了你两眼，摇摇头走了。' },
     { id: 'no', n: '拒绝', w: 20, t: 5, d: seal.nd },
@@ -5551,7 +5566,8 @@ function storyNext(c) {
   callGhosts(c); if (!c.shiki && hasArt(c, 'shadow')) c.shiki = ['k_dog'];
   // 身上每多一道刻印咒操加两级，还没给过的在这里补上
   const less = c.st.end ? 0 : (c.arts?.length || 0) - (c.arted || 0); if (less > 0) { c.arted = c.arts.length; if (!c.heaven && c.stats.ctl) { c.stats.ctl = Math.min(TIER.length - 1, c.stats.ctl + 2 * less); finish(c); } }
-  const st = c.st; if (st.end) return null; if (st.ph === 'fguard' || st.ph === 'ffeel') unfeeling(c);
+  const st = c.st; if (st.end) return null;
+  if (c.kind?.id === 'curse' && c.grade) { c.tongue = c.grade > 8 ? 2 : tongue(c); if (st.rel.geto) { delete st.rel.geto; note(c, '夏油杰对咒灵没有感情，在他眼里你只是一只还没有收下的咒灵。', 'rel'); } } if (st.ph === 'fguard' || st.ph === 'ffeel') unfeeling(c);
   if (c.tier === undefined || c.art === undefined) {
     const b = nextStep(c), first = c.tier === undefined;
     return { ...b, list: b.list.filter(o => o.id !== 'none'), title: first ? '觉醒了什么术式' : b.title, btn: first ? '觉醒什么' : '哪个术式', ms: .9, put: o => { b.put(o); if (!first) note(c, `醒过来的术式是${o.n}。${o.d}`, 'up'); } };
@@ -5574,7 +5590,7 @@ function storyNext(c) {
     case 'pact': { const L = pactList(c), weak = L.some(o => o.id === 'pass'); return { key: 'ev', title: '羂索的契约', btn: '怎么选', ask: formOf(c) ? '签了就封到死灭回游，不签也能自己一直活下去。' : '签下去，下次睁眼就是死灭回游。', askPick: foreverOf(c) ? '签了就封到死灭回游，不签也能自己一直活下去。你怎么选？' : formOf(c) ? `签下去，下次睁眼就是死灭回游。不签的话，你${spanText(c)}，够自己走到${reachEras(c).pop().n}。你怎么选？` : `签下去，下次睁眼就是死灭回游。${lifeSpan(c) ? `不签的话，你${spanText(c)}，等不到后面的年代。` : ''}你怎么选？`, list: L, pick: [
       formOf(c) && { ...L.find(o => o.id === 'live'), go: foreverOf(c) ? '不签，自己一直活下去' : '不签，靠自己活下去', h: foreverOf(c) ? '活到后面哪个年代由你挑，中间这些年也会长本事' : `还剩${Math.max(1, Math.round(lifeSpan(c) - trueAge(c)))}年寿命，活到哪个年代由你挑` },
       { ...L.find(o => o.id === 'sign'), go: '签下契约', h: weak ? '他要先看看你值不值得' : sealOf(c).h, via: weak ? 'look' : '' },
-      !weak && { id: 'deal', n: '讨价还价', t: 10, go: '和他讨价还价', h: '谈成了多拿两级属性，谈崩了他转身就走', via: 'haggle' },
+      !weak && tongue(c) > 1 && { id: 'deal', n: '讨价还价', t: 10, go: '和他讨价还价', h: '谈成了多拿两级属性，谈崩了他转身就走', via: 'haggle' },
       L.some(o => o.id === 'self') && { ...L.find(o => o.id === 'self'), go: '自己动手，不让他碰', h: '用自己的本事变成咒物，咒操会涨' },
       { ...L.find(o => o.id === 'no'), go: formOf(c) ? '哪里也不去' : '拒绝', h: formOf(c) ? '留在这个年代，故事到这里结束' : sealOf(c).no }].filter(Boolean), put: o => { if (o.via) { if (o.via === 'live') note(c, o.d); st.ph = o.via; } else pact(c, o); } }; }
     // 不会老死的，挑一个后面的年代接着走
@@ -5599,7 +5615,7 @@ function storyNext(c) {
         if (sealLuck(c)) st.odd = o.via === 'sealed' ? 0 : (st.odd || 0) + 1;
         if (canWake(c)) st.dream = (st.dream || 0) + 1;
         if (o.via) return goPlan(c, o);
-        st.seen[o.id] = 1; note(c, o.d); meet(c, o.rel);
+        st.seen[o.id] = 1; note(c, o.d); if (o.id === 'k2' && tongue(c) < 2) { c.tongue = 2; note(c, '你会说人话了，往后可以和术师打交道。', 'up'); } meet(c, o.rel);
         if (gainOf(o)) { st.gain = o.up; st.hard = DRILL_ID.has(o.id) ? 1 : 0; st.ph = 'yield'; } else { apply(c, o.up); spent(c); }
       } };
     }
@@ -5676,7 +5692,7 @@ function storyNext(c) {
       if (o.id === 'w4') { for (const id in st.rel) if (good(c, id)) deepen(st.rel[id]); note(c, '和大家的交情都深了一层。', 'rel'); }
     } }; }
     case 'who': {
-      if (fallDue(c)) return fallStep(c);
+      if (fallDue(c)) return fallStep(c); if (tongue(c) < 2 && !st.visit && !st.twice && !st.seen['tongue' + st.i]) return speakStep(c);
       const seek = st.visit, all = castOf(c).filter(id => !(seek && st.rel[id]) && !(st.twice && id === st.who)).map(id => ({ id, n: WHO[id].n, w: good(c, id) ? 7 : 10, t: clamp(Math.round(4 + WHO[id].p * 2.4), 4, 10), d: '' })), some12 = all.length > 12 ? some(c, all, 12).map(o => o.id) : 0, L = some12 ? all.filter(o => some12.includes(o.id)) : all;
       if (!seek || !L.length) L.push({ id: '-', n: '谁也没遇到', w: 5, t: 2, d: '' });
       return { key: 'who', title: seek ? '认识了谁' : st.twice ? '又遇到了谁' : '这段时间遇到谁', btn: seek ? '看认识了谁' : st.twice ? '还遇到了谁' : '人物关系', ms: .55, chain: seek ? 380 : 0, ask: '', list: L, put: o => {
@@ -8014,7 +8030,7 @@ function gearPage() {
 function skills(c, extra) {
   const p = $('f-skill'); p.textContent = '';
   const add = (n, t) => { const s = document.createElement('span'); s.textContent = n; s.style.color = tint(t); p.append(s); };
-  wares(c); toys(c); c.skills.forEach(s => isTool(s.id) || add(skillName(c, s), s.t)); if (c.st) { (c.forms || []).forEach(f => add(FORMQ[f].n, FORMQ[f].t)); (c.extra || []).forEach(x => add(x.n, 8)); LABS.forEach(l => labLv(c, l.id) && add(`${l.n}${CN[labLv(c, l.id)]}阶`, l.t)); (c.scars || []).forEach(s => add(SCARS[s.k].n, s.fit ? 7 : 2)); }
+  wares(c); toys(c); c.skills.forEach(s => isTool(s.id) || add(skillName(c, s), s.t)); if (c.st) { if (c.kind?.id === 'curse' && c.grade) add(TONGUE[tongue(c)], 3 + tongue(c) * 2); (c.forms || []).forEach(f => add(FORMQ[f].n, FORMQ[f].t)); (c.extra || []).forEach(x => add(x.n, 8)); LABS.forEach(l => labLv(c, l.id) && add(`${l.n}${CN[labLv(c, l.id)]}阶`, l.t)); (c.scars || []).forEach(s => add(SCARS[s.k].n, s.fit ? 7 : 2)); }
   if (extra) add(extra.n, extra.t);
   else if (!c.skills.some(s => !isTool(s.id))) c.want === 0 ? add('无', 1) : c.want ? add(`待抽${SKILL_N[c.want].n}`, 1) : p.append('—');
 }
