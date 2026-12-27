@@ -4802,7 +4802,7 @@ function yearWhat(c) {
   const st = c.st, L = YEARS[c.kind.id === 'curse' ? 'curse' : here(c).old ? 'old' : 'now'].filter(e => !st.seen[e.id] && !(e.note && !canLab(c) && !canStudy(c))), list = L.length ? L : YEARS[c.kind.id === 'curse' ? 'curse' : here(c).old ? 'old' : 'now'].filter(e => !e.note);
   return { key: 'yearwhat', title: '特殊事件', btn: '看是什么事', ms: .7, ask: '', list, put: o => {
     const n = clamp(Math.min(o.y, Math.ceil(gapTo(c))), 1, 3), old = here(c).old || gapTo(c) > 2; st.seen[o.id] = 1; note(c, o.d); if (o.note && canStudy(c)) { const s = learn(c, 'science'); note(c, `你照着笔记一页一页地试，学会了${s.n}。`, 'up'); }
-    st.days += n; st.yearLab = st.i; note(c, `${old ? `多出了${CN[n]}年空闲` : `能多安排${n === 2 ? '两' : CN[n]}次`}${canLab(c) ? '，这段时间做实验更容易成' : ''}。`, 'up'); st.ph = 'daily'; } };
+    st.days += n; st.yearLab = st.i; note(c, `${old ? `多出了${n === 2 ? '两' : CN[n]}年空闲` : `能多安排${n === 2 ? '两' : CN[n]}次`}${canLab(c) ? '，这段时间做实验更容易成' : ''}。`, 'up'); st.ph = 'daily'; } };
 }
 const ROADS = { year: yearStep, yearwhat: yearWhat, rumor: rumorStep, eat: eatStep, digest: digestStep, shell: shellStep, lab: labStep, labroll: labRoll, selfup: selfStep, gulp: gulpStep, graft: graftStep, graftroll: graftRoll, ghost: ghostStep, relic: relicStep, prep: prepStep, intel: intelStep, snatch: snatchStep, mendscar: mendStep, arc: c => arcStep(c), trio: c => trioStep(c) };
 function pathStep(c) {
