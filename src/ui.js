@@ -27,7 +27,9 @@ const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield:
 let S = { v: 5, base: null, hero: null, id: 0, picks: [], on: false, auto: false, spd: 0 }, PAST = [];
 let now, segs = [], rim = BONE, ang = 0, phase = 'ready', raf = 0, timer = 0, jump = false, landed = 0, last = '', chained = false, arena = false, deep = false, view = null;
 
-const redo = () => { newChar.boon = S.on ? null : S.boon; return now = replay(S.base, S.picks, S.on); };
+// 点醒开始界面那只眼睛挑好的术式，只管一局。这一局已经转过术式的话，先记着留给下一局
+const nextWish = { get() { try { return localStorage.getItem('jujutsu-wish') || ''; } catch { return ''; } }, set(v) { try { v ? localStorage.setItem('jujutsu-wish', v) : localStorage.removeItem('jujutsu-wish'); } catch {} }, take() { const v = this.get() || (!S.on && now?.c && now.c.tier === undefined ? S.wish : '') || undefined; this.set(''); return v; } };
+const redo = () => { newChar.boon = S.on ? null : S.boon; newChar.wish = S.on ? '' : S.wish || ''; return now = replay(S.base, S.picks, S.on); };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 // 记录太大就从最早的丢起，免得浏览器存不下
 // 剧情里每走一步都把整个角色存一份，下一步从这里接着走
@@ -470,7 +472,7 @@ function curtain() {
   if (c.st.won && flashy()) burst(c.st.ch[c.st.ch.length - 1].flag ? 12 : 8);
   if (S.auto) timer = setTimeout(press, pause());
 }
-function fresh() { S.base = S.hero = null; S.picks = []; S.on = false; S.boon = S.luck = undefined; chained = false; redo(); keep(); show(); if (S.auto && phase === 'ready') spin(); }
+function fresh() { S.wish = nextWish.take(); S.base = S.hero = null; S.picks = []; S.on = false; S.boon = S.luck = undefined; chained = false; redo(); keep(); show(); if (S.auto && phase === 'ready') spin(); }
 function begin() {
   // 同一个角色重走剧情另记一条，上一次的结局还留着
   if (PAST.some(r => r.id === S.id && (r.b || r.p))) { S.id = Date.now(); PAST = [{ id: S.id, h: S.hero, b: null }, ...PAST].slice(0, 60); keepPast(); }
@@ -1147,8 +1149,11 @@ $('b-spd').onclick = () => { S.spd = (S.spd + 1) % 3; keep(); label(); };
 let sure = 0;
 $('b-reset').onclick = () => {
   if ((S.picks.length || S.base) && phase !== 'end' && Date.now() - sure > 2500) { sure = Date.now(); $('b-reset').textContent = '确定？'; setTimeout(() => $('b-reset').textContent = '重来', 2500); return; }
-  sure = 0; shut(); park(); busy(); $('b-reset').textContent = '重来'; $('wheel').classList.remove('swap'); S.auto = false; label(); S.base = S.hero = null; S.picks = []; S.on = false; S.boon = S.luck = undefined; redo(); keep(); show();
+  sure = 0; anew();
 };
+function anew() {
+  shut(); park(); busy(); S.wish = nextWish.take(); $('b-reset').textContent = '重来'; $('wheel').classList.remove('swap'); S.auto = false; label(); S.base = S.hero = null; S.picks = []; S.on = false; S.boon = S.luck = undefined; redo(); keep(); show();
+}
 const shut = () => { $('menu').hidden = true; $('b-menu').setAttribute('aria-expanded', false); };
 $('b-odds').onclick = () => { shut(); odds(); }; $('b-past').onclick = () => { shut(); past(); }; $('b-rct').onclick = () => { shut(); mendPage(); }; $('b-net').onclick = () => { shut(); netPage(); }; $('b-webs').onclick = netPage; $('b-face').onclick = () => { shut(); facesOpen(); };
 $('b-mode').onclick = () => { S.net = S.net === 0 ? 1 : 0; keep(); label(); if (S.on) { $('b-mode').textContent = '下一局生效'; setTimeout(label, 1400); } };
@@ -1157,7 +1162,7 @@ for (const id of ['r-rct', 'd-rct']) { $(id).onclick = mendPage; $(id).onkeydown
 $('b-menu').onclick = () => { if (S.auto) return $('b-auto').onclick(); $('menu').hidden = false; $('b-menu').setAttribute('aria-expanded', true); };
 document.addEventListener('pointerdown', e => { if (!$('menu').hidden && !e.target.closest('#menu,#b-menu')) shut(); });
 document.querySelectorAll('dialog').forEach(d => d.onclick = e => { const b = d.getBoundingClientRect(); if (e.target.closest('[data-close]') || e.target === d && (e.clientX < b.left || e.clientX > b.right)) d.close(); });
-$('past-b').onclick = e => { const b = e.target.closest('[data-id]'), o = b && PAST.find(r => String(r.id) === b.dataset.id); if (!o) return; if (o.id === S.id && S.on && !now.c.st?.end) return $('past').close(); busy(); S.auto = false; label(); $('wheel').classList.remove('swap'); S.id = o.id; S.luck = o.luck; S.boon = o.boon || []; S.hero = o.h; S.base = o.p || o.b || o.h; S.on = !!(o.p || o.b); S.picks = []; if (o.p && o.rule !== RULE) S.base = renew(JSON.parse(JSON.stringify(o.p)), 0); redo(); keep(); $('past').close(); show(); scrollTo(0, 0); };
+$('past-b').onclick = e => { const b = e.target.closest('[data-id]'), o = b && PAST.find(r => String(r.id) === b.dataset.id); if (!o) return; if (o.id === S.id && S.on && !now.c.st?.end) return $('past').close(); busy(); S.auto = false; label(); $('wheel').classList.remove('swap'); S.id = o.id; S.luck = o.luck; S.boon = o.boon || []; S.wish = undefined; S.hero = o.h; S.base = o.p || o.b || o.h; S.on = !!(o.p || o.b); S.picks = []; if (o.p && o.rule !== RULE) S.base = renew(JSON.parse(JSON.stringify(o.p)), 0); redo(); keep(); $('past').close(); show(); scrollTo(0, 0); };
 async function copy(b, t) {
   try { await navigator.clipboard.writeText(t); b.textContent = '已复制'; }
   catch { const p = $('paper'); p.hidden = false; p.value = t; p.focus(); p.select(); b.textContent = '请手动复制'; }
@@ -1233,5 +1238,66 @@ const PATCH_NOTES = [{ v: '1.1', d: '2026.12.27', l: ['优化网状叙事🧐'] 
   $('start-news').onclick = () => { $('news').showModal(); $('start-news').querySelector('i').hidden = true; try { localStorage.setItem('jujutsu-news', VER); } catch {} };
   $('start-go').onclick = () => $('start').close();
   $('start').showModal();
+}
+/* ---------- 点三下大眼睛：眼睛醒过来，挑一局的生得术式 ---------- */
+{
+  const box = $('start'), hit = $('start-eye'), cv = $('start-fx'), still = matchMedia('(prefers-reduced-motion:reduce)'), GROUPS = ['clan', 'special', 'origin', 'strong', 'common'], shade = id => TINT[id] || '#A9BBFF';
+  const lid = id => `<svg viewBox="-38 -20 76 42" aria-hidden="true"><path class="sh" d="M-34 0C-20 13 20 13 34 0M-20 9-24 16M0 11V19M20 9 24 16"/><g class="op"><path d="M-34 0C-20-19 20-19 34 0C20 19-20 19-34 0Z" fill="#F6F2E6"/><circle r="13" fill="${shade(id)}" stroke="#000" stroke-width="2.5"/><path d="M0-10 3 0 0 10-3 0Z"/></g></svg>`;
+  let taps = 0, tm = 0, busyEye = false, want = '';
+  const mine = () => (now?.c?.tier === undefined && !S.on ? S.wish : '') || nextWish.get();
+  const badge = () => { const a = artById(mine()); $('start-wish').textContent = a ? a.n : ''; box.style.setProperty('--iris', a ? shade(a.id) : '#5CEBFF'); };
+  const early = () => !S.on && now?.c?.tier === undefined;
+  function list() {
+    $('wish-b').innerHTML = GROUPS.map(t => `<h3>${ART_TIERS[t].n}</h3><div class="arts">${artsIn(t).map(a => `<button data-art="${a.id}" style="--c:${shade(a.id)}" aria-pressed="${a.id === want}">${lid(a.id)}<b>${a.n}</b></button>`).join('')}</div>`).join(''); foot();
+  }
+  function foot() {
+    const a = artById(want), f = $('wish-f'); f.hidden = !a; if (!a) return; f.style.setProperty('--c', shade(a.id));
+    f.innerHTML = `<b>${a.n}</b><small>${a.by || ''}</small><p>${a.d}</p><div>${early() ? '<button data-do="now">就要它</button>' : `<button data-do="new">开一局新的</button><button data-do="keep">留到下一局</button>`}${mine() === a.id ? '<button data-do="off">不要了</button>' : ''}</div>`;
+  }
+  $('wish-b').onclick = e => { const b = e.target.closest('[data-art]'); if (!b) return; want = b.dataset.art; $('wish-b').querySelectorAll('[data-art]').forEach(x => x.setAttribute('aria-pressed', x === b)); foot(); };
+  $('wish-f').onclick = e => {
+    const d = e.target.closest('[data-do]')?.dataset.do; if (!d) return;
+    if (d === 'off') { nextWish.set(''); if (early()) { S.wish = undefined; redo(); keep(); show(); } want = ''; }
+    else if (d === 'now') { nextWish.set(''); S.wish = want; redo(); keep(); show(); }
+    else { nextWish.set(want); if (d === 'new') { anew(); $('start-go').textContent = '开始游戏'; } }
+    badge(); $('wish').close();
+  };
+  const openWish = () => { want = mine(); list(); const w = $('wish'); w.showModal(); w.scrollTop = 0; if (!still.matches) { const r = hit.getBoundingClientRect(), x = r.left + r.width / 2 - w.getBoundingClientRect().left, y = r.top + r.height / 2; w.animate([{ clipPath: `circle(0 at ${x}px ${y}px)` }, { clipPath: `circle(150% at ${x}px ${y}px)` }], { duration: 520, easing: 'cubic-bezier(.3,0,.2,1)' }); } };
+  // 闭眼，表盘倒着转起来，四周的光全被吸进去，猛地睁开，最后钻进瞳孔里
+  function wake() {
+    busyEye = true; box.dataset.tap = ''; if (still.matches) { box.classList.add('awake'); busyEye = false; return openWish(); }
+    const T = 2900, g = cv.getContext('2d'), k = Math.min(1.5, devicePixelRatio || 1), W = box.clientWidth, H = box.clientHeight, o = box.getBoundingClientRect(), r = hit.getBoundingClientRect(), X = r.left - o.left + r.width / 2, Y = r.top - o.top + r.height / 2, R = r.width / 2, M = Math.hypot(W, H), TAU = Math.PI * 2;
+    cv.width = W * k; cv.height = H * k; cv.hidden = false;
+    let s0 = 77; const rnd = () => (s0 = s0 * 16807 % 2147483647) / 2147483647, sg = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a))), out = q => 1 - (1 - q) ** 3, at = (l, a) => [X + Math.cos(a) * l, Y + Math.sin(a) * l];
+    const LINES = Array.from({ length: 70 }, () => [rnd() * TAU, rnd(), .5 + rnd(), rnd()]), CR = Array.from({ length: 11 }, (_, i) => { let a = i / 11 * TAU + rnd() * .4; return Array.from({ length: 8 }, (_, j) => at(R * (1.02 + j * .36), a += (rnd() - .5) * .16 * (j > 0))); }), SH = Array.from({ length: 34 }, () => [rnd() * TAU, .5 + rnd(), 8 + rnd() * 24, rnd() * 6, Math.floor(rnd() * 4)]), COL = ['#F6F2E6', '#5CEBFF', '#8F3DFF', '#FF3B30'];
+    const poly = (P, f, w) => { g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); if (w) { g.lineJoin = 'round'; g.strokeStyle = '#000'; g.lineWidth = w; g.stroke(); } g.fillStyle = f; g.fill(); }, OPEN = .5;
+    const lidA = box.querySelector('.lid').animate([{ transform: 'none', offset: 0 }, { transform: 'scaleY(.04)', offset: .06 }, { transform: 'scaleY(.04)', offset: OPEN - .012, easing: 'cubic-bezier(.1,1.5,.4,1)' }, { transform: 'scale(1.42)', offset: OPEN + .05 }, { transform: 'scale(1.22)', offset: OPEN + .14 }, { transform: 'scale(1.22)', offset: 1 }], { duration: T });
+    const spinA = box.querySelector('.turn').animate([{ transform: 'none', offset: 0 }, { transform: 'none', offset: .12, easing: 'cubic-bezier(.7,0,.9,.6)' }, { transform: 'rotate(-1080deg)', offset: OPEN, easing: 'cubic-bezier(.1,.7,.3,1)' }, { transform: 'rotate(-1440deg)', offset: 1 }], { duration: T });
+    const camA = box.querySelector('.dial').animate([0, .1, .2, .3, .4, .46, OPEN].map((t, i) => ({ transform: `translate(${i % 2 ? i * 1.3 : -i * 1.3}px,${i % 3 ? -i : i}px) scale(${1 - .02 * i})`, offset: t })).concat([{ transform: 'scale(1.14)', offset: OPEN + .03 }, { transform: 'none', offset: OPEN + .14 }, { transform: 'none', offset: .8, easing: 'cubic-bezier(.7,0,1,.6)' }, { transform: 'scale(2.6)', offset: 1 }]), { duration: T });
+    const t0 = performance.now(); let opened = false;
+    const tick = t => {
+      const p = Math.min(1, (t - t0) / T); if (!box.open) { [lidA, spinA, camA].forEach(a => a.cancel()); cv.hidden = true; busyEye = false; return; }
+      if (p >= OPEN && !opened) { opened = true; box.classList.add('awake'); }
+      g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
+      const dark = p < OPEN ? .82 * sg(p, .02, .2) : 0; if (dark) { g.globalAlpha = dark; g.fillStyle = '#04040C'; g.beginPath(); g.rect(0, 0, W, H); g.arc(X, Y, R * 1.9, 0, TAU, true); g.fill(); g.globalAlpha = 1; }
+      if (p > .12 && p < OPEN) { const q = sg(p, .12, OPEN); for (const [a, d, v, c] of LINES) { const u = (q * q * 5 * v + d) % 1, l = R * 1.1 + (M * .72) * (1 - u) ** 1.5, len = (18 + 120 * q) * (.4 + u), a1 = a + u * .7, w = (1 + 4.5 * u) * (.4 + q); g.globalAlpha = Math.min(1, u * 5) * q ** .5; poly([at(l + len, a1 - .06), at(l, a1 + w / l), at(l - 6, a1), at(l, a1 - w / l)], c < .16 ? '#FF3B30' : c < .55 ? '#5CEBFF' : '#F6F2E6'); } g.globalAlpha = 1; }
+      const cq = sg(p, .2, .48), cf = 1 - sg(p, OPEN + .02, OPEN + .16); if (cq > 0 && cf > 0) for (const P of CR) { const n = cq * 7, L = P.filter((_, i) => i <= n); if (n < 7) { const i = Math.floor(n), f = n - i; L.push([P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f]); } for (const [w, c] of [[9, '#000'], [3.2, '#fff']]) { g.globalAlpha = cf; g.beginPath(); L.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.strokeStyle = c; g.lineWidth = w; g.lineJoin = 'miter'; g.stroke(); } } g.globalAlpha = 1;
+      const u = sg(p, OPEN, .82); if (u > 0) {
+        if (u < 1) { const n = Math.floor(p * 40); for (let i = 0; i < 46; i++) { const a = (i + ((n * 7 + i * 13) % 10) / 10) / 46 * TAU, l = M * (.36 + ((i * 37 + n * 11) % 17) / 60) + M * .5 * u, w = .012 + ((i * 29) % 7) / 500; g.globalAlpha = (1 - u) ** .6; poly([at(l, a), at(M * 1.2, a - w), at(M * 1.2, a + w)], i % 6 ? '#F6F2E6' : '#5CEBFF'); } g.globalAlpha = 1;
+          for (const [a, v, z, sp, c] of SH) { const e = out(sg(u, 0, .8)), [x, y] = at(R * 1.2 + M * .5 * v * e, a), m = z * (1 - sg(u, .3, .85)), q = sp + u * 9; if (m > 1) poly([[x + Math.cos(q) * m * 1.5, y + Math.sin(q) * m * 1.5], [x + Math.cos(q + 2.1) * m, y + Math.sin(q + 2.1) * m], [x + Math.cos(q + 4) * m * .8, y + Math.sin(q + 4) * m * .8]], COL[c], 5); }
+          for (let i = 0; i < 4; i++) { const v = sg(u, i * .09, .6 + i * .09); if (v <= 0 || v >= 1) continue; g.globalAlpha = 1 - v; for (const [w, c] of [[22, '#000'], [11, i % 2 ? '#fff' : '#5CEBFF']]) { g.beginPath(); g.arc(X, Y, R + M * .7 * out(v), 0, TAU); g.strokeStyle = c; g.lineWidth = w * (1 - v * .6); g.stroke(); } } g.globalAlpha = 1; }
+        const fl = 1 - sg(u, 0, .16); if (fl > 0) { g.globalAlpha = fl; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+      }
+      const z = sg(p, .84, 1) ** 2.2; if (z > 0) { g.beginPath(); g.arc(X, Y, R * .12 + M * z, 0, TAU); g.fillStyle = '#0B0B0F'; g.fill(); g.lineWidth = 9 * (1 - z); g.strokeStyle = '#5CEBFF'; if (z < 1) g.stroke(); }
+      if (p < 1) return requestAnimationFrame(tick); openWish(); setTimeout(() => { cv.hidden = true; busyEye = false; }, 540);
+    };
+    requestAnimationFrame(tick);
+  }
+  hit.onclick = () => {
+    if (busyEye) return; clearTimeout(tm); taps++; box.dataset.tap = taps; tm = setTimeout(() => { taps = 0; box.dataset.tap = ''; }, 1400);
+    if (taps > 2) { taps = 0; clearTimeout(tm); return wake(); }
+    if (!still.matches) box.querySelector('.dial').animate([0, -1, 1, -.6, .4, 0].map(m => ({ transform: `translate(${m * 7 * taps}px,${-m * 3 * taps}px) rotate(${m * 1.6 * taps}deg)` })), { duration: 300 });
+  };
+  badge();
 }
 }

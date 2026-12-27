@@ -20,6 +20,8 @@ const BOONS = [
 ];
 const OFFER = BOONS.filter(b => !b.gone).sort((a, b) => (a.id === 'cicada') - (b.id === 'cicada'));
 // 先前安排过的开局：头两道刻印定死是无下限和十种影法术。现在不再给了，正走着的那一局照旧
+// 开局前自己挑好的术式，只管出生时抽的那一回
+const wished = c => c.wish && !c.st ? ['common', 'strong', 'clan', 'special', 'origin'].find(t => artsIn(t).some(a => a.id === c.wish)) : '', artsIn = t => t === 'origin' ? Object.values(ARTS.origin) : ARTS[t];
 const FATE_ART = ['infinity', 'shadow'], fated = c => !!c.boon?.includes('pair');
 const blessed = (c, id) => !!c.boon?.includes(id), noRct = c => c.kind?.id === 'corpse' || !!c.heaven;
 // 天赋给的本事用不上的时候，改成涨体质或者体术
@@ -68,7 +70,7 @@ const sexStep = c => ({ key: 'sex', title: '抽取性别', ask: { curse: '咒灵
 const ageStep = c => ({ key: 'age', title: c.kind.id === 'curse' ? '诞生了多久' : c.kind.id === 'corpse' ? '做好了多久' : '抽取年龄', ask: c.kind.id === 'curse' ? '活得越久咒力越厚，刚诞生的长得最快。' : c.kind.id === 'corpse' ? '用得越久越顺手，刚做好的学得最快。' : c.branch.id === 'vessel' ? '看看住在你身体里的那个人是哪一年死的。' : c.branch.id === 'student' && !oldAge(c) ? '高专的学生都在十五到十九岁之间。' : '年纪越轻长得越快，年纪越大手越稳，身子骨也越经不起折腾。', list: ageList(c), put: o => { c.age = Math.max(0, o.y - livedOf(c)); } });
 
 function newChar() {
-  return { boon: newChar.boon || [], raw: {}, pend: {}, shift: null, kind: null, branch: null, clan: undefined, tier: undefined, art: undefined, seals: undefined, xtier: null, lost: null, has: undefined, trait: undefined, heaven: undefined, stats: {}, want: undefined, skills: [], era: null, log: [] };
+  return { boon: newChar.boon || [], ...(newChar.wish ? { wish: newChar.wish } : {}), raw: {}, pend: {}, shift: null, kind: null, branch: null, clan: undefined, tier: undefined, art: undefined, seals: undefined, xtier: null, lost: null, has: undefined, trait: undefined, heaven: undefined, stats: {}, want: undefined, skills: [], era: null, log: [] };
 }
 
 // 某项属性受到的倾向，以及是谁造成的
@@ -256,14 +258,14 @@ function nextStep(c) {
     return { key: 'clan', title: '抽取家族', ask: nara ? '菅原道真还没有出生，这个年代也就没有五条家。' : elder ? '高层的位子几乎全攥在御三家手里。' : '多数术师出身普通，抽中御三家的机会不大。', list: CLANS.filter(o => !(nara && o.id === 'gojo')).map(o => ({ ...o, w: W[o.id], d: say(o) })), put: o => c.clan = o };
   }
   if (c.tier === undefined) {
-    const W = fated(c) ? { clan: 1 } : ART_W[artKey(c)];
+    const mineT = wished(c), W = mineT ? { [mineT]: 1 } : fated(c) ? { clan: 1 } : ART_W[artKey(c)];
     return {
-      key: 'tier', title: '抽取生得术式', ask: c.clan && ARTS.clan.some(a => a.clan === c.clan.id) ? c.clan.n + '的血脉让相传术式的格子变大了。' : '术式是刻在身体里的，先看你有没有，再看是哪个档次。',
+      key: 'tier', title: '抽取生得术式', ask: mineT ? '你把眼睛点醒的时候，术式就已经定下来了。' : c.clan && ARTS.clan.some(a => a.clan === c.clan.id) ? c.clan.n + '的血脉让相传术式的格子变大了。' : '术式是刻在身体里的，先看你有没有，再看是哪个档次。',
       list: Object.keys(W).map(id => ({ id, ...ART_TIERS[id], w: W[id] * (id === 'none' && blessed(c, 'twin') ? .4 : 1) })), put: o => { c.tier = o.id; if (o.id === 'none') c.art = null; },
     };
   }
   if (c.art === undefined) return {
-    key: 'art', title: '抽取' + ART_TIERS[c.tier].n, ask: ART_TIERS[c.tier].d, list: fated(c) ? ARTS.clan.filter(a => a.id === FATE_ART[0]) : artList(c),
+    key: 'art', title: '抽取' + ART_TIERS[c.tier].n, ask: ART_TIERS[c.tier].d, list: wished(c) ? artsIn(c.tier).filter(a => a.id === c.wish).map(a => thenD(c, a)) : fated(c) ? ARTS.clan.filter(a => a.id === FATE_ART[0]) : artList(c),
     put: o => { c.art = o; if (o.built) c.skills.push({ ...SKILLS.find(s => s.id === 'domain'), free: 1 }); },
   };
   // 有术式的人接着看身上有几道刻印，多出来的每一道都再抽一个
@@ -274,7 +276,7 @@ function nextStep(c) {
       list: SEALS.map((o, i) => ({ ...o, w: i ? o.w * sealRate(c) : o.w })).filter((o, i) => i || !fated(c)), put: o => { c.seals = SEALS.findIndex(x => x.id === o.id); },
     };
     if (extra < c.seals) {
-      const W = ART_W[artKey(c)], due = fated(c) && !extra, pool = t => due ? ARTS.clan.filter(a => a.id === FATE_ART[1]) : artList({ ...c, tier: t }).filter(a => !hasArt(c, a.id));
+      const W = ART_W[artKey(c)], due = fated(c) && !extra, pool = t => due ? ARTS.clan.filter(a => a.id === FATE_ART.find(x => x !== c.art.id && (c.wish || x !== FATE_ART[0]))) : artList({ ...c, tier: t }).filter(a => !hasArt(c, a.id));
       if (!c.xtier) return { key: 'xtier', title: `第${nth}道刻印是什么档次`, ask: '多出来的刻印也是先看档次，再抽具体是哪一个。', list: (due ? ['clan'] : Object.keys(W).filter(id => id !== 'none' && pool(id).length)).map(id => ({ id, ...ART_TIERS[id], w: W[id] || 1 })), put: o => { c.xtier = o.id; } };
       return { key: 'xart', title: `抽取第${nth}个生得术式`, ask: ART_TIERS[c.xtier].d, list: pool(c.xtier), put: o => { c.arts = [...(c.arts || []), o.id]; c.xtier = null; } };
     }
@@ -286,7 +288,7 @@ function nextStep(c) {
       list: [{ id: 'yes', n: '有', w: r, t: 9, d: '抽中了，接着看是哪一种。' }, { id: 'no', n: '没有', w: 100 - r, t: 3, d: '没有特殊体质，后面全靠属性和技巧。' }],
     };
   }
-  if (c.trait === undefined) return { key: 'trait', title: '抽取特殊体质', ask: '抽中之后，后面的属性转盘多半会跟着改变。', list: traitList(c).filter(o => !fated(c) || o.id !== 'heaven'), put: o => { c.trait = o; if (o.id !== 'heaven') settle(c); } };
+  if (c.trait === undefined) return { key: 'trait', title: '抽取特殊体质', ask: '抽中之后，后面的属性转盘多半会跟着改变。', list: traitList(c).filter(o => !(fated(c) || wished(c)) || o.id !== 'heaven'), put: o => { c.trait = o; if (o.id !== 'heaven') settle(c); } };
   if (c.trait?.id === 'heaven' && !c.heaven) return {
     key: 'heaven', title: '天与咒缚补给了哪一头', ask: '补肉体就拿走咒力，补咒力就拿走肉体。', list: HEAVEN,
     put: o => { c.heaven = o; if (o.id !== 'force') { if (c.art) c.lost = c.art; c.art = null; c.arts = undefined; c.skills = []; } settle(c); },
