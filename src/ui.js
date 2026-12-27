@@ -593,7 +593,7 @@ const SAME = {}; for (const k in WHO) if (!/^ghost/.test(k)) SAME[WHO[k].n] ||= 
 const gojoLook = id => { const c = now?.c, t = c?.st ? whenOf(c) : 0; if (id === 'gojo06' || t >= 2004 && t < 2009) return 'gojo_young'; if (t && t < 2004) return 'gojo_child'; if (id === 'gojo24' || t >= WHEN.shinjuku && t < 2020) return 'gojo_shinjuku'; return t && (flagged(c, 'gojofree') || c.st.flags?.includes('五条悟没有被封印')) ? 'gojo_white' : 'gojo'; };
 const faceId = i => { const id = FOE[i]?.who || i; return SAME[WHO[id]?.n || FOE[id]?.nm || FOE[id]?.n] || id; }, faceOf = id => { const k = faceId(id), late = k === SAME['禅院真希'] && now?.c?.st && whenOf(now.c) >= WHEN.shibuya; return FACE[k] || useArt && (late && FACE0.maki_late || id === 'sukunaT' && FACE0.sukuna_ten || k === 'gojo' && FACE0[gojoLook(id)] || (id === 'geto06' || id === 'geto07' || id === 'geto' && now?.c?.st && whenOf(now.c) < WHEN.geto) && FACE0.geto_young || k === SAME['羂索'] && now?.c?.st && Math.floor(whenOf(now.c) / 100) === 18 && FACE0.kamo_meiji || FACE0[k]) || ''; }, thumb = id => { const s = faceOf(id); return s ? `<img class="fc" src="${s}" alt="">` : ''; };
 // 自带头像原本朝哪边：打起来我方要朝右看、对面朝左看，反了的就翻过来。正脸的不动
-const LOOK_L = new Set('k_dog k_dog_b k_agito k_elephant k_hare geto toji utahime ijichi naobito mai yaga riko yuki naoya kirara higuruma kashimo hakari kamoN maki_late kusakabe shoko k_tiger k_nue k_orochi k_deer jinichi ogi nobu kenjaku24 geto_young kamo_meiji uraume todo panda86 hanami miwa momo mecha ino nanako haruta juzo larue kong eso yorozu uro yuka amai gojo_child gojo_young gojo_white gojo_shinjuku'.split(' ')), LOOK_R = new Set('sukuna nobara maki mahito meimei'.split(' '));
+const LOOK_L = new Set('k_dog k_dog_b k_dog_h k_agito k_elephant k_hare geto toji utahime ijichi naobito mai yaga riko yuki naoya kirara higuruma kashimo hakari kamoN maki_late kusakabe shoko k_tiger k_nue k_orochi k_deer jinichi ogi nobu kenjaku24 geto_young kamo_meiji uraume todo panda86 hanami miwa momo mecha ino nanako haruta juzo larue kong eso yorozu uro yuka amai gojo_child gojo_young gojo_white gojo_shinjuku'.split(' ')), LOOK_R = new Set('sukuna nobara maki mahito meimei'.split(' '));
 Fx.face = id => { const s = id === 'k_dog_h' ? faceOf(id) || faceOf('k_dog_b') : faceOf(id); if (!s) return null; const k = Object.keys(FACE0).find(k => FACE0[k] === s); return { src: s, left: LOOK_L.has(k), right: LOOK_R.has(k) }; };
 function dress(e, id) {
   const s = faceOf(id), g = e?.querySelector(':scope > g:last-of-type'); if (!g) return; let f = g.querySelector('.face'); e.classList.toggle('pic', !!s); if (!s) return f?.remove();
@@ -676,7 +676,7 @@ function form() {
 }
 addEventListener('resize', () => requestAnimationFrame(form));
 function field(c, f, v) {
-  for (const id of [...tamedOf(c), 'k_dog_b', 'k_dog_h']) Fx.warm(id);
+  for (const id of [...tamedOf(c), 'k_dog_b', 'k_dog_h', 'k_well']) Fx.warm(id);
   const box = $('duo'), A = f.foes.map((u, i) => i).filter(i => !v.foes[i].off), k = A.length, P = v.pals.map((p, i) => i).filter(i => v.pals[i].hp > 0 || !v.pals[i].off && field.pals?.includes(i) && phase === 'play'), key = [S.id, A.map(i => i + f.foes[i].nm + (v.foes[i].fit ? '*' : '')), P.map(i => v.pals[i].nm || f.pals[i].id), f.pals.length, v.wild ? 'w' : ''].join('|');
   if (field.key === key && box.childElementCount > 1) return form(); field.key = key; field.pals = P;
   const cap = nm => `<span class="cap"><s><i></i></s><b>${esc(nm)}</b><em></em></span>`;
