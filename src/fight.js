@@ -479,13 +479,12 @@ const relicOf = (c, a) => (c.gear || []).find(g => g.a === a && !g.bad);
 const foesUp = f => f.foes.map((_, i) => i).filter(i => f.foes[i].hp > 0), palOk = (f, i) => f.pals[i]?.hp > 0 && !f.pals[i].off, palsUp = f => f.pals.map((_, i) => i).filter(i => palOk(f, i)), aimAt = f => f.foes[f.at];
 // 场上的式神和场上的人分开算，各站两个
 const packOf = f => palsUp(f).filter(i => SK[f.pals[i].id]), folkOf = f => palsUp(f).filter(i => !SK[f.pals[i].id] && !isDoll(f.pals[i])), dollsUp = f => palsUp(f).filter(i => isDoll(f.pals[i]));
-// 一轮的顺序：你出一招，队友跟一招，对手再动手，他们多出来的招摊到你每一招后面。有队友在场，对手得分出手来对付队友
+// 一轮的顺序：你出一招，队友跟一招，对手再动手，他们多出来的招摊到你每一招后面。队友只影响对手选谁为目标，不增加出手次数
 // 飞掠：自己的招全挪到前面
 const rush = q => [...q.filter(s => s === 'me'), ...q.filter(s => s !== 'me')];
 function lineup(f) {
   const A = foesUp(f), P = palsUp(f), W = f.wild?.hp > 0, left = A.map(i => Math.max(0, f.foes[i].m - f.foes[i].numb)), acts = [], q = [], n = f.daze ? 0 : Math.max(1, f.n + (geared(f) ? 1 : 0) - (f.slow || 0)), pal = P.flatMap(i => f.pals[i].grand ? ['p' + i, 'p' + i] : 'p' + i), turn = P.length > 2 ? [...P.slice(f.r % P.length), ...P.slice(0, f.r % P.length)] : [...P], other = turn.sort((a, b) => (SK[f.pals[b].id]?.bait || 0) - (SK[f.pals[a].id]?.bait || 0)).concat(W ? 'w' : []); A.forEach(i => f.foes[i].numb = 0); f.daze = f.slow = 0;
   for (let g = 0; g < 4; g++) A.forEach((i, j) => { if (left[j]-- > 0) acts.push(i); });
-  if (acts.length) for (let j = 0; j < Math.min(2, P.filter(i => !f.pals[i].grand && !isDoll(f.pals[i])).length + (P.some(i => isDoll(f.pals[i])) ? 1 : 0)) && acts.length < 5; j++) acts.push(A[j % A.length]);
   const big = P.find(i => f.pals[i].grand), L = acts.map((i, j) => { const to = j % 2 ? other[j >> 1] ?? big : undefined; return 'f' + i + (to !== undefined ? '>' + to : W ? '>w' : ''); });
   if (f.first === 'foe' && L.length) q.push(L.shift());
   for (let i = 0; i < n; i++) { const k = n - i; q.push('me', ...pal.splice(0, Math.ceil(pal.length / k)), ...L.splice(0, k > 1 ? Math.max(1, Math.floor(L.length / k)) : L.length)); }
@@ -493,7 +492,7 @@ function lineup(f) {
   if (!n) q.push(...pal, ...L); if (W) q.push('w');
   return f.fly ? rush(q) : q;
 }
-// 自己这边算上同时施术，对手那边算上为了对付队友多出来的。已经打完了就按他站着的时候算
+// 自己这边算上同时施术，对手按自身招数计算。已经打完了就按他站着的时候算
 const tempoOf = (K, f) => { const g = cloneF(f), out = !foesUp(f).length; g.foes.forEach(u => { u.numb = 0; if (out && !u.off) u.hp = 1; }); g.daze = 0; return { me: f.n + (geared(f) ? 1 : 0) + K.casts, more: K.casts, foe: lineup(g).filter(s => s[0] === 'f').length }; };
 const myLeft = f => f.q.filter(s => s === 'me').length;
 // 选中的那个倒下了，就换成剩下的人里血最少的
