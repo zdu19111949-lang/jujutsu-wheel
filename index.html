@@ -5101,12 +5101,14 @@ const restStride = c => { const s = lifeSpan(c), l = restLeft(c), R = c.st.rest;
 function restStep(c) {
   const st = c.st, l = restLeft(c), age = Math.round(trueAge(c)), E0 = st.end0; delete st.yearLab;
   if (l < 1) { const many = sum(Object.values(c.lab || {})) > 2; if (many) finale(c, '研究了一辈子', `你活到了${age}岁，最后一个冬天还在改笔记。你留下来的本子装了满满三大箱，后来的术师做实验之前都要先翻一遍。`, 12); else finale(c, '寿终正寝', `你活到了${age}岁，夜里睡着以后没有再醒过来。送葬的队伍从你家门口一直排到了街口。`, 9); st.end.over = 1; return storyNext(c); }
-  const y = restStride(c), far = canLive(c), L = [{ id: 'go', n: '接着活', t: 11, w: 60, go: `再花${y === 100 ? '一百' : y === 2 ? '两' : CN[y] || y}年`, h: `先转${l === Infinity ? '这一百年' : '今年'}有没有特殊事件，再安排做什么` }, far && { id: 'live', n: '活到后面的年代', s: '后面的年代', t: 13, w: 20, go: '活到后面的年代', h: `够你走到${reachEras(c).pop().n}` }, { id: 'stop', n: '就过到这里', t: 5, w: 20, go: '就过到这里', h: `结局还是${E0.n}` }].filter(Boolean);
+  // 上一段日子已经活到了后面的年代，直接接上那边的剧情
+  if (st.rest.to) { st.to = st.rest.to; st.gapY = Math.max(1, st.rest.gap); note(c, `你一直活到了${byId(ERAS, { id: st.to }).n}。`, 'up'); jumpEra(c); return storyNext(c); }
+  const nx = canLive(c) && reachEras(c).reduce((a, b) => b.y < a.y ? b : a), w0 = restStride(c), meet = nx && nx.y - whenOf(c) <= w0 ? nx : null, y = meet ? Math.max(1, Math.round(nx.y - whenOf(c))) : w0, far = canLive(c), L = [{ id: 'go', n: '接着活', t: 11, w: 60, go: `再花${y === 100 ? '一百' : y === 2 ? '两' : CN[y] || y}年${meet ? `，走到${meet.n}` : ''}`, h: `先转${l === Infinity ? meet ? '这些年' : '这一百年' : '今年'}有没有特殊事件，再安排做什么${meet ? `，过完就到${meet.n}了` : ''}` }, far && { id: 'live', n: '活到后面的年代', s: '后面的年代', t: 13, w: 20, go: '活到后面的年代', h: `够你走到${reachEras(c).pop().n}` }, { id: 'stop', n: '就过到这里', t: 5, w: 20, go: '就过到这里', h: `结局还是${E0.n}` }].filter(Boolean);
   return { key: 'rest', head: '余生', title: '余生', btn: '剩下的日子', ms: .6, ask: '', askPick: l === Infinity ? '你不会老死，日子还长着。' : `你${age}岁了，还能活${l}年。`, list: L, pick: L, put: o => {
-    if (o.id === 'live') { st.ph = 'live'; return; } if (o.id === 'stop') { finale(c, E0.n, E0.d, E0.t); return; } st.rest.y += y; st.ph = 'year'; } };
+    if (o.id === 'live') { st.ph = 'live'; return; } if (o.id === 'stop') { finale(c, E0.n, E0.d, E0.t); return; } st.rest.y += y; if (meet) { st.rest.to = meet.id; st.rest.gap = st.rest.y; } st.ph = 'year'; } };
 }
 function yearStep(c) {
-  const st = c.st, k = canLab(c) ? 60 : 48; const T = (st.rest && restLeft(c) === Infinity ? '这一百年' : '今年') + '有没有特殊事件'; return { key: 'year', title: T, btn: T, ms: .7, ask: '有的话，能多出几次做研究的工夫。', list: [{ id: 'yes', n: '有', t: 12, w: k }, { id: 'no', n: '没有', t: 3, w: 100 - k }], put: o => {
+  const st = c.st, k = canLab(c) ? 60 : 48; const T = (st.rest && restLeft(c) === Infinity ? st.rest.to ? '这些年' : '这一百年' : '今年') + '有没有特殊事件'; return { key: 'year', title: T, btn: T, ms: .7, ask: '有的话，能多出几次做研究的工夫。', list: [{ id: 'yes', n: '有', t: 12, w: k }, { id: 'no', n: '没有', t: 3, w: 100 - k }], put: o => {
     if (!st.rest) { st.ph = 'daily'; return; } if (o.id === 'yes') { st.ph = 'yearwhat'; return; } note(c, `到${Math.round(trueAge(c))}岁为止，日子和往年没有什么两样。`); st.days = restLeft(c) === Infinity ? 2 : 1; st.next = 'rest'; st.ph = 'daily'; } };
 }
 function yearWhat(c) {
@@ -6012,6 +6014,13 @@ function monthList(c) {
 function deepen(r) { r.lv = Math.min(3, r.lv + 1); if (r.lv >= 2 && ['pal', 'debt', 'respect', 'use', 'fan', 'meal', 'client'].includes(r.k)) r.k = 'partner'; else if (r.lv >= 3 && r.k === 'partner') r.k = 'friend'; }
 
 /* ---------- 下一步 ---------- */
+// 活到了 st.to 那个年代，把后面的剧情接上去
+function jumpEra(c) {
+  const st = c.st; delete st.rest; delete st.end0;
+  st.age = (st.age || 0) + st.gapY; st.land = 1; st.hurt = 0; st.fight = null; st.ev = null;
+  if (c.kind.id !== 'curse' && c.kind.id !== 'corpse' && (foreverOf(c) || labLv(c, 'life'))) c.branch = { id: 'ancient', n: `活了${longFor(st.age)}的术师`, t: 10 };
+  const seen = new Set(st.path.slice(0, st.i + 1)); st.path = [...st.path.slice(0, st.i + 1), ...pathOf(st.to).filter(id => id === 'pact' || !seen.has(id))]; st.ph = 'turn';
+}
 function storyNext(c) {
   callGhosts(c); if (!c.shiki && hasArt(c, 'shadow')) c.shiki = ['k_dog'];
   // 身上每多一道刻印咒操加两级，还没给过的在这里补上
@@ -6053,11 +6062,8 @@ function storyNext(c) {
         } };
     }
     case 'ages': return { key: 'ages', title: `这${longFor(st.gapY)}怎么过的`, btn: '这些年', ms: .7, ask: '', list: AGES[foreverOf(c) || (labLv(c, 'life') ? 'lab' : 'old')], put: o => {
-      delete st.rest; delete st.end0; note(c, o.d); ageUp(c, o.up, st.gapY); st.age = (st.age || 0) + st.gapY; st.land = 1; st.hurt = 0; st.fight = null; st.ev = null;
-      if (c.kind.id !== 'curse' && c.kind.id !== 'corpse' && (foreverOf(c) || labLv(c, 'life'))) c.branch = { id: 'ancient', n: `活了${longFor(st.age)}的术师`, t: 10 };
-      const seen = new Set(st.path.slice(0, st.i + 1)); st.path = [...st.path.slice(0, st.i + 1), ...pathOf(st.to).filter(id => id === 'pact' || !seen.has(id))]; st.ph = 'turn';
+      note(c, o.d); ageUp(c, o.up, st.gapY); jumpEra(c);
     } };
-
     case 'daily': {
       if (st.hurt) return { key: 'daily', title: '养伤', btn: '养伤', ms: .6, ask: '上一战伤得太重，这段时间只能躺着。', list: (HURT_X[c.kind.id] || HURT).map(o => ({ ...o })), put: o => { note(c, o.d); st.hurt = 0; apply(c, o.up); spent(c, 1); } };
       if (st.rest) { const L = restPlans(c); return { key: 'daily', head: '余生', title: '余生', btn: '做点什么', ms: .6, ask: '', askPick: `你${Math.round(trueAge(c))}岁，打算做什么？${st.days > 1 ? `还能安排${('零一两三四五六七八九'[st.days] || st.days)}次。` : ''}`, list: L, pick: L, put: o => { if (o.via === 'idle') { note(c, '你什么都没有做，每天晒太阳，看街上的人来来往往。'); return spent(c); } if (o.via === 'sci') { st.ph = 'sci'; return; } goPlan(c, o); } }; }
@@ -7823,7 +7829,7 @@ const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parse
 const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, hold: 800 }, { n: '瞬间', ms: 0, hold: 60 }];
 const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
 // RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
-const RULE = 46, KEY = 'jujutsu-wheel-5', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
+const RULE = 47, KEY = 'jujutsu-wheel-5', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
 
 // 这几个转盘接在上一个后面自己转，不用再点
 const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield']);
