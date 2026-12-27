@@ -1,0 +1,1225 @@
+{
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const TAU = Math.PI * 2, BONE = '#F6F2E6';
+// 每一档的颜色：格子底色、格子文字、面板文字。从深蓝一路升温，过了紫、玫红、红、橙，到超特是金色，超特之上越烧越白，最后烧成冰蓝
+const FILL = ['#292B31', '#2C344F', '#34437B', '#3953A8', '#3B64D8', '#457EEA', '#7074F2', '#8E5EF4', '#B74EED', '#F247A8', '#FB3D3E', '#FF8526', '#FDC42A', '#FEDF80', '#FCE9A8', '#FBF2D1', '#F8F7EE', '#E3F8FA', '#D1F7FD', '#BFF5FE', '#B0F1FF', '#A3EEFF'];
+const FILL2 = ['#1E2026', '#222842', '#2A376B', '#2F4797', '#3257C5', '#3B70D7', '#6467DE', '#8152E0', '#A743DA', '#DF3C9A', '#E73134', '#ED7815', '#ECB620', '#EED176', '#ECDB9D', '#EBE3C3', '#E9E8E0', '#D5E9EB', '#C3E7ED', '#B2E5EE', '#9FE3F1', '#8BE0F4'];
+const ON = ['#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#000', '#000', '#000', '#000', '#000', '#000', '#000', '#000', '#000', '#000', '#000'];
+const INK = ['#8C8F99', '#9198AB', '#909DC5', '#89A0DA', '#80A2F3', '#81AEFA', '#9AA0FF', '#B495FF', '#CC90FF', '#FE83C1', '#FF635F', '#FFA05C', '#FFCD53', '#FEDF80', '#FCE9A8', '#FBF2D1', '#F8F7EE', '#E3F8FA', '#D1F7FD', '#BFF5FE', '#B0F1FF', '#A3EEFF'];
+// 属性和评级按档位上色。别的名字一律是灰白，特级以上才带颜色，不然满屏都是彩字
+const GREY = ['#8C8E9B', '#8C8E9B', '#9DA0B0', '#B0B3C5', '#C2C6D9', '#D2D7EA', '#DEE4F5', '#EBF0FD', BONE], tint = t => typeof t === 'string' ? t : t > 8 ? INK[t] : GREY[t];
+// 眼睛外面那一圈刻度
+const LASH = Array.from({ length: 24 }, (_, i) => { const a = i / 24 * TAU, q = i % 2 ? 41.5 : 38.5; return `M${(Math.cos(a) * q).toFixed(1)} ${(Math.sin(a) * q).toFixed(1)}L${(Math.cos(a) * 44).toFixed(1)} ${(Math.sin(a) * 44).toFixed(1)}`; }).join('');
+// 眼睛的颜色跟着档位走，只有六眼永远是蓝的，宿傩永远是红的
+const iris = (t, who = '') => /^gojo|^eyes$/.test(who) ? '#1AA7F5' : /^sukuna/.test(who) ? '#D4122B' : t > 12 ? '#F0A400' : t > 11 ? '#F2AE1C' : FILL[Math.max(4, t)];
+// 几种颜色揉到一起再往深里压，压深的时候颜色跟着变浓，不发灰
+const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parseInt(h.slice(i, i + 2), 16))) / L.length / 255) ** 2.2 * k * 255).toString(16).padStart(2, '0')).join('');
+const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, hold: 800 }, { n: '瞬间', ms: 0, hold: 60 }];
+const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
+// RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
+const RULE = 55, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
+
+// 这几个转盘接在上一个后面自己转，不用再点
+const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield']);
+
+// base 是上一个存档点，每进一个时间节点存一次；picks 是那之后的结果；hero 是刚抽完属性的样子，重走剧情从这里开始
+let S = { v: 5, base: null, hero: null, id: 0, picks: [], on: false, auto: false, spd: 0 }, PAST = [];
+let now, segs = [], rim = BONE, ang = 0, phase = 'ready', raf = 0, timer = 0, jump = false, landed = 0, last = '', chained = false, arena = false, deep = false, view = null;
+
+const redo = () => { newChar.boon = S.on ? null : S.boon; return now = replay(S.base, S.picks, S.on); };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+// 记录太大就从最早的丢起，免得浏览器存不下
+// 剧情里每走一步都把整个角色存一份，下一步从这里接着走
+const pack = () => { if (S.on && now.c.st) { S.base = snap(now.c); S.picks = []; } return { ...S, rule: RULE, at: S.on ? null : snap(now.c) }; };
+const keep = () => put(KEY, pack()), keepPast = () => { while (PAST.length > 1 && JSON.stringify(PAST).length > 1.8e6) PAST.pop(); put(KEY + '-past', PAST); };
+const pct = p => (p >= .9995 ? '100' : (p * 100).toFixed(p < .01 ? 2 : 1)) + '%';
+const esc = s => String(s).replace(/[&<>"']/g, m => `&#${m.charCodeAt(0)};`);
+
+/* ---------- 转盘 ---------- */
+// 档位打散了排：相近的两档不挨着，特级那几格也各占一方，不挤在一起
+function scatter(L, salt) {
+  const n = L.length; if (n < 4) return L;
+  let s = hash(salt) % 2147483646 + 1; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, swap = (A, i, j) => { const x = A[i]; A[i] = A[j]; A[j] = x; };
+  const cost = A => {
+    let c = 0, a = 0; const hot = [];
+    A.forEach((x, i) => {
+      const y = A[(i + 1) % n], d = Math.abs(x.o.t - y.o.t);
+      c += Math.max(0, 4 - d) ** 2 * (d < 2 ? 3 : 1);
+      if (y.size < .05) c += Math.max(0, 3 - Math.abs(x.o.t - A[(i + 2) % n].o.t)) ** 2;
+      if (x.o.t > 8) hot.push(a + x.size / 2);
+      a += x.size;
+    });
+    if (hot.length > 1) hot.forEach((h, i) => { const gap = i + 1 < hot.length ? hot[i + 1] - h : 1 - h + hot[0]; c += (Math.max(0, .8 / hot.length - gap) * hot.length) ** 2 * 12; });
+    return c;
+  };
+  let best = L, low = cost(L);
+  for (let k = 0; k < 8; k++) {
+    const A = [...L]; for (let i = n - 1; i > 0; i--) swap(A, i, Math.floor(rnd() * (i + 1)));
+    let c = cost(A);
+    for (let q = 0; q < 160; q++) { const i = Math.floor(rnd() * n), j = Math.floor(rnd() * n); swap(A, i, j); const d = cost(A); if (d <= c) c = d; else swap(A, i, j); }
+    if (c < low) { low = c; best = A; }
+  }
+  return best;
+}
+// 一个结果只占一整块，块有多宽概率就有多大。属性和对手按档位打散，其他的大块小块错开，颜色一样的尽量不挨着
+// 鸿运当头去掉最差的三档，天道偏心把一级以上的格子放大一倍
+const bend = st => { const L = S.luck; if (!L || S.on || !st.stat || st.key === 'over') return st.list; let l = st.list; if (L.trim > 0) l = l.filter(o => o.t > 3); if (L.bias > 0) l = l.map(o => o.t > 6 ? { ...o, w: o.w * 2 } : o); return l.length ? l : st.list; };
+function slice(st) {
+  const list = bend(st), W = sum(list.map(o => o.w)); let L = list.map(o => ({ o, size: o.w / W }));
+  if (st.stat || st.key === 'foe') L = scatter(L, st.key);
+  else {
+    const q = [...L].sort((a, b) => b.size - a.size); L = [];
+    while (q.length) { const pv = L[L.length - 1], pool = L.length % 2 ? [...q].reverse() : q, s = pool.find(x => !pv || x.o.t !== pv.o.t) || pool[0]; q.splice(q.indexOf(s), 1); L.push(s); }
+  }
+  let a = 0;
+  L.forEach((s, i) => { s.a = a; a += s.size; s.b = a; const p = L[i - 1]; s.alt = p && p.o.t === s.o.t ? !p.alt : false; });
+  rim = BONE;
+  return L;
+}
+function draw(cv = $('disc'), segs_ = segs) {
+  const D = $('disc').clientWidth, k = Math.min(3, devicePixelRatio || 1), R = D / 2;
+  if (!D) return;
+  cv.width = cv.height = Math.round(D * k);
+  const g = cv.getContext('2d'); g.scale(k, k); g.translate(R, R); g.rotate(-Math.PI / 2);
+  const ring = R * .885, r1 = R * .825, r0 = R * .25, u = R / 190;
+  // 八个握柄
+  g.fillStyle = rim; g.strokeStyle = '#000'; g.lineJoin = 'round';
+  for (let i = 0; i < 8; i++) {
+    const q = i * TAU / 8, grip = new Path2D();
+    grip.rect(ring - 4, -4 * u, 12 * u, 8 * u); grip.moveTo(R * .95 + 8 * u, 0); grip.ellipse(R * .95, 0, 8 * u, 7.5 * u, 0, 0, TAU); grip.rect(R * .985 - 2 * u, -2.2 * u, 4.4 * u, 4.4 * u);
+    g.save(); g.rotate(q); g.lineWidth = 4.4 * u; g.stroke(grip); g.fill(grip); g.restore();
+  }
+  g.beginPath(); g.arc(0, 0, ring, 0, TAU); g.fill(); g.lineWidth = 3 * u; g.stroke();
+  g.fillStyle = '#000';
+  for (let i = 0; i < 56; i++) { const t = i / 56 * TAU, big = i % 7 === 0; g.beginPath(); g.arc(Math.cos(t) * R * .856, Math.sin(t) * R * .856, (big ? 3.4 : 1.2) * u, 0, TAU); g.fill(); }
+  g.beginPath(); g.arc(0, 0, r1 + 1.5 * u, 0, TAU); g.fill();
+  // 格子
+  for (const s of segs_) {
+    g.beginPath(); g.arc(0, 0, r1, s.a * TAU, s.b * TAU); g.arc(0, 0, r0, s.b * TAU, s.a * TAU, true); g.closePath();
+    g.fillStyle = (s.alt ? FILL2 : FILL)[s.o.t]; g.fill();
+    if (segs_.length > 1) { g.lineWidth = Math.min(1.6 * u, s.size * TAU * R * .12); g.stroke(); }
+  }
+  // 字竖着排，转到指针下面时刚好是正的。太宽的块隔一段再写一遍，免得名字转到看不见的地方
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const cap = (segs_.length < 5 ? 32 : segs_.length < 9 ? 25 : 21) * u;
+  for (const s of segs_) {
+    const num = String(s.o.val || s.o.mark || ''), txt = [...(s.o.s || s.o.n).replace(/·/g, '')], n = txt.length + (num ? 1 : 0), k = s.size > .27 ? Math.round(s.size / .17) : 1, arc = s.size / k * TAU;
+    let f = 0;
+    for (let x = cap; x >= 8.5; x -= .5) if (n * x * 1.07 + 13 * u <= r1 - r0 && (r1 - 7 * u - (n - .5) * x * 1.07) * arc >= x * 1.1) { f = x; break; }
+    if (!f) continue;
+    const face = x => g.font = `900 ${x}px Stamp,"Songti SC","Noto Serif SC",serif`, nf = num ? Math.min(f, (r1 - 7 * u - f * .55) * arc * .92 / (num.length * (s.o.val ? .6 : 1.02))) : 0;
+    g.fillStyle = ON[s.o.t];
+    for (let j = 0; j < k; j++) {
+      g.save(); g.rotate((s.a + (j + .5) / k * s.size) * TAU);
+      const at = (ch, i) => { g.save(); g.translate(r1 - 7 * u - (i + .5) * f * 1.07, 0); g.rotate(Math.PI / 2); g.fillText(ch, 0, 0); g.restore(); };
+      if (nf >= 8) { face(nf); at(num, 0); }
+      face(f); txt.forEach((ch, i) => at(ch, i + (num ? 1 : 0)));
+      g.restore();
+    }
+  }
+}
+// 一圈里从 a 到 b 的那一块，半径 100 的坐标，正上方是起点
+const slab = (a, b) => { const P = (q, r) => { const t = (q - .25) * TAU; return `${(Math.cos(t) * r).toFixed(2)} ${(Math.sin(t) * r).toFixed(2)}`; }, m = (a + b) / 2, big = (b - a) / 2 > .5 ? 1 : 0; return `M${P(a, 82.5)}A82.5 82.5 0 ${big} 1 ${P(m, 82.5)}A82.5 82.5 0 ${big} 1 ${P(b, 82.5)}L${P(b, 25)}A25 25 0 ${big} 0 ${P(m, 25)}A25 25 0 ${big} 0 ${P(a, 25)}Z`; };
+function mark1(hi, soft) {
+  const m = $('mark'); m.classList.toggle('on', !!hi); if (!hi) return;
+  m.style.transform = `rotate(${ang}deg)`; m.innerHTML = (!soft && hi.b - hi.a < .999 ? `<path d="${slab(hi.b, hi.a + 1)}" fill-opacity=".66"/>` : '') + `<path d="${slab(hi.a, hi.b)}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>`;
+}
+// 停下以后先把下一个盘画好放着，点下去直接换上
+let spare = null;
+function prep() { const st = now.step; if (!st || st.card || st.key === 'act' || arena || phase !== 'done') return; const L = slice(st), cv = document.createElement('canvas'); draw(cv, L); spare = { st, L, cv }; }
+function change() { const q = spare; spare = null; if (q?.st === now.step && q.cv.width) { segs = q.L; const d = $('disc'); d.width = d.height = q.cv.width; d.getContext('2d').drawImage(q.cv, 0, 0); } else { segs = slice(now.step); draw(); } mark1(null); }
+const under = () => { const u = ((-ang / 360) % 1 + 1) % 1; return segs.find(s => u < s.b) || segs[segs.length - 1]; };
+const roll = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; };
+
+// 先快后慢的那条曲线。系统照它转，脚本照同一条曲线算出转到哪了
+const EASE = [.28, .94, .53, 1];
+const eased = p => { const [a, b, c, d] = EASE, X = t => ((1 + 3 * a - 3 * c) * t + 3 * c - 6 * a) * t * t + 3 * a * t, Y = t => ((1 + 3 * b - 3 * d) * t + 3 * d - 6 * b) * t * t + 3 * b * t; let l = 0, h = 1, t = p; for (let i = 0; i < 22; i++) { X(t) < p ? l = t : h = t; t = (l + h) / 2; } return Y(t); };
+// 指针被一颗颗钉子拨开的动作，先整段算好
+const wiggle = (from, to, ms) => { const n = Math.max(2, Math.min(260, Math.round(ms / 16.7))), L = []; let d = 0, k = Math.floor(from / (360 / 56)); for (let i = 0; i <= n; i++) { const q = Math.floor((from + (to - from) * eased(i / n)) / (360 / 56)); if (q !== k) { k = q; d = -15; } d *= .84; L.push({ transform: `rotate(${i < n ? d.toFixed(2) : 0}deg)` }); } return L; };
+let halt = () => {};
+// aim 是自己选的那一格，没有就随机停
+function spin(aim, own) {
+  const st = now.step, ms = calm.matches ? 0 : aim ? Math.min(900, SPEED[S.spd].ms) : SPEED[S.spd].ms * (st.ms || 1), from = ang = ang % 360, disc = $('disc');
+  const to = aim ? 720 - (aim.a + aim.b) * 180 : 360 * (ms > 2000 ? 6 : ms > 1200 ? 4 : 3) + roll() * 360;
+  halt(); naming = null; set('spin'); $('luck').hidden = true; jump = false; panel(); mark1(null); $('cast').className = '';
+  $('ask').textContent = own ? '你选了' : st.title; $('go').textContent = '跳过';
+  if (!own && !linked(st)) say(st.ask ? [{ t: st.ask }] : now.c.st?.say || []);
+  let cur = null, seen = -1e9, over = 0, A = [];
+  halt = () => { over = 1; cancelAnimationFrame(raf); A.forEach(a => a.cancel()); };
+  const stop = () => { if (over) return; ang = to; disc.style.transform = `rotate(${to}deg)`; halt(); const s = aim || under(); land(st, s, own || s.o, !!own); };
+  if (!ms || !disc.animate) return stop();
+  A = [disc.animate([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${to}deg)` }], { duration: ms, easing: `cubic-bezier(${EASE})`, fill: 'forwards' }), $('pin').animate(wiggle(from, to, ms), ms)]; A[0].onfinish = stop;
+  // 名字一秒换十几次就够看了，面板等慢下来再跟着变，省下来的力气留给转盘
+  const look = t => {
+    if (over) return; if (jump) return stop(); const p = Math.min(1, (+A[0].currentTime || 0) / ms); ang = from + (to - from) * eased(p); const s = under();
+    if (s !== cur && t - seen > 75) { cur = s; seen = t; word(tag(s.o), st.stat ? INK[s.o.t] : s.o.t); if (p > .3) live(st, s.o); }
+    raf = requestAnimationFrame(look);
+  };
+  raf = requestAnimationFrame(look);
+}
+const linked = st => chained && LINK.has(st.key);
+// 招式后面跟着它的数值，练的东西后面跟着涨哪一项
+const tag = o => o.val || o.mark ? `${o.n} ${o.val || o.mark}` : o.n;
+const flashy = () => SPEED[S.spd].ms && !calm.matches;
+// 结果落定。s 是停下的那一格，自己选的事不在转盘上时是 null
+function land(st, s, o, own) {
+  if (st.key === 'bout') return ruled(st, s, o);
+  const had = now.c.st?.flags.length || 0, at = now.c.log.length, more = !own && linked(st), t = o.t || 5;
+  undo = own ? null : { base: S.base, picks: [...S.picks], luck: { ...S.luck }, title: st.title };
+  if (!S.on && st.stat && st.key !== 'over' && S.luck) { if (S.luck.trim > 0) S.luck.trim--; if (S.luck.bias > 0) S.luck.bias--; }
+  S.picks.push(own ? '!' + o.id : o.id); last = st.key; redo(); if (!now.step) undo = null;
+  const c = now.c, next = now.step, l = S.on ? null : c.log[at], tail = c.log[c.log.length - 1];
+  if (!next) S.on ? sealTale() : sealHero();
+  keep(); if (st.key === 'era') place(); set('done'); landed = performance.now(); mark1(s); panel(); paint(c, st); realm(); clearTimeout(land.t); land.t = setTimeout(prep, 90);
+  $('hub').style.color = iris(t);
+  // 抽到的档次里只有一个术式时会直接给出，这里就显示那个术式
+  const x = !S.on && tail !== l && /art$/.test(tail.key) ? tail.o : o;
+  $('ask').textContent = own ? '你选了' : (x === o ? st.title : `抽中${o.n}`) + (S.on ? '' : `，概率 ${pct(s.size)}`); word(x.go || tag(x), st.stat ? INK[x.t || t] : x.t || t); $('sr').textContent = tag(x);
+  const text = S.on ? c.st.say : [{ t: tellOf(x, c) }, ...(l.shift ? [{ t: l.shift, k: 'up' }] : [])];
+  if (text.length || own || st.key === 'meet') say(text, more);
+  // 对手定下来就开打
+  const link = next && (next.key === 'act' ? 1100 : next.chain ?? CHAIN[next.key]), flag = S.on && c.st.flags.length > had; chained = !!link;
+  $('go').textContent = link ? '跳过' : next ? (S.on ? next.btn : '下一抽') : S.on ? '看结局' : '看评定';
+  charms();
+  if (flashy() && (o.id === 'g6' || st.key === 'fname')) { unfold('', o.id === 'g6' ? '神兵' : o.n, o.id === 'g6' ? '炉子里炼出了' : '神兵出世'); quake(); }
+  if (st.key === 'dname') $('toys').classList.add('on');
+  if (flashy() && next?.key !== 'act' && (flag || t >= 10 && !['foe', 'who'].includes(st.key))) burst(flag ? 12 : t);
+  // 去调伏魔虚罗也得先把咒词念一遍
+  if (link && next.key === 'act' && c.st.ev?.rite === 'mahoraga' && flashy()) timer = setTimeout(() => chant(() => { if (phase === 'done') press(); }), 700);
+  else if (link) timer = setTimeout(press, SPEED[S.spd].ms ? link * [1, .55][S.spd] : 30);
+  else if (S.auto) timer = setTimeout(press, S.on ? pause() : SPEED[S.spd].hold + (t >= 10 && S.spd < 2 ? 700 : 0) + (l?.shift && S.spd < 2 ? 900 : 0));
+}
+// 抽完属性、走完剧情各存一次档，也记进记录
+function sealHero() { S.hero = S.base = snap(now.c); S.picks = []; S.id = Date.now(); PAST = [{ id: S.id, h: S.hero, b: null }, ...PAST].slice(0, 60); keepPast(); }
+// 没打完的这一局也记着：停在哪里、长成了什么样，随时能接着走
+function park() {
+  if (!S.on || !now.c.st || now.c.st.end) return;
+  let r = PAST.find(r => r.id === S.id);
+  if (!r) { r = { id: S.id = Date.now(), h: S.hero, b: null }; PAST = [r, ...PAST].slice(0, 60); }
+  r.p = snap(now.c); r.rule = RULE; r.luck = S.luck; keepPast();
+}
+function sealTale() { S.base = snap(now.c); S.picks = []; const o = PAST.find(r => r.id === S.id); if (o) { o.b = S.base; delete o.p; } else PAST = [{ id: S.id, h: S.hero, b: S.base }, ...PAST].slice(0, 60); keepPast(); }
+// 自动模式按字数留出看的时间
+const pause = () => S.spd === 2 ? 60 : (1300 + $('tell').textContent.length * 62) * [1, .5][S.spd];
+function say(list, more, max = 9) {
+  const box = $('tell'); if (!more) box.textContent = '';
+  for (const n of list) { const p = document.createElement('p'); p.textContent = n.t; if (n.k) p.className = n.k; box.append(p); }
+  while (box.childNodes.length > max) box.firstChild.remove();
+}
+// 抽到术式的时候说一声它擅长打一个还是打一群
+const reachOf = id => { const L = [...(MOVES[id] || []), ...(id === 'amber' ? BEAST : [])], w = L.filter(m => WIDE.has(m[0])).length; return !L.length ? '' : !w ? '招式都是冲着一个人去的。' : w === L.length ? '每一招都打得到一群人。' : w * 2 > L.length ? '打一群人比打一个人更拿手。' : '单打和群攻的招都有。'; };
+// 咒灵抽到幻兽琥珀，规矩和人不一样
+const tellOf = (o, c) => (o.by ? `${o.d}（${o.by}）` : o.d) + (ARTX[o.id]?.t || '') + (o.by && !ARTX[o.id]?.t ? reachOf(o.id) : '') + (o.id === 'amber' && c?.kind?.id === 'curse' ? '不过你是咒灵，身体垮了还能再长回来，想开几次就开几次。' : '');
+// 手点：换盘途中、刚停下的一瞬间不响应，免得把下一抽也点掉
+function tap() { if (phase === 'swap' || (phase === 'done' || phase === 'card') && performance.now() - landed < 260) return; press(); }
+function press() {
+  if (phase === 'swap') return;
+  clearTimeout(timer);
+  if (naming) return settled();
+  if (phase === 'spin') { jump = true; return; }
+  if (phase === 'play') { jump = true; return curtain(); }
+  if (booning()) return endow();
+  if (phase === 'pick') return now.step.key === 'act' ? choose(now.step.best()) : spin();
+  if (phase === 'end') return S.on ? fresh() : begin();
+  if (phase === 'done' && last === 'bout') return perform(now.c.st.fight.s0, now.c.st.fight.log);
+  if (now.step?.key === 'bout') return phase === 'ready' ? spin() : bout();
+  if (!now.step) return ending(true);
+  if (now.step.card) return card();
+  if (now.step.key === 'act') { const f = now.c.st.fight; $('pick').className = ''; return phase === 'done' && last !== 'act' && f.log.length ? perform(f.s0, f.log) : offer(); }
+  const ask = now.step.pick && !S.auto;
+  if (phase === 'ready') return ask ? offer() : spin();
+  const go = () => { change(); $('wheel').classList.remove('swap'); fall(); ask ? offer() : spin(); };
+  if (!SPEED[S.spd].ms || calm.matches || phase === 'card') return go();
+  // 换盘的一瞬间收起重转和指定，不然点下去拿到的还是上一个盘的格子
+  phase = 'swap'; $('luck').hidden = true; $('wheel').classList.add('swap'); timer = setTimeout(go, chained ? 90 : 150);
+}
+// 关键节点停下来让你自己挑，不想挑就交给转盘
+function offer() {
+  const st = now.step, box = $('pick');
+  if (st.key === 'act') return arms();
+  const was = arena; set('pick'); panel(); if (was && !arena) paint(now.c); fall(); chained = false; $('cast').className = ''; $('hub').style.color = '';
+  $('ask').textContent = '你来选'; word(st.head || (S.on ? here(now.c).n : st.title), 8); say([{ t: st.askPick }]); $('go').textContent = '交给转盘';
+  if (st.key === 'order') return queue();
+  box.className = st.dense ? 'dense' : '';
+  const c = now.c, em = t => `<em class="em" style="color:${INK[t]}">${TIER[t]}</em>`;
+  box.innerHTML = st.pick.map((o, i) => {
+    const q = S.on ? rival(c, o.ev || o) : null, h = o.h || o.date || '';
+    return `<button data-i="${i}">${q?.risk > 1 ? `<span class="risk">${q.risk > 2 ? '九死一生' : '可能会死'}</span>` : ''}<b>${esc(o.go || o.n)}</b><small>${q ? `${q.more ? `${'零一两三四五六七八九'[q.more] || q.more}个对手里挑　${em(q.lo)}${q.hi > q.lo ? '到' + em(q.hi) : ''}` : `对上${esc(q.n)}　${em(q.t)}`}${q.sneak ? '　偷袭' : ''}${h ? '　' + esc(h) : ''}` : st.key === 'foe' ? em(o.t) : esc(h)}</small></button>`;
+  }).join('');
+}
+// 打宿傩的出场顺序：点谁就排到谁后面，也能用箭头一格一格挪
+function queue(to) {
+  const L = now.step.pick, at = queue.at = to ?? L.indexOf(L.reduce((a, b) => b.w > a.w ? b : a)), q = queueOf(now.c)[at], pals = matesOf(now.c, L[at], L[at].foe).map(a => WHO[a.id].n), mate = new Set(pals), row = [0, 1, 1, 2, 3, 4, 6][at];
+  const R = lineNames(now.c).map((n, i) => `<button data-to="${at === [2, 3, 4, 5, 6, 6][i] && i < 1 ? 1 : [2, 3, 4, 5, 6, 6][i]}" class="${i < row ? 'gone' : ''}${mate.has(n) ? ' mate' : ''}"><b>${n}</b><small>${mate.has(n) ? '和你一起打' : i < row ? '先上' : ''}</small></button>`);
+  R.splice(row, 0, `<div class="me"><b>你</b><small>${q.s}上</small><button data-to="${at - 1}" aria-label="往前挪"${at ? '' : ' disabled'}>▲</button><button data-to="${at + 1}" aria-label="往后挪"${at < 6 ? '' : ' disabled'}>▼</button></div>`);
+  const bar = v => `<s><i style="width:${v}%"></i></s>`;
+  $('pick').className = 'queue'; $('pick').innerHTML = `<div class="line">${R.join('')}</div><div class="left"><span>${q.then ? `轮到你时，十影宿傩剩${q.left}%血，后面还有原身` : `轮到你时，原身宿傩剩${q.left}%血`}</span>${q.then ? `<div class="two">${bar(q.left)}${bar(q.then)}</div>` : bar(q.left)}<small>${esc(q.say)}${pals.length ? pals.join('和') + '跟你一起上。' : at ? '' : '没有人帮你。'}</small></div><button data-i="${at}" class="all"><b>就排在这里</b></button>`;
+}
+/* ---------- 打斗 ---------- */
+// 轮到你了：上面写着对手接下来要放什么，下面是眼下能出的招
+const TABS = ['术式', '拳脚', '辅助', '队友', '咒具'];
+function arms() {
+  const st = now.step, c = now.c, f = c.st.fight, box = $('pick'), p = st.plan, first = last !== 'act', crowdy = f.foes.filter(u => !u.off).length > 1 || f.pals.some(p => p.hp > 0), heat = f.amber + (f.scale || 0), got = arms.lvl, src = f.amber > (arms.amb || 0) ? 'amber' : 'scale'; clearTimeout(timer); arms.lvl = heat; arms.amb = f.amber;
+  last = 'act'; focus = -1; set('pick'); chained = false; $('cast').className = ''; panel(); paint(c); realm(); fall();
+  $('ask').textContent = `还能出${st.left}招，` + (p.call ? `${crowdy ? p.nm : '对手'}要叫出` : crowdy ? `${p.nm}${p.to ? (p.all && p.to === '你' && f.pals.some(p => p.hp > 0) ? '要对所有人' : `要对${p.to}`) + '放' : '要'}` : p.miss ? '对手这一招碰不到你' : '对手要放'); word(p.val ? `${p.n} ${p.val}` : p.n, p.dom ? 12 : 10); $('go').textContent = '替我出招';
+  if (!c.st.fresh) { const L = f.log.filter(e => e.by && e.k !== 'tick').slice(-2).map(e => brief(c, e)); const told = new Set(f.log.map(e => e.line)), more = c.st.say.filter(x => !told.has(x.t)); say(L.length ? [...more.slice(-1), ...L].slice(-2) : c.st.say.slice(-2)); }
+  // 头一回碰上好几个对手，说一声怎么选人
+  if (f.foes.filter(u => !u.off).length > 1 && !S.taught) { S.taught = 1; say([{ t: '对面不止一个人，点谁的眼睛，招就打谁。' }], 1, 2); keep(); }
+  arms.fresh = new Set(first || !(heat > got) ? [] : st.pick.filter(o => !o.off && o.val && o.g !== 3 && !(o.k === 'amber' && f.amber)).map(o => o.id)); if (first) arms.home = 0; arms.tab = arms.fresh.size ? st.pick.find(o => o.k === src)?.g ?? 0 : arms.home || 0;
+  box.className = 'moves'; deck();
+  if (first && f.r === 1 && !f.last) document.querySelectorAll('#duo .foe,#duo .pal').forEach((x, i) => { x.style.setProperty('--k', pace() || 1); x.style.setProperty('--d', i * 90 + 'ms'); enterAs(x, x.classList.contains('foe') ? 'in-foe' : 'in-dash', 1100); });
+  $('sr').textContent = `轮到你出招，${p.nm}接下来要放${p.n}`;
+  if (S.auto) timer = setTimeout(press, [1100, 500, 40][S.spd]);
+}
+// 换一个人打
+function aimAtFoe(i) {
+  const f = now.c.st?.fight; if (phase !== 'pick' || now.step?.key !== 'act' || !f || f.at === i || !(f.foes[i]?.hp > 0)) return;
+  clearTimeout(timer); f.at = i; keep(); redo(); panel(); paint(now.c); deck();
+}
+// 招式牌：右上角是咒力，左下角是数值和打几个人，右下角是附带的效果。招多的时候分页，免得往下翻
+function deck() {
+  deck.sure = '';
+  const more = (now.c.arts || []).map(artById), short = a => a.s && a.s.length < a.n.length ? a.s : a.n, beasts = hasArt(now.c, 'shadow'), names = [more.length ? short(now.c.art) : TABS[0], ...TABS.slice(1, 3), beasts ? '式神' : TABS[3], TABS[4], ...more.map(short), '束缚'], VT = 5 + more.length, order = beasts ? [0, 3, ...more.map((_, k) => 5 + k), 4, 1, 2, VT] : [0, ...more.map((_, k) => 5 + k), 4, 1, 2, 3, VT];
+  const L = now.step.pick.map((o, i) => ({ ...o, i })), f = now.c.st.fight, G = names.map((_, g) => L.filter(o => o.g === g)), many = G.filter(l => l.length).length > 1, live = g => G[g]?.some(o => !o.off);
+  if (many && !live(arms.tab)) arms.tab = order.find(live) ?? 0;
+  // 有急事的那一页点个小点：快不行了或者脑子烧坏了去辅助，黑闪打得出来了去拳脚，刚解锁了去术式，调理好了也去术式
+  const red = geared(f) > 0, on = red || hasArt(now.c, 'amber') && f.amber > 0 && !f.burn, has = (g, k) => G[g].some(o => (o.k === k || o.id === k) && !o.off), dot = names.map((_, g) => has(g, 'fire') ? '#FF8A1E' : has(g, 'scale') ? '#FF3B4E' : f.amber < 3 && has(g, 'amber') ? '#5CEBFF' : g === 1 && has(1, 'flash') || g === 4 && has(4, 'flashg') ? '#FF3B30' : g === 2 && (f.hp < f.hpM * .4 && has(2, 'mend') || has(2, 'fix')) ? '#8CF0B0' : g === 3 && beasts && !packOf(f).length && has(3, 'call') ? '#B9B0F0' : 0);
+  // 咒力后面跟着“袋”“命”“造血”的，名字多让出那几个字的位置，不然咒力会折成两行
+  const card = o => `<button data-i="${o.i}" class="${o.k === 'vow' ? 'vow ' : ''}${o.off ? 'off' : ['amber', 'scale', 'fire'].includes(o.k) || o.held || o.tie || on && o.val && o.g !== 3 ? 'own' : ''}${arms.fresh.has(o.id) ? ' new' : ''}" style="--n:${[...o.s].reduce((n, x) => n + (x < '\u2000' ? .6 : 1), 0)}${o.pay ? `;--em:${Math.ceil(String(o.cost).length * 7.2 + o.pay.length * 12 + 8)}px` : ''}${{ scale: ';--own:#B8323F', amber: ';--own:#2F7F90', fire: ';--own:#C4600E' }[o.k] || (o.held || o.tie ? ';--own:#4A63D6' : '')}"><span><b>${esc(o.s)}</b>${o.off || !o.cost ? '' : `<em>${o.cost}${o.pay ? `<u>${o.pay}</u>` : ''}</em>`}</span><span>` + (o.off ? `<small>${esc(o.off)}</small>` : `<i style="color:${on && o.val && o.g !== 3 && o.k !== 'amber' ? (red ? '#FF7583' : '#5CEBFF') : tint(Math.max(5, o.t))}">${o.val || o.up || ''}${o.val ? `<sup${o.all ? '>群' : ' class="one">单'}</sup>` : ''}</i><small>${esc(o.tag)}</small>`) + '</span></button>';
+  const Z = red ? ['#FF3B4E', '#8A2A38'] : ['#5CEBFF', '#2F7F90']; $('pick').style.setProperty('--z', Z[0]); $('pick').style.setProperty('--own', Z[1]);
+  const box = $('pick'); if (!box.querySelector('.deck')) box.innerHTML = '<div class="deck"></div><button data-all class="all"><b>后面都替我打完</b></button>';
+  reel(many ? order.filter(g => G[g].length).map(g => ({ g, n: names[g], c: dot[g] })) : []);
+  const d = box.querySelector('.deck'); d.style.minHeight = many ? Math.ceil(Math.max(...G.map(g => g.length)) / (innerWidth < 600 ? 3 : 4)) * 62 - 6 + 'px' : ''; d.innerHTML = (many ? G[arms.tab] : L).map(card).join('');
+}
+// 招式分类那一排：一行写不下就左右滑着看，点哪个选哪个，选中的会自己挪到中间。哪一头还有没露出来的，哪一头就淡下去
+const edges = w => { w.classList.toggle('l', w.scrollLeft > 4); w.classList.toggle('r', w.scrollLeft < w.scrollWidth - w.clientWidth - 4); };
+function reel(T) {
+  const box = $('pick'), key = T.map(t => t.n).join('|'); let w = box.querySelector('.reel');
+  if (!T.length) return w?.remove();
+  if (!w || w.dataset.key !== key) {
+    w?.remove(); w = document.createElement('div'); w.className = 'reel'; w.dataset.key = key; w.setAttribute('role', 'tablist');
+    w.innerHTML = T.map(t => `<button data-tab="${t.g}" role="tab">${t.n}<u hidden></u></button>`).join(''); box.prepend(w); w.onscroll = () => edges(w);
+    w.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d) return; e.preventDefault(); const L = [...w.children], k = L.findIndex(b => +b.dataset.tab === arms.tab), b = L[(k + d + L.length) % L.length]; toTab(+b.dataset.tab); b.focus({ preventScroll: true }); };
+  }
+  T.forEach((t, i) => { const b = w.children[i], on = t.g === arms.tab, u = b.lastElementChild; b.setAttribute('aria-selected', on); u.hidden = on || !t.c; if (t.c) u.style.setProperty('--c', t.c); });
+  const b = w.children[T.findIndex(t => t.g === arms.tab)]; if (b && w.at !== arms.tab) { w.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - w.clientWidth / 2, behavior: w.at === undefined || calm.matches ? 'instant' : 'smooth' }); w.at = arms.tab; }
+  edges(w);
+}
+function toTab(g) { clearTimeout(timer); arms.tab = g; if (g !== 2 && (g !== 3 || hasArt(now.c, 'shadow'))) arms.home = g; deck(); }
+// 旁白只说谁做了什么，掉了多少血看各自的血条
+const nameOfActor = (f, e) => e.mute ? '' : e.by === 'me' ? e.k === 'call' && !e.wild || e.full ? '' : '你' : e.by === 'wild' ? f.wild.nm : (e.by === 'pal' ? f.pals : f.foes)[e.i].nm;
+const brief = (c, e) => ({ t: actOf(nameOfActor(c.st.fight, e), e) + '。', k: e.by === 'foe' ? 'foe' : '' });
+let mixing = [];
+function fuseDraw() {
+  const c = now.c, stock = fuseStock(c), K = kit(c), cost = mixing.length > 1 ? K.fz(mixing) : 0, poor = cost > c.st.fight.ce;
+  $('fuse-g').innerHTML = stock.map(id => `<button data-mix="${id}" aria-pressed="${mixing.includes(id)}">${SK[id].n}<small>${SK[id].tr}</small></button>`).join('');
+  const b = $('fuse-ok'); b.disabled = mixing.length < 2 || poor; b.textContent = mixing.length < 2 ? '再挑几个' : poor ? `咒力不够，要${cost}` : `${isAgito(mixing) ? '嵌合出颚吐' : '嵌合'}，用${cost}咒力`;
+  $('fuse-tip').textContent = SK.k_agito.fuse.every(x => stock.includes(x)) ? '只挑鵺、大蛇、圆鹿、虎葬这四种，嵌出来的是颚吐。' : '';
+}
+function fuseOpen() { mixing = []; fuseDraw(); $('fuse').showModal(); }
+$('fuse-g').onclick = e => { const b = e.target.closest('[data-mix]'); if (!b) return; const id = b.dataset.mix; mixing = mixing.includes(id) ? mixing.filter(x => x !== id) : [...mixing, id]; fuseDraw(); };
+$('fuse-ok').onclick = () => { $('fuse').close(); choose('fz:' + tamedOf(now.c).filter(id => mixing.includes(id)).join('+')); };
+function choose(id) {
+  const from = mark(now.c.st.fight); clearTimeout(timer);
+  S.picks.push('!' + id); redo(); last = 'act'; keep(); perform(from, now.c.st.fight.log);
+}
+// 打到一半要转盘才有结果的事，领域对抗和退魔之剑。两边的眼睛让开，盘立在中间自己转，转完接着演
+function bout() {
+  clearTimeout(timer); const st = now.step, f = now.c.st.fight; last = 'act'; chained = false; focus = -1; view = (f.log || []).filter(e => e.pend).pop()?.s || null;
+  $('blow').className = $('cast').className = ''; segs = slice(st); set('ready'); panel(); paint(now.c); realm(1); draw(); mark1(null); fall(); $('hub').style.color = '';
+  $('ask').textContent = st.title; word(st.title, 8); say([{ t: st.ask }]); $('go').textContent = '转'; timer = setTimeout(() => spin(), 350 * pace());
+}
+function ruled(st, s, o) {
+  S.picks.push(o.id); last = 'bout'; redo(); keep(); set('done'); landed = performance.now(); mark1(s); $('hub').style.color = iris(o.t);
+  $('ask').textContent = `${st.title}，概率 ${pct(s.size)}`; word(o.n, o.t); $('sr').textContent = o.n; $('go').textContent = o.id === 'slay' ? '接着看' : '接着打';
+  timer = setTimeout(() => perform(now.c.st.fight.s0, now.c.st.fight.log), 950 * pace());
+}
+const anyOf = L => { let r = roll() * sum(L.map(o => o.w)); return L.find(o => (r -= o.w) < 0) || L[L.length - 1]; };
+function finishFight() { clearTimeout(timer); for (let i = 0; i < 300 && ['act', 'bout'].includes(now.step?.key); i++) { S.picks.push(now.step.key === 'bout' ? anyOf(now.step.list).id : '!' + now.step.best()); redo(); } last = 'act'; keep(); curtain(); }
+// 把刚才这一步里发生的事一件一件演出来
+function perform(from, log) {
+  jump = false; chained = false; $('cast').className = ''; last = 'act'; view = { ...from }; focus = -1; set('play'); document.documentElement.classList.add('brawl'); panel(); paint(now.c); realm(!log.length); fall();
+  $('go').textContent = '跳过'; $('tell').textContent = '';
+  const step = (i, sung) => { if (phase !== 'play') return; if (jump || i >= log.length || !flashy()) return curtain(); if (!sung && callsIt(log[i])) return chant(() => step(i, 1), callsIt(log[i]) > 1 ? 2 : 0); timer = setTimeout(() => step(i + 1), scene(log[i])); };
+  step(0);
+}
+// 叫魔虚罗的时候整个屏幕黑下来，把咒词念完，点一下就跳过
+const callsIt = e => { const P = now.c.st.fight.pals; return e.call !== undefined ? 1 : e.by !== 'me' || e.pend ? 0 : e.wild ? 1 : e.join !== undefined && P[e.join].id === 'mahoraga' ? (P.findIndex(p => p.id === 'mahoraga') < e.join ? 2 : 1) : 0; };
+const CHANT = [[['布瑠部，', '由良由良'], 2300], [['八握剑·异戒神将'], 1700], [['魔虚罗'], 1700]];
+const WHEEL = `<svg viewBox="-100 -100 200 200" aria-hidden="true"><g>${Array.from({ length: 8 }, (_, i) => `<path transform="rotate(${i * 45})" d="M-4-14-5.5-60H5.5L4-14ZM-4.5-72-5.5-84H5.5L4.5-72Z"/><circle r="7.5" transform="rotate(${i * 45})" cy="-90"/>`).join('')}<circle r="66" fill="none" stroke-width="11"/><circle r="17" fill="none" stroke-width="8"/></g></svg>`;
+function chant(done, from = 0) {
+  const box = $('chant'); let i = from, t = 0; clearTimeout(timer);
+  const end = () => { clearTimeout(t); box.hidden = true; box.innerHTML = ''; box.onclick = null; done(); };
+  const next = () => {
+    if (box.hidden) return; if (i >= CHANT.length) return end(); const [L, ms] = CHANT[i]; let n = 0;
+    box.className = 's' + i; box.style.setProperty('--k', pace()); box.innerHTML = (i > 1 ? WHEEL : '') + `<p>${L.map(x => `<span>${[...x].map(ch => `<i style="--i:${n++}">${ch}</i>`).join('')}</span>`).join('')}</p>`; $('sr').textContent = L.join(''); i++; t = setTimeout(next, ms * pace());
+  };
+  box.hidden = false; box.onclick = end; next();
+}
+// 有专属画面的招
+const BYNAME = {}; for (const [k, l] of Object.entries({ bite: '撕咬 追咬 撕裂 猛扑', claw: '扑杀 虎爪 雷爪', tongue: '长舌', coil: '巨口 缠身', hop: '兔群 堆成山', flood: '大水', stomp: '压顶 蹦压', charge: '直撞 甩头 鹿角', dive: '俯冲 带电的翅膀', well: '齐舌 电舌 不知井底', spike: '影中突袭', grasp: '影缚', suck: '苍', ice: '霜凪 直瀑', crush: '重力' })) for (const n of l.split(' ')) BYNAME[n] = k;
+// 演多久，打中的那一下在哪儿
+const SHOWN = { bite: [820, .33], claw: [820, .32], tongue: [900, .5], coil: [1150, .62], hop: [950, .4], flood: [1100, .42], stomp: [950, .28], charge: [900, .32], dive: [900, .3], well: [1250, .46], spike: [820, .25], grasp: [900, .5], suck: [1050, .74], ice: [950, .6], crush: [950, .3], fire: [980, .47] };
+const isPet = id => /^k_/.test(id || ''), actorOf = (f, e) => (e.by === 'pal' ? f.pals : e.by === 'foe' ? f.foes : [])[e.i] || {};
+// 剪影只给式神用，别人用同名的招只留下牙印和爪痕
+function shownAs(f, e) { const k = BYNAME[e.n], id = actorOf(f, e).id, pet = isPet(id); if (!k) return []; if (k === 'bite') { const nm = e.s.pals?.[e.i]?.nm || ''; return [k, !pet ? 'n' : nm.includes('浑') ? 'h' : nm.includes('白') ? 'w' : 'b']; } if (k === 'claw') return [k, e.n === '雷爪' ? 'k_agito' : pet ? 'k_tiger' : '']; if (k === 'charge') return pet ? [k, e.n === '鹿角' ? 'k_deer' : 'k_ox'] : []; if (k === 'stomp') return pet ? [k, e.n === '蹦压' ? 'k_toad' : 'k_elephant'] : []; if (k === 'hop' && pet) return [k, Math.log2(+(/×(\d+)/.exec(e.s.pals?.[e.i]?.nm || '')?.[1] || 1))]; return pet || ['spike', 'grasp', 'suck', 'ice', 'crush'].includes(k) || e.n === '不知井底' ? [k] : []; }
+const LOOK = { rest: 'ward', tick: 'tick' }, pace = () => [1, .55, 0][S.spd], FULL = new Set(['rain', 'storm', 'wave', 'sonic', 'fire', 'flood', 'stomp', 'well', 'suck', 'bite', 'claw', 'charge', 'dive', 'coil']);
+const eyeOf = (by, i) => by === 'me' ? 'e-me' : by === 'wild' ? 'e-w' : (by === 'pal' ? 'e-p' : 'e-f') + i, hitEye = h => h.me ? 'e-me' : h.w ? 'e-w' : h.p !== undefined ? 'e-p' + h.p : 'e-f' + h.i;
+// 把 s 里的血量换成 v 里的，用来先演动作后掉血
+const oldHp = (s, v) => ({ ...s, hp: v.hp, foes: s.foes.map((u, i) => ({ ...u, hp: v.foes[i].hp })), pals: s.pals.map((p, i) => { const w = v.pals[i]; return { ...p, hp: w && !w.off && !p.off ? w.hp : p.hp }; }), wild: s.wild && { ...s.wild, hp: v.wild?.hp ?? s.wild.hp } });
+function scene(e) {
+  const c = now.c, f = c.st.fight, H = e.hits || [], me = e.by === 'me', ours = e.by === 'wild' ? H[0]?.i !== undefined : e.by !== 'foe', ids = H.map(hitEye), aside = e.by === 'pal' || e.by === 'foe' && H.length > 0 && !H.some(h => h.me), k = pace() * (aside ? .74 : 1), nm = e.by ? nameOfActor(f, { ...e, mute: 0 }) || '你' : '';
+  const src = eyeOf(e.by, e.i), dst = ids[0] || (ours ? 'e-f' + e.s.at : 'e-me'), on = (id, n) => { const x = $(id); if (!x) return; x.classList.remove('cast', 'hit', 'numb'); x.getBoundingClientRect(); x.classList.add(n); }, hurt = n => ids.forEach((id, i) => { if (H[i].v) on(id, n || 'hit'); }), later = (fn, ms) => setTimeout(() => { if (phase === 'play') fn(); }, ms * k);
+  const show = how => { view = e.s; gauge(how || 1); realm(); }, fx = (kind, col, z, ms, L = ids.length ? ids : [dst], x) => L.forEach((id, j) => Fx.play(j && FULL.has(kind) ? 'hit' : kind, src, id, col, j ? z * .85 : z, ms * k, x));
+  if (!e.by) { if (e.line) say([{ t: e.line }], 1, 2); } else if (e.k !== 'tick') say([brief(c, e)], 1, 2);
+  // 十影宿傩倒下，换回原身：名字砸下来，眼睛睁开，血条灌满
+  if (e.k === 'form') {
+    const id = 'e-f' + e.i; focus = e.i; view = { ...e.s, foes: e.s.foes.map((u, i) => i === e.i ? { ...u, hp: 0 } : u) }; gauge(); realm(); $('ask').textContent = '十影宿傩倒下了'; word(e.n, 12); unfold('宿傩', e.n, '十影宿傩倒下了'); quake();
+    later(() => { $('cast').className = ''; show(); on(id, 'cast'); Fx.play('storm', id, id, '#FF3B30', 1.5, 1000 * k); blow(e.n, 12, 'foe'); quake(); }, 1500); return 2700 * k;
+  }
+  if (!e.by) { show(); blow(e.n, 8, ''); (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 60)); return (e.k === 'note' ? 1200 : e.pop?.length ? 900 : 480) * k; }
+  focus = ours ? H[0]?.i ?? -1 : e.i ?? -1; if (e.join !== undefined || e.wild || e.call !== undefined) { view = oldHp(e.s, view); field(c, f, view); }
+  const v = Math.max(0, ...H.map(h => (h.v || 0) + (h.chase || 0))); $('ask').textContent = nm; word(v ? `${e.n} ${v}` : e.n, e.t);
+  const tough = H[0]?.me ? f.hpM : H[0]?.w ? f.wild.hpM : H[0]?.p !== undefined ? f.pals[H[0].p].hpM : f.foes[H[0]?.i ?? 0].hpM, z = Math.min(1.7, .75 + (H[0]?.v || 0) / tough * 2.4), low = e.c || (ours ? '' : '#FF3B30');
+  if (e.call !== undefined) { const id = 'e-f' + e.call; blow('魔虚罗', 12, 'foe'); Fx.play('storm', id, id, '#C9CBD6', 1, 800 * k); on(id, 'cast'); quake(); show(); return 1000 * k; }
+  if (e.wild) { blow('魔虚罗', 12, ''); Fx.play('storm', 'e-w', 'e-w', '#C9CBD6', 1, 800 * k); on('e-w', 'cast'); quake(); show(); return 1000 * k; }
+  if (e.join !== undefined) return entrance(e, f, k, show, later);
+  if (e.vow) { unfold(me ? '' : nm, me ? e.n : '立下束缚', me ? '立下束缚' : nm); quake(); Fx.play('scale', src, src, '#B36BFF', 1.2, 1000 * k); on(src, 'cast'); show(); later(() => { $('cast').className = ''; }, 950); return 1250 * k; }
+  if (e.pend && e.k !== 'dom') { blow(e.n, 12, ours ? 'me' : 'foe'); on(src, 'cast'); show(); return 760 * k; }
+  // 领域对抗的盘转完了，直接写谁赢了
+  if (e.clash) { show(); blow({ win: '你赢了', tie: '平手', lose: shortOf(f.foes[e.vs].nm) + '赢了' }[e.clash], e.clash === 'win' ? 8 : 10, ''); quake(); if (v) { hurt(); fx('tick', '#fff', z, 620); } (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 300)); return 1250 * k; }
+  if (e.k === 'dom' && (e.pend || e.s.dom || e.s.foes.some(u => u.dom))) {
+    // 开领域。对方的领域也开着的话，舞台劈成两半，等着转盘分高下
+    view = e.pend ? e.s : oldHp(e.s, view); gauge(1); realm(); unfold(me ? '' : nm, me ? artById(e.den)?.dom || domName(c) : e.n); quake(); on(src, 'cast'); if (e.pend) return 1700 * k;
+    later(() => { show(); if (v) { hurt(); fx('tick', '#fff', z, 620); } (e.pop || []).forEach(([id, t]) => pop(id, t, ' trait')); }, 1500); return 2400 * k;
+  }
+  // 神兵解放：先喊名字，再砸下去
+  if (e.relic && !H.length) { unfold('', e.relic, '解放'); quake(); on(src, 'cast'); later(() => { $('cast').className = ''; show(); Fx.play('ward', 'e-me', 'e-me', '#D1F7FD', 1.7, 1000 * k); Fx.play('fix', 'e-me', 'e-me', '', 1.3, 900 * k); blow('刀枪不入', 18, 'me'); quake(); }, 1200); return 2300 * k; }
+  if (e.relic) {
+    view = oldHp(e.s, view); gauge(1); unfold('', e.relic, '解放'); quake(); on(src, 'cast');
+    later(() => { $('cast').className = ''; show(); hurt(); fx(LOOK[e.k] || e.k, e.c || '#D1F7FD', 1.7, 1000); Fx.play('storm', src, dst, e.c || '#D1F7FD', 1.2, 900 * k); blow(e.n, 18, 'me'); quake(); }, 1200); return 2500 * k;
+  }
+  if (e.risen) {
+    // 血条先见底，眼睛闭上，再自己睁开
+    blow(e.n, e.t, 'foe'); fx(e.k === 'dom' ? 'tick' : LOOK[e.k] || e.k, '#FF3B30', 1.3, 600); later(() => { view = { ...e.s, hp: 0 }; gauge(1); realm(); on('e-me', 'hit'); }, 260);
+    later(() => { show(); Fx.play('heal', 'e-me', 'e-me', '', 1.5, 900 * k); Fx.play('fix', 'e-me', 'e-me', '', 1, 900 * k); blow(c.kind.id === 'curse' ? '打不散' : '死里逃生', 8, ''); quake(); }, 1050); return 2000 * k;
+  }
+  if (e.k === 'tick') { (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 200)); blow(e.n, e.t, ours ? 'me' : 'foe'); show(); hurt(); fx(e.fx || 'tick', e.c || (me ? '' : '#FF3B30'), z, 460); return 430 * k; }
+  // 变身：天先黑下来，雷砸在自己身上，再亮出是第几重
+  if (e.form) {
+    Fx.play('amber', src, dst, '#5CEBFF', .8 + e.form * .2, 1000 * k); on(src, 'cast'); later(() => { blow(e.n, '#5CEBFF', ''); quake(); }, 160);
+    later(() => { show(); on(dst, 'hit'); Fx.play('spark', src, dst, '#5CEBFF', 1, 480 * k); }, 560); return 1200 * k;
+  }
+  blow(e.n, e.t, ours ? 'me' : 'foe'); on(src, 'cast'); (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 430));
+  // 停在无下限前面的那些招：打不进去，只亮一圈
+  const shut = H.filter(h => h.stop).map(hitEye); if (shut.length) later(() => shut.forEach(id => { Fx.play('ward', id, id, '', 1, 620 * k); pop(id, H.find(h => hitEye(h) === id)?.miss || '碰不到', ' shut'); }), 260);
+  if (shut.length && shut.length === H.length) { if (e.k !== 'tick') Fx.play('hit', src, dst, '#8FB0FF', .45, 420 * k); later(show, 380); return 860 * k; }
+  const self = !ids.length, [mine, form2] = !self && e.k !== 'dark' && e.k !== 'dom' ? shownAs(f, e) : [], kind = e.fx || (e.id === 'rest' ? 'ward' : mine || LOOK[e.k] || e.k), [run, land] = SHOWN[kind] || [700, 0]; if (e.aid !== undefined) Fx.play('heal', 'e-p' + e.aid, 'e-p' + e.aid, '', 1, 700 * k); else if (self) Fx.play(kind === 'call' ? 'rise' : kind, src, dst, low, z, 700 * k); else fx(kind, low, z, run, undefined, form2);
+  if (e.k === 'dark') later(kokusen, 60);
+  const chase = H.some(h => h.chase), boom = Math.max(0, ...H.map(h => h.boom || 0)), wait = land && !self ? run * land : v ? 280 : 120;
+  later(() => { if (chase) { view = { ...e.s, foes: e.s.foes.map((u, i) => { const d = H.find(h => h.i === i)?.chase; return d ? { ...u, hp: u.hp + d } : u; }) }; gauge(1); realm(); } else show(); hurt(); if (v && (z > 1.25 && e.k !== 'dark' || boom > 2 || kind === 'fire')) quake(); }, wait);
+  // 打中之后跟着来的那些：留下的电、追过去的雷、被电麻、碰到你反被电
+  let more = wait > 300 ? 260 : 0; const V = '#5CEBFF', zapped = H.filter(h => h.zap && h.v).map(hitEye), numb = H.filter(h => h.numb).map(hitEye);
+  if (zapped.length) later(() => fx('spark', V, 1, 460, zapped), 340 + more);
+  if (chase) { later(() => { fx('chase', V, 1, 420, H.filter(h => h.chase).map(hitEye)); hurt(); show('zap'); }, 520 + more); more += 150; }
+  if (e.spill) later(() => { Fx.play('tick', src, dst, '#FFE9A8', .9, 480 * k); on(dst, 'hit'); }, 240);
+  if (e.back) { later(() => Fx.play('shock', 'e-me', src, V, 1, 380 * k), 430); more += 60; }
+  if (run > 900) more += run - 900;
+  // 扑出去的就是场上那张头像，它离场的这会儿原位空着
+  if (mine && flashy() && isPet(actorOf(f, e).id) && ['bite', 'claw', 'charge', 'dive', 'stomp', 'coil'].includes(kind) && form2 !== 'n' && !(kind === 'claw' && !form2)) { const u = $(src)?.parentElement; u?.classList.add('off-seat'); later(() => u?.classList.remove('off-seat'), run * .93); }
+  // 玉犬散了一只，另一只当场变成浑
+  if (e.x?.some(t => t.includes('变成了玉犬·浑'))) { const D = H.filter(h => h.p !== undefined && f.pals[h.p]?.dog).map(h => h.p).find(i => e.s.pals[i].hp <= 0), m = D === undefined ? -1 : f.pals.findIndex((q, i) => i !== D && q.pair === f.pals[D].pair && q.dog); if (m >= 0) { later(() => { Fx.play('hun', 'e-p' + D, 'e-p' + m, '', 1, 1500 * k); }, 700 + more); later(() => { blow('玉犬·浑', 12, ''); quake(); }, 1420 + more); more += 1500; } }
+  if (numb.length) { later(() => { fx('shock', V, 1, 640, numb); numb.forEach(id => on(id, 'numb')); blow(e.x.some(t => t.includes('冻在原地')) ? '冻住' : '电麻', '#5CEBFF', ''); }, 560 + more); more += 360; }
+  return ((v ? 900 : 760) + more) * k;
+}
+// 式神从影子里钻出来，咒骸从天上掉下来，人从场边冲进来。每种式神落地的时候还带着自己那一手
+const ARRIVE = { k_nue: ['amber', '#FFE36B', 1], k_orochi: ['rise', '#B9B0F0', 1.4], k_elephant: ['wave', '#6FB7FF', 1.2], k_deer: ['heal', '', 1.3], k_ox: ['tick', '#F6F2E6', 1.3], k_tiger: ['hit', '#FF9F45', 1], k_fuse: ['rise', '#B9B0F0', 1.4], k_agito: ['storm', '#FFE36B', 1.2], k_hare: ['rain', '#F6F2E6', .8], k_toad: ['fix', '', 1], k_dog: ['hit', '#C9CBD6', .8] };
+function enterAs(el, how, ms) { if (!el || !flashy()) return; el.classList.remove('in-shadow', 'in-drop', 'in-dash', 'in-foe', 'in-merge'); el.getBoundingClientRect(); el.classList.add(how); if (how === 'in-shadow') { const p = document.createElement('i'); p.className = 'pool'; el.prepend(p); setTimeout(() => p.remove(), 1300); } setTimeout(() => el.classList.remove(how), ms); }
+function entrance(e, f, k, show, later) {
+  const p = f.pals[e.join], id = 'e-p' + e.join, sk = SK[p.id], doll = isDoll(p), mix = p.mix && (p.id === 'k_well' ? 'wellup' : 'merge'), how = mix ? 'in-merge' : sk ? 'in-shadow' : doll ? 'in-drop' : 'in-dash', g = $('stage'), ms = (mix ? 2500 : 1250) * k;
+  show(); for (const n of [id, e.join2 === undefined ? '' : 'e-p' + e.join2]) { const U = n && $(n)?.parentElement; if (U) { U.style.setProperty('--k', k); enterAs(U, how, ms); } }
+  // 嵌合兽和不知井底：先在场子中间把材料的影子叠起来，再落到自己的位置上
+  if (mix) { later(() => Fx.play(mix, id, id, p.id === 'k_agito' ? 'agito' : '', 1, 2100 * k, p.mix), 40); later(() => { blow(p.nm, p.id === 'k_agito' ? 13 : 12, ''); quake(); }, mix === 'merge' ? 1480 : 1860); return 2550 * k; }
+  if (sk) { g.classList.add('dusk'); setTimeout(() => g.classList.remove('dusk'), 900 * k); }
+  later(() => { blow(p.nm, sk ? 9 : 8, ''); const [fx, col, z] = ARRIVE[p.id] || (doll ? ['tick', '#F6F2E6', 1] : ['fix', '', 1.1]); Fx.play(fx, id, id, col, z, 720 * k); if (sk || doll) quake(); }, sk ? 430 : doll ? 300 : 260);
+  return (sk ? 1300 : 1000) * k;
+}
+// 在谁的眼睛上面跳一行小字
+function pop(id, t, cls) { const e = $(id)?.parentElement, box = $('hud'); if (!e || !flashy()) return; const S0 = $('stage').getBoundingClientRect(), r = e.getBoundingClientRect(), d = document.createElement('q'); d.textContent = t; d.className = cls; d.style.left = r.left - S0.left + r.width / 2 + 'px'; d.style.top = Math.max(arena ? 58 : 0, r.top - S0.top - 6) + 'px'; box.append(d); setTimeout(() => d.remove(), 1300); }
+function blow(t, tier, side) { const e = $('blow'); e.textContent = t; e.style.color = tint(tier); e.style.setProperty('--n', Math.max(3, [...t].length)); e.className = ''; e.getBoundingClientRect(); e.className = 'go ' + side; }
+// 演完了，要么又轮到你，要么这一战已经打完
+function curtain() {
+  clearTimeout(timer); $('chant').hidden = true; view = null; focus = -1; Fx.stop(); $('blow').className = $('cast').className = ''; landed = performance.now();
+  const c = now.c, st = now.step, f = c.st.fight;
+  if (st?.key === 'act') return arms(); if (st?.key === 'bout') return bout();
+  if (!st) sealTale();
+  set('done'); panel(); paint(c); realm(); fall(); $('ask').textContent = `打了${Math.min(endOf(f), f.r)}轮`; word(c.st.won ? '赢了' : '输了', c.st.won ? 8 : 10); say(c.st.say.slice(f.log.filter(e => e.line).length).slice(-4)); $('go').textContent = st ? st.btn : '看结局';
+  if (c.st.won && flashy()) burst(c.st.ch[c.st.ch.length - 1].flag ? 12 : 8);
+  if (S.auto) timer = setTimeout(press, pause());
+}
+function fresh() { S.base = S.hero = null; S.picks = []; S.on = false; S.boon = S.luck = undefined; chained = false; redo(); keep(); show(); if (S.auto && phase === 'ready') spin(); }
+function begin() {
+  // 同一个角色重走剧情另记一条，上一次的结局还留着
+  if (PAST.some(r => r.id === S.id && (r.b || r.p))) { S.id = Date.now(); PAST = [{ id: S.id, h: S.hero, b: null }, ...PAST].slice(0, 60); keepPast(); }
+  const G = pickGhosts(PAST, S.id); S.base = { ...S.hero, ...(G.length ? { ghosts: G } : {}), web: S.net === 0 ? 0 : S.picks.length + 1 }; S.picks = []; S.on = true; last = ''; chained = false; $('hist').open = false; redo(); card(); }
+// 换时间节点：帐整个落下来，写上这一章的名字
+function card() {
+  S.picks.push('go'); last = 'turn'; chained = false; redo(); S.base = snap(now.c); S.picks = []; keep(); landed = performance.now();
+  title(now.c.st.say); if (S.auto) timer = setTimeout(press, pause());
+}
+function title(text) {
+  const c = now.c, st = c.st, n = here(c);
+  place(); set('card'); panel(); fall(); paint(c);
+  big(`时间节点 ${st.i + 1} / ${st.path.length}`, n.n, 8, '');
+  $('ask').textContent = '时间来到'; word(n.date, 8); say(text); $('sr').textContent = `${n.date}，${n.n}`; $('go').textContent = now.step.btn; $('hub').style.color = '';
+}
+function burst(t) { const r = $('rays'); r.style.setProperty('--burst', FILL[t]); r.setAttribute('class', ''); r.getBoundingClientRect(); r.setAttribute('class', 'go'); }
+const quake = () => { const g = $('stage'); g.classList.remove('jolt'); g.getBoundingClientRect(); g.classList.add('jolt'); };
+function kokusen() { const r = $('rays'), g = $('stage'); r.setAttribute('class', ''); g.classList.remove('shake'); g.getBoundingClientRect(); r.setAttribute('class', 'go dark'); g.classList.add('shake'); }
+
+/* ---------- 画面 ---------- */
+// 打起来的时候，舞台顶上是两边的血量和咒力，转盘往下让一让
+function set(p) { phase = p; $('luck').hidden = true; const bout = now.step?.key === 'bout' && ['ready', 'spin', 'done'].includes(p) || p === 'done' && last === 'bout'; const crowd = ['team', 'mob', 'third'].filter(k => $('stage').classList.contains(k)); $('stage').className = [p, ...(arena ? ['fight', ...crowd] : [])].join(' ') + (deep ? ' inside' : '') + (naming ? ' naming' : '') + (bout ? ' bout' : ''); $('pick').hidden = p !== 'pick' && !((p === 'play' || bout) && $('pick').className === 'moves'); const h = document.documentElement.classList; h.toggle('choosing', p === 'pick'); if (p !== 'pick' && p !== 'play' && !bout) h.remove('brawl'); }
+function word(t, tier) { const h = $('hit'); h.textContent = t; h.style.setProperty('--n', Math.max(4, [...t].reduce((n, x) => n + (x < '\u2000' ? .58 : 1), .15))); h.style.color = tier === undefined ? '' : tint(tier); }
+function big(top, text, tier, low) { const [a, b, i] = $('grade').children; a.textContent = top; b.textContent = text; b.style.color = tint(tier); b.style.setProperty('--n', Math.max(3, [...text].length)); i.textContent = low; b.replaceWith(b); }
+// 每个时间节点的天色和天际线
+function place() {
+  const st = now.c.st, id = st && st.i >= 0 ? st.path[st.i] : now.c.era ? pathOf(now.c.era.id)[0] : '', n = NODES[id], g = $('stage');
+  document.documentElement.classList.toggle('story', S.on);
+  ['--sky', '--sky2', '--dot'].forEach((k, i) => n ? g.style.setProperty(k, n.sky[i]) : g.style.removeProperty(k));
+  const town = id || 'home'; if (g.dataset.town !== town) { g.dataset.town = town; Town.draw($('town'), town); }
+  const [d, b] = $('when').children; d.textContent = n ? restNow(now.c) ? '大事之后' : n.date : ''; b.textContent = n ? restNow(now.c) ? '余生' : n.n : '';
+}
+function fall() {
+  const c = now.c, H = $('stage').clientHeight;
+  if (S.on) {
+    const st = c.st, p = (st.i + .3) / st.path.length;
+    return $('stage').style.setProperty('--fall', (phase === 'card' || phase === 'end' || !now.step ? H * 1.5 - 2 : (innerWidth < 920 ? 96 : 150) + p * H * .62) + 'px');
+  }
+  const done = c.log.length;
+  const left = !now.step ? 0 : (c.tier === undefined) + (c.art === undefined) + (c.has === undefined) + STATS.filter(s => c.stats[s.id] === undefined).length + (c.want === undefined ? 3 : c.want - c.skills.filter(s => !s.free).length) + !c.branch + !c.kind + !c.era + !c.sex + (c.age === undefined);
+  const p = done / (done + left);
+  $('stage').style.setProperty('--fall', (now.step ? (innerWidth < 920 ? 112 : 160) + p * H * .86 : H * 1.5) + 'px');
+}
+const GRADED = new Set(['lv', 'rct', 'gift', 'd-foe', 'd-lv', 'd-rct']);
+function cell(id, text, tier, old) {
+  const d = $(id.includes('-') ? id : 'r-' + id).lastElementChild; d.textContent = '';
+  if (old) { const s = document.createElement('s'); s.textContent = old; d.append(s); }
+  d.append(text ?? '—'); d.style.color = text ? (GRADED.has(id) ? INK[tier] : tint(tier ?? 5)) : ''; d.className = (text || '').length > 8 ? 'xs' : (text || '').length > 6 ? 'sm' : '';
+  return d;
+}
+const who = c => !c.kind ? null : !c.branch ? c.kind.n : c.kind.id === 'curse' ? (c.st?.age >= 900 ? '千年' : c.st?.age >= 90 ? '百年' : '') + '咒灵·' + (c.branch.s || c.branch.n) : c.branch.id === 'none' ? '普通人' : c.branch.n;
+// half 是先前就打完了的那些局里才有的
+const traitOf = c => c.heaven ? { zero: '天与咒缚·零咒力', half: '天与咒缚·肉体', force: '天与咒缚·咒力' }[c.heaven.id] : c.trait ? c.trait.n : c.trait === null ? '无' : c.has ? '有' : null;
+const artOf = c => c.art ? (c.art.id === 'amber' && c.kind?.id === 'curse' ? '无限' : '') + c.art.n + (c.arts || []).map(id => '＋' + (artById(id)?.n || '')).join('') : c.lost || c.tier === 'none' ? '无术式' : c.tier ? ART_TIERS[c.tier].n : null;
+
+// 正在做的那具咒骸，和开局抽角色一样一项一项写进面板
+const dollNow = c => S.on && !arena && c.st?.doll || null;
+function dollSkills(d, extra) { const L = [...d.skills, ...(extra ? [extra] : [])]; $('f-skill').innerHTML = L.length ? L.map(s => `<span style="color:${tint(s.t)}">${esc(s.n)}</span>`).join('') : `<span style="color:${tint(1)}">${d.want === 0 ? '无' : '—'}</span>`; }
+function paint(c, st) {
+  document.querySelectorAll('#card .on').forEach(e => e.classList.remove('on')); const d = dollNow(c); $('r-clan').firstElementChild.textContent = d ? '外形' : '家族';
+  if (d) {
+    for (const id of ['r-pair', 'r-span', 'r-era', 'r-lv', 'r-rct', 'kit', 'toys']) $(id).hidden = true;
+    cell('kind', d.branch ? d.branch.n : '咒骸', d.branch?.t ?? 3); cell('clan', d.clan?.n, d.clan?.t); cell('art', artOf(d), d.art ? d.art.t : d.tier && d.tier !== 'none' ? ART_TIERS[d.tier].t : 1); cell('trait', d.trait ? d.trait.n : d.trait === null ? '无' : d.has ? '有' : null, d.trait?.t ?? 1); cell('gift', d.stats.gift ? GIFT[d.stats.gift] : null, d.stats.gift);
+    dollSkills(d); hexagon(d); lock(st); log(c); ties(c); line(c); $('fin').hidden = true; return;
+  }
+  const tale = S.on, up = c.st?.ups || {};
+  cell('kind', who(c), (c.branch || c.kind)?.t);
+  cell('sex', sexText(c), 7); cell('age', ageText(c), 7); $('r-pair').hidden = tale && !c.sex && c.age === undefined;
+  cell('clan', c.clan ? c.clan.n : c.kind && c.kind.id !== 'sorcerer' ? '无' : null, c.clan?.t ?? 1);
+  cell('art', artOf(c), c.art ? c.art.t : c.tier && c.tier !== 'none' && !c.lost ? ART_TIERS[c.tier].t : 1, c.lost?.n);
+  cell('trait', traitOf(c), c.heaven?.t ?? c.trait?.t ?? 1);
+  cell('gift', c.stats.gift ? GIFT[c.stats.gift] + (up.gift ? '↑' : '') : null, c.stats.gift);
+  cell('era', c.era?.n, c.era?.t);
+  $('r-era').hidden = tale; $('r-lv').hidden = !tale; { const s = tale && spanText(c); $('r-span').hidden = !s; if (s) cell('span', s, lifeSpan(c) > 129 ? 12 : 7); }
+  if (tale) cell('lv', TIER[c.grade], c.grade);
+  const l = rctLv(c); $('r-rct').hidden = !tale; if (tale) { cell('rct', l ? TIER[l] : '不会', l || 1); $('r-rct').firstElementChild.textContent = c.kind.id === 'curse' ? '再生' : '反转'; }
+  if (fighting()) duel(c); else { skills(c); hexagon(c, null, null, tale && HEX.some(k => c.first[k] !== c.stats[k]) ? { v: HEX.map(k => c.first[k]), c: '#fff', d: '3 3' } : null); }
+  lock(st); log(c); ties(c); line(c);
+  $('fin').hidden = phase !== 'end';
+}
+const lock = st => { const id = st && ROW[st.key], e = id && $('r-' + id)?.lastElementChild; if (e) { e.classList.remove('lock'); e.getBoundingClientRect(); e.classList.add('lock'); } };
+// 打斗的时候左边一列换成对手的情况，招式都摆在上面让你挑
+const fighting = () => !!now.c.st?.fight && (now.step?.key === 'act' || now.step?.key === 'bout' || last === 'bout' || last === 'act' && phase !== 'spin' && phase !== 'pick');
+const foeHex = f => { const [b, o, t, a, e, g] = f.v; return { v: [o, t, a, e, g, b], c: '#FF3B30' }; };
+function panel() {
+  const on = fighting() || phase === 'spin' && now.step?.key === 'foe', f = fighting();
+  $('facts').hidden = on; $('duel').hidden = !on; $('know').hidden = f; $('theirs').hidden = !f; if (f) $('kit').hidden = $('toys').hidden = true;
+  if (f !== arena) { arena = f; $('stage').classList.toggle('fight', f); if (!f) { gauge.was = null; field.key = ''; $('stage').classList.remove('team', 'mob', 'third'); document.documentElement.classList.remove('crowd'); draw(); realm(1); } }
+  gauge(); anvil();
+}
+// 锻造的时候，手上这件的每一项都写在面板最上面，转到哪一项哪一项就亮着
+const FORGE = { fgrade: 1, ftype: 2, fdmg: 3, fdur: 4, marks: 5, mark: 5, felem: 5, fgift: 6, fname: 7 };
+const tagged = (n, from, t) => `<span style="color:${INK[t]}">${n}${from ? `<i>（${from}）</i>` : ''}</span>`;
+function anvil(st, o) {
+  const c = now.c, s = S.on && !arena && c.st, m = s && (s.made || phase === 'done' && last in FORGE && s.forged), box = $('anvil'); box.hidden = !m; if (!m) return;
+  const at = o ? FORGE[st.key] : phase === 'done' ? FORGE[last] : FORGE[now.step?.key], d = m.d, body = m.k && onBody(m), small = t => `<i>${t}</i>`, row = (T, i, v) => T.findIndex(x => x[i] === v), h = row(HEFT, 1, m.m), l = row(LAST_, 1, m.b), had = m.q.map(q => tagged(QK[q].n, QK[q].from, QK[q].t)).join(''), L = [
+    ['用途', (d ? '防御' : '攻击') + (m.k ? small(body ? '贴身' : '手持') : ''), d ? 5 : 10], ['等级', m.g ? GRADE[m.g] : '', GRADE_T[m.g]], ['类型', TYPE[m.k]?.n, TYPE[m.k]?.t],
+    [d ? '防御' : '分量', h < 0 ? '' : d ? THICK[h] + small(lighter(coverOf(m))) : HEFT[h][0], HEFT[h]?.[2]], ['耐久', l < 0 ? '' : LAST_[l][0] + small(breakOf(frailOf(c, m))), LAST_[l]?.[2]],
+    ['特性', had || (s.made ? m.n ? `${'零一两三'[m.n]}个` : '' : '没有'), 5],
+    ...(m.g > 5 ? [['本事', m.a ? RK[m.a].n : '', 18], ['名字', m.name || (s.made ? '' : m.n), 18]] : [])];
+  if (o && L[at]) L[at] = [L[at][0], at === 5 && st.key !== 'marks' ? had + tagged(o.n, QK[o.id]?.from, o.t) : `${o.val ?? o.n}${o.mark ? small(o.mark) : ''}`, o.t];
+  box.innerHTML = L.map(([k, v, t], i) => `<div class="${i === at ? 'on' : ''}"><dt>${k}</dt><dd style="color:${v ? INK[Math.max(3, t || 3)] : '#5C5E6B'}">${v || '—'}</dd></div>`).join('');
+}
+/* ---------- 血量和咒力 ---------- */
+// focus 是顶上右边那条血现在写着谁，-1 就是你选中的那个
+let focus = -1;
+// 场上的人：你在左边，对手在右边，每人一只眼睛。超过一对一的时候，眼睛底下各带一条小血条、名字和接下来要放的招
+const HALO = [...document.querySelectorAll('#e-me .halo')].map(e => e.outerHTML).join('');
+const eyeSvg = (id, line) => `<svg class="eye" id="${id}" viewBox="-52 -52 104 104" aria-hidden="true">${HALO}<g><circle r="48.5" fill="url(#ink) #000" stroke="${line}" stroke-width="3.4"/><path d="${LASH}" fill="none" stroke="${line}" stroke-width="2" stroke-linecap="round"/><g class="lid"><path d="M-36 0C-21-26 21-26 36 0C21 26-21 26-36 0Z" fill="#F6F2E6"/><g clip-path="url(#almond)"><g class="ball"><circle r="16.5" fill="currentColor" stroke="url(#ink) #000" stroke-width="2.5"/><ellipse rx="4.2" ry="12" fill="url(#ink) #000"/><circle cx="7" cy="-7" r="3" fill="#fff"/></g></g></g></g></svg>`;
+const buttonSvg = (id, line) => `<svg class="eye sewn" id="${id}" viewBox="-52 -52 104 104" aria-hidden="true">${HALO}<g><circle r="47" fill="url(#ink) #000" stroke="${line}" stroke-width="3.4" stroke-dasharray="10 6.4"/><g class="lid"><circle r="34" fill="currentColor"/><circle r="26" fill="none" stroke="url(#ink) #000" stroke-opacity=".32" stroke-width="3.5"/><path d="M-10-10L10 10M10-10L-10 10" stroke="#F6F2E6" stroke-width="4.5" stroke-linecap="round"/><g fill="url(#ink) #000"><circle cx="-10" cy="-10" r="4.6"/><circle cx="10" cy="-10" r="4.6"/><circle cx="-10" cy="10" r="4.6"/><circle cx="10" cy="10" r="4.6"/></g></g></g></svg>`;
+/* ---------- 换头像 ---------- */
+// 自己换的存在这台设备上，网页旁边放着 npc.json 的话，里面的图所有人都看得到。键是人物的编号，同一个人不同时期共用一张
+const FKEY = 'jujutsu-faces', okPic = v => typeof v === 'string' && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v), clean = o => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => /^[\w]+$/.test(k) && okPic(v)));
+// 自带的那套图默认不用，大家看到的都是眼珠子，要用在“头像”里自己开
+let FACE = {}, FACE0 = {}, useArt = false; try { useArt = localStorage.getItem('jujutsu-drawn') === '1'; } catch {} try { FACE = clean(JSON.parse(localStorage.getItem(FKEY))); } catch {}
+const SAME = {}; for (const k in WHO) if (!/^ghost/.test(k)) SAME[WHO[k].n] ||= k; for (const k in FOE) { const n = FOE[k].nm || FOE[k].n; if (n && !FOE[k].who && !WHO[k] && !SAME[n]) SAME[n] = k; }
+// 五条悟按年代换样子：小时候、高专、蒙眼的老师、提前脱困、新宿决战
+const gojoLook = id => { const c = now?.c, t = c?.st ? whenOf(c) : 0; if (id === 'gojo06' || t >= 2004 && t < 2009) return 'gojo_young'; if (t && t < 2004) return 'gojo_child'; if (id === 'gojo24' || t >= WHEN.shinjuku && t < 2020) return 'gojo_shinjuku'; return t && (flagged(c, 'gojofree') || c.st.flags?.includes('五条悟没有被封印')) ? 'gojo_white' : 'gojo'; };
+const faceId = i => { const id = FOE[i]?.who || i; return SAME[WHO[id]?.n || FOE[id]?.nm || FOE[id]?.n] || id; }, faceOf = id => { const k = faceId(id), late = k === SAME['禅院真希'] && now?.c?.st && whenOf(now.c) >= WHEN.shibuya; return FACE[k] || useArt && (late && FACE0.maki_late || id === 'sukunaT' && FACE0.sukuna_ten || k === 'gojo' && FACE0[gojoLook(id)] || (id === 'geto06' || id === 'geto07' || id === 'geto' && now?.c?.st && whenOf(now.c) < WHEN.geto) && FACE0.geto_young || k === SAME['羂索'] && now?.c?.st && Math.floor(whenOf(now.c) / 100) === 18 && FACE0.kamo_meiji || FACE0[k]) || ''; }, thumb = id => { const s = faceOf(id); return s ? `<img class="fc" src="${s}" alt="">` : ''; };
+// 自带头像原本朝哪边：打起来我方要朝右看、对面朝左看，反了的就翻过来。正脸的不动
+const LOOK_L = new Set('k_dog k_dog_b k_agito k_elephant k_hare geto toji utahime ijichi naobito mai yaga riko yuki naoya kirara higuruma kashimo hakari kamoN maki_late kusakabe shoko k_tiger k_nue k_orochi k_deer jinichi ogi nobu kenjaku24 geto_young kamo_meiji uraume todo panda86 hanami miwa momo mecha ino nanako haruta juzo larue kong eso yorozu uro yuka amai gojo_child gojo_young gojo_white gojo_shinjuku'.split(' ')), LOOK_R = new Set('sukuna nobara maki mahito meimei'.split(' '));
+Fx.face = id => { const s = id === 'k_dog_h' ? faceOf(id) || faceOf('k_dog_b') : faceOf(id); if (!s) return null; const k = Object.keys(FACE0).find(k => FACE0[k] === s); return { src: s, left: LOOK_L.has(k), right: LOOK_R.has(k) }; };
+function dress(e, id) {
+  const s = faceOf(id), g = e?.querySelector(':scope > g:last-of-type'); if (!g) return; let f = g.querySelector('.face'); e.classList.toggle('pic', !!s); if (!s) return f?.remove();
+  if (!f) { g.insertAdjacentHTML('beforeend', '<image class="face" x="-46.9" y="-46.9" width="93.8" height="93.8" preserveAspectRatio="xMidYMid slice" clip-path="url(#faceclip)"/>'); f = g.querySelector('.face'); } if (f.getAttribute('href') !== s) f.setAttribute('href', s);
+  const k = Object.keys(FACE0).find(k => FACE0[k] === s); f.classList.toggle('lf', LOOK_L.has(k)); f.classList.toggle('rf', LOOK_R.has(k));
+}
+function refaced() { field.key = ''; if (now) { dress($('e-me'), 'me'); if (arena) gauge(); ties(now.c); } }
+const saveFaces = () => { try { localStorage.setItem(FKEY, JSON.stringify(FACE)); return true; } catch { return false; } };
+// 能换图的都在这里：人物、咒灵、式神
+const roster = () => { const N = { me: '你自己' }, put = (k, n) => { if (n && !N[k]) N[k] = n; }; for (const k in WHO) if (!/^ghost/.test(k)) put(faceId(k), WHO[k].n); for (const k in FOE) if (!/^ghost/.test(k)) put(faceId(k), WHO[faceId(k)]?.n || FOE[k].nm || FOE[k].n); for (const q of SHIKI) put(q.id, q.n); put('k_dog_b', '玉犬·黑'); put('k_dog_h', '玉犬·浑'); put('k_well', '不知井底'); put('k_fuse', '嵌合兽'); return N; };
+let hunting = '';
+function facesPage() {
+  $('faces-eye').setAttribute('aria-pressed', !useArt); $('faces-pic').setAttribute('aria-pressed', useArt);
+  const N = roster(), rel = now.c.st?.rel || {}, ff = now.c.st?.fight?.foes.map(u => faceId(u.id)) || [], rank = k => (k === 'me' ? 0 : faceOf(k) ? 1 : ff.includes(k) ? 2 : rel[k] ? 3 : 4), L = Object.keys(N).filter(k => !hunting || N[k].includes(hunting)).sort((a, b) => rank(a) - rank(b));
+  $('faces-g').innerHTML = L.map(k => `<button data-face="${k}">${thumb(k) || '<i></i>'}<span>${esc(N[k])}</span></button>`).join('') || '<p>没有这个名字。</p>'; const n = Object.keys(FACE).length; $('faces-n').textContent = n ? `你换了${n}张。` : '还没有换过。';
+}
+function facesOpen() { hunting = $('faces-q').value = ''; $('faces-m').textContent = ''; facesPage(); $('faces').showModal(); $('faces').scrollTop = 0; }
+const load = file => new Promise((ok, no) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { ok(i); setTimeout(() => URL.revokeObjectURL(u), 1000); }; i.onerror = () => { URL.revokeObjectURL(u); no(); }; i.src = u; });
+// 裁成小方图。x、y 是看着图上的哪一点，z 放大几倍
+function shrink(img, x, y, z, S = 192) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), w = Math.min(img.naturalWidth, img.naturalHeight) / z; c.width = c.height = S; g.fillStyle = '#000'; g.fillRect(0, 0, S, S); g.imageSmoothingQuality = 'high'; g.drawImage(img, x - w / 2, y - w / 2, w, w, 0, 0, S, S);
+  const p = c.toDataURL('image/webp', .84); return p.startsWith('data:image/webp') ? p : c.toDataURL('image/jpeg', .86);
+}
+const crop = { k: '', img: null, x: 0, y: 0, z: 1 };
+function cropDraw() {
+  const { img } = crop, c = $('crop-c'), g = c.getContext('2d'), S = c.width, w = Math.min(img.naturalWidth, img.naturalHeight) / crop.z; crop.x = clamp(crop.x, w / 2, img.naturalWidth - w / 2); crop.y = clamp(crop.y, w / 2, img.naturalHeight - w / 2);
+  g.fillStyle = '#000'; g.fillRect(0, 0, S, S); g.drawImage(img, crop.x - w / 2, crop.y - w / 2, w, w, 0, 0, S, S);
+}
+const pickFace = k => { crop.k = k; $('face-1').value = ''; $('face-1').click(); };
+$('face-1').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const img = await load(f); Object.assign(crop, { img, x: img.naturalWidth / 2, y: img.naturalHeight > img.naturalWidth ? img.naturalWidth * .55 : img.naturalHeight / 2, z: 1 }); $('crop-z').value = 1; $('crop-h').textContent = roster()[crop.k] || '头像'; $('crop').showModal(); cropDraw(); } catch { $('faces-m').textContent = '这张图打不开，换一张试试。'; } };
+{ const c = $('crop-c'); let at = null; c.onpointerdown = e => { at = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); }; c.onpointermove = e => { if (!at) return; const q = Math.min(crop.img.naturalWidth, crop.img.naturalHeight) / crop.z / c.clientWidth; crop.x -= (e.clientX - at[0]) * q; crop.y -= (e.clientY - at[1]) * q; at = [e.clientX, e.clientY]; cropDraw(); }; c.onpointerup = c.onpointercancel = () => at = null; }
+$('crop-z').oninput = e => { crop.z = +e.target.value; cropDraw(); };
+function setFace(k, v) { const was = FACE[k]; if (v) FACE[k] = v; else delete FACE[k]; if (saveFaces()) return true; if (was) FACE[k] = was; else delete FACE[k]; return false; }
+const reopen = () => { refaced(); if ($('faces').open) facesPage(); if ($('unit').open) { const b = $('unit-b').querySelector('.uf'); if (b) b.outerHTML = faceRow(b.dataset.k); } };
+$('crop-ok').onclick = () => { const ok = setFace(crop.k, shrink(crop.img, crop.x, crop.y, crop.z)); $('crop').close(); $('faces-m').textContent = ok ? '' : '这台设备存满了，先去掉几张再换。'; reopen(); };
+const faceRow = k => `<div class="uf" data-k="${k}">${thumb(k)}<button class="plain" data-face="${k}">${faceOf(k) ? '换一张图' : '换成图片'}</button>${FACE[faceId(k)] ? `<button class="plain" data-eye="${k}">换回眼睛</button>` : ''}</div>`;
+$('unit-b').addEventListener('click', e => { const b = e.target.closest('[data-face],[data-eye]'); if (!b) return; if (b.dataset.face) return pickFace(faceId(b.dataset.face)); setFace(faceId(b.dataset.eye)); reopen(); });
+$('faces-g').onclick = e => { const b = e.target.closest('[data-face]'); if (b) pickFace(b.dataset.face); }; $('faces-q').oninput = e => { hunting = e.target.value.trim(); facesPage(); };
+// 一次选很多张：文件名里写着谁的名字就换给谁
+$('faces-all').onclick = () => { $('face-n').value = ''; $('face-n').click(); };
+$('face-n').onchange = async e => {
+  const N = Object.entries(roster()).sort((a, b) => b[1].length - a[1].length), lost = []; let n = 0, full = false;
+  for (const f of e.target.files) { const nm = f.name.normalize('NFC').replace(/\.[^.]*$/, ''), hit = N.find(([, v]) => nm.includes(v)); if (!hit) { lost.push(nm); continue; } try { const i = await load(f), w = i.naturalWidth, h = i.naturalHeight; if (setFace(hit[0], shrink(i, w / 2, h > w ? w * .55 : h / 2, 1))) n++; else full = true; } catch { lost.push(nm); } }
+  $('faces-m').textContent = `换好了${n}张。` + (full ? '这台设备存满了，剩下的没存上。' : '') + (lost.length ? `没认出来的有${lost.slice(0, 6).join('、')}${lost.length > 6 ? `等${lost.length}张` : ''}，把文件名改成人物的名字再试。` : ''); reopen();
+};
+$('faces-out').onclick = () => { if (!Object.keys(FACE).length) { $('faces-m').textContent = '还没有换过图，没有东西可以打包。'; return; } const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify(FACE)], { type: 'application/json' })); a.href = u; a.download = 'npc.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
+$('faces-in').onclick = () => { $('face-j').value = ''; $('face-j').click(); };
+$('face-j').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const o = clean(JSON.parse(await f.text())), n = Object.keys(o).length, was = FACE; if (!n) throw 0; FACE = { ...FACE, ...o }; if (saveFaces()) $('faces-m').textContent = `导入了${n}张。`; else { FACE = was; $('faces-m').textContent = '这台设备存满了，没有导进来。'; } } catch { $('faces-m').textContent = '这个文件不是头像包。'; } reopen(); };
+$('faces-no').onclick = e => { if (!Object.keys(FACE).length) return; if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = '再点一次全部去掉'; setTimeout(() => { e.target.dataset.sure = ''; e.target.textContent = '全部换回眼睛'; }, 2500); return; } FACE = {}; saveFaces(); e.target.dataset.sure = ''; e.target.textContent = '全部换回眼睛'; reopen(); };
+const fetchFaces = () => /^http/.test(location.protocol) ? fetch('npc.json').then(r => r.ok ? r.json() : null).then(o => { FACE0 = clean(o); if (!Object.keys(FACE0).length) throw 0; reopen(); }) : Promise.reject();
+if (useArt) fetchFaces().catch(() => {});
+const dressAs = v => { useArt = v; queueMicrotask(() => artLabel()); try { localStorage.setItem('jujutsu-drawn', v ? '1' : ''); } catch {} $('faces-m').textContent = ''; reopen(); if (v && !Object.keys(FACE0).length) fetchFaces().catch(() => { $('faces-m').textContent = '头像没有下载下来，过一会儿再试。'; }); };
+const artLabel = () => { $('b-art').textContent = useArt ? '用眼珠子' : '换头像'; $('b-art').setAttribute('aria-pressed', useArt); };
+$('b-art').onclick = () => { dressAs(!useArt); artLabel(); }; artLabel();
+$('faces-eye').onclick = () => dressAs(false); $('faces-pic').onclick = () => dressAs(true);
+// 魔虚罗头上戴着的轮子，八根辐条。平时慢慢转，适应了一样东西就咔地转过去一格，旁边写着它适应了什么
+const COG = (() => { const S = Array.from({ length: 8 }, (_, i) => `<g transform="rotate(${i * 45})"><path d="M0-14V-78"/><circle cy="-86" r="5"/></g>`).join('') + '<circle r="56"/><circle r="13"/>'; return `<span class="fa" aria-hidden="true"><i><svg viewBox="-100 -100 200 200"><g class="o">${S}</g><g>${S}</g></svg></i></span><span class="fit"></span>`; })();
+function cog(id, q, was) {
+  const u = $(id)?.parentElement, e = u?.querySelector('.fa'); if (!e) return; const g = q?.g || 0, t = u.querySelector('.fit');
+  e.style.setProperty('--g', g * 45 + 'deg'); if (was !== undefined && g > was && flashy()) { e.classList.remove('tick'); e.getBoundingClientRect(); e.classList.add('tick'); }
+  const h = (q?.l || []).map(([n, p]) => `<em>${esc([...n].length < 6 ? n : n.includes('·') ? n.split('·').pop() : n.slice(0, 4))} <b>${p > 100 ? '免疫' : p > 99 ? '打穿' : `−${p}%`}</b></em>`).join(''); if (t.dataset.h !== h) { t.dataset.h = h; t.innerHTML = h && '<em>适应</em>' + h; }
+}
+// 一边不止一个人就排成 2×2，超过四个排 3×3。靠中间那一列先站，自己永远在最前头
+function form() {
+  const box = $('duo'), W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
+  const wild = box.querySelector('.wild'), side = W * (wild ? .41 : .48);
+  for (const [sel, left] of [['.unit.me,.unit.pal', 1], ['.unit.foe', 0]]) {
+    const L = [...box.querySelectorAll(sel)], n = L.length, cols = n > 4 ? 3 : 2, rows = Math.max(cols, Math.ceil(n / cols)), cw = side / cols, ch = (H - (left && n > 1 ? 18 : 0)) / rows, cap = left ? 24 : cols > 2 ? 24 : 38;
+    L.forEach((e, i) => {
+      const grid = n > 1, s = e.style; e.classList.toggle('cell', grid); e.classList.toggle('tiny', grid && cols > 2);
+      if (!grid) return ['left', 'top', 'right', 'bottom', 'translate', 'width', '--w'].forEach(k => s.removeProperty(k));
+      const col = Math.floor(i / rows), row = i % rows, w = Math.floor(Math.min(cw - 8, ch - cap, 84)), x = col * cw + (cw - w) / 2 + 3, y = row * ch + Math.max(0, (ch - w - cap) / 2);
+      s.setProperty('--w', w + 'px'); s.width = w + 'px'; s.translate = 'none'; s.right = s.bottom = 'auto'; s.top = y + 'px';
+      s.left = (left ? side - (col + 1) * cw + (cw - w) / 2 + 3 : W - side + col * cw + (cw - w) / 2 - 3) + 'px';
+    });
+  }
+  const me = box.querySelector('.unit.me'), mood = $('s-me'), on = me?.classList.contains('cell');
+  // 排成格子以后，自己身上的状态挪到这一边最底下一行
+  if (me) Object.assign(mood.style, on ? { left: '8px', top: `${H - 16}px`, width: `${side}px`, right: 'auto', bottom: 'auto', translate: 'none', textAlign: 'left', whiteSpace: 'nowrap' } : { left: '', top: '', width: '', right: '', bottom: '', translate: '', textAlign: '', whiteSpace: '' });
+}
+addEventListener('resize', () => requestAnimationFrame(form));
+function field(c, f, v) {
+  for (const id of [...tamedOf(c), 'k_dog_b', 'k_dog_h']) Fx.warm(id);
+  const box = $('duo'), A = f.foes.map((u, i) => i).filter(i => !v.foes[i].off), k = A.length, P = v.pals.map((p, i) => i).filter(i => v.pals[i].hp > 0 || !v.pals[i].off && field.pals?.includes(i) && phase === 'play'), key = [S.id, A.map(i => i + f.foes[i].nm + (v.foes[i].fit ? '*' : '')), P.map(i => v.pals[i].nm || f.pals[i].id), f.pals.length, v.wild ? 'w' : ''].join('|');
+  if (field.key === key && box.childElementCount > 1) return form(); field.key = key; field.pals = P;
+  const cap = nm => `<span class="cap"><s><i></i></s><b>${esc(nm)}</b><em></em></span>`;
+  [...box.querySelectorAll('.foe,.pal,.wild')].forEach(e => e.remove());
+  box.insertAdjacentHTML('beforeend', A.map((i, j) => { const u = f.foes[i], god = v.foes[i].fit; return `<button class="unit foe n${j}${god ? ' god' : ''}" data-at="${i}" tabindex="${k > 1 ? 0 : -1}" aria-label="${esc(u.nm)}">${eyeSvg('e-f' + i, '#FF3B30')}${god ? COG : ''}<small></small>${cap(u.nm)}</button>`; }).join('') + P.map((i, j) => `<div data-pal="${i}" class="unit pal n${j}${f.pals[i].learn ? ' god' : ''}">${(isDoll(f.pals[i]) ? buttonSvg : eyeSvg)('e-p' + i, '#A9BBFF')}${f.pals[i].learn ? COG : ''}${cap(v.pals[i].nm || f.pals[i].nm)}</div>`).join('') + (v.wild ? `<div class="unit wild god">${eyeSvg('e-w', '#C9CBD6')}${COG}${cap(f.wild?.nm || '魔虚罗')}</div>` : ''));
+  if (v.wild) $('e-w').style.color = '#A7A9B8'; $('stage').classList.toggle('third', !!v.wild);
+  box.className = `f${k} p${P.length}`; $('stage').classList.toggle('team', P.length > 0); $('stage').classList.toggle('mob', k > 1); document.documentElement.classList.toggle('crowd', k > 1 || P.length > 0);
+  A.forEach(i => { $('e-f' + i).style.color = iris(foeGrade(f.foes[i].id), f.foes[i].id); }); P.forEach(i => $('e-p' + i).style.color = iris(gradeOf(f.pals[i].lv), f.pals[i].id));
+  A.forEach(i => dress($('e-f' + i), f.foes[i].id)); P.forEach(i => dress($('e-p' + i), f.pals[i].id === 'k_dog' ? (v.pals[i].nm || f.pals[i].nm).includes('浑') ? faceOf('k_dog_h') ? 'k_dog_h' : 'k_dog_b' : f.pals[i].dog === 'b' ? 'k_dog_b' : 'k_dog' : f.pals[i].id)); if (v.wild) dress($('e-w'), 'mahoraga'); dress($('e-me'), 'me'); form(); requestAnimationFrame(form);
+}
+// 没选中的先选中，选中的再点一下就翻开他的面板。队友也点得开
+$('duo').onclick = e => { const u = e.target.closest('.unit'); if (!u || phase !== 'pick') return; const f = now.c.st?.fight; if (!f) return; if (u.dataset.at !== undefined) { const i = +u.dataset.at; if (!(f.foes[i]?.hp > 0)) return; return f.at === i ? unitPage(i) : aimAtFoe(i); } if (u.dataset.pal !== undefined) return unitPage(+u.dataset.pal, 1); if (u.classList.contains('me')) buffPage(); };
+$('g-me').onclick = $('s-me').onclick = () => { if (arena && phase === 'pick') buffPage(); };
+// 点自己：身上现在有什么状态，底下是全部状态的说明
+function buffPage() {
+  const f = now.c.st.fight, L = buffShow(f.bf), row = o => `<p class="tr"><b style="color:${o.c}">${esc(o.n)}</b>${o.r ? `还剩${o.r}轮。` : ''}${esc(o.d)}。</p>`;
+  $('unit-h').textContent = '状态'; $('unit-b').innerHTML = faceRow('me') + `<h2>你身上</h2>${L.length ? L.map(row).join('') : '<p class="tr">现在什么都没有。</p>'}` + [['坏的', 0], ['好的', 1]].map(([t, g]) => `<h2>${t}</h2>${Object.values(AIL).filter(b => !!b.good === !!g).map(row0 => row({ ...row0, r: 0 })).join('')}`).join('') + `<p class="tr">对手和你用同一套规则。回血的招能治好流血、灼烧和中毒。${f.big ? '这是大战，坏状态在对手身上少管一轮。' : ''}</p>`;
+  clearTimeout(timer); $('unit').showModal(); $('unit').scrollTop = 0;
+}
+$('g-foe').onclick = () => { if (arena && phase === 'pick') unitPage(now.c.st.fight.at); };
+function unitPage(i, pal) {
+  const c = now.c, f = c.st.fight, K = kit(c), u = pal ? f.pals[i] : f.foes[i], fo = pal ? null : foeOf(c, u.id), t = pal ? clamp(gradeOf(u.lv), 1, MAX) : foeGrade(u.id), P = pal ? null : now.step.plans?.[i], bar = (k, a, b, x) => `<div class="ub ${k}"><s><i style="width:${b ? clamp(a / b * 100, 0, 100) : 0}%"></i></s><b>${a}<small>/${b}</small></b></div>`, L = [], B = [];
+  if (pal) { const q = SK[u.id]; if (q) B.push([q.tr, q.job]); if (isDoll(u) && TRICKS[u.trait]) B.push([TRICKS[u.trait].n, TRICKS[u.trait].d]); if (u.grand) B.push(['拿出了全力', '每一轮出两招，伤口自己会长好']); }
+  else {
+    if (u.wall) B.push(['无下限', walled(u) ? '一直撑着，只有领域展开、领域展延和专门破术式的招碰得到他' : '眼下碰得到他']); if (u.learn || u.ring) B.push(['适应', '同一招越用越不疼' + ((ringOf(u)?.fit || []).length ? '，已经适应了' + listOf(ringOf(u).fit.map(x => x[0])) : '')]);
+    if (K.foes[i].domS) B.push(['领域', f.dom || K.domS ? `和你的领域撞上，你有${Math.round(clashOdds(K.domS, K.foes[i].domS).win * 100)}%能赢` : '你没有领域，被关进去只能硬扛']); if (K.foes[i].healN && K.foes[i].his.some(o => o.heal)) B.push([CURSED.has(u.id) ? '再生' : '反转术式', `血少于四成会回血，还能用${Math.max(0, K.foes[i].healN - u.heals)}次`]); if (K.foes[i].fixer > u.fix) B.push(['修脑', '术式熔断了能马上修好']);
+    if (u.knows) B.push(['记仇', '他记得你最常用的那一招，打在他身上轻两成八']); if (u.vow) B.push(['束缚', '出手重两成，挨打也重两成']);
+  }
+  if (!pal) buffShow(u.bf).forEach(o => B.push([o.n, `还剩${o.r}轮，${o.d}`])); const r = pal ? FART[u.id] : fartOf(u.id); if (r) B.push([r.n, fartTell(r) + (u.fc ? `，现在${u.fc}层` : '')]);
+  const his = pal ? K.pal(u) : K.foes[i].his.filter(o => !(o.spare || o.ten && !f.ten || o.call && !makoWaits(f)));
+  for (const o of his) { const wait = u.cd?.[o.id] > 0 ? `再缓${u.cd[o.id]}招` : !pal && (o.tech || o.dom) && u.burn ? '术式熔断' : o.fire && f.slit !== 3 ? '要先用解和捌' : ''; L.push(`<li class="${wait ? 'off' : ''}"><b style="color:${tint(Math.max(5, o.t))}">${esc(o.n)}${buffOf(o) ? `<i style="font-size:13px;margin-left:8px;color:${AIL[buffOf(o)].c}">${AIL[buffOf(o)].n}</i>` : ''}</b><em>${o.heal ? '回血' : o.call ? '召唤' : o.base}${o.wide ? '<sup>群</sup>' : ''}</em><p>${esc(pal ? o.d.replace(/你/g, '对手') : o.d)}</p>${wait ? `<small>${wait}</small>` : ''}</li>`); }
+  $('unit-h').textContent = u.nm; $('unit-b').innerHTML = faceRow(u.id) + `<div class="top"><div><p class="lv" style="color:${INK[t]}">${TIER[t]}</p>${bar('hpb', Math.max(0, u.hp), u.hpM)}${u.ceM ? bar('ceb', u.ce, u.ceM) : pal ? '' : '<p>没有咒力</p>'}${P ? `<p class="next">${P.soon ? '接下来' : '下一轮'}要${P.to && P.to !== '你' ? '对' + esc(P.to) : ''}放<b>${esc(P.n)}</b>${P.val ? P.val : ''}</p>` : ''}</div>${pal ? '' : '<svg id="uh" class="hx" viewBox="0 0 168 198" aria-hidden="true"></svg>'}</div>` + (B.length ? `<h2>本事</h2>${B.map(([n, d]) => `<p class="tr"><b>${esc(n)}</b>${esc(d)}。</p>`).join('')}` : '') + `<h2>招式</h2><ul class="mv">${L.join('')}</ul>`;
+  if (!pal) { const his6 = foeHex(fo); hexagon({ stats: Object.fromEntries(HEX.map((k, j) => [k, his6.v[j]])), st: { ups: {} } }, null, null, { v: HEX.map(k => c.stats[k] ?? 0), c: '#5F86FF' }, 'uh'); }
+  clearTimeout(timer); $('unit').showModal(); $('unit').scrollTop = 0;
+}
+// 出手顺序：排在最前面的是下一个动的，竖线后面是下一轮
+const TURN = { me: '#F6F2E6', p: '#58C98A', f: '#FF5A4D', w: '#C9CBD6' };
+function turns(f, v) {
+  const box = $('turns'), name = s => s === 'me' ? '你' : s[0] === 'p' ? (f.pals[+s.slice(1)]?.nm || '友') : s[0] === 'f' ? f.foes[parseInt(s.slice(1))]?.nm.replace(/^.*的(?=.{2,})/, '').replace(/^两面|^十影|^原身|^第六天/, '') || '敌' : '魔', chip = (s, k) => { const n = name(s); return `<li class="${k}" style="--c:${TURN[s[0] === 'm' ? 'me' : s[0] === 'x' ? 'w' : s[0]]}">${esc([...n][0])}</li>`; };
+  const alive = s => s[0] === 'f' ? v.foes[parseInt(s.slice(1))]?.hp > 0 : s[0] === 'p' ? v.pals[+s.slice(1)]?.hp > 0 && !v.pals[+s.slice(1)].off : true, q = (v.q || []).filter(alive), nx = phase === 'pick' ? lineup(cloneF(f)).filter(alive) : [], room = Math.floor((box.clientWidth - 8) / 25), A = q.slice(0, room), h = A.map((s, i) => chip(s, i ? '' : 'on')).join('') + (nx.length && A.length + 1 < room ? '<li class="cut"></li>' + nx.slice(0, room - A.length - 1).map(s => chip(s, 'later')).join('') : '');
+  if (box.dataset.h !== h) { box.dataset.h = h; box.innerHTML = h; }
+}
+function gauge(pop) {
+  const box = $('hud'), c = now.c; box.hidden = !arena; if (!arena) return;
+  const f = c.st.fight, v = view || mark(f), old = gauge.was?.foes.length === v.foes.length ? gauge.was : null, at = focus >= 0 ? focus : v.at, foe = f.foes[at], u = v.foes[at]; field(c, f, v);
+  const side = (k, nm, hp, hpM, ce, ceM, tag) => {
+    const e = $(k), [b, n] = e.querySelector('p').children; b.textContent = nm; n.textContent = hp; e.style.setProperty('--hp', hp / hpM * 100 + '%'); e.style.setProperty('--ce', (ceM ? ce / ceM * 100 : 0) + '%');
+    e.classList.toggle('low', hp / hpM < .3); e.classList.toggle('bare', !ceM); e.querySelector('.ce u').textContent = ceM ? ce : '没有咒力'; e.querySelector('small').innerHTML = tag ? `<i class="${tag[1]}">${tag[0]}</i>` : ''; e.classList.toggle('burnt-out', tag?.[1] === 'burnt');
+  };
+  const tag = u => u.dom ? ['领域', 'dom'] : u.burn ? ['熔断', 'burnt'] : null; side('g-me', who(c), v.hp, v.hpM || f.hpM, v.ce, f.ceM, tag(v)); side('g-foe', foe.nm, u.hp, foe.hpM, u.ce, foe.ceM, tag(u));
+  // 谁掉了血，数字就从谁的眼睛上面跳出来
+  const S0 = $('stage').getBoundingClientRect(), unit = (id, hp, hpM, was, cls) => {
+    const eye = $(id); if (!eye) return; eye.classList.toggle('low', hp > 0 && hp / hpM < .3); eye.classList.toggle('dead', hp <= 0); const o = eye.parentElement; o.style.setProperty('--hp', hp / hpM * 100 + '%'); o.classList.toggle('gone', hp <= 0);
+    if (!pop || !old || was === undefined || was === hp || !flashy()) return;
+    const r = o.getBoundingClientRect(), d = document.createElement('q'), x = hp - was; d.textContent = (x > 0 ? '+' : '−') + Math.abs(x); d.className = (x > 0 ? 'heal' : '') + cls + (pop === 'zap' && cls ? ' zap' : ''); d.style.left = r.left - S0.left + r.width / 2 + 'px'; d.style.top = Math.max(arena ? 58 : 0, r.top - S0.top - 6) + 'px'; box.append(d); setTimeout(() => d.remove(), 1300);
+  };
+  unit('e-me', v.hp, v.hpM || f.hpM, old && old.hpM !== v.hpM && old.hp > v.hp && v.vow !== old.vow ? undefined : old?.hp, ''); const was = i => old && (old.foes[i].off || 0) === (v.foes[i].off || 0) ? old.foes[i] : undefined; f.foes.forEach((x, i) => unit('e-f' + i, v.foes[i].hp, x.hpM, was(i)?.hp, ' foe')); v.pals.forEach((p, i) => unit('e-p' + i, p.hp, f.pals[i].hpM, p.off || old?.pals[i]?.off ? undefined : old?.pals[i]?.hp, '')); if (v.wild && f.wild) unit('e-w', v.wild.hp, f.wild.hpM, old?.wild?.hp, ' foe');
+  f.foes.forEach((_, i) => cog('e-f' + i, v.foes[i].fit, was(i)?.fit?.g)); v.pals.forEach((p, i) => cog('e-p' + i, p.fit, old?.pals[i]?.fit?.g)); if (v.wild) cog('e-w', v.wild.fit, old?.wild?.fit?.g);
+  mood(c, f, v); turns(f, v);
+  $('e-me').style.color = iris(c.grade, c.trait?.id); $('g-n').textContent = Math.min(endOf(f), v.r); gauge.was = v;
+}
+// 变身以后眼睛外面那一圈雷，重数越高刺得越远。两张来回换，看着就像在跳
+const CROWN = [1, 2, 3].map(l => [0, 1].map(k => { let q = l * 97 + k * 31 + 5, d = ''; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647, n = 9 + l * 4; for (let i = 0; i < n * 2; i++) { const a = (i + rnd() * .7) / n * Math.PI, z = i % 2 ? 44 : 53 + l * 6 + rnd() * (4 + l * 9); d += (i ? 'L' : 'M') + (Math.cos(a) * z).toFixed(1) + ' ' + (Math.sin(a) * z).toFixed(1); } return d + 'Z'; }));
+// 赤鳞跃动开着的时候，眼睛外面是一片一片的鳞，“载”再长一层
+const SCALY = (n, r1, r2, off) => { let d = ''; for (let i = 0; i < n; i++) { const p = (k, r) => { const a = (i + k + off) / n * TAU; return (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1); }; d += `M${p(0, 46)}L${p(0, r1)}Q${p(.2, r2)} ${p(.5, r2 + 9)}Q${p(.8, r2)} ${p(1, r1)}L${p(1, 46)}Z`; } return d; };
+function mood(c, f, v) {
+  const amber = hasArt(c, 'amber'), on = amber && v.amber > 0 && !v.burn, eye = $('e-me'), put = (e, L) => { const h = L.filter(Boolean).map(([t, x]) => `<span style="color:${x}">${t}</span>`).join(''); if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h; } };
+  eye.classList.toggle('lit', on); if (on && mood.lv !== v.amber) { mood.lv = v.amber; [...eye.querySelectorAll('.aura path')].forEach((p, i) => p.setAttribute('d', CROWN[v.amber - 1][i])); }
+  const sc = v.scale && !v.burn ? v.scale : 0; eye.classList.toggle('red', sc > 0); if (sc && mood.lv !== 's' + sc) { mood.lv = 's' + sc; const [p, q] = eye.querySelectorAll('.aura path'); p.setAttribute('d', sc > 1 ? SCALY(16, 58, 64, .5) : ''); q.setAttribute('d', SCALY(16, 50, 55, 0)); }
+  const Y = '#5CEBFF', W = '#C9D4FF', R = '#FF9A92', O = '#FF9F45', cook = hasArt(c, 'shrine'), A = f.foes.map((x, i) => i).filter(i => !v.foes[i].off), one = A.length < 2, u = v.foes[A[0] ?? 0], P = now.step?.plans;
+  // 撑着无下限的人，眼睛外面转着两圈
+  const inf = '#8FB0FF'; eye.classList.toggle('held', !!v.hold); f.foes.forEach((x, i) => $('e-f' + i)?.classList.toggle('held', !!v.foes[i].wall && v.foes[i].hp > 0)); f.pals.forEach((x, i) => $('e-p' + i)?.classList.toggle('held', !!x.wall && v.pals[i]?.hp > 0));
+  const gds = armedOf(guardsOf(c), v), gw = gds.filter(g => g.wear), gh = gds.find(g => g.hits && !g.wear);
+  const stuckOn = f.foes.flatMap((x, i) => { const r = fartOf(x.id), n = v.foes[i].fc; return r && n && v.foes[i].hp > 0 && r.do !== 'ramp' && r.do !== 'jack' ? [[`${r.n}${n}/${r.max}`, '#FF9A92']] : []; });
+  const BF = b => buffShow(b).map(o => [`${o.n} ${o.r}轮`, o.c]); put($('s-me'), [v.evade > 0 && ['闪身', '#8FF0FF'], v.counter > 0 && ['反击', '#FFC83D'], v.fly > 0 && ['飞掠', '#8FF0FF'], ...BF(v.bf), ...vowsOf(v).map(o => [o.n, '#E3B7FF']), ...stuckOn, ...coreShow(c, v).map(o => [`${o.n}${o.v}`, o.v >= o.max ? '#FFC83D' : '#C9D4FF']), v.bank > 0 && [`定格${v.bank}`, '#A3EEFF'], v.jack > 0 && [`大奖${v.jack}轮`, '#FDC42A'], v.aegis > 0 && ['刀枪不入', '#D1F7FD'], gh && [`${gh.k}还能挡${v.liftN}下`, '#A9BBFF'], gw.length && [`${gw.length > 1 ? '贴身' : gw[0].k} −${Math.round((1 - gw.reduce((a, g) => a * (1 - g.cut), 1)) * 100)}%`, '#A9BBFF'], v.hold && ['无下限', inf], v.blue > 0 && ['苍附拳', '#6E9BFF'], v.amp > 0 && v.foes.some(u => u.wall) && ['裹着展延', W], on && [`琥珀${'一二三'[v.amber - 1]}重`, Y], amber && v.amber > 0 && v.burn && ['雷光熄了', '#8C8E9B'], sc > 0 && [sc > 1 ? '赤鳞·载' : '赤鳞', '#FF7583'], v.multi > 0 && c.art && [`同时施术${v.multi}`, W], bleeds(c) && [v.bag ? `血袋${v.bag}` : v.make ? `能造血${v.make}次` : '在流自己的血', '#FF7583'], v.guard < 1 && ['减伤', W], v.rise > 1 && ['蓄力', '#FFC83D'], v.fguard < 1 && ['招式减半', R], v.slit === 3 && ['被调理好了', O], v.ward && v.foes.some(u => u.dom) && ['挡住必中', W]]);
+  const bolts = n => `<svg viewBox="0 0 96 18" preserveAspectRatio="xMaxYMid" class="${n > 4 ? 'full' : ''}" role="img" aria-label="电荷${n}层">${[0, 1, 2, 3, 4].map(i => `<path class="${i < n ? 'on' : ''}" transform="translate(${i * 19 + 3})" d="M10 0 1 10h6l-3 8L15 7H9Z"/>`).join('')}</svg>`;
+  put($('s-foe'), one ? [...(u.hp > 0 ? BF(u.bf) : []), ...coreShow(c, v, u).map(o => [`${o.n}${o.v}`, o.v >= o.max ? '#FF8A1E' : '#FFD9A0']), u.vow && ['立了束缚', '#E3B7FF'], u.clap && ['能换位', '#A9BBFF'], u.fc > 0 && ['ramp', 'jack'].includes(fartOf(f.foes[A[0] ?? 0].id)?.do) && [`${fartOf(f.foes[A[0] ?? 0].id).n}${u.fc}`, '#FFB0A8'], u.wall ? ['无下限', inf] : f.foes[A[0] ?? 0].wall && u.hp > 0 && ['碰得到了', '#FFC83D'], (amber || now.c.trait?.id === 'thunder') && [bolts(u.volt), Y], cook && u.slit && [['', '还差捌', '还差解', '调理好了'][u.slit], O], u.crack && [`碎骨${u.crack}`, '#fff'], u.sear && [`灼烧${u.sear}`, '#FF8A1E'], u.chill > 0 && [`结霜${u.chill}`, '#A3EEFF'], u.zip > 0 && [`电荷${u.zip}`, '#FEDF80'], u.numb && [u.numb > 1 ? '动不了' : '电麻', Y], u.weak < 1 && ['招式减半', W]] : []);
+  // 好几个对手的时候，状态缩成一两个字贴在各自眼睛上，底下写着他接下来要放的招
+  document.querySelectorAll('#duo .foe').forEach(e => {
+    const i = +e.dataset.at, u = v.foes[i], p = phase === 'pick' ? P?.[i] : null; e.classList.toggle('on', !one && i === v.at && u.hp > 0);
+    put(e.querySelector('small'), one || u.hp <= 0 ? [] : [...buffShow(u.bf).map(o => [o.s + o.r, o.c]), ...coreShow(c, v, u).map(o => [`${o.n[0]}${o.v}`, '#FFD9A0']), u.wall && ['无下限', inf], (amber || now.c.trait?.id === 'thunder') && u.volt && [`电${u.volt}`, Y], cook && u.slit && [['', '解', '捌', '调理好'][u.slit], O], u.crack && [`碎${u.crack}`, '#fff'], u.sear && ['烧', '#FF8A1E'], u.chill > 0 && [`霜${u.chill}`, '#A3EEFF'], u.zip > 0 && [`电${u.zip}`, '#FEDF80'], u.numb && [u.numb > 1 ? '定' : '麻', Y], u.weak < 1 && ['弱', W], u.dom ? ['领域', '#fff'] : u.burn && ['熔断', '#FFB020']]);
+    const t = e.querySelector('.cap em'); t.textContent = p?.miss ? p.n.slice(0, 5) + ' 碰不到你' : p ? p.n.replace(/^极之番·/, '').slice(0, 6) + (p.val ? ' ' + p.val : '') : ''; t.className = p ? (p.next ? 'next' : p.soon ? '' : 'wait') + (p.to && p.to !== '你' ? ' aside' : '') : '';
+  });
+  // 没调伏的魔虚罗接下来要打谁
+  const w = document.querySelector('#duo .wild .cap em'), q = phase === 'pick' ? P?.wild : null; if (w) { w.textContent = q ? `要打${q.to} ${q.val || '碰不到'}` : ''; w.className = q?.to === '你' ? 'next' : ''; }
+}
+/* ---------- 领域 ---------- */
+// 眼下谁的领域还开着，舞台就换成谁的景
+function realm(quiet) {
+  const c = now.c, f = arena && phase !== 'end' ? c.st?.fight : null, v = f && (view || f), d = v ? v.foes.findIndex(u => u.dom > 0 && u.hp > 0) : -1, his = d < 0 ? '' : (FMOVE[moveKey(c, f.foes[d].id)].find(x => x[0] === 'D') || '').slice(1).split('|')[0];
+  const den = v?.dom && artById(v.den) || c.art; Realm.set(v?.dom ? { name: den?.dom || '', art: den?.n || '', tone: FILL[den?.t ?? 8] } : null, d >= 0 ? { name: his, art: '', tone: FILL[10] } : null, quiet || !SPEED[S.spd].ms);
+  deep = !!v?.dom || d >= 0; $('stage').classList.toggle('inside', deep);
+}
+// 展开的那一下，领域的名字砸满整个舞台
+function unfold(nm, name, top) {
+  const e = $('cast'), [a, b] = e.children; a.textContent = top || (nm ? nm + '，' : '') + (name ? '领域展开' : ''); b.textContent = name || '领域展开'; b.style.setProperty('--n', Math.max(3, [...b.textContent].length));
+  e.className = ''; e.getBoundingClientRect(); e.className = nm ? 'go foe' : 'go'; clearTimeout(fade); fade = setTimeout(() => e.className = '', [2300, 1500][S.spd]);
+}
+let fade = 0;
+function duel(c, id, name) {
+  const f = c.st.fight, live = !id, u = live && f.foes[f.at], foe = foeOf(c, id || u.id), F = id ? fpow(foe) : u.F, help = live ? f.pals.filter(p => p.hp > 0).map(p => p.nm) : allies(c, [id]).map(a => WHO[a.id].n), t = foeGrade(id || u.id);
+  cell('d-foe', name || (live ? u.nm : foe.nm), t); cell('d-lv', TIER[t], t);
+  const K = live && kit(c), T = live && tempoOf(K, f); cell('d-val', live ? `你${T.more ? '最多' : ''}${T.me}招，对手${T.foe}招` : null, 8);
+  cell('d-ally', help.length ? help[0] + (help.length > 1 ? (help.length < 3 && live ? '、' + help[1] : `等${help.length}${live && f.pals.every(p => SK[p.id]) ? '只' : '个'}`) : '') : '没有', help.length ? 7 : 1);
+  const l = rctLv(c); cell('d-rct', l ? TIER[l] : '不会', l || 1); $('d-rct').firstElementChild.textContent = c.kind.id === 'curse' ? '再生' : '反转';
+  if (live) { const box = $('f-foe'); box.textContent = ''; for (const o of K.foes[f.at].his) { if (o.spare || o.ten && !f.ten || o.call && !makoWaits(f)) continue; const e = document.createElement('span'), v = document.createElement('i'); e.textContent = o.n; v.textContent = (o.heal || o.call ? '' : o.base) + (o.wide ? '群' : ''); e.append(v); e.style.color = tint(o.t); if (u.cd[o.id] > 0 || o.tech && u.burn || o.dom && u.burn || o.fire && f.slit !== 3) e.style.opacity = .4; box.append(e); } }
+  // 点一下六边形，换成看对手的
+  const his = foeHex(foe), key = foe.n; if (duel.key !== key) { duel.key = key; duel.flip = false; }
+  duel.again = () => duel(now.c, id, name);
+  if (duel.flip) hexagon({ stats: Object.fromEntries(HEX.map((k, i) => [k, his.v[i]])), st: { ups: {} } }, null, null, { v: HEX.map(k => c.stats[k] ?? 0), c: '#5F86FF' }); else hexagon(c, null, null, his);
+  $('hex').insertAdjacentHTML('beforeend', `<rect class="turn" x="-10" y="-8" width="66" height="34" fill="transparent"/><text x="2" y="13" class="turn">${duel.flip ? '看自己' : '看对手'}</text>`);
+}
+// 点左上角换成看对手，点别的地方打开详情
+$('hex').onclick = e => { if (e.target.closest('.turn') && !$('duel').hidden && duel.again) { duel.flip = !duel.flip; return duel.again(); } if (HEX.some(k => now.c.stats[k] !== undefined)) hexPage(); };
+$('hex').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hexPage(); } };
+const ROW = { sex: 'sex', age: 'age', kind: 'kind', branch: 'kind', clan: 'clan', tier: 'art', art: 'art', has: 'trait', trait: 'trait', heaven: 'trait', gift: 'gift', era: 'era', seals: 'art', xtier: 'art', xart: 'art' };
+const NEWS = new Set(['skill', 'tool']);
+// 转的时候把指针扫过的结果直接写进面板
+function live(st, o) {
+  const d = dollNow(now.c), c = d || now.c, r = ROW[st.key];
+  if (d && ['want', 'skill'].includes(st.key)) { $('know').classList.add('on'); return dollSkills(d, st.key === 'want' ? { n: o.n, t: o.t } : o); }
+  if (S.on && !r && !(d && st.stat)) {
+    if (st.key in FORGE) return anvil(st, o);
+    if (st.key === 'foe') duel(c, o.id, o.n);
+    else if (st.key === 'what') hexagon(c, o.on, o.to);
+    else if (NEWS.has(st.key)) { $('know').classList.add('on'); skills(c, o); }
+    return;
+  }
+  if (r) { $('r-' + r).classList.add('on'); if (st.key !== 'seals') cell(r, (st.key[0] === 'x' ? artOf(c) + '＋' : '') + (o.c || o.n), o.t); }
+  else if (st.stat) hexagon(c, st.stat.id, o.id === 'over' ? 13 : o.id);
+  else { $('know').classList.add('on'); skills(c, st.key === 'want' ? { n: o.n, t: o.t } : o); }
+}
+// 咒具单独占一栏：自己做的写着等级，坏了的划掉，点开看特性和手艺
+const isTool = id => TOOLS.some(t => t.id === id);
+function wares(c) {
+  const L = [...c.skills.filter(s => isTool(s.id)).map(s => ({ n: s.n, t: s.t, m: '特级' })), ...(c.gear || []).map(g => ({ n: g.n, t: GRADE_T[g.g], m: g.bad ? '破损' : GRADE[g.g], bad: g.bad }))], can = owns(c, 'smith');
+  $('kit').hidden = arena || !(L.length || can && S.on); $('f-gear').innerHTML = L.map(x => `<span class="${x.bad ? 'bad' : ''}" style="color:${INK[Math.max(3, x.t)]}">${esc(x.n)}<i>${x.m}</i></span>`).join('') || `<span style="color:var(--dim)">还没有做出来</span>`;
+}
+function toys(c) {
+  const L = c.dolls || []; $('toys').hidden = arena || !S.on || !L.length;
+  $('f-toys').innerHTML = L.map(d => `<span class="${d.bad ? 'bad' : ''}" style="color:${INK[Math.max(3, d.grade)]}">${esc(d.n)}<i>${d.bad ? '坏了' : d.stay ? '看家' : TIER[d.grade]}</i></span>`).join('');
+}
+function dollPage() {
+  const c = now.c, L = [...(c.dolls || [])].sort((a, b) => b.power - a.power), l = sewLv(c), x = sewXp(c), a = CRAFT_XP[l], b = CRAFT_XP[l + 1], row = (k, v) => v ? `<p><strong>${k}</strong>${v}</p>` : '';
+  const card = d => { const s = SHAPE[d.shape], k = CORE[d.core], t = TRICKS[d.trait], art = d.art && artById(d.art), M = dollMoves(c, d), sk = d.skills.map(id => SKILLS.find(q => q.id === id)?.n).filter(Boolean); return `<li><div class="top"><b style="color:${INK[Math.max(3, d.grade)]}">${esc(d.n)}</b><em>${s.n}，${TIER[d.grade]}${d.bad ? '，坏了' : d.stay ? '，在家看门' : ''}</em>${d.bad ? '' : `<button class="plain" data-doll="${d.u}">${d.stay ? '带它出门' : '留它看家'}</button>`}</div>
+    <div class="two"><svg class="hx" id="dh${d.u}" viewBox="0 0 168 198" aria-hidden="true"></svg><div>${row(k.n, k.d)}${row(art?.n, art && art.d)}${row(t?.n, t && t.d)}${row('本事', sk.join('、'))}</div></div>
+    <p class="nums"><span>血量<b>${newDoll(c, d, HP).hpM}</b></span>${M.map(m => `<span>${m.n}<b>${m.base}</b></span>`).join('')}</p>${d.won ? `<small>跟着你赢过${d.won === 2 ? '两' : cn2(Math.min(99, d.won))}仗</small>` : ''}${d.bad ? '<small>平时选制作咒骸可以把它修好</small>' : ''}</li>`; };
+  $('dolls-b').innerHTML = `<div class="lvl"><b>${CRAFT[l]}</b><span>做咒骸的手艺</span></div><div class="bar"><i style="width:${b ? (x - a) / (b - a) * 100 : 100}%"></i></div><p>${b ? `再攒${b - x}点手艺升到${CRAFT[l + 1]}。自己埋头做不会长进，要去跟夜蛾正道学，交情越深他教得越多。` : '手艺已经到顶了。'}你越强、手艺越好，做出来的越厉害，已经做好的也会跟着变强。最多照看${CN[DOLL_MAX]}具，出门带最强的两具，切磋和调伏式神的时候不带。</p>`
+    + `<ul class="gears">${L.map(card).join('')}</ul><h2>坏了怎么办</h2><p>被打倒的那具，打完要转一次盘看还修不修得好，照你现在的手艺，有${Math.round(smashRate(c, {}) * 100)}%会彻底坏掉。没坏透的，花一个空闲日子就能修好。</p><details><summary>会转到哪些特性</summary><div class="odds">${TRICK.map(t => `<p><strong>${t.n}</strong>${t.d}</p>`).join('')}</div></details>`;
+  L.forEach(d => hexagon(dollChar(d), null, null, null, 'dh' + d.u)); const box = $('dolls'); if (!box.open) { box.showModal(); box.scrollTop = 0; }
+}
+$('dolls-b').onclick = e => { const b = e.target.closest('[data-doll]'), d = b && dollById(now.c, +b.dataset.doll); if (!d || arena) return; d.stay = d.stay ? 0 : 1; keep(); redo(); toys(now.c); dollPage(); };
+// 交情和命运：每个人跟你处到哪一步、打起来帮得上什么忙，还有哪些人的命被你改了
+function folkPage() {
+  const c = now.c, st = c.st, pip = n => '●'.repeat(n) + '○'.repeat(3 - n), R = kin(c), tail = id => st.follow?.[id] !== undefined ? '，现在跟着你' : '';
+  const li = r => { const id = r.id, g = r.b.g, H = HEART[id], done = st.seen['heart_' + id], help = r.b.p > 0 && (HAND[id] ? '打起来会来搭把手' : `打起来能上场，评级${TIER[clamp(gradeOf(palLv(c, id)), 1, MAX)]}`), more = r.k === 'pupil' ? r.lv > 2 ? '已经出师了' : '多教几回，交情会更深' : done ? '该教的已经教过你了' : H && g ? r.lv < 2 ? '再处深一层会教你东西' : '下次见面会教你东西' : ''; return `<li><b>${esc(WHO[id].n)}${tail(id)}</b><em style="color:${r.b.c}">${r.b.n}${g ? `<i>${pip(r.lv)}</i>` : ''}</em>${help || more ? `<p>${[help, more].filter(Boolean).join('，')}。</p>` : ''}</li>`; };
+  const F = lastOf(c).filter(o => o.ok && !(webOn(c) && simmed(c, o.F.id))).map(o => o.F), N = lastOf(c).filter(o => !o.ok && st.seen['sc_' + o.F.id]).map(o => o.F), fate = (F, ok) => `<li><b>${F.n}</b><p>${ok ? `<s>${F.was}</s>${F.now}` : F.was}</p></li>`;
+  $('folk-b').innerHTML = (R.length ? `<h2>交情</h2><ul class="gears">${R.map(li).join('')}</ul>` : '') + (F.length ? `<h2>被你改了命的人</h2><ul class="gears fates">${F.map(x => fate(x, 1)).join('')}</ul>` : '') + (N.length ? `<h2>没能改变的</h2><ul class="gears fates">${N.map(x => fate(x)).join('')}</ul>` : '')
+    + '<h2>怎么插手</h2><p>每个时间节点的大事办完以后，会看到身边还有谁要出事。你自己能去一次，带出门的咒骸每具能去一次，还能托一个朋友跑一趟。你越强、交情越深，越容易成。先前救下来的人，后面的事也会跟着变。</p><h2>怀玉篇和羂索</h2><p>2006年先选阵营。选了保卫天内理子，转盘决定你跟着五条悟，还是跟着夏油杰和理子。跟着五条悟，打赢甚尔她就没事。跟着夏油杰，先看你来不来得及反应那一枪，她死没死都要接着打甚尔。</p><p>2007年转盘决定夏油杰会不会黑化。天内理子活着最要紧，甚尔打没打赢排第二，你和夏油杰的交情也算一点。</p><p>夏油杰不叛逃，羂索就等不到他要的身体。实力到了弱特，平时也可以自己去找羂索，打赢了就除掉了他。涩谷之前没有了羂索，五条悟不会被封印，死灭回游也不会发生。</p>';
+  $('folk').showModal(); $('folk').scrollTop = 0;
+}
+// 同一个人出过好几回事，只看最后那一回
+function lastOf(c) { const st = c.st, m = new Map(); for (const F of LIVES) { const ok = lifeOk(c, F.id); if (ok || st.life?.[F.id]) { const k = F.who || F.n; m.delete(k); m.set(k, { F: lifeFor(c, F), ok }); } } return [...m.values()]; }
+// 因果：每件事是怎么来的，又带出了哪些事。不知道的先空着，故事结束以后全部翻开
+let netSel = '';
+function netPage() {
+  const c = now.c, st = c.st, box = $('net-b'), on = webOn(c), R = on ? st.web.r : {}, ids = NET.filter(e => R[e.id]).map(e => e.id), K = new Set(ids.filter(id => netKnown(c, id)));
+  if (!ids.length) { netSel = ''; box.innerHTML = `<p>${on || !st ? '走完一个时间节点以后，这里会记下发生了什么。' : '这一局用的是原来的剧情，没有演算。'}</p>`; } else {
+    if (!K.has(netSel)) netSel = '';
+    const by = {}; for (const id of ids) (by[R[id].i] ||= []).push(id);
+    const cls = id => !K.has(id) ? 'dim' : R[id].by === 'me' ? 'me' : R[id].r === 'ok' ? 'new' : '', nm = id => R[id].r === 'ok' ? NETS[id].b : NETS[id].a;
+    box.innerHTML = `<p class="key"><i></i>照原著<i class="new"></i>自己变了<i class="me"></i>你插了手</p><div id="web"><svg aria-hidden="true"></svg>${Object.keys(by).map(i => `<h3>${esc(st.ch[i].n)}</h3><div class="ev">${by[i].map(id => K.has(id) ? `<button data-net="${id}" class="${cls(id)}">${esc(nm(id))}</button>` : `<button class="dim" disabled>还不知道</button>`).join('')}</div>`).join('')}</div><div id="web-t" hidden></div>`;
+    netMark(c);
+  }
+  if (!$('net').open) { $('net').showModal(); $('net').scrollTop = 0; netMark(c); }
+}
+function netMark(c) {
+  const st = c.st, w = $('web'), T = $('web-t'); if (!w || !webOn(c)) return; const R = st.web.r, at = id => w.querySelector(`[data-net="${id}"]`), all = [...w.querySelectorAll('[data-net]')].map(b => b.dataset.net), W = netSel ? R[netSel].why : [], N = netSel ? all.filter(id => R[id].why.includes(netSel)) : [];
+  for (const id of all) { const b = at(id); b.classList.toggle('on', id === netSel); b.classList.toggle('from', W.includes(id)); b.classList.toggle('to', N.includes(id)); }
+  const P = [], link = (a, b, k) => { const x = at(a), y = at(b); if (!x || !y) return; const x1 = x.offsetLeft + x.offsetWidth / 2, y1 = x.offsetTop + x.offsetHeight, x2 = y.offsetLeft + y.offsetWidth / 2, y2 = y.offsetTop, same = y2 <= y1; const m = same ? 0 : (y2 - y1) / 2; P.push(`<path class="${k}" d="${same ? `M${x1} ${y1 - 19}L${x2} ${y2 + 19}` : `M${x1} ${y1}C${x1} ${y1 + m} ${x2} ${y2 - m} ${x2} ${y2}`}"/>`); };
+  for (const id of all) for (const q of R[id].why) if (id !== netSel && q !== netSel && R[id].r === 'ok' && R[q].r === 'ok') link(q, id, '');
+  for (const q of W) link(q, netSel, 'from'); for (const q of N) link(netSel, q, 'to');
+  const s = w.querySelector('svg'); s.setAttribute('viewBox', `0 0 ${w.offsetWidth} ${w.offsetHeight}`); s.innerHTML = P.join('');
+  T.hidden = !netSel; if (!netSel) return; const nm = id => R[id].r === 'ok' ? NETS[id].b : NETS[id].a, B = R[netSel].by, kn = W.filter(q => all.includes(q)), hid = W.length - kn.length, t = netText(c, netSel);
+  T.innerHTML = `<b>${esc(nm(netSel))}</b>${t ? `<p>${esc(t)}</p>` : ''}${B === 'me' ? '<p><span>原因</span>你亲手办成的</p>' : kn.length || hid ? `<p><span>原因</span>${esc([...kn.map(nm), hid ? '还有别的事' : ''].filter(Boolean).join('，'))}</p>` : B === 'try' ? '<p><span>原因</span>你去管了，没有成</p>' : ''}${N.length ? `<p><span>带出</span>${esc(N.map(nm).join('，'))}</p>` : ''}`;
+}
+$('net-b').onclick = e => { const b = e.target.closest('[data-net]'); netSel = b && b.dataset.net !== netSel ? b.dataset.net : ''; netMark(now.c); };
+function gearPage() {
+  const c = now.c, T = c.skills.filter(s => isTool(s.id)), G = c.gear || [], can = owns(c, 'smith'), l = craftLv(c), x = c.craft || 0, a = CRAFT_XP[l], b = CRAFT_XP[l + 1];
+  const list = L => `<p class="nums">${L.filter(x => x && x[1]).map(([k, v]) => `<span>${k}<b>${v}</b></span>`).join('')}</p>`, D = g => g.d && guardOf(c, g, 0);
+  const nums = g => (g.d ? list([['防御', breakOf(coverOf(g))], ['破损', g.g > 5 ? '' : breakOf(frailOf(c, g))], onBody(g) ? D(g).dodge && ['躲开', breakOf(D(g).dodge)] : ['举一次挡', CN[steadyOf(g)] + '下']])
+    : list([!g.famed && ['分量', heavyOf(g)], ['破损', g.famed || g.g > 5 ? '' : breakOf(frailOf(c, g))], flashRate(c) && typeOf(g).k !== 'art' && ['黑闪', breakOf(flashRate(c) + (typeOf(g).x.spark || 0))]])) + (typeOf(g).d ? `<p>${typeOf(g).d}</p>` : '');
+  const card = (n, t, m, L, foot, g) => `<li><b style="color:${INK[Math.max(3, t)]}">${esc(n)}</b><em>${m}</em>${nums(g)}${L.map(([k, d]) => `<p>${k ? `<strong>${k}</strong>` : ''}${esc(d)}</p>`).join('')}${foot ? `<small>${foot}</small>` : ''}</li>`;
+  const mine = g => card(g.n, GRADE_T[g.g], GRADE[g.g] + (g.k ? onBody(g) ? '，贴身' : '，手持' : '') + (g.bad ? '，破损' : ''), g.q.length || g.a ? [...g.q.map(q => [labelOf(QK[q]), aboutOf(QK[q], g)]), ...(g.a ? [[RK[g.a].n, giftOf(g)]] : [])] : [['', '没有特性']], g.bad ? '平时选制作咒具可以把它修好' : '', g);
+  const hit = G.filter(g => !g.d), def = G.filter(g => g.d), kinds = L => `<div class="odds">${L.map(t => `<p><strong>${t.n}</strong>${t.d}。</p>`).join('')}</div>`;
+  const quirks = (Q, d) => `<div class="odds">${[...Q.filter(q => q.id !== 'elem' && q.lo < 5), ...ELEM, ...Q.filter(q => q.lo > 4)].map(q => `<p><strong>${labelOf(q)}</strong>${aboutOf(q, { g: 5, d, k: d ? 'armor' : 'blade', q: [] })}。<small>${q.lo > 4 ? '特级才有' : q.lo > 1 ? GRADE[q.lo] + '以上' : '四级就能转到'}${q.only ? `，只有${listOf(q.only.map(k => TYPE[k].n))}带得上` : ''}</small></p>`).join('')}</div>`, relics = (R, h) => `<div class="odds">${R.map(r => `<p><strong>${r.n}</strong>${r.d}，${r.e(h)}。</p>`).join('')}</div>`;
+  $('gear-b').innerHTML = (can ? `<div class="lvl"><b>${CRAFT[l]}</b><span>${Math.round(smithRate(c) * 100)}%能做成</span></div><div class="bar"><i style="width:${b ? (x - a) / (b - a) * 100 : 100}%"></i></div><p>${b ? `再攒${b - x}点手艺升到${CRAFT[l + 1]}，做成一件涨两点，做坏了涨一点，头一炉做完，同一个空闲日子还能再开一炉。` : '手艺已经到顶了。'}咒操高的人做得更好。${peak(c) ? '再做出好东西也还是极巅，炼出神兵的机会会一直涨。' : ''}头一炉做成了，也可以不开第二炉，坐下来感悟心得，眼下有${Math.round(museRate(c) * 100)}%悟得到，悟到了一项属性涨一级。修咒具要花掉一整个空闲日子。做成以后再转等级，眼下是这样。</p>${table(gradeList(c))}` : G.length || T.length ? '' : '<p>你还没有咒具，也还不会做。抽技巧的时候可能抽到制作咒具，剧情里钻研新招也可能学会。</p>')
+    + (hit.length || T.length ? `<h2>攻击咒具</h2><p>打出去多重看你自己的体质，同一件兵器，身子骨越好的人拿着越重。</p>${flashRate(c) ? `<p>每打中一下有${rateS(flashRate(c))}打出黑闪，打中${owns(c, 'flash') ? '两' : '四'}下以后还能稳稳打出一次。</p>` : ''}<ul class="gears">${T.map(s => card(s.n, s.t, '特级', [[labelOf(QK[FAMED[s.id]]), aboutOf(QK[FAMED[s.id]], { g: 5, q: [FAMED[s.id]] })]], '不会破损', { n: s.n, g: 5, q: [FAMED[s.id]], famed: 1 })).join('')}${hit.map(mine).join('')}</ul>` : '')
+    + (def.length ? `<h2>防御咒具</h2><p>贴身的自动生效，数值减半。每种只能带一件，不同种的可以都穿上。大盾和纸伞拿在手里，要自己举。</p><ul class="gears">${def.map(mine).join('')}</ul>` : '')
+    + `<h2>能做出什么</h2><p>一件咒具最多带三个特性，等级越高带得越多。四级和三级只转得到弱的，冰、火、雷和强的要到一级，最强的只有特级才有。下面写的都是特级的效果。</p>
+      <details><summary>攻击咒具</summary><p>特级和神兵分量重，隔一招才能再用。手甲是贴身的，不单独出招，拳脚自动多出它一半的伤害和特性。</p>${kinds(GEAR_TYPE)}${quirks(QUIRK)}</details><details><summary>防御咒具</summary><p>贴身的自动生效，数值减半。大盾和纸伞拿在手里，举起来以后特性才管用，数值不减。每挨一下都有可能破损。下面写的特性是贴身的数值。</p>${kinds(ARMOR_TYPE)}${quirks(QUIRK_D, 1)}</details>
+      <details><summary>神兵</summary><p>手艺到了极巅，转等级的盘上才会多出神兵。机会从一成左右起，每做出一件别的，下一件就涨5%，炼出来以后从头算。神兵不会破损，分量和防御都没有差的，必定带三个特性，还有一样自己独有的本事。你给它取个名字，打起来喊出名字能解放一次，一场只有一次。攻击的解放一下打中所有对手，防御的解放能护住你到下一轮结束。</p><p>攻击的神兵会转到这些本事，戴着的手甲减半：</p>${relics(RELIC, 1)}<p>防御的神兵会转到这些，贴身的减半：</p>${relics(RELIC_D, 1)}</details>`;
+  $('gear').showModal(); $('gear').scrollTop = 0;
+}
+function skills(c, extra) {
+  const p = $('f-skill'); p.textContent = '';
+  const add = (n, t) => { const s = document.createElement('span'); s.textContent = n; s.style.color = tint(t); p.append(s); };
+  wares(c); toys(c); c.skills.forEach(s => isTool(s.id) || add(skillName(c, s), s.t)); if (c.st) { if (c.kind?.id === 'curse' && c.grade) add(TONGUE[tongue(c)], 3 + tongue(c) * 2); (c.forms || []).forEach(f => add(FORMQ[f].n, FORMQ[f].t)); (c.extra || []).forEach(x => add(x.n, 8)); LABS.forEach(l => labLv(c, l.id) && add(`${l.n}${CN[labLv(c, l.id)]}阶`, l.t)); (c.scars || []).forEach(s => add(SCARS[s.k].n, s.fit ? 7 : 2)); }
+  if (extra) add(extra.n, extra.t);
+  else if (!c.skills.some(s => !isTool(s.id))) c.want === 0 ? add('无', 1) : c.want ? add(`待抽${SKILL_N[c.want].n}`, 1) : p.append('—');
+}
+// 六边形的框就是标特，强特和超特往框外面长，超特之上每加一再多伸出去一点
+const reach = (v = 0) => v <= 10 ? v / 10 : v <= 12 ? 1 + (v - 10) * .16 : 1.32 + (v - 12) * .06;
+function hexagon(c, key, val, ghost, to = 'hex') {
+  // 有人伸得太远就把整张图缩小一点，免得字压到下面一行
+  const big = Math.max(...HEX.map((id, i) => Math.max(reach(id === key ? val : c.stats[id]), ghost && !ghost.d ? reach(ghost.v[i]) : 0)));
+  const cx = 84, cy = 99, r = 53 * Math.min(1, 1.34 / big), P = (i, q) => { const a = (i * 60 - 90) * Math.PI / 180; return [cx + Math.cos(a) * r * q, cy + Math.sin(a) * r * q]; };
+  const V = HEX.map(id => id === key ? val : c.stats[id]), pts = f => HEX.map((_, i) => P(i, f(i)).map(n => n.toFixed(1)).join()).join(' '), shape = v => pts(i => reach(v[i]) + .02);
+  const box = pts(() => 1), main = V.map(v => v ?? 0), foe = ghost && !ghost.d, L = V.map((v, i) => ({ v, i })).filter(o => o.v !== undefined).sort((a, b) => a.v - b.v);
+  let h = [1, .68, .35].map(q => `<polygon points="${pts(() => q)}" fill="${q === 1 ? '#fff' : 'none'}" fill-opacity=".06" stroke="${q === 1 ? '#5D6072' : '#2B2D38'}"/>`).join('') + HEX.map((_, i) => { const [x, y] = P(i, 1); return `<path d="M${cx} ${cy}L${x} ${y}" fill="none" stroke="#2B2D38"/>`; }).join('');
+  // 对手比你强的那几块，红色会从你的六边形底下露出来
+  if (foe) h += `<polygon points="${shape(ghost.v)}" fill="${ghost.c}" fill-opacity=".5"/>`;
+  // 每个角是那一项自己的颜色，往中间慢慢化开
+  if (L.length) h += `<defs><clipPath id="${to}c"><polygon points="${shape(main)}"/></clipPath>${L.map(({ v, i }) => { const [x, y] = P(i, reach(v) + .02); return `<radialGradient id="${to}g${i}" gradientUnits="userSpaceOnUse" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r * Math.max(.6, reach(v)) * 1.05).toFixed(1)}"><stop stop-color="${FILL[v]}"/><stop offset=".4" stop-color="${FILL[v]}" stop-opacity=".72"/><stop offset="1" stop-color="${FILL[v]}" stop-opacity="0"/></radialGradient>`; }).join('')}</defs><g clip-path="url(#${to}c)"><path d="M-80-80H250V280H-80Z" fill="${stir(L.map(o => FILL[o.v]), Math.min(.92, .5 + sum(L.map(o => o.v)) / L.length * .035))}"/>${L.map(({ i }) => `<path d="M-80-80H250V280H-80Z" fill="url(#${to}g${i})"/>`).join('')}</g><polygon points="${box}" fill="none" stroke="url(#inkh) #000" stroke-opacity=".26" stroke-width="1"/><polygon points="${shape(main)}" fill="none" stroke="#F6F2E6" stroke-width="1.5" stroke-linejoin="round"/>`;
+  if (ghost) h += `<polygon points="${shape(ghost.v)}" fill="none" stroke="${ghost.c}" stroke-width="${foe ? 2 : 1.4}" stroke-linejoin="round" ${ghost.d ? `stroke-dasharray="${ghost.d}"` : ''}/>`;
+  const LX = [0, 2, 2, 0, -2, -2], ups = !key && (c.st ? c.st.ups : c.shift?.ups) || {};
+  HEX.forEach((id, i) => {
+    const v = V[i], far = Math.max(1, reach(v), ghost && !ghost.d ? reach(ghost.v[i]) : 0), [x, y] = P(i, far), [px, py] = P(i, reach(v) + .02), up = i === 0 || i === 1 || i === 5;
+    if (v !== undefined) h += `<circle cx="${px}" cy="${py}" r="3" fill="${INK[v]}" stroke="url(#inkh) #000"/>`;
+    const y1 = i === 0 ? y - 21 : i === 3 ? y + 17 : up ? y - 25 : y + 27, u = ups[id];
+    h += `<text x="${x + LX[i]}" y="${y1}" class="${id === key ? 'on' : u > 0 ? 'up' : u < 0 ? 'down' : ''}">${nameOf(id)}${u > 0 ? '↑' : u < 0 ? '↓' : ''}</text><text x="${x + LX[i]}" y="${y1 + 15}" class="v" style="fill:${v === undefined ? '#5C5E6B' : INK[v]}">${v === undefined ? '—' : TIER[v]}</text>`;
+  });
+  if (to === 'hex' && L.length) h += '<text x="168" y="13" class="more">详情 ›</text>';
+  $(to).innerHTML = h;
+}
+// 早先抽的天赋记的还是几级，按现在的叫法写
+const called = l => l.title.includes('天赋') ? GIFT[TIER.indexOf(l.o.n)] || l.o.n.replace(/^(超特|妖孽).+$/, GIFT[12]) : l.o.n;
+function log(c) {
+  $('hist').hidden = !c.log.length;
+  $('log').innerHTML = c.log.map(l => `<li><span>${esc(l.title)}</span><b style="color:${(l.key === 'over' || STATS.some(s => s.id === l.key) ? x => INK[x] : tint)(l.o.t)}">${esc(called(l))}</b><i>${l.own ? '自己选的' : l.p === 1 ? '必得' : pct(l.p)}</i><p>${esc(tellOf(l.o, c))}${l.shift ? `<br><span class="up">${esc(l.shift)}</span>` : ''}</p></li>`).join('');
+}
+// 人物关系：交情好的排前面
+const kin = c => c.st ? Object.keys(c.st.rel).map(id => ({ id, ...c.st.rel[id], b: BOND[c.st.rel[id].k] })).sort((x, y) => y.b.g - x.b.g || y.b.p * y.lv - x.b.p * x.lv) : [];
+function ties(c) {
+  if (phase === 'play') return;
+  const l = kin(c), n = c.st ? lastOf(c).filter(o => o.ok && !(webOn(c) && simmed(c, o.F.id))).length : 0; $('ties').hidden = !l.length && !n && !(webOn(c) && Object.keys(c.st.web.r).length);
+  $('ties').children[1].innerHTML = l.map(r => `<li${WHO[r.id].n.length + r.b.n.length > 8 ? ' style="grid-column:1/-1"' : ''}><b>${thumb(r.id)}${esc(WHO[r.id].n)}</b><span style="color:${r.b.c}">${r.b.n}${r.b.g && r.lv > 1 ? `<i>${'●'.repeat(r.lv)}</i>` : ''}</span></li>`).join('');
+  $('b-webs').hidden = !webOn(c) || !Object.keys(c.st.web.r).length;
+  $('b-folk').textContent = n ? `交情和命运，已经改了${n === 2 ? '两' : cn2(n)}个人的命` : '交情和命运';
+}
+// 时间轴：走过的能展开看，没走到的先列着
+let drawn = [];
+function line(c) {
+  const box = $('line').lastElementChild, st = c.st; $('line').hidden = !st || !st.ch.length;
+  if (!st) { box.textContent = ''; drawn = []; return; }
+  if (drawn.length > st.path.length || drawn[0] !== undefined && box.dataset.id !== String(S.id)) { box.textContent = ''; drawn = []; }
+  // 这一轮还在演，先不写结果，演完会再画一遍
+  if (phase === 'play' && box.dataset.id === String(S.id) && drawn.length) return;
+  box.dataset.id = S.id;
+  st.path.forEach((id, i) => {
+    const ch = st.ch[i], n = NODES[id], key = ch ? `${id}|${ch.p.length}|${ch.win}|${ch.flag}|${i === st.ch.length - 1 && phase !== 'end'}` : `${id}|${!!st.end}`;
+    if (drawn[i] === key) return; drawn[i] = key;
+    let li = box.children[i]; if (!li) { li = document.createElement('li'); box.append(li); }
+    li.hidden = !ch && !!st.end;
+    if (!ch) { li.style.removeProperty('--c'); li.innerHTML = `<div class="wait"><b>${esc(n.n)}</b><small>${esc(n.date)}</small></div>`; return; }
+    li.style.setProperty('--c', ch.flag ? FILL[12] : ch.win === 1 ? BONE : ch.win === 0 ? FILL[10] : '#6D7288');
+    li.innerHTML = `<details${i === st.ch.length - 1 && phase !== 'end' ? ' open' : ''}><summary><b>${esc(ch.n)}</b><small>${esc(ch.date)}${ch.win === 1 ? '，胜' : ch.win === 0 ? '，负' : ''}</small></summary><div class="tale">${ch.p.map(p => `<p class="${p.k}">${esc(p.t)}</p>`).join('')}</div></details>`;
+  });
+  while (box.children.length > st.path.length) box.lastElementChild.remove();
+  drawn.length = st.path.length;
+}
+function ending(fresh) {
+  const c = now.c, n = TIER[c.grade], curse = c.kind.id === 'curse', st = c.st;
+  place(); set('end'); last = ''; panel(); fall(); paint(c);
+  $('hub').style.color = iris(c.grade, c.trait?.id); $('paper').hidden = true; $('b-copy').textContent = '复制属性'; $('b-tale').textContent = '复制剧情';
+  $('b-tale').hidden = !st; $('b-again').textContent = st ? '重走剧情' : '再抽一个'; $('go').textContent = st ? '再抽一个' : '开始剧情';
+  if (st) {
+    big('结局', st.end.n, st.end.t, c.grade === c.firstGrade ? `评级${n}` : `从${TIER[c.firstGrade]}到${n}`);
+    $('ask').textContent = `走过${st.ch.length}个时间节点，${st.wins}胜${st.loss}负`; word(st.end.n, st.end.t); say([{ t: st.end.d }]);
+    $('deeds').innerHTML = st.flags.length ? '<h2>大事记</h2><ul>' + st.flags.map(f => `<li>${esc(f)}</li>`).join('') + '</ul>' : ''; { const L = lastOf(c), F = L.filter(o => o.ok).map(o => o.F), M = L.filter(o => !o.ok && st.seen['sc_' + o.F.id] && !moot(c, o.F.id)).map(o => o.F), N = M.filter(x => !STILL_HERE.has(x.id)).map(x => x.n), H = M.filter(x => STILL_HERE.has(x.id)); $('deeds').innerHTML += (F.length ? `<h2>他们后来</h2><ul class="later">${F.map(x => `<li>${x.later || x.n + x.now + '。'}</li>`).join('')}</ul>` : '') + (N.length ? `<p class="lost">没能救下来的是${listOf(N)}。</p>` : '') + (H.length ? `<p class="lost">${H.map(x => `${x.n}还是${x.was}。`).join('')}</p>` : ''); }
+  } else {
+    big('综合评定', n, INK[c.grade], '');
+    $('ask').textContent = `穿越到${c.era.date}`; word(c.era.n, c.era.t); say([{ t: c.heaven?.id === 'zero' && c.grade >= 9 ? GRADE_ZERO : (GRADE_D[c.grade] || GRADE_OVER)[curse ? 1 : 0] }]); $('deeds').innerHTML = '';
+  }
+  // 没活完的寿数还能接着花
+  if (st && canOutlive(c)) { const l = restLeft(c), box = $('pick'); box.className = ''; box.hidden = false; box.innerHTML = `<button data-live><b>接着活下去</b><small>${l === Infinity ? '你不会老死，日子还长着，可以接着研究' : `${Math.round(trueAge(c))}岁，还能活${l}年，可以拿来接着研究`}</small></button>`; box.firstChild.onclick = () => { if (phase !== 'end') return; busy(); scrollTo({ top: 0 }); S.base = outlive(snap(now.c)); S.picks = []; S.on = true; redo(); keep(); show(); press(); }; }
+  const bl = BOONS.filter(b => blessed(c, b.id)).map(b => b.n);
+  $('combo').innerHTML = (bl.length ? `<h2>开局天赋</h2><p>${fated(c) ? '无下限和十种影法术直接到手，天赋全开' : bl.join('、')}</p>` : '') + (c.combos.length ? '<h2>联动</h2>' + c.combos.map(x => `<p><b>${esc(x.n)}</b>${esc(x.d)}</p>`).join('') : '');
+  if (fresh && !calm.matches && (st ? st.end.t : c.grade) >= 10) burst(st ? st.end.t : c.grade);
+}
+// 开局先从一排天赋里挑三个，不想挑就随机
+let chosen = [];
+const booning = () => phase === 'pick' && $('pick').className === 'boons';
+function boons() {
+  place(); segs = slice(now.step); draw(); mark1(null); set('pick'); panel(); fall(); paint(now.c); realm(1);
+  const box = $('pick'); box.className = 'boons'; box.innerHTML = OFFER.map(b => `<button data-boon="${b.id}"${b.wide ? ' class="wide"' : ''} aria-pressed="${chosen.includes(b.id)}"><b>${b.n}</b><small>${b.d}</small></button>`).join('');
+  $('ask').textContent = '开局天赋'; word(chosen.length < 3 ? `还能选${'三两一'[chosen.length]}个` : '选好了', 8); $('tell').textContent = ''; $('go').textContent = chosen.length < 3 ? (chosen.length ? '剩下的随机' : '随机三个') : '开始抽';
+}
+function endow() {
+  while (chosen.length < 3) { const l = OFFER.filter(b => !chosen.includes(b.id)); chosen.push(l[Math.floor(roll() * l.length)].id); }
+  S.boon = chosen; chosen = []; S.luck = Object.assign({}, ...BOONS.filter(b => S.boon.includes(b.id)).map(b => b.luck)); $('pick').className = ''; redo(); keep(); show();
+  say([{ t: '你带着' + BOONS.filter(b => S.boon.includes(b.id)).map(b => b.n).join('、') + '来到了这个世界。' }, { t: phase === 'pick' ? now.step.askPick : now.step.ask }]);
+  if (S.auto) timer = setTimeout(press, SPEED[S.spd].ms ? 900 : 60);
+}
+// 重转和指定管的都是眼前这个盘：重转是再转一遍，指定是自己把指针挪到想要的那一格
+let undo = null, naming = null, grab = null;
+function charms() {
+  const L = S.luck || {}, st = now.step, idle = !chained && !S.auto && !booning(), back = phase === 'done' && !!undo && !!st;
+  const re = idle && back && L.re > 0, own = idle && (naming || back || phase === 'ready' && st && !st.card && !st.pick && st.key !== 'act' && st.key !== 'bout') && L.own > 0;
+  $('b-re').hidden = !re; $('b-own').hidden = !own; $('luck').hidden = !re && !own; $('b-re').lastElementChild.textContent = '×' + L.re; $('b-own').innerHTML = naming ? '算了' : `指定<i>×${L.own}</i>`;
+}
+// 退回刚才那一转之前，用掉一次
+function rewind(k) { S.base = undo.base; S.picks = undo.picks; S.luck = { ...undo.luck, [k]: undo.luck[k] - 1 }; undo = null; last = ''; redo(); keep(); segs = slice(now.step); draw(); }
+$('b-re').onclick = () => { if (!undo || !(S.luck?.re > 0)) return; busy(); rewind('re'); spin(); };
+const LINES = ['ask', 'hit', 'tell', 'go'];
+$('b-own').onclick = () => {
+  if (naming) return letgo(); if (!(S.luck?.own > 0)) return; busy();
+  const back = phase === 'done', seg = under(), k = segs.indexOf(seg), box = $('pick');
+  naming = { phase, ang, back, seg: back ? seg : null, s: null, was: LINES.map(id => [$(id).innerHTML, $(id).getAttribute('style') || '']) };
+  set('pick'); charms(); mark1(null); $('ask').textContent = back ? undo.title : now.step.title; word('想停在哪', 8); $('go').style.visibility = 'hidden';
+  say([{ t: '在盘上点一格，或者用手指拨着盘转。下面的顺序和盘上一样，从指针开始顺时针数。' }]);
+  box.className = 'dense'; box.innerHTML = segs.map((_, i) => (k + i) % segs.length).map(i => `<button data-name="${i}" aria-pressed="false"><b style="color:${now.step.stat ? INK[segs[i].o.t] : tint(segs[i].o.t)}">${esc(tag(segs[i].o))}</b></button>`).join('');
+};
+const turn = (to, ms = 240) => { const from = ang; ang = to; for (const e of [$('disc'), $('mark')]) { e.style.transform = `rotate(${to}deg)`; if (ms && !calm.matches) e.animate?.([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${to}deg)` }], { duration: ms, easing: 'cubic-bezier(.3,.9,.4,1)' }); } };
+// 选中一格，把它转到指针底下
+function point(s, glide = 1) {
+  if (glide) turn(ang + ((-(s.a + s.b) * 180 - ang) % 360 + 540) % 360 - 180);
+  if (naming.s === s) return; naming.s = s; mark1(s, 1); word(tag(s.o), now.step.stat ? INK[s.o.t] : s.o.t); $('go').textContent = '停在这'; $('go').style.visibility = s === naming.seg ? 'hidden' : '';
+  const i = String(segs.indexOf(s)); for (const b of $('pick').children) b.setAttribute('aria-pressed', b.dataset.name === i);
+}
+function letgo() { const w = naming; naming = grab = null; turn(w.ang); LINES.forEach((id, i) => { $(id).innerHTML = w.was[i][0]; $(id).setAttribute('style', w.was[i][1]); }); set(w.phase); mark1(w.seg); charms(); }
+function settled() { const { s, back, seg } = naming; if (!s || s === seg) return; naming = grab = null; if (back) rewind('own'); else { S.luck.own--; keep(); } spin(segs.find(x => x.o.id === s.o.id)); }
+// 手指落在盘上的哪个方向，正上方是零
+const spot = e => { const b = $('wheel').getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2; return { u: Math.atan2(x, -y) / TAU, r: Math.hypot(x, y) / b.width * 2 }; };
+$('disc').onpointerdown = e => { const p = naming && spot(e); if (!p || p.r < .25 || p.r > 1.02) return; grab = { u: p.u, ang, sum: 0, far: 0 }; $('disc').setPointerCapture(e.pointerId); };
+$('disc').onpointermove = e => { if (!naming || !grab) return; const u = spot(e).u, d = (((u - grab.u) % 1 + 1.5) % 1 - .5) * 360; grab.u = u; grab.sum += d; grab.far += Math.abs(d); if (grab.far > 4) { turn(grab.ang + grab.sum, 0); point(under(), 0); } };
+$('disc').onpointerup = e => { if (!naming || !grab) return; const far = grab.far, u = ((spot(e).u - ang / 360) % 1 + 1) % 1; grab = null; if (far <= 4) point(segs.find(s => u < s.b) || segs[segs.length - 1]); };
+$('disc').onpointercancel = () => { grab = null; };
+const restNow = c => !!c.st?.rest && c.st.rest.at === c.st.i && !c.st.end;
+// 从存档或重开进入：停在下一抽之前
+function show() {
+  clearTimeout(timer); halt(); view = null; place(); chained = false; last = ''; $('hist').open = !S.on;
+  const c = now.c, st = now.step; undo = naming = null; $('go').style.visibility = '';
+  if (!S.on && !S.base && !S.picks.length && !S.boon) { if (!S.auto) return boons(); return endow(); }
+  if (!st) { segs = slice({ list: eraList(c) }); draw(); mark1(null); ending(); return realm(1); }
+  if (st.key === 'act') return arms(); if (st.key === 'bout') return bout();
+  segs = slice(st); draw(); mark1(null);
+  if (S.on && c.st.fresh) { title(c.st.say); return realm(1); }
+  set('ready'); panel(); fall(); paint(c); realm(1); $('hub').style.color = '';
+  if (!S.on && st.pick && !S.auto) return offer();
+  if (S.on) { const n = here(c); $('ask').textContent = st.card && !n ? '' : st.card ? n.date : restNow(c) ? `余生，${Math.round(trueAge(c))}岁` : `${n.date}，${n.n}`; word(st.card ? n?.n || '开始剧情' : st.title); say(c.st.say); $('go').textContent = st.btn; return charms(); }
+  $('ask').textContent = `第 ${c.log.length + 1} 抽`; word(st.title); say([{ t: st.ask }]); $('go').textContent = '抽取'; charms();
+}
+
+/* ---------- 背景 ---------- */
+function scenery() {
+  const st = $('stage'), W = st.clientWidth, H = st.clientHeight; let d = '', y = H * .34, row = 0;
+  // 网点越靠近地面越大
+  for (; y < H; y += 9, row++) { const r = Math.max(0, (y / H - .32) * 5.2); for (let x = row % 2 * 5.5; x < W + 6; x += 11) d += `M${x - r} ${y.toFixed(1)}a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(2 * r).toFixed(2)} 0a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0-${(2 * r).toFixed(2)} 0`; }
+  $('tone').setAttribute('viewBox', `0 0 ${W} ${H}`); $('tone').innerHTML = `<path d="${d}" fill-opacity=".55"/>`;
+  // 帐的下缘像墨一样往下淌
+  const T = Math.round(H * 1.5); let s = 7, x = 0; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  let p = `M0 0V${T - 74}`;
+  while (x < W) { const w = 15 + rnd() * 20, r = w * .29, l = 8 + rnd() ** 2 * 60 + r * 2, b = T - 74, x1 = x + w / 2 - r, x2 = x + w / 2 + r; p += `Q${x1} ${b} ${x1} ${b + 9}V${b + l - r}A${r} ${r} 0 0 0 ${x2} ${b + l - r}V${b + 9}Q${x2} ${b} ${x + w} ${b}`; x += w; }
+  const v = $('veil'), k = Math.min(3, devicePixelRatio || 1), g = v.getContext('2d'); v.width = W * k; v.height = T * k; v.style.height = T + 'px'; g.scale(k, k); g.fill(new Path2D(p + 'V0Z'));
+}
+[$('lash'), ...document.querySelectorAll('.lash')].forEach(e => e.setAttribute('d', LASH));
+{ let d = '', s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 64; i++) { const a = (i + rnd() * .8) / 64 * TAU, w = .012 + rnd() * .03, r = 62 + rnd() * 26; d += `M${Math.cos(a) * r} ${Math.sin(a) * r}L${Math.cos(a - w) * 160} ${Math.sin(a - w) * 160}L${Math.cos(a + w) * 160} ${Math.sin(a + w) * 160}Z`; }
+  $('rays').innerHTML = `<path d="${d}"/>`; }
+
+/* ---------- 弹层 ---------- */
+const table = list => { const W = sum(list.map(o => o.w)), m = Math.max(...list.map(o => o.w)); return [...list].sort((a, b) => b.w - a.w).map(o => `<div class="odd"><span>${esc(o.n)}</span><u style="--c:${o.t <= 2 ? FILL[4] : FILL[o.t]};width:${(o.w / m * 100).toFixed(1)}%"></u><i>${pct(o.w / W)}</i></div>`).join(''); };
+const rateS = p => (p * 100).toFixed(1).replace('.0', '') + '%';
+// 战斗的规矩，还有你现在每一招的数值和要花的咒力
+function mightTable() {
+  const c = now.c; let mine = '';
+  const beast = !hasArt(c, 'amber') ? '' : `<h2>幻兽琥珀</h2><p>它是给攻击附魔用的，开它不占出招，每轮能开一次。开了以后，拳脚、术式、黑闪和领域打中都会再劈一道雷，还在对手身上留一层电荷，攒满五层把他电麻，少出一招。落雷和黑闪能把电荷一口气引爆，每一层加两成。${endless(c) ? '你每再开一次就往上叠一重，回8%的血，叠满以后接着开，每次电荷多两层。' : '一辈子只能开一次，一开就是三重，撑到这一战打完。'}术式熔断的时候附魔会先退掉。</p><div><table><tr><th>重数</th><th>附带的雷</th><th>解锁</th></tr><tr><th>一重</th><td>三成</td><td>电磁波、共振、雷速</td></tr><tr><th>二重</th><td>五成，谁碰你谁也被电</td><td>磁暴</td></tr><tr><th>三重</th><td>七成五</td><td>万雷</td></tr></table></div>`;
+  if (c.st && !c.st.end && c.st.i >= 0) {
+    const st = c.st, keep = [st.fight, st.ev]; st.ev = { kill: 0 }; const f = st.fight = newFight(c, 's1', st.ev), L = menu(c, kit(c), f).filter(o => o.val && o.gi !== 4).sort((a, b) => b.val - a.val); [st.fight, st.ev] = keep;
+    const m = L[0].val;
+    mine = `<details><summary>你现在每一招的数值和咒力</summary><div><p>你有${f.hpM}血，咒力${f.ceM ? '一共' + f.ceM : '一点都没有'}。</p>${Object.keys(WAYS).map(w => L.filter(o => o.way === w)).filter(l => l.length).map(l => `<h2>${WAYS[l[0].way]}招</h2>` + l.map(o => `<div class="odd two"><span>${esc(o.n)}</span><u style="--c:${FILL[Math.max(4, o.t)]};width:${(o.val / m * 100).toFixed(1)}%"></u><i>${o.val}</i><i>${o.cost ? '咒力' + o.cost : ''}</i></div>`).join('')).join('')}</div></details>`;
+  }
+  const lv = [['二级', 5.9], ['一级', 7.8], ['标特', 11.4], ['超特', 16], ['超特+1', 18.1], ['超特+4', 21.5]], K = [['虚招', .7], ['常规', 1.05], ['重招', 1.4], ['压箱底', 1.85], ['领域', 1.8]], R = [[4, '准二级'], [6, '准一级'], [7, '一级'], [9, '弱特'], [11, '强特'], [12, '超特'], [13, '超特+1']];
+  return beast + `<h2>战斗怎么打</h2><p>战斗里没有转盘，每一招都由你自己挑，按住一张招式牌能看它的说明。招式的数值是多少，对手就掉多少血。对手接下来要放什么会提前写在上面，对手总是挑放得出来的最重的一招打，快不行了会回血，你开领域他也会跟着开。碰运气的只有黑闪、领域对抗、砍在咒灵身上的退魔之剑、咒具会不会破损，还有防御咒具能不能替你躲开。</p><p>对面可能不止一个人，点谁的眼睛，招就打谁。牌上写着单的只打选中的那一个，写着群的一次打中所有人，对面有两个人时每人吃七成，三个人时每人吃六成。人越多，他们各自的血越薄，出手也越轻。</p><p>队友上场以后每一轮自己出一招，对手也得分出手来打他，场上最多站两个人。倒下的队友可以用反转外放拉起来。</p><h2>招式分三类</h2><p>按住一张招式牌，能看到它归在哪一类。咒招靠咒力和术式打出来，体招靠身子骨和手里的兵器打出来，混合招是把咒力或者术式裹在拳脚兵器上，比如黑闪、迳庭拳和领域展延。开了苍·附拳以后，空手的拳脚也算混合招。</p><p>天与咒缚只加重补给的那一头。补咒力的人，咒招重七成五，叫出来的式神也一样，混合招重37.5%。补肉体的人招招都是体招，全都重五成，身上没有咒力，对手察觉不到，所以每一场都先动手，每一轮头一下挨打还轻三成。</p>${hasArt(c, 'shrine') ? '<h2>御厨子</h2><p>开不能凭空放。先用解和捌都砍中同一个人，才算把他调理好了，这时候才能对他咏唱开，用过一次就得重新调理。伏魔御厨子展开以后，领域里的人全都算调理好了，开也能一次烧到所有人。宿傩用开也守这条规矩。</p>' : ''}<h2>新宿的宿傩</h2><p>新宿的宿傩要打两遍。先是借着伏黑惠身体的十影宿傩，打倒以后他换回四条手臂的原身，满血接着打。</p><p>十影宿傩把法阵戴在自己头上，从第二轮起叫出魔虚罗，法阵就换到魔虚罗头上。谁戴着法阵，谁挨过的招再打就没那么疼。魔虚罗活着，原身就还能用十种影法术；魔虚罗一倒，十种影法术也跟着没了。</p><p>原身每一轮多出一招，斩断世界的斩击什么减伤和护具都挡不住。他们三个一下最多掉${Math.round(MAKO.lid * 100)}%的血，神兵解放能打掉${Math.round(MAKO.lid * 200)}%。</p><p>一轮里各出几招看体术和咒操，压过对手一截就能多出一招。连着用同一招会被看穿，每多用一次少两成。压箱底的招要隔两招才能再放。从第七轮起双方都打红了眼，一轮比一轮重。</p><h2>黑闪</h2><p>拳脚和咒具每打中一下，都有小概率打出黑闪。伤害是平时的${SPARK}倍，咒力回${SPARK_CE * 100}%，血回${SPARK_HP * 100}%，下一招再重三成。${flashRate(c) ? `你现在每一下有${rateS(flashRate(c))}。` : c.heaven?.id === 'zero' ? '你身上没有咒力，打不出来。' : '你现在还打不出来，体术要到准二级，咒强要到三级。'}体术每高一级多0.5%，练成过黑闪再多4%，这一战里打出过一次以后更容易再打出来。</p><p>想稳稳打出来就用黑闪那张牌，练成过的人先打中两下，没练成的先打中四下，拳脚和咒具都算。身上带着咒具的话，咒具那一页也有一张黑闪，用的是你刚用过的那件，它的特性照样生效。原著里打出过黑闪的那几个人，当你的对手和队友时也打得出来。</p><h2>领域对抗</h2><p>两边的领域撞在一起，就停下来转一次盘。胜算看双方的咒强和咒效，两项各占一半，谁高谁的格子大。赢的那一方留下领域，输的那一方术式熔断，平手就两边一起熔断。</p><div><table><tr><th>两项平均</th><th>你赢</th><th>平手</th><th>对方赢</th></tr>${[-3, -1, 0, 1, 3].map(d => { const q = clashOdds(d, 0); return `<tr><th>${d ? `你${d > 0 ? '高' : '低'}${Math.abs(d)}级` : '一样'}</th>${['win', 'tie', 'lose'].map(k => `<td>${Math.round(q[k] * 100)}%</td>`).join('')}</tr>`; }).join('')}</table></div><p>会超级结界术，算你高出两级多。不用结界封闭的开放领域算高出一级多。开领域的时候灌1.5倍咒力也算一级多，灌2倍算两级多。宿傩和羂索这两样都会。</p><h2>咒操</h2><p>咒操管消耗。咒操越高，放同样一招花的咒力越少，撑无下限省得更多。咒操够高还能一心多用，一轮里放过一个术式以后，再放别的术式不占出招，咒力只要六成，标特每轮一次，超特两次，超特+2三次，能这样放的招式牌会亮起来，写着不占招。咒操比对手高的时候，每高一级挨打轻2.5%，最多两成。</p><h2>咒效</h2><p>咒效管伤害。灌进去同样多的咒力，咒效越高打出来越重，花的咒力不会变多。咒效比对手高的时候，每高一级出手再重2.5%，最多两成。</p><h2>无下限</h2><p>撑着无下限的人谁都碰不到，代价是每一轮烧一次咒力，咒力不够或者术式熔断就会散。六眼几乎不费咒力，五条悟能从头撑到尾。</p><p>打得穿它的有领域展开、领域展延裹着的拳脚、天逆鉾、黑绳、斩断世界的斩击，魔虚罗挡两回就适应了。五条悟自己的领域散掉以后术式会熔断一整轮，那一轮也打得到他。</p><p>会无下限的人还能把苍附在拳头上。它不占出招，附一次管到打完，空手的拳脚和黑闪都重五成，打中以后对手被扯得站不稳，下一招轻${Math.round((1 - DRAG) * 100)}%。术式熔断的时候会散掉，恢复以后自己裹回来。</p><p>中了无量空处的人到下一轮结束都动不了，同一场里再中就只定得住当轮。简易领域、落花之情、弥虚葛笼和领域展延都能挡，自己也开领域、对抗赢了也能挡。</p>${hasArt(c, 'shadow') ? `<h2>十种影法术</h2><p>一开始只有玉犬听你的，平时可以选调伏，按顺序一只一只打。打赢了它就归你，还有力气可以接着打下一只，打输了它钻回影子里，下次重新来过。只有魔虚罗输了可能会死。</p><p>战斗里叫出来的式神站在你这边，每一轮自己出一招，也会替你挨打。叫一只要花一大笔咒力，叫出来以后就不用再花了，所以叫几只、先叫谁要看你剩多少咒力。场上最多站四只，站满了再叫就把血少的那只换下来，换下来的还能再叫，被打散的这一场就叫不出来了。嵌合暗翳庭开着的时候例外，已经在场的、被打散的都能再叫一只，魔虚罗也一样，领域散了以后多出来的那些还留在场上。没调伏的魔虚罗也叫得出来，只是它不认主人，站起来的第一拳先打你。运气差的当场没命，多半是重伤，少数时候躲得开要害，体质越好越不容易死。挨完这一下，它才转头去打对手，对手也只顾得上打它，只有领域还会罩到你。撑着无下限能挡下这一拳。替你出招的时候不会叫它。</p><h2>式神的特性</h2>${SHIKI.map(q => { const ok = tamedOf(c).includes(q.id) || q.fuse?.every(x => tamedOf(c).includes(x)); return `<p${ok ? '' : ' style="opacity:.5"'}><b>${q.n}</b>　${q.tr}${ok ? '' : q.fuse ? '，四种式神到齐才叫得出来' : '，还没调伏'}<br>${q.job}。</p>`; }).join('')}` : ''}<p>数值是招式威力乘上出手的人有多强。拳脚看体质和体术，术式主要看咒强和咒效，咒具只看体质，再乘上它自己藏着的倍数，等级、类型和分量越好，倍数越高。血量看实力和体质。</p><div></div><h2>领域</h2><p>领域开两轮，每轮打完必中一次，开着的时候术式多四分之一。两个领域撞上就转盘分胜负，规矩写在领域对抗那一段。领域自己散掉之后术式也会熔断一轮。身上有两个术式的人，各自的领域都能开，想用哪个就去哪一页找。简易领域、落花之情、弥虚葛笼和领域展延能挡住必中。</p>${mine}<details><summary>同一招在不同对手手里</summary><div><table><tr><th></th>${lv.map(l => `<th>${l[0]}</th>`).join('')}</tr>${K.map(k => `<tr><th>${k[0]}</th>${lv.map(l => `<td>${Math.round(k[1] * worth(l[1]))}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
+}
+// 六边形点开以后：大图，挑一个人放在一起比，再往下是每一项眼下什么水平、打起来管什么用
+let versus = '';
+function hexPage(who) {
+  const c = now.c, V = c.stats, all = [...HEX, 'gift'].every(k => V[k] !== undefined), f = arena && c.st?.fight, R = [f && ['foe', f.foes[f.at].nm], c.st && c.first && ['first', '刚开局的你'], ['gojo', '五条悟'], ['sukuna', '两面宿傩'], ['yuji86', '虎杖悠仁'], ['dabra', '达布拉']].filter(Boolean);
+  versus = who === undefined ? f ? 'foe' : R.some(r => r[0] === versus) && versus !== 'foe' ? versus : '' : versus === who ? '' : who;
+  const foe = versus && (versus === 'first' ? { v: HEX.map(k => c.first[k]), c: '#C9D4FF', d: '4 3' } : foeHex(foeOf(c, versus === 'foe' ? f.foes[f.at].id : versus))), nm = R.find(r => r[0] === versus)?.[1];
+  // 这一项再高一级，打起来差多少
+  const sums = S => { const x = { ...c, stats: S }; x.power = power(x); return { art: worth(level(x, 'm0')), fist: worth(level(x, 'fist')), gear: worth(level(x, 't0')), hp: bulk(x.power, S.body, S.out, S.cap, blendOf(x).mid), ce: tank(S.cap), cost: SWELL(S.out || 1) * thrift(x) }; };
+  const A = all && sums(V), gain = k => {
+    const v = V[k]; if (!all || k === 'gift' || !v) return ''; if (v >= TIER.length - 1) return '已经到顶了。';
+    const B = sums({ ...V, [k]: v + 1 }), p = q => Math.round((B[q] / A[q] - 1) * 100), L = [[c.art && V.out ? 'art' : '', n => `术式重${n}%`], ['fist', n => `拳脚重${n}%`], [c.gear?.some(g => !g.d) || c.skills.some(s => isTool(s.id)) ? 'gear' : '', n => `咒具重${n}%`], ['hp', n => `血多${n}%`], ['ce', n => `咒力多${n}%`]].filter(([q]) => q && p(q) > 0).map(([q, t]) => t(p(q))), d = V.out ? p('cost') : 0;
+    if (d) L.push(d > 0 ? `每招多花${d}%咒力` : `每招省${-d}%咒力`); if (k === 'ctl') { if (castsOf(v + 1) > castsOf(v)) L.push('每轮能多放一个术式'); } if ((k === 'out' || k === 'eff') && owns(c, 'domain')) L.push('领域对抗赢面更大'); if (k === 'ctl' || k === 'fight') L.push('更容易多出一招'); return L.length ? `再涨一级，${L.join('，')}。` : '';
+  };
+  // 咒操眼下已经换来了什么
+  const more = c.art && blessed(c, 'multi') ? 1 : 0, has = t => [castsOf(t) + more && `每轮能同时多放${'零一两三四'[castsOf(t) + more]}个术式`, hasArt(c, 'infinity') && t > 9 && `撑无下限省${Math.round((1 - steady(t) ** 2) * 100)}%咒力`].filter(Boolean), own = V.ctl && has(V.ctl).length ? `现在${has(V.ctl).join('，')}。` : '';
+  const row = (k, i) => {
+    const v = V[k], s = STATS.find(s => s.id === k), was = c.st && c.first?.[k], d = was === undefined || was === false ? 0 : v - was, h = k !== 'gift' && foe ? foe.v[i] : undefined;
+    if (v === undefined) return `<li><b>${nameOf(k)}</b><em style="color:var(--dim)">还没抽</em><p>${s.ask}</p></li>`;
+    return `<li><b>${nameOf(k)}</b><em style="color:${INK[v]}">${lvn(k, v)}</em>${d ? `<i class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '涨' : '掉'}了${Math.abs(d)}级</i>` : ''}${h !== undefined ? `<u>${esc(nm)}　<span style="color:${INK[h]}">${TIER[h]}</span></u>` : ''}<p>${!v ? '天与咒缚把咒力换走了，这一项永远是零。' : v > 12 && OVER_D[k] ? OVER_D[k] : STAT_D[k][Math.min(12, v) - 1]}</p><small>${k === 'ctl' ? own : k === 'fight' && flashRate(c) ? `现在拳脚和咒具每一下有${rateS(flashRate(c))}打出黑闪。` : ''}${gain(k)}</small></li>`;
+  };
+  $('hexd-b').innerHTML = `<svg id="hexl" viewBox="-16 0 200 200" role="img" aria-label="六项战斗属性大图"></svg><div class="chips"><span>放在一起比</span>${R.map(([id, n]) => `<button data-who="${id}" aria-pressed="${versus === id}">${esc(n)}</button>`).join('')}</div>`
+    + (all ? `<p>实力${TIER[c.grade] || ''}，有${Math.round(A.hp * HP * MINE)}血，咒力${A.ce ? '一共' + A.ce : '一点都没有'}。</p>` : '') + `<ul class="facts">${[...HEX, 'gift'].map(row).join('')}</ul>`;
+  hexagon({ stats: V, st: { ups: {} } }, null, null, foe || null, 'hexl');
+  if (!$('hexd').open) { $('hexd').showModal(); $('hexd').scrollTop = 0; }
+}
+$('hexd-b').onclick = e => { const b = e.target.closest('[data-who]'); if (b) hexPage(b.dataset.who); };
+function mendPage() {
+  const c = now.c, l = rctLv(c), t = rtOf(c), rx = c.rx || 0, nx = SKILLED.find(n => n > rx), pv = SKILLED.filter(n => n <= rx).pop() || 0, curse = c.kind?.id === 'curse';
+  $('rct-h').textContent = rctName(c);
+  const now1 = l ? `<div class="lvl"><b style="color:${INK[l]}">${TIER[l]}</b><span>一次回${Math.round(mendOf(l) * 100)}%的血</span></div><div class="bar"><i style="width:${nx ? (rx - pv) / (nx - pv) * 100 : 100}%"></i></div><p>${nx ? `熟练度${rx}，攒到${nx}升一级。` : '熟练度已经满了。'}打仗时回血和平时精修都会涨，咒操和咒效涨了也会跟着升。</p><p>${c.rt === 'steady' ? '用过一次要隔一招才能再用。' : '同一场里每多用一次，回的血就少两成半，花的咒力不变，用过一次还要隔一招才能再用。'}</p>` : '<p>你还不会反转术式。抽技巧的时候可能抽到，剧情里钻研新招也可能学会。</p>';
+  const spec = '<h2>特性</h2>' + (t && l ? `<div class="spec"><b>${byKind(c, t)}</b><p>${t.d}</p></div>` : `<p>${l ? '还没抽，接着走剧情就会转到。' : '学会以后转一次特性转盘，一个人只有一种。'}</p>`) + `<details><summary>全部特性</summary><div>${RT.map(o => `<p><b>${byKind(c, o)}</b>　${o.d}</p>`).join('')}</div></details>`;
+  const rows = Array.from({ length: Math.max(14, l) - 1 }, (_, i) => i + 2).filter(i => i <= 14 || i === l).map(i => { const st = RCT_STEP.filter(x => x.l === i && (!curse || x.k)); return `<li class="${i === l ? 'now' : i < l ? 'got' : ''}"><b style="color:${INK[i]}">${TIER[i]}</b><span>回${Math.round(mendOf(i) * 100)}%</span>${st.map(x => `<em>${curse && x.k || x.n}</em><small>${x.d}</small>`).join('') || (i > 14 ? '<small>咒力越来越省</small>' : '')}</li>`; }).join('');
+  $('rct-b').innerHTML = now1 + spec + `<h2>每一级的本事</h2><ul class="steps">${rows}</ul>`; $('rct').showModal(); $('rct').scrollTop = 0;
+}
+function odds() {
+  const cl = k => CLANS.map(o => ({ ...o, w: CLAN_W[k][o.id] })), at = k => Object.keys(ART_W[k]).map(id => ({ ...ART_TIERS[id], w: ART_W[k][id] }));
+  const e = { era: now.c.era || ERAS.find(e => e.id === 'finger') }, B = id => branchList({ ...e, kind: { id } });
+  const G = [['时代', ERAS], ['身份', kindList(e)], ['咒术师的立场', B('sorcerer')], ['咒灵的诞生根源', B('curse')], ['普通人的处境', B('human')], ['咒骸的构造', B('corpse')], ['性别，人', SEX.person], ['性别，咒灵', SEX.curse], ['年龄，高专教师', ageList({ ...e, kind: { id: 'sorcerer' }, branch: { id: 'teacher' }, log: [], sex: 'm' })], ['诞生了多久，咒灵', ageList({ ...e, kind: { id: 'curse' }, branch: { id: 'school' } })],
+    ['家族，咒术高层', cl('elder')], ['家族，其他咒术师', cl('other')], ['术式档次，普通家庭', at('base')], ['术式档次，五条家', at('gojo')], ['术式档次，禅院家', at('zenin')], ['术式档次，加茂家', at('kamo')], ['术式档次，大海森林大地的咒灵', at('bigcurse')],
+    ['寻常术式', ARTS.common], ['强力术式', ARTS.strong], ['相传术式，没有对应家族时', ARTS.clan], ['特级术式', ARTS.special], ['身上有几道刻印', SEALS],
+    ['有没有特殊体质', [{ n: '有', w: TRAIT_RATE.base, t: 9 }, { n: '没有', w: 100 - TRAIT_RATE.base, t: 3 }]], ['特殊体质，人类', TRAITS.person.filter(t => t.w)], ['特殊体质，咒灵', TRAITS.curse.filter(t => t.w)], ['特殊体质，咒骸', TRAITS.corpse], ['天与咒缚', HEAVEN],
+    ['属性等级', [...STAT_W.map((w, i) => ({ n: TIER[i + 1], w, t: i + 1 })), { n: '超特之上', w: OVER_W, t: 13 }]], ['超特之上加几', OVER.map((w, i) => ({ n: TIER[13 + i], w, t: 13 + i }))], ['天赋', STAT_W.map((w, i) => ({ n: GIFT[i + 1], w, t: i + 1 }))], ['技巧数量，咒术师', SKILL_N.map((o, i) => ({ ...o, w: SKILL_N_W.sorcerer[i] }))], ['技巧', SKILLS],
+    ['制作咒骸，做成什么样子', SHAPES], ['制作咒骸，特性', TRICK], ['剧情，新认识的人', Object.values(BOND).filter(b => b.w)], ['剧情，立场对立的人', Object.values(BOND).filter(b => b.x).map(b => ({ ...b, w: b.x }))],
+    ['平时，练一次有没有用，天赋尚可的人练二级的属性', [{ n: '没有长进', w: 26, t: 2 }, { n: '涨一级', w: 62, t: 7 }, { n: '连涨两级', w: 9, t: 10 }]], ['剧情，打赢之后', GROW.map(o => ({ ...o, w: o.w[0] }))], ['剧情，打输之后', GROW.map(o => ({ ...o, w: o.w[1] }))], ['剧情，高级技巧', SKILLS.filter(k => HIGH[k.id]).map(k => ({ ...k, w: HIGH[k.id] }))], ['剧情，对手要你的命时落败', FATE.map(o => ({ ...o, w: o.w[2] }))]];
+  $('odds-b').innerHTML = '<p>格子有多大，概率就有多大，指针停在哪一格就是哪个结果。</p>' + mightTable() + (now.step && !now.step.card && now.step.key !== 'act' ? `<h2>${esc(phase === 'done' || phase === 'card' ? '下一抽，' + now.step.title : now.step.title)}</h2>${table(now.step.list)}` : '') +
+    `<h2>基础概率</h2><p>实际转盘会按时代、身份、年纪、家族、特殊体质和前面抽到的属性再调整，下面列的身份是${e.era.n}的。天赋越高，平时和战后越容易涨，每一项都能一路涨到超特，再往上还有超特+1、超特+2，越往上越难涨。五条悟、宿傩、八十年后的虎杖悠仁和达布拉也只到超特+1，再往上是你一个人的。天赋到妖孽就是顶。</p>` + G.map(([n, l]) => `<details><summary>${n}</summary><div>${table(l)}</div></details>`).join('');
+  $('odds').showModal();
+}
+// 从开局到现在涨了哪些、学会了什么
+function grown(c, h) {
+  const up = STATS.filter(s => c.first && c.stats[s.id] !== c.first[s.id]).map(s => `${s.n}${lvn(s.id, c.first[s.id])}→${lvn(s.id, c.stats[s.id])}`), got = c.skills.filter(s => !h?.skills?.some(x => x.id === s.id)).map(s => skillName(c, s));
+  return [c.firstGrade !== c.grade ? `从${TIER[c.firstGrade]}长到${TIER[c.grade]}` : '', up.join('，'), got.length ? '学会了' + got.join('、') : ''].filter(Boolean).join('。');
+}
+function past() {
+  park();
+  const row = r => {
+    let c; try { c = revive(r.p || r.b || r.h); } catch { return ''; }
+    const st = c.st, me = r.id === S.id && S.on && !now.c.st?.end, n = st && (here(c)?.n || '剧情开头');
+    const state = !st ? '还没开始剧情' : st.end ? `结局是${st.end.n}，${st.wins}胜${st.loss}负` : `${me ? '正在打的这一局' : '还没打完'}，走到${n}，${st.wins}胜${st.loss}负`, g = st ? grown(c, r.h) : '';
+    return `<button class="run" data-id="${r.id}"><b style="color:${INK[c.grade]}">${TIER[c.grade]}</b><span>${esc([who(c), c.sex && c.sex !== 'o' ? sexText(c) : '', ageText(c), c.clan && c.clan.id !== 'none' ? c.clan.n : '', c.era.n].filter(Boolean).join('，'))}</span><small>${esc([artOf(c), c.trait ? traitOf(c) : ''].filter(Boolean).join('，'))}</small><small>${esc(state)}</small>${g ? `<small class="grew">${esc(g)}。</small>` : ''}</button>`;
+  };
+  $('past-b').innerHTML = PAST.length ? '<p>没打完的点开会从停下的地方接着走，打完的点开看结局。</p>' + [...PAST].sort((a, b) => (b.id === S.id) - (a.id === S.id)).map(row).join('') : '<p>抽完一个完整的角色之后会记在这里。</p>';
+  $('past').showModal();
+}
+function sheet(c) {
+  const t = id => lvn(id, c.stats[id]);
+  return ['【咒术回战转盘】', `时代：${c.era.date}，${c.era.n}`, `身份：${c.kind.n}，${c.branch.n}`, c.sex && `性别：${sexText(c)}`, c.age !== undefined && `年龄：${ageText(c)}`, c.clan && `家族：${c.clan.n}`, `生得术式：${artOf(c)}${c.lost ? `（原本是${c.lost.n}，被天与咒缚夺走）` : ''}`, `特殊体质：${traitOf(c)}`,
+    `体质 ${t('body')}，体术 ${t('fight')}`, `咒强 ${t('out')}，咒操 ${t('ctl')}，咒总量 ${t('cap')}，咒效 ${t('eff')}`, `天赋：${t('gift')}`, `技巧：${c.skills.filter(s => !isTool(s.id)).map(s => skillName(c, s)).join('、') || '无'}`, (c.gear?.length || c.skills.some(s => isTool(s.id))) && `咒具：${[...c.skills.filter(s => isTool(s.id)).map(s => s.n), ...(c.gear || []).map(g => `${g.n}（${GRADE[g.g]}${g.q.length ? '，' + g.q.map(q => QK[q].n).join('、') : ''}）`)].join('、')}`,
+    c.dolls?.length && `咒骸：${c.dolls.map(d => `${d.n}（${SHAPE[d.shape].n}，${TIER[d.grade]}）`).join('、')}`, `综合评定：${TIER[c.grade]}`, c.combos.length && `联动：${c.combos.map(x => x.n).join('、')}`].filter(Boolean).join('\n');
+}
+
+function tale(c) {
+  const st = c.st;
+  return [`【${who(c)}的剧情】`, ...st.ch.map(h => `\n${h.date} ${h.n}\n` + h.p.map(p => p.t).join('\n')), `\n结局：${st.end.n}`, `评级：${TIER[c.firstGrade]}到${TIER[c.grade]}，${st.wins}胜${st.loss}负`,
+    Object.keys(st.rel).length && '人物关系：' + Object.keys(st.rel).map(id => `${WHO[id].n}（${BOND[st.rel[id].k].n}）`).join('、'), ...lastOf(c).filter(o => o.ok).map((o, i) => (i ? '' : '\n他们后来\n') + (o.F.later || o.F.n + o.F.now + '。'))].filter(Boolean).join('\n');
+}
+
+/* ---------- 操作 ---------- */
+addEventListener('keydown', () => document.documentElement.classList.add('keys'), true); addEventListener('pointerdown', () => document.documentElement.classList.remove('keys'), true);
+const busy = () => { clearTimeout(timer); halt(); };
+$('go').onclick = tap; $('hub').onclick = $('disc').onclick = () => naming || tap();
+$('b-auto').onclick = () => { if (naming) letgo(); S.auto = !S.auto; if (S.auto) shut(); keep(); label(); if (S.auto && ['ready', 'done', 'card', 'pick'].includes(phase)) press(); if (!S.auto && phase === 'pick') clearTimeout(timer); if (!S.auto && (phase === 'card' || phase === 'done' && !chained)) clearTimeout(timer); };
+$('b-spd').onclick = () => { S.spd = (S.spd + 1) % 3; keep(); label(); };
+let sure = 0;
+$('b-reset').onclick = () => {
+  if ((S.picks.length || S.base) && phase !== 'end' && Date.now() - sure > 2500) { sure = Date.now(); $('b-reset').textContent = '确定？'; setTimeout(() => $('b-reset').textContent = '重来', 2500); return; }
+  sure = 0; shut(); park(); busy(); $('b-reset').textContent = '重来'; $('wheel').classList.remove('swap'); S.auto = false; label(); S.base = S.hero = null; S.picks = []; S.on = false; S.boon = S.luck = undefined; redo(); keep(); show();
+};
+const shut = () => { $('menu').hidden = true; $('b-menu').setAttribute('aria-expanded', false); };
+$('b-odds').onclick = () => { shut(); odds(); }; $('b-past').onclick = () => { shut(); past(); }; $('b-rct').onclick = () => { shut(); mendPage(); }; $('b-net').onclick = () => { shut(); netPage(); }; $('b-webs').onclick = netPage; $('b-face').onclick = () => { shut(); facesOpen(); };
+$('b-mode').onclick = () => { S.net = S.net === 0 ? 1 : 0; keep(); label(); if (S.on) { $('b-mode').textContent = '下一局生效'; setTimeout(label, 1400); } };
+$('toys').onclick = dollPage; $('toys').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dollPage(); } }; $('b-folk').onclick = folkPage; $('kit').onclick = gearPage; $('kit').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); gearPage(); } };
+for (const id of ['r-rct', 'd-rct']) { $(id).onclick = mendPage; $(id).onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mendPage(); } }; }
+$('b-menu').onclick = () => { if (S.auto) return $('b-auto').onclick(); $('menu').hidden = false; $('b-menu').setAttribute('aria-expanded', true); };
+document.addEventListener('pointerdown', e => { if (!$('menu').hidden && !e.target.closest('#menu,#b-menu')) shut(); });
+document.querySelectorAll('dialog').forEach(d => d.onclick = e => { const b = d.getBoundingClientRect(); if (e.target.closest('[data-close]') || e.target === d && (e.clientX < b.left || e.clientX > b.right)) d.close(); });
+$('past-b').onclick = e => { const b = e.target.closest('[data-id]'), o = b && PAST.find(r => String(r.id) === b.dataset.id); if (!o) return; if (o.id === S.id && S.on && !now.c.st?.end) return $('past').close(); busy(); S.auto = false; label(); $('wheel').classList.remove('swap'); S.id = o.id; S.luck = o.luck; S.boon = o.boon || []; S.hero = o.h; S.base = o.p || o.b || o.h; S.on = !!(o.p || o.b); S.picks = []; if (o.p && o.rule !== RULE) S.base = renew(JSON.parse(JSON.stringify(o.p)), 0); redo(); keep(); $('past').close(); show(); scrollTo(0, 0); };
+async function copy(b, t) {
+  try { await navigator.clipboard.writeText(t); b.textContent = '已复制'; }
+  catch { const p = $('paper'); p.hidden = false; p.value = t; p.focus(); p.select(); b.textContent = '请手动复制'; }
+}
+$('b-copy').onclick = e => copy(e.target, sheet(now.c));
+$('b-tale').onclick = e => copy(e.target, tale(now.c));
+$('b-again').onclick = () => { if (phase !== 'end') return; busy(); scrollTo({ top: 0 }); if (S.on) begin(); else fresh(); };
+let held = 0, hold = 0;
+$('pick').onclick = e => {
+  if (held) return held = 0; if (phase !== 'pick') return;
+  const bn = e.target.closest('[data-boon]'), nm = e.target.closest('[data-name]');
+  if (bn) { const id = bn.dataset.boon; if (chosen.includes(id)) chosen = chosen.filter(x => x !== id); else if (chosen.length < 3) chosen.push(id); return boons(); }
+  if (nm) { if (naming) point(segs[+nm.dataset.name]); const y = $('say').getBoundingClientRect().top; if (y < 0) scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } const tab = e.target.closest('[data-tab]'); if (e.target.closest('[data-all]')) return finishFight();
+  if (tab) return toTab(+tab.dataset.tab);
+  const to = e.target.closest('[data-to]'); if (to) return to.disabled ? 0 : queue(+to.dataset.to);
+  const b = e.target.closest('[data-i]'); if (!b) return; clearTimeout(timer); const st = now.step, o = st.pick[b.dataset.i];
+  if (st.key === 'act') { if (o.off) return; if (o.risk && deck.sure !== o.id) { deck.sure = o.id; b.classList.add('sure'); b.querySelector('small').textContent = '再点一次'; return say([{ t: o.tip + '。真要叫它就再点一次。', k: 'foe' }]); } if (o.fuseAsk) return fuseOpen(); return choose(o.id); } const s = !o.via && segs.find(s => s.o.id === o.id); if (s) spin(s, o); else land(st, null, o, true);
+};
+$('pick').onpointerdown = e => {
+  held = 0; clearTimeout(hold); const b = e.target.closest('.deck [data-i]'); if (!b || phase !== 'pick') return;
+  hold = setTimeout(() => { const o = now.step.pick[b.dataset.i]; held = 1; b.classList.add('peek'); say([{ t: [o.n + (o.val ? `，数值${o.val}` : '') + (o.cost ? `，要${o.cost}咒力` : ''), o.volt, o.tip, o.off && `现在${o.off}`].filter(Boolean).join('。') + '。' }]); }, 320);
+};
+$('pick').onpointerup = $('pick').onpointercancel = $('pick').onpointerleave = () => { clearTimeout(hold); $('pick').querySelector('.peek')?.classList.remove('peek'); };
+$('pick').oncontextmenu = e => { if (e.target.closest('.deck')) e.preventDefault(); };
+function label() { $('b-mode').textContent = S.net === 0 ? '剧情 原来' : '剧情 演算'; $('b-menu').textContent = S.auto ? '停下' : '菜单'; $('b-menu').classList.toggle('run', S.auto); $('b-auto').textContent = S.auto ? '自动 开' : '自动 关'; $('b-auto').setAttribute('aria-pressed', S.auto); $('b-spd').textContent = '速度 ' + SPEED[S.spd].n; }
+
+let wide = 0;
+const ro = new ResizeObserver(() => { const w = $('stage').clientWidth * 1e4 + $('stage').clientHeight; if (w === wide || !now) return; wide = w; scenery(); Realm.size(); Fx.size(); fall(); spare = null; draw(); });
+
+function open(s) {
+  if (s) { const { at, rule, ...x } = s; S = { ...S, ...x, auto: false }; const j = at ? at.log?.length && at : S.on ? S.base : null; if (j && rule !== RULE) { S.base = renew(j, 0); S.picks = []; } }
+  redo(); S.picks = S.picks.slice(0, now.used);
+  scenery(); label(); show(); ro.observe($('stage'));
+  document.fonts?.load('20px Zhouci', '布').catch(() => {});
+  document.fonts?.load('900 20px Stamp', '咒').then(() => { spare = null; draw(); }, () => {});
+}
+// 旧存档：先用当时那一版的规则原样重放，再换算成现在的档位
+function lift(src, make) {
+  const j = document.createElement('script'); j.src = src;
+  j.onload = () => { let m = null; try { m = make(); PAST = m.past; keepPast(); put(KEY, m.S); } catch (e) { console.warn(e); } open(m?.S); };
+  j.onerror = () => open(null); document.head.append(j);
+}
+function start(d) {
+  const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  PAST = read(KEY + '-past') || [];
+  const mine = d?.v === 5 ? d : d?.picks ? null : read(KEY); if (mine) return open(mine);
+  const v4 = d?.v === 4 ? d : d?.picks ? null : read(KEY4), past4 = read(KEY4 + '-past') || [];
+  if (v4 && (v4.base || v4.picks?.length || past4.length)) return lift('old4.js', () => moveV4(v4, past4));
+  const v3 = d?.v === 3 ? d : d?.picks ? null : read(KEY3), past3 = read(KEY3 + '-past') || [];
+  if (v3 && (v3.base || v3.picks?.length || past3.length)) return lift('old3.js', () => moveV3(v3, past3));
+  const v1 = d?.picks && !d.v ? d : read(KEY1);
+  if (v1 && (v1.picks?.length || v1.past?.length)) return lift('old.js', () => moveOld(v1));
+  open(null);
+}
+// 演到一半出了错不停在那里。每一步的结果都已经存好，从眼下这一步接着走；同一步错两回就不再试
+const HOME = (document.currentScript?.src || '').replace(/[^/]*$/, ''); let fell = '';
+addEventListener('error', e => {
+  if (!e.error || !now || HOME && !(e.filename || '').startsWith(HOME)) return; const at = [S.id, S.on, S.picks.length, now.c?.st?.i].join(); if (at === fell) return;
+  fell = at; $('chant').hidden = true; $('chant').innerHTML = ''; Fx.stop(); $('blow').className = $('cast').className = ''; jump = false; show(); if (S.auto) timer = setTimeout(press, 600);
+});
+const hot = window.claude?.hot;
+hot?.snapshot?.(pack);
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+
+/* ---------- 开始界面和公告 ---------- */
+const PATCH_NOTES = [{ v: '1.1', d: '2026.12.27', l: ['优化网状叙事🧐'] }], VER = PATCH_NOTES[0].v;
+{
+  const seen = () => { try { return localStorage.getItem('jujutsu-news'); } catch { return null; } };
+  $('ver').textContent = `版本 ${VER} · ${PATCH_NOTES[0].d}`; $('start-ver').textContent = 'v' + VER;
+  $('news-b').innerHTML = PATCH_NOTES.map(n => `<h3>v${n.v}</h3><ul>${n.l.map(t => `<li>${t}</li>`).join('')}</ul>`).join('');
+  $('start-news').querySelector('i').hidden = seen() === VER;
+  if (now?.c?.log?.length) $('start-go').textContent = '继续游戏';
+  $('start-news').onclick = () => { $('news').showModal(); $('start-news').querySelector('i').hidden = true; try { localStorage.setItem('jujutsu-news', VER); } catch {} };
+  $('start-go').onclick = () => $('start').close();
+  $('start').showModal();
+}
+}
