@@ -9406,6 +9406,14 @@ function gearPage() {
 function skills(c, extra) {
   const p = $('f-skill'); p.textContent = '';
   const add = (n, t) => { const s = document.createElement('span'); s.textContent = n; s.style.color = tint(t); p.append(s); };
+  const talents = BOONS.filter(b => blessed(c, b.id));
+  if (talents.length) {
+    const row = document.createElement('span');
+    row.style.cssText = 'order:1;flex-basis:100%;font-size:14px;line-height:1.6;color:#FBD28C';
+    row.textContent = '开局天赋 · ' + talents.map(b => b.n).join('、');
+    row.title = talents.map(b => b.n + '　' + b.d).join('\n');
+    p.append(row);
+  }
   wares(c); toys(c); c.skills.forEach(s => isTool(s.id) || add(skillName(c, s), s.t)); if (c.st) { if (c.kind?.id === 'curse' && c.grade) add(TONGUE[tongue(c)], 3 + tongue(c) * 2); (c.forms || []).forEach(f => add(FORMQ[f].n, FORMQ[f].t)); (c.extra || []).forEach(x => add(x.n, 8)); LABS.forEach(l => labLv(c, l.id) && add(`${l.n}${CN[labLv(c, l.id)]}阶`, l.t)); (c.scars || []).forEach(s => add(SCARS[s.k].n, s.fit ? 7 : 2)); }
   if (extra) add(extra.n, extra.t);
   else if (!c.skills.some(s => !isTool(s.id))) c.want === 0 ? add('无', 1) : c.want ? add(`待抽${SKILL_N[c.want].n}`, 1) : p.append('—');
@@ -9778,12 +9786,13 @@ const PATCH_NOTES = [{ v: '1.1', d: '2026.12.27', l: ['优化网状叙事🧐'] 
   const mine = () => (now?.c?.tier === undefined && !S.on ? S.wish : '') || nextWish.get();
   const badge = () => { const a = artById(mine()); $('start-wish').textContent = a ? a.n : ''; box.style.setProperty('--iris', a ? shade(a.id) : '#5CEBFF'); };
   const early = () => !S.on && now?.c?.tier === undefined;
+  const untouched = () => !S.on && !S.base && !S.picks.length && !S.boon;
   function list() {
     $('wish-b').innerHTML = GROUPS.map(t => `<h3>${ART_TIERS[t].n}</h3><div class="arts">${artsIn(t).map(a => `<button data-art="${a.id}" style="--c:${shade(a.id)}" aria-pressed="${a.id === want}">${lid(a.id)}<b>${a.n}</b></button>`).join('')}</div>`).join(''); foot();
   }
   function foot() {
     const a = artById(want), f = $('wish-f'); f.hidden = !a; if (!a) return; f.style.setProperty('--c', shade(a.id));
-    f.innerHTML = `<b>${a.n}</b><small>${a.by || ''}</small><p>${a.d}</p><div>${early() ? '<button data-do="now">就要它</button>' : `<button data-do="new">开一局新的</button><button data-do="keep">留到下一局</button>`}${mine() === a.id ? '<button data-do="off">不要了</button>' : ''}</div>`;
+    f.innerHTML = `<b>${a.n}</b><small>${a.by || ''}</small><p>${a.d}</p><div>${early() ? (untouched() ? '<button data-do="now">就要它，选天赋</button>' : '<button data-do="now">沿用本局</button><button data-do="new">新局选天赋</button>') : `<button data-do="new">新局选天赋</button><button data-do="keep">留到下一局</button>`}${mine() === a.id ? '<button data-do="off">不要了</button>' : ''}</div>`;
   }
   $('wish-b').onclick = e => { const b = e.target.closest('[data-art]'); if (!b) return; want = b.dataset.art; $('wish-b').querySelectorAll('[data-art]').forEach(x => x.setAttribute('aria-pressed', x === b)); foot(); };
   $('wish-f').onclick = e => {
@@ -9792,6 +9801,7 @@ const PATCH_NOTES = [{ v: '1.1', d: '2026.12.27', l: ['优化网状叙事🧐'] 
     else if (d === 'now') { nextWish.set(''); S.wish = want; redo(); keep(); show(); }
     else { nextWish.set(want); if (d === 'new') { anew(); $('start-go').textContent = '开始游戏'; } }
     badge(); $('wish').close();
+    if (d === 'new' || (d === 'now' && untouched())) $('start').close();
   };
   const openWish = () => { want = mine(); list(); const w = $('wish'); w.showModal(); w.scrollTop = 0; if (!still.matches) { const r = hit.getBoundingClientRect(), x = r.left + r.width / 2 - w.getBoundingClientRect().left, y = r.top + r.height / 2; w.animate([{ clipPath: `circle(0 at ${x}px ${y}px)` }, { clipPath: `circle(150% at ${x}px ${y}px)` }], { duration: 520, easing: 'cubic-bezier(.3,0,.2,1)' }); } };
   // 闭眼，表盘倒着转起来，四周的光全被吸进去，猛地睁开，最后钻进瞳孔里
