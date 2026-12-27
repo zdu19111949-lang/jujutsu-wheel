@@ -3154,7 +3154,7 @@ const AFTER = {
     { id: 'feast', n: '一村子的恩人', w: 50, t: 12, many: 3, d: '被你救过的人把家搬到了你住的山脚下，后来慢慢成了一个村子。每年你生日那天，家家户户都会送一碗面上山。' },
     { id: 'legend', n: '活成传说', w: 60, t: 12, need: ['在平安时代正面击败了两面宿傩', '赢过了四百年前的鹿紫云一', '在御前比武里击败魔虚罗，两位家主都活了下来', '在新尝祭上接住了宿傩的斩击'], d: '后来的人给你立了庙，说书先生把你讲成了三头六臂，一拳能打塌一座山。过了几百年，高专的课本里还专门有一章讲你。' },
     { id: 'k', n: '开宗立派', w: 20, t: 10, d: '你开了一间道场，收了几百个徒弟，把自己会的东西都教了下去。你的流派一直传到现代，和新阴流一样有名。' },
-    { id: 'm', n: '老死山中', w: 22, t: 5, d: '你在山里盖了间草屋，种菜养鸡，又活了四十多年。村里人给你办了后事，把你埋在屋子后面的山坡上。' , o: '你在山里盖了间草屋，种菜养鸡，又活了十来年。村里人给你办了后事，把你埋在屋子后面的山坡上。' },
+    { id: 'm', n: '老死山中', w: 22, t: 5, d: '你在山里盖了间草屋，种菜养鸡，一直住到最后。村里人给你办了后事，把你埋在屋子后面的山坡上。' , o2: '你在山里盖了间草屋，种菜养鸡，又活了十来年。村里人给你办了后事，把你埋在屋子后面的山坡上。' },
     { id: 'c', n: '入朝为官', w: 16, t: 7, d: '你换上官服，替朝廷看管天下的咒物，一直干到了告老还乡。你定下的封存办法后来传给了总监部，忌库里到现在还在用。' },
     { id: 'g', n: '不知所踪', w: 16, t: 7, d: '没有人知道你后来去了哪里，有人说你出了海，有人说你死在了山里。过了三十年，有个商人说在博多见过你，样子一点没变。' },
   ],
@@ -4885,7 +4885,7 @@ const LABS = [
 ];
 const LAB = Object.fromEntries(LABS.map(l => [l.id, l])), labLv = (c, k) => c.lab?.[k] || 0, canLab = c => owns(c, 'science') && !bodyOnly(c) && !isK(c);
 const labOpen = c => LABS.filter(l => labLv(c, l.id) < l.at.length && !(l.id === 'graft' && !c.art) && !(l.id === 'womb' && labLv(c, 'womb') > 1 && !kidOf(c)) && !(l.id === 'life' && c.kind.id === 'corpse'));
-const labRate = (c, k) => clamp(.52 - .11 * labLv(c, k) + .03 * (c.stats.gift - 5) + .025 * (c.stats.ctl - 6) + .13 * (c.labT?.[k] || 0) + (c.st.yearLab === c.st.i ? .12 : 0), .12, .92), labRisk = (c, k) => .08 + .035 * labLv(c, k);
+const labRate = (c, k) => clamp(.34 - .1 * labLv(c, k) + .025 * (c.stats.gift - 5) + .02 * (c.stats.ctl - 6) + .08 * (c.labT?.[k] || 0) + (c.st.yearLab === c.st.i ? .08 : 0) + .02 * sum(pupilsOf(c).map(id => c.st.rel[id].lv)), .06, .8), labRisk = (c, k) => .1 + .035 * labLv(c, k);
 const kidOf = c => (c.dolls || []).find(d => d.kid);
 function labStep(c) {
   const L = labOpen(c).map(l => ({ id: l.id, n: l.n, go: l.go, t: l.t, w: 10, h: `${Math.round(labRate(c, l.id) * 100)}%能成，成了就${l.at[labLv(c, l.id)]}` }));
@@ -5102,7 +5102,7 @@ function afterWin(c, k = 0) { const st = c.st; if (!k && canGraft(c)) { st.ph = 
 const YEARS = {
   old: [{ id: 'y1', n: '大雪封山', w: 20, t: 9, y: 3, d: '大雪把山路封死了，外面的人好几年都进不来，也没有人来找你办事。' }, { id: 'y2', n: '太平年景', w: 20, t: 10, y: 3, d: '这几年没有打仗，也没有闹灾，找上门的委托少了一大半。' }, { id: 'y3', n: '一大笔赏钱', w: 20, t: 8, y: 2, d: '官府把拖了很久的赏钱一次结清，够你好几年不用出去接活。' }, { id: 'y4', n: '一箱旧笔记', w: 24, t: 12, y: 2, note: 1, d: '你在旧货摊上买到一箱笔记，写的人拿咒灵和人体做了一辈子实验，每一次失败都记得清清楚楚。' }],
   now: [{ id: 'y5', n: '任务停发', w: 20, t: 9, y: 2, d: '总监部里面吵了起来，任务停发了很久，谁也没空管你。' }, { id: 'y6', n: '中了彩票', w: 16, t: 10, y: 3, d: '你在便利店随手买的彩票中了奖，够你歇上很长一阵子。' }, { id: 'y7', n: '老宅的地下室', w: 24, t: 12, y: 2, note: 1, d: '你在一栋要拆的老宅底下翻到一箱笔记，写的人拿咒灵和人体做了一辈子实验，每一次失败都记得清清楚楚。' }],
-  any: [{ id: 'ya', n: '有人来拜师', w: 20, t: 9, y: 2, d: '有个年轻人背着行李站在你家门口，说要跟着你学。从那天起，抄笔记和洗瓶子的活都归他了。' }, { id: 'yb', n: '河里的木匣', w: 16, t: 11, y: 3, d: '发大水的时候，河里冲上来一只贴满封条的木匣，里面的咒物还在跳。你把它搬回家，拆开来研究了很久。' }],
+  any: [{ id: 'ya', n: '有人来拜师', w: 20, t: 9, y: 2, pupil: 1, d: '有人背着行李找上门来，说要跟着你学。' }, { id: 'yb', n: '河里的木匣', w: 16, t: 11, y: 3, d: '发大水的时候，河里冲上来一只贴满封条的木匣，里面的咒物还在跳。你把它搬回家，拆开来研究了很久。' }],
   curse: [{ id: 'y8', n: '没有人来祓除', w: 20, t: 9, y: 3, d: '这一带的术师都被调去了别处，很久都没有人来找你的麻烦。' }, { id: 'y9', n: '人心惶惶', w: 20, t: 10, y: 2, d: '坊间传出了世界末日的说法，人人都睡不好觉，你什么都不用做就有得吃。' }],
 };
 const canStudy = c => ['sorcerer', 'human'].includes(c.kind.id) && !bodyOnly(c) && !noCE(c) && !owns(c, 'science');
@@ -5112,32 +5112,37 @@ const canOutlive = c => { const e = c.st?.end; return !!e && !e.dead && !e.over 
 function outlive(j) { const st = j.st, P = st.ch[st.ch.length - 1].p; if (P.length && P[P.length - 1].t === st.end.d) P.pop(); st.end0 = st.end; delete st.end; st.ph = st.next = 'rest'; if (st.rest?.at !== st.i) st.rest = { at: st.i, y: 0 }; st.say = []; st.fight = st.ev = null; st.back = st.then = ''; st.hurt = 0; return j; }
 // 一次花几年：寿数分成十份，延寿以后一份也跟着变长
 const restStride = c => { const s = lifeSpan(c), l = restLeft(c), R = c.st.rest; if (s === Infinity) return 100; if (R.of !== s) { R.of = s; R.s = Math.max(1, Math.ceil(l / 10)); } return Math.min(R.s, l); };
+// 大事都办完了：寿数还没用完就接着过日子，用完了才说后来怎么样
+function toEnd(c) {
+  const st = c.st; st.fight = st.ev = null; if (st.rest || restLeft(c) < 1) { st.ph = st.rest && restLeft(c) >= 1 ? 'rest' : 'after'; return; }
+  st.rest = { at: st.i, y: 0 }; st.ph = st.next = 'rest'; st.hurt = 0; note(c, '该办的事都办完了，往后的日子都是你自己的。');
+}
 function restStep(c) {
   const st = c.st, l = restLeft(c), age = Math.round(trueAge(c)), E0 = st.end0; delete st.yearLab;
-  if (l < 1) { const many = sum(Object.values(c.lab || {})) > 2; if (many) finale(c, '研究了一辈子', `你活到了${age}岁，最后一个冬天还在改笔记。你留下来的本子装了满满三大箱，后来的术师做实验之前都要先翻一遍。`, 12); else finale(c, '寿终正寝', `你活到了${age}岁，夜里睡着以后没有再醒过来。送葬的队伍从你家门口一直排到了街口。`, 9); st.end.over = 1; return storyNext(c); }
+  if (l < 1) { st.ph = 'after'; return storyNext(c); }
   // 上一段日子已经活到了后面的年代，直接接上那边的剧情
   if (st.rest.to) { st.to = st.rest.to; st.gapY = Math.max(1, st.rest.gap); note(c, `你一直活到了${byId(ERAS, { id: st.to }).n}。`, 'up'); jumpEra(c); return storyNext(c); }
-  const nx = canLive(c) && reachEras(c).reduce((a, b) => b.y < a.y ? b : a), w0 = restStride(c), meet = nx && nx.y - whenOf(c) <= w0 ? nx : null, y = meet ? Math.max(1, Math.round(nx.y - whenOf(c))) : w0, far = canLive(c), L = [{ id: 'go', n: '接着活', t: 11, w: 60, go: `再花${y === 100 ? '一百' : y === 2 ? '两' : CN[y] || y}年${meet ? `，走到${meet.n}` : ''}`, h: `先转${l === Infinity ? meet ? '这些年' : '这一百年' : '今年'}有没有特殊事件，再安排做什么${meet ? `，过完就到${meet.n}了` : ''}` }, far && { id: 'live', n: '活到后面的年代', s: '后面的年代', t: 13, w: 20, go: '活到后面的年代', h: `够你走到${reachEras(c).pop().n}` }, { id: 'stop', n: '就过到这里', t: 5, w: 20, go: '就过到这里', h: `结局还是${E0.n}` }].filter(Boolean);
+  const nx = canLive(c) && reachEras(c).reduce((a, b) => b.y < a.y ? b : a), w0 = restStride(c), meet = nx && nx.y - whenOf(c) <= w0 ? nx : null, y = meet ? Math.max(1, Math.round(nx.y - whenOf(c))) : w0, far = canLive(c), L = [{ id: 'go', n: '接着活', t: 11, w: 60, go: `再花${y === 100 ? '一百' : y === 2 ? '两' : CN[y] || y}年${meet ? `，走到${meet.n}` : ''}`, h: `先转${l === Infinity ? meet ? '这些年' : '这一百年' : '今年'}有没有特殊事件，再安排做什么${meet ? `，过完就到${meet.n}了` : ''}` }, far && { id: 'live', n: '活到后面的年代', s: '后面的年代', t: 13, w: 20, go: '活到后面的年代', h: `够你走到${reachEras(c).pop().n}` }, { id: 'stop', n: E0 || l === Infinity ? '就过到这里' : '过完这辈子', t: 5, w: 20, go: E0 || l === Infinity ? '就过到这里' : '把剩下的日子过完', h: E0 ? `结局还是${E0.n}` : l === Infinity ? '看看故事的后来' : `一直过到${age + l}岁，看看故事的后来` }].filter(Boolean);
   return { key: 'rest', head: '余生', title: '余生', btn: '剩下的日子', ms: .6, ask: '', askPick: l === Infinity ? '你不会老死，日子还长着。' : `你${age}岁了，还能活${l}年。`, list: L, pick: L, put: o => {
-    if (o.id === 'live') { st.ph = 'live'; return; } if (o.id === 'stop') { finale(c, E0.n, E0.d, E0.t); return; } st.rest.y += y; if (meet) { st.rest.to = meet.id; st.rest.gap = st.rest.y; } st.ph = 'year'; } };
+    if (o.id === 'live') { st.ph = 'live'; return; } if (o.id === 'stop') { if (E0) { finale(c, E0.n, E0.d, E0.t); return; } if (l !== Infinity) { st.rest.y += l; pupilsAge(c, l); } st.ph = 'after'; return; } st.rest.y += y; if (!meet) pupilsAge(c, y); if (meet) { st.rest.to = meet.id; st.rest.gap = st.rest.y; } st.ph = 'year'; } };
 }
 function yearStep(c) {
   const st = c.st, k = canLab(c) ? 60 : 48; const T = (st.rest && restLeft(c) === Infinity ? st.rest.to ? '这些年' : '这一百年' : '今年') + '有没有特殊事件'; return { key: 'year', title: T, btn: T, ms: .7, ask: '有的话，能多出几次做研究的工夫。', list: [{ id: 'yes', n: '有', t: 12, w: k }, { id: 'no', n: '没有', t: 3, w: 100 - k }], put: o => {
     if (!st.rest) { st.ph = 'daily'; return; } if (o.id === 'yes') { st.ph = 'yearwhat'; return; } note(c, `到${Math.round(trueAge(c))}岁为止，日子和往年没有什么两样。`); st.days = restLeft(c) === Infinity ? 2 : 1; st.next = 'rest'; st.ph = 'daily'; } };
 }
 function yearWhat(c) {
-  const st = c.st, A = c.kind.id === 'curse' ? YEARS.curse : [...YEARS[here(c).old ? 'old' : 'now'], ...YEARS.any], F = A.filter(e => e.id !== st.rest?.was && !(e.note && !canStudy(c))), list = F.filter(e => !st.seen[e.id]);
-  return { key: 'yearwhat', title: '特殊事件', btn: '看是什么事', ms: .7, ask: '', list: list.length ? list : F, put: o => {
-    if (!st.rest) { st.ph = 'daily'; return; } st.seen[o.id] = 1; st.rest.was = o.id; note(c, `${Math.round(trueAge(c))}岁那年，${o.d}`); if (o.note && canStudy(c)) { const s = learn(c, 'science'); note(c, `你照着笔记一页一页地试，学会了${s.n}。`, 'up'); }
+  const st = c.st, A = c.kind.id === 'curse' ? YEARS.curse : [...YEARS[here(c).old ? 'old' : 'now'], ...YEARS.any], F = A.filter(e => e.id !== st.rest?.was && !(e.note && !canStudy(c)) && !(e.pupil && !canTake(c))), list = F.filter(e => !st.seen[e.id]);
+  return { key: 'yearwhat', title: '特殊事件', btn: '看是什么事', ms: .7, ask: '', list: list.length ? list : F.length ? F : A.filter(e => !e.note && !e.pupil), put: o => {
+    if (!st.rest) { st.ph = 'daily'; return; } st.seen[o.id] = 1; st.rest.was = o.id; note(c, `${Math.round(trueAge(c))}岁那年，${o.d}`); if (o.note && canStudy(c)) { const s = learn(c, 'science'); note(c, `你照着笔记一页一页地试，学会了${s.n}。`, 'up'); } if (o.pupil) { const L = pupilPool(c); gainPupil(c, L[hash([st.seed, 'pu'].join()) % L.length]); }
     const y = o.y + (restLeft(c) === Infinity ? 1 : 0); st.days = y; st.yearLab = st.i; st.next = 'rest'; note(c, `能多安排${y === 2 ? '两' : CN[y]}次${canLab(c) ? '，这段时间做实验更容易成' : ''}。`, 'up'); st.ph = 'daily'; } };
 }
 // 余生里能做的事：做实验、练功、造东西，不会的可以自己学。剧情里的大事都过去了，不再出任务
-const REST_DO = new Set(['lab', 'drill', 'forge', 'sew', 'study', 'mendx', 'wakey', 'rumor', 'molt']);
+const REST_DO = new Set(['lab', 'drill', 'forge', 'sew', 'study', 'mendx', 'wakey', 'rumor', 'molt', 'pupil', 'take']);
 function restPlans(c) {
   const L = [canStudy(c) && { id: 'sci', n: '自学咒术科学', s: '咒术科学', t: 10, via: 'sci', go: '自学咒术科学', h: `${Math.round(sciRate(c) * 100)}%能学会，学会了就能做实验` }, ...planList(c).filter(o => REST_DO.has(o.via))].filter(Boolean).map(o => ({ ...o, w: o.via === 'lab' ? 30 : 10 }));
   return L.length ? L : [{ id: 'idle', n: '歇着', t: 4, w: 10, via: 'idle', go: '歇着', h: '什么都不做' }];
 }
-const sciRate = c => clamp(.3 + .04 * ((c.stats.gift || 0) - 5) + .15 * (c.st.sciT || 0), .15, .9);
+const sciRate = c => clamp(.18 + .03 * ((c.stats.gift || 0) - 5) + .08 * (c.st.sciT || 0), .06, .75);
 function sciStep(c) {
   const st = c.st, p = Math.round(sciRate(c) * 100); return { key: 'sci', title: '自学咒术科学', btn: '学没学会', ms: .7, ask: '', list: [{ id: 'yes', n: '学会了', t: 12, w: p }, { id: 'no', n: '还没有入门', s: '没入门', t: 3, w: 100 - p }], put: o => {
     if (o.id === 'yes') { learn(c, 'science'); note(c, '你从解剖老鼠开始，一步一步摸到了门道，学会了咒术科学。', 'up'); } else { st.sciT = (st.sciT || 0) + 1; note(c, '你把能找到的书全看了一遍，还是有一大半看不懂。下次把握会大一些。'); } spent(c); } };
@@ -5169,6 +5174,81 @@ function pathPlans(c) {
 }
 const PATH_GO = { molt: c => { c.st.molt = 2; note(c, '你找了个没有人的山洞，把自己裹进了一层黑色的壳里。'); }, kid: playKid, yaga: askYaga, arc: (c, o) => { c.st.arc = o.arc; c.st.ph = 'arc'; } };
 const goPath = (c, o) => PATH_GO[o.via] ? (PATH_GO[o.via](c, o), true) : ROADS[o.via] ? (c.st.ph = o.via, true) : false;
+</script>
+<script>
+/* pupils.js */
+/* ---------- 徒弟 ---------- */
+// 自己收的徒弟，算在人物关系里。lv 是交情，st.pup 里记着各自练到了哪一步、哪一年收的
+const PUPIL = {
+  pu_chigusa: { old: 1, n: '小野千草', m: '小野千草背着一筐鱼找到你门口，说她能让水听话，村里没有人教得了她。', h: '小野千草抬手把河水掀成一堵墙', mv: ['3掀浪|把脚边的水全掀了起来，一道浪拍得你站不住', '2水刃|甩出一道水做的刀，在你胳膊上划开了口子'],
+    s: ['小野千草把第一次领到的赏钱全买了鱼，请你和街坊吃了一顿。', '小野千草一个人把河口闹了三年的咒灵祓除了，回来的时候浑身湿透，先问你晚饭吃什么。'] },
+  pu_genta: { old: 1, n: '源太', m: '源太是铁匠的儿子，空手把你院里的石磨搬起来转了两圈，问你收不收徒弟。', h: '源太抱起一块大石头砸了过去', mv: ['3石磨|抡起一扇石磨，照着你的脑袋砸了下来', '2抱摔|拦腰把你抱起来，摔出去好几步远'],
+    s: ['源太给你打了一把菜刀，说兵器他还打不好，切菜绝对没问题。', '源太替你守了一夜的门，天亮的时候，院子外面躺着六个来寻仇的人。'] },
+  pu_sayo: { old: 1, n: '小夜', m: '小夜在庙里长大，说晚上总有东西站在佛像后面。你跟她去看，那里真的站着一只咒灵。', h: '小夜摇响手里的铃铛，对手的动作慢了半拍', mv: ['3震铃|用力摇响铃铛，震得你头疼得抬不起手', '2符纸|把一沓符纸拍在了你身上'],
+    s: ['小夜把庙里的香客介绍了一半给你，你那个月接了十几件差事。', '小夜回庙里当了住持，山门上挂的第一块牌子写的是你的流派。'] },
+  pu_shiro: { old: 1, n: '田中四郎', m: '田中四郎是从战场上逃下来的，身上带着一把断刀，说他想学点能活命的本事。', h: '田中四郎横过断刀，替你挡了一下', mv: ['3断刀|用断刀贴着你的肋骨捅了进去', '2突刺|踩着你的影子冲上来，一刀刺中了肩膀'],
+    s: ['田中四郎把断刀重新打好，磨了三天，拿来给你看。', '田中四郎回了一趟老家，把当年丢下的同乡一个一个都接了出来。'] },
+  pu_oyone: { old: 1, n: '阿米', m: '阿米挑着药箱走街串巷，治好过两个中了诅咒的人，她自己也说不清是怎么治的。', h: '阿米往对手脸上撒了一把药粉', mv: ['3毒粉|撒出一把药粉，你喘一口气，嗓子就烧一下', '2药针|把几根浸过药的针扎进了你的胳膊'],
+    s: ['阿米听说你受过伤，熬了一锅黑乎乎的药，盯着你一口气喝完。', '阿米开了一间医馆，看病的人从早排到晚，中了诅咒的人不收钱。'] },
+  pu_natsuki: { n: '高木夏树', m: '高木夏树以前是田径队的，说有一次被咒灵追，她跑赢了，想知道自己还能跑多快。', h: '高木夏树冲过去撞了对手一下，又跑了回来', mv: ['3助跑踢|助跑了二十米，一脚踹在你胸口上', '2绕圈|绕着你跑了一圈，从背后给了你一拳'],
+    s: ['高木夏树每天早上六点打电话叫你起床跑步，你躲了一个星期没躲掉。', '高木夏树一个人跑遍三个县，一天之内祓除了十一只咒灵，晚上还赶回来吃饭。'] },
+  pu_ren: { n: '松本莲', m: '松本莲折的纸飞机能飞两公里，每一只都会拐弯。他找到你，问这算不算术式。', h: '松本莲放出一群纸鹤，围着对手打转', mv: ['3纸刃|放出几百张纸片，每一张的边都像刀一样快', '2纸鹤|让一群纸鹤撞在你脸上，一只接一只炸开'],
+    s: ['松本莲给你折了一个纸板凳，你坐了一个夏天，坐塌了他又折了一个新的。', '松本莲拿纸折了一座桥，让困在河心的四十几个人走了回来。'] },
+  pu_mio: { n: '石川美绪', m: '石川美绪在修车厂上班，扳手会自己飞到她手里。她说老板已经开始害怕了。', h: '石川美绪把一扇车门吸过来挡在你前面', mv: ['3废铁|把半辆报废的车吸到半空，朝你砸了下来', '2扳手|甩出扳手，扳手拐了个弯，正中你的膝盖'],
+    s: ['石川美绪把你那辆破车修好了，还顺手换了四个新轮胎。', '石川美绪接下了整条高速上的委托，沿路的窗都认识她那辆拖车。'] },
+  pu_kota: { n: '大野康太', m: '大野康太在便利店上夜班，每天凌晨三点都有一只咒灵来买东西，他已经跟它聊了半年。', h: '大野康太冲着对手大喊了一声，对手愣了一下', mv: ['3咒力拳|攥紧拳头，把攒了一路的咒力全砸在了你身上', '2货架|推倒一排东西，把你埋在了下面'],
+    s: ['大野康太每次来都带一袋快过期的饭团，说是店长让拿的。', '大野康太在便利店门口拦下了一只一级咒灵，把整条街的人都护住了。'] },
+  pu_yui: { n: '藤井结衣', m: '藤井结衣是画画的，她画的狗半夜从纸上跳下来，把邻居家的鞋叼走了。', h: '藤井结衣画出一条大狗，扑上去咬住了对手', mv: ['3墨虎|几笔画出一只老虎，老虎从纸上扑下来把你按倒', '2墨点|甩了你一脸墨，墨一沾上就往肉里烧'],
+    s: ['藤井结衣给你画了一张像，画里的你眨了一下眼睛。', '藤井结衣办了一场画展，画里的东西夜里全跑了出来，她一个人在天亮之前都抓了回去。'] },
+};
+for (const id in PUPIL) { const q = PUPIL[id]; WHO[id] = { n: q.n, m: q.m, h: q.h, p: .4, pupil: 1 }; PAL_MORE[id] = q.mv; }
+BOND.pupil = { c: '#FFC83D', n: '徒弟', as: '师徒', t: 9, g: 1, p: .8, w: 0, x: 0, d: [''] };
+const PUPIL_MAX = 3, isPupil = id => !!PUPIL[id], pupilsOf = c => Object.keys(c.st?.rel || {}).filter(id => isPupil(id) && c.st.rel[id].k === 'pupil'), pupNames = c => listOf(pupilsOf(c).map(id => WHO[id].n));
+const pupilLv = (c, id) => Math.max(1, Math.min(c.power - .4, 3.6 + (c.st.pup?.[id]?.g || 0)));
+const pupilPool = c => Object.keys(PUPIL).filter(id => !!PUPIL[id].old === !!here(c).old && !c.st.pup?.[id]);
+const canTake = c => c.kind.id !== 'curse' && c.power >= 6 && pupilsOf(c).length < PUPIL_MAX && pupilPool(c).length > 0;
+function gainPupil(c, id, g = 0) { const st = c.st; (st.pup ||= {})[id] = { g, y: whenOf(c) }; st.rel[id] = { k: 'pupil', lv: 1 }; st.taught = (st.taught || 0) + 1; note(c, WHO[id].m); note(c, `你收下了${WHO[id].n}，往后就是师徒了。`, 'rel'); }
+// 收徒弟：来了几个人，挑一个
+function takeStep(c) {
+  const L = some(c, pupilPool(c).map(id => ({ id, w: 1 })), 3).map(o => ({ id: o.id, n: PUPIL[o.id].n, t: 8, w: 10, go: PUPIL[o.id].n, h: PUPIL[o.id].m }));
+  return { key: 'take', head: '收徒弟', title: '收徒弟', btn: '收谁', ms: .7, ask: '', askPick: '想跟着你学的人有好几个，你收谁？', list: L, pick: L, put: o => { gainPupil(c, o.id); spent(c); } };
+}
+// 教徒弟：先挑人，再看这一阵教得怎么样
+function pupilPick(c) {
+  const st = c.st, L = pupilsOf(c).map(id => { const r = st.rel[id]; return { id, n: WHO[id].n, t: 8, w: 10, go: '教' + WHO[id].n, h: `现在是${TIER[gradeOf(pupilLv(c, id))]}${c.power - pupilLv(c, id) < .5 ? '，快要追上你了' : ''}${r.lv > 2 ? '，已经出师了' : ''}` }; });
+  return { key: 'pupil', head: '教徒弟', title: '教徒弟', btn: '教谁', ms: .6, ask: '', askPick: '这一阵你打算带谁？', list: L, pick: L, put: o => { st.who = o.id; st.ph = 'pupilup'; } };
+}
+const PUPIL_SAY = { big: ['{n}练了一个通宵，第二天早上把整套招式从头到尾打了一遍，一处都没有错。', '{n}想通了卡了很久的那一步，当天就跟你过了二十几招。'], ok: ['你盯着{n}把同一招练了几百遍，总算有了样子。', '{n}挨了你不少揍，出手比从前稳多了。', '你带着{n}出了一趟远门，路上碰见的咒灵全交给了他自己解决。'], same: ['{n}听得直点头，一上手又全忘了。', '{n}这几天老是走神，教了半天也没有长进。'], own: ['你给{n}讲了一遍最基本的东西，讲着讲着，自己反倒想明白了一件事。'] };
+const HE = new Set(['pu_genta', 'pu_shiro', 'pu_ren', 'pu_kota']), pupTell = (c, k, id) => say1(c, PUPIL_SAY[k]).replace(/\{n\}/g, WHO[id].n).replace(/交给了他自己/, HE.has(id) ? '交给了他自己' : '交给了她自己');
+// 长本事：攒到一定的程度，交情跟着深一层，每深一层有一件自己的事
+function pupilGrow(c, id, n) {
+  const st = c.st, q = st.pup[id], r = st.rel[id], was = gradeOf(pupilLv(c, id)); q.g += n; const now = gradeOf(pupilLv(c, id)); if (now > was) note(c, `${WHO[id].n}的评级升到了${TIER[now]}。`, 'up');
+  const want = q.g >= 4.5 ? 3 : q.g >= 1.8 ? 2 : 1; while (r.lv < want) { r.lv++; note(c, PUPIL[id].s[r.lv - 2]); if (r.lv === 3) { note(c, `${WHO[id].n}出师了。`, 'rel'); flag(c, `把${WHO[id].n}教到了出师`); } }
+}
+function pupilTeach(c, done = spent) {
+  const st = c.st, id = st.who, g = c.stats.gift || 0; return { key: 'pupilup', title: `${WHO[id].n}学得怎么样`, btn: '看教得怎么样', ms: .6, ask: '', list: [{ id: 'ok', n: '有长进', t: 7, w: 46 }, { id: 'big', n: '开窍了', t: 12, w: 14 + g }, { id: 'own', n: '自己也有收获', s: '自己有收获', t: 10, w: 16 }, { id: 'same', n: '没听进去', t: 3, w: 18 }], put: o => {
+    note(c, pupTell(c, o.id, id)); if (o.id !== 'same') pupilGrow(c, id, o.id === 'big' ? 2.4 : o.id === 'ok' ? 1.4 : .7);
+    if (o.id === 'own') { const k = STATS.map(s => s.id).filter(k => canUp(c, k)); if (k.length) apply(c, { [k[(st.seed >>> 5) % k.length]]: 1 }); } done(c); } };
+}
+// 日子一年一年过去，徒弟自己也在练，也会老。你活得太久，就得送走他们
+function pupilsAge(c, y) {
+  const st = c.st, now = whenOf(c); for (const id of pupilsOf(c)) {
+    const q = st.pup[id], r = st.rel[id]; if (now - q.y < 58) { if (y > 0) q.g += Math.min(2.5, y * .12); continue; }
+    note(c, now - q.y > 110 && r.lv < 2 ? `${WHO[id].n}早就不在了。` : r.lv > 1 ? `${WHO[id].n}活到了八十多岁，走之前把你教的东西写成一本册子，传给了自己的徒弟。` : `${WHO[id].n}已经老死了，你去送了最后一程。`); delete st.rel[id]; if (r.lv > 1) st.heirs = (st.heirs || 0) + 1;
+  }
+}
+// 隔了很多年再走进剧情，流派还传着的话，徒孙会找上门来
+function heirCome(c) {
+  const st = c.st; if (!st.heirs || pupilsOf(c).length >= PUPIL_MAX || c.kind.id === 'curse') return; const L = pupilPool(c); if (!L.length) return; const id = L[hash([st.seed, 'heir'].join()) % L.length]; st.heirs = 0;
+  (st.pup ||= {})[id] = { g: 2, y: whenOf(c) }; st.rel[id] = { k: 'pupil', lv: 2 }; st.taught = (st.taught || 0) + 1; note(c, `${WHO[id].n}拿着一本旧册子找到了你，册子上写的全是你当年教徒弟的话，一代一代传到了${HE.has(id) ? '他' : '她'}手里。`); note(c, `${WHO[id].n}成了你的徒弟。`, 'rel');
+}
+// 走进新的节点
+function pupilsEnter(c) {
+  const st = c.st, p = st.path, i = st.i; if (!i) { if (c.branch?.id === 'teacher' && c.kind.id !== 'curse') for (const o of some(c, pupilPool(c).map(id => ({ id, w: 1 })), here(c).old ? 3 : 2)) { (st.pup ||= {})[o.id] = { g: 1, y: whenOf(c) }; st.rel[o.id] = { k: 'pupil', lv: 1 }; st.taught = (st.taught || 0) + 1; } if (pupilsOf(c).length) note(c, `${pupNames(c)}跟着你学本事。`, 'rel'); return; }
+  pupilsAge(c, 0); for (const id of pupilsOf(c)) st.pup[id].g += .25; heirCome(c);
+}
+Object.assign(ROADS, { take: takeStep, pupil: pupilPick, pupilup: pupilTeach });
+const pupilPlans = c => [pupilsOf(c).length && { id: 'pup', n: '教徒弟', t: 9, via: 'pupil', go: '教徒弟', h: `${pupNames(c)}，教得越久交情越深，打起来能叫来帮忙` }, canTake(c) && { id: 'take', n: '收徒弟', t: 9, via: 'take', go: '收徒弟', h: `有人想跟着你学，最多带${CN[PUPIL_MAX]}个` }].filter(Boolean);
 </script>
 <script>
 /* arcs.js */
@@ -5465,7 +5545,7 @@ function castOf(c) {
   for (const F of LIVES) if (F.back && F.who && lifeOk(c, F.id) && WHEN[id] >= WHEN[F.back] && !n.old === !NODES[F.back].old && !n.ship === !NODES[F.back].ship) for (const q of [F.who, ...(F.with || [])]) if (!own.includes(q)) own.push(q);
   if (webOn(c) && c.st.side !== 'B') for (const F of LIVES) { const b = BACK[F.flag]; if (b && simmed(c, F.id) && lifeOk(c, F.id) && orderOf(id) >= MODERN.indexOf(b[1]) && !own.includes(b[0])) own.push(b[0]); }
   if (owns(c, 'golem') && c.st.side !== 'B' && !own.includes('yaga') && (['plasma', 'geto', 'yuta', 'parade', 'finger', 'mahito', 'event', 'bridge', 'shibuya'].includes(id) || lifeOk(c, 'yaga') && ['culling', 'november', 'train', 'shinjuku'].includes(id))) own.push('yaga');
-  for (const q of Object.keys(c.st.rel)) if (/^ghost/.test(q) && WHO[q]) own.push(q);
+  for (const q of Object.keys(c.st.rel)) if (/^ghost/.test(q) && WHO[q] || isPupil(q)) own.push(q);
   return own.filter(q => !aloof(c, q) && !unwoken(c, q) && !(q === 'geto' && c.st.side === 'B' && flagged(c, 'geto')) && !(c.st.life && lostNow(c, q)));
 }
 
@@ -5514,11 +5594,11 @@ function enter(c) {
   if (c.branch.id === 'student' && !n.old) { if (!st.from) st.from = yr; else if (yr - st.from > 3) { c.branch = { id: 'alum', n: '高专术师', t: 7, d: '从高专毕业之后留下来接任务的正式术师。' }; note(c, '这些年里你从高专毕业，留下来当了正式的术师。'); } }
   if (st.i === 0) firstLine(c, id, n); else { older(c); regrow(c); schooled(c, n); }
   const x = FORM_OF[c.kind.id];
-  if (webOn(c)) netEnter(c, id);
+  if (webOn(c)) netEnter(c, id); st.pupDue = 1;
   let t = typeof n.in === 'string' ? (st.path.indexOf(id) < st.i && n.again) || (x && n['in' + x]) || n.in : (st.reborn && ((x && n.in['R' + x]) || n.in.R)) || n.in[st.side];
   t = retold(c, id) || t;
   if (id === 'yuta' && flagged(c, 'geto') && st.side === 'A') t += '夏油杰也来看他，隔着窗户和五条悟争论里香到底算不算特级。';
-  note(c, t); onArrive(c, id); echoes(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
+  note(c, t); if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); echoes(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
   st.fresh = 1; st.month = 0; st.fight = null; st.ev = null; const first = !st.i || st.land; st.land = 0; st.days = !first || n.pact ? 0 : PRE[id] ?? 2; st.next = id === 'train' ? 'month' : 'who';
   st.ph = n.pact ? 'pact' : st.days ? 'daily' : st.next;
 }
@@ -5630,6 +5710,7 @@ const riteEv = c => {
 function planList(c) {
   const k = c.kind.id === 'curse' ? 'K' : c.st.side, old = here(c).old, e = jobEv(c), sp = sparWith(c), se = sp && sparEv(c, sp), P = isK(c) ? [] : drillList(c, 'phys'), E = bodyOnly(c) || isK(c) ? [] : drillList(c, 'ce'), s = studyList(c), W = sum(s.map(o => o.w)), top = s.find(o => o.t === 12), up = s.find(o => o.up);
   return [
+    ...pupilPlans(c),
     lazy({ id: 'job', n: '出任务', t: 7, via: 'job', ev: e, go: { A: old ? '接一件差事' : '出任务', B: '接一单活', K: '出去觅食', C: '去闹鬼的地方看看' }[k] }, () => ''),
     sp && lazy({ id: 'spar', n: '切磋', t: 7, via: 'job', ev: se, go: `找${WHO[sp.w].n}切磋` }, () => ''),
     nextShiki(c) && lazy({ id: 'tame', n: '调伏' + nextShiki(c).n, t: 12, via: 'job', ev: riteEv(c), go: '调伏' + nextShiki(c).n }, () => `十种式神里的第${CN[tamedOf(c).length + 1]}种，打赢了它就归你`),
@@ -5851,8 +5932,7 @@ function turn(c) {
   }
   if (morgueDue(c)) { st.seen.k1 = 1; st.then = 'K1'; st.ev = null; st.ph = 'more'; return; }
   if (st.rest && !st.path[st.i + 1]) { st.ev = null; st.ph = 'rest'; return; }
-  if (webOn(c) && !st.path[st.i + 1] && netLost(c)) return netFinale(c);
-  if (!st.path[st.i + 1]) { st.ph = canLive(c) ? 'live' : 'after'; return; }
+  if (!st.path[st.i + 1]) { if (webOn(c) && netLost(c)) { if (restLeft(c) < 1) return netFinale(c); st.lostW = 1; note(c, '两面宿傩占下了东京，没有人赶得走他。你离开了那里，在别处住了下来。'); } return toEnd(c); }
   st.ev = null; st.days = SPAN[st.path[st.i + 1]] ?? 2; st.next = 'turn'; st.ph = 'daily';
 }
 function finale(c, n, d, t, dead) {
@@ -5926,7 +6006,7 @@ const lifeSpan = c => {
 const trueAge = (c, y) => { const p = c.st.path, k = c.st.reborn ? p.lastIndexOf('culling') : -1, now = y ?? whenOf(c); return c.age + (k > 0 ? WHEN[p.slice(0, k).filter(id => WHEN[id]).pop()] - WHEN[p[0]] + now - WHEN.culling : now - WHEN[p[0]]); };
 // 靠自己能活到后面的哪些年代
 const reachEras = c => { const L = laterEras(c), s = lifeSpan(c); return s === Infinity ? L : s ? L.filter(e => trueAge(c, e.y) <= s) : []; };
-const formOf = c => foreverOf(c) || (reachEras(c).length ? 'long' : ''), spanText = c => { const s = lifeSpan(c); return s === Infinity ? '不会老死' : s && c.st?.reborn ? `还能活${Math.max(1, Math.round(s - trueAge(c)))}年` : s ? `能活到${s > 129 ? '约' : ''}${Math.max(s, Math.ceil(c.st ? trueAge(c) : c.age))}岁` : ''; };
+const formOf = c => foreverOf(c) || (reachEras(c).length ? 'long' : ''), spanText = c => { const s = lifeSpan(c); return s === Infinity ? '不会老死' : s && c.st?.reborn ? s - trueAge(c) < 1 ? '到头了' : `还能活${Math.floor(s - trueAge(c))}年` : s ? `能活到${s > 129 ? '约' : ''}${Math.max(s, Math.ceil(c.st ? trueAge(c) : c.age))}岁` : ''; };
 const LIVE_SAY = {
   curse: '你说你又不会老死，用不着他来封。他想了想，觉得也有道理，撑开伞走进雨里，说那就到时候见。',
   corpse: '你说你又不会老死，放多久都一样。他拿指节敲了敲你的脑壳，觉得也有道理，撑开伞走进雨里，说那就到时候见。',
@@ -6011,7 +6091,7 @@ function pactList(c) {
 
 function pact(c, o) {
   const st = c.st; note(c, o.d); apply(c, o.up);
-  if (o.id === 'no' || o.id === 'pass') { st.ph = o.id === 'pass' && formOf(c) ? 'live' : 'after'; return; }
+  if (o.id === 'no' || o.id === 'pass') { toEnd(c); return; }
   st.reborn = 1; c.branch = c.kind.id === 'curse' ? { id: 'ancient', n: '解封的古代咒灵', s: '古代', t: 10 } : { id: 'ancient', n: c.kind.id === 'corpse' ? '解封的古代咒骸' : '受肉的古代术师', t: 10 };
   st.path = [...st.path, ...REBORN]; if (st.side === 'A') st.side = 'C'; st.hurt = 0; st.ph = 'turn';
 }
@@ -6071,7 +6151,7 @@ function storyNext(c) {
       const E = reachEras(c), old = here(c).old || here(c).pact, stop = { id: 'stop', n: '到此为止', w: 50, t: 5, go: '就停在这里', h: '看看故事的后来' };
       return { key: 'live', head: '一直活着', title: '活到哪一年', btn: '一直活着', ms: .9, dense: old ? 1 : 0, ask: '', askPick: foreverOf(c) ? old ? '你不会老死，想从后面哪个年代接着走？' : '你不会老死，宿傩的事过去之后，日子还长着。' : `你${spanText(c)}，${old ? '想活到哪个年代？' : '还等得到2086年。'}`,
         list: old ? E : [...E.map(e => ({ ...e, w: 50 })), stop], pick: old ? E : [...E.map(e => ({ ...e, go: '接着活到2086年', h: '天上来了一艘外星人的船' })), stop], put: o => {
-          if (o.id === 'stop') { st.ph = st.rest ? 'rest' : 'after'; return; }
+          if (o.id === 'stop') { toEnd(c); return; }
           st.to = o.id; st.gapY = Math.round(o.y - yearOf(c)); st.ph = 'ages';
         } };
     }
@@ -6173,7 +6253,7 @@ function storyNext(c) {
       } };
     }
     case 'bond': {
-      const id = st.who, w = WHO[id], r = st.rel[id], cross = st.side !== 'B' ? DARK.has(id) : !(NODES[st.path[st.i]].cast.B || []).includes(id);
+      if (st.rel[st.who]?.k === 'pupil') return pupilTeach(c, parted); const id = st.who, w = WHO[id], r = st.rel[id], cross = st.side !== 'B' ? DARK.has(id) : !(NODES[st.path[st.i]].cast.B || []).includes(id);
       const L = !r ? Object.keys(BOND).filter(k => BOND[k][cross ? 'x' : 'w'] && (BOND[k].side || st.side) === st.side && !(BOND[k].junior && w.p * 4 + 3.4 > c.power)).map(k => ({ id: k, n: BOND[k].n, t: BOND[k].t, w: BOND[k][cross ? 'x' : 'w'] * (id === 'naoya' && k === 'dislike' ? 3 : 1) * (blessed(c, 'charm') ? { friend: 2.5, partner: 1.8, mentor: 1.8, dislike: .3, nemesis: .2, hunt: .2 }[k] || 1 : 1) }))
         : BOND[r.k].g || r.k === 'use' ? BOND_NEXT.map(o => ({ ...o, w: o.w * (blessed(c, 'charm') ? { up: 1.5, teach: 1.3, down: .2 }[o.id] || 1 : 1) })) : [{ id: 'peace', n: '和解', w: blessed(c, 'charm') ? 90 : 40, t: 7 }, { id: 'same', n: '还是老样子', w: 34, t: 4 }, { id: 'worse', n: '仇更深了', w: 26, t: 2 }];
       const tell = l => say1(c, l).replace(/\{n\}/g, w.n);
@@ -6223,7 +6303,11 @@ function storyNext(c) {
     case 'tool': return { key: 'tool', title: '得到特级咒具', btn: '哪件咒具', ask: '战场上留下了一件没有主人的兵器。', list: toolList(c), put: o => { learn(c, o.id); note(c, `得到了特级咒具${o.n}。${o.d}`, 'up'); finishBack(c); } };
     case 'after': {
       const curse = c.kind.id === 'curse', key = n.ship ? (curse ? 'Zcurse' : 'Z') : n.old ? (curse ? 'curse' : 'old') : curse ? 'curse' : st.side;
-      return { key: 'after', title: '故事的后来', btn: '后来呢', ask: '该打的仗都打完了。', list: AFTER[key].filter(o => (!o.need || o.need.some(f => st.flags.includes(f))) && !(o.many && saved(c).filter(F => !(webOn(c) && simmed(c, F.id))).length < o.many)).map(o => ({ ...o, d: flesh(c) && (ageNow(c) < 19 && o.y || ageNow(c) > 59 && ageNow(c) < 130 && o.o) || o.d })), put: o => finale(c, o.n, o.d, o.t) };
+      const span = lifeSpan(c), fin = span && span !== Infinity && restLeft(c) < 1, age = Math.round(trueAge(c)), P = pupilsOf(c), labs = sum(Object.values(c.lab || {}));
+      const L = st.lostW ? [{ id: 'lost', n: '宿傩的东京', w: 1, t: 4, d: NET_LOST[curse ? 'curse' : st.side] }] : [...AFTER[key].filter(o => (!o.need || o.need.some(f => st.flags.includes(f))) && !(o.many && saved(c).filter(F => !(webOn(c) && simmed(c, F.id))).length < o.many)),
+        labs > 2 && { id: 'zlab', n: '研究了一辈子', w: 14 * labs, t: 12, d: '你留下来的笔记装了满满三大箱，后来的术师做实验之前都要先翻一遍。' },
+        (P.length || st.heirs) && st.taught > 1 && { id: 'zpup', n: '桃李满天下', w: 16 * st.taught, t: 11, d: `${P.length ? pupNames(c) + (P.length > 1 ? '后来都' : '后来也') + '收了自己的徒弟' : '你的徒弟都收了自己的徒弟'}，徒弟又收徒弟。你过寿那天，来道贺的人从院子里一直排到了街口。` }].filter(Boolean);
+      return { key: 'after', title: '故事的后来', btn: '后来呢', ask: '该打的仗都打完了。', list: L.map(o => ({ ...o, d: flesh(c) && (ageNow(c) < 19 && o.y || ageNow(c) > 59 && ageNow(c) < 130 && o.o) || o.d })), put: o => { finale(c, o.n, o.d + (fin ? `你活到了${age}岁。` : ''), o.t); if (fin && st.end) st.end.over = 1; } };
     }
   }
 }
@@ -6495,7 +6579,7 @@ const palLv = (c, id, inEv) => ownWay(c, id, inEv) ? fpow(FOE[FORM.gojo(c.st.pat
 function allies(c, ids = c.st.fight?.foes?.map(u => u.id) || []) {
   const st = c.st, out = [], seen = new Set();
   for (const id of [...(st.ev?.ally || []), ...castOf(c)]) {
-    if (seen.has(id) || !WHO[id] || unwoken(c, id) || ids.some(x => FOE[x]?.who === id)) continue; seen.add(id);
+    if (seen.has(id) || !WHO[id] || unwoken(c, id) || isPupil(id) && c.st.rel[id]?.k !== 'pupil' || ids.some(x => FOE[x]?.who === id)) continue; seen.add(id);
     const r = st.rel[id], inEv = st.ev?.ally?.includes(id); if (!inEv && tiedUp(c, id)) continue;
     // 帮手的数值看他自己的实力，最多比你高出一截，隔得太远的人也只是搭把手
     if (r ? BOND[r.k].p > 0 : inEv) out.push({ id, inEv: !!inEv, lv: palLv(c, id, inEv), p: r && ownWay(c, id, inEv) ? 1.6 : r ? .5 + .45 * Math.max(BOND[r.k].p, inEv ? .5 : 0) + .1 * (r.lv - 1) : .75 });
@@ -6504,7 +6588,7 @@ function allies(c, ids = c.st.fight?.foes?.map(u => u.id) || []) {
 }
 const ALLY_LV = {}; for (const f of Object.values(FOE)) if (f.who) ALLY_LV[f.who] = Math.max(ALLY_LV[f.who] || 0, fpow(f));
 // 真依活了下来，真希的天与咒缚就没有变完整，本事是一点一点练上去的
-const allyLv = (c, id) => id === 'maki' && lifeOk(c, 'mai') ? fpow(FOE.maki18) + 2 : ALLY_LV[id] ?? 3.2 + WHO[id].p * 5;
+const allyLv = (c, id) => isPupil(id) ? pupilLv(c, id) : id === 'maki' && lifeOk(c, 'mai') ? fpow(FOE.maki18) + 2 : ALLY_LV[id] ?? 3.2 + WHO[id].p * 5;
 // 术式熔断的时候，这些招都用不了
 const isTech = id => /^[mbw]\d/.test(id) || /^(ext|max|rev|domain|open)/.test(id);
 // 电荷：带电的咒力每打中一下就留一层，攒满五层能把人电麻，落雷一口气全引爆
@@ -7843,7 +7927,7 @@ const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parse
 const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, hold: 800 }, { n: '瞬间', ms: 0, hold: 60 }];
 const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
 // RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
-const RULE = 47, KEY = 'jujutsu-wheel-5', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
+const RULE = 48, KEY = 'jujutsu-wheel-5', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
 
 // 这几个转盘接在上一个后面自己转，不用再点
 const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield']);
@@ -8289,7 +8373,7 @@ function place() {
   document.documentElement.classList.toggle('story', S.on);
   ['--sky', '--sky2', '--dot'].forEach((k, i) => n ? g.style.setProperty(k, n.sky[i]) : g.style.removeProperty(k));
   const town = id || 'home'; if (g.dataset.town !== town) { g.dataset.town = town; Town.draw($('town'), town); }
-  const [d, b] = $('when').children; d.textContent = n ? restNow(now.c) ? '结局以后' : n.date : ''; b.textContent = n ? restNow(now.c) ? '余生' : n.n : '';
+  const [d, b] = $('when').children; d.textContent = n ? restNow(now.c) ? '大事之后' : n.date : ''; b.textContent = n ? restNow(now.c) ? '余生' : n.n : '';
 }
 function fall() {
   const c = now.c, H = $('stage').clientHeight;
@@ -8531,7 +8615,7 @@ $('dolls-b').onclick = e => { const b = e.target.closest('[data-doll]'), d = b &
 // 交情和命运：每个人跟你处到哪一步、打起来帮得上什么忙，还有哪些人的命被你改了
 function folkPage() {
   const c = now.c, st = c.st, pip = n => '●'.repeat(n) + '○'.repeat(3 - n), R = kin(c);
-  const li = r => { const id = r.id, g = r.b.g, H = HEART[id], done = st.seen['heart_' + id], help = r.b.p > 0 && (HAND[id] ? '打起来会来搭把手' : `打起来能上场，评级${TIER[clamp(gradeOf(palLv(c, id)), 1, MAX)]}`), more = done ? '该教的已经教过你了' : H && g ? r.lv < 2 ? '再处深一层会教你东西' : '下次见面会教你东西' : ''; return `<li><b>${esc(WHO[id].n)}</b><em style="color:${r.b.c}">${r.b.n}${g ? `<i>${pip(r.lv)}</i>` : ''}</em>${help || more ? `<p>${[help, more].filter(Boolean).join('，')}。</p>` : ''}</li>`; };
+  const li = r => { const id = r.id, g = r.b.g, H = HEART[id], done = st.seen['heart_' + id], help = r.b.p > 0 && (HAND[id] ? '打起来会来搭把手' : `打起来能上场，评级${TIER[clamp(gradeOf(palLv(c, id)), 1, MAX)]}`), more = r.k === 'pupil' ? r.lv > 2 ? '已经出师了' : '多教几回，交情会更深' : done ? '该教的已经教过你了' : H && g ? r.lv < 2 ? '再处深一层会教你东西' : '下次见面会教你东西' : ''; return `<li><b>${esc(WHO[id].n)}</b><em style="color:${r.b.c}">${r.b.n}${g ? `<i>${pip(r.lv)}</i>` : ''}</em>${help || more ? `<p>${[help, more].filter(Boolean).join('，')}。</p>` : ''}</li>`; };
   const F = lastOf(c).filter(o => o.ok && !(webOn(c) && simmed(c, o.F.id))).map(o => o.F), N = lastOf(c).filter(o => !o.ok && st.seen['sc_' + o.F.id]).map(o => o.F), fate = (F, ok) => `<li><b>${F.n}</b><p>${ok ? `<s>${F.was}</s>${F.now}` : F.was}</p></li>`;
   $('folk-b').innerHTML = (R.length ? `<h2>交情</h2><ul class="gears">${R.map(li).join('')}</ul>` : '') + (F.length ? `<h2>被你改了命的人</h2><ul class="gears fates">${F.map(x => fate(x, 1)).join('')}</ul>` : '') + (N.length ? `<h2>没能改变的</h2><ul class="gears fates">${N.map(x => fate(x)).join('')}</ul>` : '')
     + '<h2>怎么插手</h2><p>每个时间节点的大事办完以后，会看到身边还有谁要出事。你自己能去一次，带出门的咒骸每具能去一次，还能托一个朋友跑一趟。你越强、交情越深，越容易成。先前救下来的人，后面的事也会跟着变。</p><h2>怀玉篇和羂索</h2><p>2006年先选阵营。选了保卫天内理子，转盘决定你跟着五条悟，还是跟着夏油杰和理子。跟着五条悟，打赢甚尔她就没事。跟着夏油杰，先看你来不来得及反应那一枪，她死没死都要接着打甚尔。</p><p>2007年转盘决定夏油杰会不会黑化。天内理子活着最要紧，甚尔打没打赢排第二，你和夏油杰的交情也算一点。</p><p>夏油杰不叛逃，羂索就等不到他要的身体。实力到了弱特，平时也可以自己去找羂索，打赢了就除掉了他。涩谷之前没有了羂索，五条悟不会被封印，死灭回游也不会发生。</p>';
