@@ -992,25 +992,25 @@ const SEALS = [
   { id: 's4', n: '四道刻印', s: '四道', w: .2, t: 13, d: '四个生得术式全刻在你一个人身上，翻遍一千年的记录也找不出第二个。' },
 ];
 const ART_W = {
-  base: { none: 21, common: 43, strong: 27, clan: 3, special: 6 },
-  gojo: { none: 13, common: 24, strong: 18, clan: 40, special: 5 },
-  zenin: { none: 18, common: 26, strong: 15, clan: 36, special: 5 },
-  kamo: { none: 11, common: 22, strong: 18, clan: 44, special: 5 },
-  inumaki: { none: 9, common: 16, strong: 11, clan: 60, special: 4 },
-  minor: { none: 14, common: 45, strong: 31, clan: 3, special: 7 },
-  support: { none: 48, common: 36, strong: 12, clan: 1.5, special: 2.5 },
-  human: { none: 93, common: 4.5, strong: 1.7, clan: .2, special: .6 },
-  window: { none: 82, common: 12, strong: 4.5, clan: .3, special: 1.2 },
-  awake: { common: 46, strong: 37, clan: 2, special: 15 },
-  vessel: { none: 3, common: 32, strong: 45, clan: 4, special: 16 },
-  curse: { none: 30, origin: 46, common: 14, strong: 7, special: 3 },
-  school: { none: 62, common: 26, strong: 10, special: 2 },
-  dead: { none: 13, common: 44, strong: 29, clan: 6, special: 8 },
-  bigcurse: { none: 8, origin: 80, common: 5, strong: 5, special: 2 },
-  plain: { none: 86, common: 10, strong: 3.2, special: .8 },
-  puppet: { none: 40, common: 36, strong: 21, special: 3 },
-  memory: { none: 62, common: 25, strong: 10, special: 3 },
-  mutant: { none: 52, common: 25, strong: 16, special: 7 },
+  base: { none: 21, common: 34.4, strong: 29.1, clan: 3, special: 12.4 },
+  gojo: { none: 13, common: 19.2, strong: 19.2, clan: 40, special: 8.6 },
+  zenin: { none: 18, common: 20.8, strong: 16.3, clan: 36, special: 8.9 },
+  kamo: { none: 11, common: 17.6, strong: 19.1, clan: 44, special: 8.3 },
+  inumaki: { none: 9, common: 12.8, strong: 11.8, clan: 60, special: 6.4 },
+  minor: { none: 14, common: 36, strong: 33.2, clan: 3, special: 13.8 },
+  support: { none: 48, common: 28.8, strong: 13.8, clan: 1.5, special: 7.9 },
+  human: { none: 93, common: 3.6, strong: 1.9, clan: .2, special: 1.3 },
+  window: { none: 82, common: 9.6, strong: 5.1, clan: .3, special: 3 },
+  awake: { common: 36.8, strong: 39.3, clan: 2, special: 21.9 },
+  vessel: { none: 3, common: 25.6, strong: 46.6, clan: 4, special: 20.8 },
+  curse: { none: 30, origin: 46, common: 11.2, strong: 7.7, special: 5.1 },
+  school: { none: 62, common: 20.8, strong: 11.3, special: 5.9 },
+  dead: { none: 13, common: 35.2, strong: 31.2, clan: 6, special: 14.6 },
+  bigcurse: { none: 8, origin: 80, common: 4, strong: 5.2, special: 2.8 },
+  plain: { none: 86, common: 8, strong: 3.7, special: 2.3 },
+  puppet: { none: 40, common: 28.8, strong: 22.8, special: 8.4 },
+  memory: { none: 62, common: 20, strong: 11.2, special: 6.8 },
+  mutant: { none: 52, common: 20, strong: 17.2, special: 10.8 },
 };
 
 // dom 领域名，max 极之番，rev 术式反转，ext 扩张术式，p 战力加成
@@ -1053,10 +1053,10 @@ const ARTS = {
   ],
   clan: [
     { id: 'infinity', n: '无下限咒术', by: '五条悟', w: 9, t: 12, clan: 'gojo', d: '把收敛的无限变成现实，撑着它的时候谁都碰不到你，只是每一刻都在烧咒力。', dom: '无量空处', rev: '赫', p: 1.2 },
-    { id: 'shadow', n: '十种影法术', by: '伏黑惠', w: 11, t: 12, clan: 'zenin', d: '用影子召出十种式神。一开始只有玉犬听你的，剩下的要一只一只打赢才肯跟着你，最后一种魔虚罗从来没有人调伏过。', dom: '嵌合暗翳庭', ext: '不知井底', p: 1.35 },
+    { id: 'shadow', n: '十种影法术', by: '伏黑惠', w: 17, t: 12, clan: 'zenin', d: '用影子召出十种式神。一开始只有玉犬听你的，剩下的要一只一只打赢才肯跟着你，最后一种魔虚罗从来没有人调伏过。', dom: '嵌合暗翳庭', ext: '不知井底', p: 1.35 },
     { id: 'frame', n: '投射咒法', by: '禅院直毗人', w: 24, t: 8, clan: 'zenin', d: '把一秒拆成二十四帧，预先画好动作再照着演，画错了自己会僵住一秒。', dom: '时胞月宫殿', p: 1.05 },
-    { id: 'blood', n: '赤血操术', by: '加茂宪纪、胀相', w: 24, t: 8, clan: 'kamo', d: '血液离开身体也听你指挥，能压缩成超过音速的穿血，最怕失血过多。', p: 1 },
-    { id: 'speech', n: '咒言', by: '狗卷棘', w: 32, t: 7, clan: 'inumaki', d: '说出口的话会强制实现，对手越强，喉咙受到的反噬越重。', p: .85 },
+    { id: 'blood', n: '赤血操术', by: '加茂宪纪、胀相', w: 26, t: 8, clan: 'kamo', d: '血液离开身体也听你指挥，能压缩成超过音速的穿血，最怕失血过多。', p: 1 },
+    { id: 'speech', n: '咒言', by: '狗卷棘', w: 24, t: 7, clan: 'inumaki', d: '说出口的话会强制实现，对手越强，喉咙受到的反噬越重。', p: .85 },
   ],
   special: [
     { id: 'shrine', n: '御厨子', by: '两面宿傩', w: 5, t: 12, d: '解负责乱斩，捌会照着对手的硬度和咒力调整刀口，斩够了还能开灶放火。', dom: '伏魔御厨子', ext: '斩断世界的斩击', p: 1.9 },
@@ -7962,7 +7962,7 @@ const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parse
 const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, hold: 800 }, { n: '瞬间', ms: 0, hold: 60 }];
 const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
 // RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
-const RULE = 49, KEY = 'jujutsu-wheel-5', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
+const RULE = 50, KEY = 'jujutsu-wheel-5', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
 
 // 这几个转盘接在上一个后面自己转，不用再点
 const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield']);
