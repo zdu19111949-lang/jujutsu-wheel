@@ -28,6 +28,7 @@
 - 头像朝向靠 `ui.js` 的 `LOOK_L` / `LOOK_R`。
 - 本地预览：`python3 -m http.server`，打开根目录。要手机尺寸看（约 400px 宽）。
 - 作者自己玩的那份之前放在一个 Claude artifact 上，Grok 更新不了它；需要另找地方给他试玩（不要覆盖 main 的 Pages）。
+- **给作者试玩就发根目录的 `play.html`**：头像已经装在里面，下载下来直接打开就能玩。不要发 `index.html`，它要连着 `npc.json` 走 http 才有头像。每次改完都要跑 `python3 tools/build.py` 重新生成。
 
 ## 最近做完的（未发给玩家）
 - 玉犬分白黑两只；死一只就合体成玉犬·浑，此后固定召唤浑。

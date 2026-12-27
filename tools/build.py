@@ -44,3 +44,7 @@ assert not re.search(r'(src|href)="(?!data:)[^"#]+"', re.sub(r'<script>.*?</scri
 Path('index.html').write_text(h, encoding='utf8')
 raw = h.encode(); print(len(tags), 'scripts', round(len(raw)/1e6, 2), 'MB, over the wire about', round(len(gzip.compress(raw, 6))/1e6, 2), 'MB')
 shutil.copy('build/npc.json','npc.json')
+# play.html：头像也装在里面，下载下来双击就能玩，不用开服务器
+_h, _n = Path('index.html').read_text(encoding='utf-8'), Path('npc.json').read_text(encoding='utf-8').replace('</', '<\\/')
+_i = _h.index('<script')
+Path('play.html').write_text(_h[:_i] + '<script>window.NPC_FACES=' + _n + '</script>' + _h[_i:], encoding='utf-8')
