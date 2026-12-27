@@ -1198,9 +1198,9 @@ const BOONS = [
   { id: 'flash', n: '黑闪眷顾', d: '生下来就练成了黑闪，拳脚和咒具打出黑闪的概率翻倍' }, { id: 'multi', n: '一心多用', d: '每轮能多同时放一个术式，没有术式的改成体术涨2级' },
   { id: 'tough', n: '命硬', d: '打输了很难死，没调伏的魔虚罗也更难一拳打死你' }, { id: 'charm', n: '人见人爱', d: '认识的人多半会变成朋友，很少结仇，打输了也更常有人来救' },
   // wide 是占一整行的那种
-  { id: 'cicada', wide: 1, n: '春秋必成', d: '死了以后能回到从前的任意一个时间节点，只要那时候你已经出生，属性变回当时的样子。第一次必成，第二次35%能成，之后每次少5%，最低10%' },
+  { id: 'cicada', n: '春秋必成', d: '死后回到从前的任意节点，属性也变回去。第一次必成，之后35%起，每次少5%' },
 ];
-const OFFER = BOONS.filter(b => !b.gone).sort((a, b) => (b.wide || 0) - (a.wide || 0));
+const OFFER = BOONS.filter(b => !b.gone).sort((a, b) => (a.id === 'cicada') - (b.id === 'cicada'));
 // 先前安排过的开局：头两道刻印定死是无下限和十种影法术。现在不再给了，正走着的那一局照旧
 const FATE_ART = ['infinity', 'shadow'], fated = c => !!c.boon?.includes('pair');
 const blessed = (c, id) => !!c.boon?.includes(id), noRct = c => c.kind?.id === 'corpse' || !!c.heaven;
