@@ -252,12 +252,16 @@ const roomOf = f => Math.min(4, 5 - folkOf(f).length - dollsUp(f).length);
 const steady = t => Math.min(1, waste(t) / waste(9)), focusOf = (a, b) => a ? clamp(a - b, 0, 8) * .025 : 0;
 const tied = (f, o) => !!(o.tech && !o.dom && !o.quick && f.multi > 0 && f.chain && f.chain !== o.id);
 const holdCost = c => Math.round(HOLD * SWELL(c.stats.out || 1) * thrift(c) * steady(c.stats.ctl || 0) * (c.trait?.id === 'eyes' ? SIX : 1));
+// 只调整伤害基数，控制、咒力消耗和式神生命值独立结算。
+const ART_DAMAGE={shadow:.76,infinity:1.18,shrine:1.22,blood:1.21,frame:1.18,ice:1.21,boogie:1.16,volcano:1.35};
+const VOLCANO_DAMAGE={'火山口':1.48,'火砾虫':1.55,'熔岩掌':1.45,'极之番·陨':1.65,'盖棺铁围山':1.4};
+const artDamage=(art,n)=>!art?1:art==='volcano'?(VOLCANO_DAMAGE[n]||ART_DAMAGE.volcano):(ART_DAMAGE[art]??1.15);
 function myMoves(c) {
   const f = c.st.fight, S = c.stats, h = c.heaven?.id, out = [], old = here(c).old, curse = c.kind.id === 'curse', lv = rctLv(c), save = thrift(c), { C } = blendOf(c);
   const add = (id, n, d, p, x) => {
     // 身上没有咒力，咒招一样都放不出来，剩下的全靠身子骨，也不用花咒力
     const way = x?.gi === 4 ? 'body' : wayOf(n), none = noCE(c); if (none && way === 'ce') return;
-    const tech = isTech(id); out.push({ id, n, d, p0: p, way: none ? 'body' : way, base: p ? Math.round(value(c, id, p * grain(n)) * (x?.ar !== undefined ? artLift(p) * (ARTX[x.ar]?.w || 1) : 1) * (c.art && !none && !x?.gi && (FIST.has(id) || id === 'punch') ? .86 : 1)) : 0, cost: none ? 0 : Math.round(costOf(c, id, p) * (x?.ar !== undefined ? .62 : id === 'punch' && c.art ? 1.7 : 1)), tech, wide: WIDE.has(n) || n.startsWith('极之番') || h === 'force' && tech ? 1 : 0, dull: h === 'zero' && FIST.has(id) ? 1 : 0, k: tech ? 'art' : 'hit', t: hue(p), cd: p >= 2.4 ? 2 : p >= 1.9 ? 1 : 0, c: tech ? TINT[c.art?.id] || '' : '', ...(TWIST[n] || 0), ...x });
+    const tech = isTech(id); out.push({ id, n, d, p0: p, way: none ? 'body' : way, base: p ? Math.round(value(c, id, p * grain(n)) * artDamage(x?.ar||x?.den,n) * (x?.ar !== undefined ? artLift(p) * (ARTX[x.ar]?.w || 1) : 1) * (c.art && !none && !x?.gi && (FIST.has(id) || id === 'punch') ? .86 : 1)) : 0, cost: none ? 0 : Math.round(costOf(c, id, p) * (x?.ar !== undefined ? .62 : id === 'punch' && c.art ? 1.7 : 1)), tech, wide: WIDE.has(n) || n.startsWith('极之番') || h === 'force' && tech ? 1 : 0, dull: h === 'zero' && FIST.has(id) ? 1 : 0, k: tech ? 'art' : 'hit', t: hue(p), cd: p >= 2.4 ? 2 : p >= 1.9 ? 1 : 0, c: tech ? TINT[c.art?.id] || '' : '', ...(TWIST[n] || 0), ...x });
   };
   if (c.art && !noCE(c)) {
     const own = new Set();
@@ -291,7 +295,7 @@ function myMoves(c) {
     const m = SKILL_MOVE[k], nm = c.art[k]; add(k, nm ? m[0] + '·' + nm : m[0], m[1], m[2], c.art.id === 'blood' ? { blood: 2 } : 0); }
     const dom = owns(c, 'open') ? 'open' : owns(c, 'domain') ? 'domain' : '';
     // 多灌咒力，领域就更硬
-    if (dom) [c.art, ...(c.arts || []).map(artById).filter(a => a?.dom)].forEach((a, k) => [['', 0, 1], ['+', 1.2, 1.5], ['x', 2.3, 2]].forEach(([s, inv, m]) => { const p = dom === 'open' ? 2.2 : 1.9, cost = Math.round(costOf(c, dom) * m); add(dom + (k || '') + s, a.dom || '领域展开', dom === 'open' && !k ? SKILL_MOVE.open[1] : DOMAIN_LINE[a.dom] || '展开领域，把对手关进了你的主场', p, { k: 'dom', dom: 1, wide: 1, inv, den: a.id, gi: k ? 5 + c.arts.indexOf(a.id) : 0, c: TINT[a.id] || '', cd: 0, void: a.dom === '无量空处' ? 1 : 0, cost: inv ? cost : Math.min(cost, Math.round(tank(S.cap || 0) * .9)), t: 12, base: value(c, dom, p * grain('领域')), full: '领域展开' + (a.dom ? '·' + a.dom : '') + (inv ? '（咒力×'+m+'）' : '') }); }));
+    if (dom) [c.art, ...(c.arts || []).map(artById).filter(a => a?.dom)].forEach((a, k) => [['', 0, 1], ['+', 1.2, 1.5], ['x', 2.3, 2]].forEach(([s, inv, m]) => { const p = dom === 'open' ? 2.2 : 1.9, cost = Math.round(costOf(c, dom) * m); add(dom + (k || '') + s, a.dom || '领域展开', dom === 'open' && !k ? SKILL_MOVE.open[1] : DOMAIN_LINE[a.dom] || '展开领域，把对手关进了你的主场', p, { k: 'dom', dom: 1, wide: 1, inv, den: a.id, gi: k ? 5 + c.arts.indexOf(a.id) : 0, c: TINT[a.id] || '', cd: 0, void: a.dom === '无量空处' ? 1 : 0, cost: inv ? cost : Math.min(cost, Math.round(tank(S.cap || 0) * .9)), t: 12, base: Math.round(value(c, dom, p * grain('领域')) * artDamage(a.id,a.dom)), full: '领域展开' + (a.dom ? '·' + a.dom : '') + (inv ? '（咒力×'+m+'）' : '') }); }));
   }
   for (const s of c.skills) { const m = SKILL_MOVE[s.id]; if (!m || s.id === 'smith' && c.gear?.length || ['ext', 'max', 'rev', 'open', 'repair', 'rct', 'rctout'].includes(s.id)) continue; if (FAMED[s.id]) { const q = gearMove(c, { n: s.n, g: 5, q: [FAMED[s.id]] }, 0); add(s.id, m[0], m[1], q.p, { ...q.x, tool: undefined, frail: 0, base: Math.max(1, Math.round(value(c, 't9', q.p * grain(m[0])) * q.mul)) }); continue; } const tool = ['weapon', 'kage', 'host', 'hide'].includes(s.id); add(s.id, m[0], m[1], m[2], { ...(s.id === 'weapon' || s.id === 'smith' ? { gi: 4 } : 0), k: tool ? 'cut' : ['simple', 'petal', 'basket'].includes(s.id) ? 'ward' : ['chant', 'vow'].includes(s.id) ? 'rise' : s.id === 'soul' || s.id === 'diverge' || s.id === 'amplify' ? 'hit' : 'art', ...(s.id === 'hide' ? { once: 1, base: value(c, 'hide', 1.6) } : s.id === 'diverge' ? { fist: 1 } : 0) }); }
   // 从别人身上学来、吃来的招
@@ -410,7 +414,7 @@ function foeMoves(c, u) {
     const k = x[0], [n, d] = x.slice(1).split('|'), dom = k === 'D', bare = zero && curse && BARE.has(n), p = HEAVY[k] * (bare ? .4 : 1), same = L.filter(y => y[0] === k), blunt = zero || BLUNT.test(n), fire = n === '开';
     // 同一档里排在前面的是看家本领，数值高一些
     const rank = same.length > 1 ? 1.12 - .24 * same.indexOf(x) / (same.length - 1) : 1, shield = FSHIELD.has(n);
-    return { id: 'm' + i, n, d: bare ? d + NO_HURT : d, way: zero ? 'body' : wayOf(n), base: Math.max(1, Math.round((fire ? 2.9 : n === '无量空处' ? .8 : p * rank) * grain(n) * W)), cost: zero ? 0 : Math.round(FCOST[k] * lean * (!dom && blunt ? .4 : 1)), dom, void: n === '无量空处' ? 1 : 0, ten: ten.has(n) ? 1 : 0, world: n === WORLD && LEAN[u.id] && !u.bare ? 1 : 0, wide: dom || FWIDE.has(n) ? 1 : 0, fire, slit: oven && FSLIT[n] || 0, tech: !blunt && k !== '1', cd: fire ? 0 : shield ? 3 : n === '无量空处' ? 9 : { 4: 2, 3: 1, D: 5 }[k] || 0, shield, t: fire ? 12 : hue(p), k: dom ? 'dom' : fire ? 'fire' : /刀|斩|居合|斧|解|捌|剑|枪|一刀/.test(n) ? 'cut' : blunt ? 'hit' : 'art' };
+    return { id: 'm' + i, n, d: bare ? d + NO_HURT : d, way: zero ? 'body' : wayOf(n), base: Math.max(1, Math.round((fire ? 2.9 : n === '无量空处' ? .8 : p * rank) * grain(n) * W * (u.id==='jogo' ? VOLCANO_DAMAGE[n]||1 : !blunt && !zero && k!=='1' ? 1.15 : 1))), cost: zero ? 0 : Math.round(FCOST[k] * lean * (!dom && blunt ? .4 : 1)), dom, void: n === '无量空处' ? 1 : 0, ten: ten.has(n) ? 1 : 0, world: n === WORLD && LEAN[u.id] && !u.bare ? 1 : 0, wide: dom || FWIDE.has(n) ? 1 : 0, fire, slit: oven && FSLIT[n] || 0, tech: !blunt && k !== '1', cd: fire ? 0 : shield ? 3 : n === '无量空处' ? 9 : { 4: 2, 3: 1, D: 5 }[k] || 0, shield, t: fire ? 12 : hue(p), k: dom ? 'dom' : fire ? 'fire' : /刀|斩|居合|斧|解|捌|剑|枪|一刀/.test(n) ? 'cut' : blunt ? 'hit' : 'art' };
   });
   if (KICKER.has(u.id)) out.push({ id: 'm90', n: '飞踢', way: 'body', d: '不等术式恢复就贴到了你面前，一脚把你踢进了楼里', base: Math.round(1.1 * W), cost: 0, spare: 1, cd: 0, t: 8, k: 'hit' });
   else if (!zero) out.push({ id: 'm90', n: u.learn ? '冲撞' : cursed ? '扑咬' : '近身缠斗', way: 'body', d: u.learn ? '低下头，整个身子撞了过来' : cursed ? '丢开术式，整个身子扑了上来' : '干脆丢开术式，抡起拳头贴了上来', base: Math.round(.95 * W), cost: 0, spare: 1, cd: 0, t: 6, k: 'hit' });
@@ -429,7 +433,7 @@ Object.assign(PAL_MOVE, PAL_MORE); for (const q of SHIKI) if (FMOVE[q.id]) PAL_M
 const PAL = .42;
 // 队友是哪个年份的样子，跟着眼下的时间节点走
 function palMoves(c, p) {
-  const at = c.st.path[c.st.i], fit = FORM[p.id]?.(at, c), fid = fit && FMOVE[fit] ? fit : Object.keys(FOE).filter(k => FOE[k].who === p.id && FMOVE[k]).sort((a, b) => fpow(FOE[b]) - fpow(FOE[a]))[0], W = worth(p.lv) * PAL * p.p;
+  const at = c.st.path[c.st.i], fit = FORM[p.id]?.(at, c), fid = fit && FMOVE[fit] ? fit : Object.keys(FOE).filter(k => FOE[k].who === p.id && FMOVE[k]).sort((a, b) => fpow(FOE[b]) - fpow(FOE[a]))[0], W = worth(p.lv) * PAL * p.p * (SK[p.id] ? .68 : 1);
   let L = p.mix && p.id === 'k_fuse' ? p.mix.flatMap(id => (PAL_MOVE[id] || []).slice(0, 2)) : p.hun ? HUN : PAL_MOVE[p.id] || (FMOVE[fid] || []).filter(x => /^[234]/.test(x) && !FSHIELD.has(x.slice(1).split('|')[0]) && !/^4开/.test(x)); if (!L.length) L = ['2抢攻|抢上去给了你一拳'];
   if (here(c).old) { const o = L.filter(x => !/天花板|楼|水泥|走廊|斩断世界|街/.test(x)); if (o.length) L = o; }
   return L.map((x, i) => { const k = x[0], [n, d] = x.slice(1).split('|'), same = L.filter(y => y[0] === k), rank = same.length > 1 ? 1.1 - .2 * same.indexOf(x) / (same.length - 1) : 1; return { id: 'm' + i, n, d, way: wayOf(n), base: Math.max(1, Math.round(HEAVY[k] * rank * grain(n) * W)), wide: FWIDE.has(n) || WIDE.has(n) || has(p, 'k_elephant') ? 1 : 0, cd: { 4: 2, 3: 1 }[k] || 0, t: hue(HEAVY[k]), k: /刀|斩|居合|斧|解|捌|剑|枪/.test(n) ? 'cut' : BLUNT.test(n) ? 'hit' : 'art' }; });
@@ -874,13 +878,13 @@ function fzOn(K, id) {
   if (!K.on.fz || mix.length < 2 || new Set(mix).size !== mix.length || !mix.every(m => K.stock.includes(m))) return;
   K.on[id] = { ...K.on.fz, id, mix, join:'k_fuse', cost:K.fz(mix) };
 }
-// 陨锁定地面。施放消耗资源，下一轮结束才检查九宫格范围内的单位。
+// 陨锁定地面。施放消耗资源，下一轮结束才检查5×5范围内的单位。
 const isMeteor=o=>(o.n0||o.n)==='极之番·陨';
-const inCrater=(center,cell)=>cellGap(center,cell)<=1;
+const inCrater=(center,cell)=>cellGap(center,cell)<=2;
 function queueMeteor(f,o,by,i,cell,log,extra={}) {
   const due=f.r+1;
   f.meteors=[...(f.meteors||[]),{o:{...o},by,i,cell,due,...extra}];
-  if(log) log.push({by,i,id:o.id,n:'极之番·陨',d:'让巨岩悬在'+cellName(cell)+'上空，第'+due+'轮结束时砸向落点和周围八格',k:'ward',t:o.t,x:[],hits:[],pop:[],s:mark(f)});
+  if(log) log.push({by,i,id:o.id,n:'极之番·陨',d:'让巨岩悬在'+cellName(cell)+'上空，第'+due+'轮结束时砸向落点周围5×5区域',k:'ward',t:o.t,x:[],hits:[],pop:[],s:mark(f)});
 }
 function dropMeteors(K,f,log){
   const due=(f.meteors||[]).filter(m=>m.due<=f.r);
@@ -901,7 +905,7 @@ function dropMeteors(K,f,log){
       if(by==='pal')palAct(K,f,i,log,{...m,area});
       else act(K,f,o.id,log,{...m,area});
     }
-    if(log?.[start])Object.assign(log[start],{n:'陨·坠落',d:'召来的巨岩砸在'+cellName(cell)+'，冲击波向周围八格扩散',impact:cell});
+    if(log?.[start])Object.assign(log[start],{n:'陨·坠落',d:'召来的巨岩砸在'+cellName(cell)+'，冲击波覆盖周围5×5区域',impact:cell});
   }
 }
 function act(K, f, id, log, fall) {
@@ -1256,11 +1260,12 @@ const downOf = q => isDoll(q) ? `${q.nm}散了架，零件滚了一地` : q.id =
 // 对手也不靠运气：快不行了就回血，你开领域他也开，平时捡最重的一招打，压箱底的要隔两招。p 是他要打的队友，没有就是打你
 const makoWaits = f => !!f.ten && f.foes.some(q => q.mako && q.off === 1);
 function foePick(K, f, i, p) {
-  const u = f.foes[i], k = K.foes[i], slit = p ? p.slit : f.slit, wall = p ? p.wall : wallUp(f), can = o => o.cost <= u.ce && !(o.tech && u.burn) && !(u.cd[o.id] > 0) && !(o.fire && slit !== 3) && !(o.ten && !f.ten) && !muted(u, o), low = u.hp / u.hpM; let best = null, bv = -1, heal, dom, shield, call;
+  const u = f.foes[i], k = K.foes[i], slit = p ? p.slit : f.slit, wall = p ? p.wall : wallUp(f), can = o => !(isMeteor(o)&&f.meteors?.some(m=>m.by==='foe'&&m.i===i)) && o.cost <= u.ce && !(o.tech && u.burn) && !(u.cd[o.id] > 0) && !(o.fire && slit !== 3) && !(o.ten && !f.ten) && !muted(u, o), low = u.hp / u.hpM; let best = null, bv = -1, heal, dom, shield, call;
   for (const o of k.his) {
     if (!can(o)) continue;
     if (o.call) { call = o; continue; } if (o.heal) { heal = o; continue; } if (o.dom) { if (openBy(f) < 0) dom = o; continue; } if (o.shield) shield = o;
-    const v = o.base * (o.id === u.last ? .8 : 1) * (o.spare ? .9 : 1) * (wall && !foeThru(u, o) ? .02 : 1); if (v > bv) { bv = v; best = o; }
+    const outOfReach=contactMove(o)&&approachPlan(f,u,p||f,o)?.wait;
+    const v = o.base * (outOfReach ? .12:1) * (o.id === u.last ? .8 : 1) * (o.spare ? .9 : 1) * (wall && !foeThru(u, o) ? .02 : 1); if (v > bv) { bv = v; best = o; }
   }
   // 十影宿傩从第二轮起就把魔虚罗叫出来，伤得重了提前叫
   if (call && makoWaits(f) && (f.r > 1 || low < .7 || !u.next)) return call;
@@ -1275,7 +1280,7 @@ const floods = (f, i, o) => !!(o.wide || o.dom || o.fire && f.foes[i].dom);
 const wildUp = (f, to) => to === 'w' && f.wild?.hp > 0, sweeps = (f, i, o, to) => floods(f, i, o) && !(wildUp(f, to) && o.wide && !o.dom);
 // 原身打出四臂连拳时，另一张嘴预先咏唱，强化紧接着的斩击。
 const parallelChant = (u, o) => u.id === 'sukunaO' && u.chant && /^(解|捌|斩断世界的斩击)$/.test(o.n);
-const weigh = (K, f, i, o) => { const u = f.foes[i]; if(o.meteorWeight!=null)return o.meteorWeight; return o.base * (parallelChant(u, o) ? 1.15 : 1) * hitBuff(u) * (u.vow ? 1.2 : 1) * foeRamp(u) * (o.id === u.last ? .8 : 1) * (u.dom && !o.dom ? 1.2 : 1) * u.weak * heat(f) * (u.thin || f.thin || 1) * (floods(f, i, o) ? CRUSH[Math.min(1 + palsUp(f).length, CRUSH.length - 1)] : 1) * (o.tech && inPack(f, 'k_deer') ? .85 : 1) * (FIRE.has(o.n) && inPack(f, 'k_elephant') ? .5 : 1); };
+const weigh = (K, f, i, o) => { const u = f.foes[i]; if(o.meteorWeight!=null)return o.meteorWeight; return o.base * (parallelChant(u, o) ? 1.15 : 1) * hitBuff(u) * (u.vow ? 1.2 : 1) * foeRamp(u) * (o.id === u.last ? .8 : 1) * (u.dom && !o.dom ? 1.2 : 1) * u.weak * heat(f) * (u.thin || f.thin || 1) * (floods(f, i, o) && !isMeteor(o) && !o.dom ? CRUSH[Math.min(1 + palsUp(f).length, CRUSH.length - 1)] : 1) * (o.tech && inPack(f, 'k_deer') ? .85 : 1) * (FIRE.has(o.n) && inPack(f, 'k_elephant') ? .5 : 1); };
 const hareCover = (f, p) => SK[p.id] && palsUp(f).some(i => f.pals[i] !== p && has(f.pals[i], 'k_hare') && f.pals[i].copy >= 2) ? .9 : 1;
 const onPal = (K, f, i, o) => weigh(K, f, i, o) * K.foes[i].soft;
 const onMe = (K, f, i, o) => { if (wallUp(f) && !foeThru(f.foes[i], o)) return 0; if (o.world) return Math.max(1, Math.round(weigh(K, f, i, o))); const v = Math.max(1, Math.round(weigh(K, f, i, o) * elementScale(f, f, affinity(o, f.foes[i])) / (f.foes[i].dom && f.ward && !o.dom ? 1.2 : 1) * f.guard * (geared(f) > 1 ? .7 : 1) * (1 - K.foes[i].ease) * coreWeak(K, f.foes[i]) * soak(K, f, f.foes[i], o))), r = Math.min(...armed(K, f).map(g => g.rock || 1)); return r < 1 ? Math.min(v, Math.round(f.hpM * r)) : v; };
@@ -1612,7 +1617,7 @@ function menu(c, K, f) {
     const cost = Math.round(price(f, o) * coreCost(K, f, o)), tip = coreTip(K, f, o, u), all = reachAll(K, f, o), n = isMeteor(o) ? foesUp(f).filter(j=>inCrater(u.cell,f.foes[j].cell)).length : all ? A : 1;
     if (u.knows === o.id && o.base) tip.push('他记得这一招，打在他身上轻两成八');
     if (o.way) { const p = o.base ? favored(K, f, o) : 0; tip.push(WAYS[wayNow(f, o)] + '招' + (p ? `，天与咒缚让它重${breakOf(p)}` : '')); }
-    if(isMeteor(o))tip.push('锁定'+cellName(u.cell)+'，下轮结束时命中该格及周围八格的敌人。落点不会跟随目标');
+    if(isMeteor(o))tip.push('锁定'+cellName(u.cell)+'，下轮结束时命中以该格为中心5×5内的敌人。落点不会跟随目标');
     else if (o.base) tip.push(all ? A > 1 ? `打全体，每个人吃${{ 2: '七成', 3: '六成' }[A]}` : '打全体' : '只打选中的那一个');
     if (o.hold) tip.push(f.hold ? '解除后停止扣费，每轮限切换一次' : `开启后每轮消耗${K.hold}咒力。领域必中、展延近战、破术攻击和已完成适应的攻击可穿透。术式熔断时暂停，咒力不足时解除`);
     if (o.wild) { const q = maulOf(c); tip.push(wallUp(f) ? '它不认主人，第一掌朝你来，好在你撑着无下限能挡下来，往后它只打对手，对手也只顾得上打它' : `它不认主人，出场先把你拍到场边，${Math.round(q.slay * 100)}%当场没命，${Math.round(q.maul * 100)}%重伤，${Math.round(q.graze * 100)}%躲开要害。挨完这一下它才去打对手，对手也只顾得上打它`); } if (o.thru && !o.quirk && !o.glove && f.foes.some(u => u.wall)) tip.push('打得穿无下限');

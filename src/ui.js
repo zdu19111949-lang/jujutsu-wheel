@@ -330,12 +330,13 @@ function fieldBoard(f) {
   const hint=chosen.u.movedRound===f.r?'本轮已移动':pinnedHere(f,chosen.u)?'被束缚':!apLeft(f)?'行动点不足':!steps.length?'周围无空位':'点＋走一格 · 1点 · 每轮一次';
   const danger=f.meteors||[],warnings=danger.map(m=>(m.by==='foe'?'敌':'我')+'·陨 '+cellName(m.cell)+' '+(m.due===f.r?'本':'下')+'轮末').join('　');
   const placing=deck.placing,slots=placing?summonSlots(f):[];
+  map.classList.toggle('placing',!!placing);
   const showGrid=placing||!deck.fold||danger.length;
   const tiles=battleTiles.map(i=>{
     const a=all.find(t=>t.u.cell===i),step=steps.find(t=>t.cell===i);
     if(!a&&placing){
       const ok=slots.includes(i),marked=placing.spots.includes(i);
-      return '<button type="button" class="square '+(ok?'summon-spot':'')+(marked?' chosen-spot':'')+'" '+(ok?'data-spawn="'+i+'"':'disabled')+' aria-label="'+(marked?'撤销白犬落点':ok?'召唤到':'空地')+cellName(i)+'"><small>'+cellName(i)+'</small>'+(marked?'白犬':ok?'<i>＋</i>':'')+'</button>';
+      return '<button type="button" class="square '+(ok?'summon-spot':'')+(marked?' chosen-spot':'')+'" '+(ok?'data-spawn="'+i+'"':'disabled')+' aria-label="'+(marked?'撤销白犬落点':ok?'召唤到':'空地')+cellName(i)+'"><small>'+cellName(i)+'</small>'+(marked?'白犬':ok?'<i>召</i>':'')+'</button>';
     }
     if(!a)return '<button type="button" class="square '+(step?'walk':'')+'" '+(step?'data-step="'+step.id+'"':'disabled')+' aria-label="'+(step?'移动到':'空地')+cellName(i)+'">'+(step?'<i>＋</i>':'')+'<small>'+cellName(i)+'</small></button>';
     const u=a.u,enemy=a.enemy!==undefined,hero=a.key==='me',active=enemy?f.at===a.enemy:a===chosen;
@@ -400,10 +401,7 @@ function fieldBoard(f) {
     #pick.moves .reel{display:flex;flex-wrap:wrap;overflow:visible;mask-image:none;-webkit-mask-image:none;gap:4px;position:sticky;top:0;z-index:4;background:#08090e;padding:4px 0}
     #pick.moves .reel button{flex:1 0 auto;padding:0 7px;min-width:48px;max-width:100%;height:42px;font-size:14px;line-height:40px;touch-action:manipulation;background:#171922;color:#bec5d5;border-radius:6px}
     #pick.moves .reel button[aria-selected=true]{background:#38232d;color:#fff;border-color:#ff5547}
-  #stage .square.summon-spot{border:1px dashed #80f3c6;background-color:#124e49b8;color:#a5ffe7}
-  #stage .square.summon-spot i{font:700 21px system-ui;color:#a5ffe7}
-  #stage .square.chosen-spot{border:2px solid #fff;background-color:#296d64;color:white;font-weight:700}
-  #stage .mapline .spawn-title{color:#99f4cf}
+
   #pick.moves .pet-panel button.auto-cast{padding:7px 10px;min-height:38px;width:auto;font:600 13px system-ui;height:auto;color:#d5efeb;background:#243638;border:1px solid #517277;border-radius:6px}
   #pick.moves .pet-panel .auto-cast[aria-pressed=true]{background:#156752;color:#e0fff0}
     #pick.moves .reel u{top:4px;right:3px;width:5px;height:5px}
@@ -426,8 +424,18 @@ function fieldBoard(f) {
   #pick.moves .pet-buttons button small{font:12px/18px system-ui;color:#a2e0d2;white-space:normal}
   #pick.moves .pet-buttons button:disabled small{color:#f6b89d}
   @media(min-height:700px){#stage .mapline{font-size:13px}}
+  #stage .tactics .square.summon-spot{border:2px solid #79ffca;background-color:#0d644fbd;color:#d7ffef;box-shadow:inset 0 0 12px #24ed9966}
+  #stage .tactics .square.summon-spot i{font:800 clamp(11px,2.8vw,16px) system-ui;color:#bcffe3}
+  #stage .tactics .square.summon-spot.danger{box-shadow:inset 0 0 0 2px #ff614b;background-color:#713031}
+  #stage .tactics .square.chosen-spot{border:2px solid #fff;background-color:#296d64;color:white;font-weight:700}
+  #stage .mapline .spawn-title{color:#99f4cf;font-weight:800}
+  #stage .tactics.placing .mapline{background:#082f2b}
+  #stage .tactics.placing .mapline strong{color:#c4ffeb}
+  #stage .tactics.placing .mapline button{background:#185346;border-radius:4px;height:100%}
+  #stage .tactics.placing .square:disabled:not(.hero){background-color:#080a18a8}
+  #pick.moves .deck button[aria-pressed=true].placing-card{outline:2px solid #74fcd1;outline-offset:-2px}
   </style>
-  <div class="mapline"><span>${esc(chosen.name)} · ${hint}</span><strong>${danger.length?'九宫格落点':esc(goal.nm)+' · '+rangeName(f,goal)+' '+cellGap(f.cell,goal.cell)+'格'}</strong><button type="button" data-fold ${danger.length?'hidden':''}>${deck.fold?'展开地图':'收起地图'}</button></div>`+
+  <div class="mapline"><span>${esc(chosen.name)} · ${hint}</span><strong>${danger.length?'5×5落点':esc(goal.nm)+' · '+rangeName(f,goal)+' '+cellGap(f.cell,goal.cell)+'格'}</strong><button type="button" data-fold ${danger.length?'hidden':''}>${deck.fold?'展开地图':'收起地图'}</button></div>`+
     (showGrid?'<div class="squares">'+tiles+'</div>':'');
   let control=$('pick').querySelector('.unit-order');
   if(!control){control=document.createElement('div');control.className='unit-order';$('pick').querySelector('.deck').before(control)}
@@ -457,7 +465,8 @@ function fieldBoard(f) {
   }
   if(placing){
     const name=placing.count===2?(placing.spots.length?'玉犬·黑':'玉犬·白'):placing.name;
-    map.querySelector('.mapline').innerHTML='<span class="spawn-title">'+esc(name)+' · 选择落点</span><strong>'+(placing.count===2?(placing.spots.length?'2 / 2':'1 / 2'):'点亮格召唤')+'</strong><button data-cancelspawn type="button">取消</button>';
+    map.querySelector('.mapline').innerHTML='<span class="spawn-title">'+esc(name)+' · '+cellName(f.cell)+'周围</span><strong>点「召」落位 · '+(slots.length-placing.spots.length)+'格</strong><button data-cancelspawn type="button">取消</button>';
+    map.querySelector('.mapline').setAttribute('role','status');
   }
   form();
 }
@@ -579,9 +588,14 @@ function deck() {
     const tag = document.createElement('div');
     tag.style.cssText = 'color:#CEB6FF;font-size:12px;line-height:16px;white-space:nowrap';
     tag.textContent = item.ap.charge ? (item.off ? '共需'+item.ap.full+'点' : '蓄力 '+left+' → '+(item.ap.full-left)+'点') :
-      (item.ap.ready ? '释放 ' : '') + item.points + '点' + (isMeteor(item)?' · 下轮末3×3':item.ap.walk ? ' 含移'+item.ap.walk : item.extra ? ' · ' + AP_RITUAL[item.extra] : item.ap.rank ? ' · ' + item.ap.rank : '');
+      (item.ap.ready ? '释放 ' : '') + item.points + '点' + (isMeteor(item)?' · 下轮末5×5':item.ap.walk ? ' 含移'+item.ap.walk : item.extra ? ' · ' + AP_RITUAL[item.extra] : item.ap.rank ? ' · ' + item.ap.rank : '');
     tag.style.fontSize='min(12px, 12cqi)';
     if (item.ap.charge) b.title='现在投入行动点，下轮补足后释放，咒力在释放时扣除';
+    if(item.summon&&!item.off&&!item.ap.charge){
+      const selected=deck.placing?.id===item.id;
+      tag.textContent=item.points+'点 · '+(selected?'点地图「召」':item.fuseAsk?'选素材':'选落点');
+      b.classList.add('placing-card');b.setAttribute('aria-pressed',String(selected));
+    }
     b.append(tag);
   }
 }
@@ -707,6 +721,7 @@ function scene(e) {
   if (e.k === 'dom' && (e.pend || e.s.dom || e.s.foes.some(u => u.dom))) {
     // 开领域。对方的领域也开着的话，舞台劈成两半，等着转盘分高下
     view = e.pend ? e.s : oldHp(e.s, view); gauge(1); realm(); unfold(me ? '' : nm, me ? artById(e.den)?.dom || domName(c) : e.n); quake(); on(src, 'cast'); if (e.pend) return 1700 * k;
+    if(e.n.includes('盖棺铁围山')||e.den==='volcano')later(()=>volcanoFX('盖棺铁围山',src,ids,k),1050);
     later(() => { show(); if (v) { hurt(); fx('tick', '#fff', z, 620); } (e.pop || []).forEach(([id, t]) => pop(id, t, ' trait')); }, 1500); return 2400 * k;
   }
   // 神兵解放：先喊名字，再砸下去
@@ -748,7 +763,7 @@ function scene(e) {
   // 停在无下限前面的那些招：打不进去，只亮一圈
   const shut = H.filter(h => h.stop).map(hitEye); if (shut.length) later(() => shut.forEach(id => { const m = H.find(h => hitEye(h) === id); Fx.play(m?.miss || m?.me && !e.s.hold ? 'ward' : 'halt', src, id, '', 1, 720 * k); pop(id, m?.miss || '碰不到', ' shut'); }), 260);
   if (shut.length && shut.length === H.length) { if (e.k !== 'tick') Fx.play('hit', src, dst, '#8FB0FF', .45, 420 * k); later(show, 380); return 860 * k; }
-  const self = !ids.length, kin = e.k !== 'dark' && e.k !== 'dom' && kinShown(f, e, H), [mine, form2] = kin || (!self && e.k !== 'dark' && e.k !== 'dom' ? shownAs(f, e) : []), kind = e.fx || (e.id === 'rest' ? 'ward' : mine || LOOK[e.k] || e.k), [run, land] = SHOWN[kind] || [700, 0]; if (e.aid !== undefined) Fx.play('heal', 'e-p' + e.aid, 'e-p' + e.aid, '', 1, 700 * k); else if (self) Fx.play(kind === 'call' ? 'rise' : kind, src, dst, low, z, (kin ? 1000 : 700) * k, form2); else fx(kind, kind === 'red' && e.n === '赫' ? '' : low, z, run, undefined, form2);
+  const self = !ids.length, kin = e.k !== 'dark' && e.k !== 'dom' && kinShown(f, e, H), [mine, form2] = kin || (!self && e.k !== 'dark' && e.k !== 'dom' ? shownAs(f, e) : []), kind = e.fx || (e.id === 'rest' ? 'ward' : mine || LOOK[e.k] || e.k), [run, land] = SHOWN[kind] || [700, 0]; if (['火山口','火砾虫','熔岩掌'].includes(e.n)&&ids.length) volcanoFX(e.n,src,H.filter(h=>!h.stop).map(hitEye),k); else if (e.aid !== undefined) Fx.play('heal', 'e-p' + e.aid, 'e-p' + e.aid, '', 1, 700 * k); else if (self) Fx.play(kind === 'call' ? 'rise' : kind, src, dst, low, z, (kin ? 1000 : 700) * k, form2); else fx(kind, kind === 'red' && e.n === '赫' ? '' : low, z, run, undefined, form2);
   if (e.k === 'dark') later(kokusen, 60);
   if (e.n === '满象·喷水') fx('wave', '#64D6FF', 1.05, 610);
   for (const h of H) {
@@ -984,6 +999,59 @@ function cog(id, q, was) {
   const h = (q?.l || []).map(([n, p]) => `<em>${esc([...n].length < 6 ? n : n.includes('·') ? n.split('·').pop() : n.slice(0, 4))} <b>${p > 100 ? '免疫' : p > 99 ? '打穿' : `−${p}%`}</b></em>`).join(''); if (t.dataset.h !== h) { t.dataset.h = h; t.innerHTML = h && '<em>适应</em>' + h; }
 }
 // 以实际落点为中心，冲击波按棋盘横纵格距扩散。
+// 火山口从目标脚下喷发，火砾虫分弧飞向各目标，熔岩掌沿攻击方向铺开裂纹。
+function volcanoFX(name,src,targets,k){
+  const box=$('duo'),rect=box.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  const point=id=>{
+    const r=$(id)?.getBoundingClientRect();
+    return r&&[r.left+r.width/2-rect.left,r.top+r.height/2-rect.top];
+  };
+  const origin=point(src);if(!origin)return;
+  const layer=document.createElement('div');
+  layer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5';
+  box.append(layer);
+  const unit=Math.min(rect.width,rect.height)/boardSize;
+  function emit(x,y,w,h,css,frames,delay,ms){
+    const p=document.createElement('i');
+    p.style.cssText='position:absolute;opacity:0;left:'+(x-w/2)+'px;top:'+(y-h/2)+'px;width:'+w+'px;height:'+h+'px;'+css;
+    layer.append(p);
+    p.animate(frames,{duration:k*ms,delay:k*delay,easing:'ease-out'});
+  }
+  const glow='border-radius:50%;background:radial-gradient(ellipse,#fffbd2,#ffba32 30%,#ff4418 52%,transparent 72%);';
+  const fire='background:linear-gradient(0deg,#fffac4,#ffbf37 34%,#ff410d 70%,transparent);clip-path:polygon(0 100%,9% 29%,32% 53%,54% 0,73% 38%,90% 18%,100% 100%);transform-origin:50% 100%;';
+  const burst=[{opacity:1,transform:'scale(.12)'},{opacity:.94,offset:.28},{opacity:0,transform:'scale(1.25)'}];
+  const plume=[{opacity:0,transform:'scaleY(.01)'},{opacity:1,transform:'scaleY(1)',offset:.46},{opacity:0,transform:'scaleY(.66)'}];
+  if(name==='盖棺铁围山'){
+    for(let j=0;j<12;j++){
+      const h=rect.height*(.36+.2*Math.sin(j*4));
+      emit(rect.width*(j+.5)/12,rect.height-h/2,rect.width/7,h,fire,plume,45*(j%4),730);
+    }
+  }else for(const id of targets){
+    const at=point(id);if(!at)continue;
+    const [x,y]=at,dx=origin[0]-x,dy=origin[1]-y;
+    if(name==='火山口'){
+      emit(x,y+unit*.38,unit*1.65,unit*.5,glow,burst,0,500);
+      for(let j=-1;j<=1;j++)emit(x+j*unit*.28,y-unit*.45,unit*.62,unit*1.8,fire,plume,90+Math.abs(j)*65,475);
+    }else if(name==='火砾虫'){
+      for(let j=-1;j<=1;j++){
+        const arc=j*unit*.9;
+        emit(x,y,16,9,'border-radius:80% 18%;background:#352123;border:2px solid #ffd974;box-shadow:0 -5px 4px #ff9b38,0 5px 4px #fa481d,0 0 12px #ff5f13',
+          [{opacity:1,translate:dx+'px '+dy+'px'},{opacity:1,translate:(dx*.55+arc*.25)+'px '+(dy*.5+arc)+'px',offset:.5},{opacity:1,translate:'0 0'}],(j+1)*41,255);
+        emit(x+j*9,y,unit,unit,glow,burst,255+(j+1)*41,300);
+      }
+    }else{
+      emit(x,y,unit*1.35,unit*1.35,glow,[{opacity:.3,translate:dx+'px '+dy+'px'},{opacity:1,translate:'0 0'}],0,265);
+      for(let i=0;i<7;i++){
+        const a=i*51+13;
+        emit(x,y,unit*(.65+.2*Math.sin(i)),5,'background:#ffdf76;box-shadow:0 0 9px #ff4714;transform-origin:left;clip-path:polygon(0 10%,45% 35%,65% 0,100% 52%,65% 60%,45% 100%,0 70%);margin-left:'+unit*(.65+.2*Math.sin(i))/2+'px;rotate:'+a+'deg',
+          [{opacity:1,transform:'scaleX(.01)'},{opacity:1,transform:'scaleX(1)',offset:.35},{opacity:0}],255,410);
+      }
+    }
+    emit(x,y,unit*1.4,unit*1.4,glow,burst,265,360);
+  }
+  setTimeout(()=>layer.remove(),950*k);
+}
 function meteorStrike(cell,k){
   const box=$('duo'),dx=(box.clientWidth-9)/boardSize,dy=(box.clientHeight-20)/boardSize;
   const cx=4.5+(cell%boardSize+.5)*dx,cy=14+(Math.floor(cell/boardSize)+.5)*dy;
@@ -1001,7 +1069,7 @@ function meteorStrike(cell,k){
   piece(dx*15,dy*15,'background:radial-gradient(ellipse,#ff8e2555,rgba(27,5,11,.68) 19%,#100817bb 60%)',
     [{opacity:0},{opacity:1,offset:.45},{opacity:.8,offset:.58},{opacity:0}],0,1080);
   const ring='border-radius:50%;border:2px solid #ffcc73;box-shadow:0 0 16px #ff5020,inset 0 0 18px #ff7027';
-  piece(dx*3,dy*3,ring,[{opacity:0,transform:'scale(1.15)'},{opacity:1,offset:.5},{opacity:.9,transform:'scale(.24)'}],0,620,'ease-in');
+  piece(dx*5,dy*5,ring,[{opacity:0,transform:'scale(1.15)'},{opacity:1,offset:.5},{opacity:.9,transform:'scale(.24)'}],0,620,'ease-in');
   const size=Math.max(56,Math.min(dx,dy)*1.65);
   const rock=piece(size,size,'border-radius:47% 53% 43% 55%;background:radial-gradient(circle at 35% 78%,#fff7b1,#ff9723 18%,#db3913 50%,#54101a 77%);box-shadow:0 0 16px #fff39c,0 0 33px #ff4e11',
     [{opacity:0,transform:'translate(32%,-'+(cy+size)+'px) scale(.35)'},{opacity:1,offset:.28},{opacity:1,transform:'translate(0,0) scale(1)',offset:.94},{opacity:0,transform:'scale(1.22)'}],0,660,'ease-in');
@@ -1011,11 +1079,11 @@ function meteorStrike(cell,k){
     shard.style.cssText='position:absolute;left:'+(5+j%3*29)+'%;top:'+(5+Math.floor(j/3)*27)+'%;width:31%;height:30%;background:linear-gradient(140deg,#281523,#67232a 64%,#ff7626);clip-path:polygon(8% 11%,77% 0,99% 55%,68% 99%,0 73%);transform:rotate('+(j*47)+'deg)';
     rock.append(shard);
   }
-  piece(dx*4,dy*4,'background:radial-gradient(ellipse,#ffffea 5%,#ffda65 23%,#ff421c99 48%,transparent 72%)',
+  piece(dx*6,dy*6,'background:radial-gradient(ellipse,#ffffea 5%,#ffda65 23%,#ff421c99 48%,transparent 72%)',
     [{opacity:1,transform:'scale(.2)'},{opacity:.95,offset:.26},{opacity:0,transform:'scale(1.2)'}],615,470,'ease-out');
-  for(let j=0;j<2;j++)piece(dx*3,dy*3,ring,[{opacity:1,transform:'scale(.1)'},{opacity:.85,offset:.65},{opacity:0,transform:'scale(1.05)'}],620+105*j,470,'ease-out');
+  for(let j=0;j<2;j++)piece(dx*5,dy*5,ring,[{opacity:1,transform:'scale(.1)'},{opacity:.85,offset:.65},{opacity:0,transform:'scale(1.05)'}],620+105*j,470,'ease-out');
   for(let j=0;j<26;j++){
-    const a=j*2.4,r=.55+(j%7)*.17,x=Math.cos(a)*dx*r,y=Math.sin(a)*dy*r,s=2+j%6;
+    const a=j*2.4,r=.75+(j%7)*.28,x=Math.cos(a)*dx*r,y=Math.sin(a)*dy*r,s=2+j%6;
     piece(s,s*1.7,'background:'+(j%3?'#ffcc54':'#542029')+';box-shadow:0 0 6px #ff531b',
       [{opacity:1,transform:'scale(.4)'},{opacity:1,transform:'translate('+x*.66+'px,'+(y*.66-dy*.53)+'px) rotate(155deg)',offset:.49},{opacity:0,transform:'translate('+x+'px,'+y+'px) rotate(330deg)'}],620+j%5*13,420+j%4*45);
   }
