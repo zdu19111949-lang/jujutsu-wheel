@@ -90,7 +90,7 @@ twist({ ward: 1 }, '简易领域 落花之情 弥虚葛笼 领域展延'); twist
 const FSHIELD = new Set('霜凪 假想怨灵 水幕 披天 守圈 简易领域 剑山盾 扭转天空 虫铠 赤缚 不许动 时间放慢 缠绕 反重力机构 祈祷之歌 黑绳 威压 冰刃 听风 阵脚'.split(' '));
 
 /* ---------- 无下限 ---------- */
-// 撑着无下限的人谁都碰不到，代价是每一轮都在烧咒力。没有六眼的人烧得很快，有六眼的几乎不费
+// 不可侵过滤普通攻击，开启和维持均消耗咒力。没有六眼的人烧得很快，有六眼的几乎不费
 const HOLDER = new Set(['gojo', 'gojo06', 'gojoE']), HOLD = 28, SIX = .3;
 twist({ thru: 1 }, '天逆鉾 斩断世界的斩击 抹消术式 邪去侮之梯 领域展延');
 // 对手手里能打穿无下限的：专门破术式的那几样，还有会裹着领域展延贴上来的人，他们的拳脚照样打得到你
@@ -99,12 +99,12 @@ const melee = o => !!(o.fist || o.spare || ['hit', 'cut', 'dark'].includes(o.k))
 // 法阵：魔虚罗自己戴着，新宿的宿傩把它叫出来之前先戴在自己头上
 const ringOf = u => u.learn ? u : u.ring || null, knows = u => ringOf(u)?.turn > 1;
 const wallUp = f => !!f.hold && !f.burn, walled = u => !!u.wall && !u.burn;
-// 你这一招碰不碰得到他：他的术式熔断了，你的领域开着，或者拳脚上裹着领域展延
-const stuck = (f, o, u) => walled(u) && !(f.dom || o.dom || o.thru || f.amp && melee(o));
+// 你这一招碰不碰得到他：只有必中、破术手段及展延包裹的体术能穿过生效中的不可侵
+const stuck = (f, o, u) => walled(u) && !(o.dom || o.thru || PIERCE.has(o.n) || f.amp && melee(o) && !o.tech);
 // 魔虚罗挡下两回就适应了，第三刀劈得开无下限
 // 他是怎么穿过无下限的：前面是眼睛上跳的字，后面写进旁白
-const thruWhy = (u, o) => o.dom ? ['领域必中', '领域的必中不用碰到你，无下限挡不住'] : u.dom ? ['领域里挡不住', '他的领域还开着，在里面无下限挡不住他'] : PIERCE.has(o.n) ? ['破了无下限', `${o.n}专门破术式，直接穿过了无下限`] : u.learn ? ['它适应了', '它已经适应了无下限'] : wraps(u, o) ? ['展延穿过来了', '他身上裹着领域展延，拳脚直接穿过了无下限'] : ['他适应了', '法阵转过两格，他已经适应了无下限'];
-const wraps = (u, o) => WRAP.has(u.id) && melee(o) && !o.tech, foeThru = (u, o) => !!(o.dom || u.dom || PIERCE.has(o.n) || wraps(u, o) || knows(u));
+const thruWhy = (u, o) => o.dom ? ['领域必中', '领域的必中不用碰到你，无下限挡不住'] : PIERCE.has(o.n) ? ['术式穿透', `${o.n}专门破术式，直接穿过了无下限`] : u.learn ? ['已适应', '它已经适应了无下限'] : wraps(u, o) ? ['展延近战', '他身上裹着领域展延，拳脚直接穿过了无下限'] : ['已适应', '法阵转过两格，他已经适应了无下限'];
+const wraps = (u, o) => WRAP.has(u.id) && melee(o) && !o.tech, foeThru = (u, o) => !!(o.dom || PIERCE.has(o.n) || wraps(u, o) || knows(u));
 
 /* ---------- 魔虚罗 ---------- */
 // 没调伏的时候先打主人一拳，再去打对手，谁剩的血多先打谁。它吃过的招，下回再吃就不疼了
@@ -271,7 +271,7 @@ function myMoves(c) {
           return;
         }
         if (n === '赤鳞跃动') { const up = f.scale || 0; return put(id, up ? '赤鳞跃动·载' : n, up ? '把血全催到了眼睛里，对手的动作一下子慢了下来' : d, 0, { k: 'scale', gear: 1, quick: 8, t: up ? 12 : 10, c: '#FF3B4E', blood: 1, cost: costOf(c, id, .9) }); }
-        if (n === '不可侵') return put(id, f.hold ? '收起无下限' : n, f.hold ? '把无下限收了起来，咒力不再往外流' : d, 0, { k: 'ward', hold: 1, quick: 16, t: 12, cost: holdCost(c) });
+        if (n === '不可侵') return put(id, f.hold ? '解除不可侵' : n, f.hold ? '主动解除了不可侵' : '展开不可侵，普通攻击会在接触前停下', 0, { k: 'ward', hold: 1, quick: 16, t: 12, cost: holdCost(c) });
         if (n === '苍·附拳') return put(id, n, d, 0, { k: 'rise', blue: 1, quick: 512, t: 10, cost: costOf(c, id, 1.1) });
         if (need) { if (!k) own.add(need); if (!owns(c, need)) return; }
         put(id, n, d, p * (art === 'infinity' && c.trait?.id !== 'eyes' ? .8 : 1), art === 'shrine' ? { ...SHRINE[n], ...(n === '开' ? { cd: 0, cost: costOf(c, id, 2.6) } : 0) } : art === 'blood' ? { blood: n === '超新星' ? 2 : 1 } : 0);
@@ -279,10 +279,17 @@ function myMoves(c) {
       });
       if (art === 'amber' && (endless(c) || f.amber || !c.st.tags.has('last'))) BEAST.forEach(([n, d, p, x], i) => put('b' + i, n, d, p, x));
     });
-    for (const k of ['ext', 'max', 'rev']) if (owns(c, k) && !own.has(k)) { const m = SKILL_MOVE[k], nm = c.art[k]; add(k, nm ? m[0] + '·' + nm : m[0], m[1], m[2], c.art.id === 'blood' ? { blood: 2 } : 0); }
+    for (const k of ['ext', 'max', 'rev']) if (owns(c, k) && !own.has(k)) { if (c.art.id === 'infinity' && (k === 'ext' || k === 'max')) {
+      // 保留抽到的两项技巧及原来的独立技能 ID。牵引只移动既有行动。
+      const wide = k === 'max', label = wide ? '苍·最大输出' : '苍·牵引';
+      add(k, label, wide ? '苍在敌阵中央坍缩，将敌人拖向同一点' : '用苍拉偏目标的重心', SKILL_MOVE[k][2],
+        { wide, pull:1, c:TINT.infinity });
+      continue;
+    }
+    const m = SKILL_MOVE[k], nm = c.art[k]; add(k, nm ? m[0] + '·' + nm : m[0], m[1], m[2], c.art.id === 'blood' ? { blood: 2 } : 0); }
     const dom = owns(c, 'open') ? 'open' : owns(c, 'domain') ? 'domain' : '';
     // 多灌咒力，领域就更硬
-    if (dom) [c.art, ...(c.arts || []).map(artById).filter(a => a?.dom)].forEach((a, k) => [['', 0, 1], ['+', 1.2, 1.5, '灌1.5倍开领域'], ['x', 2.3, 2, '灌2倍开领域']].forEach(([s, inv, m, say]) => { const p = dom === 'open' ? 2.2 : 1.9, cost = Math.round(costOf(c, dom) * m); add(dom + (k || '') + s, say || a.dom || '领域展开', dom === 'open' && !k ? SKILL_MOVE.open[1] : DOMAIN_LINE[a.dom] || '展开领域，把对手关进了你的主场', p, { k: 'dom', dom: 1, wide: 1, inv, den: a.id, gi: k ? 5 + c.arts.indexOf(a.id) : 0, c: TINT[a.id] || '', cd: 0, void: a.dom === '无量空处' ? 1 : 0, cost: inv ? cost : Math.min(cost, Math.round(tank(S.cap || 0) * .9)), t: 12, base: value(c, dom, p * grain('领域')), full: '领域展开' + (a.dom ? '·' + a.dom : '') }); }));
+    if (dom) [c.art, ...(c.arts || []).map(artById).filter(a => a?.dom)].forEach((a, k) => [['', 0, 1], ['+', 1.2, 1.5, '灌1.5倍开领域'], ['x', 2.3, 2, '灌2倍开领域']].forEach(([s, inv, m, say]) => { const p = dom === 'open' ? 2.2 : 1.9, cost = Math.round(costOf(c, dom) * m); add(dom + (k || '') + s, inv && a.id === 'infinity' ? '无量空处·' + m + '倍' : say || a.dom || '领域展开', dom === 'open' && !k ? SKILL_MOVE.open[1] : DOMAIN_LINE[a.dom] || '展开领域，把对手关进了你的主场', p, { k: 'dom', dom: 1, wide: 1, inv, den: a.id, gi: k ? 5 + c.arts.indexOf(a.id) : 0, c: TINT[a.id] || '', cd: 0, void: a.dom === '无量空处' ? 1 : 0, cost: inv ? cost : Math.min(cost, Math.round(tank(S.cap || 0) * .9)), t: 12, base: value(c, dom, p * grain('领域')), full: '领域展开' + (a.dom ? '·' + a.dom : '') + (inv && a.id==='infinity' ? '（灌注×'+m+'）' : '') }); }));
   }
   for (const s of c.skills) { const m = SKILL_MOVE[s.id]; if (!m || s.id === 'smith' && c.gear?.length || ['ext', 'max', 'rev', 'open', 'repair', 'rct', 'rctout'].includes(s.id)) continue; if (FAMED[s.id]) { const q = gearMove(c, { n: s.n, g: 5, q: [FAMED[s.id]] }, 0); add(s.id, m[0], m[1], q.p, { ...q.x, tool: undefined, frail: 0, base: Math.max(1, Math.round(value(c, 't9', q.p * grain(m[0])) * q.mul)) }); continue; } const tool = ['weapon', 'kage', 'host', 'hide'].includes(s.id); add(s.id, m[0], m[1], m[2], { ...(s.id === 'weapon' || s.id === 'smith' ? { gi: 4 } : 0), k: tool ? 'cut' : ['simple', 'petal', 'basket'].includes(s.id) ? 'ward' : ['chant', 'vow'].includes(s.id) ? 'rise' : s.id === 'soul' || s.id === 'diverge' || s.id === 'amplify' ? 'hit' : 'art', ...(s.id === 'hide' ? { once: 1, base: value(c, 'hide', 1.6) } : s.id === 'diverge' ? { fist: 1 } : 0) }); }
   // 从别人身上学来、吃来的招
@@ -474,7 +481,7 @@ function apBlock(K, f, o) {
   if (o.recall && f.recallRound === f.r) return '本轮已收回';
   const a = apInfo(K, f, o);
   if (!a.cost && f.apZero?.[o.id] === f.r) return '本轮已用';
-  if (a.charge) return apLeft(f) < 6 ? '整轮蓄力' : '';
+  if (a.charge) return apLeft(f) < 6 ? '需6点起蓄' : '';
   return a.cost > apLeft(f) ? '差' + (a.cost - apLeft(f)) + '点' : '';
 }
 function apFinish(K, f, log, skip) {
@@ -647,7 +654,7 @@ function block(K, f, o) {
   if (o.blue && f.blue) return '-';
   if (o.dom && f.dom) return '领域开着'; if (o.gear && f.scale > 1) return '开到头了';
   if (o.lvl > f.amber) return !f.amber && (o.lvl === 1 || K.last) ? '先开幻兽琥珀' : `叠到${HEAVEN_N[o.lvl]}重才能用`;
-  if (o.all > u.volt && !f.burn) return `还差${o.all - u.volt}层电荷`; if (o.lift && f.lift === o.tool && f.liftN > 0) return `还能挡${f.liftN}下`; if (o.quick & f.dash) return '这一轮用过了';
+  if (o.all > u.volt && !f.burn) return `还差${o.all - u.volt}层电荷`; if (o.lift && f.lift === o.tool && f.liftN > 0) return `还能挡${f.liftN}下`; if (o.quick & f.dash) return o.hold ? (f.hold ? '维持中' : '已解除') : '这一轮用过了';
   if (o.tech && f.burn) return '术式熔断'; if (o.fire && u.slit !== 3 && !inDen(f, 'shrine')) return ['先用解和捌', '还差捌', '还差解'][u.slit];
   if (o.blood && K.blood && f.hp <= f.hpM * DROP * purse(K, f, o.blood).life + 1) return '血快流干了';
   if (o.once && f.used[o.id] && !(o.wild && den)) return o.help ? '已经出过手' : '用过了';
@@ -736,7 +743,7 @@ function act(K, f, id, log) {
   }
   if (o.pack) { if (log) log.push({ ...e, s: mark(f) }); f.q.unshift(...packOf(f).map(i => 'p' + i)); return; }
   if (o.wild) { f.wild = K.beast(); f.q = f.q.map(s => /^f\d+$/.test(s) ? s + '>w' : s); f.q.unshift('x'); f.q.push('w'); x.push('它不认你这个主人'); if (log) log.push({ ...e, wild: 1, s: mark(f) }); return; }
-  if (o.hold) { f.hold = f.keep = f.hold ? 0 : 1; f.dash |= o.quick; if (f.hold) x.push(`往后每一轮扣${K.hold}咒力，撑着的时候谁都碰不到你`); if (log) log.push({ ...e, s: mark(f) }); return; }
+  if (o.hold) { f.hold = f.keep = f.hold ? 0 : 1; f.dash |= o.quick; if (f.hold) x.push(`每轮维持消耗${K.hold}咒力，领域必中和展延近战仍可命中`); if (log) log.push({ ...e, s: mark(f) }); return; }
   for (const u of f.foes) u.dodged = 0; for (const h of H) if (h.clap) { const u = f.foes[h.i]; u.clap = 0; u.dodged = 1; x.push(`${u.nm}${FART.uro === fartOf(u.id) ? '把天空扯过来挡了一下' : '拍了一下手，和旁边的石头换了位置'}，你这一招落空了`); }
   if (H.some(h => h.stop && !h.clap)) x.push(`${they(H.filter(h => h.stop && !h.clap).map(h => h.i))}动都没动，你的攻击全停在了半空`);
   if (land) { f.rise = 1; f.fguard = 1; } if (land && !o.need && (o.fist || o.gi === 4 && melee(o))) f.zone++; if (o.need) f.zone = 0; else if (land && o.gi === 4) f.arm = id;
@@ -759,6 +766,22 @@ function act(K, f, id, log) {
   const live = U.filter(i => f.foes[i].hp > 0 && !f.foes[i].dodged && !stuck(f, o, f.foes[i])), hitOf = i => H.find(h => h.i === i) || {};
   // 让对手少出一招：这一轮还有就从这一轮扣，没有就扣下一轮的
   const stun = (i, t) => { let k = -1; f.q.forEach((s, j) => { if (j && s.startsWith('f' + i)) k = j; }); if (k > 0) f.q.splice(k, 1); else f.foes[i].numb = 1; x.push(`${f.foes[i].nm}${t}，少出一招`); hitOf(i).numb = 1; };
+  if (o.pull) {
+    // 每个目标每轮最多一次，将紧接着的敌方行动推到术师下一次行动之后。
+    const next = f.q.indexOf('me', 1);
+    if (next > 1 && apLeft(f)) {
+      const held = [], rest = [];
+      for (const turn of f.q.slice(1, next)) {
+        const i = turn.startsWith('f') ? parseInt(turn.slice(1),10) : -1;
+        if (live.includes(i) && f.foes[i].pulledAt !== f.r) {
+          held.push(turn); f.foes[i].pulledAt = f.r;
+          x.push(f.foes[i].nm + '失去平衡，下一招延后');
+        } else rest.push(turn);
+      }
+      f.q.splice(1, next, ...rest, 'me', ...held);
+    }
+    if (!x.some(t=>t.includes('下一招延后'))) x.push('本次没有可延后的行动');
+  }
   if (K.cores.length) coreAfter(K, f, o, H.filter(h => !h.stop).map(h => h.i).filter(i => f.foes[i].hp > 0), i => H.find(h => h.i === i)?.v || 0, x, stun);
   for (const h of H) { const u = f.foes[h.i]; const q = ringOf(u); if (q && h.v && u.hp > 0) { learnt(q, id, o.n); x.push('法阵转了一格，这一招再用就没那么疼了'); } }
   if (id === 'amplify') { f.amp = 2; if (f.foes.some(u => u.wall && u.hp > 0)) x.push('展延还裹在身上，到下一轮结束，拳脚都碰得到他'); }
@@ -829,7 +852,7 @@ const jam = (f, i) => { let k = -1; f.q.forEach((s, j) => { if (s.startsWith('f'
 // 式神各有各的特性，打在这个人身上再重多少
 const zeal = (p, o, u) => p.trait === 'core' ? 1 + Math.min(.4, .08 * (p.turns || 0)) : has(p, 'k_tiger') ? 1 + .6 * (1 - u.hp / u.hpM) : p.id === 'k_agito' ? 1 + .4 * (1 - u.hp / u.hpM) : has(p, 'k_ox') && o.n === '直撞' ? 1 + .25 * Math.min(2, p.run || 0) : p.id === 'mahoraga' ? (1 + .1 * p.spin) : 1;
 const palPick = (K, f, p) => { let o = null, bv = -1; for (const m of K.pal(p)) { if (p.cd[m.id] > 0) continue; const v = m.base * (m.id === p.last && p.core !== 'memory' ? .8 : 1) * (m.wide && foesUp(f).length > 1 ? 1.4 : 1); if (v > bv) { bv = v; o = m; } } return o || K.pal(p)[0]; };
-const palStop = (f, p, o, u) => walled(u) && !(f.dom || PIERCE.has(o.n) || p.learn && p.turn > 1);
+const palStop = (f, p, o, u) => walled(u) && !(PIERCE.has(o.n) || p.learn && p.turn > 1);
 // 招式优先于施术者。状态存在受击者身上，所有阵营都用同一套相克规则。
 const affinityMoves = {
   水: new Set('满象·喷水 大水 满象 海水 水幕 翻海 冲水 拖下水 荡蕴平线'.split(' ')),
@@ -1264,9 +1287,11 @@ function advise(K, f) {
 const RANK = { art: 0, bolt: 0, amber: 0, fire: 0, dom: 1, fix: 2, heal: 3, dark: 5, hit: 6, cut: 6, rise: 7, ward: 7, holy: 8, call: 9 }, rankOf = o => o.form || o.hold || o.blue ? -1 : o.id === 'rest' ? 4 : /^[mbw]\d|^(ext|max|rev)$/.test(o.id) ? 0 : o.k === 'art' ? 7 : RANK[o.k] ?? 7;
 // 按钮上只写一个最要紧的词，长说明按住才看得到
 function tagOf(K, f, o, ch) {
+  if (o.pull) return '牵引';
+  if (o.void && domRival(K,f)>=0) return '对抗'+Math.round(clashOdds(K.domS+o.inv,K.foes[domRival(K,f)].domS).win*100)+'%';
   if (o.vow) return VOW[o.vow].tg; if (tied(f, o)) return apInfo(K,f,o).cost ? '咒力六折' : '连携'; { const t = coreTag(K, f, o, aimAt(f)); if (t && !o.quick) return t; } if (o.quirk) return o.first && !(f.dash & o.first) ? '不占招' : o.tg;
   const d = domRival(K, f), u = aimAt(f), heals = K.foes[f.at].his.some(q => q.heal);
-  if (o.hold) return f.hold ? `每轮扣${K.hold}` : '免疫攻击'; if (o.wild) return '会先打你'; if (o.thru && !o.dom && f.foes.some(walled)) return '打得穿';
+  if (o.hold) return f.hold ? '停止维持' : `每轮${K.hold}`; if (o.wild) return '会先打你'; if (o.thru && !o.dom && f.foes.some(walled)) return '打得穿';
   if (o.fuseAsk) return '挑材料'; if (o.join) return SK[o.join] && f.pals.some(p => p.id === o.join && p.hp > 0 && !p.off) ? '再来一只' : SK[o.join]?.tg || '上场'; if (o.pack) return '再打一轮'; if (o.dom) return d >= 0 ? `胜${Math.round(clashOdds(K.domS + o.inv, K.foes[d].domS).win * 100)}%` : o.void ? '定住' : o.den === 'shadow' ? '重复召唤' : '必中';
   if (o.evade) return '躲一下'; if (o.counter) return `还${K.punch}血`; if (o.fly) return '先出招'; if (o.king || o.rika) return '不占招'; if (o.blue) return '拳脚+50%'; if (o.gear) return '强化'; if (o.need) return '回复'; if (o.id === 'mend') return o.first && !(f.dash & o.first) ? '不占招' : ''; if (o.aid) return f.pals[aidWho(f)]?.hp > 0 ? '回血' : '拉起来';
   if (o.form) return o.life ? '仅一次' : f.amber < 3 ? '附魔' : '电荷'; if (o.slit && K.fire) return u.slit & o.slit ? '' : '调理';
@@ -1285,19 +1310,23 @@ function menu(c, K, f) {
     if (u.knows === o.id && o.base) tip.push('他记得这一招，打在他身上轻两成八');
     if (o.way) { const p = o.base ? favored(K, f, o) : 0; tip.push(WAYS[wayNow(f, o)] + '招' + (p ? `，天与咒缚让它重${breakOf(p)}` : '')); }
     if (o.base) tip.push(all ? A > 1 ? `打全体，每个人吃${{ 2: '七成', 3: '六成' }[A]}` : '打全体' : '只打选中的那一个');
-    if (o.hold) tip.push(f.hold ? '收起来以后不再扣咒力' : `不占出招，每一轮扣${K.hold}咒力，撑着的时候只有领域和专门破术式的招碰得到你。咒力不够或者术式熔断就会散`);
+    if (o.hold) tip.push(f.hold ? '解除后停止扣费，每轮限切换一次' : `开启后每轮消耗${K.hold}咒力。领域必中、展延近战、破术攻击和已完成适应的攻击可穿透。术式熔断时暂停，咒力不足时解除`);
     if (o.wild) { const q = maulOf(c); tip.push(wallUp(f) ? '它不认主人，第一拳朝你来，好在你撑着无下限能挡下来，往后它只打对手，对手也只顾得上打它' : `它不认主人，第一拳先打你，${Math.round(q.slay * 100)}%当场没命，${Math.round(q.maul * 100)}%重伤，${Math.round(q.graze * 100)}%躲开要害。挨完这一下它才去打对手，对手也只顾得上打它`); } if (o.thru && !o.quirk && !o.glove && f.foes.some(u => u.wall)) tip.push('打得穿无下限');
-    if (o.void) tip.push('中了的人到下一轮结束都动不了，再开第二次就只定得住这一轮');
+    if (o.void) tip.push('首次命中限制行动至下一轮结束，再次命中只限制本轮。零咒力目标不受定身影响，适应与领域对抗另行判定');
+    if (o.inv) tip.push('额外灌注提高领域对抗胜率，基础伤害不变');
     if (o.fire) tip.push(inDen(f, 'shrine') ? '领域里的人都算调理好了' : '要先用解和捌都砍中他，用完得重新来过');
     if (o.slit && K.fire) tip.push(u.slit === 3 ? '已经调理好了' : `调理还差${['解和捌', '捌', '解'][u.slit]}`);
     if (o.base) { const a = myAffinity(K, f, o); tip.push(a + '属性' + (elementTips[a] ? '，' + elementTips[a] : '')); }
     if (o.bindShadow) tip.push(pinTip);
+    if (o.pull) tip.push((o.id==='max'?'极之番':'扩张术式')+'。若本轮还可行动，将命中目标插在你两次行动之间的第一招延后至你下次出手后。每个目标每轮限一次');
+    if (o.ar==='infinity' && ['苍','赫'].includes(o.n0)) tip.push('命中后为茈积蓄一份对应术式，同色不叠加');
+    if (o.ar==='infinity' && o.n0==='虚式·茈') tip.push('释放后清空苍与赫。无需先放两招也能释放');
     if (linkTip[o.join]) tip.push(linkTip[o.join]);
     if (o.join) tip.push(SK[o.join] ? `特性${SK[o.join].tr}，${SK[o.join].job}。上场以后每一轮自己出一招，不用再花咒力，${inDen(f, 'shadow') ? '领域开着，在场的、被打散的都能再叫一只' : o.join === 'k_well' ? '被打散了也能再叫' : '被打散了这一场就叫不出来'}` : '上场以后每一轮自己出一招，也会替你分走对手的招'); if (o.pack) tip.push('场上的式神每只马上再打一下');
     if (o.dom) { const q = d >= 0 && clashOdds(K.domS + o.inv, K.foes[d].domS), P = x => Math.round(x * 100) + '%'; if (o.den === 'shadow') tip.push('开着的时候式神可以重复召唤，魔虚罗也行'); tip.push((q ? `${openBy(f) >= 0 ? '' : '对手跟着开的话'}要转一次盘，你赢${P(q.win)}，平手${P(q.tie)}，对方赢${P(q.lose)}` : '开两轮，每轮必中一次')); }
     const up = o.lift ? '−' + Math.round(o.cut * 100) + '%' : o.heal && !o.base ? `+${Math.round(healOf(f, o) * 100)}%` : o.aid ? `+${Math.round(o.aid * 100)}%` : ''; if (o.heal && !up) tip.push(`回${Math.round(healOf(f, o) * 100)}%血`);
     if (o.arm) tip.push(`用的是${o.arm}`); if (o.glove) tip.push(`戴着${o.glove}，拳脚跟着变重`, ...o.worn); if (o.quirk) tip.push(...o.quirk, o.frail ? `每用一次有${breakOf(o.frail)}会破损` : '不会破损');
-    if (o.blue) tip.push('不占出招，一直管到打完。空手的拳脚和黑闪重五成，打中以后对手下一招轻一成半。术式熔断的时候会散，恢复以后自己裹回来'); else if (o.base && blued(f, o)) tip.push('拳头上裹着苍');
+    if (o.blue) tip.push('空手攻击与黑闪伤害提高50%，命中使目标下一招伤害降低15%。术式熔断时暂停，恢复后自动生效'); else if (o.base && blued(f, o)) tip.push('拳头上裹着苍');
     if (o.vow) tip.push(VOW[o.vow].say, '不占出招，一场最多立两道，立了就收不回来'); else if (o.free) tip.push(K.fixN > 9 ? '不占出招' : `不占出招，还能修${K.fixN - f.fix}次`);
     { const t = buffTip(o); if (t) tip.push(t); } if (o.weak && !o.quirk && !o.glove) tip.push(`对手下一招伤害降低${Math.round((1 - o.weak) * 100)}%`); if (o.ward && K.foes.some(k => k.domS)) tip.push('挡住领域必中'); else if (o.guard && !o.rest) tip.push(`下次受伤减少${Math.round((1 - o.guard) * 100)}%`);
     const q = o.blood && K.blood ? purse(K, f, o.blood) : null; if (q) tip.push([q.bag && `用掉${q.bag}袋血`, q.make && `花${q.make * K.makeCost}咒力造血`, q.life && `流掉自己${Math.round(DROP * q.life * 100)}%的血`].filter(Boolean).join('，'));
@@ -1317,7 +1346,7 @@ function menu(c, K, f) {
       const hit = i ? power1(K, f, { ...o, base: Math.round(o.base * m) }, u, n) : raw;
       return Math.min(hit, top) + Math.min(boltOf(K, f, o, Math.min(hit, top)), topOf(u));
     });
-    L.push({ ap, risk: o.wild && !wallUp(f) ? 1 : 0, fuseAsk: o.fuseAsk, id: o.id, way: wayNow(f, o), n: o.n, t: o.t, w: 1, val: Math.min(raw, top) + Math.min(boltOf(K, f, o, Math.min(raw, top)), topOf(u)), cost, off, tip: tip.join('，'), up, k: o.k, held: o.hold && f.hold ? 1 : 0, tie: !off && tied(f, o) ? 1 : 0, lvl: o.lvl, s: nick(o.n), g: groupOf(o), all, one: !!o.base && !all, pay: off || !q ? '' : q.life ? '命' : q.make ? '造血' : '袋', tag: off ? '' : tagOf(K, f, o, ch), volt: ch && u.volt < VOLT ? `电荷+${Math.min(ch, VOLT - u.volt)}${full ? '，电麻' : ''}` : '' });
+    L.push({ ap, risk: o.wild && !wallUp(f) ? 1 : 0, fuseAsk: o.fuseAsk, id: o.id, way: wayNow(f, o), n: o.n, t: o.t, w: 1, val: Math.min(raw, top) + Math.min(boltOf(K, f, o, Math.min(raw, top)), topOf(u)), cost, off, tip: tip.join('，'), up, k: o.k, held: o.hold && f.hold ? 1 : 0, tie: !off && tied(f, o) ? 1 : 0, lvl: o.lvl, s: o.void && o.inv ? '领域×' + (o.inv === 1.2 ? 1.5 : 2) : nick(o.n), g: groupOf(o), all, one: !!o.base && !all, pay: off || !q ? '' : q.life ? '命' : q.make ? '造血' : '袋', tag: off ? '' : tagOf(K, f, o, ch), volt: ch && u.volt < VOLT ? `电荷+${Math.min(ch, VOLT - u.volt)}${full ? '，电麻' : ''}` : '' });
   }
   L.push({id:'apEnd',n:'结束行动',s:'结束行动',w:1,g:2,t:5,k:'ward',tip:'保留一点到下轮',pass:1,ap:{cost:0}});
   return L;
@@ -1327,7 +1356,7 @@ function plans(K, f) {
   const q = f.q.filter(s => s[0] === 'f' && f.foes[+s[1]].hp > 0), then = lineup(cloneF(f)).filter(s => s[0] === 'f');
   const L = f.foes.map((u, i) => {
     if (u.hp <= 0) return null; const mine = s => +s.slice(1).split('>')[0] === i, s = q.find(mine) || then.find(mine), to = s?.split('>')[1], p = wildUp(f, to) ? f.wild : palOk(f, to) ? f.pals[to] : null, o = foePick(K, f, i, p), all = sweeps(f, i, o, to);
-    return { i, nm: u.nm, n: o.n, dom: o.dom, heal: o.heal, call: o.call, all, to: o.heal || o.call ? '' : p && !all ? p.nm : '你', val: o.heal || o.call || o.dom && immune(K, f) ? 0 : p && !all ? Math.max(1, Math.round(onPal(K, f, i, o) * elementScale(f, p, affinity(o, f.foes[i])) * hareCover(f, p) / (p.loose ? K.foes[i].soft : 1))) : onMe(K, f, i, o), next: (q[0] || then[0]) === s, soon: q.some(mine), miss: !p && !o.heal && !o.call && !(o.dom && immune(K, f)) && !onMe(K, f, i, o) };
+    return { i, nm: u.nm, n: o.n, through: wallUp(f) && (!p || all) && !o.heal && !o.call && !(o.dom && immune(K,f)) && foeThru(u,o) ? thruWhy(u,o)[0] : '', dom: o.dom, heal: o.heal, call: o.call, all, to: o.heal || o.call ? '' : p && !all ? p.nm : '你', val: o.heal || o.call || o.dom && immune(K, f) ? 0 : p && !all ? Math.max(1, Math.round(onPal(K, f, i, o) * elementScale(f, p, affinity(o, f.foes[i])) * hareCover(f, p) / (p.loose ? K.foes[i].soft : 1))) : onMe(K, f, i, o), next: (q[0] || then[0]) === s, soon: q.some(mine), miss: !p && !o.heal && !o.call && !(o.dom && immune(K, f)) && !onMe(K, f, i, o) };
   });
   if (f.wild?.hp > 0 && foesUp(f).length) { const t = wildAim(f), o = wildPick(K, f.wild); L.wild = { n: o.n, to: t.me ? '你' : t.p !== undefined ? f.pals[t.p].nm : f.foes[t.i].nm, val: wildHit(K, f, t, o) }; }
   return L;
@@ -1373,7 +1402,7 @@ function startFight(c, id) {
   brawl(c, f); for (const r of coresOf(c)) if (r.start && r.on === 'me') stackUp(f, null, r, r.start); if (B) { st.buff = ''; if (B === 'hp') { f.hpM = Math.round(f.hpM * 1.12); f.hp = Math.round(f.hp * 1.12); } if (B === 'ce') f.ce = f.ceM = Math.round(f.ceM * 1.15); if (B === 'atk') f.rise = 1.4; } f.s0 = mark(f);
   if (!e.rite) note(c, say1(c, new Set(e.foe).size > 1 ? [...TALK.meet, ...TALK.first] : TALK.meet).replace('{f}', gangName(c, [id, ...crew])) + (f.pals.length ? `${listOf(f.pals.map(p => p.nm))}站在你身边。` : ''));
   const wall = f.foes.find(u => u.wall), wheel = f.foes.find(u => u.learn && !u.off);
-  if (wall) note(c, `${wall.nm}的无下限一直撑着。要碰到他，得等他的术式熔断，或者靠领域展开、领域展延。`); if (wheel) note(c, '魔虚罗会适应，同一招越用越不疼。' + (c.kind.id === 'curse' ? '它的退魔之剑专克咒灵，砍中你要转一次盘。' : ''));
+  if (wall) note(c, `${wall.nm}的无下限一直撑着。可以等他熔断，或用领域必中、展延近战及破术攻击。`); if (wheel) note(c, '魔虚罗会适应，同一招越用越不疼。' + (c.kind.id === 'curse' ? '它的退魔之剑专克咒灵，砍中你要转一次盘。' : ''));
   if (f.two) note(c, f.ten ? '宿傩头上悬着法阵，挨过的招再打就没那么疼。魔虚罗活着的话，他换回原身以后还能接着用十种影法术。' + (c.kind.id === 'curse' ? '退魔之剑专克咒灵，砍中你要转一次盘。' : '') : '魔虚罗已经被五条悟的茈打碎了，别的式神他还叫得出来。他还会换回原身再打一场。');
   st.ph = 'act'; const K = kit(c), log = []; K.dice = luckOf(c); K.spin = 1; const w = flow(K, f, log); tellLog(c, K, log); if (w === 2) st.ph = 'bout'; else if (w) settleFight(c, w);
 }

@@ -35,7 +35,7 @@ const ARTX = {
   blast: { w: 1.79, on: 'me', n: '过载', max: 5, any: 1, per: { hit: .13, cost: -.05 }, pop: { 全力放出: .24 }, t: '一炮接一炮地轰，越打越重，也越来越费咒力，全力放出把过载全泄出去。' },
   track: { w: 0.75, on: 'foe', n: '轨迹', max: 4, gain: { 双式神: 2 }, per: { dot: .08 }, pop: { 绞杀: .4 }, t: '两只式神跑过的路线都是领域，对手踩在里面一直挨必中，绞杀把路线一起收拢。' },
   warp: { w: 0.85, on: 'me', n: '标记', max: 2, gain: { 闪身: 1 }, evade: { back: 0, say: '你已经不在原来的地方了' }, pop: { 带到半空: .55 }, t: '提前留好标记，对手打过来时人已经走了。带到半空会把标记全用上。' },
-  infinity: { w: 1.55, on: 'me', n: '苍赫', max: 2, fresh: 1, only: ['苍', '赫'], pop: { '虚式·茈': .22 }, t: '先放过苍和赫，再放茈会更重。' },
+  infinity: { w: 1.55, on: 'me', n: '苍赫', max: 2, fresh: 1, only: ['苍', '赫'], pop: { '虚式·茈': .22 }, t: '苍、赫命中各为茈增加22%伤害，同色不叠加，释放茈后清空。' },
   shadow: { w: 1.01, on: 'me', n: '影', max: 3, round: 1, per: { dodge: .05 }, pop: { 影中突袭: .4 }, t: '影子每一轮都在往外铺，铺得越开越难打中你，影中突袭从最深的地方冲出来。' },
   frame: { w: 1.5, on: 'me', n: '帧速', max: 5, any: 1, per: { hit: .08, dodge: .05 }, stun: { 冻结一秒: 2 }, t: '每动一次就更快一截，出手更重，也更难打中。快到两层以后，冻结一秒会真的把他定住一秒。' },
   blood: { w: 0.7, on: 'foe', n: '血印', max: 3, gain: { 赤缚: 2, 赤鳞跃动: 1 }, per: { weak: .05 }, pop: { 穿血: .3 }, t: '赤缚在对手身上留下血印，穿血会顺着血印钻进去。' },
@@ -94,9 +94,10 @@ function coreAfter(K, f, o, live, dealt, x, stun) {
     if (r.pay?.[n0] && f.bank) { const v = Math.round(f.bank * r.pay[n0]); let s = 0; for (const i of live) s += hurtFoe(f.foes[i], v); f.bank = 0; if (s) x.push(`定在身上的伤一口气还了回去，多掉${s}血`); }
     if (r.clear === n0 && f.bank) { f.bank = Math.round(f.bank / 2); x.push('定住的伤消掉了一半'); }
     if (r.self?.[n0]) { const v = Math.min(f.hp - 1, Math.round(f.hpM * r.self[n0])); if (v > 0) { f.hp -= v; x.push(`你自己也掉了${v}血`); } }
-    if (r.pop?.[n0]) { const s = Math.max(0, ...T.map(u => layers(f, u, r))); if (s) { x.push(`${s}层${r.n}全用了上去`); for (const u of T) stackUp(f, u, r, -r.max); } continue; }
+    if (r.pop?.[n0]) { if (r.id === 'infinity') f.lastColor = ''; const s = Math.max(0, ...T.map(u => layers(f, u, r))); if (s) { x.push(`${s}层${r.n}全用了上去`); for (const u of T) stackUp(f, u, r, -r.max); } continue; }
     if (r.only && !r.only.includes(n0)) continue;
-    const g = r.gain?.[n0] ?? (r.any && o.base ? r.any : r.fresh && f.mkLast !== n0 ? 1 : 0); if (r.fresh) f.mkLast = n0; if (!g) continue;
+    const key = r.id === 'infinity' ? 'lastColor' : 'mkLast';
+    const g = r.gain?.[n0] ?? (r.any && o.base ? r.any : r.fresh && (f[key] ?? f.mkLast) !== n0 ? 1 : 0); if (r.fresh) f[key] = n0; if (!g) continue;
     if (r.on === 'me') { if (stackUp(f, null, r, g)) { x.push(`${r.n}叠到了${layers(f, null, r)}层`); coreFull(K, f, r, null, -1, x, stun); } if (r.jack) spinJack(K, f, r, x); }
     else for (const i of live) { const u = f.foes[i]; if (u.hp > 0 && stackUp(f, u, r, g)) { x.push(`${live.length > 1 ? u.nm + "身上的" : ""}${r.n}叠到了${u.mk[r.id]}层`); coreFull(K, f, r, u, i, x, stun); } }
   }
