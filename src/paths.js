@@ -11,14 +11,17 @@ function near(c, key, dl = 0) {
 const pathJob = (c, x) => doEvent(c, { t: 8, kill: 1, job: 1, ...x });
 // 另外学来的招，最多带四招，满了把最弱的换掉
 const EXTRA = 4;
+// 只能学会招式，不能从招式名凭空获得式神。
+const needsShadow = n => ['玉犬·浑','不知井底','满象·喷水','八种式神','颚吐','嵌合兽','一起扑上去'].includes(n) || SHIKI.some(q => q.n === n);
 function gainMove(c, m) {
+  if (needsShadow(m.n)) return false;
   c.extra ||= []; if (c.extra.some(x => x.n === m.n)) return false; if (c.extra.length >= EXTRA) { const low = c.extra.reduce((a, b) => b.p < a.p ? b : a); if (low.p >= m.p) return false; c.extra.splice(c.extra.indexOf(low), 1); note(c, `你把${low.n}忘在了脑后。`); }
   c.extra.push(m); note(c, `从现在起你会用${m.n}了。`, 'up'); return true;
 }
 const HEFT_IN = { 1: .7, 2: 1.05, 3: 1.45, 4: 2, D: 2 };
 // 从对手身上弄来的一招
 function moveFrom(c, id) {
-  const L = (FMOVE[moveKey(c, id)] || []).filter(x => /^[234]/.test(x) && !FSHIELD.has(x.slice(1).split('|')[0]) && !/^4开|反转术式|再生/.test(x)).map(x => ({ n: x.slice(1).split('|')[0], p: HEFT_IN[x[0]] })).filter(m => !(c.extra || []).some(e => e.n === m.n));
+  const L = (FMOVE[moveKey(c, id)] || []).filter(x => /^[234]/.test(x) && !FSHIELD.has(x.slice(1).split('|')[0]) && !/^4开|反转术式|再生/.test(x)).map(x => ({ n: x.slice(1).split('|')[0], p: HEFT_IN[x[0]] })).filter(m => !needsShadow(m.n) && !(c.extra || []).some(e => e.n === m.n));
   if (!L.length) return null; const m = L.sort((a, b) => b.p - a.p)[hash([c.st.seed, id].join()) % Math.min(2, L.length)]; return { ...m, d: `使出从${foeOf(c, id).nm}那里得来的${m.n}` };
 }
 const topStat = (c, id) => V_ID.map((k, i) => ({ k, v: FOE[id].v[i] })).filter(o => canUp(c, o.k)).sort((a, b) => b.v - a.v)[0]?.k;

@@ -59,6 +59,33 @@ const Fx = (() => {
     return [x, y];
   };
   const DRAW = {
+    // 墨池沿着式神所在的位置张开，收回时反向收束。
+    shadowGate(a,b,p,c,z,s,back) {
+      const [x,y,w] = b, r = Math.max(.48,w)*53, t = back ? 1-p : p, R = rng(s);
+      const fade = Math.sin(Math.PI*p), cy = y+r*.58;
+      pool(x,cy,r*(.32+.83*fade),fade);
+      g.save(); g.translate(x,cy); g.scale(1,.39);
+      for (let j=0;j<3;j++) {
+        g.globalAlpha=fade*(1-j*.2); g.strokeStyle=j===1?'#E3D8FF':c; g.lineWidth=3-j*.6;
+        const angle=(j%2?-1:1)*t*4+j*2;
+        for(let k=0;k<5;k++) { const start=angle+k*TAU/5; g.beginPath(); g.arc(0,0,r*(.42+t*.67+j*.13),start,start+.93); g.stroke(); }
+      }
+      g.restore();
+      for(let i=0;i<22;i++){
+        const dx=(R()-.5)*r*1.9, h=r*(.52+R()*1.64), u=seg(t,R()*.28,.81+R()*.19);
+        const at=v=>[x+dx*(1-.72*v)+Math.sin(v*5+i)*r*.09,cy-h*v];
+        g.globalAlpha=Math.sin(u*Math.PI);
+        line([at(Math.max(0,u-.24)),at(u)],i%3?c:'#F3EEFF',w*(1.5+R()*3));
+      }
+    },
+    conduct(a,b,p,c,z,s) {
+      const t=out(seg(p,0,.45)), tip=[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
+      const seed=s+31*Math.floor(p*13), path=fork(a,tip,seed,25,12);
+      g.globalAlpha=1-seg(p,.52,1); g.shadowColor='#55CFFF'; g.shadowBlur=10;
+      jolt(path,'#44CFFF',z*(1-p*.6));
+      for(let i=2;i<11;i+=3) jolt(fork(path[i],[path[i][0]+14,path[i][1]+(i%2?24:-24)],seed+i,10,5),'#B2F5FF',.38*z);
+      if(p>.32) { const r=(6+39*out(seg(p,.32,1)))*b[2]; g.strokeStyle='#B9F9FF'; g.lineWidth=2.5; g.beginPath(); g.ellipse(b[0],b[1],r,r*.66,0,0,TAU); g.stroke(); }
+    },
     hit(a, b, p, c, z, s) { if (p < .42) dash(a, b, p / .42, c || '#F6F2E6', s); boom(b[0], b[1], 66 * z * b[2], (p - .3) / .7, c || '#FF3B30', s); },
     cut(a, b, p, c, z, s) { const R = rng(s); for (let i = 0; i < 4; i++) { const t0 = .1 + i * .11, q = (p - t0) / .42; if (q <= 0 || q >= 1) continue; const an = -.75 + (R() - .5) * 1.3 + (i % 2) * 1.5, l = 128 * z * b[2], w = 8 * z * (1 - q) + 1, h = out(q * 3), x = b[0] + (R() - .5) * 40, y = b[1] + (R() - .5) * 34; g.save(); g.translate(x, y); g.rotate(an); g.beginPath(); g.moveTo(-l, 0); g.quadraticCurveTo(0, -w * 2, -l + 2 * l * h, 0); g.quadraticCurveTo(0, w * 2, -l, 0); g.lineWidth = 7; g.strokeStyle = '#000'; g.stroke(); g.lineWidth = 3; g.strokeStyle = c || '#FF3B30'; g.stroke(); g.fillStyle = '#fff'; g.fill(); g.restore(); } },
     art(a, b, p, c, z, s) {
