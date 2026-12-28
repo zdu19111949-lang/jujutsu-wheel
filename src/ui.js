@@ -269,7 +269,7 @@ function arms() {
   // 头一回碰上好几个对手，说一声怎么选人
   if (f.foes.filter(u => !u.off).length > 1 && !S.taught) { S.taught = 1; say([{ t: '点地图上的敌人切换攻击目标。' }], 1, 2); keep(); }
   arms.fresh = new Set(first || !(heat > got) ? [] : st.pick.filter(o => !o.off && o.val && o.g !== 3 && !(o.k === 'amber' && f.amber)).map(o => o.id)); if (first) arms.home = 0; arms.tab = arms.fresh.size ? st.pick.find(o => o.k === src)?.g ?? 0 : arms.home || 0;
-  deck.mover='me'; deck.ritual = 0; box.className = 'moves'; deck();
+  deck.mover='me'; deck.domainPower={}; deck.ritual = 0; box.className = 'moves'; deck();
   if (first && f.r === 1 && !f.last) document.querySelectorAll('#duo .foe,#duo .pal').forEach((x, i) => { x.style.setProperty('--k', pace() || 1); x.style.setProperty('--d', i * 90 + 'ms'); enterAs(x, x.classList.contains('foe') ? 'in-foe' : 'in-dash', 1100); });
   $('sr').textContent = `轮到你出招，${p.nm}接下来要放${p.n}`;
   if (S.auto) timer = setTimeout(press, [1100, 500, 40][S.spd]);
@@ -299,7 +299,7 @@ function fieldBoard(f) {
   };
   const all=fieldUnits(f), goal=aimAt(f), chosen=all.find(a=>a.key===deck.mover)||all[0];
   const steps=now.step.pick.filter(o=>o.walk===chosen.key);
-  const tiles=tiles15.map(i=>{
+  const tiles=battleTiles.map(i=>{
     const a=all.find(t=>t.u.cell===i),step=steps.find(t=>t.cell===i);
     if(!a)return '<button type="button" class="square '+(step?'walk':'')+'" '+(step?'data-step="'+step.id+'"':'disabled')+' aria-label="'+(step?'移动到':'空地')+cellName(i)+'">'+(step?'<i>＋</i>':'')+'<small>'+cellName(i)+'</small></button>';
     const u=a.u,enemy=a.enemy!==undefined,hero=a.key==='me',active=enemy?f.at===a.enemy:a===chosen;
@@ -314,7 +314,7 @@ function fieldBoard(f) {
   #stage .mapline{display:flex;align-items:center;justify-content:space-between;background:#101526db;border-radius:5px;padding:0 6px;gap:3px;font-size:clamp(10px,2.7vw,12px)}
   #stage .mapline strong{color:#ffb8aa;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
   #stage .mapline button{background:none;border:0;font:inherit;color:#daeaff;white-space:nowrap;pointer-events:auto}
-  #stage .squares{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:3px;min-height:0;pointer-events:auto}
+  #stage .squares{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:3px;min-height:0;pointer-events:auto}
   #stage .square{position:relative;padding:0;border:1px solid #c5d5ff55;background:#07112938;border-radius:7px;color:white;min-height:0;min-width:0;overflow:hidden;opacity:1;touch-action:manipulation}
   #stage .square:disabled{cursor:default}
   #stage .square small{font:10px monospace;color:#e5efff;position:absolute;left:3px;top:2px;text-shadow:0 1px 2px #000}
@@ -330,7 +330,12 @@ function fieldBoard(f) {
   #stage .square s{position:absolute;left:0;bottom:0;height:3px;background:var(--side)}
   #stage.fight:not(.bout) #duo .unit :is(.cap,small){display:none}
   #stage.fight.pick:has(.squares) #moods{visibility:hidden}
-  #stage.fight:not(.bout){min-height:302px}
+  #stage.fight:not(.bout){min-height:clamp(365px,51svh,445px)}
+  @media(max-height:820px),(max-width:620px){
+    #stage .square span{font:600 10px/12px system-ui}
+    #stage .square small{font-size:9px;left:2px;top:1px}
+    #stage .square:is(.hero,.hostile,.friend,.wild) small{display:none}
+  }
   #stage.fight:not(.bout) #duo{top:78px}
   #stage.fight:not(.bout) .unit{transition:left .18s ease-out,top .18s ease-out}
   #stage .square:not(:disabled){cursor:pointer}
@@ -347,11 +352,13 @@ function fieldBoard(f) {
 function deck() {
   deck.sure = '';
   const more = (now.c.arts || []).map(artById), short = a => a.s && a.s.length < a.n.length ? a.s : a.n, beasts = hasArt(now.c, 'shadow'), names = [more.length ? short(now.c.art) : TABS[0], ...TABS.slice(1, 3), beasts ? '式神' : TABS[3], TABS[4], ...more.map(short), '束缚'], VT = 5 + more.length, order = beasts ? [0, 3, ...more.map((_, k) => 5 + k), 4, 1, 2, VT] : [0, ...more.map((_, k) => 5 + k), 4, 1, 2, 3, VT];
-  const f = now.c.st.fight, L = now.step.pick.map((o, i) => {
+  const f = now.c.st.fight, cards = now.step.pick.map((o, i) => {
     const extra = o.ap.boost ? deck.ritual || 0 : 0, points = o.ap.cost + extra;
     return { ...o, i, extra, points, off:o.off || (extra && points > apLeft(f) ? '差' + (points-apLeft(f)) + '点' : ''),
       val: extra ? o.ap.values[extra] : o.val };
-  }).filter(o => !o.pass && !o.walk), G = names.map((_, g) => L.filter(o => o.g === g)), many = G.filter(l => l.length).length > 1, live = g => G[g]?.some(o => !o.off);
+  }).filter(o => !o.pass && !o.walk);
+  const domains=cards.filter(o=>o.domainPower), power=deck.domainPower ||= {};
+  const L=cards.filter(o=>!o.domainPower || o.domainPower===(domains.some(t=>t.g===o.g && t.domainPower===power[o.g]) ? power[o.g] : 1)), G = names.map((_, g) => L.filter(o => o.g === g)), many = G.filter(l => l.length).length > 1, live = g => G[g]?.some(o => !o.off);
   if (many && !live(arms.tab)) arms.tab = order.find(live) ?? 0;
   // 有急事的那一页点个小点：快不行了或者脑子烧坏了去辅助，黑闪打得出来了去拳脚，刚解锁了去术式，调理好了也去术式
   const red = geared(f) > 0, on = red || hasArt(now.c, 'amber') && f.amber > 0 && !f.burn, has = (g, k) => G[g].some(o => (o.k === k || o.id === k) && !o.off), dot = names.map((_, g) => has(g, 'fire') ? '#FF8A1E' : has(g, 'scale') ? '#FF3B4E' : f.amber < 3 && has(g, 'amber') ? '#5CEBFF' : g === 1 && has(1, 'flash') || g === 4 && has(4, 'flashg') ? '#FF3B30' : g === 2 && (f.hp < f.hpM * .4 && has(2, 'mend') || has(2, 'fix')) ? '#8CF0B0' : g === 3 && beasts && !packOf(f).length && has(3, 'call') ? '#B9B0F0' : 0);
@@ -401,6 +408,19 @@ function deck() {
     bar.append(badge);
   }
   bar.querySelector('select').onchange = e => { deck.ritual = +e.target.value; deck(); };
+  const levels=domains.filter(o=>!many || o.g===arms.tab);
+  if(levels.length>1 && levels.some(o=>o.domainPower>1) && levels.some(o=>!o.off)){
+    const label=document.createElement('label'),sel=document.createElement('select');
+    label.textContent='领域对抗 · 咒力 ';label.style.cssText='font-size:12px;color:#a9dfff';
+    sel.style.cssText='background:#171827;color:white;border:1px solid #515473;border-radius:6px;padding:4px;font:inherit';
+    for(const o of levels){
+      const desc=o.domainPower===1?'标准':o.domainPower===1.5?'强化':'全力';
+      const opt=new Option(desc+' · '+o.cost+'咒力'+(o.off?'（'+o.off+'）':''),o.domainPower);
+      opt.selected=L.includes(o);opt.disabled=!!o.off;sel.add(opt);
+    }
+    sel.onchange=()=>{power[levels[0].g]=+sel.value;deck()};
+    label.append(sel);bar.append(label);
+  }
   d.style.minHeight = many ? Math.ceil(Math.max(...G.map(g => g.length)) / (innerWidth < 600 ? 3 : 4)) * 81 - 6 + 'px' : '';
   d.innerHTML = (many ? G[arms.tab] : L).map(card).join('');
   for (const b of d.querySelectorAll('[data-i]')) {
@@ -796,12 +816,12 @@ function cog(id, q, was) {
 function form() {
   const box=$('duo'), W=box.clientWidth, H=box.clientHeight, cells=form.cells;
   if(!cells||!W||!H)return;
-  const dx=(W-12+3)/5,dy=(H-23+3)/3;
+  const dx=(W-12+3)/5,dy=(H-23+3)/5;
   const size=Math.max(18,Math.min(94,Math.floor(dx-14),Math.floor(dy-21)));
   for(const el of box.querySelectorAll('.unit')){
     const {at,pal}=el.dataset;
     const i=at!=null?cells.foes[at]:pal!=null?cells.pals[pal]:el.classList.contains('me')?cells.me:cells.wild;
-    if(!tiles15.includes(i))continue;
+    if(!battleTiles.includes(i))continue;
     const x=6+(i%5+.5)*dx-1.5,y=23+(Math.floor(i/5)+.5)*dy-9;
     el.style.setProperty('--w',size+'px');
     Object.assign(el.style,{width:size+'px',left:(x-size/2)+'px',top:(y-size/2)+'px',right:'auto',bottom:'auto',translate:'none'});

@@ -192,6 +192,7 @@ const SHRINE = { 解: { k: 'cut', slit: 1 }, 捌: { k: 'cut', slit: 2 }, 开: { 
 const DULL = .4 ** .72;
 
 // 十种影法术：调伏过的式神叫出来就站在你这边，自己会打。未调伏的只能通过调伏事件挑战
+const elephantUp = f => !f.fused?.includes('k_elephant') && f.pals.some(p=>p.id==='k_elephant' && p.hp>0 && !p.off);
 function shadowMoves(c, base, put) {
   const f = c.st.fight, T = tamedOf(c), co = p => Math.round((5 + 8 * p) * SWELL(c.stats.out || 1) * thrift(c));
   put('m' + base, '影中突袭', '从对手的影子里钻出来捅了一刀', .85, { k: 'cut', cost: Math.round(co(1.35) * .75) });
@@ -201,7 +202,7 @@ function shadowMoves(c, base, put) {
   // 鵺和虾蟆的手影连着结出来，融成一群长翅膀的虾蟆。只是影子拟态，不算在十种里面，被打散了也能再叫
   const stock = fuseStock(c);
   if (owns(c, 'ext') && SK.k_well.mix.every(id => stock.includes(id))) put('w' + SHIKI.length, '不知井底', SK.k_well.say, 0, { gi: 3, k: 'call', t: SK.k_well.t, join: 'k_well', weak: 0, cd: 0, cost: Math.min(Math.round(co(SK.k_well.c) * shikiCost(c)), Math.round(tank(c.stats.cap || 0) * .9)) });
-  if (stock.includes('k_elephant')) put('m' + (base + 5), '满象·喷水', '从掌心放出满象的水流，扫过所有对手', .42, { element: '水', wide: 1, cd: 2, cost: co(1.3) });
+  if (stock.includes('k_elephant') && elephantUp(f)) put('m' + (base + 5), '满象·喷水', '借场上满象的力量，从掌心放出水流，扫过所有对手', .42, { gi:3, elephant:1, element: '水', wide: 1, cd: 2, cost: co(1.3) });
   if (!base) for (const id of new Set(packOf(f).map(i => f.pals[i].id))) {
     put('back_' + id, '收回' + SK[id].n, '收回式神', 0, { recall:id, gi:3, k:'call', cost:0, cd:0 });
   }
@@ -289,7 +290,7 @@ function myMoves(c) {
     const m = SKILL_MOVE[k], nm = c.art[k]; add(k, nm ? m[0] + '·' + nm : m[0], m[1], m[2], c.art.id === 'blood' ? { blood: 2 } : 0); }
     const dom = owns(c, 'open') ? 'open' : owns(c, 'domain') ? 'domain' : '';
     // 多灌咒力，领域就更硬
-    if (dom) [c.art, ...(c.arts || []).map(artById).filter(a => a?.dom)].forEach((a, k) => [['', 0, 1], ['+', 1.2, 1.5, '灌1.5倍开领域'], ['x', 2.3, 2, '灌2倍开领域']].forEach(([s, inv, m, say]) => { const p = dom === 'open' ? 2.2 : 1.9, cost = Math.round(costOf(c, dom) * m); add(dom + (k || '') + s, inv && a.id === 'infinity' ? '无量空处·' + m + '倍' : say || a.dom || '领域展开', dom === 'open' && !k ? SKILL_MOVE.open[1] : DOMAIN_LINE[a.dom] || '展开领域，把对手关进了你的主场', p, { k: 'dom', dom: 1, wide: 1, inv, den: a.id, gi: k ? 5 + c.arts.indexOf(a.id) : 0, c: TINT[a.id] || '', cd: 0, void: a.dom === '无量空处' ? 1 : 0, cost: inv ? cost : Math.min(cost, Math.round(tank(S.cap || 0) * .9)), t: 12, base: value(c, dom, p * grain('领域')), full: '领域展开' + (a.dom ? '·' + a.dom : '') + (inv && a.id==='infinity' ? '（灌注×'+m+'）' : '') }); }));
+    if (dom) [c.art, ...(c.arts || []).map(artById).filter(a => a?.dom)].forEach((a, k) => [['', 0, 1], ['+', 1.2, 1.5], ['x', 2.3, 2]].forEach(([s, inv, m]) => { const p = dom === 'open' ? 2.2 : 1.9, cost = Math.round(costOf(c, dom) * m); add(dom + (k || '') + s, a.dom || '领域展开', dom === 'open' && !k ? SKILL_MOVE.open[1] : DOMAIN_LINE[a.dom] || '展开领域，把对手关进了你的主场', p, { k: 'dom', dom: 1, wide: 1, inv, den: a.id, gi: k ? 5 + c.arts.indexOf(a.id) : 0, c: TINT[a.id] || '', cd: 0, void: a.dom === '无量空处' ? 1 : 0, cost: inv ? cost : Math.min(cost, Math.round(tank(S.cap || 0) * .9)), t: 12, base: value(c, dom, p * grain('领域')), full: '领域展开' + (a.dom ? '·' + a.dom : '') + (inv ? '（咒力×'+m+'）' : '') }); }));
   }
   for (const s of c.skills) { const m = SKILL_MOVE[s.id]; if (!m || s.id === 'smith' && c.gear?.length || ['ext', 'max', 'rev', 'open', 'repair', 'rct', 'rctout'].includes(s.id)) continue; if (FAMED[s.id]) { const q = gearMove(c, { n: s.n, g: 5, q: [FAMED[s.id]] }, 0); add(s.id, m[0], m[1], q.p, { ...q.x, tool: undefined, frail: 0, base: Math.max(1, Math.round(value(c, 't9', q.p * grain(m[0])) * q.mul)) }); continue; } const tool = ['weapon', 'kage', 'host', 'hide'].includes(s.id); add(s.id, m[0], m[1], m[2], { ...(s.id === 'weapon' || s.id === 'smith' ? { gi: 4 } : 0), k: tool ? 'cut' : ['simple', 'petal', 'basket'].includes(s.id) ? 'ward' : ['chant', 'vow'].includes(s.id) ? 'rise' : s.id === 'soul' || s.id === 'diverge' || s.id === 'amplify' ? 'hit' : 'art', ...(s.id === 'hide' ? { once: 1, base: value(c, 'hide', 1.6) } : s.id === 'diverge' ? { fist: 1 } : 0) }); }
   // 从别人身上学来、吃来的招
@@ -479,6 +480,7 @@ function apInfo(K, f, o) {
   return { cost, walk, route, full, charge, ready, boost, rank: learn ? ['初学','熟练','精通'][level] : '' };
 }
 function apBlock(K, f, o) {
+  if(o.elephant && !elephantUp(f))return '满象未在场';
   if (o.walk) return fieldSteps(f).some(t=>t.id===o.id)?'':'无法移动';
   if (o.pass) return '';
   if (o.rest && f.restRound === f.r) return '本轮已架住';
@@ -515,7 +517,7 @@ function apSpecial(K, f, o, log, a) {
 }
 
 // 战场。位置随战斗快照保存，预演与实战使用同一份距离和寻路规则。
-const tiles15 = Array.from({length:15},(_,i)=>i);
+const battleTiles = Array.from({length:25},(_,i)=>i);
 const cellGap = (a,b) => Math.max(Math.abs(a%5-b%5), Math.abs(Math.floor(a/5)-Math.floor(b/5)));
 const cellName = i => 'ABCDE'[i%5]+(1+Math.floor(i/5));
 const rangeName = (a,b) => cellGap(a.cell,b.cell)<=1?'近身':cellGap(a.cell,b.cell)===2?'中距':'远距';
@@ -529,24 +531,24 @@ function fieldUnits(f) {
 function settleCells(f) {
   const all=fieldUnits(f),used=new Set(),fresh=[];
   for(const a of all) {
-    if(tiles15.includes(a.u.cell)&&!used.has(a.u.cell)) used.add(a.u.cell);
+    if(battleTiles.includes(a.u.cell)&&!used.has(a.u.cell)) used.add(a.u.cell);
     else fresh.push(a);
   }
   for(const a of fresh) {
-    const goal=a.key==='me'?6:a.enemy!==undefined?[8,3,13][a.enemy]??9:
-      a.key==='wild'?7:['k_deer','k_hare'].includes(a.u.id)?5:f.cell;
-    a.u.cell=tiles15.filter(i=>!used.has(i)).sort((i,j)=>cellGap(i,goal)-cellGap(j,goal)||Math.abs(i-goal)-Math.abs(j-goal))[0];
+    const goal=a.key==='me'?11:a.enemy!==undefined?[13,8,18,3,23][a.enemy]??14:
+      a.key==='wild'?12:['k_deer','k_hare'].includes(a.u.id)?10:f.cell;
+    a.u.cell=battleTiles.filter(i=>!used.has(i)).sort((i,j)=>cellGap(i,goal)-cellGap(j,goal)||Math.abs(i-goal)-Math.abs(j-goal))[0];
     used.add(a.u.cell);
   }
   return all;
 }
-const neighbors15 = i=>tiles15.filter(j=>cellGap(i,j)===1);
+const adjacentTiles = i=>battleTiles.filter(j=>cellGap(i,j)===1);
 function walkPath(f,a,b) {
   if(cellGap(a.cell,b.cell)<=1)return [];
   const seen=new Set(fieldUnits(f).map(t=>t.u.cell)),queue=[[a.cell]];
   for(const path of queue){
     const tail=path[path.length-1];
-    for(const i of neighbors15(tail).sort((x,y)=>Math.abs(x-b.cell)-Math.abs(y-b.cell))){
+    for(const i of adjacentTiles(tail).sort((x,y)=>Math.abs(x-b.cell)-Math.abs(y-b.cell))){
       if(seen.has(i)) continue;
       const next=path.concat(i);
       if(cellGap(i,b.cell)===1) return next.slice(1);
@@ -557,7 +559,7 @@ function walkPath(f,a,b) {
 }
 function shiftCell(f,a,b,push,x) {
   const gap=cellGap(a.cell,b.cell),busy=new Set(fieldUnits(f).map(t=>t.u.cell));
-  const i=neighbors15(b.cell).filter(v=>!busy.has(v)&&cellGap(v,a.cell)===gap+(push?1:-1))
+  const i=adjacentTiles(b.cell).filter(v=>!busy.has(v)&&cellGap(v,a.cell)===gap+(push?1:-1))
     .sort((v,w)=>Math.abs(v-b.cell)-Math.abs(w-b.cell))[0];
   if(i===undefined)return;
   b.cell=i; x.push((b===f?'你':b.nm)+(push?'被击退到':'被拉到')+cellName(i));
@@ -578,7 +580,7 @@ function fieldSteps(f){
   const all=fieldUnits(f),busy=new Set(all.map(a=>a.u.cell)),steps=[];
   for(const a of all) {
     if(a.enemy!==undefined||a.key==='wild'||a.u.walked===f.r||pinnedHere(f,a.u))continue;
-    for(const cell of neighbors15(a.u.cell)) if(!busy.has(cell))
+    for(const cell of adjacentTiles(a.u.cell)) if(!busy.has(cell))
       steps.push({id:'walk_'+a.key+'_'+cell,walk:a.key,cell,n:'移至'+cellName(cell),ap:{cost:1},w:1});
   }
   return steps;
@@ -723,6 +725,8 @@ const healOf = (f, o) => o.heal * (o.fall ? WANE ** f.heals : 1) * (o.surge ? 1 
 const aidWho = f => { const down = folkOf(f).length < 2 ? f.pals.findIndex(p => p.hp <= 0 && !SK[p.id] && !isDoll(p)) : -1; if (down >= 0) return down; const l = palsUp(f).filter(i => f.pals[i].hp < f.pals[i].hpM && !isDoll(f.pals[i])); return l.length ? l.reduce((a, b) => f.pals[b].hp / f.pals[b].hpM < f.pals[a].hp / f.pals[a].hpM ? b : a) : -1; };
 // 用不了的时候说清楚为什么，眼下根本用不上的不列出来
 function block(K, f, o) {
+  if(o.elephant && !elephantUp(f))return '-';
+  if(o.inv && domRival(K,f)<0)return '-';
   const u = aimAt(f); if (o.vow) return vowBlock(K, f, o) || apBlock(K,f,o); if ((o.heal || o.aid) && !o.help && sworn(f, 'heal')) return '立了束缚'; if (o.dom && sworn(f, 'dom')) return '立了束缚';
   if (o.tool !== undefined && (o.bad || f.broke?.includes(o.tool))) return '破损了';
   if (o.id === 'fix') return !f.burn ? '-' : f.fix >= K.fixN ? '脑子修不动了' : price(f, o) > f.ce ? '咒力不够' : '';
@@ -733,7 +737,7 @@ function block(K, f, o) {
   if (o.fuseAsk && f.pals.some(p => p.mix && p.id !== 'k_well' && p.hp > 0 && !p.off)) return '场上有一只了';
   if (o.join && !o.mix) { const L = f.pals.filter(p => p.id === o.join), again = SK[o.join] && inDen(f, 'shadow') || o.join === 'k_well' && !L.some(p => p.hp > 0); if (L.length && !again && !L.some(p => p.hp > 0 && p.off)) return L.some(p => p.hp > 0) ? '-' : SK[o.join] ? '被打散了' : '已经倒下了'; if (!SK[o.join] && folkOf(f).length > 1) return '场上站满了'; if (o.tech && f.burn) return '术式熔断'; }
   if (o.pack && !packOf(f).length) return '-';
-  if (o.inv && domRival(K, f) < 0) return '-';
+
   const den = inDen(f, 'shadow'); if (o.wild && f.wild && !den) return f.wild.hp > 0 ? '-' : '已经倒下了'; if (o.wild && f.wild?.hp > 0) return '-';
   if (o.hold && f.burn) return '术式熔断';
   if (o.blue && f.blue) return '-';
@@ -1409,7 +1413,7 @@ function tagOf(K, f, o, ch) {
   if (o.rest) return f.ceM ? '回咒力' : '减伤'; if (o.ward && d >= 0) return '挡必中'; if (o.glove) return '手甲'; if (o.soul) return heals ? '断回血' : '';
   return [['sear', '灼烧'], ['crack', '碎骨'], ['quick', '不占招'], ['fry', '烧咒力'], ['seal', '封术式'], ['drain', '吸咒力'], ['fill', '回满'], ['weak', '削弱'], ['guard', '减伤'], ['rise', '蓄力'], ['after', '蓄力']].find(x => o[x[0]])?.[1] || AIL[buffOf(o)]?.n || (o.heal ? '回血' : o.life || o.once && !o.help ? '仅一次' : '');
 }
-const nick = n => n.replace(/^援护·/, '').replace(/^灌(.+)倍开领域$/, '灌$1倍').replace('当场立下束缚', '立下束缚');
+const nick = n => n.replace(/^援护·/, '').replace('当场立下束缚', '立下束缚');
 // 四页：术式、拳脚、辅助、队友
 const groupOf = o => o.vow ? o.gi : o.relic || o.lift ? 4 : o.hold || o.blue ? o.gi || 0 : o.help ? 3 : o.k === 'heal' || o.k === 'fix' || o.k === 'ward' || o.k === 'rise' || o.id === 'amplify' ? 2 : o.gi ? o.gi : isTech(o.id) || o.k === 'art' || o.k === 'holy' ? 0 : 1;
 function menu(c, K, f) {
@@ -1459,7 +1463,7 @@ function menu(c, K, f) {
       const hit = i ? power1(K, f, { ...o, base: Math.round(o.base * m) }, u, n) : raw;
       return Math.min(hit, top) + Math.min(boltOf(K, f, o, Math.min(hit, top)), topOf(u));
     });
-    L.push({ ap, risk: o.wild && !wallUp(f) ? 1 : 0, fuseAsk: o.fuseAsk, id: o.id, way: wayNow(f, o), n: o.n, t: o.t, w: 1, val: Math.min(raw, top) + Math.min(boltOf(K, f, o, Math.min(raw, top)), topOf(u)), cost, off, tip: tip.join('，'), up, k: o.k, held: o.hold && f.hold ? 1 : 0, tie: !off && tied(f, o) ? 1 : 0, lvl: o.lvl, s: o.void && o.inv ? '领域×' + (o.inv === 1.2 ? 1.5 : 2) : nick(o.n), g: groupOf(o), all, one: !!o.base && !all, pay: off || !q ? '' : q.life ? '命' : q.make ? '造血' : '袋', tag: off ? '' : tagOf(K, f, o, ch), volt: ch && u.volt < VOLT ? `电荷+${Math.min(ch, VOLT - u.volt)}${full ? '，电麻' : ''}` : '' });
+    L.push({ ap, risk: o.wild && !wallUp(f) ? 1 : 0, fuseAsk: o.fuseAsk, id: o.id, way: wayNow(f, o), n: o.n, t: o.t, w: 1, val: Math.min(raw, top) + Math.min(boltOf(K, f, o, Math.min(raw, top)), topOf(u)), cost, off, tip: tip.join('，'), up, k: o.k, held: o.hold && f.hold ? 1 : 0, tie: !off && tied(f, o) ? 1 : 0, lvl: o.lvl, domainPower: o.dom ? (o.inv === 1.2 ? 1.5 : o.inv ? 2 : 1) : 0, s: nick(o.n), g: groupOf(o), all, one: !!o.base && !all, pay: off || !q ? '' : q.life ? '命' : q.make ? '造血' : '袋', tag: off ? '' : tagOf(K, f, o, ch), volt: ch && u.volt < VOLT ? `电荷+${Math.min(ch, VOLT - u.volt)}${full ? '，电麻' : ''}` : '' });
   }
   L.push(...fieldSteps(f));
   L.push({id:'apEnd',n:'结束行动',s:'结束行动',w:1,g:2,t:5,k:'ward',tip:'保留一点到下轮',pass:1,ap:{cost:0}});
