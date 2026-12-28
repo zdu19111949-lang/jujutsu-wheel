@@ -295,7 +295,12 @@ function fieldBoard(f) {
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.dataset.target!==undefined)return aimAtFoe(+b.dataset.target);
     if(b.dataset.step && now.step.pick.some(o=>o.walk && o.id===b.dataset.step))return choose(b.dataset.step);
-    if(b.dataset.mover)deck.mover=b.dataset.mover;
+    if(b.dataset.mover){
+      deck.mover=b.dataset.mover;deck();
+      const panel=$('pick').querySelector('.pet-panel');
+      if(panel && panel.getBoundingClientRect().bottom>innerHeight)panel.scrollIntoView({block:'nearest'});
+      return;
+    }
     if(b.hasAttribute('data-fold'))deck.fold=!deck.fold;
     return deck();
   }
@@ -377,6 +382,20 @@ function fieldBoard(f) {
     #pick.moves .deck button{min-width:0}
     #pick.moves .deck button>div{max-width:100%;overflow:hidden;text-overflow:ellipsis}
   }
+  #pick.moves .cadence{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#ccd4e5;flex-basis:100%}
+  #pick.moves .cadence select{background:#171f31;border:1px solid #515e7c;border-radius:6px;padding:5px;color:#ecf4ff;font-size:13px;min-height:34px}
+  #pick.moves .cadence b{font:600 12px system-ui;color:#ffc497}
+  #pick.moves .pet-panel{grid-column:1/-1;border:1px solid #427567;border-radius:10px;background:linear-gradient(135deg,#152e30,#111720);padding:10px;color:#c5dfdc;scroll-margin:105px 0 16px}
+  #pick.moves .pet-title{display:flex;gap:6px;align-items:center;justify-content:space-between}
+  #pick.moves .pet-title b{font:700 16px system-ui;color:#98f1d2}
+  #pick.moves .pet-title button{width:auto;font-size:13px;padding:7px;border:1px solid #478e80;background:#142326;color:#cff8eb}
+  #pick.moves .pet-panel p{font:12px/1.55 system-ui;margin:6px 0;white-space:normal}
+  #pick.moves .pet-buttons{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr))}
+  #pick.moves .pet-buttons button{display:block;height:auto;min-height:76px;padding:8px;border:1px solid #49927d;background:#183835;touch-action:manipulation;border-radius:7px}
+  #pick.moves .pet-buttons button:disabled{opacity:1;background:#192126;border-color:#35494e}
+  #pick.moves .pet-buttons button b{font:600 15px/22px system-ui;white-space:normal}
+  #pick.moves .pet-buttons button small{font:12px/18px system-ui;color:#a2e0d2;white-space:normal}
+  #pick.moves .pet-buttons button:disabled small{color:#f6b89d}
   @media(min-height:700px){#stage .mapline{font-size:13px}}
   </style>
   <div class="mapline"><span>${esc(chosen.name)} · ${hint}</span><strong>${danger.length?'十字落点':esc(goal.nm)+' · '+rangeName(f,goal)+' '+cellGap(f.cell,goal.cell)+'格'}</strong><button type="button" data-fold ${danger.length?'hidden':''}>${deck.fold?'展开地图':'收起地图'}</button></div>`+
@@ -385,9 +404,9 @@ function fieldBoard(f) {
   if(!control){control=document.createElement('div');control.className='unit-order';$('pick').querySelector('.deck').before(control)}
   control.hidden=friends.length<2;
   if(!control.hidden){
-    control.innerHTML='<label>移动 <select aria-label="选择移动单位">'+friends.map(a=>'<option value="'+a.key+'"'+(a.key===chosen.key?' selected':'')+'>'+esc(a.name)+' · '+cellName(a.u.cell)+'</option>').join('')+'</select></label>'+
-      (order?'<span>'+(chosen.u.stay?'留守中':'跟进中')+'</span><button type="button" data-position>'+ (chosen.u.stay?'恢复跟进':'原地留守')+'</button>':'<span>选式神后点＋调位</span>');
-    control.querySelector('select').onchange=e=>{deck.mover=e.target.value;deck.fold=false;deck();if(innerWidth<920)$('stage').scrollIntoView({block:'start'})};
+    control.innerHTML='<label>操控 <select aria-label="选择操控单位">'+friends.map(a=>'<option value="'+a.key+'"'+(a.key===chosen.key?' selected':'')+'>'+esc(a.name)+' · '+cellName(a.u.cell)+'</option>').join('')+'</select></label>'+
+      (order?'<span>'+(chosen.u.stay?'留守中':'跟进中')+'</span><button type="button" data-position>'+ (chosen.u.stay?'恢复跟进':'原地留守')+'</button>':'<span>点式神头像看招式</span>');
+    control.querySelector('select').onchange=e=>{deck.mover=e.target.value;deck.fold=false;deck();if(deck.mover==='me'&&innerWidth<920)$('stage').scrollIntoView({block:'start'})};
     if(order)control.querySelector('button').onclick=e=>{e.stopPropagation();if(phase==='pick'&&now.step?.key==='act')choose(order.id)};
   }
   if(danger.length){
@@ -416,7 +435,7 @@ function deck() {
     const extra = o.ap.boost ? deck.ritual || 0 : 0, points = o.ap.cost + extra;
     return { ...o, i, extra, points, ...(o.chantBlue && extra>=2?{s:'苍·最大输出',tag:'牵引'}:{}), off:o.off || (extra && points > apLeft(f) ? '差' + (points-apLeft(f)) + '点' : ''),
       val: extra ? o.ap.values[extra] : o.val };
-  }).filter(o => !o.pass && !o.walk);
+  }).filter(o => !o.pass && !o.walk && o.pet==null && !o.setting);
   const domains=cards.filter(o=>o.domainPower), power=deck.domainPower ||= {};
   const L=cards.filter(o=>!o.domainPower || o.domainPower===(domains.some(t=>t.g===o.g && t.domainPower===power[o.g]) ? power[o.g] : 1)), G = names.map((_, g) => L.filter(o => o.g === g)), pages=order.filter(g=>G[g].length || arms.seen?.has(g)), many=pages.length>1;
   if (!pages.includes(arms.tab)) arms.tab=pages[0]??0;
@@ -482,6 +501,36 @@ function deck() {
     sel.onchange=()=>{power[levels[0].g]=+sel.value;deck()};
     label.append(sel);bar.append(label);
   }
+  const interval=responseEvery(f), leftFoes=repliesLeft(f);
+  const cadence=document.createElement('div');
+  cadence.className='cadence';
+  cadence.innerHTML='<label>每 <select aria-label="对手行动间隔" '+(f.turnActions?'disabled':'')+'>'+[1,2,3].map(n=>'<option value="'+n+'" '+(interval===n?'selected':'')+'>'+n+' 次行动</option>').join('')+'</select> 对手出手一次</label><b>'+
+    (leftFoes?'还差 '+Math.max(1,interval-(f.untilReply||0))+' 次':'对手本轮已出完招')+'</b>';
+  cadence.title='轮初可调。移动、出招、召唤和指挥各计一次。结束回合后，未出手的单位按队列结算。';
+  cadence.querySelector('select').onchange=e=>{if(phase==='pick'&&!f.turnActions)choose('pace_'+e.target.value)};
+  bar.append(cadence);
+  const actor=fieldUnits(f).find(a=>a.key===deck.mover && a.pal!=null);
+  const commands=actor?now.step.pick.filter(o=>o.pet===actor.pal):[];
+  if(commands.length){
+    const p=actor.u,target=aimAt(f),spec=SK[p.id],count=f.q.filter(t=>t==='p'+actor.pal).length;
+    box.querySelectorAll('[role=tab]').forEach(button=>button.setAttribute('aria-selected','false'));
+    for(const el of bar.children)if(el!==cadence && !el.matches('strong,span,[data-endturn]'))el.style.display='none';
+    d.style.minHeight='';
+    d.innerHTML='<section class="pet-panel" aria-label="式神指挥"><div class="pet-title"><b>'+esc(actor.name)+' · '+cellName(p.cell)+'</b><button type="button" data-backhero>返回本体</button></div>'+
+      '<p>生命 '+p.hp+' / '+p.hpM+'　剩余出手 '+count+' 次　目标 '+esc(target.nm)+' · '+cellName(target.cell)+'</p>'+
+      '<p>'+esc(spec?.job||'')+'</p><div class="pet-buttons">'+commands.map(o=>{
+        const note=o.off||[(o.wide?'群体':'单体'),o.step!=null?'接近至'+cellName(o.step):o.near?'近战':'',o.cd?'冷却'+o.cd+'次':''].filter(Boolean).join(' · ');
+        return '<button type="button" data-command="'+esc(o.id)+'" '+(o.off?'disabled':'')+'><b>'+esc(o.n)+'</b><small>基础威力 '+o.base+'<br>'+esc(note)+'</small></button>';
+      }).join('')+'</div><p>点招式立即出手，不扣本体行动点。未指挥的式神会在轮末自动出招。</p></section>';
+    d.querySelector('[data-backhero]').onclick=()=>{deck.mover='me';deck()};
+    for(const button of d.querySelectorAll('[data-command]'))button.onclick=e=>{
+      e.stopPropagation();
+      if(phase!=='pick'||button.disabled)return;
+      const id=button.dataset.command;
+      if(now.step.pick.some(o=>o.id===id&&!o.off))choose(id+'@'+f.at);
+    };
+    return;
+  }
   d.style.minHeight = many ? Math.ceil(Math.max(...G.map(g => g.length)) / (innerWidth < 600 ? 3 : 4)) * 81 - 6 + 'px' : '';
   const page=many?G[arms.tab]:L;
   d.innerHTML=page.map(card).join('');
@@ -513,7 +562,7 @@ function reel(T) {
   const b = w.children[T.findIndex(t => t.g === arms.tab)]; if (b && w.scrollWidth>w.clientWidth+4 && w.at !== arms.tab) { w.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - w.clientWidth / 2, behavior: w.at === undefined || calm.matches ? 'instant' : 'smooth' }); w.at = arms.tab; }
   edges(w);
 }
-function toTab(g) { clearTimeout(timer); arms.tab=g; deck(); }
+function toTab(g) { clearTimeout(timer); deck.mover='me';arms.tab=g; deck(); }
 // 旁白只说谁做了什么，掉了多少血看各自的血条
 const nameOfActor = (f, e) => e.mute ? '' : e.by === 'me' ? e.k === 'call' && !e.wild || e.full ? '' : '你' : e.by === 'wild' ? f.wild.nm : (e.by === 'pal' ? f.pals : f.foes)[e.i].nm;
 const brief = (c, e) => ({ t: actOf(nameOfActor(c.st.fight, e), e) + '。', k: e.by === 'foe' ? 'foe' : '' });
