@@ -264,12 +264,12 @@ const TABS = ['术式', '拳脚', '辅助', '队友', '咒具'];
 function arms() {
   const st = now.step, c = now.c, f = c.st.fight, box = $('pick'), p = st.plan, first = last !== 'act', crowdy = f.foes.filter(u => !u.off).length > 1 || f.pals.some(p => p.hp > 0), heat = f.amber + (f.scale || 0), got = arms.lvl, src = f.amber > (arms.amb || 0) ? 'amber' : 'scale'; clearTimeout(timer); arms.lvl = heat; arms.amb = f.amber;
   last = 'act'; focus = -1; set('pick'); chained = false; $('cast').className = ''; panel(); paint(c); realm(); fall();
-  $('ask').textContent = `剩${apLeft(f)}行动点，` + (p.through ? p.nm + ' · ' + p.through : p.call ? `${crowdy ? p.nm : '对手'}要叫出` : crowdy ? `${p.nm}${p.to ? (p.all && p.to === '你' && f.pals.some(p => p.hp > 0) ? '要对所有人' : `要对${p.to}`) + '放' : '要'}` : p.miss ? '不可侵将拦截' : '对手要放'); word(p.val ? `${p.n} ${p.val}` : p.n, p.dom ? 12 : 10); $('go').textContent = '替我出招';
+  $('ask').textContent = `剩${apLeft(f)}行动点，` + (p.moving ? p.nm+' · 移动判定' : p.through ? p.nm + ' · ' + p.through : p.call ? `${crowdy ? p.nm : '对手'}要叫出` : crowdy ? `${p.nm}${p.to ? (p.all && p.to === '你' && f.pals.some(p => p.hp > 0) ? '要对所有人' : `要对${p.to}`) + '放' : '要'}` : p.miss ? '不可侵将拦截' : '对手要放'); word(p.val ? `${p.n} ${p.val}` : p.n, p.dom ? 12 : 10); $('go').textContent = '替我出招';
   if (!c.st.fresh) { const L = f.log.filter(e => e.by && e.k !== 'tick').slice(-2).map(e => brief(c, e)); const told = new Set(f.log.map(e => e.line)), more = c.st.say.filter(x => !told.has(x.t)); say(L.length ? [...more.slice(-1), ...L].slice(-2) : c.st.say.slice(-2)); }
   // 头一回碰上好几个对手，说一声怎么选人
-  if (f.foes.filter(u => !u.off).length > 1 && !S.taught) { S.taught = 1; say([{ t: '对面不止一个人，点谁的眼睛，招就打谁。' }], 1, 2); keep(); }
+  if (f.foes.filter(u => !u.off).length > 1 && !S.taught) { S.taught = 1; say([{ t: '点地图上的敌人切换攻击目标。' }], 1, 2); keep(); }
   arms.fresh = new Set(first || !(heat > got) ? [] : st.pick.filter(o => !o.off && o.val && o.g !== 3 && !(o.k === 'amber' && f.amber)).map(o => o.id)); if (first) arms.home = 0; arms.tab = arms.fresh.size ? st.pick.find(o => o.k === src)?.g ?? 0 : arms.home || 0;
-  deck.ritual = 0; box.className = 'moves'; deck();
+  deck.mover='me'; deck.ritual = 0; box.className = 'moves'; deck();
   if (first && f.r === 1 && !f.last) document.querySelectorAll('#duo .foe,#duo .pal').forEach((x, i) => { x.style.setProperty('--k', pace() || 1); x.style.setProperty('--d', i * 90 + 'ms'); enterAs(x, x.classList.contains('foe') ? 'in-foe' : 'in-dash', 1100); });
   $('sr').textContent = `轮到你出招，${p.nm}接下来要放${p.n}`;
   if (S.auto) timer = setTimeout(press, [1100, 500, 40][S.spd]);
@@ -280,6 +280,52 @@ function aimAtFoe(i) {
   clearTimeout(timer); f.at = i; keep(); redo(); panel(); paint(now.c); deck();
 }
 // 招式牌：右上角是咒力，左下角是数值和打几个人，右下角是附带的效果。招多的时候分页，免得往下翻
+function fieldBoard(box,f,L) {
+  let map=box.querySelector('.tactics');
+  if (!map) { map=document.createElement('section');map.className='tactics';map.setAttribute('aria-label','战场地图'); }
+  box.prepend(map);
+  const all=fieldUnits(f), goal=aimAt(f), chosen=all.find(a=>a.key===deck.mover)||all[0];
+  const steps=now.step.pick.filter(o=>o.walk===chosen.key);
+  const tiles=tiles15.map(i=>{
+    const a=all.find(t=>t.u.cell===i),step=steps.find(t=>t.cell===i);
+    if(!a)return '<button type="button" class="square '+(step?'walk':'')+'" '+(step?'data-step="'+step.id+'"':'disabled')+' aria-label="'+(step?'移动到':'空地')+cellName(i)+'">'+(step?'<i>＋</i>':'')+'<small>'+cellName(i)+'</small></button>';
+    const u=a.u,enemy=a.enemy!==undefined,hero=a.key==='me',active=enemy?f.at===a.enemy:a===chosen;
+    const title=esc(a.name),kind=hero?'hero':enemy?'hostile':a.key==='wild'?'wild':'friend';
+    const id=u.dog?(u.hun?'k_dog_h':u.dog==='b'?'k_dog_b':'k_dog'):u.id;
+    const pic=hero?'':faceOf(id);
+    const attr=enemy?'data-target="'+a.enemy+'"':a.key==='wild'?'disabled':'data-mover="'+a.key+'"';
+    return '<button type="button" class="square '+kind+(active?' marked':'')+'" '+attr+' aria-pressed="'+active+'" aria-label="'+title+' '+cellName(i)+' '+(enemy?'选为目标':'调位')+'" title="'+title+' · '+cellName(i)+'">'+
+      (pic?'<img alt="" src="'+esc(pic)+'">':'<i>'+(hero?'我':title.slice(0,1))+'</i>')+
+      '<span>'+title+'</span><s style="width:'+Math.min(100,100*u.hp/u.hpM)+'%"></s></button>';
+  }).join('');
+  map.innerHTML=`<style>
+  #pick .tactics{margin:4px 0 8px;border:1px solid #393e51;border-radius:10px;background:#11141e;padding:7px;line-height:1.3;color:#cbd6eb;user-select:none}
+  .tactics .mapline{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;min-height:25px}
+  .tactics .mapline strong{color:#ffac99;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #pick .tactics .mapline button{background:none;border:0;width:auto;padding:2px 4px;font:12px system-ui;color:#b8c6e2;white-space:nowrap}
+  .tactics .squares{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:5px 0;background:linear-gradient(95deg,#21354960,transparent 40%,#501e2938)}
+  #pick .tactics .square{--side:#9ec9ff;position:relative;display:flex;align-items:center;justify-content:center;padding:0 3px;gap:4px;height:44px;border:1px solid #393e50;border-radius:5px;background:linear-gradient(140deg,#262c3980,#1d202a70);color:var(--side);overflow:hidden;text-align:center;font:600 12px system-ui;min-width:0}
+  #pick .tactics .square:disabled{opacity:1;cursor:default}
+  #pick .tactics .square small{font:10px monospace;position:absolute;top:2px;left:3px;color:#79839a}
+  #pick .tactics .walk{border:1px dashed #8296bb;background:#2b3c585c}
+  #pick .tactics .walk:hover{background:#364970}
+  #pick .tactics .walk small{color:#afc5e5}
+  #pick .tactics .square i{font:700 15px system-ui;color:var(--side)}
+  #pick .tactics .square img{width:27px;height:27px;object-fit:contain;border-radius:50%}
+  #pick .tactics .square span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pick .tactics .square s{position:absolute;bottom:0;left:0;height:3px;background:var(--side)}
+  #pick .tactics .hostile{--side:#ff978a;background:#4b2732}
+  #pick .tactics .hero{background:#213b5c}
+  #pick .tactics .friend{--side:#80edc7;background:#143939}
+  #pick .tactics .wild{--side:#e6acff;background:#391f43}
+  #pick .tactics .marked{border-color:var(--side);box-shadow:inset 0 0 9px #ffffff1a}
+  .tactics .caption{font:12px/1.45 system-ui;color:#b6c4e0}
+  @media(max-width:600px){#pick .tactics .square{flex-direction:column;gap:0;height:48px;font-size:10px}#pick .tactics .square span{max-width:100%}#pick .tactics .square img{height:24px;width:24px}}
+  </style>
+  <div class="mapline"><span>战场 · ${cellName(f.cell)}</span><strong>${esc(goal.nm)} · ${rangeName(f,goal)} ${cellGap(f.cell,goal.cell)}格</strong><button type="button" data-fold>${deck.fold?'展开地图':'收起地图'}</button></div>`+
+    (deck.fold?'':'<div class="squares">'+tiles+'</div><div class="caption">'+esc(chosen.name)+' · '+(steps.length?'点＋移一格，消耗1点':'本轮无法移动')+'　点友方调位，点敌方换目标</div>');
+}
+
 function deck() {
   deck.sure = '';
   const more = (now.c.arts || []).map(artById), short = a => a.s && a.s.length < a.n.length ? a.s : a.n, beasts = hasArt(now.c, 'shadow'), names = [more.length ? short(now.c.art) : TABS[0], ...TABS.slice(1, 3), beasts ? '式神' : TABS[3], TABS[4], ...more.map(short), '束缚'], VT = 5 + more.length, order = beasts ? [0, 3, ...more.map((_, k) => 5 + k), 4, 1, 2, VT] : [0, ...more.map((_, k) => 5 + k), 4, 1, 2, 3, VT];
@@ -287,7 +333,7 @@ function deck() {
     const extra = o.ap.boost ? deck.ritual || 0 : 0, points = o.ap.cost + extra;
     return { ...o, i, extra, points, off:o.off || (extra && points > apLeft(f) ? '差' + (points-apLeft(f)) + '点' : ''),
       val: extra ? o.ap.values[extra] : o.val };
-  }).filter(o => !o.pass), G = names.map((_, g) => L.filter(o => o.g === g)), many = G.filter(l => l.length).length > 1, live = g => G[g]?.some(o => !o.off);
+  }).filter(o => !o.pass && !o.walk), G = names.map((_, g) => L.filter(o => o.g === g)), many = G.filter(l => l.length).length > 1, live = g => G[g]?.some(o => !o.off);
   if (many && !live(arms.tab)) arms.tab = order.find(live) ?? 0;
   // 有急事的那一页点个小点：快不行了或者脑子烧坏了去辅助，黑闪打得出来了去拳脚，刚解锁了去术式，调理好了也去术式
   const red = geared(f) > 0, on = red || hasArt(now.c, 'amber') && f.amber > 0 && !f.burn, has = (g, k) => G[g].some(o => (o.k === k || o.id === k) && !o.off), dot = names.map((_, g) => has(g, 'fire') ? '#FF8A1E' : has(g, 'scale') ? '#FF3B4E' : f.amber < 3 && has(g, 'amber') ? '#5CEBFF' : g === 1 && has(1, 'flash') || g === 4 && has(4, 'flashg') ? '#FF3B30' : g === 2 && (f.hp < f.hpM * .4 && has(2, 'mend') || has(2, 'fix')) ? '#8CF0B0' : g === 3 && beasts && !packOf(f).length && has(3, 'call') ? '#B9B0F0' : 0);
@@ -297,6 +343,7 @@ function deck() {
   const box = $('pick'); if (!box.querySelector('.deck')) box.innerHTML = '<div class="deck"></div><button data-all class="all"><b>后面都替我打完</b></button>';
   reel(many ? order.filter(g => G[g].length).map(g => ({ g, n: names[g], c: dot[g] })) : []);
   const d = box.querySelector('.deck');
+  fieldBoard(box,f,L);
   let bar = box.querySelector('.apbar');
   if (!bar) {
     bar = document.createElement('div'); bar.className = 'apbar'; d.before(bar);
@@ -344,7 +391,7 @@ function deck() {
     const tag = document.createElement('div');
     tag.style.cssText = 'color:#CEB6FF;font-size:12px;line-height:16px;white-space:nowrap';
     tag.textContent = item.ap.charge ? (item.off ? '共需'+item.ap.full+'点' : '蓄力 '+left+' → '+(item.ap.full-left)+'点') :
-      (item.ap.ready ? '释放 ' : '') + item.points + '点' + (item.extra ? ' · ' + AP_RITUAL[item.extra] : item.ap.rank ? ' · ' + item.ap.rank : '');
+      (item.ap.ready ? '释放 ' : '') + item.points + '点' + (item.ap.walk ? ' 含移'+item.ap.walk : item.extra ? ' · ' + AP_RITUAL[item.extra] : item.ap.rank ? ' · ' + item.ap.rank : '');
     tag.style.fontSize='min(12px, 12cqi)';
     if (item.ap.charge) b.title='现在投入行动点，下轮补足后释放，咒力在释放时扣除';
     b.append(tag);
@@ -1141,7 +1188,7 @@ function mightTable() {
     mine = `<details><summary>你现在每一招的数值和咒力</summary><div><p>你有${f.hpM}血，咒力${f.ceM ? '一共' + f.ceM : '一点都没有'}。</p>${Object.keys(WAYS).map(w => L.filter(o => o.way === w)).filter(l => l.length).map(l => `<h2>${WAYS[l[0].way]}招</h2>` + l.map(o => `<div class="odd two"><span>${esc(o.n)}</span><u style="--c:${FILL[Math.max(4, o.t)]};width:${(o.val / m * 100).toFixed(1)}%"></u><i>${o.val}</i><i>${o.cost ? '咒力' + o.cost : ''}</i></div>`).join('')).join('')}</div></details>`;
   }
   const lv = [['二级', 5.9], ['一级', 7.8], ['标特', 11.4], ['超特', 16], ['超特+1', 18.1], ['超特+4', 21.5]], K = [['虚招', .7], ['常规', 1.05], ['重招', 1.4], ['压箱底', 1.85], ['领域', 1.8]], R = [[4, '准二级'], [6, '准一级'], [7, '一级'], [9, '弱特'], [11, '强特'], [12, '超特'], [13, '超特+1']];
-  return beast + `<h2>战斗怎么打</h2><p>战斗里没有转盘，每一招都由你自己挑，按住一张招式牌能看它的说明。招式的数值是多少，对手就掉多少血。对手接下来要放什么会提前写在上面，对手总是挑放得出来的最重的一招打，快不行了会回血，你开领域他也会跟着开。碰运气的只有黑闪、领域对抗、砍在咒灵身上的退魔之剑、咒具会不会破损，还有防御咒具能不能替你躲开。</p><p>对面可能不止一个人，点谁的眼睛，招就打谁。牌上写着单的只打选中的那一个，写着群的一次打中所有人，对面有两个人时每人吃七成，三个人时每人吃六成。人越多，他们各自的血越薄，出手也越轻。</p><p>队友上场以后每一轮自己出一招，对手也得分出手来打他，场上最多站两个人。倒下的队友可以用反转外放拉起来。</p><h2>招式分三类</h2><p>按住一张招式牌，能看到它归在哪一类。咒招靠咒力和术式打出来，体招靠身子骨和手里的兵器打出来，混合招是把咒力或者术式裹在拳脚兵器上，比如黑闪、迳庭拳和领域展延。开了苍·附拳以后，空手的拳脚也算混合招。</p><p>天与咒缚只加重补给的那一头。补咒力的人，咒招重七成五，叫出来的式神也一样，混合招重37.5%。补肉体的人招招都是体招，全都重五成，身上没有咒力，对手察觉不到，所以每一场都先动手，每一轮头一下挨打还轻三成。</p>${hasArt(c, 'shrine') ? '<h2>御厨子</h2><p>开不能凭空放。先用解和捌都砍中同一个人，才算把他调理好了，这时候才能对他咏唱开，用过一次就得重新调理。伏魔御厨子展开以后，领域里的人全都算调理好了，开也能一次烧到所有人。宿傩用开也守这条规矩。</p>' : ''}<h2>新宿的宿傩</h2><p>新宿的宿傩要打两遍。先是借着伏黑惠身体的十影宿傩，打倒以后他换回四条手臂的原身，满血接着打。</p><p>十影宿傩把法阵戴在自己头上，从第二轮起叫出魔虚罗，法阵就换到魔虚罗头上。谁戴着法阵，谁挨过的招再打就没那么疼。魔虚罗活着，原身就还能用十种影法术；魔虚罗一倒，十种影法术也跟着没了。</p><p>原身每一轮多出一招，斩断世界的斩击什么减伤和护具都挡不住。他们三个一下最多掉${Math.round(MAKO.lid * 100)}%的血，神兵解放能打掉${Math.round(MAKO.lid * 200)}%。</p><p>一轮里各出几招看体术和咒操，压过对手一截就能多出一招。连着用同一招会被看穿，每多用一次少两成。压箱底的招要隔两招才能再放。从第七轮起双方都打红了眼，一轮比一轮重。</p><h2>黑闪</h2><p>拳脚和咒具每打中一下，都有小概率打出黑闪。伤害是平时的${SPARK}倍，咒力回${SPARK_CE * 100}%，血回${SPARK_HP * 100}%，下一招再重三成。${flashRate(c) ? `你现在每一下有${rateS(flashRate(c))}。` : c.heaven?.id === 'zero' ? '你身上没有咒力，打不出来。' : '你现在还打不出来，体术要到准二级，咒强要到三级。'}体术每高一级多0.5%，练成过黑闪再多4%，这一战里打出过一次以后更容易再打出来。</p><p>想稳稳打出来就用黑闪那张牌，练成过的人先打中两下，没练成的先打中四下，拳脚和咒具都算。身上带着咒具的话，咒具那一页也有一张黑闪，用的是你刚用过的那件，它的特性照样生效。原著里打出过黑闪的那几个人，当你的对手和队友时也打得出来。</p><h2>领域对抗</h2><p>两边的领域撞在一起，就停下来转一次盘。胜算看双方的咒强和咒效，两项各占一半，谁高谁的格子大。赢的那一方留下领域，输的那一方术式熔断，平手就两边一起熔断。</p><div><table><tr><th>两项平均</th><th>你赢</th><th>平手</th><th>对方赢</th></tr>${[-3, -1, 0, 1, 3].map(d => { const q = clashOdds(d, 0); return `<tr><th>${d ? `你${d > 0 ? '高' : '低'}${Math.abs(d)}级` : '一样'}</th>${['win', 'tie', 'lose'].map(k => `<td>${Math.round(q[k] * 100)}%</td>`).join('')}</tr>`; }).join('')}</table></div><p>会超级结界术，算你高出两级多。不用结界封闭的开放领域算高出一级多。开领域的时候灌1.5倍咒力也算一级多，灌2倍算两级多。宿傩和羂索这两样都会。</p><h2>咒操</h2><p>咒操管消耗。咒操越高，放同样一招花的咒力越少，撑无下限省得更多。咒操够高还能一心多用，一轮里放过一个术式以后，再放别的术式不占出招，咒力只要六成，标特每轮一次，超特两次，超特+2三次，能这样放的招式牌会亮起来，写着不占招。咒操比对手高的时候，每高一级挨打轻2.5%，最多两成。</p><h2>咒效</h2><p>咒效管伤害。灌进去同样多的咒力，咒效越高打出来越重，花的咒力不会变多。咒效比对手高的时候，每高一级出手再重2.5%，最多两成。</p><h2>无下限</h2><p>不可侵会拦截普通攻击。开启时支付一次咒力，每轮再支付维持费用，咒力不足时解除。术式熔断期间暂停。</p><p>领域必中、展延近战、破术攻击和完成适应后的攻击可以穿透。开领域后的普通攻击依旧会被拦截。</p><p>会无下限的人还能把苍附在拳头上。它不占出招，附一次管到打完，空手的拳脚和黑闪都重五成，打中以后对手被扯得站不稳，下一招轻${Math.round((1 - DRAG) * 100)}%。术式熔断的时候会散掉，恢复以后自己裹回来。</p><p>中了无量空处的人到下一轮结束都动不了，同一场里再中就只定得住当轮。简易领域、落花之情、弥虚葛笼和领域展延都能挡，自己也开领域、对抗赢了也能挡。</p>${hasArt(c, 'shadow') ? `<h2>十种影法术</h2><p>一开始只有玉犬听你的，平时可以选调伏，按顺序一只一只打。打赢了它就归你，还有力气可以接着打下一只，打输了它钻回影子里，下次重新来过。只有魔虚罗输了可能会死。</p><p>战斗里叫出来的式神站在你这边，每一轮自己出一招，也会替你挨打。叫一只要花一大笔咒力，叫出来以后就不用再花了，所以叫几只、先叫谁要看你剩多少咒力。场上最多站四只，站满了再叫就把血少的那只换下来，换下来的还能再叫，被打散的这一场就叫不出来了。嵌合暗翳庭开着的时候例外，已经在场的、被打散的都能再叫一只，魔虚罗也一样，领域散了以后多出来的那些还留在场上。只有调伏过的式神才能召唤。魔虚罗也要先完成调伏。满象喷水和不知井底所需的式神被打散或用于嵌合后，相关招式暂时不可用。</p><h2>式神的特性</h2>${SHIKI.map(q => { const ok = tamedOf(c).includes(q.id) || q.fuse?.every(x => tamedOf(c).includes(x)); return `<p${ok ? '' : ' style="opacity:.5"'}><b>${q.n}</b>　${q.tr}${ok ? '' : q.fuse ? '，四种式神到齐才叫得出来' : '，还没调伏'}<br>${q.job}。</p>`; }).join('')}` : ''}<p>数值是招式威力乘上出手的人有多强。拳脚看体质和体术，术式主要看咒强和咒效，咒具只看体质，再乘上它自己藏着的倍数，等级、类型和分量越好，倍数越高。血量看实力和体质。</p><div></div><h2>领域</h2><p>领域开两轮，每轮打完必中一次，开着的时候术式多四分之一。两个领域撞上就转盘分胜负，规矩写在领域对抗那一段。领域自己散掉之后术式也会熔断一轮。身上有两个术式的人，各自的领域都能开，想用哪个就去哪一页找。简易领域、落花之情、弥虚葛笼和领域展延能挡住必中。</p>${mine}<details><summary>同一招在不同对手手里</summary><div><table><tr><th></th>${lv.map(l => `<th>${l[0]}</th>`).join('')}</tr>${K.map(k => `<tr><th>${k[0]}</th>${lv.map(l => `<td>${Math.round(k[1] * worth(l[1]))}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
+  return beast + `<h2>战斗怎么打</h2><p>战斗里没有转盘，每一招都由你自己挑，按住一张招式牌能看它的说明。招式的数值是多少，对手就掉多少血。对手接下来要放什么会提前写在上面，对手总是挑放得出来的最重的一招打，快不行了会回血，你开领域他也会跟着开。碰运气的只有黑闪、领域对抗、砍在咒灵身上的退魔之剑、咒具会不会破损，还有防御咒具能不能替你躲开。</p><p>对面可能不止一个人，点地图上的敌人切换攻击目标。牌上写着单的只打选中的那一个，写着群的一次打中所有人，对面有两个人时每人吃七成，三个人时每人吃六成。人越多，他们各自的血越薄，出手也越轻。</p><p>队友上场以后每一轮自己出一招，对手也得分出手来打他，场上最多站两个人。倒下的队友可以用反转外放拉起来。</p><h2>招式分三类</h2><p>按住一张招式牌，能看到它归在哪一类。咒招靠咒力和术式打出来，体招靠身子骨和手里的兵器打出来，混合招是把咒力或者术式裹在拳脚兵器上，比如黑闪、迳庭拳和领域展延。开了苍·附拳以后，空手的拳脚也算混合招。</p><p>天与咒缚只加重补给的那一头。补咒力的人，咒招重七成五，叫出来的式神也一样，混合招重37.5%。补肉体的人招招都是体招，全都重五成，身上没有咒力，对手察觉不到，所以每一场都先动手，每一轮头一下挨打还轻三成。</p>${hasArt(c, 'shrine') ? '<h2>御厨子</h2><p>开不能凭空放。先用解和捌都砍中同一个人，才算把他调理好了，这时候才能对他咏唱开，用过一次就得重新调理。伏魔御厨子展开以后，领域里的人全都算调理好了，开也能一次烧到所有人。宿傩用开也守这条规矩。</p>' : ''}<h2>新宿的宿傩</h2><p>新宿的宿傩要打两遍。先是借着伏黑惠身体的十影宿傩，打倒以后他换回四条手臂的原身，满血接着打。</p><p>十影宿傩把法阵戴在自己头上，从第二轮起叫出魔虚罗，法阵就换到魔虚罗头上。谁戴着法阵，谁挨过的招再打就没那么疼。魔虚罗活着，原身就还能用十种影法术；魔虚罗一倒，十种影法术也跟着没了。</p><p>原身每一轮多出一招，斩断世界的斩击什么减伤和护具都挡不住。他们三个一下最多掉${Math.round(MAKO.lid * 100)}%的血，神兵解放能打掉${Math.round(MAKO.lid * 200)}%。</p><p>一轮里各出几招看体术和咒操，压过对手一截就能多出一招。连着用同一招会被看穿，每多用一次少两成。压箱底的招要隔两招才能再放。从第七轮起双方都打红了眼，一轮比一轮重。</p><h2>黑闪</h2><p>拳脚和咒具每打中一下，都有小概率打出黑闪。伤害是平时的${SPARK}倍，咒力回${SPARK_CE * 100}%，血回${SPARK_HP * 100}%，下一招再重三成。${flashRate(c) ? `你现在每一下有${rateS(flashRate(c))}。` : c.heaven?.id === 'zero' ? '你身上没有咒力，打不出来。' : '你现在还打不出来，体术要到准二级，咒强要到三级。'}体术每高一级多0.5%，练成过黑闪再多4%，这一战里打出过一次以后更容易再打出来。</p><p>想稳稳打出来就用黑闪那张牌，练成过的人先打中两下，没练成的先打中四下，拳脚和咒具都算。身上带着咒具的话，咒具那一页也有一张黑闪，用的是你刚用过的那件，它的特性照样生效。原著里打出过黑闪的那几个人，当你的对手和队友时也打得出来。</p><h2>领域对抗</h2><p>两边的领域撞在一起，就停下来转一次盘。胜算看双方的咒强和咒效，两项各占一半，谁高谁的格子大。赢的那一方留下领域，输的那一方术式熔断，平手就两边一起熔断。</p><div><table><tr><th>两项平均</th><th>你赢</th><th>平手</th><th>对方赢</th></tr>${[-3, -1, 0, 1, 3].map(d => { const q = clashOdds(d, 0); return `<tr><th>${d ? `你${d > 0 ? '高' : '低'}${Math.abs(d)}级` : '一样'}</th>${['win', 'tie', 'lose'].map(k => `<td>${Math.round(q[k] * 100)}%</td>`).join('')}</tr>`; }).join('')}</table></div><p>会超级结界术，算你高出两级多。不用结界封闭的开放领域算高出一级多。开领域的时候灌1.5倍咒力也算一级多，灌2倍算两级多。宿傩和羂索这两样都会。</p><h2>咒操</h2><p>咒操管消耗。咒操越高，放同样一招花的咒力越少，撑无下限省得更多。咒操够高还能一心多用，一轮里放过一个术式以后，再放别的术式不占出招，咒力只要六成，标特每轮一次，超特两次，超特+2三次，能这样放的招式牌会亮起来，写着不占招。咒操比对手高的时候，每高一级挨打轻2.5%，最多两成。</p><h2>咒效</h2><p>咒效管伤害。灌进去同样多的咒力，咒效越高打出来越重，花的咒力不会变多。咒效比对手高的时候，每高一级出手再重2.5%，最多两成。</p><h2>无下限</h2><p>不可侵会拦截普通攻击。开启时支付一次咒力，每轮再支付维持费用，咒力不足时解除。术式熔断期间暂停。</p><p>领域必中、展延近战、破术攻击和完成适应后的攻击可以穿透。开领域后的普通攻击依旧会被拦截。</p><p>会无下限的人还能把苍附在拳头上。它不占出招，附一次管到打完，空手的拳脚和黑闪都重五成，打中以后对手被扯得站不稳，下一招轻${Math.round((1 - DRAG) * 100)}%。术式熔断的时候会散掉，恢复以后自己裹回来。</p><p>中了无量空处的人到下一轮结束都动不了，同一场里再中就只定得住当轮。简易领域、落花之情、弥虚葛笼和领域展延都能挡，自己也开领域、对抗赢了也能挡。</p>${hasArt(c, 'shadow') ? `<h2>十种影法术</h2><p>一开始只有玉犬听你的，平时可以选调伏，按顺序一只一只打。打赢了它就归你，还有力气可以接着打下一只，打输了它钻回影子里，下次重新来过。只有魔虚罗输了可能会死。</p><p>战斗里叫出来的式神站在你这边，每一轮自己出一招，也会替你挨打。叫一只要花一大笔咒力，叫出来以后就不用再花了，所以叫几只、先叫谁要看你剩多少咒力。场上最多站四只，站满了再叫就把血少的那只换下来，换下来的还能再叫，被打散的这一场就叫不出来了。嵌合暗翳庭开着的时候例外，已经在场的、被打散的都能再叫一只，魔虚罗也一样，领域散了以后多出来的那些还留在场上。只有调伏过的式神才能召唤。魔虚罗也要先完成调伏。满象喷水和不知井底所需的式神被打散或用于嵌合后，相关招式暂时不可用。</p><h2>式神的特性</h2>${SHIKI.map(q => { const ok = tamedOf(c).includes(q.id) || q.fuse?.every(x => tamedOf(c).includes(x)); return `<p${ok ? '' : ' style="opacity:.5"'}><b>${q.n}</b>　${q.tr}${ok ? '' : q.fuse ? '，四种式神到齐才叫得出来' : '，还没调伏'}<br>${q.job}。</p>`; }).join('')}` : ''}<p>数值是招式威力乘上出手的人有多强。拳脚看体质和体术，术式主要看咒强和咒效，咒具只看体质，再乘上它自己藏着的倍数，等级、类型和分量越好，倍数越高。血量看实力和体质。</p><div></div><h2>领域</h2><p>领域开两轮，每轮打完必中一次，开着的时候术式多四分之一。两个领域撞上就转盘分胜负，规矩写在领域对抗那一段。领域自己散掉之后术式也会熔断一轮。身上有两个术式的人，各自的领域都能开，想用哪个就去哪一页找。简易领域、落花之情、弥虚葛笼和领域展延能挡住必中。</p>${mine}<details><summary>同一招在不同对手手里</summary><div><table><tr><th></th>${lv.map(l => `<th>${l[0]}</th>`).join('')}</tr>${K.map(k => `<tr><th>${k[0]}</th>${lv.map(l => `<td>${Math.round(k[1] * worth(l[1]))}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
 }
 // 六边形点开以后：大图，挑一个人放在一起比，再往下是每一项眼下什么水平、打起来管什么用
 let versus = '';
@@ -1253,6 +1300,14 @@ $('b-again').onclick = () => { if (phase !== 'end') return; busy(); scrollTo({ t
 let held = 0, hold = 0;
 $('pick').onclick = e => {
   if (held) return held = 0; if (phase !== 'pick') return;
+  if (now.step?.key==='act' && e.target.closest('.tactics')) {
+    const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.target!==undefined)return aimAtFoe(+b.dataset.target);
+    if(b.dataset.step && now.step.pick.some(o=>o.walk && o.id===b.dataset.step))return choose(b.dataset.step);
+    if(b.dataset.mover)deck.mover=b.dataset.mover;
+    if(b.hasAttribute('data-fold'))deck.fold=!deck.fold;
+    return deck();
+  }
   if (now.step?.key === 'act' && e.target.closest('[data-endturn]')) return choose('apEnd');
   const bn = e.target.closest('[data-boon]'), nm = e.target.closest('[data-name]');
   if (bn) { const id = bn.dataset.boon; if (chosen.includes(id)) chosen = chosen.filter(x => x !== id); else if (chosen.length < 3) chosen.push(id); return boons(); }
