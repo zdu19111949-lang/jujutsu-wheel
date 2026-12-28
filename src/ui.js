@@ -385,8 +385,8 @@ function fieldBoard(f) {
   #stage .tactics .square{pointer-events:auto;touch-action:manipulation}
   #stage .tactics .square.walk{background-color:#15497280;border-color:#bfe6ff}
   #stage .tactics .square.walk i{font-size:22px}
-  #stage .tactics .square.crater{--hot:#ffb347;box-shadow:inset 0 0 0 2px var(--hot),inset 0 0 24px #ff902377;background-image:repeating-linear-gradient(135deg,#ff962228 0 5px,transparent 5px 11px)}
-  #stage .tactics .square.danger{--hot:#ff6555;box-shadow:inset 0 0 0 2px var(--hot),inset 0 0 30px #ff392899}
+  #stage .tactics .square.crater{--hot:#ffb347;box-shadow:inset 0 0 0 2px var(--hot),inset 0 0 24px #ff902377;background-image:linear-gradient(0deg,#ff96220d,transparent)}
+  #stage .tactics .square.danger{--hot:#ff6555;box-shadow:inset 0 0 0 1px var(--hot),inset 0 0 21px #ff39286b}
   #stage .rockmark{position:absolute;right:2px;top:1px;padding:0 2px;background:#2f1013;color:var(--hot);border-radius:3px;font:900 12px/15px system-ui;pointer-events:none}
   #stage .mapline:has([data-fold][hidden]) strong{overflow:auto;text-overflow:clip;color:#ffd3a9}
   #stage .mapline button[hidden]{display:none}
@@ -426,7 +426,7 @@ function fieldBoard(f) {
   @media(min-height:700px){#stage .mapline{font-size:13px}}
   #stage .tactics .square.summon-spot{border:2px solid #79ffca;background-color:#0d644fbd;color:#d7ffef;box-shadow:inset 0 0 12px #24ed9966}
   #stage .tactics .square.summon-spot i{font:800 clamp(11px,2.8vw,16px) system-ui;color:#bcffe3}
-  #stage .tactics .square.summon-spot.danger{box-shadow:inset 0 0 0 2px #ff614b;background-color:#713031}
+  #stage .tactics .square.summon-spot.danger{box-shadow:inset 0 0 0 2px #ff614b;background-color:#71303180}
   #stage .tactics .square.chosen-spot{border:2px solid #fff;background-color:#296d64;color:white;font-weight:700}
   #stage .mapline .spawn-title{color:#99f4cf;font-weight:800}
   #stage .tactics.placing .mapline{background:#082f2b}
@@ -902,6 +902,7 @@ const foeHex = f => { const [b, o, t, a, e, g] = f.v; return { v: [o, t, a, e, g
 function panel() {
   const on = fighting() || phase === 'spin' && now.step?.key === 'foe', f = fighting();
   $('town').hidden = !!f;
+  if(f)nightStreet();
   $('facts').hidden = on; $('duel').hidden = !on; $('know').hidden = f; $('theirs').hidden = !f; if (f) $('kit').hidden = $('toys').hidden = true;
   if (f !== arena) { arena = f; $('stage').classList.toggle('fight', f); if (!f) { gauge.was = null; field.key = ''; $('stage').classList.remove('team', 'mob', 'third'); document.documentElement.classList.remove('crowd'); draw(); realm(1); } }
   gauge(); anvil();
@@ -1473,7 +1474,110 @@ function show() {
 }
 
 /* ---------- 背景 ---------- */
+// 夜雨路口。路面按棋盘绘制，放在领域和招式特效下层，仅在尺寸改变时重绘。
+function nightStreet(){
+  const stage=$('stage');
+  let road=$('night-street');
+  if(!road){
+    const style=document.createElement('style');
+    style.textContent=`
+      #stage.fight{background:#080e16}
+      #stage.fight :is(#tone,#veil,#town),#night-street{display:none}
+      #stage.fight:not(.inside) #night-street{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+      #stage.fight.bout #night-street{filter:brightness(.48)}
+      #stage.fight #duo .unit{filter:drop-shadow(1px 5px 4px #0009)}
+      #stage.fight .tactics .square{border-radius:3px}
+      #stage.fight .tactics .square:disabled:not(.crater,.hero,.hostile,.wild,.friend){border-color:#d7edf52e;background-color:#08121b12}
+      #stage.fight .tactics .square.walk:not(.crater){background:#37a4b51f;border:1px dashed #a9e3efaa}
+      #stage.fight .tactics .square.walk:hover{background-color:#74edff45}
+      #stage.fight .tactics:not(.placing) .mapline{background:#07131be8;border-bottom:1px solid #8cbcc848}
+    `;
+    document.head.append(style);
+    road=document.createElement('canvas');road.id='night-street';road.setAttribute('aria-hidden','true');stage.prepend(road);
+  }
+  const w=stage.clientWidth,h=stage.clientHeight,d=Math.min(2,devicePixelRatio||1);
+  if(!w||h<160||road.dataset.size===[w,h,d].join())return;
+  road.dataset.size=[w,h,d].join();road.width=Math.round(w*d);road.height=Math.round(h*d);
+  const g=road.getContext('2d'),sx=(w-9)/6,sy=(h-144)/6;
+  g.scale(d,d);g.fillStyle='#101b25';g.fillRect(0,0,w,h);
+  g.save();g.translate(4.5,99.5);g.scale(sx,sy);
+  let seed=371;
+  const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+  function rect(x,y,a,b,color){g.fillStyle=color;g.fillRect(x,y,a,b)}
+  function path(points,color,width){
+    g.beginPath();for(const [x,y] of points)g.lineTo(x,y);
+    g.strokeStyle=color;g.lineWidth=width;g.stroke();
+  }
+  function light(x,y,a,b,color){
+    g.save();g.translate(x,y);g.scale(a,b);
+    const grad=g.createRadialGradient(0,0,0,0,0,1);
+    grad.addColorStop(0,color);grad.addColorStop(1,'transparent');rect(-1,-1,2,2,grad);g.restore();
+  }
+  // 磨损的斑马线、路缘砖和导向线。
+  rect(.04,-3,.64,12,'#21313c');rect(5.32,-3,.64,12,'#23333d');
+  for(const side of [0,1]){
+    g.save();if(side){g.translate(6,6);g.rotate(Math.PI)}
+    for(let j=-4;j<18;j++){
+      rect(0,j*.56,.62,.54,rnd()>.5?'#263540':'#293a45');
+      rect(.63,j*.56,.105,.545,'#526069');
+      rect(.74,j*.56,.028,.56,'#070c12');
+    }
+    rect(.85,-3,.034,12,'#b37a36');rect(.93,-3,.014,12,'#977147');
+    for(let j=0;j<14;j++)rect(1.12+j*.276,.4,.166,.97,'#82949988');
+    rect(1.08,1.56,3.84,.046,'#9ba4a37a');
+    for(let j=0;j<3;j++)rect(2.98,1.79+j*.49,.04,.26,'#e1ad51a1');
+    for(let j=0;j<2;j++){
+      const y=1.72+j*2.52;
+      rect(.775,y,.29,.44,'#091118');
+      for(let i=0;i<7;i++)rect(.79,y+.03+i*.058,.26,.018,'#425462');
+    }
+    for(let i=0;i<4;i++)rect(.12,.46+i*.23,.2,.14,'#b59456a1');
+    g.restore();
+  }
+  for(const [x,y] of [[1.47,3.83],[4.66,2.14]]){
+    for(let i=0;i<4;i++){
+      g.beginPath();g.arc(x,y,.22-i*.047,0,Math.PI*2);
+      g.strokeStyle=i?'#43505a':'#040b12';g.lineWidth=i?.012:.04;g.stroke();
+    }
+  }
+  // 破碎路面与碎石。
+  function fracture(x,y,a,n){
+    const p=[[x,y]];
+    for(let i=0;i<n;i++){
+      a+=(rnd()-.5)*1.3;const len=.035+.12*rnd();
+      x+=Math.cos(a)*len;y+=Math.sin(a)*len;p.push([x,y]);
+      if(n>6&&i%4===1)fracture(x,y,a+1.1,4);
+    }
+    path(p,'#7a8b902e',.028);path(p,'#080f18',.014);
+  }
+  for(const [x,y] of [[.65,4.72],[4.8,1.34],[2.1,2.8]]){
+    for(let i=0;i<7;i++)fracture(x,y,i*.897,5+Math.floor(rnd()*9));
+    for(let i=0;i<65;i++){
+      const a=rnd()*6.28,r=rnd()**2*.76,l=.01+.082*rnd();
+      const X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;
+      path([[X,Y],[X+l,Y-l*.4]],'#070e16',l*.65);path([[X,Y-l*.3],[X+l,Y-l*.7]],'#71808a93',.009);
+    }
+  }
+  for(let i=0;i<9200;i++)rect(rnd()*6,rnd()*7-.5,.006+rnd()*.035,.004+rnd()*.012,rnd()>.35?'#03091240':'#b4d3d924');
+  g.globalCompositeOperation='screen';
+  for(const [x,y,tone] of [[.71,1.48,'#24cdf4'],[5.37,4.62,'#ff4942'],[4.85,.14,'#ffa843'],[1.4,5.9,'#6485ff']]){
+    light(x,y,2,2.7,tone+'70');light(x,y,.35,1.35,tone+'9c');
+    for(let j=0;j<190;j++){
+      const dy=(rnd()-.5)*2.9,dx=(rnd()-.5)*(.3+Math.abs(dy)*.67);
+      rect(x+dx,y+dy,rnd()*.24,.005+rnd()*.018,tone+(j%4?'26':'50'));
+    }
+    rect(x-.025,y-.25,.05,.5,'#ffe8c1bb');
+  }
+  for(let j=0;j<32;j++){
+    g.beginPath();g.ellipse(rnd()*6,rnd()*6,.12,.046,0,0,Math.PI*2);g.strokeStyle='#a8d8ec26';g.lineWidth=.008;g.stroke();
+  }
+  g.restore();
+  const shade=g.createLinearGradient(0,0,0,h);
+  for(const [at,color] of [[0,'#040710'],[.16,'#07101b99'],[.4,'#060b1122'],[.78,'#080b1422'],[1,'#03050cf5']])shade.addColorStop(at,color);
+  rect(0,0,w,h,shade);
+}
 function scenery() {
+  if(arena)nightStreet();
   const st = $('stage'), W = st.clientWidth, H = st.clientHeight; let d = '', y = H * .34, row = 0;
   // 网点越靠近地面越大
   for (; y < H; y += 9, row++) { const r = Math.max(0, (y / H - .32) * 5.2); for (let x = row % 2 * 5.5; x < W + 6; x += 11) d += `M${x - r} ${y.toFixed(1)}a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(2 * r).toFixed(2)} 0a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0-${(2 * r).toFixed(2)} 0`; }
