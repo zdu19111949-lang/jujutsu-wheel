@@ -7233,7 +7233,7 @@ const domRival = (K, f) => { const d = openBy(f); return d >= 0 ? d : foesUp(f).
 /* ---------- 一步一步打 ---------- */
 const cloneU = u => u && ({ ...u, bf: cloneBf(u.bf), mk: { ...u.mk }, cd: { ...u.cd }, learn: u.learn && { ...u.learn }, ring: u.ring && { ...u.ring, learn: { ...u.ring.learn } } }), cloneF = f => ({ ...f, bf: cloneBf(f.bf), wild: cloneU(f.wild), used: { ...f.used }, mk: { ...f.mk }, cheated: f.cheated && [...f.cheated], read: { ...f.read }, cd: { ...f.cd }, q: [...f.q], foes: f.foes.map(cloneU), pals: f.pals.map(cloneU) });
 const elementState = q => ({ wetUntil: q.wetUntil, brittleUntil: q.brittleUntil, pinUntil: q.pinUntil });
-const mark = f => ({ ...elementState(f), evade: f.evade || 0, counter: f.counter || 0, fly: f.fly || 0, bf: cloneBf(f.bf), mk: { ...f.mk }, q: [...f.q], vow: f.vow, hpM: f.hpM, jack: f.jack || 0, bank: f.bank || 0, hp: f.hp, ce: f.ce, burn: f.burn, dom: f.dom, den: f.den, r: f.r, r0: f.r0 || 0, ten: f.ten, at: f.at, amber: f.amber, guard: f.guard, rise: f.rise, fguard: f.fguard, ward: f.ward, scale: f.scale, bag: f.bag, make: f.make, slit: f.slit, hold: wallUp(f), aegis: f.aegis, broke: f.broke, lift: f.lift, liftN: f.liftN, blue: f.blue && !f.burn ? 1 : 0, amp: f.amp, multi: f.multi, wild: f.wild && { hp: f.wild.hp, fit: wheelOf(f.wild) }, foes: f.foes.map(u => ({ ...elementState(u), bf: cloneBf(u.bf), mk: { ...u.mk }, fc: u.fc || 0, vow: u.vow || 0, clap: u.clap || 0, off: u.off || 0, wall: walled(u), hp: u.hp, ce: u.ce, burn: u.burn, dom: u.dom, volt: u.volt, chill: u.chill, zip: u.zip, crack: u.crack, sear: u.searN, numb: u.numb, weak: u.weak, slit: u.slit, fit: wheelOf(u) })), pals: f.pals.map(p => ({ ...elementState(p), id: p.id, nm: p.nm, hp: p.off ? 0 : p.hp, off: p.off ? 1 : 0, fit: wheelOf(p) })) });
+const mark = f => ({ cells:{me:f.cell,foes:f.foes.map(u=>u.cell),pals:f.pals.map(u=>u.cell),wild:f.wild?.cell}, ...elementState(f), evade: f.evade || 0, counter: f.counter || 0, fly: f.fly || 0, bf: cloneBf(f.bf), mk: { ...f.mk }, q: [...f.q], vow: f.vow, hpM: f.hpM, jack: f.jack || 0, bank: f.bank || 0, hp: f.hp, ce: f.ce, burn: f.burn, dom: f.dom, den: f.den, r: f.r, r0: f.r0 || 0, ten: f.ten, at: f.at, amber: f.amber, guard: f.guard, rise: f.rise, fguard: f.fguard, ward: f.ward, scale: f.scale, bag: f.bag, make: f.make, slit: f.slit, hold: wallUp(f), aegis: f.aegis, broke: f.broke, lift: f.lift, liftN: f.liftN, blue: f.blue && !f.burn ? 1 : 0, amp: f.amp, multi: f.multi, wild: f.wild && { hp: f.wild.hp, fit: wheelOf(f.wild) }, foes: f.foes.map(u => ({ ...elementState(u), bf: cloneBf(u.bf), mk: { ...u.mk }, fc: u.fc || 0, vow: u.vow || 0, clap: u.clap || 0, off: u.off || 0, wall: walled(u), hp: u.hp, ce: u.ce, burn: u.burn, dom: u.dom, volt: u.volt, chill: u.chill, zip: u.zip, crack: u.crack, sear: u.searN, numb: u.numb, weak: u.weak, slit: u.slit, fit: wheelOf(u) })), pals: f.pals.map(p => ({ ...elementState(p), id: p.id, nm: p.nm, hp: p.off ? 0 : p.hp, off: p.off ? 1 : 0, fit: wheelOf(p) })) });
 // 苍附在拳头上：空手的拳脚和黑闪重五成，打中了把对手扯得站不稳。术式熔断的时候会散，恢复以后自己裹回来
 const BLUE = 1.5, DRAG = .85, blued = (f, o) => !!f.blue && !f.burn && !o.gi && !!(o.fist || o.need || o.k === 'hit' && !o.tech);
 // 这一招眼下算哪一类：体招裹上苍就成了混合。天与咒缚按这个给加成
@@ -9122,10 +9122,23 @@ function aimAtFoe(i) {
   clearTimeout(timer); f.at = i; keep(); redo(); panel(); paint(now.c); deck();
 }
 // 招式牌：右上角是咒力，左下角是数值和打几个人，右下角是附带的效果。招多的时候分页，免得往下翻
-function fieldBoard(box,f,L) {
+function fieldBoard(f) {
+  const box=$('stage');
   let map=box.querySelector('.tactics');
   if (!map) { map=document.createElement('section');map.className='tactics';map.setAttribute('aria-label','战场地图'); }
-  box.prepend(map);
+  box.append(map);
+  map.onclick=e=>{
+    if(phase!=='pick')return;
+    if (now.step?.key==='act' && e.target.closest('.tactics')) {
+    const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.target!==undefined)return aimAtFoe(+b.dataset.target);
+    if(b.dataset.step && now.step.pick.some(o=>o.walk && o.id===b.dataset.step))return choose(b.dataset.step);
+    if(b.dataset.mover)deck.mover=b.dataset.mover;
+    if(b.hasAttribute('data-fold'))deck.fold=!deck.fold;
+    return deck();
+  }
+
+  };
   const all=fieldUnits(f), goal=aimAt(f), chosen=all.find(a=>a.key===deck.mover)||all[0];
   const steps=now.step.pick.filter(o=>o.walk===chosen.key);
   const tiles=tiles15.map(i=>{
@@ -9133,39 +9146,44 @@ function fieldBoard(box,f,L) {
     if(!a)return '<button type="button" class="square '+(step?'walk':'')+'" '+(step?'data-step="'+step.id+'"':'disabled')+' aria-label="'+(step?'移动到':'空地')+cellName(i)+'">'+(step?'<i>＋</i>':'')+'<small>'+cellName(i)+'</small></button>';
     const u=a.u,enemy=a.enemy!==undefined,hero=a.key==='me',active=enemy?f.at===a.enemy:a===chosen;
     const title=esc(a.name),kind=hero?'hero':enemy?'hostile':a.key==='wild'?'wild':'friend';
-    const id=u.dog?(u.hun?'k_dog_h':u.dog==='b'?'k_dog_b':'k_dog'):u.id;
-    const pic=hero?'':faceOf(id);
     const attr=enemy?'data-target="'+a.enemy+'"':a.key==='wild'?'disabled':'data-mover="'+a.key+'"';
     return '<button type="button" class="square '+kind+(active?' marked':'')+'" '+attr+' aria-pressed="'+active+'" aria-label="'+title+' '+cellName(i)+' '+(enemy?'选为目标':'调位')+'" title="'+title+' · '+cellName(i)+'">'+
-      (pic?'<img alt="" src="'+esc(pic)+'">':'<i>'+(hero?'我':title.slice(0,1))+'</i>')+
       '<span>'+title+'</span><s style="width:'+Math.min(100,100*u.hp/u.hpM)+'%"></s></button>';
   }).join('');
   map.innerHTML=`<style>
-  #pick .tactics{margin:4px 0 8px;border:1px solid #393e51;border-radius:10px;background:#11141e;padding:7px;line-height:1.3;color:#cbd6eb;user-select:none}
-  .tactics .mapline{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;min-height:25px}
-  .tactics .mapline strong{color:#ffac99;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #pick .tactics .mapline button{background:none;border:0;width:auto;padding:2px 4px;font:12px system-ui;color:#b8c6e2;white-space:nowrap}
-  .tactics .squares{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:5px 0;background:linear-gradient(95deg,#21354960,transparent 40%,#501e2938)}
-  #pick .tactics .square{--side:#9ec9ff;position:relative;display:flex;align-items:center;justify-content:center;padding:0 3px;gap:4px;height:44px;border:1px solid #393e50;border-radius:5px;background:linear-gradient(140deg,#262c3980,#1d202a70);color:var(--side);overflow:hidden;text-align:center;font:600 12px system-ui;min-width:0}
-  #pick .tactics .square:disabled{opacity:1;cursor:default}
-  #pick .tactics .square small{font:10px monospace;position:absolute;top:2px;left:3px;color:#79839a}
-  #pick .tactics .walk{border:1px dashed #8296bb;background:#2b3c585c}
-  #pick .tactics .walk:hover{background:#364970}
-  #pick .tactics .walk small{color:#afc5e5}
-  #pick .tactics .square i{font:700 15px system-ui;color:var(--side)}
-  #pick .tactics .square img{width:27px;height:27px;object-fit:contain;border-radius:50%}
-  #pick .tactics .square span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #pick .tactics .square s{position:absolute;bottom:0;left:0;height:3px;background:var(--side)}
-  #pick .tactics .hostile{--side:#ff978a;background:#4b2732}
-  #pick .tactics .hero{background:#213b5c}
-  #pick .tactics .friend{--side:#80edc7;background:#143939}
-  #pick .tactics .wild{--side:#e6acff;background:#391f43}
-  #pick .tactics .marked{border-color:var(--side);box-shadow:inset 0 0 9px #ffffff1a}
-  .tactics .caption{font:12px/1.45 system-ui;color:#b6c4e0}
-  @media(max-width:600px){#pick .tactics .square{flex-direction:column;gap:0;height:48px;font-size:10px}#pick .tactics .square span{max-width:100%}#pick .tactics .square img{height:24px;width:24px}}
+  #stage .tactics{position:absolute;inset:78px 6px 46px;display:none;z-index:3;color:#fff;pointer-events:none;grid-template-rows:23px 1fr;font:600 12px system-ui;text-shadow:0 1px 3px black}
+  #stage.fight.pick:not(.bout):not(:has(#cast.go)) .tactics{display:grid}
+  #stage .mapline{display:flex;align-items:center;justify-content:space-between;background:#101526db;border-radius:5px;padding:0 6px;gap:3px;font-size:clamp(10px,2.7vw,12px)}
+  #stage .mapline strong{color:#ffb8aa;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+  #stage .mapline button{background:none;border:0;font:inherit;color:#daeaff;white-space:nowrap;pointer-events:auto}
+  #stage .squares{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:3px;min-height:0;pointer-events:auto}
+  #stage .square{position:relative;padding:0;border:1px solid #c5d5ff55;background:#07112938;border-radius:7px;color:white;min-height:0;min-width:0;overflow:hidden;opacity:1;touch-action:manipulation}
+  #stage .square:disabled{cursor:default}
+  #stage .square small{font:10px monospace;color:#e5efff;position:absolute;left:3px;top:2px;text-shadow:0 1px 2px #000}
+  #stage .walk{background:#10387059;border:1px dashed #c3e5ff}
+  #stage .walk:hover{background:#528fe4a1}
+  #stage .walk i{font:700 19px system-ui;color:#ebf6ff;text-shadow:0 1px 4px #102040}
+  #stage .square:is(.hero,.hostile,.wild,.friend){--side:#90cbff;background:transparent;border-color:var(--side)}
+  #stage .square.hostile{--side:#ff897b}
+  #stage .square.friend{--side:#76f1c5}
+  #stage .square.wild{--side:#d9a9ff}
+  #stage .square.marked{box-shadow:inset 0 0 0 1px var(--side),inset 0 0 14px #ffffff42}
+  #stage .square span{position:absolute;inset:auto 0 3px;background:#080d1cc9;font:600 11px/14px system-ui;color:var(--side);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  #stage .square s{position:absolute;left:0;bottom:0;height:3px;background:var(--side)}
+  #stage.fight:not(.bout) #duo .unit :is(.cap,small){display:none}
+  #stage.fight.pick:has(.squares) #moods{visibility:hidden}
+  #stage.fight:not(.bout){min-height:302px}
+  #stage.fight:not(.bout) #duo{top:78px}
+  #stage.fight:not(.bout) .unit{transition:left .18s ease-out,top .18s ease-out}
+  #stage .square:not(:disabled){cursor:pointer}
+  #stage .mapline span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #stage .square:disabled{color:white;-webkit-text-fill-color:currentColor}
+  #stage .tactics .square small{pointer-events:none}
+  @media(min-height:700px){#stage .mapline{font-size:13px}}
   </style>
-  <div class="mapline"><span>战场 · ${cellName(f.cell)}</span><strong>${esc(goal.nm)} · ${rangeName(f,goal)} ${cellGap(f.cell,goal.cell)}格</strong><button type="button" data-fold>${deck.fold?'展开地图':'收起地图'}</button></div>`+
-    (deck.fold?'':'<div class="squares">'+tiles+'</div><div class="caption">'+esc(chosen.name)+' · '+(steps.length?'点＋移一格，消耗1点':'本轮无法移动')+'　点友方调位，点敌方换目标</div>');
+  <div class="mapline"><span>${esc(chosen.name)} · ${steps.length?"点＋移动 1点":"已就位"}</span><strong>${esc(goal.nm)} · ${rangeName(f,goal)} ${cellGap(f.cell,goal.cell)}格</strong><button type="button" data-fold>${deck.fold?'展开地图':'收起地图'}</button></div>`+
+    (deck.fold?'':'<div class="squares">'+tiles+'</div>');
+  form();
 }
 
 function deck() {
@@ -9185,7 +9203,7 @@ function deck() {
   const box = $('pick'); if (!box.querySelector('.deck')) box.innerHTML = '<div class="deck"></div><button data-all class="all"><b>后面都替我打完</b></button>';
   reel(many ? order.filter(g => G[g].length).map(g => ({ g, n: names[g], c: dot[g] })) : []);
   const d = box.querySelector('.deck');
-  fieldBoard(box,f,L);
+  fieldBoard(f);
   let bar = box.querySelector('.apbar');
   if (!bar) {
     bar = document.createElement('div'); bar.className = 'apbar'; d.before(bar);
@@ -9616,26 +9634,24 @@ function cog(id, q, was) {
   e.style.setProperty('--g', g * 45 + 'deg'); if (was !== undefined && g > was && flashy()) { e.classList.remove('tick'); e.getBoundingClientRect(); e.classList.add('tick'); }
   const h = (q?.l || []).map(([n, p]) => `<em>${esc([...n].length < 6 ? n : n.includes('·') ? n.split('·').pop() : n.slice(0, 4))} <b>${p > 100 ? '免疫' : p > 99 ? '打穿' : `−${p}%`}</b></em>`).join(''); if (t.dataset.h !== h) { t.dataset.h = h; t.innerHTML = h && '<em>适应</em>' + h; }
 }
-// 一边不止一个人就排成 2×2，超过四个排 3×3。靠中间那一列先站，自己永远在最前头
+// 主舞台的单位与特效共用同一套格子坐标。
 function form() {
-  const box = $('duo'), W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
-  const wild = box.querySelector('.wild'), side = W * (wild ? .41 : .48);
-  for (const [sel, left] of [['.unit.me,.unit.pal', 1], ['.unit.foe', 0]]) {
-    const L = [...box.querySelectorAll(sel)], n = L.length, cols = n > 4 ? 3 : 2, rows = Math.max(cols, Math.ceil(n / cols)), cw = side / cols, ch = (H - (left && n > 1 ? 18 : 0)) / rows, cap = left ? 24 : cols > 2 ? 24 : 38;
-    L.forEach((e, i) => {
-      const grid = n > 1, s = e.style; e.classList.toggle('cell', grid); e.classList.toggle('tiny', grid && cols > 2);
-      if (!grid) return ['left', 'top', 'right', 'bottom', 'translate', 'width', '--w'].forEach(k => s.removeProperty(k));
-      const col = Math.floor(i / rows), row = i % rows, w = Math.floor(Math.min(cw - 8, ch - cap, 84)), x = col * cw + (cw - w) / 2 + 3, y = row * ch + Math.max(0, (ch - w - cap) / 2);
-      s.setProperty('--w', w + 'px'); s.width = w + 'px'; s.translate = 'none'; s.right = s.bottom = 'auto'; s.top = y + 'px';
-      s.left = (left ? side - (col + 1) * cw + (cw - w) / 2 + 3 : W - side + col * cw + (cw - w) / 2 - 3) + 'px';
-    });
+  const box=$('duo'), W=box.clientWidth, H=box.clientHeight, cells=form.cells;
+  if(!cells||!W||!H)return;
+  const dx=(W-12+3)/5,dy=(H-23+3)/3;
+  const size=Math.max(18,Math.min(94,Math.floor(dx-14),Math.floor(dy-21)));
+  for(const el of box.querySelectorAll('.unit')){
+    const {at,pal}=el.dataset;
+    const i=at!=null?cells.foes[at]:pal!=null?cells.pals[pal]:el.classList.contains('me')?cells.me:cells.wild;
+    if(!tiles15.includes(i))continue;
+    const x=6+(i%5+.5)*dx-1.5,y=23+(Math.floor(i/5)+.5)*dy-9;
+    el.style.setProperty('--w',size+'px');
+    Object.assign(el.style,{width:size+'px',left:(x-size/2)+'px',top:(y-size/2)+'px',right:'auto',bottom:'auto',translate:'none'});
   }
-  const me = box.querySelector('.unit.me'), mood = $('s-me'), on = me?.classList.contains('cell');
-  // 排成格子以后，自己身上的状态挪到这一边最底下一行
-  if (me) Object.assign(mood.style, on ? { left: '8px', top: `${H - 16}px`, width: `${side}px`, right: 'auto', bottom: 'auto', translate: 'none', textAlign: 'left', whiteSpace: 'nowrap' } : { left: '', top: '', width: '', right: '', bottom: '', translate: '', textAlign: '', whiteSpace: '' });
 }
 addEventListener('resize', () => requestAnimationFrame(form));
 function field(c, f, v) {
+  form.cells=v.cells || mark(f).cells;
   for (const id of [...tamedOf(c), 'k_dog_b', 'k_dog_h', 'k_well']) Fx.warm(id);
   const box = $('duo'), A = f.foes.map((u, i) => i).filter(i => !v.foes[i].off), k = A.length, P = v.pals.map((p, i) => i).filter(i => v.pals[i].hp > 0 || !v.pals[i].off && field.pals?.includes(i) && phase === 'play'), key = [S.id, A.map(i => i + f.foes[i].nm + (v.foes[i].fit ? '*' : '')), P.map(i => v.pals[i].nm || f.pals[i].id), f.pals.length, v.wild ? 'w' : ''].join('|');
   if (field.key === key && box.childElementCount > 1) return form(); field.key = key; field.pals = P;
@@ -10142,15 +10158,7 @@ $('b-again').onclick = () => { if (phase !== 'end') return; busy(); scrollTo({ t
 let held = 0, hold = 0;
 $('pick').onclick = e => {
   if (held) return held = 0; if (phase !== 'pick') return;
-  if (now.step?.key==='act' && e.target.closest('.tactics')) {
-    const b=e.target.closest('button');if(!b||b.disabled)return;
-    if(b.dataset.target!==undefined)return aimAtFoe(+b.dataset.target);
-    if(b.dataset.step && now.step.pick.some(o=>o.walk && o.id===b.dataset.step))return choose(b.dataset.step);
-    if(b.dataset.mover)deck.mover=b.dataset.mover;
-    if(b.hasAttribute('data-fold'))deck.fold=!deck.fold;
-    return deck();
-  }
-  if (now.step?.key === 'act' && e.target.closest('[data-endturn]')) return choose('apEnd');
+    if (now.step?.key === 'act' && e.target.closest('[data-endturn]')) return choose('apEnd');
   const bn = e.target.closest('[data-boon]'), nm = e.target.closest('[data-name]');
   if (bn) { const id = bn.dataset.boon; if (chosen.includes(id)) chosen = chosen.filter(x => x !== id); else if (chosen.length < 3) chosen.push(id); return boons(); }
   if (nm) { if (naming) point(segs[+nm.dataset.name]); const y = $('say').getBoundingClientRect().top; if (y < 0) scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } const tab = e.target.closest('[data-tab]'); if (e.target.closest('[data-all]')) return finishFight();
