@@ -18,7 +18,7 @@ const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parse
 const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, hold: 800 }, { n: '瞬间', ms: 0, hold: 60 }];
 const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
 // RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
-const RULE = 59, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
+const RULE = 60, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
 
 // 这几个转盘接在上一个后面自己转，不用再点
 const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield']);
@@ -264,12 +264,12 @@ const TABS = ['术式', '拳脚', '辅助', '队友', '咒具'];
 function arms() {
   const st = now.step, c = now.c, f = c.st.fight, box = $('pick'), p = st.plan, first = last !== 'act', crowdy = f.foes.filter(u => !u.off).length > 1 || f.pals.some(p => p.hp > 0), heat = f.amber + (f.scale || 0), got = arms.lvl, src = f.amber > (arms.amb || 0) ? 'amber' : 'scale'; clearTimeout(timer); arms.lvl = heat; arms.amb = f.amber;
   last = 'act'; focus = -1; set('pick'); chained = false; $('cast').className = ''; panel(); paint(c); realm(); fall();
-  $('ask').textContent = `还能出${st.left}招，` + (p.call ? `${crowdy ? p.nm : '对手'}要叫出` : crowdy ? `${p.nm}${p.to ? (p.all && p.to === '你' && f.pals.some(p => p.hp > 0) ? '要对所有人' : `要对${p.to}`) + '放' : '要'}` : p.miss ? '对手这一招碰不到你' : '对手要放'); word(p.val ? `${p.n} ${p.val}` : p.n, p.dom ? 12 : 10); $('go').textContent = '替我出招';
+  $('ask').textContent = `剩${apLeft(f)}行动点，` + (p.call ? `${crowdy ? p.nm : '对手'}要叫出` : crowdy ? `${p.nm}${p.to ? (p.all && p.to === '你' && f.pals.some(p => p.hp > 0) ? '要对所有人' : `要对${p.to}`) + '放' : '要'}` : p.miss ? '对手这一招碰不到你' : '对手要放'); word(p.val ? `${p.n} ${p.val}` : p.n, p.dom ? 12 : 10); $('go').textContent = '替我出招';
   if (!c.st.fresh) { const L = f.log.filter(e => e.by && e.k !== 'tick').slice(-2).map(e => brief(c, e)); const told = new Set(f.log.map(e => e.line)), more = c.st.say.filter(x => !told.has(x.t)); say(L.length ? [...more.slice(-1), ...L].slice(-2) : c.st.say.slice(-2)); }
   // 头一回碰上好几个对手，说一声怎么选人
   if (f.foes.filter(u => !u.off).length > 1 && !S.taught) { S.taught = 1; say([{ t: '对面不止一个人，点谁的眼睛，招就打谁。' }], 1, 2); keep(); }
   arms.fresh = new Set(first || !(heat > got) ? [] : st.pick.filter(o => !o.off && o.val && o.g !== 3 && !(o.k === 'amber' && f.amber)).map(o => o.id)); if (first) arms.home = 0; arms.tab = arms.fresh.size ? st.pick.find(o => o.k === src)?.g ?? 0 : arms.home || 0;
-  box.className = 'moves'; deck();
+  deck.ritual = 0; box.className = 'moves'; deck();
   if (first && f.r === 1 && !f.last) document.querySelectorAll('#duo .foe,#duo .pal').forEach((x, i) => { x.style.setProperty('--k', pace() || 1); x.style.setProperty('--d', i * 90 + 'ms'); enterAs(x, x.classList.contains('foe') ? 'in-foe' : 'in-dash', 1100); });
   $('sr').textContent = `轮到你出招，${p.nm}接下来要放${p.n}`;
   if (S.auto) timer = setTimeout(press, [1100, 500, 40][S.spd]);
@@ -283,7 +283,11 @@ function aimAtFoe(i) {
 function deck() {
   deck.sure = '';
   const more = (now.c.arts || []).map(artById), short = a => a.s && a.s.length < a.n.length ? a.s : a.n, beasts = hasArt(now.c, 'shadow'), names = [more.length ? short(now.c.art) : TABS[0], ...TABS.slice(1, 3), beasts ? '式神' : TABS[3], TABS[4], ...more.map(short), '束缚'], VT = 5 + more.length, order = beasts ? [0, 3, ...more.map((_, k) => 5 + k), 4, 1, 2, VT] : [0, ...more.map((_, k) => 5 + k), 4, 1, 2, 3, VT];
-  const L = now.step.pick.map((o, i) => ({ ...o, i })), f = now.c.st.fight, G = names.map((_, g) => L.filter(o => o.g === g)), many = G.filter(l => l.length).length > 1, live = g => G[g]?.some(o => !o.off);
+  const f = now.c.st.fight, L = now.step.pick.map((o, i) => {
+    const extra = o.ap.boost ? deck.ritual || 0 : 0, points = o.ap.cost + extra;
+    return { ...o, i, extra, points, off:o.off || (extra && points > apLeft(f) ? '差' + (points-apLeft(f)) + '点' : ''),
+      val: extra ? o.ap.values[extra] : o.val };
+  }).filter(o => !o.pass), G = names.map((_, g) => L.filter(o => o.g === g)), many = G.filter(l => l.length).length > 1, live = g => G[g]?.some(o => !o.off);
   if (many && !live(arms.tab)) arms.tab = order.find(live) ?? 0;
   // 有急事的那一页点个小点：快不行了或者脑子烧坏了去辅助，黑闪打得出来了去拳脚，刚解锁了去术式，调理好了也去术式
   const red = geared(f) > 0, on = red || hasArt(now.c, 'amber') && f.amber > 0 && !f.burn, has = (g, k) => G[g].some(o => (o.k === k || o.id === k) && !o.off), dot = names.map((_, g) => has(g, 'fire') ? '#FF8A1E' : has(g, 'scale') ? '#FF3B4E' : f.amber < 3 && has(g, 'amber') ? '#5CEBFF' : g === 1 && has(1, 'flash') || g === 4 && has(4, 'flashg') ? '#FF3B30' : g === 2 && (f.hp < f.hpM * .4 && has(2, 'mend') || has(2, 'fix')) ? '#8CF0B0' : g === 3 && beasts && !packOf(f).length && has(3, 'call') ? '#B9B0F0' : 0);
@@ -292,7 +296,33 @@ function deck() {
   const Z = red ? ['#FF3B4E', '#8A2A38'] : ['#5CEBFF', '#2F7F90']; $('pick').style.setProperty('--z', Z[0]); $('pick').style.setProperty('--own', Z[1]);
   const box = $('pick'); if (!box.querySelector('.deck')) box.innerHTML = '<div class="deck"></div><button data-all class="all"><b>后面都替我打完</b></button>';
   reel(many ? order.filter(g => G[g].length).map(g => ({ g, n: names[g], c: dot[g] })) : []);
-  const d = box.querySelector('.deck'); d.style.minHeight = many ? Math.ceil(Math.max(...G.map(g => g.length)) / (innerWidth < 600 ? 3 : 4)) * 62 - 6 + 'px' : ''; d.innerHTML = (many ? G[arms.tab] : L).map(card).join('');
+  const d = box.querySelector('.deck');
+  let bar = box.querySelector('.apbar');
+  if (!bar) {
+    bar = document.createElement('div'); bar.className = 'apbar'; d.before(bar);
+    bar.style.cssText = 'display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:8px 0;color:#EEE;font-size:13px';
+  }
+  const left = apLeft(f), max = f.apMax || 6;
+  bar.innerHTML = '<strong style="color:#E4D5FF">行动 ' + left + '/' + max + '</strong><span aria-hidden="true" style="display:flex;gap:3px">' +
+    Array.from({length:max}, (_,i) => '<i style="width:7px;height:13px;transform:skew(-12deg);background:' + (i < left ? '#B99CFF' : '#3E374D') + '"></i>').join('') +
+    '</span><select aria-label="追加施法" style="background:#201E2C;color:#E4D5FF;border:1px solid #62567F;border-radius:4px;min-height:34px;font-size:13px">' +
+    AP_RITUAL.map((n,i) => '<option value="' + i + '"' + (i === deck.ritual ? ' selected' : '') + '>' + n + (i ? ' +' + i + '点' : '施法') + '</option>').join('') +
+    '</select><button type="button" data-endturn style="margin-left:auto;width:auto;padding:6px 9px;min-height:34px;color:#E4D5FF;border-color:#655578">结束 · 留1</button>' +
+    '<div style="flex-basis:100%;color:#BAAFD2;font-size:12px">' +
+    (f.apCharge ? '蓄力中 · 再点同一招释放，改用其他耗点动作会取消' :
+    deck.ritual ? '攻击术式威力 +' + Math.round((AP_GAIN[deck.ritual]-1)*100) + '% · 紫色数字已含追加消耗' :
+    '紫色为行动点，蓝色为咒力 · 长按招式查看详情') + '</div>';
+  bar.querySelector('select').onchange = e => { deck.ritual = +e.target.value; deck(); };
+  d.style.minHeight = many ? Math.ceil(Math.max(...G.map(g => g.length)) / (innerWidth < 600 ? 3 : 4)) * 81 - 6 + 'px' : '';
+  d.innerHTML = (many ? G[arms.tab] : L).map(card).join('');
+  for (const b of d.querySelectorAll('[data-i]')) {
+    const item = L.find(o => o.i === +b.dataset.i);
+    b.style.height = '75px';
+    const tag = document.createElement('div');
+    tag.style.cssText = 'color:#CEB6FF;font-size:12px;line-height:16px;white-space:nowrap';
+    tag.textContent = (item.ap.charge ? '蓄力 ' + left + '/' + item.ap.full : (item.ap.ready ? '释放 ' : '') + item.points + '点') + (item.extra ? ' · ' + AP_RITUAL[item.extra] : item.ap.rank ? ' · ' + item.ap.rank : '');
+    b.append(tag);
+  }
 }
 // 招式分类那一排：一行写不下就左右滑着看，点哪个选哪个，选中的会自己挪到中间。哪一头还有没露出来的，哪一头就淡下去
 const edges = w => { w.classList.toggle('l', w.scrollLeft > 4); w.classList.toggle('r', w.scrollLeft < w.scrollWidth - w.clientWidth - 4); };
@@ -780,7 +810,7 @@ let fade = 0;
 function duel(c, id, name) {
   const f = c.st.fight, live = !id, u = live && f.foes[f.at], foe = foeOf(c, id || u.id), F = id ? fpow(foe) : u.F, help = live ? f.pals.filter(p => p.hp > 0).map(p => p.nm) : allies(c, [id]).map(a => WHO[a.id].n), t = foeGrade(id || u.id);
   cell('d-foe', name || (live ? u.nm : foe.nm), t); cell('d-lv', TIER[t], t);
-  const K = live && kit(c), T = live && tempoOf(K, f); cell('d-val', live ? `你${T.more ? '最多' : ''}${T.me}招，对手${T.foe}招` : null, 8);
+  const K = live && kit(c), T = live && tempoOf(K, f); cell('d-val', live ? `你${apLeft(f)}行动点，对手${T.foe}招` : null, 8);
   cell('d-ally', help.length ? help[0] + (help.length > 1 ? (help.length < 3 && live ? '、' + help[1] : `等${help.length}${live && f.pals.every(p => SK[p.id]) ? '只' : '个'}`) : '') : '没有', help.length ? 7 : 1);
   const l = rctLv(c); cell('d-rct', l ? TIER[l] : '不会', l || 1); $('d-rct').firstElementChild.textContent = c.kind.id === 'curse' ? '再生' : '反转';
   if (live) { const box = $('f-foe'); box.textContent = ''; for (const o of K.foes[f.at].his) { if (o.spare || o.ten && !f.ten || o.call && !makoWaits(f)) continue; const e = document.createElement('span'), v = document.createElement('i'); e.textContent = o.n; v.textContent = (o.heal || o.call ? '' : o.base) + (o.wide ? '群' : ''); e.append(v); e.style.color = tint(o.t); if (u.cd[o.id] > 0 || o.tech && u.burn || o.dom && u.burn || o.fire && f.slit !== 3) e.style.opacity = .4; box.append(e); } }
@@ -1171,7 +1201,7 @@ for (const id of ['r-rct', 'd-rct']) { $(id).onclick = mendPage; $(id).onkeydown
 $('b-menu').onclick = () => { if (S.auto) return $('b-auto').onclick(); $('menu').hidden = false; $('b-menu').setAttribute('aria-expanded', true); };
 document.addEventListener('pointerdown', e => { if (!$('menu').hidden && !e.target.closest('#menu,#b-menu')) shut(); });
 document.querySelectorAll('dialog:not(#start)').forEach(d => d.onclick = e => { const b = d.getBoundingClientRect(); if (e.target.closest('[data-close]') || e.target === d && (e.clientX < b.left || e.clientX > b.right)) d.close(); });
-$('past-b').onclick = e => { const b = e.target.closest('[data-id]'), o = b && PAST.find(r => String(r.id) === b.dataset.id); if (!o) return; if (o.id === S.id && S.on && !now.c.st?.end) return $('past').close(); busy(); S.auto = false; label(); $('wheel').classList.remove('swap'); S.id = o.id; S.luck = o.luck; S.boon = o.boon || []; S.wish = undefined; S.hero = o.h; S.base = o.p || o.b || o.h; S.on = !!(o.p || o.b); S.picks = []; if (o.p && o.rule !== RULE) S.base = renew(JSON.parse(JSON.stringify(o.p)), 0); redo(); keep(); $('past').close(); show(); scrollTo(0, 0); };
+$('past-b').onclick = e => { const b = e.target.closest('[data-id]'), o = b && PAST.find(r => String(r.id) === b.dataset.id); if (!o) return; if (o.id === S.id && S.on && !now.c.st?.end) return $('past').close(); busy(); S.auto = false; label(); $('wheel').classList.remove('swap'); S.id = o.id; S.luck = o.luck; S.boon = o.boon || []; S.wish = undefined; S.hero = o.h; S.base = o.p || o.b || o.h; S.on = !!(o.p || o.b); S.picks = []; if (o.p && o.rule !== 59 && o.rule !== RULE) S.base = renew(JSON.parse(JSON.stringify(o.p)), 0); redo(); keep(); $('past').close(); show(); scrollTo(0, 0); };
 async function copy(b, t) {
   try { await navigator.clipboard.writeText(t); b.textContent = '已复制'; }
   catch { const p = $('paper'); p.hidden = false; p.value = t; p.focus(); p.select(); b.textContent = '请手动复制'; }
@@ -1182,13 +1212,17 @@ $('b-again').onclick = () => { if (phase !== 'end') return; busy(); scrollTo({ t
 let held = 0, hold = 0;
 $('pick').onclick = e => {
   if (held) return held = 0; if (phase !== 'pick') return;
+  if (now.step?.key === 'act' && e.target.closest('[data-endturn]')) return choose('apEnd');
   const bn = e.target.closest('[data-boon]'), nm = e.target.closest('[data-name]');
   if (bn) { const id = bn.dataset.boon; if (chosen.includes(id)) chosen = chosen.filter(x => x !== id); else if (chosen.length < 3) chosen.push(id); return boons(); }
   if (nm) { if (naming) point(segs[+nm.dataset.name]); const y = $('say').getBoundingClientRect().top; if (y < 0) scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } const tab = e.target.closest('[data-tab]'); if (e.target.closest('[data-all]')) return finishFight();
   if (tab) return toTab(+tab.dataset.tab);
   const to = e.target.closest('[data-to]'); if (to) return to.disabled ? 0 : queue(+to.dataset.to);
   const b = e.target.closest('[data-i]'); if (!b) return; clearTimeout(timer); const st = now.step, o = st.pick[b.dataset.i];
-  if (st.key === 'act') { if (o.off) return; if (o.risk && deck.sure !== o.id) { deck.sure = o.id; b.classList.add('sure'); b.querySelector('small').textContent = '再点一次'; return say([{ t: o.tip + '。真要叫它就再点一次。', k: 'foe' }]); } if (o.fuseAsk) return fuseOpen(); return choose(o.id); } const s = !o.via && segs.find(s => s.o.id === o.id); if (s) spin(s, o); else land(st, null, o, true);
+  if (st.key === 'act') { if (o.off) return; if (o.risk && deck.sure !== o.id) { deck.sure = o.id; b.classList.add('sure'); b.querySelector('small').textContent = '再点一次'; return say([{ t: o.tip + '。真要叫它就再点一次。', k: 'foe' }]); } if (o.fuseAsk) return fuseOpen();
+    const extra = o.ap.boost ? deck.ritual || 0 : 0, f = now.c.st.fight;
+    if (extra && o.ap.cost + extra > apLeft(f)) return;
+    return choose(o.id + (extra ? '@' + f.at + '@' + extra : '')); } const s = !o.via && segs.find(s => s.o.id === o.id); if (s) spin(s, o); else land(st, null, o, true);
 };
 $('pick').onpointerdown = e => {
   held = 0; clearTimeout(hold); const b = e.target.closest('.deck [data-i]'); if (!b || phase !== 'pick') return;
@@ -1202,7 +1236,7 @@ let wide = 0;
 const ro = new ResizeObserver(() => { const w = $('stage').clientWidth * 1e4 + $('stage').clientHeight; if (w === wide || !now) return; wide = w; scenery(); Realm.size(); Fx.size(); fall(); spare = null; draw(); });
 
 function open(s) {
-  if (s) { const { at, rule, ...x } = s; S = { ...S, ...x, auto: false }; const j = at ? at.log?.length && at : S.on ? S.base : null; if (j && rule !== RULE) { S.base = renew(j, 0); S.picks = []; } }
+  if (s) { const { at, rule, ...x } = s; S = { ...S, ...x, auto: false }; const j = at ? at.log?.length && at : S.on ? S.base : null; if (j && rule !== 59 && rule !== RULE) { S.base = renew(j, 0); S.picks = []; } }
   redo(); S.picks = S.picks.slice(0, now.used);
   scenery(); label(); show(); ro.observe($('stage'));
   document.fonts?.load('20px Zhouci', '布').catch(() => {});
