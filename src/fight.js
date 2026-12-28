@@ -281,10 +281,9 @@ function myMoves(c) {
       if (art === 'amber' && (endless(c) || f.amber || !c.st.tags.has('last'))) BEAST.forEach(([n, d, p, x], i) => put('b' + i, n, d, p, x));
     });
     for (const k of ['ext', 'max', 'rev']) if (owns(c, k) && !own.has(k)) { if (c.art.id === 'infinity' && (k === 'ext' || k === 'max')) {
-      // 保留抽到的两项技巧及原来的独立技能 ID。牵引只移动既有行动。
-      const wide = k === 'max', label = wide ? '苍·最大输出' : '苍·牵引';
-      add(k, label, wide ? '苍在敌阵中央坍缩，将敌人拖向同一点' : '用苍拉偏目标的重心', SKILL_MOVE[k][2],
-        { wide, pull:1, c:TINT.infinity });
+      // 最大输出是苍的咏唱效果。扩张术式仍单独提供牵引。
+      if(k==='max')continue;
+      add(k,'苍·牵引','用苍拉偏目标的重心',SKILL_MOVE[k][2],{wide:false,pull:1,c:TINT.infinity});
       continue;
     }
     const m = SKILL_MOVE[k], nm = c.art[k]; add(k, nm ? m[0] + '·' + nm : m[0], m[1], m[2], c.art.id === 'blood' ? { blood: 2 } : 0); }
@@ -570,6 +569,7 @@ const contactMove=o=>!!(o.base&&!o.dom&&!o.wide&&!o.world&&!o.call&&!o.heal&&!o.
 const pinnedHere=(f,u)=>u.pinUntil>=f.r;
 function approachPlan(f,u,t,o) {
   if(!contactMove(o)||cellGap(u.cell,t.cell)<=1)return null;
+  if(u.stay)return {wait:true,name:'留守'};
   const path=pinnedHere(f,u)?null:walkPath(f,u,t);
   const reach=o.n==='直撞'?4:1;
   return {cell:path?.[Math.min(path.length,reach)-1],wait:!path||path.length>reach,
@@ -579,7 +579,9 @@ function fieldSteps(f){
   if(!apLeft(f))return [];
   const all=fieldUnits(f),busy=new Set(all.map(a=>a.u.cell)),steps=[];
   for(const a of all) {
-    if(a.enemy!==undefined||a.key==='wild'||a.u.walked===f.r||pinnedHere(f,a.u))continue;
+    if(a.enemy!==undefined||a.key==='wild')continue;
+    if(a.pal!==undefined)steps.push({id:'position_'+a.key+'_'+(a.u.stay?'auto':'stay'),walk:a.key,order:a.u.stay?'auto':'stay',n:a.u.stay?'自动跟进':'原地留守',ap:{cost:0},w:1});
+    if(pinnedHere(f,a.u))continue;
     for(const cell of adjacentTiles(a.u.cell)) if(!busy.has(cell))
       steps.push({id:'walk_'+a.key+'_'+cell,walk:a.key,cell,n:'移至'+cellName(cell),ap:{cost:1},w:1});
   }
@@ -588,8 +590,15 @@ function fieldSteps(f){
 function takeStep(K,f,o,log){
   const actor=fieldUnits(f).find(a=>a.key===o.walk);
   if(!actor||!fieldSteps(f).some(s=>s.id===o.id))throw Error('无法移动到这里');
-  actor.u.walked=f.r; actor.u.cell=o.cell;f.ap=apLeft(f)-1;
-  const x=[];if(f.apCharge){delete f.apCharge;x.push('移动中断了蓄力')}
+  if(o.order){
+    actor.u.stay=o.order==='stay';
+    if(log)log.push({by:'me',id:o.id,n:o.n,d:'指挥'+actor.name+o.n,k:'ward',t:5,x:[],hits:[],s:mark(f)});
+    return 0;
+  }
+  actor.u.cell=o.cell;
+  if(actor.pal!==undefined)actor.u.stay=true;
+  f.ap=apLeft(f)-1;
+  const x=[];if(actor.u===f && f.apCharge){delete f.apCharge;x.push('移动中断了蓄力')}
   if(log)log.push({by:'me',id:o.id,n:'移动',d:(actor.u===f?'':'指挥'+actor.name)+'移至'+cellName(o.cell),k:'ward',t:5,x,hits:[],s:mark(f)});
   return apFinish(K,f,log,false);
 }
@@ -982,7 +991,7 @@ const inPack = (f, id) => f.pals.some(p => p.id === id && p.hp > 0 && !p.off);
 const jam = (f, i) => { let k = -1; f.q.forEach((s, j) => { if (s.startsWith('f' + i)) k = j; }); if (k >= 0) f.q.splice(k, 1); else f.foes[i].numb = Math.max(1, f.foes[i].numb); };
 // 式神各有各的特性，打在这个人身上再重多少
 const zeal = (p, o, u) => p.trait === 'core' ? 1 + Math.min(.4, .08 * (p.turns || 0)) : has(p, 'k_tiger') ? 1 + .6 * (1 - u.hp / u.hpM) : p.id === 'k_agito' ? 1 + .4 * (1 - u.hp / u.hpM) : has(p, 'k_ox') && o.n === '直撞' ? 1 + .25 * Math.min(2, p.run || 0) : p.id === 'mahoraga' ? (1 + .1 * p.spin) : 1;
-const palPick = (K, f, p) => { let o = null, bv = -1; for (const m of K.pal(p)) { if (p.cd[m.id] > 0) continue; const v = m.base * (m.id === p.last && p.core !== 'memory' ? .8 : 1) * (m.wide && foesUp(f).length > 1 ? 1.4 : 1); if (v > bv) { bv = v; o = m; } } return o || K.pal(p)[0]; };
+const palPick = (K, f, p) => { let o = null, bv = -1; for (const m of K.pal(p)) { if (p.cd[m.id] > 0 || p.stay && contactMove(m) && cellGap(p.cell,aimAt(f).cell)>1) continue; const v = m.base * (m.id === p.last && p.core !== 'memory' ? .8 : 1) * (m.wide && foesUp(f).length > 1 ? 1.4 : 1); if (v > bv) { bv = v; o = m; } } return o || (p.stay ? K.pal(p).find(contactMove) : null) || K.pal(p)[0]; };
 const palStop = (f, p, o, u) => walled(u) && !(PIERCE.has(o.n) || p.learn && p.turn > 1);
 // 招式优先于施术者。状态存在受击者身上，所有阵营都用同一套相克规则。
 const affinityMoves = {
@@ -1092,6 +1101,11 @@ function palAct(K, f, i, log, fall) {
   if(path){
     if(path.cell!==undefined) p.cell=path.cell;
     if(path.wait){
+      if(p.stay){
+        for(const k in p.cd)if(p.cd[k])p.cd[k]--;
+        if(log)log.push({by:'pal',i,n:'留守',d:'守在'+cellName(p.cell)+'，目标不在近战范围内',k:'ward',t:5,x:[],hits:[],pop:[],s:mark(f)});
+        return;
+      }
       if(log)log.push({by:'pal',i,n:path.name,d:path.cell===undefined?'未能接近目标':'向目标靠近一格',k:'ward',t:5,x:[],hits:[],pop:[],s:mark(f)});
       return;
     }
@@ -1404,7 +1418,8 @@ const take1 = (K, f, id, log) => { fzOn(K, id); const o = K.on[id], rival = o.do
   if (a.cost || o.ar === 'frame') f.apFrame = o.ar === 'frame' ? f.r : 0;
   K.spentMove = id; K.paidAP = a.cost;
   const start = log?.length || 0;
-  if (boost) K.on[id] = { ...o, base: Math.round(o.base * AP_GAIN[boost]) };
+  if (boost) K.on[id] = { ...o, base: Math.round(o.base * AP_GAIN[boost]),
+    ...(o.n0==='苍' && boost>=2 ? {full:'苍·最大输出',pull:1,d:'咏唱后将苍的引力提升到最大，扯乱敌方阵形'} : {}) };
   if(a.walk) f.cell=a.route[a.walk-1];
   act(K, f, id, log);
   if(a.walk && log?.[start]) log[start].x.unshift('接近'+a.walk+'格，消耗'+a.walk+'点行动');
@@ -1484,7 +1499,8 @@ function menu(c, K, f) {
     if (o.slit && K.fire) tip.push(u.slit === 3 ? '已经调理好了' : `调理还差${['解和捌', '捌', '解'][u.slit]}`);
     if (o.base) { const a = myAffinity(K, f, o); tip.push(a + '属性' + (elementTips[a] ? '，' + elementTips[a] : '')); }
     if (o.bindShadow) tip.push(pinTip);
-    if (o.pull) tip.push((o.id==='max'?'极之番':'扩张术式')+'。若本轮还可行动，将命中目标插在你两次行动之间的第一招延后至你下次出手后。每个目标每轮限一次');
+    if(o.n0==='苍')tip.push('咏唱或完整仪式触发最大输出，群体牵引并延后敌方行动');
+    if (o.pull) tip.push('扩张术式'+'。若本轮还可行动，将命中目标插在你两次行动之间的第一招延后至你下次出手后。每个目标每轮限一次');
     if (o.ar==='infinity' && ['苍','赫'].includes(o.n0)) tip.push('命中后为茈积蓄一份对应术式，同色不叠加');
     if (o.ar==='infinity' && o.n0==='虚式·茈') tip.push('释放后清空苍与赫。无需先放两招也能释放');
     if (linkTip[o.join]) tip.push(linkTip[o.join]);
@@ -1515,7 +1531,7 @@ function menu(c, K, f) {
       const hit = i ? power1(K, f, { ...o, base: Math.round(o.base * m) }, u, n) : raw;
       return Math.min(hit, top) + Math.min(boltOf(K, f, o, Math.min(hit, top)), topOf(u));
     });
-    L.push({ ap, risk: o.wild && !wallUp(f) ? 1 : 0, fuseAsk: o.fuseAsk, id: o.id, way: wayNow(f, o), n: o.n, t: o.t, w: 1, val: Math.min(raw, top) + Math.min(boltOf(K, f, o, Math.min(raw, top)), topOf(u)), cost, off, tip: tip.join('，'), up, k: o.k, held: o.hold && f.hold ? 1 : 0, tie: !off && tied(f, o) ? 1 : 0, lvl: o.lvl, domainPower: o.dom ? (o.inv === 1.2 ? 1.5 : o.inv ? 2 : 1) : 0, s: nick(o.n), g: groupOf(o), all, one: !!o.base && !all, pay: off || !q ? '' : q.life ? '命' : q.make ? '造血' : '袋', tag: off ? '' : tagOf(K, f, o, ch), volt: ch && u.volt < VOLT ? `电荷+${Math.min(ch, VOLT - u.volt)}${full ? '，电麻' : ''}` : '' });
+    L.push({ ap, chantBlue:o.n0==='苍', risk: o.wild && !wallUp(f) ? 1 : 0, fuseAsk: o.fuseAsk, id: o.id, way: wayNow(f, o), n: o.n, t: o.t, w: 1, val: Math.min(raw, top) + Math.min(boltOf(K, f, o, Math.min(raw, top)), topOf(u)), cost, off, tip: tip.join('，'), up, k: o.k, held: o.hold && f.hold ? 1 : 0, tie: !off && tied(f, o) ? 1 : 0, lvl: o.lvl, domainPower: o.dom ? (o.inv === 1.2 ? 1.5 : o.inv ? 2 : 1) : 0, s: nick(o.n), g: groupOf(o), all, one: !!o.base && !all, pay: off || !q ? '' : q.life ? '命' : q.make ? '造血' : '袋', tag: off ? '' : tagOf(K, f, o, ch), volt: ch && u.volt < VOLT ? `电荷+${Math.min(ch, VOLT - u.volt)}${full ? '，电麻' : ''}` : '' });
   }
   L.push(...fieldSteps(f));
   L.push({id:'apEnd',n:'结束行动',s:'结束行动',w:1,g:2,t:5,k:'ward',tip:'保留一点到下轮',pass:1,ap:{cost:0}});

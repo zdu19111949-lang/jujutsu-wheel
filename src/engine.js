@@ -213,7 +213,7 @@ function skillPool(c) {
     domain: isArt(c) && ctl >= (has('barrier') ? 3 : 5) ? up(ctl, .5, 7) * (has('barrier') ? 3 : has('veil') ? 1.3 : 1) : 0,
     open: has('domain') && ctl >= 8 ? 1 : 0, barrier: ctl >= 6 ? has('domain') ? 1 : .5 : 0,
     repair: has('rct') && has('domain') && ctl >= 8 ? 1 : 0,
-    max: isArt(c) && ctl >= 5 ? up(ctl, .3, 7) : 0,
+    max: isArt(c) && c.art.id!=='infinity' && ctl >= 5 ? up(ctl, .3, 7) : 0,
     ext: isArt(c) ? up(gift, .15, 6) : 0,
     golem: c.art?.id === 'puppetry' ? 3 : 1,
     science: b === 'elder' ? 1.5 : 1,
