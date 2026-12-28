@@ -9946,6 +9946,7 @@ const fighting = () => !!now.c.st?.fight && (now.step?.key === 'act' || now.step
 const foeHex = f => { const [b, o, t, a, e, g] = f.v; return { v: [o, t, a, e, g, b], c: '#FF3B30' }; };
 function panel() {
   const on = fighting() || phase === 'spin' && now.step?.key === 'foe', f = fighting();
+  $('town').hidden = !!f;
   $('facts').hidden = on; $('duel').hidden = !on; $('know').hidden = f; $('theirs').hidden = !f; if (f) $('kit').hidden = $('toys').hidden = true;
   if (f !== arena) { arena = f; $('stage').classList.toggle('fight', f); if (!f) { gauge.was = null; field.key = ''; $('stage').classList.remove('team', 'mob', 'third'); document.documentElement.classList.remove('crowd'); draw(); realm(1); } }
   gauge(); anvil();
