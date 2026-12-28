@@ -268,7 +268,9 @@ function arms() {
   if (!c.st.fresh) { const L = f.log.filter(e => e.by && e.k !== 'tick').slice(-2).map(e => brief(c, e)); const told = new Set(f.log.map(e => e.line)), more = c.st.say.filter(x => !told.has(x.t)); say(L.length ? [...more.slice(-1), ...L].slice(-2) : c.st.say.slice(-2)); }
   // 头一回碰上好几个对手，说一声怎么选人
   if (f.foes.filter(u => !u.off).length > 1 && !S.taught) { S.taught = 1; say([{ t: '点地图上的敌人切换攻击目标。' }], 1, 2); keep(); }
-  arms.fresh = new Set(first || !(heat > got) ? [] : st.pick.filter(o => !o.off && o.val && o.g !== 3 && !(o.k === 'amber' && f.amber)).map(o => o.id)); if (first) arms.home = 0; arms.tab = arms.fresh.size ? st.pick.find(o => o.k === src)?.g ?? 0 : arms.home || 0;
+  arms.fresh = new Set(first || !(heat > got) ? [] : st.pick.filter(o => !o.off && o.val && o.g !== 3 && !(o.k === 'amber' && f.amber)).map(o => o.id)); if(first){arms.tab=0;arms.seen=new Set()}
+  arms.seen ||= new Set();
+  for(const o of st.pick)if(Number.isInteger(o.g))arms.seen.add(o.g);
   deck.mover='me'; deck.domainPower={}; deck.ritual = 0; box.className = 'moves'; deck();
   if (first && f.r === 1 && !f.last) document.querySelectorAll('#duo .foe,#duo .pal').forEach((x, i) => { x.style.setProperty('--k', pace() || 1); x.style.setProperty('--d', i * 90 + 'ms'); enterAs(x, x.classList.contains('foe') ? 'in-foe' : 'in-dash', 1100); });
   $('sr').textContent = `轮到你出招，${p.nm}接下来要放${p.n}`;
@@ -299,6 +301,8 @@ function fieldBoard(f) {
   };
   const all=fieldUnits(f), goal=aimAt(f), chosen=all.find(a=>a.key===deck.mover)||all[0];
   const steps=now.step.pick.filter(o=>o.walk===chosen.key);
+  const danger=f.meteors||[],warnings=danger.map(m=>(m.by==='foe'?'敌':'我')+'·陨 '+cellName(m.cell)+' '+(m.due===f.r?'本':'下')+'轮末').join('　');
+  const showGrid=!deck.fold||danger.length;
   const tiles=battleTiles.map(i=>{
     const a=all.find(t=>t.u.cell===i),step=steps.find(t=>t.cell===i);
     if(!a)return '<button type="button" class="square '+(step?'walk':'')+'" '+(step?'data-step="'+step.id+'"':'disabled')+' aria-label="'+(step?'移动到':'空地')+cellName(i)+'">'+(step?'<i>＋</i>':'')+'<small>'+cellName(i)+'</small></button>';
@@ -342,10 +346,47 @@ function fieldBoard(f) {
   #stage .mapline span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #stage .square:disabled{color:white;-webkit-text-fill-color:currentColor}
   #stage .tactics .square small{pointer-events:none}
+  #stage .tactics .square.crater{--hot:#ffb347;box-shadow:inset 0 0 0 2px var(--hot),inset 0 0 24px #ff902377;background-image:repeating-linear-gradient(135deg,#ff962228 0 5px,transparent 5px 11px)}
+  #stage .tactics .square.danger{--hot:#ff6555;box-shadow:inset 0 0 0 2px var(--hot),inset 0 0 30px #ff392899}
+  #stage .rockmark{position:absolute;right:2px;top:1px;padding:0 2px;background:#2f1013;color:var(--hot);border-radius:3px;font:900 12px/15px system-ui;pointer-events:none}
+  #stage .mapline:has([data-fold][hidden]) strong{overflow:auto;text-overflow:clip;color:#ffd3a9}
+  #stage .mapline button[hidden]{display:none}
+  #pick.moves,#pick.moves .reel,#pick.moves .deck{min-width:0;max-width:100%}
+  #pick.moves .deck .off :is(b,small){color:#a3a8bb}
+  @media(max-width:919px){
+    #stage.fight:has(.tactics){position:relative!important;top:auto;z-index:1}
+    #pick.moves .deck button{scroll-margin-top:108px}
+    #pick.moves .apbar{scroll-margin-top:108px}
+  }
+  @media(max-width:919px),(pointer:coarse){
+    #pick.moves .reel{display:flex;flex-wrap:wrap;overflow:visible;mask-image:none;-webkit-mask-image:none;gap:4px;position:sticky;top:0;z-index:4;background:#08090e;padding:4px 0}
+    #pick.moves .reel button{flex:1 0 auto;padding:0 7px;min-width:48px;max-width:100%;height:42px;font-size:14px;line-height:40px;touch-action:manipulation;background:#171922;color:#bec5d5;border-radius:6px}
+    #pick.moves .reel button[aria-selected=true]{background:#38232d;color:#fff;border-color:#ff5547}
+    #pick.moves .reel u{top:4px;right:3px;width:5px;height:5px}
+    #pick.moves .deck{grid-template-columns:repeat(3,minmax(0,1fr))}
+    #pick.moves .deck button{min-width:0}
+    #pick.moves .deck button>div{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  }
   @media(min-height:700px){#stage .mapline{font-size:13px}}
   </style>
-  <div class="mapline"><span>${esc(chosen.name)} · ${steps.length?"点＋移动 1点":"已就位"}</span><strong>${esc(goal.nm)} · ${rangeName(f,goal)} ${cellGap(f.cell,goal.cell)}格</strong><button type="button" data-fold>${deck.fold?'展开地图':'收起地图'}</button></div>`+
-    (deck.fold?'':'<div class="squares">'+tiles+'</div>');
+  <div class="mapline"><span>${esc(chosen.name)} · ${steps.length?"点＋移动 1点":"已就位"}</span><strong>${danger.length?'十字落点':esc(goal.nm)+' · '+rangeName(f,goal)+' '+cellGap(f.cell,goal.cell)+'格'}</strong><button type="button" data-fold ${danger.length?'hidden':''}>${deck.fold?'展开地图':'收起地图'}</button></div>`+
+    (showGrid?'<div class="squares">'+tiles+'</div>':'');
+  if(danger.length){
+    const row=map.querySelector('.mapline');
+    row.querySelector('strong').textContent=warnings;
+    row.querySelector('span').textContent='陨 · 十字范围';
+    row.title=warnings;
+    map.querySelectorAll('.square').forEach((b,i)=>{
+      const list=danger.filter(m=>inCrater(m.cell,i));
+      if(!list.length)return;
+      const hostile=list.some(m=>m.by==='foe'),center=list.some(m=>m.cell===i);
+      b.classList.add('crater',hostile?'danger':'strike');
+      const label=(hostile?'敌方':'我方')+'陨'+(center?'落点':'范围');
+      b.setAttribute('aria-label',b.getAttribute('aria-label')+' · '+label);
+      b.title=label+' · '+cellName(i);
+      b.insertAdjacentHTML('beforeend','<b class="rockmark">'+(center?'陨':'◆')+'</b>');
+    });
+  }
   form();
 }
 
@@ -358,15 +399,15 @@ function deck() {
       val: extra ? o.ap.values[extra] : o.val };
   }).filter(o => !o.pass && !o.walk);
   const domains=cards.filter(o=>o.domainPower), power=deck.domainPower ||= {};
-  const L=cards.filter(o=>!o.domainPower || o.domainPower===(domains.some(t=>t.g===o.g && t.domainPower===power[o.g]) ? power[o.g] : 1)), G = names.map((_, g) => L.filter(o => o.g === g)), many = G.filter(l => l.length).length > 1, live = g => G[g]?.some(o => !o.off);
-  if (many && !live(arms.tab)) arms.tab = order.find(live) ?? 0;
+  const L=cards.filter(o=>!o.domainPower || o.domainPower===(domains.some(t=>t.g===o.g && t.domainPower===power[o.g]) ? power[o.g] : 1)), G = names.map((_, g) => L.filter(o => o.g === g)), pages=order.filter(g=>G[g].length || arms.seen?.has(g)), many=pages.length>1;
+  if (!pages.includes(arms.tab)) arms.tab=pages[0]??0;
   // 有急事的那一页点个小点：快不行了或者脑子烧坏了去辅助，黑闪打得出来了去拳脚，刚解锁了去术式，调理好了也去术式
   const red = geared(f) > 0, on = red || hasArt(now.c, 'amber') && f.amber > 0 && !f.burn, has = (g, k) => G[g].some(o => (o.k === k || o.id === k) && !o.off), dot = names.map((_, g) => has(g, 'fire') ? '#FF8A1E' : has(g, 'scale') ? '#FF3B4E' : f.amber < 3 && has(g, 'amber') ? '#5CEBFF' : g === 1 && has(1, 'flash') || g === 4 && has(4, 'flashg') ? '#FF3B30' : g === 2 && (f.hp < f.hpM * .4 && has(2, 'mend') || has(2, 'fix')) ? '#8CF0B0' : g === 3 && beasts && !packOf(f).length && has(3, 'call') ? '#B9B0F0' : 0);
   // 咒力后面跟着“袋”“命”“造血”的，名字多让出那几个字的位置，不然咒力会折成两行
   const card = o => `<button data-i="${o.i}" class="${o.k === 'vow' ? 'vow ' : ''}${o.off ? 'off' : ['amber', 'scale', 'fire'].includes(o.k) || o.held || o.tie || on && o.val && o.g !== 3 ? 'own' : ''}${arms.fresh.has(o.id) ? ' new' : ''}" style="--n:${[...o.s].reduce((n, x) => n + (x < '\u2000' ? .6 : 1), 0)}${o.pay ? `;--em:${Math.ceil(String(o.cost).length * 7.2 + o.pay.length * 12 + 8)}px` : ''}${{ scale: ';--own:#B8323F', amber: ';--own:#2F7F90', fire: ';--own:#C4600E' }[o.k] || (o.held || o.tie ? ';--own:#4A63D6' : '')}"><span><b>${esc(o.s)}</b>${o.off || !o.cost ? '' : `<em>${o.cost}${o.pay ? `<u>${o.pay}</u>` : ''}</em>`}</span><span>` + (o.off ? `<small>${esc(o.off)}</small>` : `<i style="color:${on && o.val && o.g !== 3 && o.k !== 'amber' ? (red ? '#FF7583' : '#5CEBFF') : tint(Math.max(5, o.t))}">${o.val || o.up || ''}${o.val ? `<sup${o.all ? '>群' : ' class="one">单'}</sup>` : ''}</i><small>${esc(o.tag)}</small>`) + '</span></button>';
   const Z = red ? ['#FF3B4E', '#8A2A38'] : ['#5CEBFF', '#2F7F90']; $('pick').style.setProperty('--z', Z[0]); $('pick').style.setProperty('--own', Z[1]);
   const box = $('pick'); if (!box.querySelector('.deck')) box.innerHTML = '<div class="deck"></div><button data-all class="all"><b>后面都替我打完</b></button>';
-  reel(many ? order.filter(g => G[g].length).map(g => ({ g, n: names[g], c: dot[g] })) : []);
+  reel(many ? pages.map(g => ({ g, n: names[g], c: dot[g] })) : []);
   const d = box.querySelector('.deck');
   fieldBoard(f);
   let bar = box.querySelector('.apbar');
@@ -422,14 +463,17 @@ function deck() {
     label.append(sel);bar.append(label);
   }
   d.style.minHeight = many ? Math.ceil(Math.max(...G.map(g => g.length)) / (innerWidth < 600 ? 3 : 4)) * 81 - 6 + 'px' : '';
-  d.innerHTML = (many ? G[arms.tab] : L).map(card).join('');
+  const page=many?G[arms.tab]:L;
+  d.innerHTML=page.map(card).join('');
+  if(!page.length)d.innerHTML='<p style="grid-column:1/-1;color:#b4bbcd;padding:12px 0">当前没有符合条件的招式</p>';
+  else if(page.every(o=>o.off))d.insertAdjacentHTML('afterbegin','<div role="status" style="grid-column:1/-1;color:#b4bbcd;font-size:12px">本页暂无可用招式，长按可查看详情</div>');
   for (const b of d.querySelectorAll('[data-i]')) {
     const item = L.find(o => o.i === +b.dataset.i);
     b.style.height = '75px';
     const tag = document.createElement('div');
     tag.style.cssText = 'color:#CEB6FF;font-size:12px;line-height:16px;white-space:nowrap';
     tag.textContent = item.ap.charge ? (item.off ? '共需'+item.ap.full+'点' : '蓄力 '+left+' → '+(item.ap.full-left)+'点') :
-      (item.ap.ready ? '释放 ' : '') + item.points + '点' + (item.ap.walk ? ' 含移'+item.ap.walk : item.extra ? ' · ' + AP_RITUAL[item.extra] : item.ap.rank ? ' · ' + item.ap.rank : '');
+      (item.ap.ready ? '释放 ' : '') + item.points + '点' + (isMeteor(item)?' · 下轮末十字':item.ap.walk ? ' 含移'+item.ap.walk : item.extra ? ' · ' + AP_RITUAL[item.extra] : item.ap.rank ? ' · ' + item.ap.rank : '');
     tag.style.fontSize='min(12px, 12cqi)';
     if (item.ap.charge) b.title='现在投入行动点，下轮补足后释放，咒力在释放时扣除';
     b.append(tag);
@@ -438,18 +482,18 @@ function deck() {
 // 招式分类那一排：一行写不下就左右滑着看，点哪个选哪个，选中的会自己挪到中间。哪一头还有没露出来的，哪一头就淡下去
 const edges = w => { w.classList.toggle('l', w.scrollLeft > 4); w.classList.toggle('r', w.scrollLeft < w.scrollWidth - w.clientWidth - 4); };
 function reel(T) {
-  const box = $('pick'), key = T.map(t => t.n).join('|'); let w = box.querySelector('.reel');
+  const box = $('pick'), key = T.map(t => t.g+":"+t.n).join('|'); let w = box.querySelector('.reel');
   if (!T.length) return w?.remove();
   if (!w || w.dataset.key !== key) {
-    w?.remove(); w = document.createElement('div'); w.className = 'reel'; w.dataset.key = key; w.setAttribute('role', 'tablist');
+    w?.remove(); w = document.createElement('div'); w.className = 'reel'; w.dataset.key = key; w.setAttribute('role', 'tablist'); w.setAttribute('aria-label','切换招式分类');
     w.innerHTML = T.map(t => `<button data-tab="${t.g}" role="tab">${t.n}<u hidden></u></button>`).join(''); box.prepend(w); w.onscroll = () => edges(w);
     w.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d) return; e.preventDefault(); const L = [...w.children], k = L.findIndex(b => +b.dataset.tab === arms.tab), b = L[(k + d + L.length) % L.length]; toTab(+b.dataset.tab); b.focus({ preventScroll: true }); };
   }
   T.forEach((t, i) => { const b = w.children[i], on = t.g === arms.tab, u = b.lastElementChild; b.setAttribute('aria-selected', on); u.hidden = on || !t.c; if (t.c) u.style.setProperty('--c', t.c); });
-  const b = w.children[T.findIndex(t => t.g === arms.tab)]; if (b && w.at !== arms.tab) { w.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - w.clientWidth / 2, behavior: w.at === undefined || calm.matches ? 'instant' : 'smooth' }); w.at = arms.tab; }
+  const b = w.children[T.findIndex(t => t.g === arms.tab)]; if (b && w.scrollWidth>w.clientWidth+4 && w.at !== arms.tab) { w.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - w.clientWidth / 2, behavior: w.at === undefined || calm.matches ? 'instant' : 'smooth' }); w.at = arms.tab; }
   edges(w);
 }
-function toTab(g) { clearTimeout(timer); arms.tab = g; if (g !== 2 && (g !== 3 || hasArt(now.c, 'shadow'))) arms.home = g; deck(); }
+function toTab(g) { clearTimeout(timer); arms.tab=g; deck(); }
 // 旁白只说谁做了什么，掉了多少血看各自的血条
 const nameOfActor = (f, e) => e.mute ? '' : e.by === 'me' ? e.k === 'call' && !e.wild || e.full ? '' : '你' : e.by === 'wild' ? f.wild.nm : (e.by === 'pal' ? f.pals : f.foes)[e.i].nm;
 const brief = (c, e) => ({ t: actOf(nameOfActor(c.st.fight, e), e) + '。', k: e.by === 'foe' ? 'foe' : '' });
@@ -569,6 +613,15 @@ function scene(e) {
     blow(e.n, e.t, 'foe'); fx(e.k === 'dom' ? 'tick' : LOOK[e.k] || e.k, '#FF3B30', 1.3, 600); later(() => { view = { ...e.s, hp: 0 }; gauge(1); realm(); on('e-me', 'hit'); }, 260);
     later(() => { show(); Fx.play('heal', 'e-me', 'e-me', '', 1.5, 900 * k); Fx.play('fix', 'e-me', 'e-me', '', 1, 900 * k); blow(c.kind.id === 'curse' ? '打不散' : '死里逃生', 8, ''); quake(); }, 1050); return 2000 * k;
   }
+  if(e.impact!=null){
+    const field=$('duo'),cx=6+(e.impact%5+.5)*(field.clientWidth-9)/5-1.5,cy=23+(Math.floor(e.impact/5)+.5)*(field.clientHeight-20)/5-1.5;
+    const rock=document.createElement('i');
+    rock.style.cssText='pointer-events:none;position:absolute;z-index:3;border-radius:50%;width:46px;height:46px;background:radial-gradient(circle at 38% 30%,#ffdf83,#e95319 42%,#401315 72%);box-shadow:0 0 16px #ff8231,8px -22px 22px #ff4b19;left:'+(cx-23)+'px;top:'+(cy-23)+'px';
+    field.append(rock);
+    rock.animate([{transform:'translate(50px,-500px) scale(.45)'},{transform:'translate(0,0)',offset:.65},{transform:'scale(2.6)',opacity:0}],{duration:560*k,easing:'ease-in',fill:'forwards'}).onfinish=()=>rock.remove();
+    later(()=>{quake();show();hurt();blow(e.n,e.t,ours?'me':'foe');fx('burn','#ff762f',1.2,520)},385);
+    return 970*k;
+  }
   if (e.k === 'tick') { (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 200)); blow(e.n, e.t, ours ? 'me' : 'foe'); show(); hurt(); fx(e.fx || 'tick', e.c || (me ? '' : '#FF3B30'), z, 460); return 430 * k; }
   // 变身：天先黑下来，雷砸在自己身上，再亮出是第几重
   if (e.form) {
@@ -650,7 +703,9 @@ function kokusen() { const r = $('rays'), g = $('stage'); r.setAttribute('class'
 
 /* ---------- 画面 ---------- */
 // 打起来的时候，舞台顶上是两边的血量和咒力，转盘往下让一让
-function set(p) { phase = p; $('luck').hidden = true; const bout = now.step?.key === 'bout' && ['ready', 'spin', 'done'].includes(p) || p === 'done' && last === 'bout'; const crowd = ['team', 'mob', 'third'].filter(k => $('stage').classList.contains(k)); $('stage').className = [p, ...(arena ? ['fight', ...crowd] : [])].join(' ') + (deep ? ' inside' : '') + (naming ? ' naming' : '') + (bout ? ' bout' : ''); $('pick').hidden = p !== 'pick' && !((p === 'play' || bout) && $('pick').className === 'moves'); const h = document.documentElement.classList; h.toggle('choosing', p === 'pick'); if (p !== 'pick' && p !== 'play' && !bout) h.remove('brawl'); }
+function set(p) {
+  if(p==='play' && phase!=='play' && arena && innerWidth<920 && $('stage').getBoundingClientRect().top < -30) $('stage').scrollIntoView({block:'start',behavior:'instant'});
+  phase = p; $('luck').hidden = true; const bout = now.step?.key === 'bout' && ['ready', 'spin', 'done'].includes(p) || p === 'done' && last === 'bout'; const crowd = ['team', 'mob', 'third'].filter(k => $('stage').classList.contains(k)); $('stage').className = [p, ...(arena ? ['fight', ...crowd] : [])].join(' ') + (deep ? ' inside' : '') + (naming ? ' naming' : '') + (bout ? ' bout' : ''); $('pick').hidden = p !== 'pick' && !((p === 'play' || bout) && $('pick').className === 'moves'); const h = document.documentElement.classList; h.toggle('choosing', p === 'pick'); if (p !== 'pick' && p !== 'play' && !bout) h.remove('brawl'); }
 function word(t, tier) { const h = $('hit'); h.textContent = t; h.style.setProperty('--n', Math.max(4, [...t].reduce((n, x) => n + (x < '\u2000' ? .58 : 1), .15))); h.style.color = tier === undefined ? '' : tint(tier); }
 function big(top, text, tier, low) { const [a, b, i] = $('grade').children; a.textContent = top; b.textContent = text; b.style.color = tint(tier); b.style.setProperty('--n', Math.max(3, [...text].length)); i.textContent = low; b.replaceWith(b); }
 // 每个时间节点的天色和天际线

@@ -7385,10 +7385,42 @@ function fzOn(K, id) {
   if (!K.on.fz || mix.length < 2 || new Set(mix).size !== mix.length || !mix.every(m => K.stock.includes(m))) return;
   K.on[id] = { ...K.on.fz, id, mix, join:'k_fuse', cost:K.fz(mix) };
 }
-function act(K, f, id, log) {
+// 陨锁定地面。施放消耗资源，下一轮结束才检查十字范围内的单位。
+const isMeteor=o=>(o.n0||o.n)==='极之番·陨';
+const inCrater=(center,cell)=>Math.abs(center%5-cell%5)+Math.abs(Math.floor(center/5)-Math.floor(cell/5))<=1;
+function queueMeteor(f,o,by,i,cell,log,extra={}) {
+  const due=f.r+1;
+  f.meteors=[...(f.meteors||[]),{o:{...o},by,i,cell,due,...extra}];
+  if(log) log.push({by,i,id:o.id,n:'极之番·陨',d:'让巨岩悬在'+cellName(cell)+'上空，第'+due+'轮结束时砸向落点和上下左右四格',k:'ward',t:o.t,x:[],hits:[],pop:[],s:mark(f)});
+}
+function dropMeteors(K,f,log){
+  const due=(f.meteors||[]).filter(m=>m.due<=f.r);
+  if(!due.length)return;
+  f.meteors=f.meteors.filter(m=>m.due>f.r);
+  for(const m of due){
+    if(f.hp<=0||!foesUp(f).length)break;
+    const {cell,by,i,o}=m,enemy=by==='foe';
+    const targets=fieldUnits(f).filter(a=>(a.enemy===undefined)===enemy && inCrater(cell,a.u.cell));
+    if(!targets.length){
+      if(log)log.push({by,i,n:'陨·落空',d:'召来的陨石砸在'+cellName(cell)+'，落空了',k:'ward',t:8,x:[],hits:[],pop:[],s:mark(f)});
+      continue;
+    }
+    const start=log?.length;
+    if(enemy)foeAct(K,f,i,undefined,log,m);
+    else {
+      const area=targets.map(a=>a.enemy);
+      if(by==='pal')palAct(K,f,i,log,{...m,area});
+      else act(K,f,o.id,log,{...m,area});
+    }
+    if(log?.[start])Object.assign(log[start],{n:'陨·坠落',d:'召来的巨岩砸在'+cellName(cell)+'，冲击波沿十字炸开',impact:cell});
+  }
+}
+function act(K, f, id, log, fall) {
   fzOn(K, id);
-  const o = K.on[id], cost = Math.round(price(f, o) * coreCost(K, f, o)), x = [], T = o.base ? aims(K, f, o) : [], lucky = !!K.dice && !!K.flash && !!o.base && !o.tech && !o.need && melee(o) && T.some(i => !stuck(f, o, f.foes[i])) && K.dice() < sparkOf(K, f) + (o.spark || 0), V = T.map(i => Math.round(power1(K, f, o, f.foes[i], T.length) * (lucky ? SPARK : 1))), H = T.map((i, j) => clapped(f, o, i, T) ? { i, v: 0, stop: 1, miss: fartOf(f.foes[i].id).n, clap: 1 } : stuck(f, o, f.foes[i]) ? { i, v: 0, stop: 1 } : { i, v: V[j] }), land = H.some(h => !h.stop), e = log && { by: 'me', id, n: lucky ? '黑闪' : o.full || o.n, d: lucky ? `${o.d}，${spotOf(o)}上炸开了黑色的火花` : o.d + (o.dull && T.some(i => CURSED.has(f.foes[i].id)) ? NO_HURT : ''), k: lucky ? 'dark' : o.k, c: o.c || (blued(f, o) ? '#4C7DFF' : ''), t: lucky ? 12 : o.t, cost, x, hits: H, den: o.den, relic: o.relic, spark: lucky || o.need && land ? 1 : 0 };
+  const o = fall?.o || K.on[id], cost = fall ? 0 : Math.round(price(f, o) * coreCost(K, f, o)), x = [], T = fall ? fall.area : isMeteor(o) ? [] : o.base ? aims(K, f, o) : [], lucky = !!K.dice && !!K.flash && !!o.base && !o.tech && !o.need && melee(o) && T.some(i => !stuck(f, o, f.foes[i])) && K.dice() < sparkOf(K, f) + (o.spark || 0), V = T.map(i => Math.round(power1(K, fall ? {...f,...fall.cast} : f, o, f.foes[i], T.length) * (lucky ? SPARK : 1))), H = T.map((i, j) => clapped(f, o, i, T) ? { i, v: 0, stop: 1, miss: fartOf(f.foes[i].id).n, clap: 1 } : stuck(f, o, f.foes[i]) ? { i, v: 0, stop: 1 } : { i, v: V[j] }), land = H.some(h => !h.stop), e = log && { by: 'me', id, n: lucky ? '黑闪' : o.full || o.n, d: lucky ? `${o.d}，${spotOf(o)}上炸开了黑色的火花` : o.d + (o.dull && T.some(i => CURSED.has(f.foes[i].id)) ? NO_HURT : ''), k: lucky ? 'dark' : o.k, c: o.c || (blued(f, o) ? '#4C7DFF' : ''), t: lucky ? 12 : o.t, cost, x, hits: H, den: o.den, relic: o.relic, spark: lucky || o.need && land ? 1 : 0 };
   const U = T.length ? T : o.help ? foesUp(f) : [f.at], they = l => l.length > 1 ? '他们' : f.foes[l[0]].nm;
+  if(!fall){
+  const cast=isMeteor(o)?{last:f.last,streak:f.streak,rise:f.rise,fguard:f.fguard}:null;
   if (o.vow) return swear(K, f, o, log, e);
   if (sworn(f, 'one') === 1 && o.base) { f.vow = { ...f.vow, one: 2 }; x.push('束缚兑现了，从下一轮起术式熔断两轮'); }
   if (tied(f, o)) f.multi--; if (o.tech && !o.quick) f.chain = id;
@@ -7397,6 +7429,13 @@ function act(K, f, id, log) {
   for (const k in f.cd) if (f.cd[k] && K.paidAP) f.cd[k]--;
   if (o.cd) f.cd[id] = o.cd;
   f.streak = f.last === id ? f.streak + 1 : 1; f.last = id; f.used[id] = (f.used[id] || 0) + 1;
+  if(cast){
+    f.rise=f.fguard=1;
+    queueMeteor(f,o,'me',undefined,aimAt(f).cell,log,{cast});
+    if(log)Object.assign(log[log.length-1],{cost,x});
+    return;
+  }
+  }
   if (o.returnIndex !== undefined) {
     const i = o.returnIndex;
     if (packOf(f).length >= roomOf(f)) {
@@ -7432,7 +7471,7 @@ function act(K, f, id, log) {
   if (o.hold) { f.hold = f.keep = f.hold ? 0 : 1; f.dash |= o.quick; if (f.hold) x.push(`每轮维持消耗${K.hold}咒力，领域必中和展延近战仍可命中`); if (log) log.push({ ...e, s: mark(f) }); return; }
   for (const u of f.foes) u.dodged = 0; for (const h of H) if (h.clap) { const u = f.foes[h.i]; u.clap = 0; u.dodged = 1; x.push(`${u.nm}${FART.uro === fartOf(u.id) ? '把天空扯过来挡了一下' : '拍了一下手，和旁边的石头换了位置'}，你这一招落空了`); }
   if (H.some(h => h.stop && !h.clap)) x.push(`${they(H.filter(h => h.stop && !h.clap).map(h => h.i))}动都没动，你的攻击全停在了半空`);
-  if (land) { f.rise = 1; f.fguard = 1; } if (land && !o.need && (o.fist || o.gi === 4 && melee(o))) f.zone++; if (o.need) f.zone = 0; else if (land && o.gi === 4) f.arm = id;
+  if (land && !fall) { f.rise = 1; f.fguard = 1; } if (land && !o.need && (o.fist || o.gi === 4 && melee(o))) f.zone++; if (o.need) f.zone = 0; else if (land && o.gi === 4) f.arm = id;
   if (lucky || o.need && land) { const h = Math.min(f.hpM - f.hp, Math.round(f.hpM * SPARK_HP)), d = Math.min(f.ceM - f.ce, Math.round(f.ceM * SPARK_CE)); f.flash = f.sparked = 1; f.rise = 1.3; f.hp += h; f.ce += d; if (e && d) (e.pop ||= []).push(['e-me', `咒力+${d}`]); const l = [d && `咒力回了${d}`, h && `血回了${h}`].filter(Boolean); if (l.length) x.push(l.join('，')); }
   if (o.dom) {
     const S = K.domS + o.inv, d = openBy(f), all = m => H.forEach(h => { h.v = hurtFoe(f.foes[h.i], Math.round((h.v + boltOf(K, f, o, h.v)) * m)); if (o.den === 'shrine') f.foes[h.i].slit = 3; }), none = () => { if (e) e.hits = []; };
@@ -7643,8 +7682,9 @@ function shadowLink(f, p, o, u, x) {
   if (p.hun && u.hp * 2 <= u.hpM) add(25, '浑的追猎');
   return 1 + bonus / 100;
 }
-function palAct(K, f, i, log) {
-  const p = f.pals[i]; if (!palOk(f, i) || !foesUp(f).length) return; retarget(f); const o = palPick(K, f, p), fate = f.fate; f.fate = '';
+function palAct(K, f, i, log, fall) {
+  const p = f.pals[i]; if (!fall && !palOk(f, i) || !foesUp(f).length) return; retarget(f); const o = fall?.o || palPick(K, f, p), fate = f.fate; f.fate = '';
+  if(!fall){
   const path=approachPlan(f,p,aimAt(f),o);
   if(path){
     if(path.cell!==undefined) p.cell=path.cell;
@@ -7654,10 +7694,12 @@ function palAct(K, f, i, log) {
     }
   }
   for (const k in p.cd) if (p.cd[k]) p.cd[k]--; if (o.cd) p.cd[o.id] = o.cd;
-  const T = aims(K, f, o), x = [], pop = [], nm = f.foes[T[0]].nm, lucky = BLACK.has(p.id) && swung(o) && !!K.dice && K.dice() < .06, hits = T.map(j => {
+  if(isMeteor(o)){const last=p.last;p.last=o.id;return queueMeteor(f,o,'pal',i,aimAt(f).cell,log,{last})}
+  }
+  const T = fall ? fall.area : aims(K, f, o), x = [], pop = [], nm = f.foes[T[0]].nm, lucky = !fall && BLACK.has(p.id) && swung(o) && !!K.dice && K.dice() < .06, hits = T.map(j => {
     const u = f.foes[j]; if (palStop(f, p, o, u)) { if (p.learn) p.turn++; return { i: j, v: 0, stop: 1 }; }
-    const key = 'p' + p.id + (p.hun || '') + o.id, v = Math.max(1, Math.round(o.base * (lucky ? SPARK : 1) * zeal(p, o, u) * elementScale(f, u, affinity(o, p)) * shadowLink(f, p, o, u, x) * (1 + .18 * (p.copy || 0)) * palRamp(p) * coreCrew(K, f) * adapted(u, key) * (o.id === p.last && p.core !== 'memory' ? .8 : 1) * heat(f) * SPREAD[Math.min(T.length, SPREAD.length - 1)] * (1 + .04 * u.crack) * takeBuff(u))), w = o.n === EXOR && isFiend(u.id) ? bane(fate, v, u.hp) : v; if (ringOf(u)) learnt(ringOf(u), key, o.n); return { i: j, v: hurtFoe(u, w) };
-  }); if (hits.every(h => h.stop)) x.push('可是停在了半空，没有碰到他'); p.last = o.id; if (fate && o.n === EXOR) judged(fate, hits.filter(h => !h.stop && isFiend(f.foes[h.i].id)).map(h => ['e-f' + h.i, f.foes[h.i].nm]), x, pop);
+    const key = 'p' + p.id + (p.hun || '') + o.id, v = Math.max(1, Math.round(o.base * (lucky ? SPARK : 1) * zeal(p, o, u) * elementScale(f, u, affinity(o, p)) * shadowLink(f, p, o, u, x) * (1 + .18 * (p.copy || 0)) * palRamp(p) * coreCrew(K, f) * adapted(u, key) * (o.id === (fall ? fall.last : p.last) && p.core !== 'memory' ? .8 : 1) * heat(f) * SPREAD[Math.min(T.length, SPREAD.length - 1)] * (1 + .04 * u.crack) * takeBuff(u))), w = o.n === EXOR && isFiend(u.id) ? bane(fate, v, u.hp) : v; if (ringOf(u)) learnt(ringOf(u), key, o.n); return { i: j, v: hurtFoe(u, w) };
+  }); if (hits.every(h => h.stop)) x.push('可是停在了半空，没有碰到他'); if(!fall)p.last = o.id; if (fate && o.n === EXOR) judged(fate, hits.filter(h => !h.stop && isFiend(f.foes[h.i].id)).map(h => ['e-f' + h.i, f.foes[h.i].nm]), x, pop);
   const live = hits.filter(h => !h.stop && f.foes[h.i].hp > 0).map(h => h.i), they = l => l.length > 1 ? '他们' : f.foes[l[0]].nm, soft = (n, t) => { live.forEach(j => { f.foes[j].weak = Math.min(f.foes[j].weak, n); }); x.push(`${they(live)}下一招轻了${t}`); };
   if (live.length) {
     palCore(f, p, live[0], x, pop);
@@ -7726,7 +7768,7 @@ const floods = (f, i, o) => !!(o.wide || o.dom || o.fire && f.foes[i].dom);
 const wildUp = (f, to) => to === 'w' && f.wild?.hp > 0, sweeps = (f, i, o, to) => floods(f, i, o) && !(wildUp(f, to) && o.wide && !o.dom);
 // 原身打出四臂连拳时，另一张嘴预先咏唱，强化紧接着的斩击。
 const parallelChant = (u, o) => u.id === 'sukunaO' && u.chant && /^(解|捌|斩断世界的斩击)$/.test(o.n);
-const weigh = (K, f, i, o) => { const u = f.foes[i]; return o.base * (parallelChant(u, o) ? 1.15 : 1) * hitBuff(u) * (u.vow ? 1.2 : 1) * foeRamp(u) * (o.id === u.last ? .8 : 1) * (u.dom && !o.dom ? 1.2 : 1) * u.weak * heat(f) * (u.thin || f.thin || 1) * (floods(f, i, o) ? CRUSH[Math.min(1 + palsUp(f).length, CRUSH.length - 1)] : 1) * (o.tech && inPack(f, 'k_deer') ? .85 : 1) * (FIRE.has(o.n) && inPack(f, 'k_elephant') ? .5 : 1); };
+const weigh = (K, f, i, o) => { const u = f.foes[i]; if(o.meteorWeight!=null)return o.meteorWeight; return o.base * (parallelChant(u, o) ? 1.15 : 1) * hitBuff(u) * (u.vow ? 1.2 : 1) * foeRamp(u) * (o.id === u.last ? .8 : 1) * (u.dom && !o.dom ? 1.2 : 1) * u.weak * heat(f) * (u.thin || f.thin || 1) * (floods(f, i, o) ? CRUSH[Math.min(1 + palsUp(f).length, CRUSH.length - 1)] : 1) * (o.tech && inPack(f, 'k_deer') ? .85 : 1) * (FIRE.has(o.n) && inPack(f, 'k_elephant') ? .5 : 1); };
 const hareCover = (f, p) => SK[p.id] && palsUp(f).some(i => f.pals[i] !== p && has(f.pals[i], 'k_hare') && f.pals[i].copy >= 2) ? .9 : 1;
 const onPal = (K, f, i, o) => weigh(K, f, i, o) * K.foes[i].soft;
 const onMe = (K, f, i, o) => { if (wallUp(f) && !foeThru(f.foes[i], o)) return 0; if (o.world) return Math.max(1, Math.round(weigh(K, f, i, o))); const v = Math.max(1, Math.round(weigh(K, f, i, o) * elementScale(f, f, affinity(o, f.foes[i])) / (f.foes[i].dom && f.ward && !o.dom ? 1.2 : 1) * f.guard * (geared(f) > 1 ? .7 : 1) * (1 - K.foes[i].ease) * coreWeak(K, f.foes[i]) * soak(K, f, f.foes[i], o))), r = Math.min(...armed(K, f).map(g => g.rock || 1)); return r < 1 ? Math.min(v, Math.round(f.hpM * r)) : v; };
@@ -7775,9 +7817,10 @@ function patchUp(K, f, i, log) {
   const u = f.foes[i], k = K.foes[i]; if (!(u.hp > 0 && u.burn && !u.raw && u.fix < k.fixer && u.ce >= k.fixCost)) return;
   u.burn = 0; u.fix++; u.ce -= k.fixCost; if (log) log.push({ by: 'foe', i, n: '修脑', d: '抬手按了按太阳穴，用反转术式把烧坏的大脑修好了', k: 'fix', t: 12, x: [], hits: [], s: mark(f) });
 }
-function foeAct(K, f, i, to, log) {
-  const u = f.foes[i], k = K.foes[i]; if (u.hp <= 0) return; foeVow(K, f, i, log);
-  const w = to === 'w' && f.wild?.hp > 0 ? f.wild : null, p = w || (palOk(f, to) ? f.pals[to] : null), o = foePick(K, f, i, p), x = [], hits = [], pop = [], e = log && { by: 'foe', i, pop, id: o.id, n: o.n, d: p && !sweeps(f, i, o, to) ? o.d.replace(/你/g, p.nm) : o.d, k: o.k, t: o.t, x, hits }, done = () => { if (log) log.push({ ...e, s: mark(f) }); };
+function foeAct(K, f, i, to, log, fall) {
+  const u = f.foes[i], k = K.foes[i]; if(!fall){if (u.hp <= 0) return; foeVow(K, f, i, log);}
+  const w = to === 'w' && f.wild?.hp > 0 ? f.wild : null, p = w || (palOk(f, to) ? f.pals[to] : null), o = fall?.o || foePick(K, f, i, p), x = [], hits = [], pop = [], e = log && { by: 'foe', i, pop, id: o.id, n: o.n, d: p && !sweeps(f, i, o, to) ? o.d.replace(/你/g, p.nm) : o.d, k: o.k, t: o.t, x, hits }, done = () => { if (log) log.push({ ...e, s: mark(f) }); };
+  if(!fall){
   const step=approachPlan(f,u,p||f,o);
   if(step){
     if(step.cell!==undefined)u.cell=step.cell;
@@ -7788,7 +7831,13 @@ function foeAct(K, f, i, to, log) {
   }
   for (const j in u.cd) if (u.cd[j]) u.cd[j]--;
   if (o.cd) u.cd[o.id] = o.cd; u.ce = Math.max(0, u.ce - o.cost);
-  const lucky = !!k.flash && !o.heal && !o.dom && swung(o) && !!K.dice && K.dice() < k.flash * (bf(u, 'keen') ? 2 : 1), dark = lucky || /黑闪/.test(o.n), base = onPal(K, f, i, o) * (lucky ? SPARK : 1), fate = o.dom ? '' : f.fate, sword = o.n === EXOR, mine0 = Math.round(onMe(K, f, i, o) * (lucky ? SPARK : 1)), mine = sword && K.curse && mine0 ? bane(fate, mine0, f.hp) : mine0; if (!o.dom) f.fate = ''; u.last = o.id;
+  if(isMeteor(o)){
+    const meteorWeight=weigh(K,f,i,o);
+    u.last=o.id;u.weak=1;
+    return queueMeteor(f,{...o,meteorWeight},'foe',i,(p||f).cell,log);
+  }
+  }
+  const lucky = !fall && !!k.flash && !o.heal && !o.dom && swung(o) && !!K.dice && K.dice() < k.flash * (bf(u, 'keen') ? 2 : 1), dark = lucky || /黑闪/.test(o.n), base = onPal(K, f, i, o) * (lucky ? SPARK : 1), fate = o.dom ? '' : f.fate, sword = o.n === EXOR, mine0 = Math.round(onMe(K, f, i, o) * (lucky ? SPARK : 1)), mine = sword && K.curse && mine0 ? bane(fate, mine0, f.hp) : mine0; if (!o.dom) f.fate = ''; if(!fall)u.last = o.id;
   if (u.id === 'sukunaO') {
     if (parallelChant(u, o)) x.push('另一张嘴已完成咏唱，斩击威力提高15%');
     u.chant = o.n === '四臂连拳';
@@ -7806,8 +7855,8 @@ function foeAct(K, f, i, to, log) {
     }
     u.dom = 2;
   }
-  const all = sweeps(f, i, o, to), safe = o.dom && immune(K, f), P = all ? palsUp(f) : p && !w ? [to] : [], miss = (all || !p) && !safe && !mine; let save = -1; u.weak = 1;
-  if (safe) x.push(K.zero ? '你身上没有咒力，领域的必中根本找不到你' : '必中全被挡在了外面');
+  const all = !!fall || sweeps(f, i, o, to), safe = fall ? !inCrater(fall.cell,f.cell) : o.dom && immune(K, f), P = fall ? palsUp(f).filter(j=>inCrater(fall.cell,f.pals[j].cell)) : all ? palsUp(f) : p && !w ? [to] : [], miss = (all || !p) && !safe && !mine; let save = -1; if(!fall)u.weak = 1;
+  if (safe && !fall) x.push(K.zero ? '你身上没有咒力，领域的必中根本找不到你' : '必中全被挡在了外面');
   if (o.shield && !miss) { f.fguard = .5; x.push('你下一招只剩一半力气'); }
   if (dark && !miss && !safe) { if (lucky && e) { e.n = '黑闪'; e.k = 'dark'; e.t = 12; e.d += `，${spotOf(o)}上炸开了黑色的火花`; } const h = Math.min(u.hpM - u.hp, Math.round(u.hpM * SPARK_HP)), d = Math.min(u.ceM - u.ce, Math.round(u.ceM * SPARK_CE)); u.hp += h; u.ce += d; const l = [d && `咒力回了${d}`, h && `血回了${h}`].filter(Boolean); if (l.length) x.push(`${u.nm}${l.join('，')}`); }
   if (miss) { hits.push({ me: 1, v: 0, stop: 1 }); const q = ringOf(u); if (q && ++q.turn < 3) x.push(q.turn < 2 ? '可是停在了你面前一寸，头顶的法阵转了一格' : `又停在了你面前，法阵再转一格，${u.learn ? '它' : '他'}已经适应了`); else x.push('可是停在了你面前一寸，怎么都挤不进来'); }
@@ -7827,7 +7876,7 @@ function foeAct(K, f, i, to, log) {
   }
   const took = (q, eye) => { const no = q.wall && !foeThru(u, o), key = i + o.id; if (q.loose) q.fresh = !q.learn[key]; const cover = all ? 1 : hareCover(f, q); if (!no && cover < 1) x.push('兔群掩护了' + q.nm + '，伤害降低10%'); const v0 = Math.max(1, Math.round(base * elementScale(f, q, affinity(o, u)) * cover / (q.loose ? k.soft : 1) * adapted(q, key))), v = no ? 0 : wound(q, sword && isFiend(q.id) ? bane(fate, v0, q.hp) : v0, o, x, pop, eye); if (sword && !no && fate && isFiend(q.id)) judged(fate, [[eye, q.nm]], x, pop); if (q.learn && !no) learnt(q, key, o.n); return no ? { v, stop: 1 } : { v }; };
   for (const j of P) { const q = f.pals[j]; if (j === save || q.hp <= 0) continue; hits.push({ p: j, ...took(q, 'e-p' + j) }); q.slit = o.fire ? 0 : q.slit | (o.slit || 0); if (q.hp <= 0) fallen(f, q, x); }
-  if (f.wild?.hp > 0 && (w || all)) { hits.push({ w: 1, ...took(f.wild, 'e-w') }); if (f.wild.hp <= 0) x.push('魔虚罗被打散了，影子又安静了下来'); }
+  if (f.wild?.hp > 0 && (fall ? inCrater(fall.cell,f.wild.cell) : w || all)) { hits.push({ w: 1, ...took(f.wild, 'e-w') }); if (f.wild.hp <= 0) x.push('魔虚罗被打散了，影子又安静了下来'); }
   { const hit = hits.some(h => h.me && h.v > 0); if (hit && u.hp > 0 && f.counter && !o.dom) { x.push(`你回手一拳，${u.nm}掉了${hurtFoe(u, K.punch)}血`); pop.push(['e-f' + i, '反击']); } if (hit && f.hp > 0 && u.hp > 0 && bf(f, 'thorn') && melee(o)) { const d = hurtFoe(u, f.bf.thorn.v || 0); if (d) x.push(`${u.nm}碰到你，自己掉了${d}血`); } hisBuff(K, f, i, o, hit, x, pop); }
   if(o.n==='苍'||o.n==='赫')for(const h of hits)if(h.v&&!h.stop&&(h.me||h.p!==undefined))shiftCell(f,u,h.me?f:f.pals[h.p],o.n==='赫',x);
   resolveElements(K, f, affinity(o, u), hits, x, true);
@@ -7870,6 +7919,8 @@ function arise(K, f, log) {
 // 两轮之间喘口气，能缓回来一点咒力
 const BREATH = .08, LAST = 15, endOf = f => f.two && !f.foes[0].off ? 99 : LAST + (f.r0 || 0);
 function bell(K, f, log) {
+  dropMeteors(K,f,log);
+  if(f.hp<=0 || !foesUp(f).length)return;
   const A = foesUp(f), d = openBy(f), rec = (e, hits) => { retarget(f); if (log) log.push({ x: [], ...e, hits, s: mark(f) }); };
   if (f.dom) { const v = Math.round(K.tick * (1 + (lit(K, f) ? BOLT[f.amber] : 0)) * SPREAD[Math.min(A.length, SPREAD.length - 1)]), hits = A.map(i => { const u = f.foes[i]; if (lit(K, f)) u.volt = Math.min(VOLT, u.volt + 1); if (inDen(f, 'shrine')) u.slit = 3; return { i, v: hurtFoe(u, v) }; }); rec({ by: 'me', n: '必中', d: '的领域还开着，必中又落在了对手身上', k: 'tick', t: 12 }, hits); }
   { const l = foesUp(f).filter(i => f.foes[i].searN), hits = l.map(i => { const u = f.foes[i]; u.searN--; return { i, v: hurtFoe(u, u.searV) }; }); if (l.length) rec({ by: 'me', n: '灼烧', d: '留在对手身上的火还在烧', k: 'tick', fx: 'burn', t: 9 }, hits); }
@@ -8017,10 +8068,11 @@ function menu(c, K, f) {
   const L = [], u = aimAt(f), A = foesUp(f).length, d = domRival(K, f);
   for (const o of [...K.mine].sort((a, b) => rankOf(a) - rankOf(b))) {
     const off = block(K, f, o); if (off === '-') continue;
-    const cost = Math.round(price(f, o) * coreCost(K, f, o)), tip = coreTip(K, f, o, u), all = reachAll(K, f, o), n = all ? A : 1;
+    const cost = Math.round(price(f, o) * coreCost(K, f, o)), tip = coreTip(K, f, o, u), all = reachAll(K, f, o), n = isMeteor(o) ? foesUp(f).filter(j=>inCrater(u.cell,f.foes[j].cell)).length : all ? A : 1;
     if (u.knows === o.id && o.base) tip.push('他记得这一招，打在他身上轻两成八');
     if (o.way) { const p = o.base ? favored(K, f, o) : 0; tip.push(WAYS[wayNow(f, o)] + '招' + (p ? `，天与咒缚让它重${breakOf(p)}` : '')); }
-    if (o.base) tip.push(all ? A > 1 ? `打全体，每个人吃${{ 2: '七成', 3: '六成' }[A]}` : '打全体' : '只打选中的那一个');
+    if(isMeteor(o))tip.push('锁定'+cellName(u.cell)+'，下轮结束时命中该格及上下左右的敌人。落点不会跟随目标');
+    else if (o.base) tip.push(all ? A > 1 ? `打全体，每个人吃${{ 2: '七成', 3: '六成' }[A]}` : '打全体' : '只打选中的那一个');
     if (o.hold) tip.push(f.hold ? '解除后停止扣费，每轮限切换一次' : `开启后每轮消耗${K.hold}咒力。领域必中、展延近战、破术攻击和已完成适应的攻击可穿透。术式熔断时暂停，咒力不足时解除`);
     if (o.wild) { const q = maulOf(c); tip.push(wallUp(f) ? '它不认主人，第一拳朝你来，好在你撑着无下限能挡下来，往后它只打对手，对手也只顾得上打它' : `它不认主人，第一拳先打你，${Math.round(q.slay * 100)}%当场没命，${Math.round(q.maul * 100)}%重伤，${Math.round(q.graze * 100)}%躲开要害。挨完这一下它才去打对手，对手也只顾得上打它`); } if (o.thru && !o.quirk && !o.glove && f.foes.some(u => u.wall)) tip.push('打得穿无下限');
     if (o.void) tip.push('首次命中限制行动至下一轮结束，再次命中只限制本轮。零咒力目标不受定身影响，适应与领域对抗另行判定');
@@ -8071,6 +8123,7 @@ function plans(K, f) {
   const q = f.q.filter(s => s[0] === 'f' && f.foes[+s[1]].hp > 0), then = lineup(cloneF(f)).filter(s => s[0] === 'f');
   const L = f.foes.map((u, i) => {
     if (u.hp <= 0) return null; const mine = s => +s.slice(1).split('>')[0] === i, s = q.find(mine) || then.find(mine), to = s?.split('>')[1], p = wildUp(f, to) ? f.wild : palOk(f, to) ? f.pals[to] : null, o = foePick(K, f, i, p), all = sweeps(f, i, o, to);
+    if(isMeteor(o))return {i,nm:u.nm,n:'陨 · 下轮末落地',to:p?.nm||'你',val:0,next:(q[0]||then[0])===s,soon:q.some(mine)};
     const step=approachPlan(f,u,p||f,o);
     if(step?.wait)return {i,nm:u.nm,n:step.name,to:p?.nm||'你',val:0,next:(q[0]||then[0])===s,soon:q.some(mine),moving:true};
     return { i, nm: u.nm, n: o.n, through: wallUp(f) && (!p || all) && !o.heal && !o.call && !(o.dom && immune(K,f)) && foeThru(u,o) ? thruWhy(u,o)[0] : '', dom: o.dom, heal: o.heal, call: o.call, all, to: o.heal || o.call ? '' : p && !all ? p.nm : '你', val: o.heal || o.call || o.dom && immune(K, f) ? 0 : p && !all ? Math.max(1, Math.round(onPal(K, f, i, o) * elementScale(f, p, affinity(o, f.foes[i])) * hareCover(f, p) / (p.loose ? K.foes[i].soft : 1))) : onMe(K, f, i, o), next: (q[0] || then[0]) === s, soon: q.some(mine), miss: !p && !o.heal && !o.call && !(o.dom && immune(K, f)) && !onMe(K, f, i, o) };
@@ -9158,7 +9211,9 @@ function arms() {
   if (!c.st.fresh) { const L = f.log.filter(e => e.by && e.k !== 'tick').slice(-2).map(e => brief(c, e)); const told = new Set(f.log.map(e => e.line)), more = c.st.say.filter(x => !told.has(x.t)); say(L.length ? [...more.slice(-1), ...L].slice(-2) : c.st.say.slice(-2)); }
   // 头一回碰上好几个对手，说一声怎么选人
   if (f.foes.filter(u => !u.off).length > 1 && !S.taught) { S.taught = 1; say([{ t: '点地图上的敌人切换攻击目标。' }], 1, 2); keep(); }
-  arms.fresh = new Set(first || !(heat > got) ? [] : st.pick.filter(o => !o.off && o.val && o.g !== 3 && !(o.k === 'amber' && f.amber)).map(o => o.id)); if (first) arms.home = 0; arms.tab = arms.fresh.size ? st.pick.find(o => o.k === src)?.g ?? 0 : arms.home || 0;
+  arms.fresh = new Set(first || !(heat > got) ? [] : st.pick.filter(o => !o.off && o.val && o.g !== 3 && !(o.k === 'amber' && f.amber)).map(o => o.id)); if(first){arms.tab=0;arms.seen=new Set()}
+  arms.seen ||= new Set();
+  for(const o of st.pick)if(Number.isInteger(o.g))arms.seen.add(o.g);
   deck.mover='me'; deck.domainPower={}; deck.ritual = 0; box.className = 'moves'; deck();
   if (first && f.r === 1 && !f.last) document.querySelectorAll('#duo .foe,#duo .pal').forEach((x, i) => { x.style.setProperty('--k', pace() || 1); x.style.setProperty('--d', i * 90 + 'ms'); enterAs(x, x.classList.contains('foe') ? 'in-foe' : 'in-dash', 1100); });
   $('sr').textContent = `轮到你出招，${p.nm}接下来要放${p.n}`;
@@ -9189,6 +9244,8 @@ function fieldBoard(f) {
   };
   const all=fieldUnits(f), goal=aimAt(f), chosen=all.find(a=>a.key===deck.mover)||all[0];
   const steps=now.step.pick.filter(o=>o.walk===chosen.key);
+  const danger=f.meteors||[],warnings=danger.map(m=>(m.by==='foe'?'敌':'我')+'·陨 '+cellName(m.cell)+' '+(m.due===f.r?'本':'下')+'轮末').join('　');
+  const showGrid=!deck.fold||danger.length;
   const tiles=battleTiles.map(i=>{
     const a=all.find(t=>t.u.cell===i),step=steps.find(t=>t.cell===i);
     if(!a)return '<button type="button" class="square '+(step?'walk':'')+'" '+(step?'data-step="'+step.id+'"':'disabled')+' aria-label="'+(step?'移动到':'空地')+cellName(i)+'">'+(step?'<i>＋</i>':'')+'<small>'+cellName(i)+'</small></button>';
@@ -9232,10 +9289,47 @@ function fieldBoard(f) {
   #stage .mapline span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #stage .square:disabled{color:white;-webkit-text-fill-color:currentColor}
   #stage .tactics .square small{pointer-events:none}
+  #stage .tactics .square.crater{--hot:#ffb347;box-shadow:inset 0 0 0 2px var(--hot),inset 0 0 24px #ff902377;background-image:repeating-linear-gradient(135deg,#ff962228 0 5px,transparent 5px 11px)}
+  #stage .tactics .square.danger{--hot:#ff6555;box-shadow:inset 0 0 0 2px var(--hot),inset 0 0 30px #ff392899}
+  #stage .rockmark{position:absolute;right:2px;top:1px;padding:0 2px;background:#2f1013;color:var(--hot);border-radius:3px;font:900 12px/15px system-ui;pointer-events:none}
+  #stage .mapline:has([data-fold][hidden]) strong{overflow:auto;text-overflow:clip;color:#ffd3a9}
+  #stage .mapline button[hidden]{display:none}
+  #pick.moves,#pick.moves .reel,#pick.moves .deck{min-width:0;max-width:100%}
+  #pick.moves .deck .off :is(b,small){color:#a3a8bb}
+  @media(max-width:919px){
+    #stage.fight:has(.tactics){position:relative!important;top:auto;z-index:1}
+    #pick.moves .deck button{scroll-margin-top:108px}
+    #pick.moves .apbar{scroll-margin-top:108px}
+  }
+  @media(max-width:919px),(pointer:coarse){
+    #pick.moves .reel{display:flex;flex-wrap:wrap;overflow:visible;mask-image:none;-webkit-mask-image:none;gap:4px;position:sticky;top:0;z-index:4;background:#08090e;padding:4px 0}
+    #pick.moves .reel button{flex:1 0 auto;padding:0 7px;min-width:48px;max-width:100%;height:42px;font-size:14px;line-height:40px;touch-action:manipulation;background:#171922;color:#bec5d5;border-radius:6px}
+    #pick.moves .reel button[aria-selected=true]{background:#38232d;color:#fff;border-color:#ff5547}
+    #pick.moves .reel u{top:4px;right:3px;width:5px;height:5px}
+    #pick.moves .deck{grid-template-columns:repeat(3,minmax(0,1fr))}
+    #pick.moves .deck button{min-width:0}
+    #pick.moves .deck button>div{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  }
   @media(min-height:700px){#stage .mapline{font-size:13px}}
   </style>
-  <div class="mapline"><span>${esc(chosen.name)} · ${steps.length?"点＋移动 1点":"已就位"}</span><strong>${esc(goal.nm)} · ${rangeName(f,goal)} ${cellGap(f.cell,goal.cell)}格</strong><button type="button" data-fold>${deck.fold?'展开地图':'收起地图'}</button></div>`+
-    (deck.fold?'':'<div class="squares">'+tiles+'</div>');
+  <div class="mapline"><span>${esc(chosen.name)} · ${steps.length?"点＋移动 1点":"已就位"}</span><strong>${danger.length?'十字落点':esc(goal.nm)+' · '+rangeName(f,goal)+' '+cellGap(f.cell,goal.cell)+'格'}</strong><button type="button" data-fold ${danger.length?'hidden':''}>${deck.fold?'展开地图':'收起地图'}</button></div>`+
+    (showGrid?'<div class="squares">'+tiles+'</div>':'');
+  if(danger.length){
+    const row=map.querySelector('.mapline');
+    row.querySelector('strong').textContent=warnings;
+    row.querySelector('span').textContent='陨 · 十字范围';
+    row.title=warnings;
+    map.querySelectorAll('.square').forEach((b,i)=>{
+      const list=danger.filter(m=>inCrater(m.cell,i));
+      if(!list.length)return;
+      const hostile=list.some(m=>m.by==='foe'),center=list.some(m=>m.cell===i);
+      b.classList.add('crater',hostile?'danger':'strike');
+      const label=(hostile?'敌方':'我方')+'陨'+(center?'落点':'范围');
+      b.setAttribute('aria-label',b.getAttribute('aria-label')+' · '+label);
+      b.title=label+' · '+cellName(i);
+      b.insertAdjacentHTML('beforeend','<b class="rockmark">'+(center?'陨':'◆')+'</b>');
+    });
+  }
   form();
 }
 
@@ -9248,15 +9342,15 @@ function deck() {
       val: extra ? o.ap.values[extra] : o.val };
   }).filter(o => !o.pass && !o.walk);
   const domains=cards.filter(o=>o.domainPower), power=deck.domainPower ||= {};
-  const L=cards.filter(o=>!o.domainPower || o.domainPower===(domains.some(t=>t.g===o.g && t.domainPower===power[o.g]) ? power[o.g] : 1)), G = names.map((_, g) => L.filter(o => o.g === g)), many = G.filter(l => l.length).length > 1, live = g => G[g]?.some(o => !o.off);
-  if (many && !live(arms.tab)) arms.tab = order.find(live) ?? 0;
+  const L=cards.filter(o=>!o.domainPower || o.domainPower===(domains.some(t=>t.g===o.g && t.domainPower===power[o.g]) ? power[o.g] : 1)), G = names.map((_, g) => L.filter(o => o.g === g)), pages=order.filter(g=>G[g].length || arms.seen?.has(g)), many=pages.length>1;
+  if (!pages.includes(arms.tab)) arms.tab=pages[0]??0;
   // 有急事的那一页点个小点：快不行了或者脑子烧坏了去辅助，黑闪打得出来了去拳脚，刚解锁了去术式，调理好了也去术式
   const red = geared(f) > 0, on = red || hasArt(now.c, 'amber') && f.amber > 0 && !f.burn, has = (g, k) => G[g].some(o => (o.k === k || o.id === k) && !o.off), dot = names.map((_, g) => has(g, 'fire') ? '#FF8A1E' : has(g, 'scale') ? '#FF3B4E' : f.amber < 3 && has(g, 'amber') ? '#5CEBFF' : g === 1 && has(1, 'flash') || g === 4 && has(4, 'flashg') ? '#FF3B30' : g === 2 && (f.hp < f.hpM * .4 && has(2, 'mend') || has(2, 'fix')) ? '#8CF0B0' : g === 3 && beasts && !packOf(f).length && has(3, 'call') ? '#B9B0F0' : 0);
   // 咒力后面跟着“袋”“命”“造血”的，名字多让出那几个字的位置，不然咒力会折成两行
   const card = o => `<button data-i="${o.i}" class="${o.k === 'vow' ? 'vow ' : ''}${o.off ? 'off' : ['amber', 'scale', 'fire'].includes(o.k) || o.held || o.tie || on && o.val && o.g !== 3 ? 'own' : ''}${arms.fresh.has(o.id) ? ' new' : ''}" style="--n:${[...o.s].reduce((n, x) => n + (x < '\u2000' ? .6 : 1), 0)}${o.pay ? `;--em:${Math.ceil(String(o.cost).length * 7.2 + o.pay.length * 12 + 8)}px` : ''}${{ scale: ';--own:#B8323F', amber: ';--own:#2F7F90', fire: ';--own:#C4600E' }[o.k] || (o.held || o.tie ? ';--own:#4A63D6' : '')}"><span><b>${esc(o.s)}</b>${o.off || !o.cost ? '' : `<em>${o.cost}${o.pay ? `<u>${o.pay}</u>` : ''}</em>`}</span><span>` + (o.off ? `<small>${esc(o.off)}</small>` : `<i style="color:${on && o.val && o.g !== 3 && o.k !== 'amber' ? (red ? '#FF7583' : '#5CEBFF') : tint(Math.max(5, o.t))}">${o.val || o.up || ''}${o.val ? `<sup${o.all ? '>群' : ' class="one">单'}</sup>` : ''}</i><small>${esc(o.tag)}</small>`) + '</span></button>';
   const Z = red ? ['#FF3B4E', '#8A2A38'] : ['#5CEBFF', '#2F7F90']; $('pick').style.setProperty('--z', Z[0]); $('pick').style.setProperty('--own', Z[1]);
   const box = $('pick'); if (!box.querySelector('.deck')) box.innerHTML = '<div class="deck"></div><button data-all class="all"><b>后面都替我打完</b></button>';
-  reel(many ? order.filter(g => G[g].length).map(g => ({ g, n: names[g], c: dot[g] })) : []);
+  reel(many ? pages.map(g => ({ g, n: names[g], c: dot[g] })) : []);
   const d = box.querySelector('.deck');
   fieldBoard(f);
   let bar = box.querySelector('.apbar');
@@ -9312,14 +9406,17 @@ function deck() {
     label.append(sel);bar.append(label);
   }
   d.style.minHeight = many ? Math.ceil(Math.max(...G.map(g => g.length)) / (innerWidth < 600 ? 3 : 4)) * 81 - 6 + 'px' : '';
-  d.innerHTML = (many ? G[arms.tab] : L).map(card).join('');
+  const page=many?G[arms.tab]:L;
+  d.innerHTML=page.map(card).join('');
+  if(!page.length)d.innerHTML='<p style="grid-column:1/-1;color:#b4bbcd;padding:12px 0">当前没有符合条件的招式</p>';
+  else if(page.every(o=>o.off))d.insertAdjacentHTML('afterbegin','<div role="status" style="grid-column:1/-1;color:#b4bbcd;font-size:12px">本页暂无可用招式，长按可查看详情</div>');
   for (const b of d.querySelectorAll('[data-i]')) {
     const item = L.find(o => o.i === +b.dataset.i);
     b.style.height = '75px';
     const tag = document.createElement('div');
     tag.style.cssText = 'color:#CEB6FF;font-size:12px;line-height:16px;white-space:nowrap';
     tag.textContent = item.ap.charge ? (item.off ? '共需'+item.ap.full+'点' : '蓄力 '+left+' → '+(item.ap.full-left)+'点') :
-      (item.ap.ready ? '释放 ' : '') + item.points + '点' + (item.ap.walk ? ' 含移'+item.ap.walk : item.extra ? ' · ' + AP_RITUAL[item.extra] : item.ap.rank ? ' · ' + item.ap.rank : '');
+      (item.ap.ready ? '释放 ' : '') + item.points + '点' + (isMeteor(item)?' · 下轮末十字':item.ap.walk ? ' 含移'+item.ap.walk : item.extra ? ' · ' + AP_RITUAL[item.extra] : item.ap.rank ? ' · ' + item.ap.rank : '');
     tag.style.fontSize='min(12px, 12cqi)';
     if (item.ap.charge) b.title='现在投入行动点，下轮补足后释放，咒力在释放时扣除';
     b.append(tag);
@@ -9328,18 +9425,18 @@ function deck() {
 // 招式分类那一排：一行写不下就左右滑着看，点哪个选哪个，选中的会自己挪到中间。哪一头还有没露出来的，哪一头就淡下去
 const edges = w => { w.classList.toggle('l', w.scrollLeft > 4); w.classList.toggle('r', w.scrollLeft < w.scrollWidth - w.clientWidth - 4); };
 function reel(T) {
-  const box = $('pick'), key = T.map(t => t.n).join('|'); let w = box.querySelector('.reel');
+  const box = $('pick'), key = T.map(t => t.g+":"+t.n).join('|'); let w = box.querySelector('.reel');
   if (!T.length) return w?.remove();
   if (!w || w.dataset.key !== key) {
-    w?.remove(); w = document.createElement('div'); w.className = 'reel'; w.dataset.key = key; w.setAttribute('role', 'tablist');
+    w?.remove(); w = document.createElement('div'); w.className = 'reel'; w.dataset.key = key; w.setAttribute('role', 'tablist'); w.setAttribute('aria-label','切换招式分类');
     w.innerHTML = T.map(t => `<button data-tab="${t.g}" role="tab">${t.n}<u hidden></u></button>`).join(''); box.prepend(w); w.onscroll = () => edges(w);
     w.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d) return; e.preventDefault(); const L = [...w.children], k = L.findIndex(b => +b.dataset.tab === arms.tab), b = L[(k + d + L.length) % L.length]; toTab(+b.dataset.tab); b.focus({ preventScroll: true }); };
   }
   T.forEach((t, i) => { const b = w.children[i], on = t.g === arms.tab, u = b.lastElementChild; b.setAttribute('aria-selected', on); u.hidden = on || !t.c; if (t.c) u.style.setProperty('--c', t.c); });
-  const b = w.children[T.findIndex(t => t.g === arms.tab)]; if (b && w.at !== arms.tab) { w.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - w.clientWidth / 2, behavior: w.at === undefined || calm.matches ? 'instant' : 'smooth' }); w.at = arms.tab; }
+  const b = w.children[T.findIndex(t => t.g === arms.tab)]; if (b && w.scrollWidth>w.clientWidth+4 && w.at !== arms.tab) { w.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - w.clientWidth / 2, behavior: w.at === undefined || calm.matches ? 'instant' : 'smooth' }); w.at = arms.tab; }
   edges(w);
 }
-function toTab(g) { clearTimeout(timer); arms.tab = g; if (g !== 2 && (g !== 3 || hasArt(now.c, 'shadow'))) arms.home = g; deck(); }
+function toTab(g) { clearTimeout(timer); arms.tab=g; deck(); }
 // 旁白只说谁做了什么，掉了多少血看各自的血条
 const nameOfActor = (f, e) => e.mute ? '' : e.by === 'me' ? e.k === 'call' && !e.wild || e.full ? '' : '你' : e.by === 'wild' ? f.wild.nm : (e.by === 'pal' ? f.pals : f.foes)[e.i].nm;
 const brief = (c, e) => ({ t: actOf(nameOfActor(c.st.fight, e), e) + '。', k: e.by === 'foe' ? 'foe' : '' });
@@ -9459,6 +9556,15 @@ function scene(e) {
     blow(e.n, e.t, 'foe'); fx(e.k === 'dom' ? 'tick' : LOOK[e.k] || e.k, '#FF3B30', 1.3, 600); later(() => { view = { ...e.s, hp: 0 }; gauge(1); realm(); on('e-me', 'hit'); }, 260);
     later(() => { show(); Fx.play('heal', 'e-me', 'e-me', '', 1.5, 900 * k); Fx.play('fix', 'e-me', 'e-me', '', 1, 900 * k); blow(c.kind.id === 'curse' ? '打不散' : '死里逃生', 8, ''); quake(); }, 1050); return 2000 * k;
   }
+  if(e.impact!=null){
+    const field=$('duo'),cx=6+(e.impact%5+.5)*(field.clientWidth-9)/5-1.5,cy=23+(Math.floor(e.impact/5)+.5)*(field.clientHeight-20)/5-1.5;
+    const rock=document.createElement('i');
+    rock.style.cssText='pointer-events:none;position:absolute;z-index:3;border-radius:50%;width:46px;height:46px;background:radial-gradient(circle at 38% 30%,#ffdf83,#e95319 42%,#401315 72%);box-shadow:0 0 16px #ff8231,8px -22px 22px #ff4b19;left:'+(cx-23)+'px;top:'+(cy-23)+'px';
+    field.append(rock);
+    rock.animate([{transform:'translate(50px,-500px) scale(.45)'},{transform:'translate(0,0)',offset:.65},{transform:'scale(2.6)',opacity:0}],{duration:560*k,easing:'ease-in',fill:'forwards'}).onfinish=()=>rock.remove();
+    later(()=>{quake();show();hurt();blow(e.n,e.t,ours?'me':'foe');fx('burn','#ff762f',1.2,520)},385);
+    return 970*k;
+  }
   if (e.k === 'tick') { (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 200)); blow(e.n, e.t, ours ? 'me' : 'foe'); show(); hurt(); fx(e.fx || 'tick', e.c || (me ? '' : '#FF3B30'), z, 460); return 430 * k; }
   // 变身：天先黑下来，雷砸在自己身上，再亮出是第几重
   if (e.form) {
@@ -9541,7 +9647,9 @@ function kokusen() { const r = $('rays'), g = $('stage'); r.setAttribute('class'
 
 /* ---------- 画面 ---------- */
 // 打起来的时候，舞台顶上是两边的血量和咒力，转盘往下让一让
-function set(p) { phase = p; $('luck').hidden = true; const bout = now.step?.key === 'bout' && ['ready', 'spin', 'done'].includes(p) || p === 'done' && last === 'bout'; const crowd = ['team', 'mob', 'third'].filter(k => $('stage').classList.contains(k)); $('stage').className = [p, ...(arena ? ['fight', ...crowd] : [])].join(' ') + (deep ? ' inside' : '') + (naming ? ' naming' : '') + (bout ? ' bout' : ''); $('pick').hidden = p !== 'pick' && !((p === 'play' || bout) && $('pick').className === 'moves'); const h = document.documentElement.classList; h.toggle('choosing', p === 'pick'); if (p !== 'pick' && p !== 'play' && !bout) h.remove('brawl'); }
+function set(p) {
+  if(p==='play' && phase!=='play' && arena && innerWidth<920 && $('stage').getBoundingClientRect().top < -30) $('stage').scrollIntoView({block:'start',behavior:'instant'});
+  phase = p; $('luck').hidden = true; const bout = now.step?.key === 'bout' && ['ready', 'spin', 'done'].includes(p) || p === 'done' && last === 'bout'; const crowd = ['team', 'mob', 'third'].filter(k => $('stage').classList.contains(k)); $('stage').className = [p, ...(arena ? ['fight', ...crowd] : [])].join(' ') + (deep ? ' inside' : '') + (naming ? ' naming' : '') + (bout ? ' bout' : ''); $('pick').hidden = p !== 'pick' && !((p === 'play' || bout) && $('pick').className === 'moves'); const h = document.documentElement.classList; h.toggle('choosing', p === 'pick'); if (p !== 'pick' && p !== 'play' && !bout) h.remove('brawl'); }
 function word(t, tier) { const h = $('hit'); h.textContent = t; h.style.setProperty('--n', Math.max(4, [...t].reduce((n, x) => n + (x < '\u2000' ? .58 : 1), .15))); h.style.color = tier === undefined ? '' : tint(tier); }
 function big(top, text, tier, low) { const [a, b, i] = $('grade').children; a.textContent = top; b.textContent = text; b.style.color = tint(tier); b.style.setProperty('--n', Math.max(3, [...text].length)); i.textContent = low; b.replaceWith(b); }
 // 每个时间节点的天色和天际线
@@ -10378,7 +10486,7 @@ function simChar({art,foe,lv,shiki,ally,group}){
   for(const k of Object.keys(c.stats))c.stats[k]=lv;
   c.trait=art==='infinity'?TRAITS.person.find(q=>q.id==='eyes'):null;
   c.era=ERAS.find(q=>q.id==='culling');c.age=17;c.boon=[];c.shiki=art==='shadow'?[...shiki]:[];c.seals=0;c.has=true;c.clan=CLANS.find(q=>q.id==='none');
-  c.skills=SKILLS.filter(s=>['domain','ext','flash','simple','rct','amplify',...(art==='infinity'?['rev','max']:[])].includes(s.id));c.log=[];
+  c.skills=SKILLS.filter(s=>['domain','ext','flash','simple','rct','amplify',...(art==='infinity'?['rev','max']:art==='volcano'?['max']:[])].includes(s.id));c.log=[];
   finish(c);startStory(c);c.st.i=0;c.st.sim=true;c.st.ch=[{n:'模拟对战',d:'',p:[]}];
   c.st.ev={id:'sim',n:'模拟对战',foe:[foe],gang:group?['g2','g2']:[],ally:ally?[ally]:[],kill:1,full:1};
   c.st.seed=Math.floor(Math.random()*2147483646)+1;startFight(c,foe);return c;
