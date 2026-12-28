@@ -9418,7 +9418,7 @@ function fieldBoard(f) {
     #stage .square small{font-size:9px;left:2px;top:1px}
     #stage .square:is(.hero,.hostile,.friend,.wild) small{display:none}
   }
-  #stage.fight:not(.bout) #duo{top:78px}
+  #stage.fight:not(.bout) #duo{top:var(--board-top,78px)}
   #stage.fight:not(.bout) .unit{transition:left .18s ease-out,top .18s ease-out}
   #stage .square:not(:disabled){cursor:pointer}
   #stage .mapline span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -10141,7 +10141,7 @@ function form() {
   const box=$('duo'), W=box.clientWidth, H=box.clientHeight, cells=form.cells;
   if(!cells||!W||!H)return;
   const dx=(W-12+3)/boardSize,dy=(H-23+3)/boardSize;
-  const size=Math.max(18,Math.min(94,Math.floor(dx-14),Math.floor(dy-21)));
+  const size=Math.max(18,Math.min(94,Math.floor(dx-12),Math.floor(dy-19)));
   for(const el of box.querySelectorAll('.unit')){
     const {at,pal}=el.dataset;
     const i=at!=null?cells.foes[at]:pal!=null?cells.pals[pal]:el.classList.contains('me')?cells.me:cells.wild;
@@ -10151,7 +10151,7 @@ function form() {
     Object.assign(el.style,{width:size+'px',left:(x-size/2)+'px',top:(y-size/2)+'px',right:'auto',bottom:'auto',translate:'none'});
   }
 }
-addEventListener('resize', () => requestAnimationFrame(form));
+addEventListener('resize', () => requestAnimationFrame(()=>{if(arena)nightStreet();form()}));
 function field(c, f, v) {
   form.cells=v.cells || mark(f).cells;
   for (const id of [...tamedOf(c), 'k_dog_b', 'k_dog_h', 'k_well']) Fx.warm(id);
@@ -10520,6 +10520,12 @@ function show() {
 
 /* ---------- 背景 ---------- */
 // 夜雨路口。路面按棋盘绘制，放在领域和招式特效下层，仅在尺寸改变时重绘。
+function boardRect(w,h,foot){
+  const avail=h-101-foot;
+  const tile=Math.max(1,Math.floor((Math.min(w-12,avail)-15)/6));
+  const side=tile*6+15;
+  return {side,left:Math.floor((w-side)/2),top:78+Math.floor((avail-side)/2)};
+}
 function nightStreet(){
   const stage=$('stage');
   let road=$('night-street');
@@ -10527,6 +10533,16 @@ function nightStreet(){
     const style=document.createElement('style');
     style.textContent=`
       #stage.fight{background:#080e16}
+      @media(max-width:919px){
+        #stage.fight:not(.bout){height:clamp(398px,min(100vw + 135px,66svh),720px);min-height:398px}
+      }
+      #stage.fight:not(.bout) .tactics,#stage.fight:not(.bout) #duo{
+        inset:var(--board-top) auto auto var(--board-left);
+        width:var(--board-size);height:calc(var(--board-size) + 23px);
+      }
+      #stage.fight:not(.bout) #duo{left:calc(var(--board-left) - 6px);width:calc(var(--board-size) + 12px)}
+      #stage.fight .tactics .squares{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr))}
+      #stage.fight .tactics .square{box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:0}
       #stage.fight :is(#tone,#veil,#town),#night-street{display:none}
       #stage.fight:not(.inside) #night-street{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
       #stage.fight.bout #night-street{filter:brightness(.48)}
@@ -10541,11 +10557,16 @@ function nightStreet(){
     road=document.createElement('canvas');road.id='night-street';road.setAttribute('aria-hidden','true');stage.prepend(road);
   }
   const w=stage.clientWidth,h=stage.clientHeight,d=Math.min(2,devicePixelRatio||1);
-  if(!w||h<160||road.dataset.size===[w,h,d].join())return;
-  road.dataset.size=[w,h,d].join();road.width=Math.round(w*d);road.height=Math.round(h*d);
-  const g=road.getContext('2d'),sx=(w-9)/6,sy=(h-144)/6;
+  const foot=innerWidth>=920?60:46;
+  if(!w||h<160||road.dataset.size===[w,h,d,foot].join())return;
+  const {side,left,top}=boardRect(w,h,foot);
+  stage.style.setProperty('--board-left',left+'px');
+  stage.style.setProperty('--board-top',top+'px');
+  stage.style.setProperty('--board-size',side+'px');
+  road.dataset.size=[w,h,d,foot].join();road.width=Math.round(w*d);road.height=Math.round(h*d);
+  const g=road.getContext('2d'),sx=(side+3)/6,sy=sx;
   g.scale(d,d);g.fillStyle='#101b25';g.fillRect(0,0,w,h);
-  g.save();g.translate(4.5,99.5);g.scale(sx,sy);
+  g.save();g.translate(left-1.5,top+21.5);g.scale(sx,sy);
   let seed=371;
   const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
   function rect(x,y,a,b,color){g.fillStyle=color;g.fillRect(x,y,a,b)}
@@ -10786,7 +10807,7 @@ $('pick').oncontextmenu = e => { if (e.target.closest('.deck')) e.preventDefault
 function label() { $('b-mode').textContent = S.net === 0 ? '剧情 原来' : '剧情 演算'; $('b-menu').textContent = S.auto ? '停下' : '菜单'; $('b-menu').classList.toggle('run', S.auto); $('b-auto').textContent = S.auto ? '自动 开' : '自动 关'; $('b-auto').setAttribute('aria-pressed', S.auto); $('b-spd').textContent = '速度 ' + SPEED[S.spd].n; }
 
 let wide = 0;
-const ro = new ResizeObserver(() => { const w = $('stage').clientWidth * 1e4 + $('stage').clientHeight; if (w === wide || !now) return; wide = w; scenery(); Realm.size(); Fx.size(); fall(); spare = null; draw(); });
+const ro = new ResizeObserver(() => { const w = $('stage').clientWidth * 1e4 + $('stage').clientHeight; if (w === wide || !now) return; wide = w; scenery(); if(arena)form(); Realm.size(); Fx.size(); fall(); spare = null; draw(); });
 
 function open(s) {
   if (s) { const { at, rule, ...x } = s; S = { ...S, ...x, auto: false }; const j = at ? at.log?.length && at : S.on ? S.base : null; if (j && ![59,60,RULE].includes(rule)) { S.base = renew(j, 0); S.picks = []; } }
