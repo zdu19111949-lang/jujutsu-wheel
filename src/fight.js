@@ -444,7 +444,7 @@ function palMoves(c, p) {
   const at = c.st.path[c.st.i], fit = FORM[p.id]?.(at, c), fid = fit && FMOVE[fit] ? fit : Object.keys(FOE).filter(k => FOE[k].who === p.id && FMOVE[k]).sort((a, b) => fpow(FOE[b]) - fpow(FOE[a]))[0], W = worth(p.lv) * PAL * p.p * (SK[p.id] ? .68 : 1);
   let L = p.mix && p.id === 'k_fuse' ? p.mix.flatMap(id => (PAL_MOVE[id] || []).slice(0, 2)) : p.hun ? HUN : PAL_MOVE[p.id] || (FMOVE[fid] || []).filter(x => /^[234]/.test(x) && !FSHIELD.has(x.slice(1).split('|')[0]) && !/^4开/.test(x)); if (!L.length) L = ['2抢攻|抢上去给了你一拳'];
   if (here(c).old) { const o = L.filter(x => !/天花板|楼|水泥|走廊|斩断世界|街/.test(x)); if (o.length) L = o; }
-  return L.map((x, i) => { const k = x[0], [n, d] = x.slice(1).split('|'), same = L.filter(y => y[0] === k), rank = same.length > 1 ? 1.1 - .2 * same.indexOf(x) / (same.length - 1) : 1; return { id: 'm' + i, n, d, way: wayOf(n), base: Math.max(1, Math.round(HEAVY[k] * rank * grain(n) * W)), wide: FWIDE.has(n) || WIDE.has(n) || n==='压顶'||n==='带电的翅膀' ? 1 : 0, cd: { 4: 2, 3: 1 }[k] || 0, t: hue(HEAVY[k]), k: /刀|斩|居合|斧|解|捌|剑|枪/.test(n) ? 'cut' : BLUNT.test(n) ? 'hit' : 'art' }; });
+  return L.map((x, i) => { const k = x[0], [n, d] = x.slice(1).split('|'), same = L.filter(y => y[0] === k), rank = same.length > 1 ? 1.1 - .2 * same.indexOf(x) / (same.length - 1) : 1; return { id: 'm' + i, n, d, way: wayOf(n), base: Math.max(1, Math.round(HEAVY[k] * rank * grain(n) * W * (has(p, "k_ox") ? (n==="直撞" ? 1.2 : n==="甩头" ? 1.3 : 1) : 1))), wide: FWIDE.has(n) || WIDE.has(n) || n==='压顶'||n==='带电的翅膀' ? 1 : 0, cd: { 4: 2, 3: 1 }[k] || 0, t: hue(HEAVY[k]), k: /刀|斩|居合|斧|解|捌|剑|枪/.test(n) ? 'cut' : BLUNT.test(n) ? 'hit' : 'art' }; });
 }
 
 /* ---------- 一场仗的全部数据 ---------- */
@@ -511,6 +511,18 @@ function apBlock(K, f, o) {
 }
 const submerged=f=>f.shadowRound!=null && f.shadowRound===f.r;
 const repliesLeft=f=>f.q.filter(t=>t[0]==='f' && f.foes[parseInt(t.slice(1),10)]?.hp>0).length;
+const oxBonus=steps=>25*Math.min(4,steps||0);
+function oxPush(f,p,target,origin,move){
+  const tx=target.cell%6,ty=Math.floor(target.cell/6);
+  const dx=Math.sign(tx-origin%6),dy=Math.sign(ty-Math.floor(origin/6));
+  const occupied=new Set(fieldUnits(f).filter(a=>a.u!==p).map(a=>a.u.cell)),trail=[];
+  for(let i=1;i<=(move==='直撞'?1:2);i++){
+    const x=tx+i*dx,y=ty+i*dy;
+    if(x<0||y<0||x>=6||y>=6||occupied.has(x+6*y))break;
+    trail.push(x+6*y);
+  }
+  return trail;
+}
 function oxLine(f,p,t,start=p.cell){
   const dx=t.cell%6-start%6,dy=Math.floor(t.cell/6)-Math.floor(start/6);
   if(dx&&dy&&Math.abs(dx)!==Math.abs(dy))return {wait:true,name:'未对齐直线'};
@@ -556,7 +568,8 @@ function petOrders(K,f){
       const projected={...p,run:line.length},notes=[];
       const damage=off||palStop(f,p,m,t)?0:Math.min(topOf(t),petDamage(K,f,projected,m,cloneU(t),notes,false,p.last));
       choices.push({id:'pet_'+i+'_'+m.id,pet:i,move:m.id,n:m.n,d:m.d,off,wide:area.area,zone,
-        range:ox?'直冲'+line.length+'格 · 增伤'+(12.5*line.length)+'%':area.label,count:area.hit.length,
+        range:ox?'直冲'+line.length+'格 · 增伤'+(oxBonus(line.length))+'%':area.label,count:area.hit.length,
+        push:!off&&has(p,'k_ox')&&(ox||m.n==='甩头')?oxPush(f,p,t,line.at(-1)??setup??p.cell,m.n).length:null,
         base:m.base,damage,link:notes.join('，'),cd:m.cd||0,near:contactMove(m),step:line.at(-1)??setup,setup,nSteps:n,line,ap:{cost:fee},w:1});
     }
   }
@@ -1278,7 +1291,7 @@ const inPack = (f, id) => f.pals.some(p => p.id === id && p.hp > 0 && !p.off);
 // 让对手少出一招：这一轮还有就从这一轮扣，没有就扣下一轮的
 const jam = (f, i) => { let k = -1; f.q.forEach((s, j) => { if (s.startsWith('f' + i)) k = j; }); if (k >= 0) f.q.splice(k, 1); else f.foes[i].numb = Math.max(1, f.foes[i].numb); };
 // 式神各有各的特性，打在这个人身上再重多少
-const zeal = (p, o, u) => p.trait === 'core' ? 1 + Math.min(.4, .08 * (p.turns || 0)) : has(p, 'k_tiger') ? 1 + .6 * (1 - u.hp / u.hpM) : p.id === 'k_agito' ? 1 + .4 * (1 - u.hp / u.hpM) : has(p, 'k_ox') && o.n === '直撞' ? 1 + .125 * Math.min(4, p.run || 0) : p.id === 'mahoraga' ? (1 + .1 * p.spin) : 1;
+const zeal = (p, o, u) => p.trait === 'core' ? 1 + Math.min(.4, .08 * (p.turns || 0)) : has(p, 'k_tiger') ? 1 + .6 * (1 - u.hp / u.hpM) : p.id === 'k_agito' ? 1 + .4 * (1 - u.hp / u.hpM) : has(p, 'k_ox') && o.n === '直撞' ? 1 + oxBonus(p.run)/100 : p.id === 'mahoraga' ? (1 + .1 * p.spin) : 1;
 // 留守、手动选招优先；自动出招会避开冷却和打不到的近战。
 function palPick(K,f,p){
   const moves=K.pal(p),given=p.command&&moves.find(m=>m.id===p.command);
@@ -1451,7 +1464,11 @@ function palAct(K, f, i, log, fall) {
   if (live.length) {
     palCore(f, p, live[0], x, pop);
     if (/舌/.test(o.n) && has(p,'k_toad')) shiftCell(f,p,f.foes[live[0]],false,x);
-    if (o.n==='直撞')shiftCell(f,p,f.foes[live[0]],true,x);
+    if(has(p,'k_ox')&&(o.n==='直撞'||o.n==='甩头')){
+      const foe=f.foes[live[0]],trail=oxPush(f,p,foe,p.cell,o.n);
+      if(trail.length)foe.cell=trail.at(-1);
+      x.push(foe.nm+(trail.length?'被击退'+trail.length+'格':'身后受阻'));
+    }
     if (has(p, 'k_nue') || p.id === 'k_agito') { const l = live.filter(j => !f.foes[j].shocked); l.forEach(j => { f.foes[j].shocked = 1; jam(f, j); pop.push(['e-f' + j, '电麻']); }); if (l.length) x.push(`${they(l)}被电麻了，少出一招`); else if (has(p, 'k_nue')) soft(.7, '三成'); }
     if (has(p, 'k_orochi')) { soft(.6, '四成'); const k = f.q.findIndex(s => s.startsWith('f' + live[0])); if (k >= 0) { f.q[k] = `f${live[0]}>${i}`; x.push('只能先对付它'); } pop.push(['e-f' + live[0], '缠住']); }
     if (has(p, 'k_elephant')) {
@@ -1466,7 +1483,7 @@ function palAct(K, f, i, log, fall) {
   if (isDoll(p)) { p.turns++; if (p.trait === 'twin' && f.r % 2 && p.dbl !== f.r) { p.dbl = f.r; f.q.unshift('p' + i); } }
   const run=p.run||0;
   if(has(p,'k_ox')&&o.n==='直撞'){
-    if(p.run)x.push('直线冲过'+p.run+'格，增伤'+(12.5*p.run)+'%');
+    if(p.run)x.push('直线冲过'+p.run+'格，增伤'+(oxBonus(p.run))+'%');
     p.run=0;
   }
   // 脱兔每出一次手自己复制一倍：出手一层比一层重，血也跟着补回来、垫厚
@@ -1479,7 +1496,7 @@ function palAct(K, f, i, log, fall) {
   if (p.id === 'k_agito' && p.hp < p.hpM) { const d = Math.min(p.hpM - p.hp, Math.round(p.hpM * .1)); p.hp += d; x.push(`自己长回了${d}血`); }
   if (lucky || /黑闪/.test(o.n) && live.length) { const h = Math.min(p.hpM - p.hp, Math.round(p.hpM * SPARK_HP * 2)); p.hp += h; if (h) x.push(`血回了${h}`); }
   resolveElements(K, f, affinity(o, p), hits, x);
-  retarget(f); if (log) log.push({ by: 'pal', i, id: o.id, n: lucky ? '黑闪' : o.n, d: orderNote+(o.n==='直撞'?(run?'直冲'+run+'格（+'+12.5*run+'%）':'贴身撞击')+'，对'+nm+'造成'+(hits[0]?.v||0)+'点伤害':o.d.replace(/你/g,nm)) + (lucky ? `，${spotOf(o)}上炸开了黑色的火花` : ''), k: lucky ? 'dark' : o.k, t: lucky ? 12 : o.t, x, hits, pop, s: mark(f) });
+  retarget(f); if (log) log.push({ by: 'pal', i, id: o.id, n: lucky ? '黑闪' : o.n, d: orderNote+(o.n==='直撞'?(run?'直冲'+run+'格（+'+oxBonus(run)+'%）':'贴身撞击')+'，对'+nm+'造成'+(hits[0]?.v||0)+'点伤害':o.d.replace(/你/g,nm)) + (lucky ? `，${spotOf(o)}上炸开了黑色的火花` : ''), k: lucky ? 'dark' : o.k, t: lucky ? 12 : o.t, x, hits, pop, s: mark(f) });
 }
 // 退魔之剑转出来的结果写成一句话，再在眼睛上跳两个字
 const judged = (fate, L, x, pop) => { if (!L.length || fate === 'plain') return; const nm = listOf(L.map(l => l[1])); x.push(fate === 'slay' ? `剑身上的正能量灌了进去，${nm}当场散成了灰` : `剑身上的正能量烧穿了${nm}`); L.forEach(l => pop.push([l[0], fate === 'slay' ? '秒杀' : '重创'])); };

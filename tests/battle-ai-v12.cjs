@@ -155,11 +155,11 @@ test('满象以自身为起点，水扇与压顶范围独立',()=>{
 test('贯牛只能直冲，身前阻挡时不能绕路',()=>{
  const {f,K,u}=duel();const p=K.recruit('k_ox');p.cell=12;f.cell=0;f.pals=[p];f.q.unshift('p0');
  const ox=()=>petOrders(K,f).find(a=>a.n==='直撞');
- u.cell=16;assert.deepEqual(ox().zone,[13,14,15,16]);assert(ox().range.includes('37.5%'));
+ u.cell=16;assert.deepEqual(ox().zone,[13,14,15,16]);assert(ox().range.includes('75%'));
  u.cell=10;assert.equal(oxLine(f,p,u).name,'未对齐直线');
  assert(!ox().off);assert(ox().setup!=null);u.cell=16;
  const d=K.recruit('k_dog');d.cell=14;f.pals.push(d);assert(oxLine(f,p,u).wait);assert(!ox().line.includes(14));
- f.pals.pop();const log=[];commandPet(K,f,ox().id,log);assert.equal(p.cell,15);assert(log[0].x.some(t=>t.includes('37.5%')));
+ f.pals.pop();const log=[];commandPet(K,f,ox().id,log);assert.equal(p.cell,15);assert(log[0].x.some(t=>t.includes('75%')));
 });
 test('圆鹿治疗限周围两格',()=>{
  for(const cell of [0,14]){
@@ -186,6 +186,22 @@ test('玉犬第二次走位随指令结算，扣一点后确实咬到目标',()=
  const {c,K,f,u}=duel();const p=K.recruit('k_dog');p.cell=7;f.cell=0;u.cell=16;f.pals=[p];f.q.unshift('p0');
  doMove(c,'walk_p0_14');const before=f.ap,cmd=petOrders(kit(c),f).find(a=>a.n==='撕咬');
  assert.equal(cmd.ap.cost,1);assert(!cmd.off);const hp=u.hp;doMove(c,cmd.id);assert.equal(f.ap,before-1);assert(u.hp<hp);assert.equal(p.cell,cmd.setup);
+});
+test('贯牛甩头击退与预览一致，受阻停止，直撞接续助跑',()=>{
+ for(const [start,target,block,end,push] of [[12,13,0,15,2],[12,13,15,14,1],[16,17,0,17,0],[7,14,0,28,2]]){
+  const {K,f,u}=duel(),p=K.recruit('k_ox');
+  f.cell=block;p.cell=start;u.cell=target;f.pals=[p];f.q.unshift('p0');u.hp=u.hpM=100000;
+  const o=petOrders(K,f).find(a=>a.n==='甩头'),log=[];
+  assert.equal(o.push,push);commandPet(K,f,o.id,log);
+  assert.equal(u.cell,end);assert.equal(log[0].hits[0].v,o.damage);
+  f.r++;f.q.unshift('p0');
+  const ox=petOrders(K,f).find(a=>a.n==='直撞');
+  assert.equal(ox.line.length,push);assert(ox.range.includes((25*push)+'%'));
+  const next=[];commandPet(K,f,ox.id,next);
+  assert.equal(next[0].hits[0].v,ox.damage);
+  assert.equal(u.cell,end+(end===15?1:end===28?7:0));
+ }
+ assert.equal(oxBonus(4),100);assert.equal(oxBonus(5),100);
 });
 console.log(count+' checks');
 })();

@@ -735,9 +735,9 @@ function deck() {
       '<p>目标 '+esc(target.nm)+'　距离 '+cellGap(p.cell,target.cell)+'格　'+(count?'可出手 '+count+' 次':'本轮已出手')+'　生命 '+p.hp+'/'+p.hpM+'</p>'+
       '<div class="pet-buttons">'+commands.map(o=>{
         const ox=o.n==='直撞',charge=o.line.length;
-        const route=ox?(o.nSteps?'自动走'+o.nSteps+'格到「起」 → ':'')+(charge?'直冲'+charge+'格，增伤'+charge*12.5+'%':'贴身撞击，无助跑加成'):
+        const route=ox?(o.nSteps?'自动走'+o.nSteps+'格到「起」 → ':'')+(charge?'直冲'+charge+'格，增伤'+oxBonus(charge)+'%':'贴身撞击，无助跑加成'):
           o.nSteps?'自动走'+o.nSteps+'格 → 攻击':o.near?'贴身攻击':o.range+(o.wide?' · 覆盖'+o.count+'人':'');
-        const effect=ox?'命中击退，目标已被束缚时 +35%':o.n==='甩头'?'近身单体，不为直撞蓄力':
+        const effect=ox?'每冲一格 +25%，目标被束缚时再加35%':o.n==='甩头'?'最多顶开2格，给直撞留出助跑距离':
           p.dog&&!p.hun?'黑白交替攻击同一目标 +20%':p.hun?'半血以下追猎 +25%':
           p.id==='k_nue'?'雷击，浸湿增伤40%':p.id==='k_elephant'?'浸湿，削弱目标下一招':
           p.id==='k_toad'&&/舌/.test(o.n)?'拉近并束缚，保护本体':
@@ -745,7 +745,7 @@ function deck() {
           p.id==='k_deer'?'治疗周围2格内的本体和一名队友':p.id==='k_tiger'?'目标血量越低，伤害越高':'';
         const fee=o.off?'':o.ap.cost?'再移 −1点':o.nSteps?'移动免费':'0点';
         return '<button type="button" class="pet-act" data-command="'+esc(o.id)+'" '+(o.off?'disabled':'')+'><b><span class="fee '+(o.ap.cost?'paid':'')+'">'+fee+'</span>'+esc(o.n)+'</b>'+
-          (o.off?'<small>'+esc(o.off)+'</small>':'<span class="forecast">预计伤害 '+o.damage+'</span><small>'+esc(route)+'</small>')+
+          (o.off?'<small>'+esc(o.off)+'</small>':'<span class="forecast">预计伤害 '+o.damage+'</span><small>'+esc(route)+(o.push!=null?(o.push?' · 击退'+o.push+'格':' · 后方受阻'):'')+'</small>')+
           '<span class="effect">'+esc(o.link||effect)+'</span></button>';
       }).join('')+'</div><p>'+(deck.inspect?'预览中，退出后才能出招。':count?'点招式直接执行，自动走位的费用已写在招式上。':'可以切换其他式神或返回本体。')+'</p>'+
       '<button type="button" class="auto-cast" aria-pressed="'+!!p.autoAct+'">'+(p.autoAct?'关闭自动出招':'开启自动出招')+'</button><p>'+(p.autoAct?'未指挥时轮末自动出招。':'手动指挥，未下令就待命。')+'</p></section>';
