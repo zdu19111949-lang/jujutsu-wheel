@@ -7462,8 +7462,13 @@ function newFight(c, id, e, crew = []) {
   // 单独挑战魔虚罗从中场出发，需引敌至边线才能打满直撞。宿傩战和己方式神沿用各自规则。
   if(id==='mahoraga'&&ids.length===1){
     const boss=foes[0];
-    boss.hpM=Math.round(boss.hpM*.44);
-    boss.hp=Math.max(1,Math.round(boss.hp*.44));
+    // 以常态两面宿傩「开」的单次基础伤害为准，不计灼烧、增减伤。
+    const sukuna=newFoe(c,['sukuna'],0,H,1);
+    sukuna.F+=FIRM.f; // 按术师对战的常规入场修正，与 brawl 一致。
+    const oven=foeMoves(c,sukuna).find(o=>o.fire);
+    const fraction=boss.hp/boss.hpM;
+    boss.hpM=Math.round(oven.base*.8);
+    boss.hp=Math.max(1,Math.round(boss.hpM*fraction));
     boss.regrow=true;
     boss.cell=15;
   }

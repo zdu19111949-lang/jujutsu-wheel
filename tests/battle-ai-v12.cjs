@@ -356,11 +356,12 @@ test('犬牙由双犬和浑共享，满象大水和压顶各自适应',()=>{
 });
 test('魔虚罗整轮再生一次，40%以下重伤，不能溢出或复活',()=>{
  const {K,f,u}=duel('mahoraga');
- assert.equal(u.hpM,3180);assert.equal(wheelHeal(u),0);
+ const oven=duel('sukuna').K.foes[0].his.find(o=>o.fire);
+ assert.equal(u.hpM,Math.round(oven.base*.8));assert.equal(u.hpM,2706);assert.equal(wheelHeal(u),0);
  u.hp=u.hpM-100;assert.equal(wheelHeal(u),100);
- u.hp=1272;assert.equal(wheelHeal(u),1908);
- u.hp=1271;assert.equal(wheelHeal(u),795);
- const log=[];bell(K,f,log);assert.equal(u.hp,2066);
+ u.hp=1083;assert.equal(wheelHeal(u),1623);
+ u.hp=1082;assert.equal(wheelHeal(u),677);
+ const log=[];bell(K,f,log);assert.equal(u.hp,1759);
  assert.equal(log.filter(e=>e.n==='肉身再生').length,1);
  u.hp=0;bell(K,f,log);assert.equal(u.hp,0);
  assert.equal(wheelHeal(K.recruit('mahoraga')),0);
@@ -371,9 +372,9 @@ test('魔虚罗未死，调伏超时不能靠血量比例获胜',()=>{
  f.r=endOf(f);f.q=[];u.hp=10;f.hp=f.hpM;
  assert.equal(flow(K,f,[]),-1);assert(u.hp>0);
 });
-test('中场起步，旧版超特冲锋只能走两格，原连段无法开局击杀',()=>{
+test('中场起步，超特影缚接两格贯牛无法单独击杀',()=>{
  const {c,f,u}=ritualLayout(12);
- for(const key of ['walk_me_7','w7@0@0@12','m3','pet_0_m0','w1','pet_1_m0']){
+ for(const key of ['walk_me_7','w7@0@0@12','m3','pet_0_m0']){
    if(key==='pet_0_m0')assert.equal(petOrders(kit(c),f).find(o=>o.id===key).line.length,2);
    doMove(c,key);
  }
@@ -398,7 +399,7 @@ test('引敌到上边线，鵺换位、虎葬侧击，贯牛四格直撞',()=>{
     c.st.seed=(c.st.seed*31+hash('!'+key))>>>0;
     doMove(c,key);
     if(key==='rest'){assert.equal(u.hp,u.hpM);assert.equal(u.cell,1)}
-    if(lv===10&&key==='pet_1_m0')assert.equal(u.hp,482);
+    if(lv===10&&key==='pet_0_m0')assert.equal(u.hp,279);
   }
   assert.equal(u.hp,0);assert.equal(f.r,2);assert(c.st.won);
  }
