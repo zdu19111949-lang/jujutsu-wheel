@@ -9335,6 +9335,91 @@ function chooseSpawn(id,name,count){
   deck.placing={id,name,count,spots:[]};deck.fold=false;deck.mover='me';deck();
   $('stage').scrollIntoView({block:'start',behavior:'instant'});
 }
+// 视觉底盘：100 绘图单位对应一格。危险区在头像下面，按键在上面。
+const gridN=boardSize*100;
+const gridPoint=i=>[100*(i%boardSize)+50,100*Math.floor(i/boardSize)+50];
+const boardArt=(()=>{
+  let lines='',nodes='',edge='';
+  const N=gridN;
+  for(let i=0;i<=N;i+=100){
+    if(i&&i<N)lines+='M'+i+' 0V'+N+'M0 '+i+'H'+N;
+    for(let j=0;j<=N;j+=100){
+      nodes+='<g transform="translate('+i+' '+j+')"><path d="M-9 0H9M0 -9V9" stroke="#aed0e5" stroke-width=".9" opacity=".7"/><path d="M0 -3 3 0 0 3 -3 0Z" fill="#dae8f3" stroke="#0e152a"/></g>';
+    }
+  }
+  for(let j=0;j<4;j++){
+    edge+='<g transform="rotate('+90*j+' '+N/2+' '+N/2+')">';
+    for(let n=50;n<N;n+=100)edge+='<path d="M'+(n-12)+' 0h24m-12 0v4" stroke="#b8c8d3"/>';
+    edge+='<path d="M35 -3H-3V35" fill="none" stroke="#ebdebb" stroke-width="2"/><path d="M2 18V2H18ZM-3 -9 3 -3 -3 3 -9 -3Z" fill="#f0dfba"/><path d="M24 1h15M1 24v15" stroke="#e6cea4"/></g>';
+  }
+  return '<path d="'+lines+'" stroke="#080d17" stroke-width="2" opacity=".52"/><path d="'+lines+'" stroke="#bccde4" stroke-width=".9" opacity=".5"/><rect width="'+N+'" height="'+N+'" stroke="#adbfcc" stroke-opacity=".65" stroke-width="1.2"/>'+nodes+edge;
+})();
+function craterArt(m,r,j){
+  const [x,y]=gridPoint(m.cell),enemy=m.by==='foe',due=m.due===r;
+  const ink=enemy?'#ff5141':'#ffc65a',edge=enemy?'#ff976b':'#ffe388';
+  const cells=battleTiles.filter(i=>inCrater(m.cell,i)).map(gridPoint);
+  const X=cells.map(p=>p[0]),Y=cells.map(p=>p[1]);
+  const l=Math.min(...X)-48,t=Math.min(...Y)-48,w=Math.max(...X)-l+48,h=Math.max(...Y)-t+48;
+  const id='strike-'+j;
+  const spikes=Array.from({length:12},(_,i)=>'<g transform="rotate('+i*30+')"><path d="M-4 -146 0 -156 4 -146 0 -140Z" fill="currentColor"/><path d="M0 -139v9M12 -138v4M24 -136v4M36 -134v6M48 -130v4M60 -125v4"/></g>').join('');
+  const bars=Array.from({length:4},(_,i)=>{
+    const length=i%2?h:w;
+    let marks='';
+    for(let n=16;n<length-15;n+=17)marks+='M'+n+' 2l-5 6';
+    return '<g transform="translate('+(i===1||i===2?w:0)+' '+(i>=2?h:0)+') rotate('+i*90+')"><path d="'+marks+'" stroke="currentColor" stroke-width="3" opacity=".65"/><path d="M24 0H0V24" stroke="'+edge+'" stroke-width="3"/></g>';
+  }).join('');
+  return `<defs>
+    <clipPath id="${id}-clip"><rect x="${l}" y="${t}" width="${w}" height="${h}"/></clipPath>
+    <radialGradient id="${id}-heat"><stop stop-color="${ink}" stop-opacity=".47"/><stop offset=".5" stop-color="${ink}" stop-opacity=".14"/><stop offset="1" stop-color="${ink}" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g clip-path="url(#${id}-clip)" color="${ink}" class="impact-zone${due?' imminent':''}">
+      <rect x="${l}" y="${t}" width="${w}" height="${h}" fill="${enemy?'#b41a17':'#b18120'}" opacity="${due ? .32 : .19}"/>
+      <g transform="translate(${x} ${y})">
+        <circle r="306" fill="url(#${id}-heat)"/>
+        <g opacity=".65" stroke="currentColor">
+          <circle r="146"/><circle r="135" stroke-dasharray="49 4 3 4" stroke-width="1.5"/>
+          <circle r="107" stroke-dasharray="1 6" stroke-width="1.3"/>${spikes}
+          <path d="M0 -132 114 66H-114ZM0 132 114 -66H-114Z" opacity=".53"/>
+        </g>
+        <circle r="64" stroke="${edge}" stroke-dasharray="19 14" opacity=".72"/>
+        <circle r="53" stroke="currentColor" stroke-width="2.5" class="impact-pulse"/>
+      </g>
+      <g transform="translate(${l} ${t})">
+        <rect width="${w}" height="${h}" stroke="currentColor" stroke-width="15" opacity=".14"/>
+        <rect width="${w}" height="${h}" stroke="currentColor" stroke-width="4"/>${bars}
+      </g>
+    </g>`;
+}
+function paintBattleTiles(stage,grid,danger,round){
+  let art=stage.querySelector('.board-ink');
+  if(!art){
+    art=document.createElement('div');art.className='board-ink';art.setAttribute('aria-hidden','true');
+    stage.insertBefore(art,$('duo'));
+  }
+  art.hidden=!grid;
+  if(!grid)return;
+  const key=JSON.stringify(danger.map(m=>[m.cell,m.by,m.due===round]));
+  if(art.dataset.stamp===key)return;
+  art.dataset.stamp=key;
+  art.innerHTML='<svg viewBox="0 0 '+gridN+' '+gridN+'" fill="none" aria-hidden="true">'+
+    danger.map((m,j)=>craterArt(m,round,j)).join('')+boardArt+'</svg>';
+}
+function stepGlyph(from,to){
+  const [x,y]=gridPoint(from),[u,v]=gridPoint(to);
+  const angle=Math.atan2(v-y,u-x)*180/Math.PI+90;
+  return `<svg class="step-glyph" aria-hidden="true" viewBox="-24 -24 48 48">
+    <g transform="rotate(${angle})">
+      <path d="M0 -21 20 0 0 21 -20 0Z" fill="#041528" fill-opacity=".75" stroke="currentColor" stroke-opacity=".54"/>
+      <path d="M-14 -7 0 -21 14 -7M-5 16 0 21 5 16" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M0 -13 10 6 0 1 -10 6Z" fill="currentColor"/>
+      <path d="M0 4 3 7 0 10 -3 7Z" fill="currentColor" opacity=".76"/>
+    </g></svg>`;
+}
+const gateGlyph='<svg class="gate-glyph" aria-hidden="true" viewBox="-42 -42 84 84"><circle r="36" fill="#04171d" fill-opacity=".94"/><g fill="none" stroke="currentColor"><circle r="33" stroke-width="1.2"/><circle class="gate-orbit" r="29" stroke-dasharray="18 4 2 4" stroke-width="2"/><path d="M-10 -30 0 -40 10 -30M-10 30 0 40 10 30M-30 -10 -40 0 -30 10M30 -10 40 0 30 10" stroke-width="2.8"/></g></svg>';
+const markerGlyph='<svg class="focus-marks" aria-hidden="true" viewBox="0 0 100 100"><path d="M4 23V10L10 4H23M77 4H90L96 10V23M96 77V90L90 96H77M23 96H10L4 90V77" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M39 3H61L50 10Z" fill="currentColor"/></svg>';
+function axesMarkup(){
+  return Array.from({length:boardSize},(_,i)=>'<span class="axis-x" style="--idx:'+i+'">'+cellName(i)[0]+'</span><span class="axis-y" style="--idx:'+i+'">'+(i+1)+'</span>').join('');
+}
 function fieldBoard(f) {
   const box=$('stage');
   let map=box.querySelector('.tactics');
@@ -9372,69 +9457,113 @@ function fieldBoard(f) {
   const all=fieldUnits(f), goal=aimAt(f), chosen=all.find(a=>a.key===deck.mover)||all[0];
   const moves=now.step.pick.filter(o=>o.walk===chosen.key),steps=moves.filter(o=>!o.order),order=moves.find(o=>o.order);
   const friends=all.filter(a=>a.enemy===undefined&&a.key!=='wild');
-  const hint=chosen.u.movedRound===f.r?'本轮已移动':pinnedHere(f,chosen.u)?'被束缚':!apLeft(f)?'行动点不足':!steps.length?'周围无空位':'点＋走一格 · 1点 · 每轮一次';
+  const hint=chosen.u.movedRound===f.r?'本轮已移动':pinnedHere(f,chosen.u)?'被束缚':!apLeft(f)?'行动点不足':!steps.length?'周围无空位':'点箭头移动 · 1点';
   const danger=f.meteors||[],warnings=danger.map(m=>(m.by==='foe'?'敌':'我')+'·陨 '+cellName(m.cell)+' '+(m.due===f.r?'本':'下')+'轮末').join('　');
   const placing=deck.placing,slots=placing?summonSlots(f):[];
   map.classList.toggle('placing',!!placing);
   const showGrid=placing||!deck.fold||danger.length;
+  paintBattleTiles(box,showGrid,danger,f.r);
   const tiles=battleTiles.map(i=>{
     const a=all.find(t=>t.u.cell===i),step=steps.find(t=>t.cell===i);
     if(!a&&placing){
       const ok=slots.includes(i),marked=placing.spots.includes(i);
-      return '<button type="button" class="square '+(ok?'summon-spot':'')+(marked?' chosen-spot':'')+'" '+(ok?'data-spawn="'+i+'"':'disabled')+' aria-label="'+(marked?'撤销白犬落点':ok?'召唤到':'空地')+cellName(i)+'"><small>'+cellName(i)+'</small>'+(marked?'白犬':ok?'<i>召</i>':'')+'</button>';
+      return '<button type="button" class="square '+(ok?'summon-spot':'')+(marked?' chosen-spot':'')+'" '+(ok?'data-spawn="'+i+'"':'disabled')+' aria-label="'+(marked?'撤销白犬落点':ok?'召唤到':'空地')+cellName(i)+'"><small class="hover-coord">'+cellName(i)+'</small>'+(ok?gateGlyph+'<i>'+(marked?'白犬':'召')+'</i>':'')+'</button>';
     }
-    if(!a)return '<button type="button" class="square '+(step?'walk':'')+'" '+(step?'data-step="'+step.id+'"':'disabled')+' aria-label="'+(step?'移动到':'空地')+cellName(i)+'">'+(step?'<i>＋</i>':'')+'<small>'+cellName(i)+'</small></button>';
+    if(!a)return '<button type="button" class="square '+(step?'walk':'')+'" '+(step?'data-step="'+step.id+'"':'disabled')+' aria-label="'+(step?'移动到':'空地')+cellName(i)+'">'+(step?stepGlyph(chosen.u.cell,i):'')+'<small class="hover-coord">'+cellName(i)+'</small></button>';
     const u=a.u,enemy=a.enemy!==undefined,hero=a.key==='me',active=enemy?f.at===a.enemy:a===chosen;
     const title=esc(a.name),kind=hero?'hero':enemy?'hostile':a.key==='wild'?'wild':'friend';
     const attr=placing?'disabled':enemy?'data-target="'+a.enemy+'"':a.key==='wild'?'disabled':'data-mover="'+a.key+'"';
     return '<button type="button" class="square '+kind+(active?' marked':'')+'" '+attr+' aria-pressed="'+active+'" aria-label="'+title+' '+cellName(i)+' '+(enemy?'选为目标':'调位')+'" title="'+title+' · '+cellName(i)+'">'+
-      '<span>'+title+'</span><s style="width:'+Math.min(100,100*u.hp/u.hpM)+'%"></s></button>';
+      (active?markerGlyph:'')+'<span class="unit-tag">'+title+'<s style="--life:'+Math.max(0,Math.min(100,100*u.hp/u.hpM))+'%"></s></span></button>';
   }).join('');
   map.innerHTML=`<style>
-  #stage .tactics{position:absolute;inset:78px 6px 46px;display:none;z-index:3;color:#fff;pointer-events:none;grid-template-rows:23px 1fr;font:600 12px system-ui;text-shadow:0 1px 3px black}
+  #stage .tactics{position:absolute;display:none;z-index:3;pointer-events:none;color:#edf5ff;font:600 12px system-ui;grid-template-rows:23px 1fr;container-type:inline-size}
   #stage.fight.pick:not(.bout):not(:has(#cast.go)) .tactics{display:grid}
-  #stage .mapline{display:flex;align-items:center;justify-content:space-between;background:#101526db;border-radius:5px;padding:0 6px;gap:3px;font-size:clamp(10px,2.7vw,12px)}
-  #stage .mapline strong{color:#ffb8aa;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
-  #stage .mapline button{background:none;border:0;font:inherit;color:#daeaff;white-space:nowrap;pointer-events:auto}
-  #stage .squares{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:3px;min-height:0;pointer-events:auto}
-  #stage .square{position:relative;padding:0;border:1px solid #c5d5ff55;background:#07112938;border-radius:7px;color:white;min-height:0;min-width:0;overflow:hidden;opacity:1;touch-action:manipulation}
-  #stage .square:disabled{cursor:default}
-  #stage .square small{font:10px monospace;color:#e5efff;position:absolute;left:3px;top:2px;text-shadow:0 1px 2px #000}
-  #stage .walk{background:#10387059;border:1px dashed #c3e5ff}
-  #stage .walk:hover{background:#528fe4a1}
-  #stage .walk i{font:700 19px system-ui;color:#ebf6ff;text-shadow:0 1px 4px #102040}
-  #stage .square:is(.hero,.hostile,.wild,.friend){--side:#90cbff;background:transparent;border-color:var(--side)}
-  #stage .square.hostile{--side:#ff897b}
-  #stage .square.friend{--side:#76f1c5}
-  #stage .square.wild{--side:#d9a9ff}
-  #stage .square.marked{box-shadow:inset 0 0 0 1px var(--side),inset 0 0 14px #ffffff42}
-  #stage .square span{position:absolute;inset:auto 0 3px;background:#080d1cc9;font:600 11px/14px system-ui;color:var(--side);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  #stage .square s{position:absolute;left:0;bottom:0;height:3px;background:var(--side)}
+  #stage .mapline{position:absolute;bottom:calc(100% - 1px);width:calc(100% + 26px);left:-13px;min-height:32px;padding:3px 5px;display:flex;align-items:center;gap:8px;background:linear-gradient(100deg,#081d2cf5,#080e18eb 63%,#050912f7);border-block:1px solid #779ebc4a;font-size:clamp(11px,2.2cqw,13px);line-height:1.2;font-variant-numeric:tabular-nums}
+  #stage .map-unit{display:flex;align-items:center;gap:7px;white-space:nowrap;min-width:0;color:#b6e7ff}
+  #stage .map-unit b{font:800 13px/20px monospace;padding:0 8px;color:#06111e;background:#8ae2ff;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+  #stage .map-unit span{overflow:hidden;text-overflow:ellipsis;max-width:9em}
+  #stage .map-hint{color:#c3d1dd;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #stage .mapline strong{margin-left:auto;white-space:nowrap;overflow:auto;scrollbar-width:none;font-weight:650;color:#dedce3}
+  #stage .mapline strong.warning{display:flex;align-items:center;gap:6px;color:#ffb39c}
+  #stage .mapline strong.warning:before{content:"";flex:none;width:12px;height:14px;background:#ff7051;clip-path:polygon(48% 0,73% 35%,96% 18%,96% 62%,83% 85%,58% 100%,65% 70%,43% 49%,29% 80%,38% 100%,5% 76%,0 36%,29% 47%)}
+  #stage .mapline button{pointer-events:auto;flex:none;min-height:24px;line-height:20px;font-size:inherit;color:#bdcfe0;padding:0 6px;border-left:1px solid #576473;white-space:nowrap}
+  #stage .mapline button[hidden]{display:none}
+  #stage .mapline button:hover{color:white;background:#284455}
+  #stage .placing .map-unit{color:#93ffdb}
+  #stage .placing .map-unit b{background:#7ceeca}
+  #stage .placing .mapline strong{color:#b9ffe9}
+  #stage .board-ink{display:none;position:absolute;z-index:1;pointer-events:none;top:calc(var(--board-top) + 21.5px);left:calc(var(--board-left) - 1.5px);width:calc(var(--board-size) + 3px);height:calc(var(--board-size) + 3px);background:linear-gradient(#08122149,#07122026,#090f202f);box-shadow:0 0 0 5px #08121a96,0 0 0 6px #b7c4bd36,0 10px 30px #0006}
+  #stage.fight.pick:not(.bout):not(:has(#cast.go)) .board-ink:not([hidden]){display:block}
+  #stage .board-ink svg{display:block;width:100%;height:100%;overflow:visible}
+  #stage .axis{position:absolute;inset:21.5px -1.5px -1.5px;pointer-events:none;color:#b3c3d3;font:600 clamp(9px,2.25cqw,12px)/1 monospace;text-shadow:0 1px 3px #050912,0 1px 5px #050912}
+  #stage .axis span{position:absolute;translate:-50% -50%}
+  #stage .axis-x{top:-11px;left:calc((var(--idx) + .5)*100%/6)}
+  #stage .axis-y{left:-11px;top:calc((var(--idx) + .5)*100%/6)}
+  #stage .axis .lit{color:#fff5ce;text-shadow:0 0 8px #ffca60}
+  #stage .squares{grid-row:2;position:relative;display:grid;gap:3px;min-height:0;pointer-events:auto}
+  #stage .square{position:relative;display:grid;place-items:center;appearance:none;touch-action:manipulation;background:transparent;border:0;border-radius:0;padding:0;opacity:1;min-height:0;overflow:visible;color:white;isolation:isolate;--side:#78e0ff}
+  #stage .square>*{pointer-events:none}
+  #stage .square:disabled{cursor:default;-webkit-text-fill-color:currentColor}
+  #stage .square:not(:disabled){cursor:pointer}
+  #stage .square:focus-visible{outline:2px solid #fff7c6;outline-offset:-3px}
+  #stage .square.walk{color:#acfbff;background:linear-gradient(135deg,#0e689c2e,#0b538158);box-shadow:inset 0 0 0 1px #66dbff47,inset 0 0 13px #50ccff34}
+  #stage .step-glyph{width:40%;height:40%;max-width:44px;max-height:44px;overflow:visible;filter:drop-shadow(0 1px 2px #04131f) drop-shadow(0 0 5px #21ccff85);transition:transform .15s}
+  #stage .square.summon-spot{background:radial-gradient(ellipse at 50% 55%,#001316 11%,#00393267 69%,#02796344);box-shadow:inset 0 0 0 1px #6dffcc8f,inset 0 0 20px #47f2c239;color:#7affca}
+  #stage .gate-glyph{width:74%;height:74%;max-width:72px;max-height:72px;filter:drop-shadow(0 0 6px #2cffbc55)}
+  #stage .summon-spot i{position:absolute;inset:0;display:grid;place-items:center;font:900 clamp(12px,3.9cqw,24px)/1 var(--big);color:#c9ffeb;text-shadow:0 0 8px #18bf9a}
+  #stage .square.chosen-spot{color:#ffe19d;background:#efba4926;box-shadow:inset 0 0 0 1px #efcf82}
+  #stage .chosen-spot i{color:#fff1bf;font-size:clamp(9px,2.6cqw,16px);text-shadow:0 0 4px #e78637}
+  #stage .square.hostile{--side:#ff8a76}
+  #stage .square.friend{--side:#7bf1c1}
+  #stage .square.wild{--side:#dfadff}
+  #stage .square .focus-marks{position:absolute;inset:0;width:100%;height:100%;color:var(--side);filter:drop-shadow(0 0 3px #06111a)}
+  #stage .square .unit-tag{position:absolute;left:50%;transform:translateX(-50%);bottom:1px;min-width:60%;width:max-content;max-width:98%;text-align:center;padding:0 7px 3px;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%);background:#060a12ed;color:var(--side);font:750 clamp(10px,2.5cqw,13px)/1.25 system-ui;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  #stage .unit-tag s{position:absolute;bottom:0;left:3px;right:4px;height:3px;background:linear-gradient(90deg,var(--side) var(--life),#3e4452 var(--life))}
+  #stage .square.marked .unit-tag{color:#fff;min-width:71%;background:linear-gradient(100deg,#061321,#090914 55%,#15151f)}
+  #stage .square .rockmark{position:absolute;top:0;right:0;display:grid;place-items:center;width:clamp(14px,3.9cqw,24px);aspect-ratio:1;color:#fff6dd;background:#a12c1b;font:900 clamp(10px,2.7cqw,16px)/1 var(--big);border:1px solid #ff9977;border-radius:3px;box-shadow:0 0 7px #ff572578}
+  #stage .square.strike .rockmark{background:#79521a;border-color:#ffdf83}
+  #stage .square.crater:is(.walk,.summon-spot):not(.center)::after{content:"";position:absolute;top:2px;right:2px;width:clamp(5px,1.7cqw,9px);aspect-ratio:1;background:#ff8c64;clip-path:polygon(100% 0,100% 100%,0 0)}
+  #stage .square.strike:not(.center)::after{background:#ffdb6d}
+  #stage .square:not(:disabled):active{background-color:#ddffff42}
+  #stage .square .hover-coord{position:absolute;left:3px;top:3px;display:none;background:#030b16db;padding:2px 4px;font:700 11px/1 monospace;color:#cffaff}
+  @media(hover:hover) and (pointer:fine){
+    #stage .square:is(.walk,.summon-spot):hover{background-color:#54dfdf42;box-shadow:inset 0 0 0 1.5px currentColor,inset 0 0 25px #66daed45}
+    #stage .square:hover :is(.step-glyph,.gate-glyph){transform:scale(1.13)}
+    #stage .square:is(.hero,.hostile,.friend):not(:disabled):hover{box-shadow:inset 0 0 0 1px var(--side),inset 0 0 18px #eafaff26}
+  }
+  @container (min-width:430px){
+    #stage .square:is(:focus-visible,:hover) .hover-coord{display:block}
+  }
+  @container (max-width:390px){
+    #stage .mapline{gap:5px;padding-inline:3px}
+    #stage .mapline .map-unit{gap:4px;flex-shrink:0;max-width:42%}
+    #stage .mapline .map-hint{flex-shrink:2}
+    #stage .mapline strong{font-size:10px;flex-shrink:0;max-width:46%}
+    #stage .mapline button{padding:0 4px}
+    #stage .square .unit-tag{padding:0 2px 2px;clip-path:none;border-radius:2px;max-width:100%;font-size:clamp(9px,2.8cqw,11px)}
+    #stage .unit-tag s{left:0;right:0;height:2px}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    #stage .impact-pulse{transform-origin:0 0;animation:wave-mark 2.4s ease-out infinite}
+    #stage .imminent .impact-pulse{animation-duration:1.45s}
+    #stage .gate-orbit{animation:gate-roll 12s linear infinite;transform-origin:center}
+    #stage .square.marked .focus-marks{animation:mark-in .24s ease-out}
+    @keyframes wave-mark{from{transform:scale(.82);opacity:.85}to{transform:scale(1.8);opacity:0}}
+    @keyframes gate-roll{to{transform:rotate(360deg)}}
+    @keyframes mark-in{from{opacity:0;transform:scale(1.18)}to{opacity:1;transform:scale(1)}}
+  }
   #stage.fight:not(.bout) #duo .unit :is(.cap,small){display:none}
   #stage.fight.pick:has(.squares) #moods{visibility:hidden}
   #stage.fight:not(.bout){min-height:clamp(398px,54svh,492px)}
-  @media(max-height:820px),(max-width:620px){
-    #stage .square span{font:600 10px/12px system-ui}
-    #stage .square small{font-size:9px;left:2px;top:1px}
-    #stage .square:is(.hero,.hostile,.friend,.wild) small{display:none}
-  }
+
   #stage.fight:not(.bout) #duo{top:var(--board-top,78px)}
   #stage.fight:not(.bout) .unit{transition:left .18s ease-out,top .18s ease-out}
-  #stage .square:not(:disabled){cursor:pointer}
-  #stage .mapline span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #stage .square:disabled{color:white;-webkit-text-fill-color:currentColor}
-  #stage .tactics .square small{pointer-events:none}
+
   #pick.moves .unit-order:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:6px;font:13px system-ui;color:#b4e7da;margin:5px 0 7px}
   #pick.moves .unit-order :is(button,select){width:auto;max-width:100%;padding:5px 7px;min-height:36px;background:#162533;border:1px solid #426679;border-radius:6px;color:#d3f6ff;font:inherit;touch-action:manipulation}
   #pick.moves .unit-order button{margin-left:auto}
-  #stage .tactics .square{pointer-events:auto;touch-action:manipulation}
-  #stage .tactics .square.walk{background-color:#15497280;border-color:#bfe6ff}
-  #stage .tactics .square.walk i{font-size:22px}
-  #stage .tactics .square.crater{--hot:#ffb347;box-shadow:inset 0 0 0 2px var(--hot),inset 0 0 24px #ff902377;background-image:linear-gradient(0deg,#ff96220d,transparent)}
-  #stage .tactics .square.danger{--hot:#ff6555;box-shadow:inset 0 0 0 1px var(--hot),inset 0 0 21px #ff39286b}
-  #stage .rockmark{position:absolute;right:2px;top:1px;padding:0 2px;background:#2f1013;color:var(--hot);border-radius:3px;font:900 12px/15px system-ui;pointer-events:none}
-  #stage .mapline:has([data-fold][hidden]) strong{overflow:auto;text-overflow:clip;color:#ffd3a9}
-  #stage .mapline button[hidden]{display:none}
+
   #pick.moves,#pick.moves .reel,#pick.moves .deck{min-width:0;max-width:100%}
   #pick.moves .deck .off :is(b,small){color:#a3a8bb}
   @media(max-width:919px){
@@ -9468,20 +9597,16 @@ function fieldBoard(f) {
   #pick.moves .pet-buttons button b{font:600 15px/22px system-ui;white-space:normal}
   #pick.moves .pet-buttons button small{font:12px/18px system-ui;color:#a2e0d2;white-space:normal}
   #pick.moves .pet-buttons button:disabled small{color:#f6b89d}
-  @media(min-height:700px){#stage .mapline{font-size:13px}}
-  #stage .tactics .square.summon-spot{border:2px solid #79ffca;background-color:#0d644fbd;color:#d7ffef;box-shadow:inset 0 0 12px #24ed9966}
-  #stage .tactics .square.summon-spot i{font:800 clamp(11px,2.8vw,16px) system-ui;color:#bcffe3}
-  #stage .tactics .square.summon-spot.danger{box-shadow:inset 0 0 0 2px #ff614b;background-color:#71303180}
-  #stage .tactics .square.chosen-spot{border:2px solid #fff;background-color:#296d64;color:white;font-weight:700}
-  #stage .mapline .spawn-title{color:#99f4cf;font-weight:800}
-  #stage .tactics.placing .mapline{background:#082f2b}
-  #stage .tactics.placing .mapline strong{color:#c4ffeb}
-  #stage .tactics.placing .mapline button{background:#185346;border-radius:4px;height:100%}
-  #stage .tactics.placing .square:disabled:not(.hero){background-color:#080a18a8}
+
   #pick.moves .deck button[aria-pressed=true].placing-card{outline:2px solid #74fcd1;outline-offset:-2px}
   </style>
-  <div class="mapline"><span>${esc(chosen.name)} · ${hint}</span><strong>${danger.length?'5×5落点':esc(goal.nm)+' · '+rangeName(f,goal)+' '+cellGap(f.cell,goal.cell)+'格'}</strong><button type="button" data-fold ${danger.length?'hidden':''}>${deck.fold?'展开地图':'收起地图'}</button></div>`+
-    (showGrid?'<div class="squares">'+tiles+'</div>':'');
+  <div class="mapline" role="status"><span class="map-unit"><b>${cellName(chosen.u.cell)}</b><span>${esc(chosen.name)}</span></span><span class="map-hint">${hint}</span><strong>${esc(goal.nm)} · ${rangeName(f,goal)} ${cellGap(f.cell,goal.cell)}格</strong><button type="button" data-fold ${danger.length?'hidden':''}>${deck.fold?'展开地图':'收起地图'}</button></div>`+
+    (showGrid?'<div class="axis" aria-hidden="true">'+axesMarkup()+'</div><div class="squares">'+tiles+'</div>':'');
+  if(showGrid){
+    const keys=map.querySelectorAll('.axis span'),buttons=map.querySelectorAll('.square');
+    const light=i=>keys.forEach((key,j)=>key.classList.toggle('lit',i>=0&&(j%2?Math.floor(i/6):i%6)===Math.floor(j/2)));
+    buttons.forEach((b,i)=>{b.onpointerenter=b.onfocus=()=>light(i);b.onpointerleave=b.onblur=()=>light(-1)});
+  }
   let control=$('pick').querySelector('.unit-order');
   if(!control){control=document.createElement('div');control.className='unit-order';$('pick').querySelector('.deck').before(control)}
   control.hidden=friends.length<2;
@@ -9495,7 +9620,7 @@ function fieldBoard(f) {
   if(danger.length){
     const row=map.querySelector('.mapline');
     row.querySelector('strong').textContent=warnings;
-    row.querySelector('span').textContent=chosen.name+' · '+hint;
+    row.querySelector('strong').classList.add('warning');
     row.title=warnings;
     map.querySelectorAll('.square').forEach((b,i)=>{
       const list=danger.filter(m=>inCrater(m.cell,i));
@@ -9505,13 +9630,12 @@ function fieldBoard(f) {
       const label=(hostile?'敌方':'我方')+'陨'+(center?'落点':'范围');
       b.setAttribute('aria-label',b.getAttribute('aria-label')+' · '+label);
       b.title=label+' · '+cellName(i);
-      b.insertAdjacentHTML('beforeend','<b class="rockmark">'+(center?'陨':'◆')+'</b>');
+      if(center){b.classList.add('center');b.insertAdjacentHTML('beforeend','<b class="rockmark">陨</b>')}
     });
   }
   if(placing){
     const name=placing.count===2?(placing.spots.length?'玉犬·黑':'玉犬·白'):placing.name;
-    map.querySelector('.mapline').innerHTML='<span class="spawn-title">'+esc(name)+' · '+cellName(f.cell)+'周围</span><strong>点「召」落位 · '+(slots.length-placing.spots.length)+'格</strong><button data-cancelspawn type="button">取消</button>';
-    map.querySelector('.mapline').setAttribute('role','status');
+    map.querySelector('.mapline').innerHTML='<span class="map-unit"><b>'+cellName(f.cell)+'</b><span>'+esc(name)+'</span></span><strong>点「召」落位 · '+(slots.length-placing.spots.length)+'格</strong><button data-cancelspawn type="button">取消</button>';
   }
   form();
 }
@@ -10141,7 +10265,7 @@ function form() {
   const box=$('duo'), W=box.clientWidth, H=box.clientHeight, cells=form.cells;
   if(!cells||!W||!H)return;
   const dx=(W-12+3)/boardSize,dy=(H-23+3)/boardSize;
-  const size=Math.max(18,Math.min(94,Math.floor(dx-12),Math.floor(dy-19)));
+  const size=Math.max(18,Math.min(96,Math.floor(dx*.76),Math.floor(dy-16)));
   for(const el of box.querySelectorAll('.unit')){
     const {at,pal}=el.dataset;
     const i=at!=null?cells.foes[at]:pal!=null?cells.pals[pal]:el.classList.contains('me')?cells.me:cells.wild;
@@ -10521,10 +10645,10 @@ function show() {
 /* ---------- 背景 ---------- */
 // 夜雨路口。路面按棋盘绘制，放在领域和招式特效下层，仅在尺寸改变时重绘。
 function boardRect(w,h,foot){
-  const avail=h-101-foot;
-  const tile=Math.max(1,Math.floor((Math.min(w-12,avail)-15)/6));
+  const lead=foot===60?78:62,avail=h-lead-57-foot-9;
+  const tile=Math.max(1,Math.floor((Math.min(w-40,avail)-15)/6));
   const side=tile*6+15;
-  return {side,left:Math.floor((w-side)/2),top:78+Math.floor((avail-side)/2)};
+  return {side,left:Math.floor((w-side)/2),top:lead+34+Math.floor((avail-side)/2)};
 }
 function nightStreet(){
   const stage=$('stage');
@@ -10547,11 +10671,7 @@ function nightStreet(){
       #stage.fight:not(.inside) #night-street{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
       #stage.fight.bout #night-street{filter:brightness(.48)}
       #stage.fight #duo .unit{filter:drop-shadow(1px 5px 4px #0009)}
-      #stage.fight .tactics .square{border-radius:3px}
-      #stage.fight .tactics .square:disabled:not(.crater,.hero,.hostile,.wild,.friend){border-color:#d7edf52e;background-color:#08121b12}
-      #stage.fight .tactics .square.walk:not(.crater){background:#37a4b51f;border:1px dashed #a9e3efaa}
-      #stage.fight .tactics .square.walk:hover{background-color:#74edff45}
-      #stage.fight .tactics:not(.placing) .mapline{background:#07131be8;border-bottom:1px solid #8cbcc848}
+
     `;
     document.head.append(style);
     road=document.createElement('canvas');road.id='night-street';road.setAttribute('aria-hidden','true');stage.prepend(road);
