@@ -115,6 +115,58 @@ test('最后一点移动直接结束回合，式神独立计费',()=>{
  doMove(c,'walk_p0_8');assert.equal(f.ap,1);assert(fieldSteps(f).some(o=>o.walk==='me'&&!o.ap.cost));
  const r=f.r;doMove(c,'walk_p0_7');assert(f.r>r||f.hp<=0||f.ask);assert(f.log.some(e=>e.by==='foe'));
 });
+test('直线贯穿不打侧面，扇形有方向，追踪最多三人，领域覆盖全场',()=>{
+ const {f,u}=duel();f.cell=12;u.cell=14;
+ const units=[u,{cell:15},{cell:20},{cell:17},{cell:0}];
+ const zone=n=>castArea(f,f,{n,base:1},u,units);
+ assert.deepEqual(zone('穿血').hit.map(q=>q.cell),[14,15,17]);
+ assert.deepEqual(zone('大水').hit.map(q=>q.cell),[14,15,20]);
+ assert.equal(zone('火砾虫').hit.length,3);
+ assert.equal(castArea(f,f,{dom:1},u,units).hit.length,5);
+ assert(!castArea(f,f,{n:'压顶'},units[1],units).legal);
+});
+test('漏瑚火山口：圈外本体无伤，圈内式神受伤，分散不再稀释伤害',()=>{
+ const {f,K,u}=duel('jogo');f.cell=0;u.cell=20;u.pinUntil=f.r;
+ const a=K.recruit('k_dog'),b=K.recruit('k_nue');a.cell=21;b.cell=22;
+ f.pals=[a,b];const fire=K.foes[0].his.find(o=>o.n==='火山口');assert(fire);
+ K.foes[0].his=[fire];const log=[];
+ const solo=cloneF(f);solo.pals.pop();assert.equal(weigh(K,solo,0,fire),weigh(K,f,0,fire));
+ const hp=f.hp;foeAct(K,f,0,'0',log);assert.equal(f.hp,hp);
+ assert.deepEqual(log[0].hits.map(h=>h.p),[0,1]);
+ const apart=cloneF(solo);apart.pals.push({...b,cell:35,hp:b.hpM});apart.foes[0].cd={};
+ const out=[];foeAct(K,apart,0,'0',out);assert.deepEqual(out[0].hits.map(h=>h.p),[0]);
+});
+test('玩家火山口：预览与命中相同，切换目标重算，超距禁止释放',()=>{
+ const {f,c,K,u}=duel('nanami','volcano');f.cell=12;u.cell=14;
+ f.foes.push({...u,cell:15},{...u,cell:17});K.foes.push(K.foes[0],K.foes[0]);
+ const o=K.mine.find(o=>o.n0==='火山口');assert(o);
+ const info=menu(c,K,f).find(m=>m.id===o.id);assert.equal(info.count,2);
+ assert.deepEqual(aims(K,f,o),[0,1]);f.at=2;assert(block(K,f,o).includes('射程'));f.at=0;
+ const log=[];take1(K,f,o.id,log);assert.deepEqual(log[0].hits.map(h=>h.i),[0,1]);
+});
+test('满象以自身为起点，水扇与压顶范围独立',()=>{
+ const {f,K,u}=duel();const p=K.recruit('k_elephant');p.cell=12;f.pals=[p];u.cell=15;
+ f.foes.push({...u,cell:21},{...u,cell:17});f.q.unshift('p0');
+ const list=petOrders(K,f);assert.equal(list.find(a=>a.n==='大水').count,2);
+ assert(list.find(a=>a.n==='压顶').off.includes('射程'));
+ const log=[];commandPet(K,f,list.find(a=>a.n==='大水').id,log);
+ assert.deepEqual(log[0].hits.map(h=>h.i),[0,1]);
+});
+test('贯牛只能直冲，身前阻挡时不能绕路',()=>{
+ const {f,K,u}=duel();const p=K.recruit('k_ox');p.cell=12;f.cell=0;f.pals=[p];f.q.unshift('p0');
+ const ox=()=>petOrders(K,f).find(a=>a.n==='直撞');
+ u.cell=16;assert.deepEqual(ox().zone,[13,14,15,16]);assert(ox().range.includes('37.5%'));
+ u.cell=10;assert.equal(ox().off,'未对齐直线');u.cell=16;
+ const d=K.recruit('k_dog');d.cell=14;f.pals.push(d);assert.equal(ox().off,'冲锋受阻');
+ f.pals.pop();const log=[];commandPet(K,f,ox().id,log);assert.equal(p.cell,15);assert(log[0].x.some(t=>t.includes('37.5%')));
+});
+test('圆鹿治疗限周围两格',()=>{
+ for(const cell of [0,14]){
+  const {f,K,u}=duel();const p=K.recruit('k_deer');p.cell=15;f.pals=[p];f.q.unshift('p0');f.cell=cell;f.hp-=200;
+  const hp=f.hp;commandPet(K,f,petOrders(K,f).find(a=>a.n==='鹿角').id,[]);
+  assert.equal(f.hp>hp,cell===14);
+ }
+});
 console.log(count+' checks');
 })();
 };
