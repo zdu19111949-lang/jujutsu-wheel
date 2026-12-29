@@ -783,7 +783,7 @@ function deck() {
     for(const el of bar.children)if(!el.matches('strong,span,[data-endturn],[data-inspect]'))el.style.display='none';
     d.style.minHeight='';
     d.innerHTML='<section class="pet-panel" aria-label="式神指挥"><div class="pet-title"><b>'+esc(actor.name)+'</b><button type="button" data-backhero>返回本体</button></div>'+
-      '<p>目标 '+esc(target.nm)+'　距离 '+cellGap(p.cell,target.cell)+'格　'+(count?'可出手 '+count+' 次':'本轮已出手')+'　生命 '+p.hp+'/'+p.hpM+'</p>'+
+      '<p>目标 '+esc(target.nm)+'　距离 '+cellGap(p.cell,target.cell)+'格　'+(count?'可出手 '+count+' 次':'本轮已出手')+(p.id==='k_hare'?'　存活 '+p.hares+' 只':'　生命 '+p.hp+'/'+p.hpM)+'</p>'+
       '<div class="pet-buttons">'+commands.map(o=>{
         const ox=o.n==='直撞',charge=o.line.length;
         if(p.id==='k_ox'){
@@ -801,7 +801,7 @@ function deck() {
           p.dog&&!p.hun?'黑白交替攻击同一目标 +20%':p.hun?'半血以下追猎 +25%':
           p.id==='k_nue'?'雷击，浸湿增伤40%':p.id==='k_elephant'?'浸湿，削弱目标下一招':
           p.id==='k_toad'&&/舌/.test(o.n)?'拉近并束缚，保护本体':
-          p.id==='k_orochi'?'束缚并吸引目标下一击':p.id==='k_hare'?'分裂并恢复生命':
+          p.id==='k_orochi'?'束缚并吸引目标下一击':p.id==='k_hare'?'每只1血1攻 · 轮末数量翻倍':
           p.id==='k_deer'?'治疗周围2格内的本体和一名队友':p.id==='k_tiger'?'目标血量越低，伤害越高':'';
         const fee=o.off?'':o.ap.cost?'再移 −1点':o.nSteps?'移动免费':'0点';
         return '<button type="button" class="pet-act" data-command="'+esc(o.id)+'" '+(o.off?'disabled':'')+'><b><span class="fee '+(o.ap.cost?'paid':'')+'">'+fee+'</span>'+esc(o.n)+'</b>'+
@@ -1437,7 +1437,7 @@ function unitPage(i, pal) {
   }
   if(u.id==='mahoraga'){
     B.push(['退魔之剑','相邻单体，对咒灵触发正能量判定'],['重拳','相邻单体，击退1格'],['横扫','攻击周身八格的敌人']);
-    if(u.regrow)B.push(['追击','每次出手追最近的目标，斜走也算一格。同距先追脱兔，再追本体。脱兔贴边时尽量跟到边线。近身有两个以上目标优先横扫，否则先用退魔之剑，冷却时用重拳。'],['肉身再生','轮末回复最大生命的60%，剩余生命低于40%时只回25%。15轮内必须击倒。']);
+    if(u.regrow)B.push(['追击','每轮最多移动一次，优先攻击最近的目标。斜走也算一格。同距先追脱兔，再追本体。脱兔贴边时尽量跟到边线。近身有两个以上目标优先横扫，否则先用退魔之剑，冷却时用重拳。'],['肉身再生','轮末回复最大生命的60%，剩余生命低于40%时只回25%。15轮内必须击倒。']);
     for(const [name,pct] of wheelOf(u)?.l||[])B.push(['适应 · '+name,pct===101?'免疫':pct>=100?'已适应':'伤害降低'+pct+'%']);
   }
   if (!pal) buffShow(u.bf).forEach(o => B.push([o.n, `还剩${o.r}轮，${o.d}`])); const r = pal ? FART[u.id] : fartOf(u.id); if (r) B.push([r.n, fartTell(r) + (u.fc ? `，现在${u.fc}层` : '')]);

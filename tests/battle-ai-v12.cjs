@@ -331,7 +331,7 @@ test('法轮显示适应转数、减伤和无下限进度',()=>{
  u.turn=1;assert(wheelOf(u).partial);assert.equal(wheelOf(u).g,2);
  u.turn=2;assert(!wheelOf(u).partial);assert.equal(wheelOf(u).l[0][1],100);
 });
-test('法轮跨分身记忆兔群，免疫后不再分裂，普通对手不受影响',()=>{
+test('法轮跨分身记忆兔群，出手不触发复制，普通对手不受影响',()=>{
  for(const id of ['mahoraga','jogo']){
   const {K,f,u}=duel(id),log=[];
   for(let i=0;i<3;i++){
@@ -339,11 +339,23 @@ test('法轮跨分身记忆兔群，免疫后不再分裂，普通对手不受�
    palAct(K,f,0,log,{o:K.pal(p)[i%2],area:[0]});
    const immune=id==='mahoraga'&&i===2;
    assert.equal(log.at(-1).hits[0].v===0,immune);
-   assert.equal(p.copy||0,immune?0:1);
+   assert.equal(p.hares,1);
    if(id==='mahoraga')assert.deepEqual(wheelOf(u).l,[['兔群',i?101:60]]);
   }
   if(id==='mahoraga')assert.equal(wheelOf(u).g,2);
  }
+});
+test('脱兔每轮逐只复制，单体不溢伤，范围清空同格，死亡后不复制',()=>{
+ const {K,f,u}=duel('jogo'),p=K.recruit('k_hare');p.cell=15;f.pals=[p];
+ const power=()=>petDamage(K,f,p,K.pal(p)[0],u,[],false,p.last);
+ assert.equal(p.hp,1);assert.equal(power(),1);
+ for(const n of [2,4,8,16,32,64]){
+   bell(K,f,[]);assert.equal(p.hares,n);assert.equal(power(),n);assert.equal(p.hp,1);
+ }
+ assert.equal(wound(p,10000,{},[],[]),1);assert.equal(power(),63);
+ bell(K,f,[]);assert.equal(p.nm,'脱兔×126');
+ assert.equal(wound(p,1,{},[],[],null,true),126);assert.equal(p.hp,0);
+ bell(K,f,[]);assert.equal(p.hares,0);
 });
 test('犬牙由双犬和浑共享，满象大水和压顶各自适应',()=>{
  const {K,f,u}=duel('mahoraga'),p=K.recruit('k_dog'),e=K.recruit('k_elephant');
@@ -396,6 +408,21 @@ test('近者优先，同距先脱兔再本体，明确强制目标优先，邻�
  assert.equal(enemyDecision(K,f,0,'0').to,0);
  rabbit.cell=9;assert(enemyDecision(K,f,0).o.sweep);
  rabbit.hp=0;dog.cell=19;assert.equal(enemyDecision(K,f,0).to,undefined);
+});
+test('退魔之剑只杀一只，横扫单独覆盖兔群也清整格',()=>{
+ for(const sweep of [false,true]){
+  const {c,f,u}=ritualLayout(10),K=kit(c),p=setHares(K.recruit('k_hare'),8);
+  f.pals=[p];p.cell=9;f.cell=30;
+  const moves=K.foes[0].his;
+  if(sweep)K.foes[0].his=moves.filter(m=>m.sweep);
+  const {o}=enemyDecision(K,f,0);
+  assert.equal(!!o.sweep,sweep);
+  assert.equal(hostileArea(f,0,o,0).hit.length,1);
+  assert.equal(projectedPalHit(K,f,0,o,p,sweep),sweep?8:1);
+  foeAct(K,f,0,undefined,[]);
+  assert.equal(p.hares,sweep?0:7);
+  bell(K,f,[]);assert.equal(p.hares,sweep?0:14);
+ }
 });
 test('四边引诱预览与实际追击一致，被束缚时不显示诱导格',()=>{
  const {c,f,u}=ritualLayout(10),K=kit(c),p=K.recruit('k_hare');
