@@ -269,6 +269,25 @@ test('敌方魔虚罗被束缚时无远程攻击，移动后横扫预告与结�
  foeAct(K,f,0,undefined,log);assert.equal(u.cell,plan.step);
  assert.deepEqual(plan.zone,adjacentTiles(u.cell));assert.equal(log[0].hits.length,[f,p].filter(q=>plan.zone.includes(q.cell)).length);
 });
+test('弱特六点内能叫出黑白玉犬、鵺、虾蟆，还能留咒力',()=>{
+ const {c,f}=duel('jogo','shadow',9);
+ let cost=0,ap=0;
+ for(const id of ['k_dog','k_nue','k_toad']){
+  const K=kit(c),o=K.mine.find(o=>o.join===id);
+  assert(!block(K,f,o));cost+=price(f,o);ap+=apInfo(K,f,o).cost;
+  const cells=summonSlots(f).slice(0,summonCount(K,f,o));
+  doMove(c,o.id+'@0@0@'+cells.join(','));
+ }
+ assert.equal(ap,6);assert(cost<=f.ceM*.7);assert.equal(f.pals.length,4);
+ assert.deepEqual(f.pals.map(p=>p.id),['k_dog','k_dog','k_nue','k_toad']);
+});
+test('召唤费不会随效率提高而上涨，重型式神保留高消耗',()=>{
+ const {c,f}=duel('jogo','shadow',9);
+ const base=summonCost(c,'k_nue');c.stats.eff+=3;assert.equal(summonCost(c,'k_nue'),base);
+ assert(summonCost(c,'k_elephant')>base*1.8);
+ assert.equal(summonCost(c,'mahoraga'),Math.round(f.ceM*.9));
+ assert(fuseCost(c,['k_nue','k_dog'])>base);
+});
 console.log(count+' checks');
 })();
 };

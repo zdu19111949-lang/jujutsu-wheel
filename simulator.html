@@ -6827,7 +6827,7 @@ function shadowMoves(c, base, put) {
   if (packOf(f).length) put('m' + (base + 1), '一起扑上去', '你一挥手，场上的式神一起扑了上去', 0, { k: 'call', t: 9, pack: 1, cd: 1, cost: Math.round(co(.5 * packOf(f).length) * 1.25) });
   // 鵺和虾蟆的手影连着结出来，融成一群长翅膀的虾蟆。只是影子拟态，不算在十种里面，被打散了也能再叫
   const stock = fuseStock(c);
-  if (owns(c, 'ext') && SK.k_well.mix.every(id => stock.includes(id))) put('w' + SHIKI.length, '不知井底', SK.k_well.say, 0, { gi: 3, k: 'call', t: SK.k_well.t, join: 'k_well', weak: 0, cd: 0, cost: Math.min(Math.round(co(SK.k_well.c) * shikiCost(c)), Math.round(tank(c.stats.cap || 0) * .9)) });
+  if (owns(c, 'ext') && SK.k_well.mix.every(id => stock.includes(id))) put('w' + SHIKI.length, '不知井底', SK.k_well.say, 0, { gi: 3, k: 'call', t: SK.k_well.t, join: 'k_well', weak: 0, cd: 0, cost: summonCost(c,'k_well') });
   if (stock.includes('k_elephant') && elephantUp(f)) put('m' + (base + 5), '满象·喷水', '借场上满象的力量，从掌心放出水流，向目标方向扇形扫射', .42, { gi:3, elephant:1, element: '水', wide: 1, cd: 2, cost: co(1.3) });
   if (!base) for (const id of new Set(packOf(f).map(i => f.pals[i].id))) {
     put('back_' + id, '收回' + SK[id].n, '收回式神', 0, { recall:id, gi:3, k:'call', cost:0, cd:0 });
@@ -6841,17 +6841,21 @@ function shadowMoves(c, base, put) {
   SHIKI.forEach((q, i) => {
     if (q.fuse || f.fused?.includes(q.id)) return; // 颚吐只能从嵌合兽里出来
     if (q.id === 'mahoraga') {
-      if (T.includes(q.id) && f.id !== q.id) put('w' + i, q.n, '你抬起双拳，魔虚罗从影子里站起来，挡在了你身前', 0, { gi: 3, k: 'call', t: 12, join:q.id, cost: Math.min(Math.round(co(q.c) * shikiCost(c)), Math.round(tank(c.stats.cap || 0) * .9)) });
+      if (T.includes(q.id) && f.id !== q.id) put('w' + i, q.n, '你抬起双拳，魔虚罗从影子里站起来，挡在了你身前', 0, { gi: 3, k: 'call', t: 12, join:q.id, cost: summonCost(c,q.id) });
       else if (!T.includes(q.id) && f.id !== q.id && !f.foes.some(a=>a.id===q.id&&a.hp>0&&!a.off))
-        put('w'+i,'魔虚罗·未调伏','念出「布瑠部，由良由良」，魔虚罗从影中现身',0,{gi:3,k:'call',t:12,wild:1,once:1,cost:Math.min(Math.round(co(q.c)*shikiCost(c)),Math.round(tank(c.stats.cap||0)*.9))});
+        put('w'+i,'魔虚罗·未调伏','念出「布瑠部，由良由良」，魔虚罗从影中现身',0,{gi:3,k:'call',t:12,wild:1,once:1,cost:summonCost(c,q.id)});
       return;
     }
-    const hun = q.id === 'k_dog' && (c.hun || f.hun); if (q.fuse ? q.fuse.every(x => T.includes(x)) : T.includes(q.id)) put('w' + i, hun ? '玉犬·浑' : q.n, hun ? '你合上双手，玉犬·浑低吼着从影子里走了出来' : q.say, 0, { gi: 3, k: 'call', t: q.t, join: q.id, cost: Math.min(Math.round(co(q.c) * shikiCost(c)), Math.round(tank(c.stats.cap || 0) * .9)) });
+    const hun = q.id === 'k_dog' && (c.hun || f.hun); if (q.fuse ? q.fuse.every(x => T.includes(x)) : T.includes(q.id)) put('w' + i, hun ? '玉犬·浑' : q.n, hun ? '你合上双手，玉犬·浑低吼着从影子里走了出来' : q.say, 0, { gi: 3, k: 'call', t: q.t, join: q.id, cost: summonCost(c,q.id) });
   });
 }
-// 等级已经计入六维，减少额外成长，保留原召唤费和联动伤害。
+// 输出、效率影响式神强度。召唤费只按输出和控制计算一次。
 const shikiStats = c => (c.stats.out || 0) + (c.stats.eff || 0);
-const shikiCost = c => 1.5625 * (1 + .04 * shikiStats(c));
+const summonRate = { k_hare:.7, k_elephant:1.4, k_deer:1.25, k_ox:1.2, k_tiger:1.25, k_fuse:1.25, mahoraga:2 };
+function summonCost(c,id,weight=SK[id].c){
+  const base=(5+8*weight)*SWELL(c.stats.out||1)*thrift(c);
+  return Math.round(Math.min(base*(summonRate[id]??1),tank(c.stats.cap||0)*.9));
+}
 const shikiUp = (c, q) => {
   const k = 1 + .025 * shikiStats(c);
   q.p *= k;
@@ -6868,7 +6872,7 @@ const fuseStock = c => {
     return !copies.length || copies.some(p => p.hp > 0 && p.off !== 2);
   });
 };
-const fuseCost = (c, ids) => Math.min(Math.round((5 + 8 * ids.reduce((s, id) => s + SK[id].c, 0) * .7) * SWELL(c.stats.out || 1) * thrift(c) * shikiCost(c)), Math.round(tank(c.stats.cap || 0) * .9));
+const fuseCost = (c, ids) => summonCost(c,'k_fuse',ids.reduce((s,id)=>s+SK[id].c,0)*.7);
 // 嵌出来的东西：等级取最高的那只，出手和血量按材料往上加
 const fused = (c, ids, H) => { const L = ids.map(id => SK[id]), lv = Math.max(1, c.power + Math.max(...L.map(q => q.lv)) + .4 * (L.length - 1)), top = k => Math.max(...L.map(q => q[k])), sum = k => L.reduce((s, q) => s + q[k], 0), hpM = Math.round(worth(lv) * H * Math.min(1.4, top('hp') + .15 * (L.length - 1)) * THEIRS); return { id: 'k_fuse', mix: ids, nm: '嵌合兽·' + L.map(q => q.n[0]).join(''), lv, p: (top('p') + .15 * (L.length - 1)) * favorOf(c, 'ce'), hpM, hp: hpM, last: '', cd: {}, slit: 0, off: 0, bait: ids.includes('k_hare') ? 1 : 0, avg: sum('p') / L.length, ...(isAgito(ids) ? { id: 'k_agito', nm: '嵌合兽·颚吐', p: SK.k_agito.p * favorOf(c, 'ce') } : {}) }; };
 // 鵺、大蛇、圆鹿、虎葬四种正好嵌在一起，出来的就是颚吐
