@@ -485,7 +485,7 @@ function apInfo(K, f, o) {
   if (tied(f, o) && cost <= 5 && !o.join && !o.fuseAsk) cost = 0;
   const route=contactMove(o)?walkPath(f,f,aimAt(f)):[];
   const walk=route?.length||0;
-  cost+=walk;
+  // 近战自动接近只使用剩余步数，冲刺由玩家主动选择。
   const full = cost, ready = f.apCharge?.id === o.id && f.apCharge.r === f.r;
   if (ready) cost = Math.max(1, cost - f.apCharge.paid);
   const charge = !walk && cost > 6 && cost > apLeft(f);
@@ -503,7 +503,7 @@ function apBlock(K, f, o) {
   if (o.recall && f.recallRound === f.r) return '本轮已收回';
   const a = apInfo(K, f, o);
   if (!a.route) return '去路受阻';
-  if (a.walk && f.movedRound===f.r) return '本轮已移动';
+  if (a.walk>stepsLeft(f,f)) return '还需靠近'+(a.walk-stepsLeft(f,f))+'格';
   if (a.walk && pinnedHere(f,f)) return '被束缚';
   if (!a.cost && f.apZero?.[o.id] === f.r) return '本轮已用';
   if (a.charge) return apLeft(f) < 6 ? '需6点起蓄' : '';
@@ -518,7 +518,7 @@ function petOrders(K,f){
     const p=f.pals[i], token='p'+i;
     for(const m of K.pal(p)){
       const path=approachPlan(f,p,aimAt(f),m);
-      const off=!f.q.includes(token)?'本轮已行动':p.cd[m.id]>0?'冷却'+p.cd[m.id]+'次':path?.wait?(p.movedRound===f.r?'本轮已移动':p.stay?'留守中，距离不足':'请先靠近'):'';
+      const off=!f.q.includes(token)?'本轮已行动':p.cd[m.id]>0?'冷却'+p.cd[m.id]+'次':path?.wait?(!stepsLeft(f,p)?'步数用尽':p.stay?'留守中，距离不足':'请先靠近'):'';
       choices.push({id:'pet_'+i+'_'+m.id,pet:i,move:m.id,n:m.n,d:m.d,off,wide:!!m.wide,base:m.base,cd:m.cd||0,near:contactMove(m),step:path?.cell,ap:{cost:0},w:1});
     }
   }
@@ -603,7 +603,34 @@ function settleCells(f) {
 const neighbors6 = battleTiles.map(i => battleTiles.filter(j => cellGap(i,j)===1));
 const adjacentTiles = i => neighbors6[i].slice();
 const manhattan6 = (a,b) => Math.abs(a%boardSize-b%boardSize)+Math.abs(Math.floor(a/boardSize)-Math.floor(b/boardSize));
-const canStride = (f,u) => u.movedRound!==f.r && !u.stay && !pinnedHere(f,u);
+const bodySteps = body => body>=10?3:body>=6?2:1;
+function strideCap(f,u){
+  const body=u.bodyTier??FOE[u.id]?.v?.[0]??(SK[u.id]?f.bodyTier:5);
+  return bodySteps(body);
+}
+function stepsLeft(f,u){
+  const cap=strideCap(f,u);
+  return u.movedRound===f.r?Math.max(0,cap-(u.stepsUsed??cap)):cap;
+}
+// 八向等距，无穿人。按最短可走路线扣步数，强制位移不走这里。
+function strideMap(f,u,limit){
+  const busy=new Set(fieldUnits(f).map(a=>a.u.cell)),dist=new Map(),queue=[u.cell];
+  for(const from of queue){
+    const n=(dist.get(from)||0)+1;
+    if(n>limit)break;
+    for(const to of adjacentTiles(from)){
+      if(busy.has(to)||dist.has(to))continue;
+      dist.set(to,n);queue.push(to);
+    }
+  }
+  return dist;
+}
+function strideTo(f,u,cell,n=strideMap(f,u,4).get(cell)){
+  if(!n)throw Error('不可达的落点');
+  u.stepsUsed=(u.movedRound===f.r?u.stepsUsed??strideCap(f,u):0)+n;
+  u.movedRound=f.r;u.cell=cell;
+}
+const canStride = (f,u) => stepsLeft(f,u)>0 && !u.stay && !pinnedHere(f,u);
 function dangerCost(f,cell,enemy=false){
   let cost=0;
   for(const m of f.meteors||[]){
@@ -618,8 +645,7 @@ function dangerCost(f,cell,enemy=false){
 }
 function freeNeighbors(f,u){
   if(!canStride(f,u))return [];
-  const taken=new Set(fieldUnits(f).map(a=>a.u.cell));
-  return adjacentTiles(u.cell).filter(cell=>!taken.has(cell));
+  return [...strideMap(f,u,stepsLeft(f,u)).keys()];
 }
 function summonSlots(f){
   const occupied=new Set(fieldUnits(f).map(a=>a.u.cell));
@@ -704,23 +730,26 @@ const contactMove=o=>!!(o.base&&!o.dom&&!o.wide&&!o.world&&!o.call&&!o.heal&&!o.
 const pinnedHere=(f,u)=>u.pinUntil>=f.r;
 function approachPlan(f,u,t,o) {
   if(!contactMove(o)||cellGap(u.cell,t.cell)<=1)return null;
-  if(u.movedRound===f.r)return {wait:true,name:'本轮已移动'};
+  if(!stepsLeft(f,u))return {wait:true,name:'步数用尽'};
   if(u.stay)return {wait:true,name:'留守'};
   const path=pinnedHere(f,u)?null:walkPath(f,u,t);
-  const reach=o.n==='直撞'?4:1;
+  const reach=o.n==='直撞'?4:stepsLeft(f,u);
   return {cell:path?.[Math.min(path.length,reach)-1],wait:!path||path.length>reach,
     name:!path?(pinnedHere(f,u)?'束缚中':'去路受阻'):'接近'};
 }
 function fieldSteps(f){
   if(!apLeft(f))return [];
-  const all=fieldUnits(f),busy=new Set(all.map(a=>a.u.cell)),steps=[];
+  const all=fieldUnits(f),steps=[];
   for(const a of all) {
     if(a.enemy!==undefined||a.key==='wild')continue;
     if(a.pal!==undefined)steps.push({id:'position_'+a.key+'_'+(a.u.stay?'auto':'stay'),walk:a.key,order:a.u.stay?'auto':'stay',n:a.u.stay?'自动跟进':'原地留守',ap:{cost:0},w:1});
     if(a.pal!==undefined && SK[a.u.id])steps.push({id:'autocast_'+a.key+'_'+(a.u.autoAct?'off':'on'),walk:a.key,order:'cast',n:a.u.autoAct?'关闭自动出招':'开启自动出招',ap:{cost:0},w:1});
-    if(a.u.movedRound===f.r||pinnedHere(f,a.u))continue;
-    for(const cell of adjacentTiles(a.u.cell)) if(!busy.has(cell))
-      steps.push({id:'walk_'+a.key+'_'+cell,walk:a.key,cell,n:'移至'+cellName(cell),ap:{cost:1},w:1});
+    if(pinnedHere(f,a.u))continue;
+    const left=stepsLeft(f,a.u),extra=a.u.sprintRound===f.r?0:1;
+    for(const [cell,n] of strideMap(f,a.u,left+extra)){
+      const cost=+(n>left);
+      steps.push({id:'walk_'+a.key+'_'+cell,walk:a.key,cell,steps:n,n:(cost?'冲刺至':'移至')+cellName(cell),ap:{cost},w:1});
+    }
   }
   return steps;
 }
@@ -733,15 +762,17 @@ function takeStep(K,f,o,log){
     if(log)log.push({by:'me',id:o.id,n:o.n,d:'指挥'+actor.name+o.n,k:'ward',t:5,x:[],hits:[],s:mark(f)});
     return 0;
   }
-  actor.u.cell=o.cell;actor.u.movedRound=f.r;
-  if(actor.pal!==undefined)actor.u.stay=true;
-  f.ap=apLeft(f)-1;
+  const cost=o.ap.cost;
+  strideTo(f,actor.u,o.cell,o.steps);
+  if(cost){actor.u.sprintRound=f.r;f.ap=apLeft(f)-cost}
   const x=[];if(actor.u===f && f.apCharge){delete f.apCharge;x.push('移动中断了蓄力')}
-  if(log)log.push({by:'me',id:o.id,n:'移动',d:(actor.u===f?'':'指挥'+actor.name)+'移至'+cellName(o.cell),k:'ward',t:5,x,hits:[],s:mark(f)});
+  if(log)log.push({by:'me',id:o.id,n:cost?'冲刺':'移动',d:(actor.u===f?'':'指挥'+actor.name)+'移至'+cellName(o.cell),k:'ward',t:5,x,hits:[],s:mark(f)});
+  if(!cost){f.turnActions=(f.turnActions||0)+1;return 0}
   return apFinish(K,f,log,false);
 }
 
 function kit(c) {
+  c.st.fight.bodyTier=c.stats.body;
   settleCells(c.st.fight);
   const f = c.st.fight, mine = myMoves(c), lv = rctLv(c), pk = {};
   return { mine, stock: hasArt(c, 'shadow') ? fuseStock(c) : [], practice: c.apPractice || {}, on: { ...Object.fromEntries(fieldSteps(f).map(o=>[o.id,o])), ...Object.fromEntries(mine.map(o => [o.id, o])), apEnd: { id:'apEnd', pass:1, n:'结束行动' } }, fire: mine.find(o => o.fire)?.base || 0, boost: c.st.ev?.boost || 1, curse: c.kind.id === 'curse', zero: noCE(c), tune: tuneOf(c), cores: coresOf(c), sp: Math.max(value(c, 'rush', 1), c.art && !noCE(c) ? value(c, 'm0', 1) : 0), tr: c.trait?.id, volts: c.trait?.id === 'thunder' ? 1 : 0, bolt: c.trait?.id === 'thunder' ? Math.round(value(c, 'haunt', 5.5) * favorOf(c, 'ce')) : 0, revive: { soulbody: .4, spare: .5 }[c.trait?.id] || 0, ceGen: ({ bound: .3, core: .15 }[c.trait?.id] || 0) + tuneOf(c).ce, hpGen: c.trait?.id === 'fairy' ? .1 : 0, rika: c.trait?.id === 'haunt' ? value(c, 'haunt', 2.4) : 0, favor: favorMap(c), nimble: noCE(c) ? DODGE * frame(c) : 0, fixN: fixOf(lv), rt: lv ? c.rt : '', regen: lv ? regenOf(lv, c.rt) : 0, amber: hasArt(c, 'amber'), last: hasArt(c, 'amber') && !endless(c), blood: bleeds(c), makeCost: Math.round(9 * SWELL(blendOf(c).C) * thrift(c)), pow: c.power, dot: dotOf(c.power),
@@ -1283,7 +1314,7 @@ function palAct(K, f, i, log, fall) {
     return;
   }
   if(path){
-    if(path.cell!==undefined){p.cell=path.cell;p.movedRound=f.r;}
+    if(path.cell!==undefined){strideTo(f,p,path.cell);}
     if(path.wait){
       if(p.stay){
         if(log)log.push({by:'pal',i,n:'留守',d:'守在'+cellName(p.cell)+'，目标不在近战范围内',k:'ward',t:5,x:[],hits:[],pop:[],s:mark(f)});
@@ -1509,7 +1540,7 @@ function foeAct(K, f, i, to, log, fall) {
   if(o.base)u.diverted=p&&!sweeps(f,i,o,to)?Math.min(3,(u.diverted||0)+1):0;
   for (const j in u.cd) if (u.cd[j]) u.cd[j]--;
   if(step!=null){
-    u.cell=step;u.movedRound=f.r;
+    strideTo(f,u,step);
     if(o!==enemyWait)x.push(u.nm+'移至'+cellName(step));
   }
   if(o===enemyWait){
@@ -1717,9 +1748,9 @@ const take1 = (K, f, id, log) => { if(id.startsWith('pet_'))return commandPet(K,
   const start = log?.length || 0;
   if (boost) K.on[id] = { ...o, base: Math.round(o.base * AP_GAIN[boost]),
     ...(o.n0==='苍' && boost>=2 ? {full:'苍·最大输出',pull:1,d:'咏唱后将苍的引力提升到最大，扯乱敌方阵形'} : {}) };
-  if(a.walk){f.cell=a.route[a.walk-1];f.movedRound=f.r;}
+  if(a.walk){strideTo(f,f,a.route[a.walk-1],a.walk);}
   act(K, f, id, log);
-  if(a.walk && log?.[start]) log[start].x.unshift('接近'+a.walk+'格，消耗'+a.walk+'点行动');
+  if(a.walk && log?.[start]) log[start].x.unshift('接近'+a.walk+'格，不耗行动点');
   if (boost) {
     K.on[id] = o;
     if (log?.[start]) log[start].x.push(AP_RITUAL[boost] + '，威力提高' + Math.round((AP_GAIN[boost] - 1) * 100) + '%');
@@ -1761,7 +1792,7 @@ function suggestPosition(K,f){
     // 牺牲两次行动去救式神通常得不偿失，优先指挥它本轮先出手。
     if(u!==f&&(safe>0||f.q.includes(a.walk)&&!u.autoAct))continue;
     const before=cellGap(u.cell,t.cell),after=cellGap(a.cell,t.cell);
-    const rating=gain*(u===f?3:1)+(before-after)*.025;
+    const rating=gain*(u===f?3:1)+(before-after)*.025-a.ap.cost*.5-a.steps*.01;
     if(u!==f&&(apLeft(f)<=2||f.hp<f.hpM*.4))continue;
     if(gain>.12&&rating>score){best=a;score=rating}
   }
@@ -1889,7 +1920,7 @@ function menu(c, K, f) {
     if (o.seal && !o.quirk && !o.glove) tip.push('封对手术式两轮'); if (o.drain && !o.quirk && !o.glove) tip.push('吸咒力'); if (o.fill) tip.push('咒力回满'); if (o.soul && !o.quirk && !o.glove && K.foes[f.at].his.some(q => q.heal)) tip.push('对手回血减半'); if (o.life) tip.push('一辈子一次'); else if (o.once && !o.help) tip.push('一场一次');
     const ap = apInfo(K, f, o);
     tip.unshift('行动点 ' + ap.cost + (ap.rank ? ' · ' + ap.rank + '（使用3次熟练，8次精通）' : ''));
-    if(contactMove(o))tip.push(ap.walk?'近身攻击，已含接近'+ap.walk+'格的行动点':'近身攻击');
+    if(contactMove(o))tip.push(ap.walk?'近身攻击，自动接近'+ap.walk+'格':'近身攻击');
     if(o.pull||o.n0==='苍')tip.push('向自己拉近一格，近身或受阻时不移动');
     if(o.n0==='赫'||o.id==='throw')tip.push('击退一格，边缘或受阻时不移动');
     if (ap.charge) tip.push('本轮蓄力，下轮补足点数再点同一招。受到单次25%最大生命伤害或改用其他耗点招式会中断');

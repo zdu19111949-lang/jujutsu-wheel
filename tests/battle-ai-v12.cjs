@@ -22,18 +22,18 @@ function duel(foe='nanami',art='shadow',lv=10){
  return {c,f,K,u};
 }
 test('近战将走位和远程招搭配，同轮不能再走，预告和实战相同',()=>{
- const {K,f,u}=duel();const move=plans(K,f)[0];const log=[];
+ const {K,f,u}=duel();u.bodyTier=5;const move=plans(K,f)[0];const log=[];
  assert(move.step);foeAct(K,f,0,undefined,log);assert.equal(cellName(u.cell),move.step);
  assert.equal(move.n,log[0].n);assert.equal(move.val,log[0].hits[0].v);
  assert.equal(cellGap(u.cell,f.cell),2);const cell=u.cell;foeAct(K,f,0);assert.equal(u.cell,cell);
 });
 test('远程拉开距离，束缚阻止移动',()=>{
  const {K,f,u}=duel('jogo');u.cell=14;
- const a=enemyDecision(K,f,0);assert.equal(cellGap(a.step,f.cell),2);
+ const a=enemyDecision(K,f,0);assert.equal(cellGap(a.step,f.cell),3);
  u.pinUntil=f.r;assert.equal(enemyDecision(K,f,0).step,undefined)
 });
 test('移动不会穿过占位，近战只能在到达后命中',()=>{
- const {K,f,u}=duel();K.foes[0].his=K.foes[0].his.filter(contactMove);
+ const {K,f,u}=duel();u.bodyTier=5;K.foes[0].his=K.foes[0].his.filter(contactMove);
  const p=K.recruit('k_dog');p.cell=15;f.pals=[p];p.off=0;
  const path=walkPath(f,u,f);assert(!path.includes(15));assert.equal(path.length,2);
  f.pals=[];const hp=f.hp;foeAct(K,f,0);assert.equal(f.hp,hp);
@@ -77,6 +77,32 @@ test('浸湿后优先打雷伤',()=>{
  const {K,f,u}=duel(); const a={...K.foes[0].his[0],n:'A',base:300,element:'火'},b={...a,n:'B',base:250,element:'雷'};
  K.foes[0].his=[a,b];assert.equal(enemyDecision(K,f,0).o,a);
  f.wetUntil=f.r;assert.equal(enemyDecision(K,f,0).o,b);
+});
+test('体质阈值、分段走、冲刺一次及跨轮刷新',()=>{
+ assert.deepEqual([1,5,6,9,10,15].map(bodySteps),[1,1,2,2,3,3]);
+ const {c,f}=duel();c.stats.body=6;f.replyEvery=3;f.untilReply=0;
+ const before=f.ap;
+ doMove(c,'walk_me_14');assert.equal(f.ap,before);assert.equal(f.untilReply,0);assert.equal(stepsLeft(f,f),1);
+ doMove(c,'walk_me_15');assert.equal(f.ap,before);assert.equal(stepsLeft(f,f),0);
+ doMove(c,'walk_me_9');assert.equal(f.ap,before-1);assert.equal(f.untilReply,1);
+ assert(!fieldSteps(f).some(o=>o.walk==='me'));f.r++;assert.equal(stepsLeft(f,f),2);
+ f.pinUntil=f.r;assert(!fieldSteps(f).some(o=>o.walk==='me'));
+});
+test('体质与体术独立，面板和开战一致',()=>{
+ for(const fight of [5,11]){
+ const opt={art:'shadow',foe:'jogo',lv:9,shiki:['k_dog'],custom:{body:5,fight}};
+ const p=simChar({...opt,panelOnly:true}),c=simChar(opt);kit(c);
+ assert.equal(p.grade,c.grade);assert.equal(c.stats.fight,fight);assert.equal(stepsLeft(c.st.fight,c.st.fight),1);
+ }
+});
+test('敌方近战走两格后不能重复移动',()=>{
+ const {K,f,u}=duel();K.foes[0].his=K.foes[0].his.filter(contactMove);
+ assert.equal(stepsLeft(f,u),2);foeAct(K,f,0);assert.equal(cellGap(f.cell,u.cell),1);assert.equal(stepsLeft(f,u),0);
+});
+test('式神独立走位，无法穿越占位',()=>{
+ const {c,K,f}=duel();const p=K.recruit('k_dog');p.cell=14;f.pals=[p];
+ const before=stepsLeft(f,f);assert(!strideMap(f,f,2).has(14));
+ doMove(c,'walk_p0_8');assert.equal(p.cell,8);assert.equal(stepsLeft(f,f),before);assert.equal(p.stepsUsed,1);
 });
 console.log(count+' checks');
 })();
