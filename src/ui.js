@@ -748,8 +748,9 @@ function deck() {
       '<div class="pet-buttons">'+commands.map(o=>{
         const ox=o.n==='直撞',charge=o.line.length;
         const route=ox?(o.nSteps?'自动走'+o.nSteps+'格到「起」 → ':'')+(charge?'直冲'+charge+'格，增伤'+oxBonus(charge)+'%':'贴身撞击，无助跑加成'):
+          p.id==='mahoraga'?(o.nSteps?'自动走'+o.nSteps+'格 → ':'')+(o.wide?'周身1格 · 命中'+o.count+'人':'相邻单体'):
           o.nSteps?'自动走'+o.nSteps+'格 → 攻击':o.near?'贴身攻击':o.range+(o.wide?' · 覆盖'+o.count+'人':'');
-        const effect=ox?'助跑越远越强，目标被束缚时再加35%':o.n==='甩头'?'最多顶开2格，给直撞留出助跑距离':
+        const effect=p.id==='mahoraga'?({退魔之剑:'正能量斩击，对咒灵触发判定',重拳:'将目标向后打退1格',横扫:'扫过身边八格，不伤友军'}[o.n]||''):ox?'助跑越远越强，目标被束缚时再加35%':o.n==='甩头'?'最多顶开2格，给直撞留出助跑距离':
           p.dog&&!p.hun?'黑白交替攻击同一目标 +20%':p.hun?'半血以下追猎 +25%':
           p.id==='k_nue'?'雷击，浸湿增伤40%':p.id==='k_elephant'?'浸湿，削弱目标下一招':
           p.id==='k_toad'&&/舌/.test(o.n)?'拉近并束缚，保护本体':
@@ -1144,6 +1145,7 @@ const faceId = i => { const id = FOE[i]?.who || i; return SAME[WHO[id]?.n || FOE
 const LOOK_L = new Set('k_dog k_dog_b k_dog_h k_agito k_elephant k_hare geto toji utahime ijichi naobito mai yaga riko yuki naoya kirara higuruma kashimo hakari kamoN maki_late kusakabe shoko k_tiger k_nue k_orochi k_deer jinichi ogi nobu kenjaku24 geto_young kamo_meiji uraume todo panda86 hanami miwa momo mecha ino nanako haruta juzo larue kong eso yorozu uro yuka amai gojo_child gojo_young gojo_white gojo_shinjuku'.split(' ')), LOOK_R = new Set('sukuna nobara maki mahito meimei'.split(' '));
 Fx.face = id => { const s = id === 'k_dog_h' ? faceOf(id) || faceOf('k_dog_b') : faceOf(id); if (!s) return null; const k = Object.keys(FACE0).find(k => FACE0[k] === s); return { src: s, left: LOOK_L.has(k), right: LOOK_R.has(k) }; };
 function dress(e, id) {
+  e?.parentElement?.classList.toggle('makora',id==='mahoraga');
   const s = faceOf(id), g = e?.querySelector(':scope > g:last-of-type'); if (!g) return; let f = g.querySelector('.face'); e.classList.toggle('pic', !!s); if (!s) return f?.remove();
   if (!f) { g.insertAdjacentHTML('beforeend', '<image class="face" x="-46.9" y="-46.9" width="93.8" height="93.8" preserveAspectRatio="xMidYMid slice" clip-path="url(#faceclip)"/>'); f = g.querySelector('.face'); } if (f.getAttribute('href') !== s) f.setAttribute('href', s);
   const k = Object.keys(FACE0).find(k => FACE0[k] === s); f.classList.toggle('lf', LOOK_L.has(k)); f.classList.toggle('rf', LOOK_R.has(k));
@@ -1347,6 +1349,10 @@ function unitPage(i, pal) {
     if (u.wall) B.push(['无下限', walled(u) ? '可用领域必中、展延近战、破术攻击或适应后的攻击穿透' : '眼下碰得到他']); if (u.learn || u.ring) B.push(['适应', '同一招越用越不疼' + ((ringOf(u)?.fit || []).length ? '，已经适应了' + listOf(ringOf(u).fit.map(x => x[0])) : '')]);
     if (K.foes[i].domS) B.push(['领域', f.dom || K.domS ? `和你的领域撞上，你有${Math.round(clashOdds(K.domS, K.foes[i].domS).win * 100)}%能赢` : '你没有领域，被关进去只能硬扛']); if (K.foes[i].healN && K.foes[i].his.some(o => o.heal)) B.push([CURSED.has(u.id) ? '再生' : '反转术式', `血少于四成会回血，还能用${Math.max(0, K.foes[i].healN - u.heals)}次`]); if (K.foes[i].fixer > u.fix) B.push(['修脑', '术式熔断了能马上修好']);
     if (u.knows) B.push(['记仇', '他记得你最常用的那一招，打在他身上轻两成八']); if (u.vow) B.push(['束缚', '出手重两成，挨打也重两成']);
+  }
+  if(u.id==='mahoraga'){
+    B.push(['退魔之剑','相邻单体，对咒灵触发正能量判定'],['重拳','相邻单体，击退1格'],['横扫','攻击周身八格的敌人']);
+    for(const [name,pct] of wheelOf(u)?.l||[])B.push(['适应 · '+name,pct>=100?'已适应':'伤害降低'+pct+'%']);
   }
   if (!pal) buffShow(u.bf).forEach(o => B.push([o.n, `还剩${o.r}轮，${o.d}`])); const r = pal ? FART[u.id] : fartOf(u.id); if (r) B.push([r.n, fartTell(r) + (u.fc ? `，现在${u.fc}层` : '')]);
   const his = pal ? K.pal(u) : K.foes[i].his.filter(o => !(o.spare || o.ten && !f.ten || o.call && !makoWaits(f)));
@@ -1712,6 +1718,11 @@ function nightStreet(){
       #stage.fight:not(.inside) #night-street{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
       #stage.fight.bout #night-street{filter:brightness(.48)}
       #stage.fight #duo .unit{filter:drop-shadow(1px 5px 4px #0009)}
+      #stage.fight:not(.bout) #duo .unit.makora{aspect-ratio:1;height:var(--w);overflow:visible}
+      #stage.fight:not(.bout) #duo .unit.makora .eye{width:100%;height:100%;margin:0;display:block}
+      #stage.fight:not(.bout) #duo .unit.makora .fa{left:50%;top:0;width:42%;translate:-50% -32%;z-index:2}
+      #stage.fight:not(.bout) #duo .unit.makora .fit{display:none}
+
 
     `;
     document.head.append(style);

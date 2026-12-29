@@ -122,7 +122,7 @@ const WIDE = new Set(('镰异断 杂物齐飞 群刺 鸦群 龙 扫弦 独奏 �
   + '借来的咒言 黑洞 多重魂·拨体 反重力 重压 弹珠 漫才舞台 洒下的光 邪去侮之梯 前一具身体的术式 火砾虫 极之番·陨 树根 大浪 死累累涌军 虫潮 提问 电磁波 磁暴 万雷 落帐 自制咒具 咒骸助阵 游云 神武解 龙骨 万里锁 宿傩的斩击 极之番 放出恐惧 徒手拆墙').split(' '));
 
 // 对手的招也一样，你有队友在场的时候会一起挨打
-const FWIDE = new Set(('三段击 火烧比叡山 尖叫 咒力放出 飞石 天狗倒 酒雾 百鬼 怨雷 包围 人墙 山崩 地鸣 横扫 多臂 轰坑 埋符 最大输出 掀顶 苍 虚式·茈 咒灵群 化身玉藻前 极之番·漩涡 鸦群 大斧 瓦落瓦落 爆炸吧 不许动 失控 掀楼 满象 簪 苅祓 镰异断 大祓炮 多重魂·拨体 火砾虫 极之番·陨 树根 供花 死累累涌军 海水 翅王 超新星 反重力机构 霜凪 直瀑 解 斩断世界的斩击 退魔之剑 尾焰 针雨 尖刺 断臂 眼球 '
+const FWIDE = new Set(('三段击 火烧比叡山 尖叫 咒力放出 飞石 天狗倒 酒雾 百鬼 怨雷 包围 人墙 山崩 地鸣 横扫 多臂 轰坑 埋符 最大输出 掀顶 苍 虚式·茈 咒灵群 化身玉藻前 极之番·漩涡 鸦群 大斧 瓦落瓦落 爆炸吧 不许动 失控 掀楼 满象 簪 苅祓 镰异断 大祓炮 多重魂·拨体 火砾虫 极之番·陨 树根 供花 死累累涌军 海水 翅王 超新星 反重力机构 霜凪 直瀑 解 斩断世界的斩击 尾焰 针雨 尖刺 断臂 眼球 '
   + '菜刀 再契象 满地惊雷 冰沙冲击波 追踪弹 宇守罗弹 轨迹 虫潮 液态金属 车轮战 合围 烟手 关门 八种式神 脱兔 列阵 箭雨 压寺 围堵 冲锋 齐射 鬼打墙 时间放慢 重力 光 有重量的杀意 威压 神武解 扑压 结阵 吐虫 酸水 '
   + '冲水 缠山 百足 毒雾 翻海 九尾 狐火 地裂 蛛丝 骨雨 牙响 八首 吞山 围砍 投矛 拳雨 大祓 纸式神 合击 齐斩 排枪 咒物箱 尸群 兔群 堆成山 大水 围捕').split(' '));
 
@@ -422,7 +422,7 @@ function foeMoves(c, u) {
     const k = x[0], [n, d] = x.slice(1).split('|'), dom = k === 'D', bare = zero && curse && BARE.has(n), p = HEAVY[k] * (bare ? .4 : 1), same = L.filter(y => y[0] === k), blunt = zero || BLUNT.test(n), fire = n === '开';
     // 同一档里排在前面的是看家本领，数值高一些
     const rank = same.length > 1 ? 1.12 - .24 * same.indexOf(x) / (same.length - 1) : 1, shield = FSHIELD.has(n);
-    return { id: 'm' + i, n, d: bare ? d + NO_HURT : d, way: zero ? 'body' : wayOf(n), base: Math.max(1, Math.round((fire ? 2.9 : n === '无量空处' ? .8 : p * rank) * grain(n) * W * (u.id==='jogo' ? VOLCANO_DAMAGE[n]||1 : !blunt && !zero && k!=='1' ? 1.15 : 1))), cost: zero ? 0 : Math.round(FCOST[k] * lean * (!dom && blunt ? .4 : 1)), dom, void: n === '无量空处' ? 1 : 0, ten: ten.has(n) ? 1 : 0, world: n === WORLD && LEAN[u.id] && !u.bare ? 1 : 0, wide: dom || FWIDE.has(n) ? 1 : 0, fire, slit: oven && FSLIT[n] || 0, tech: !blunt && k !== '1', cd: fire ? 0 : shield ? 3 : n === '无量空处' ? 9 : { 4: 2, 3: 1, D: 5 }[k] || 0, shield, t: fire ? 12 : hue(p), k: dom ? 'dom' : fire ? 'fire' : /刀|斩|居合|斧|解|捌|剑|枪|一刀/.test(n) ? 'cut' : blunt ? 'hit' : 'art' };
+    return { id: 'm' + i, n, d: bare ? d + NO_HURT : d, way: zero ? 'body' : wayOf(n), base: Math.max(1, Math.round((fire ? 2.9 : n === '无量空处' ? .8 : p * rank) * grain(n) * W * (u.id==='jogo' ? VOLCANO_DAMAGE[n]||1 : !blunt && !zero && k!=='1' ? 1.15 : 1))), cost: zero ? 0 : Math.round(FCOST[k] * lean * (!dom && blunt ? .4 : 1)), sweep:u.id==='mahoraga'&&n==='横扫', dom, void: n === '无量空处' ? 1 : 0, ten: ten.has(n) ? 1 : 0, world: n === WORLD && LEAN[u.id] && !u.bare ? 1 : 0, wide: dom || FWIDE.has(n) ? 1 : 0, fire, slit: oven && FSLIT[n] || 0, tech: !blunt && k !== '1', cd: fire ? 0 : shield ? 3 : n === '无量空处' ? 9 : { 4: 2, 3: 1, D: 5 }[k] || 0, shield, t: fire ? 12 : hue(p), k: dom ? 'dom' : fire ? 'fire' : /刀|斩|居合|斧|解|捌|剑|枪|一刀/.test(n) ? 'cut' : blunt ? 'hit' : 'art' };
   });
   if (KICKER.has(u.id)) out.push({ id: 'm90', n: '飞踢', way: 'body', d: '不等术式恢复就贴到了你面前，一脚把你踢进了楼里', base: Math.round(1.1 * W), cost: 0, spare: 1, cd: 0, t: 8, k: 'hit' });
   else if (!zero) out.push({ id: 'm90', n: u.learn ? '冲撞' : cursed ? '扑咬' : '近身缠斗', way: 'body', d: u.learn ? '低下头，整个身子撞了过来' : cursed ? '丢开术式，整个身子扑了上来' : '干脆丢开术式，抡起拳头贴了上来', base: Math.round(.95 * W), cost: 0, spare: 1, cd: 0, t: 6, k: 'hit' });
@@ -444,7 +444,7 @@ function palMoves(c, p) {
   const at = c.st.path[c.st.i], fit = FORM[p.id]?.(at, c), fid = fit && FMOVE[fit] ? fit : Object.keys(FOE).filter(k => FOE[k].who === p.id && FMOVE[k]).sort((a, b) => fpow(FOE[b]) - fpow(FOE[a]))[0], W = worth(p.lv) * PAL * p.p * (SK[p.id] ? .68 : 1);
   let L = p.mix && p.id === 'k_fuse' ? p.mix.flatMap(id => (PAL_MOVE[id] || []).slice(0, 2)) : p.hun ? HUN : PAL_MOVE[p.id] || (FMOVE[fid] || []).filter(x => /^[234]/.test(x) && !FSHIELD.has(x.slice(1).split('|')[0]) && !/^4开/.test(x)); if (!L.length) L = ['2抢攻|抢上去给了你一拳'];
   if (here(c).old) { const o = L.filter(x => !/天花板|楼|水泥|走廊|斩断世界|街/.test(x)); if (o.length) L = o; }
-  return L.map((x, i) => { const k = x[0], [n, d] = x.slice(1).split('|'), same = L.filter(y => y[0] === k), rank = same.length > 1 ? 1.1 - .2 * same.indexOf(x) / (same.length - 1) : 1; return { id: 'm' + i, n, d, way: wayOf(n), base: Math.max(1, Math.round(HEAVY[k] * rank * grain(n) * W * (has(p, "k_ox") ? (n==="直撞" ? 1.2 : n==="甩头" ? 1.3 : 1) : 1))), wide: FWIDE.has(n) || WIDE.has(n) || n==='压顶'||n==='带电的翅膀' ? 1 : 0, cd: { 4: 2, 3: 1 }[k] || 0, t: hue(HEAVY[k]), k: /刀|斩|居合|斧|解|捌|剑|枪/.test(n) ? 'cut' : BLUNT.test(n) ? 'hit' : 'art' }; });
+  return L.map((x, i) => { const k = x[0], [n, d] = x.slice(1).split('|'), same = L.filter(y => y[0] === k), rank = same.length > 1 ? 1.1 - .2 * same.indexOf(x) / (same.length - 1) : 1; return { id: 'm' + i, n, d, way: wayOf(n), base: Math.max(1, Math.round(HEAVY[k] * rank * grain(n) * W * (has(p, "k_ox") ? (n==="直撞" ? 1.2 : n==="甩头" ? 1.3 : 1) : 1))), sweep:p.id==='mahoraga'&&n==='横扫', wide: FWIDE.has(n) || WIDE.has(n) || n==='压顶'||n==='带电的翅膀' ? 1 : 0, cd: { 4: 2, 3: 1 }[k] || 0, t: hue(HEAVY[k]), k: /刀|斩|居合|斧|解|捌|剑|枪/.test(n) ? 'cut' : BLUNT.test(n) ? 'hit' : 'art' }; });
 }
 
 /* ---------- 一场仗的全部数据 ---------- */
@@ -516,12 +516,17 @@ function oxPush(f,p,target,origin,move){
   const tx=target.cell%6,ty=Math.floor(target.cell/6);
   const dx=Math.sign(tx-origin%6),dy=Math.sign(ty-Math.floor(origin/6));
   const occupied=new Set(fieldUnits(f).filter(a=>a.u!==p).map(a=>a.u.cell)),trail=[];
-  for(let i=1;i<=(move==='直撞'?1:2);i++){
+  for(let i=1;i<=(move==='甩头'?2:1);i++){
     const x=tx+i*dx,y=ty+i*dy;
     if(x<0||y<0||x>=6||y>=6||occupied.has(x+6*y))break;
     trail.push(x+6*y);
   }
   return trail;
+}
+function makoraPunch(f,u,q,x){
+  if(!q||q.hp<=0)return;
+  const [to]=oxPush(f,u,q,u.cell,'重拳');
+  if(to!=null){q.cell=to;x.push((q===f?'你':q.nm)+'被击退1格')}
 }
 function oxLine(f,p,t,start=p.cell){
   const dx=t.cell%6-start%6,dy=Math.floor(t.cell/6)-Math.floor(start/6);
@@ -569,7 +574,7 @@ function petOrders(K,f){
       const damage=off||palStop(f,p,m,t)?0:Math.min(topOf(t),petDamage(K,f,projected,m,cloneU(t),notes,false,p.last));
       choices.push({id:'pet_'+i+'_'+m.id,pet:i,move:m.id,n:m.n,d:m.d,off,wide:area.area,zone,
         range:ox?'直冲'+line.length+'格 · 增伤'+(oxBonus(line.length))+'%':area.label,count:area.hit.length,
-        push:!off&&has(p,'k_ox')&&(ox||m.n==='甩头')?oxPush(f,p,t,line.at(-1)??setup??p.cell,m.n).length:null,
+        push:!off&&(has(p,'k_ox')&&(ox||m.n==='甩头')||p.id==='mahoraga'&&m.n==='重拳')?oxPush(f,p,t,line.at(-1)??setup??p.cell,m.n).length:null,
         base:m.base,damage,link:notes.join('，'),cd:m.cd||0,near:contactMove(m),step:line.at(-1)??setup,setup,nSteps:n,line,ap:{cost:fee},w:1});
     }
   }
@@ -782,7 +787,7 @@ function shiftCell(f,a,b,push,x) {
 const rangedTools=new Set('万里锁 课桌 投枪 飞石 飞钉 投矛'.split(' '));
 const closeTech=new Set(('捌 贴身 四臂连拳 无为转变 天逆鉾 黑绳 撕咬 追咬 猛扑 撕裂 扑杀 虎爪 直撞 巨口 缠身 鹿角 重拳 过肩摔 咒力灌注 退魔之剑 利爪 蛇尾 雷爪 甩头 '+
   '七比三 灵魂打击 飞膝 摸脸 无声 磨尖的游云 游云 一脚 薙刀 释魂刀 一刀 夺刀 架刀 拎人 刀刃手 黑闪 连续黑闪').split(' '));
-const contactMove=o=>!!(o.base&&!o.dom&&!o.wide&&!o.world&&!o.call&&!o.heal&&!o.help&&!rangedTools.has(o.n)&&
+const contactMove=o=>!!o.sweep||!!(o.base&&!o.dom&&!o.wide&&!o.world&&!o.call&&!o.heal&&!o.help&&!rangedTools.has(o.n)&&
   (o.fist||o.need||o.spare||closeTech.has(o.n)||
    (!o.tech&&['hit','dark'].includes(o.k)&&!['amplify','simple','petal','basket','veil','hide','chant','trace','vow','shiki','aid','out'].includes(o.id))));
 const pinnedHere=(f,u)=>u.pinUntil>=f.r;
@@ -842,7 +847,7 @@ function kit(c) {
       const v = FOE[u.id].v, his = foeMoves(c, u);
       return { his, focus: focusOf(c.stats.eff || 0, v[4]), ease: focusOf(c.stats.ctl || 0, v[2]), domS: his.some(o => o.dom) ? gripOf(v[1], v[4], BARRIER.has(u.id), OPEN.has(moveKey(c, u.id))) : 0, ftick: Math.round(worth(u.F) * fierce(u.id, u.F) * (his.some(o => o.void) ? .5 : .9)), soft: fierce(u.id, u.F) ** (SPARE - 1), flash: BLACK.has(u.id) ? .06 : 0, hold: HOLDER.has(u.id) ? Math.round(HOLD * SWELL(v[1]) * waste(v[2]) * .25 * SIX) : 0, zero: !v[1] && !v[4], fixer: FIXER.has(u.id) ? 4 : 0, fixCost: Math.round(8 * SWELL(v[1]) * waste(v[2]) * (/^gojo/.test(u.id) ? .25 : 1)), healN: u.bare ? 0 : HEALS[u.id] ?? (GREAT.has(u.id) ? 3 : f.big && f.foes.length < 2 ? 2 : 1) };
     }),
-    wild: hasArt(c, 'shadow') ? WILD.map((x, i) => { const [n, d] = x.slice(1).split('|'); return { id: 'm' + i, n, d, way: wayOf(n), base: Math.round(HEAVY[x[0]] * grain(n) * worth(clamp(c.power + 1, 14.2, 18)) * 1.4), cd: { 4: 2, 3: 1 }[x[0]], t: hue(HEAVY[x[0]]), k: i ? 'hit' : 'cut' }; }) : [],
+    wild: hasArt(c, 'shadow') ? WILD.map((x, i) => { const [n, d] = x.slice(1).split('|'); return { id: 'm' + i, n, d, way: wayOf(n), base: Math.round(HEAVY[x[0]] * grain(n) * worth(clamp(c.power + 1, 14.2, 18)) * 1.4), cd: { 4: 2, 3: 1 }[x[0]], t: hue(HEAVY[x[0]]), sweep:n==='横扫', k: i ? 'hit' : 'cut' }; }) : [],
     hun: c.hun, beast: () => ({ ...makora(c, HP, 1.2), loose: 1 }), pal: p => pk[p.id + (p.mix || '') + (p.hun || '')] ??= isDoll(p) ? dollMoves(c, dollById(c, p.doll)) : palMoves(c, p), fz: mix => fuseCost(c, mix), fuse: mix => shikiUp(c, fused(c, mix, HP)), recruit: id => SK[id] ? (q => shikiUp(c, { ...q, p: q.p * favorOf(c, 'ce') }))(id === 'mahoraga' ? makora(c, HP, 1.2) : newShiki(c, SK[id], HP)) : newPal(allies(c).find(a => a.id === id), HP) };
 }
 const agile = (g, t) => t ? (g + t) / 2 : g;
@@ -956,18 +961,19 @@ const castPatterns={
 function castSpec(f,u,o){
   if(o.dom||o.fire&&(u===f?inDen(f,'shrine'):u.dom))return ['global',5];
   if(isMeteor(o))return ['meteor',5,2];
+  if(o.sweep)return ['pulse',1];
   if(contactMove(o))return ['melee',1];
   return castPatterns[o.n0||o.n]||(o.wide?['burst',4,1]:['single',5]);
 }
 function castArea(f,u,o,target,units,origin=u.cell){
   const [kind,r,b]=castSpec(f,u,o),center=target.cell,gap=cellGap(origin,center);
   const label={global:'全场',meteor:'下轮末 5×5',burst:r+'格内 · 3×3',fan:'扇形 '+r+'格',ray:'贯穿 '+r+'格',pulse:'周身 '+r+'格',seek:r+'格内追踪'+b+'人',single:'单体 '+r+'格',melee:'近身'}[kind];
-  const legal=kind==='melee'||gap<=r;
+  const legal=kind==='melee'&&u.id!=='mahoraga'||gap<=r;
   let cells=[];
   if(legal){
     if(kind==='global')cells=battleTiles;
     else if(kind==='burst'||kind==='meteor')cells=battleTiles.filter(j=>cellGap(center,j)<=b);
-    else if(kind==='pulse')cells=battleTiles.filter(j=>cellGap(origin,j)<=r);
+    else if(kind==='pulse')cells=battleTiles.filter(j=>(!o.sweep||j!==origin)&&cellGap(origin,j)<=r);
     else if(kind==='seek')cells=[center,...units.filter(q=>q!==target&&cellGap(origin,q.cell)<=r).map(q=>q.cell)
       .sort((a,b)=>cellGap(center,a)-cellGap(center,b)||a-b).slice(0,b-1)];
     else if(kind==='fan'||kind==='ray'){
@@ -1299,10 +1305,12 @@ function palPick(K,f,p){
   const t=aimAt(f);
   let best,score=-1;
   for(const o of moves){
-    if(p.cd[o.id]>0||!friendlyArea(f,p,o).legal)continue;
+    if(p.cd[o.id]>0)continue;
     const step=approachPlan(f,p,t,o);
     if(step?.wait&&step.cell==null)continue;
-    const v=o.base*(o.id===p.last&&p.core!=='memory' ? .8:1)*(1+.4*(friendlyArea(f,p,o).hit.length-1))
+    const zone=friendlyArea(f,p,o,step?.cell);
+    if(!zone.legal&&!step?.wait)continue;
+    const v=o.base*(o.id===p.last&&p.core!=='memory' ? .8:1)*(1+.4*(Math.max(1,zone.hit.length)-1))
       *elementScale(f,t,affinity(o,p))*zeal(p,o,t)*(step?.wait ? .08:1)*(palStop(f,p,o,t) ? .1:1);
     if(v>score){score=v;best=o}
   }
@@ -1310,10 +1318,10 @@ function palPick(K,f,p){
 }
 function palStride(f,p,t,o){
   const step=approachPlan(f,p,t,o);
-  if(!friendlyArea(f,p,o).legal)return {wait:true,name:'超出射程'};
+  if(!step?.wait&&!friendlyArea(f,p,o,step?.cell).legal)return {wait:true,name:'超出射程'};
   if(p.command||p.stay||o.n==='直撞')return step;
   const cell=combatStep(f,p,t,false,contactMove(o));
-  if(cell!=null&&!friendlyArea(f,p,o,cell).legal)return step;
+  if(cell!=null&&!contactMove(o)&&!friendlyArea(f,p,o,cell).legal)return step;
   if(cell!=null&&dangerCost(f,step?.cell??p.cell)>=9&&dangerCost(f,cell)<9)
     return {cell,wait:contactMove(o)&&cellGap(cell,t.cell)>1,name:'避开陨石'};
   if(!contactMove(o)&&cell!=null)return {cell};
@@ -1464,6 +1472,7 @@ function palAct(K, f, i, log, fall) {
   if (live.length) {
     palCore(f, p, live[0], x, pop);
     if (/舌/.test(o.n) && has(p,'k_toad')) shiftCell(f,p,f.foes[live[0]],false,x);
+    if(p.id==='mahoraga'&&o.n==='重拳')makoraPunch(f,p,f.foes[live[0]],x);
     if(has(p,'k_ox')&&(o.n==='直撞'||o.n==='甩头')){
       const foe=f.foes[live[0]],trail=oxPush(f,p,foe,p.cell,o.n);
       if(trail.length)foe.cell=trail.at(-1);
@@ -1557,8 +1566,7 @@ function enemyDecision(K,f,i,forced){
     for(const o of moves){
       if(!o.base||o.dom||o.fire&&q.slit!==3)continue;
       const touch=contactMove(o),rock=isMeteor(o);
-      const preview=hostileArea(f,i,o,to),all=preview.area;
-      if(!preview.legal)continue;
+      let preview=hostileArea(f,i,o,to);
       if(touch&&gap>1){
         if(o.n!=='直撞'&&!pending.has(q))pending.set(q,approachPlan(f,u,q,o));
         const path=o.n==='直撞'?approachPlan(f,u,q,o):pending.get(q);
@@ -1570,7 +1578,9 @@ function enemyDecision(K,f,i,forced){
           continue;
         }
       }
-      const hit=main?onMe(K,f,i,o):projectedPalHit(K,f,i,o,q,all);
+      if(touch&&pending.get(q)?.cell!=null)preview=hostileArea(f,i,o,to,pending.get(q).cell);
+      if(!preview.legal)continue;
+      const all=preview.area,hit=main?onMe(K,f,i,o):projectedPalHit(K,f,i,o,q,all);
       const victims=targets.filter(t=>preview.hit.includes(t.q));
       const finish=main&&!rock&&hit>=f.hp&&!f.evade&&!f.saves&&!(!f.yank&&inPack(f,'k_toad'))&&shieldDoll(f)<0;
       let v=Math.min(hit,q.hp)*pressure*guardValue;
@@ -1745,6 +1755,7 @@ function foeAct(K, f, i, to, log, fall) {
   for (const j of P) { const q = f.pals[j]; if (j === save || q.hp <= 0) continue; hits.push({ p: j, ...took(q, 'e-p' + j) }); q.slit = o.fire ? 0 : q.slit | (o.slit || 0); if (q.hp <= 0) fallen(f, q, x); }
   if (f.wild?.hp > 0 && inside(f.wild)) { hits.push({ w: 1, ...took(f.wild, 'e-w') }); if (f.wild.hp <= 0) x.push('魔虚罗被打散了，影子又安静了下来'); }
   { const hit = hits.some(h => h.me && h.v > 0); if (hit && u.hp > 0 && f.counter && !o.dom) { x.push(`你回手一拳，${u.nm}掉了${hurtFoe(u, K.punch)}血`); pop.push(['e-f' + i, '反击']); } if (hit && f.hp > 0 && u.hp > 0 && bf(f, 'thorn') && melee(o)) { const d = hurtFoe(u, f.bf.thorn.v || 0); if (d) x.push(`${u.nm}碰到你，自己掉了${d}血`); } hisBuff(K, f, i, o, hit, x, pop); }
+  if(u.id==='mahoraga'&&o.n==='重拳')for(const h of hits)if(h.v&&!h.stop)makoraPunch(f,u,h.me?f:h.w?f.wild:f.pals[h.p],x);
   if(o.n==='苍'||o.n==='赫')for(const h of hits)if(h.v&&!h.stop&&(h.me||h.p!==undefined))shiftCell(f,u,h.me?f:f.pals[h.p],o.n==='赫',x);
   resolveElements(K, f, affinity(o, u), hits, x, true);
   if (K.tr === 'eyes') (f.read ||= {})[o.n] = 1;
@@ -1761,21 +1772,58 @@ function maulAct(K, f, log) {
   if (log) log.push({ by: 'wild', id: 'maul', n: MAUL[r][0], d: MAUL[r][1], k: 'hit', t: 12, x, pop: [], hits: [{ me: 1, v }], risen, s: mark(f) });
 }
 // 打过主人以后就只认对手，谁剩的血多先打谁
-function wildAim(f) { const L = foesUp(f).map(i => ({ i, q: f.foes[i].hp / f.foes[i].hpM })); return L.reduce((a, b) => b.q > a.q + 1e-6 ? b : a); }
+function wildPlan(K,f){
+  const w=f.wild;
+  const choices=foesUp(f).map(i=>{
+    const q=f.foes[i],path=walkPath(f,w,q),n=canStride(f,w)?Math.min(path?.length||0,stepsLeft(f,w)):0;
+    const step=n?path[n-1]:undefined,origin=step??w.cell;
+    return {t:{i},q,step,origin,ready:cellGap(origin,q.cell)===1};
+  }).sort((a,b)=>b.ready-a.ready||Number(b.ready||b.step!=null)-Number(a.ready||a.step!=null)||b.q.hp/b.q.hpM-a.q.hp/a.q.hpM);
+  const {t,q,step,origin,ready}=choices[0];
+  if(!ready)return {t,step,o:enemyWait,zone:[],targets:[]};
+  const units=foesUp(f).map(i=>f.foes[i]);
+  let best,score=-1;
+  for(const o of K.wild){
+    if(w.cd[o.id]>0)continue;
+    const area=castArea(f,w,o,q,units,origin);
+    if(!area.legal)continue;
+    const targets=area.hit.map(v=>({i:f.foes.indexOf(v)}));
+    const value=targets.reduce((a,b)=>a+wildHit(K,f,b,o),0);
+    if(value>score){best={t,step,o,zone:area.cells,targets,range:area.label};score=value}
+  }
+  return best||{t,step,o:enemyWait,zone:[],targets:[]};
+}
 function wildHit(K, f, t, o) {
   if(t.me && submerged(f))return 0;
   const w = f.wild, u = t.me ? f : t.p !== undefined ? f.pals[t.p] : f.foes[t.i], wall = t.me ? wallUp(f) : t.p !== undefined ? u.wall : walled(u);
   return wall && w.turn < 2 ? 0 : Math.max(1, Math.round(o.base * (o.id === w.last ? .8 : 1) * heat(f) * (t.me ? f.guard * (geared(f) > 1 ? .7 : 1) : 1)));
 }
 const wildBane = (K, f, t, o) => o.n === EXOR && (t.me ? K.curse : isFiend(t.p !== undefined ? f.pals[t.p].id : f.foes[t.i].id));
-const wildPick = (K, w) => K.wild.filter(o => !(w.cd[o.id] > 0)).reduce((a, b) => !a || b.base * (b.id === w.last ? .8 : 1) > a.base * (a.id === w.last ? .8 : 1) ? b : a, null) || K.wild[1];
-function wildAct(K, f, log) {
-  const w = f.wild; if (!(w?.hp > 0) || !foesUp(f).length) return;
-  const t = wildAim(f), o = wildPick(K, w), v0 = wildHit(K, f, t, o), fate = f.fate, v = v0 && wildBane(K, f, t, o) ? bane(fate, v0, t.me ? f.hp : t.p !== undefined ? f.pals[t.p].hp : f.foes[t.i].hp) : v0, x = [], pop = [], nm = t.me ? '你' : t.p !== undefined ? f.pals[t.p].nm : f.foes[t.i].nm, hits = [{ ...t, v, ...(v ? 0 : { stop: 1 }) }]; let risen = 0; f.fate = ''; if (fate && v0) judged(fate, [[t.me ? 'e-me' : t.p !== undefined ? 'e-p' + t.p : 'e-f' + t.i, nm]], x, pop);
-  for (const j in w.cd) if (w.cd[j]) w.cd[j]--; if (o.cd) w.cd[o.id] = o.cd; w.last = o.id;
-  if (!v) { w.turn++; x.push(w.turn < 2 ? `可是停在了${nm}面前一寸，头顶的法阵转了一格` : `又停在了${nm}面前，法阵再转一格，它已经适应了`); }
-  else if (t.me) { f.guard = 1; hurtMe(f, v); risen = rose(f, x); } else if (t.p !== undefined) { const q = f.pals[t.p]; wound(q, v, o, x, [], ''); if (q.hp <= 0) fallen(f, q, x); } else hits[0].v = hurtFoe(f.foes[t.i], v);
-  retarget(f); if (log) log.push({ by: 'wild', id: o.id, n: o.n, d: o.d.replace(/你/g, nm), k: o.k, t: o.t, x, pop, hits, risen, s: mark(f) });
+function wildAct(K,f,log){
+  const w=f.wild;
+  if(!(w?.hp>0)||!foesUp(f).length)return;
+  const {step,o,targets}=wildPlan(K,f),x=[],pop=[],hits=[],fate=f.fate;
+  f.fate='';
+  if(step!=null)strideTo(f,w,step);
+  for(const j in w.cd)if(w.cd[j])w.cd[j]--;
+  if(o===enemyWait){
+    if(log)log.push({by:'wild',n:step!=null?'移动':'戒备',d:step!=null?'向对手逼近':'停在原地',k:'ward',t:5,x,pop,hits,s:mark(f)});
+    return;
+  }
+  let stopped=false;
+  for(const t of targets){
+    const q=f.foes[t.i],v=wildHit(K,f,t,o),judgement=v&&wildBane(K,f,t,o);
+    if(!v){hits.push({...t,v:0,stop:1});stopped=true;continue}
+    if(judgement&&fate)judged(fate,[['e-f'+t.i,q.nm]],x,pop);
+    hits.push({...t,v:hurtFoe(q,judgement?bane(fate,v,q.hp):v)});
+    if(o.n==='重拳')makoraPunch(f,w,q,x);
+  }
+  if(stopped){w.turn++;x.push(w.turn<2?'攻击被挡下，法阵转了一格':'法阵再转一格，已经适应了')}
+  if(o.cd)w.cd[o.id]=o.cd;
+  w.last=o.id;
+  const nm=hits.map(h=>f.foes[h.i].nm).join('、');
+  retarget(f);
+  if(log)log.push({by:'wild',id:o.id,n:o.n,d:o.d.replace(/你/g,nm),k:o.k,t:o.t,x,pop,hits,s:mark(f)});
 }
 // 十影宿傩倒下以后换回原身，满血接着打。魔虚罗一倒，十种影法术也跟着断了
 function arise(K, f, log) {
@@ -1827,7 +1875,7 @@ function bell(K, f, log) {
 function stake(K, f, s, log) {
   const wait = (ask, e, i) => { if (log) { const m = mark(f); if (i !== undefined) m.foes[i].dom = 2; log.push({ x: [], hits: [], pend: 1, ...e, s: m }); } f.ask = ask; return 1; }, raise = by => ({ ...by, n: EXOR, d: '举起了退魔之剑，剑身上裹满了正能量', k: 'cut', t: 12 });
   if (s === 'x') return f.wild?.hp > 0 && !submerged(f) && !wallUp(f) ? wait({ k: 'maul' }, { by: 'wild', n: '冲击', d: '掌力震碎了脚下的地面', k: 'hit', t: 12 }) : 0;
-  if (s === 'w') { const w = f.wild; if (!(w?.hp > 0) || !foesUp(f).length) return 0; const t = wildAim(f), o = wildPick(K, w); return wildBane(K, f, t, o) && wildHit(K, f, t, o) ? wait({ k: 'bane', on: t.me ? '你' : t.p !== undefined ? f.pals[t.p].nm : f.foes[t.i].nm }, raise({ by: 'wild' })) : 0; }
+  if (s === 'w') { const w = f.wild; if (!(w?.hp > 0) || !foesUp(f).length) return 0; const {t,o}=wildPlan(K,f); return wildBane(K, f, t, o) && wildHit(K, f, t, o) ? wait({ k: 'bane', on: t.me ? '你' : t.p !== undefined ? f.pals[t.p].nm : f.foes[t.i].nm }, raise({ by: 'wild' })) : 0; }
   if (s[0] === 'p') { const i = +s.slice(1), p = f.pals[i]; if (!palOk(f, i) || !p.learn || !foesUp(f).length) return 0; retarget(f); const o = palPick(K, f, p), L = o.n === EXOR && !palStride(f,p,aimAt(f),o)?.wait ? aims(K, f, o,p,palStride(f,p,aimAt(f),o)?.cell).filter(j => isFiend(f.foes[j].id) && !palStop(f, p, o, f.foes[j])) : []; return L.length ? wait({ k: 'bane', on: listOf(L.map(j => f.foes[j].nm)) }, raise({ by: 'pal', i })) : 0; }
   const [a, b] = s.slice(1).split('>'), i = +a, u = f.foes[i]; if (!(u.hp > 0)) return 0;
   const {o,to,step}=enemyDecision(K,f,i,b),p=to==='w'?f.wild:f.pals[to];
@@ -2101,7 +2149,10 @@ function plans(K, f) {
       through:hero&&wallUp(g)&&val&&foeThru(v,o)?thruWhy(v,o)[0]:'',
       miss:hero&&!self&&!blocked&&!val};
   });
-  if (f.wild?.hp > 0 && foesUp(f).length) { const t = wildAim(f), o = wildPick(K, f.wild); L.wild = { n: o.n, to: t.me ? '你' : t.p !== undefined ? f.pals[t.p].nm : f.foes[t.i].nm, val: wildHit(K, f, t, o) }; }
+  if(f.wild?.hp>0&&foesUp(f).length){
+    const {t,step,o,zone,range}=wildPlan(K,f);
+    L.wild={n:o===enemyWait&&step!=null?'移动':o.n,to:f.foes[t.i].nm,step,zone,range,val:o.base?wildHit(K,f,t,o):0};
+  }
   return L;
 }
 const pctS = p => (p < .1 ? (p * 100).toFixed(1) : Math.round(p * 100)) + '%';

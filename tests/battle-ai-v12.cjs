@@ -215,6 +215,44 @@ test('贯牛全程直撞魔虚罗，显示与实伤一致',()=>{
  assert(o.range.includes('200%'));assert.equal(o.damage,3*K.pal(p).find(m=>m.n==='直撞').base);
  commandPet(K,f,o.id,log);assert.equal(hp-u.hp,o.damage);
 });
+test('魔虚罗贴身剑击只砍一人，横扫命中八邻格，墙角不跨行',()=>{
+ const {f,K,u}=duel(),p=K.recruit('mahoraga');
+ f.pals=[p];p.cell=14;f.cell=0;u.cell=15;f.q.unshift('p0');
+ f.foes.push({...u,cell:7},{...u,cell:16});
+ const orders=petOrders(K,f),sword=orders.find(a=>a.n===EXOR),sweep=orders.find(a=>a.n==='横扫');
+ assert.deepEqual(sword.zone,[15]);assert.equal(sword.count,1);
+ assert.deepEqual(sweep.zone,[7,8,9,13,15,19,20,21]);assert.equal(sweep.count,2);
+ const log=[];commandPet(K,f,sweep.id,log);assert.deepEqual(log[0].hits.map(h=>h.i),[0,1]);
+ p.cell=5;u.cell=4;
+ assert.deepEqual(friendlyArea(f,p,K.pal(p).find(a=>a.sweep)).cells,[4,10,11]);
+});
+test('魔虚罗重拳不穿人，受阻时预览不虚报',()=>{
+ for(const block of [0,16]){
+  const {f,K,u}=duel(),p=K.recruit('mahoraga');
+  f.cell=block;f.pals=[p];p.cell=14;u.cell=15;f.q.unshift('p0');
+  const punch=petOrders(K,f).find(a=>a.n==='重拳');
+  assert.equal(punch.push,block?0:1);commandPet(K,f,punch.id,[]);assert.equal(u.cell,block?15:16);
+ }
+});
+test('失控魔虚罗超距只走位，不隔空触发判定，靠近后横扫',()=>{
+ const {K,f,u}=duel('jogo'),w=f.wild=K.beast();f.cell=30;w.cell=0;u.cell=5;
+ const hp=u.hp,log=[];assert(!stake(K,f,'w',log));wildAct(K,f,log);
+ assert.equal(u.hp,hp);assert.equal(log.at(-1).n,'移动');assert.equal(cellGap(w.cell,0),3);
+ f.r++;w.cell=14;u.cell=15;f.foes.push({...u,cell:7},{...u,cell:16});
+ K.foes.push(K.foes[0],K.foes[0]);
+ const preview=plans(K,f).wild;assert.equal(preview.n,'横扫');
+ wildAct(K,f,log);assert.deepEqual(log.at(-1).hits.map(h=>h.i),[0,1]);
+ assert.equal(log.at(-1).hits[0].v,preview.val);
+});
+test('敌方魔虚罗被束缚时无远程攻击，移动后横扫预告与结算一致',()=>{
+ const {K,f,u}=duel('mahoraga');u.cell=0;f.cell=5;u.pinUntil=f.r;
+ assert(!enemyDecision(K,f,0).o.base);delete u.pinUntil;
+ f.cell=15;u.cell=12;const p=K.recruit('k_dog');p.cell=8;f.pals=[p];
+ K.foes[0].his=K.foes[0].his.filter(o=>o.sweep);
+ const plan=plans(K,f)[0],log=[];assert.equal(plan.n,'横扫');
+ foeAct(K,f,0,undefined,log);assert.equal(u.cell,plan.step);
+ assert.deepEqual(plan.zone,adjacentTiles(u.cell));assert.equal(log[0].hits.length,[f,p].filter(q=>plan.zone.includes(q.cell)).length);
+});
 console.log(count+' checks');
 })();
 };
