@@ -387,21 +387,45 @@ function ritualLayout(lv){
  const f=c.st.fight,u=f.foes[0];assert.equal(u.cell,15);
  return {c,f,u};
 }
-test('引敌到上边线，鵺换位、虎葬侧击，贯牛四格直撞',()=>{
+test('近者优先，同距先脱兔再本体，明确强制目标优先，邻接多人横扫',()=>{
+ const {c,f,u}=ritualLayout(10),K=kit(c);
+ const rabbit=K.recruit('k_hare'),dog=K.recruit('k_dog');
+ f.pals=[rabbit,dog];rabbit.cell=3;dog.cell=19;f.hp=1;
+ assert.equal(enemyDecision(K,f,0).to,0);
+ dog.cell=14;assert.equal(enemyDecision(K,f,0).to,1);
+ assert.equal(enemyDecision(K,f,0,'0').to,0);
+ rabbit.cell=9;assert(enemyDecision(K,f,0).o.sweep);
+ rabbit.hp=0;dog.cell=19;assert.equal(enemyDecision(K,f,0).to,undefined);
+});
+test('四边引诱预览与实际追击一致，被束缚时不显示诱导格',()=>{
+ const {c,f,u}=ritualLayout(10),K=kit(c),p=K.recruit('k_hare');
+ f.pals=[p];p.cell=8;f.q=['me','f0'];
+ for(const [from,dst,me] of [[15,3,35],[20,32,0],[14,12,35],[21,23,0]]){
+   u.cell=from;f.cell=me;
+   const moves=[{cell:dst,ap:{cost:0}}];
+   assert.deepEqual(hareLures(K,f,0,moves),[dst]);assert.equal(p.cell,8);
+   u.pinUntil=f.r;assert.deepEqual(hareLures(K,f,0,moves),[]);delete u.pinUntil;
+   const g=cloneF(f);g.pals[0].cell=dst;
+   const plan=plans(K,g)[0];assert.equal(plan.aimCell,dst);
+   foeAct(K,g,0,undefined,[]);assert.equal(g.foes[0].cell,plan.step);
+ }
+});
+test('脱兔引到上边线，贯牛冲四格，鵺和虎葬收尾',()=>{
  for(const lv of [10,11,12]){
   const {c,f,u}=ritualLayout(lv);
-  for(const key of ['w7@0@0@20','walk_me_0','w1@0@0@6','rest','walk_p0_31','walk_p1_12','w8@0@0@6','m3','pet_0_m0','pet_1_m0','pet_2_m0']){
+  for(const key of ['w4@0@0@8','walk_p0_3','w7@0@0@19','w1@0@0@12','walk_p1_32','w8@0@0@7','m3','pet_1_m0','pet_2_m0','pet_3_m0']){
     if(u.hp<=0)break;
-    if(key==='pet_0_m0'){
+    if(key==='walk_p0_3')assert(hareLures(kit(c),f,0,fieldSteps(f).filter(o=>o.walk==='p0'&&!o.order)).includes(3));
+    if(key==='pet_1_m0'){
       const order=petOrders(kit(c),f).find(o=>o.id===key);
-      assert(!order.off);assert.deepEqual(order.line,[25,19,13,7]);
+      assert(!order.off);assert.deepEqual(order.line,[26,20,14,8]);
     }
     c.st.seed=(c.st.seed*31+hash('!'+key))>>>0;
     doMove(c,key);
-    if(key==='rest'){assert.equal(u.hp,u.hpM);assert.equal(u.cell,1)}
-    if(lv===10&&key==='pet_0_m0')assert.equal(u.hp,279);
+    if(key==='w1@0@0@12'){assert.equal(u.hp,u.hpM);assert.equal(u.cell,2);assert(f.pals[0].hp<f.pals[0].hpM)}
+    if(lv===10&&key==='pet_1_m0')assert.equal(u.hp,279);
   }
-  assert.equal(u.hp,0);assert.equal(f.r,2);assert(c.st.won);
+  assert.equal(u.hp,0);assert.equal(f.r,2);assert(c.st.won);assert.equal(f.hp,f.hpM);
  }
 });
 console.log(count+' checks');

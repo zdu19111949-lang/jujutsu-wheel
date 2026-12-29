@@ -384,7 +384,7 @@ function showCastZone(o){
   });
   const note=$('pick').querySelector('[data-region]');
   if(note)note.textContent=preview?preview.n+' · '+preview.range+' · '+(isMeteor(preview)?'当前覆盖':'预计命中')+preview.count+'人':
-    intent?.zone?.length?intent.nm+((intent.aim||intent.to)?' → '+(intent.aim||intent.to):'')+' · '+intent.n+' · '+intent.range+(intent.soon?'':' · 下轮'):'暂无攻击范围';
+    intent?.hunting?intent.nm+' → '+intent.to+' · '+intent.n:intent?.zone?.length?intent.nm+((intent.aim||intent.to)?' → '+(intent.aim||intent.to):'')+' · '+intent.n+' · '+intent.range+(intent.soon?'':' · 下轮'):'暂无攻击范围';
   if(note)note.style.color=preview?'#7fffe8':'#ffac9e';
 }
 function bindCastZone(button,o){
@@ -575,6 +575,9 @@ function fieldBoard(f) {
   #pick.moves .pet-title b{font:700 16px system-ui;color:#98f1d2}
   #pick.moves .pet-title button{width:auto;font-size:13px;padding:7px;border:1px solid #478e80;background:#142326;color:#cff8eb}
   #stage .square .land.ox{background:#645021;border-color:#ffce68;top:auto;bottom:3px}
+  #stage .square .land.lure{top:auto;bottom:2px;left:auto;right:2px;background:#51371c;border-color:#ffd990;color:#fff3af}
+  #stage .square:has(.land.lure){outline:2px solid #ffd990;outline-offset:-2px}
+  #stage .square:has(.land.red) .land.ready,#stage .square:has(.land.red) .land.spent{left:auto;right:2px}
   #stage .square .land.spent{background:#253746;border-color:#687989}
   #stage .square .land.ready{background:#095c48;border-color:#6ceac9}
   #pick.moves .pet-buttons button.pet-act{text-align:left;display:flex;align-items:stretch;flex-direction:column;gap:4px;padding:9px 10px;white-space:normal}
@@ -606,15 +609,20 @@ function fieldBoard(f) {
       tile.title=desc;
     };
     const intent=now.step.plans?.[f.at]||now.step.plan;
-    if(intent?.zone?.length&&intent.to){
+    if((intent?.zone?.length||intent?.hunting)&&intent.to){
       const unit=all.find(a=>a.u.cell===intent.aimCell);
-      if(unit&&intent.zone.includes(unit.u.cell))markLanding(unit.u.cell,'red','靶','预计瞄准 · '+(intent.aim||intent.to));
+      if(unit&&(intent.hunting||intent.zone.includes(unit.u.cell)))markLanding(unit.u.cell,'red',goal.regrow?'追':'靶','预计瞄准 · '+(intent.aim||intent.to));
     }
     if(intent?.step!=null)markLanding(intent.step,'red','敌','敌方预计落点 · '+intent.nm);
     for(const a of friends.filter(a=>a.pal!=null&&SK[a.u.id])){
       const ready=f.q.includes(a.key),can=now.step.pick.some(o=>o.pet===a.pal&&!o.off);
       const status=ready?(can?'可':'待'):'已';
       markLanding(a.u.cell,can?'ready':'spent',status,ready?(can?'可以出招':'暂无可用招式'):'本轮已出手');
+    }
+    if(!placing&&goal.regrow&&chosen.u.id==='k_hare'){
+      const lures=hareLures(kit(now.c),f,chosen.pal,steps);
+      for(const cell of lures)markLanding(cell,'lure','引','移到这里，预计能引魔虚罗到边线');
+      if(lures.length)map.querySelector('.map-hint').textContent='金色「引」可诱到边线';
     }
     const bull=chosen.pal==null?null:now.step.pick.find(o=>o.pet===chosen.pal&&o.n==='直撞'&&!o.off);
     if(bull){
@@ -748,6 +756,10 @@ function deck() {
     row.innerHTML='<b>'+label+' · 法轮 '+q.g+' 转</b><span>'+esc(adaptationText(q))+'</span>';
     if(unit.regrow){
       const h=wheelHeal(unit);
+      const rule=document.createElement('span');
+      rule.className='adapt-line';
+      rule.innerHTML='<b>追最近</b><span>同距先追脱兔 · 兔贴边，它跟到边线 · 近身两人优先横扫</span>';
+      bar.append(rule);
       row.querySelector('span').textContent=(unit.hp*5<unit.hpM*2?'重伤 · ':'')+(h?'轮末 +'+h+' → '+(unit.hp+h)+' 血':'轮末回60%')+' · '+(Math.ceil(unit.hpM*.4)-1)+'血及以下回25%'+' · '+adaptationText(q);
     }
     bar.append(row);
@@ -1405,7 +1417,7 @@ function unitPage(i, pal) {
   }
   if(u.id==='mahoraga'){
     B.push(['退魔之剑','相邻单体，对咒灵触发正能量判定'],['重拳','相邻单体，击退1格'],['横扫','攻击周身八格的敌人']);
-    if(u.regrow)B.push(['肉身再生','轮末回复最大生命的60%，剩余生命低于40%时只回25%。15轮内必须击倒。']);
+    if(u.regrow)B.push(['追击','每次出手追最近的目标，斜走也算一格。同距先追脱兔，再追本体。脱兔贴边时尽量跟到边线。近身有两个以上目标优先横扫，否则先用退魔之剑，冷却时用重拳。'],['肉身再生','轮末回复最大生命的60%，剩余生命低于40%时只回25%。15轮内必须击倒。']);
     for(const [name,pct] of wheelOf(u)?.l||[])B.push(['适应 · '+name,pct===101?'免疫':pct>=100?'已适应':'伤害降低'+pct+'%']);
   }
   if (!pal) buffShow(u.bf).forEach(o => B.push([o.n, `还剩${o.r}轮，${o.d}`])); const r = pal ? FART[u.id] : fartOf(u.id); if (r) B.push([r.n, fartTell(r) + (u.fc ? `，现在${u.fc}层` : '')]);

@@ -1582,6 +1582,51 @@ function projectedPalHit(K,f,i,o,q,all){
   return q.trait==='thick'?Math.max(1,Math.round(v*.7)):v;
 }
 const enemyWait={id:'wait',n:'戒备',d:'转身戒备，等待出手机会',cost:0,base:0,k:'ward',t:5};
+// 调伏战只看距离，平手时脱兔、本体、其余伙伴依次优先。每次行动重新选。
+function hareLures(K,f,index,steps){
+  const edge=j=>j<boardSize||j>=boardSize*(boardSize-1)||j%boardSize===0||j%boardSize===boardSize-1;
+  const i=f.at,turn=f.q.find(s=>s.split('>')[0]==='f'+i);
+  if(!f.foes[i]?.regrow||f.pals[index]?.id!=='k_hare'||!turn)return [];
+  const g=cloneF(f);
+  return steps.filter(m=>{
+    if(!edge(m.cell)||m.ap.cost>apLeft(f))return false;
+    g.pals[index].cell=m.cell;
+    const pick=enemyDecision(K,g,i,turn.split('>')[1]);
+    return pick.to===index&&pick.step!=null&&edge(pick.step)&&cellGap(m.cell,pick.step)===1;
+  }).map(m=>m.cell);
+}
+function wheelHunt(f,i,targets,lock,moves){
+  const u=f.foes[i],gap=t=>cellGap(u.cell,t.q.cell);
+  const target=lock||[...targets].sort((a,b)=>gap(a)-gap(b)
+      ||Number(b.q.id==='k_hare')-Number(a.q.id==='k_hare'))[0];
+  if(!target)return {o:enemyWait};
+  const {q,to}=target;
+  let step;
+  if(gap(target)>1){
+    if(pinnedHere(f,u)||!stepsLeft(f,u))return {o:enemyWait,to};
+    // 兔群沿边跑时，沿同一条边追到它旁边。走不到、被挡就正常寻路。
+    if(q.id==='k_hare'){
+      const n=boardSize,x=q.cell%n,y=Math.floor(q.cell/n);
+      const sameEdge=j=>((x===0||x===n-1)&&j%n===x)||
+        ((y===0||y===n-1)&&Math.floor(j/n)===y);
+      for(const cell of strideMap(f,u,stepsLeft(f,u)).keys()){
+        if(sameEdge(cell)&&cellGap(cell,q.cell)===1){step=cell;break}
+      }
+    }
+    if(step==null){
+      const path=walkPath(f,u,q);
+      if(!path?.length)return {o:enemyWait,to};
+      step=path[Math.min(path.length,stepsLeft(f,u))-1];
+    }
+    if(cellGap(step,q.cell)>1)return {o:enemyWait,to,step};
+  }
+  const nearby=targets.filter(t=>cellGap(step??u.cell,t.q.cell)<=1);
+  const sweep=moves.find(m=>m.sweep);
+  const single=moves.find(m=>m.n===EXOR)||moves.find(m=>m.n==='重拳')||
+    moves.find(m=>m.base&&!m.sweep&&contactMove(m));
+  const o=(nearby.length>=2&&sweep)||single||sweep||enemyWait;
+  return {o,to,step};
+}
 function enemyDecision(K,f,i,forced){
   const u=f.foes[i],k=K.foes[i],low=u.hp/u.hpM;
   const hero={q:f},others=palsUp(f).map(j=>({q:f.pals[j],to:j}));
@@ -1592,6 +1637,7 @@ function enemyDecision(K,f,i,forced){
   const can=o=>o.cost<=u.ce && !(o.tech&&u.burn) && !(u.cd[o.id]>0) &&
     !(o.ten&&!f.ten) && !muted(u,o) && !((isMeteor(o)||isVent(u,o))&&f.meteors?.some(m=>m.by==='foe'&&m.i===i&&!!m.vent===isVent(u,o)));
   const moves=k.his.filter(can);
+  if(u.regrow&&u.id==='mahoraga')return wheelHunt(f,i,targets,lock,moves);
   const contact=moves.filter(o=>!o.spare&&contactMove(o));
   const close=contact.length>0 && (k.zero || contact.length>=moves.filter(o=>o.base&&!contactMove(o)).length
     || /^(nanami|yuji|maki|toji|todo|mahito|naoya)/.test(u.id));
@@ -2214,7 +2260,7 @@ function plans(K, f) {
     const {o,to,step}=enemyDecision(K,g,i,s?.split('>')[1]);
     const p=to==='w'?g.wild:g.pals[to],area=hostileArea(g,i,o,to,step),all=area.hit.length>1;
     const base={i,nm:u.nm,aimCell:(p||g).cell,to:p?.nm||'你',val:0,next:(q[0]||then[0])===s,soon:q.some(mine),step:step??null,zone:o.base?(o.n==='直撞'?hostileArea(g,i,o,to).cells:area.cells):[],range:o.base?area.label:''};
-    if(o===enemyWait)return {...base,n:step!=null?'移动':'戒备',moving:true};
+    if(o===enemyWait)return {...base,hunting:!!v.regrow&&(!submerged(g)||!!p),n:step!=null?'移动':'戒备',moving:true};
     if(isVent(v,o))return {...base,n:'火山口',range:'下轮末喷发 · 3×3',delayed:true};
     if(isMeteor(o))return {...base,n:'陨 · 下轮末落地'};
     const self=o.heal||o.call,hero=area.hit.includes(g)||!p;
@@ -2270,7 +2316,7 @@ function startFight(c, id) {
   const f = st.fight = newFight(c, id, e, crew), B = e.kill === 0 ? '' : st.buff;
   brawl(c, f); for (const r of coresOf(c)) if (r.start && r.on === 'me') stackUp(f, null, r, r.start); if (B) { st.buff = ''; if (B === 'hp') { f.hpM = Math.round(f.hpM * 1.12); f.hp = Math.round(f.hp * 1.12); } if (B === 'ce') f.ce = f.ceM = Math.round(f.ceM * 1.15); if (B === 'atk') f.rise = 1.4; } f.s0 = mark(f);
   if (!e.rite) note(c, say1(c, new Set(e.foe).size > 1 ? [...TALK.meet, ...TALK.first] : TALK.meet).replace('{f}', gangName(c, [id, ...crew])) + (f.pals.length ? `${listOf(f.pals.map(p => p.nm))}站在你身边。` : ''));
-  if(f.foes.some(u=>u.regrow))note(c,'魔虚罗轮末回60%最大生命，压到40%以下只回25%。把它引到边线，给贯牛留出整条冲锋线。须在15轮内击倒。');
+  if(f.foes.some(u=>u.regrow))note(c,'魔虚罗轮末回60%最大生命，压到40%以下只回25%。它追最近的目标，同距先追脱兔。让脱兔贴边，引它进入贯牛的冲锋线。须在15轮内击倒。');
   const wall = f.foes.find(u => u.wall), wheel = f.foes.find(u => u.learn && !u.off);
   if (wall) note(c, `${wall.nm}的无下限一直撑着。可以等他熔断，或用领域必中、展延近战及破术攻击。`); if (wheel) note(c, '魔虚罗会适应。式神同类攻击第二击减伤60%，第三击起免疫，分身也算。' + (c.kind.id === 'curse' ? '它的退魔之剑专克咒灵，砍中你要转一次盘。' : ''));
   if (f.two) note(c, f.ten ? '宿傩头上悬着法阵，挨过的招再打就没那么疼。魔虚罗活着的话，他换回原身以后还能接着用十种影法术。' + (c.kind.id === 'curse' ? '退魔之剑专克咒灵，砍中你要转一次盘。' : '') : '魔虚罗已经被五条悟的茈打碎了，别的式神他还叫得出来。他还会换回原身再打一场。');
