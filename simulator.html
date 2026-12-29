@@ -6633,9 +6633,9 @@ function level(c, id) {
   // 身上没有咒力的人，什么招都是拿身子骨打出来的
   const phys = PHYS.has(id) || !C; return c.power + ((phys ? B : body ? mid : C) - mid) * .8 + (phys ? 0 : (burstOf(c) - C) * (body ? .65 : 1.3));
 }
-const MIGHT = 1.1;
+const MIGHT = .92;
 // 术式的招要比抡拳头划算：越轻的招抬得越多，咒力也只要六成多
-const artLift = p => 1.08 + .4 * Math.max(0, Math.min(1, 1.5 - p));
+const artLift = p => 1.04 + .23 * Math.max(0, Math.min(1, 1.5 - p));
 // 同样分量的招式也不会一模一样，各差一点
 const grain = n => 1 + (hash(n) % 61 - 30) / 750;
 // 咒灵只怕咒力：身上没有咒力的人空着手，打在咒灵身上只剩四成。会反转外放的人反过来，正能量专烧咒灵
@@ -6653,8 +6653,8 @@ const FAVOR = { force: { ce: .75, mix: .375 } }, frame = c => clamp((((c.stats.b
 const DODGE = .25;
 
 /* ---------- 血量和咒力 ---------- */
-// 血量看实力和体质，和招式数值是同一把尺子。同一个人不管打哪一仗，血都一样多。你自己的血打七五折，别人的打八五折
-const HP = 15, MINE = .75, THEIRS = .85;
+// 血量看实力和体质，和招式数值是同一把尺子。同一个人不管打哪一仗，血都一样多。本体生命系数 .675，敌方维持 .85
+const HP = 15, MINE = .675, THEIRS = .85;
 // 身子弱的人可以拿咒力护身，零咒力的身体天生就比别人耐打
 const bulk = (pow, body, out, cap, mid) => worth(pow + (Math.max(body, (out + cap) / 2 - 2) - mid) * .4) * (out || cap ? 1 : 1.2);
 // 咒总量定槽有多长；一招花多少看招式轻重和咒强，咒操越高越省
@@ -6686,6 +6686,7 @@ const RT = [
   { id: 'counter', n: '愈合反击', t: 10, w: 18, d: '回完血的下一招重六成。' }, { id: 'brain', n: '烧不坏的脑子', t: 12, w: 10, d: '术式熔断了自己就会修好，不花咒力，也不用你动手。' },
 ];
 const rtOf = c => RT.find(t => t.id === c.rt), byKind = (c, o) => c.kind?.id === 'curse' && o.k || o.n, rctName = c => c.kind?.id === 'curse' ? '再生' : '反转术式';
+const playerMend = lv => mendOf(lv)*.8;
 const regenOf = (l, t) => Math.max(l < 3 ? 0 : l < 6 ? .01 : l < 9 ? .02 : l < 12 ? .03 : .04, t === 'auto' ? .01 : 0) * (t === 'auto' ? 2 : 1);
 // 熟练度涨了，返回新升到的等级
 function train(c, n) { const a = rctLv(c); c.rx = (c.rx || 0) + n; const b = rctLv(c); return b > a ? b : 0; }
@@ -6837,9 +6838,16 @@ function shadowMoves(c, base, put) {
     const hun = q.id === 'k_dog' && (c.hun || f.hun); if (q.fuse ? q.fuse.every(x => T.includes(x)) : T.includes(q.id)) put('w' + i, hun ? '玉犬·浑' : q.n, hun ? '你合上双手，玉犬·浑低吼着从影子里走了出来' : q.say, 0, { gi: 3, k: 'call', t: q.t, join: q.id, cost: Math.min(Math.round(co(q.c) * shikiCost(c)), Math.round(tank(c.stats.cap || 0) * .9)) });
   });
 }
-// 式神跟着主人的咒强和咒效走：两项加起来每一点，出手和血量多百分之四。叫一次的咒力按同一个比往上乘
-const shikiK = c => 1 + .04 * ((c.stats.out || 0) + (c.stats.eff || 0)), shikiCost = c => 1.5625 * shikiK(c);
-const shikiUp = (c, q) => { const k = shikiK(c); q.p *= k * 1.15; q.hpM = Math.round(q.hpM * k * 1.2); q.hp = q.hpM; return q; };
+// 等级已经计入六维，减少额外成长，保留原召唤费和联动伤害。
+const shikiStats = c => (c.stats.out || 0) + (c.stats.eff || 0);
+const shikiCost = c => 1.5625 * (1 + .04 * shikiStats(c));
+const shikiUp = (c, q) => {
+  const k = 1 + .025 * shikiStats(c);
+  q.p *= k * 1.15;
+  q.hpM = Math.round(q.hpM * k * 1.16);
+  q.hp = q.hpM;
+  return q;
+};
 // 能拿来嵌合的：调伏过的，这一场没被嵌掉、也没被打散的。魔虚罗和颚吐不算
 const fuseStock = c => {
   const f = c.st.fight;
@@ -6970,7 +6978,7 @@ function myMoves(c) {
   }
   if (lv) {
     const u = SWELL(C) * save * .94 ** Math.max(0, lv - 13), heal = mendOf(lv);
-    add('mend', curse ? '再生' : '反转术式', curse ? '把咒力填进伤口，缺掉的那一块转眼又长了出来' : '用反转术式长好伤口，像没事一样又站了起来', 0, { k: 'heal', heal, fall: c.rt === 'steady' ? 0 : 1, cost: Math.round(42 * heal * u * (c.rt === 'steady' ? .6 : 1)), t: 9, cd: 1, first: lv >= 12 ? 4 : 0, ...(lv >= 7 ? { guard: .5, shake: 1 } : 0), ...(c.rt === 'counter' ? { rise: 1.6 } : 0), spill: c.rt === 'spill' ? 1 : 0, surge: c.rt === 'surge' ? .6 : 0 });
+    add('mend', curse ? '再生' : '反转术式', curse ? '把咒力填进伤口，缺掉的那一块转眼又长了出来' : '用反转术式长好伤口，像没事一样又站了起来', 0, { k: 'heal', heal: playerMend(lv), fall: c.rt === 'steady' ? 0 : 1, cost: Math.round(42 * heal * u * (c.rt === 'steady' ? .6 : 1)), t: 9, cd: 1, first: lv >= 12 ? 4 : 0, ...(lv >= 7 ? { guard: .5, shake: 1 } : 0), ...(c.rt === 'counter' ? { rise: 1.6 } : 0), spill: c.rt === 'spill' ? 1 : 0, surge: c.rt === 'surge' ? .6 : 0 });
     if (fixOf(lv)) add('fix', curse ? '重长脑子' : '修脑', curse ? '把烧坏的脑子整个丢掉，用咒力重新捏了一颗' : '用反转术式把烧坏的那块大脑修好', 0, { k: 'fix', free: 1, cost: Math.round(7 * u), t: 12, cd: 0 });
     if (!curse && canOut(lv)) {
       const cost = Math.round(COST.out * SWELL(C) * save);
@@ -7044,7 +7052,7 @@ const PAL_MOVE = {
   nobara86: ['3簪|让提前埋好的钉子在你脚下一起炸开', '2飞钉|一锤把钉子敲进了你的膝盖'], uiui86: ['3居合|带着刀瞬移到你面前，半秒之内刀已经归了鞘'], panda86: ['2熊掌|慢吞吞地站起来，一巴掌把你拍出老远'], mahoraga: WILD,
 };
 Object.assign(PAL_MOVE, PAL_MORE); for (const q of SHIKI) if (FMOVE[q.id]) PAL_MOVE[q.id] ??= FMOVE[q.id]; PAL_MOVE.k_well = FMOVE.k_well;
-const PAL = .42;
+const PAL = .38;
 // 队友是哪个年份的样子，跟着眼下的时间节点走
 function palMoves(c, p) {
   const at = c.st.path[c.st.i], fit = FORM[p.id]?.(at, c), fid = fit && FMOVE[fit] ? fit : Object.keys(FOE).filter(k => FOE[k].who === p.id && FMOVE[k]).sort((a, b) => fpow(FOE[b]) - fpow(FOE[a]))[0], W = worth(p.lv) * PAL * p.p * (SK[p.id] ? .68 : 1);
@@ -7205,7 +7213,28 @@ function settleCells(f) {
   }
   return all;
 }
-const adjacentTiles = i=>battleTiles.filter(j=>cellGap(i,j)===1);
+// 只读预警。用到安全格的距离区分“还来得及撤”和“这轮已经走不出去”。
+const neighbors6 = battleTiles.map(i => battleTiles.filter(j => cellGap(i,j)===1));
+const adjacentTiles = i => neighbors6[i].slice();
+const manhattan6 = (a,b) => Math.abs(a%boardSize-b%boardSize)+Math.abs(Math.floor(a/boardSize)-Math.floor(b/boardSize));
+const canStride = (f,u) => u.movedRound!==f.r && !u.stay && !pinnedHere(f,u);
+function dangerCost(f,cell,enemy=false){
+  let cost=0;
+  for(const m of f.meteors||[]){
+    if((m.by==='foe')===enemy || !inCrater(m.cell,cell))continue;
+    let escape=boardSize;
+    for(const j of battleTiles)if(!inCrater(m.cell,j))escape=Math.min(escape,cellGap(cell,j));
+    const turns=m.due-f.r;
+    cost+=turns<=0 ? 9 : escape<=turns ? 1.2 : 2.2;
+    cost+=escape*.22;
+  }
+  return cost;
+}
+function freeNeighbors(f,u){
+  if(!canStride(f,u))return [];
+  const taken=new Set(fieldUnits(f).map(a=>a.u.cell));
+  return adjacentTiles(u.cell).filter(cell=>!taken.has(cell));
+}
 function summonSlots(f){
   const occupied=new Set(fieldUnits(f).map(a=>a.u.cell));
   return adjacentTiles(f.cell).filter(i=>!occupied.has(i));
@@ -7222,17 +7251,43 @@ function deployPet(f,i,cell){
 }
 function walkPath(f,a,b) {
   if(cellGap(a.cell,b.cell)<=1)return [];
-  const seen=new Set(fieldUnits(f).map(t=>t.u.cell)),queue=[[a.cell]];
+  const enemy=f.foes.includes(a),seen=new Set(fieldUnits(f).map(t=>t.u.cell));
+  const queue=[[a.cell]];
+  // 广度优先；同样步数先选安全的落脚点，再选直线。地图编号跨行不代表格子相邻。
   for(const path of queue){
     const tail=path[path.length-1];
-    for(const i of adjacentTiles(tail).sort((x,y)=>Math.abs(x-b.cell)-Math.abs(y-b.cell))){
-      if(seen.has(i)) continue;
+    const grade=j=>dangerCost(f,j,enemy)*12+manhattan6(j,b.cell)*2+manhattan6(j,tail);
+    for(const i of adjacentTiles(tail).filter(i=>!seen.has(i)).sort((x,y)=>grade(x)-grade(y))){
       const next=path.concat(i);
       if(cellGap(i,b.cell)===1) return next.slice(1);
       seen.add(i);queue.push(next);
     }
   }
   return null;
+}
+// 远程保持两到三格，近战借出招的机会接近。没有收益原地不动。
+function combatStep(f,u,target,enemy,close,reachOnly=false){
+  const free=freeNeighbors(f,u);
+  if(!free.length)return;
+  const threats=enemy?[...(submerged(f)?[]:[f]),...palsUp(f).map(i=>f.pals[i])]:foesUp(f).map(i=>f.foes[i]);
+  const grade=j=>{
+    const gap=cellGap(j,target.cell);
+    const crowd=threats.filter(t=>cellGap(j,t.cell)===1).length;
+    const edge=[0,boardSize-1].includes(j%boardSize)||j<boardSize||j>=boardSize*(boardSize-1);
+    return -(close?gap*1.3+manhattan6(j,target.cell)*.08:Math.abs(gap-3)*.32)
+      - (close ? .13:.65)*crowd - dangerCost(f,j,enemy)*3 - (edge ? .08:0);
+  };
+  let pick,score=grade(u.cell)+.12;
+  for(const j of free){
+    if(reachOnly&&cellGap(j,target.cell)>1)continue;
+    const v=grade(j)-.03*manhattan6(j,u.cell);
+    if(v>score){score=v;pick=j}
+  }
+  return pick;
+}
+function spawnPreference(f,cell,o){
+  const goal=aimAt(f),rear=['k_deer','k_elephant','k_nue'].includes(o.join);
+  return dangerCost(f,cell)*10 + (rear?Math.abs(cellGap(cell,goal.cell)-3):cellGap(cell,goal.cell)) + .02*manhattan6(cell,goal.cell);
 }
 // 沿掌力方向飞到边界。落点被占时，沿边寻找最近的空格。
 function slapEdge(f,origin){
@@ -7249,13 +7304,17 @@ function slapEdge(f,origin){
 function shiftCell(f,a,b,push,x) {
   const gap=cellGap(a.cell,b.cell),busy=new Set(fieldUnits(f).map(t=>t.u.cell));
   const i=adjacentTiles(b.cell).filter(v=>!busy.has(v)&&cellGap(v,a.cell)===gap+(push?1:-1))
-    .sort((v,w)=>Math.abs(v-b.cell)-Math.abs(w-b.cell))[0];
+    .sort((v,w)=>manhattan6(v,b.cell)-manhattan6(w,b.cell))[0];
   if(i===undefined)return;
   b.cell=i; x.push((b===f?'你':b.nm)+(push?'被击退到':'被拉到')+cellName(i));
 }
-const contactMove=o=>!!(o.base&&!o.dom&&!o.wide&&!o.world&&!o.call&&!o.heal&&!o.help&&
-  (o.fist||o.need||o.spare||(!o.tech&&['hit','dark'].includes(o.k)&&!['amplify','simple','petal','basket','veil','hide','chant','trace','vow','shiki','aid','out'].includes(o.id))||
-   /^(捌|贴身|四臂连拳|无为转变|天逆鉾|黑绳|撕咬|追咬|猛扑|撕裂|扑杀|虎爪|直撞|巨口|缠身|鹿角|重拳|过肩摔|咒力灌注|退魔之剑|利爪|蛇尾|雷爪|甩头)$/.test(o.n)));
+// 按实际招式判定近身，远投型兵器仍可隔格命中。
+const rangedTools=new Set('万里锁 课桌 投枪 飞石 飞钉 投矛'.split(' '));
+const closeTech=new Set(('捌 贴身 四臂连拳 无为转变 天逆鉾 黑绳 撕咬 追咬 猛扑 撕裂 扑杀 虎爪 直撞 巨口 缠身 鹿角 重拳 过肩摔 咒力灌注 退魔之剑 利爪 蛇尾 雷爪 甩头 '+
+  '七比三 灵魂打击 飞膝 摸脸 无声 磨尖的游云 游云 一脚 薙刀 释魂刀 一刀 夺刀 架刀 拎人 刀刃手 黑闪 连续黑闪').split(' '));
+const contactMove=o=>!!(o.base&&!o.dom&&!o.wide&&!o.world&&!o.call&&!o.heal&&!o.help&&!rangedTools.has(o.n)&&
+  (o.fist||o.need||o.spare||closeTech.has(o.n)||
+   (!o.tech&&['hit','dark'].includes(o.k)&&!['amplify','simple','petal','basket','veil','hide','chant','trace','vow','shiki','aid','out'].includes(o.id))));
 const pinnedHere=(f,u)=>u.pinUntil>=f.r;
 function approachPlan(f,u,t,o) {
   if(!contactMove(o)||cellGap(u.cell,t.cell)<=1)return null;
@@ -7356,13 +7415,13 @@ const relicOf = (c, a) => (c.gear || []).find(g => g.a === a && !g.bad);
 const foesUp = f => f.foes.map((_, i) => i).filter(i => f.foes[i].hp > 0), palOk = (f, i) => f.pals[i]?.hp > 0 && !f.pals[i].off, palsUp = f => f.pals.map((_, i) => i).filter(i => palOk(f, i)), aimAt = f => f.foes[f.at];
 // 场上的式神和场上的人分开算，各站两个
 const packOf = f => palsUp(f).filter(i => SK[f.pals[i].id]), folkOf = f => palsUp(f).filter(i => !SK[f.pals[i].id] && !isDoll(f.pals[i])), dollsUp = f => palsUp(f).filter(i => isDoll(f.pals[i]));
-// 一轮的顺序：你出一招，队友跟一招，对手再动手，他们多出来的招摊到你每一招后面。队友只影响对手选谁为目标，不增加出手次数
+// 一轮的顺序：你出一招，队友跟一招，对手再动手，他们多出来的招摊到你每一招后面。人数不改变对手的出手次数，目标在行动时决定
 // 飞掠：自己的招全挪到前面
 const rush = q => [...q.filter(s => s === 'me'), ...q.filter(s => s !== 'me')];
 function lineup(f) {
-  const A = foesUp(f), P = palsUp(f), W = f.wild?.hp > 0, left = A.map(i => Math.max(0, f.foes[i].m - f.foes[i].numb)), acts = [], q = [], n = f.daze ? 0 : Math.max(1, f.n + (geared(f) ? 1 : 0) - (f.slow || 0)), pal = P.flatMap(i => f.pals[i].grand ? ['p' + i, 'p' + i] : 'p' + i), turn = P.length > 2 ? [...P.slice(f.r % P.length), ...P.slice(0, f.r % P.length)] : [...P], other = turn.sort((a, b) => (SK[f.pals[b].id]?.bait || 0) - (SK[f.pals[a].id]?.bait || 0)).concat(W ? 'w' : []); A.forEach(i => f.foes[i].numb = 0); f.daze = f.slow = 0;
+  const A = foesUp(f), P = palsUp(f), W = f.wild?.hp > 0, left = A.map(i => Math.max(0, f.foes[i].m - f.foes[i].numb)), acts = [], q = [], n = f.daze ? 0 : Math.max(1, f.n + (geared(f) ? 1 : 0) - (f.slow || 0)), pal = P.flatMap(i => f.pals[i].grand ? ['p' + i, 'p' + i] : 'p' + i);
   for (let g = 0; g < 4; g++) A.forEach((i, j) => { if (left[j]-- > 0) acts.push(i); });
-  const big = P.find(i => f.pals[i].grand), L = acts.map((i, j) => { const to = j % 2 ? other[j >> 1] ?? big : undefined; return 'f' + i + (to !== undefined ? '>' + to : W ? '>w' : ''); });
+  const L = acts.map(i => 'f' + i + (W ? '>w' : ''));
   if (f.first === 'foe' && L.length) q.push(L.shift());
   for (let i = 0; i < n; i++) { const k = n - i; q.push('me', ...pal.splice(0, Math.ceil(pal.length / k)), ...L.splice(0, k > 1 ? Math.max(1, Math.floor(L.length / k)) : L.length)); }
   // 动不了的那一轮，队友和对手照样出招
@@ -7698,7 +7757,31 @@ const inPack = (f, id) => f.pals.some(p => p.id === id && p.hp > 0 && !p.off);
 const jam = (f, i) => { let k = -1; f.q.forEach((s, j) => { if (s.startsWith('f' + i)) k = j; }); if (k >= 0) f.q.splice(k, 1); else f.foes[i].numb = Math.max(1, f.foes[i].numb); };
 // 式神各有各的特性，打在这个人身上再重多少
 const zeal = (p, o, u) => p.trait === 'core' ? 1 + Math.min(.4, .08 * (p.turns || 0)) : has(p, 'k_tiger') ? 1 + .6 * (1 - u.hp / u.hpM) : p.id === 'k_agito' ? 1 + .4 * (1 - u.hp / u.hpM) : has(p, 'k_ox') && o.n === '直撞' ? 1 + .25 * Math.min(2, p.run || 0) : p.id === 'mahoraga' ? (1 + .1 * p.spin) : 1;
-const palPick = (K, f, p) => { if(p.command){const picked=K.pal(p).find(m=>m.id===p.command);if(picked)return picked} let o = null, bv = -1; for (const m of K.pal(p)) { if (p.cd[m.id] > 0 || p.stay && contactMove(m) && cellGap(p.cell,aimAt(f).cell)>1) continue; const v = m.base * (m.id === p.last && p.core !== 'memory' ? .8 : 1) * (m.wide && foesUp(f).length > 1 ? 1.4 : 1); if (v > bv) { bv = v; o = m; } } return o || (p.stay ? K.pal(p).find(contactMove) : null) || K.pal(p)[0]; };
+// 留守、手动选招优先；自动出招会避开冷却和打不到的近战。
+function palPick(K,f,p){
+  const moves=K.pal(p),given=p.command&&moves.find(m=>m.id===p.command);
+  if(given)return given;
+  const t=aimAt(f);
+  let best,score=-1;
+  for(const o of moves){
+    if(p.cd[o.id]>0)continue;
+    const step=approachPlan(f,p,t,o);
+    if(step?.wait&&step.cell==null)continue;
+    const v=o.base*(o.id===p.last&&p.core!=='memory' ? .8:1)*(o.wide&&foesUp(f).length>1?1.4:1)
+      *elementScale(f,t,affinity(o,p))*zeal(p,o,t)*(step?.wait ? .08:1)*(palStop(f,p,o,t) ? .1:1);
+    if(v>score){score=v;best=o}
+  }
+  return best||enemyWait;
+}
+function palStride(f,p,t,o){
+  const step=approachPlan(f,p,t,o);
+  if(p.command||p.stay)return step;
+  const cell=combatStep(f,p,t,false,contactMove(o));
+  if(cell!=null&&dangerCost(f,step?.cell??p.cell)>=9&&dangerCost(f,cell)<9)
+    return {cell,wait:contactMove(o)&&cellGap(cell,t.cell)>1,name:'避开陨石'};
+  if(!contactMove(o)&&cell!=null)return {cell};
+  return step;
+}
 const palStop = (f, p, o, u) => walled(u) && !(PIERCE.has(o.n) || p.learn && p.turn > 1);
 // 招式优先于施术者。状态存在受击者身上，所有阵营都用同一套相克规则。
 const affinityMoves = {
@@ -7804,17 +7887,23 @@ function shadowLink(f, p, o, u, x) {
 function palAct(K, f, i, log, fall) {
   const p = f.pals[i]; if (!fall && !palOk(f, i) || !foesUp(f).length) return; retarget(f); const o = fall?.o || palPick(K, f, p), fate = f.fate; f.fate = '';
   if(!fall){
+  const path=palStride(f,p,aimAt(f),o);
   delete p.command;
-  const path=approachPlan(f,p,aimAt(f),o);
+  if(o===enemyWait||path?.wait){
+    for(const k in p.cd)if(p.cd[k])p.cd[k]--;
+  }
+  if(o===enemyWait){
+    if(log)log.push({by:'pal',i,n:p.stay?'留守':'待命',d:'在'+cellName(p.cell)+'等待出手机会',k:'ward',t:5,x:[],hits:[],pop:[],s:mark(f)});
+    return;
+  }
   if(path){
     if(path.cell!==undefined){p.cell=path.cell;p.movedRound=f.r;}
     if(path.wait){
       if(p.stay){
-        for(const k in p.cd)if(p.cd[k])p.cd[k]--;
         if(log)log.push({by:'pal',i,n:'留守',d:'守在'+cellName(p.cell)+'，目标不在近战范围内',k:'ward',t:5,x:[],hits:[],pop:[],s:mark(f)});
         return;
       }
-      if(log)log.push({by:'pal',i,n:path.name,d:path.cell===undefined?'未能接近目标':'向目标靠近一格',k:'ward',t:5,x:[],hits:[],pop:[],s:mark(f)});
+      if(log)log.push({by:'pal',i,n:path.name,d:path.cell===undefined?'未能接近目标':'移动至'+cellName(path.cell),k:'ward',t:5,x:[],hits:[],pop:[],s:mark(f)});
       return;
     }
   }
@@ -7871,22 +7960,102 @@ function wound(q, v, o, x, pop, eye) {
 }
 const tailOf = q => q.no > 1 ? '·' + ('二三四五六七八九'[q.no - 2] || q.no) : '';
 const downOf = q => isDoll(q) ? `${q.nm}散了架，零件滚了一地` : q.id === 'k_well' ? `${q.nm}化成了一滩影子，结好手影还能再叫` : SK[q.id] ? `${q.nm}被打散了，这一场再也叫不回来` : `${q.nm}倒了下去，被人拖到了后面`;
-// 对手也不靠运气：快不行了就回血，你开领域他也开，平时捡最重的一招打，压箱底的要隔两招。p 是他要打的队友，没有就是打你
+// 队列只管次数和强制目标。预告、转盘、实际出手都从当前盘面算同一份决定。
 const makoWaits = f => !!f.ten && f.foes.some(q => q.mako && q.off === 1);
-function foePick(K, f, i, p) {
-  const u = f.foes[i], k = K.foes[i], slit = p ? p.slit : f.slit, wall = p ? p.wall : wallUp(f), can = o => !(isMeteor(o)&&f.meteors?.some(m=>m.by==='foe'&&m.i===i)) && o.cost <= u.ce && !(o.tech && u.burn) && !(u.cd[o.id] > 0) && !(o.fire && slit !== 3) && !(o.ten && !f.ten) && !muted(u, o), low = u.hp / u.hpM; let best = null, bv = -1, heal, dom, shield, call;
-  for (const o of k.his) {
-    if (!can(o)) continue;
-    if (o.call) { call = o; continue; } if (o.heal) { heal = o; continue; } if (o.dom) { if (openBy(f) < 0) dom = o; continue; } if (o.shield) shield = o;
-    const outOfReach=contactMove(o)&&approachPlan(f,u,p||f,o)?.wait;
-    const v = o.base * (outOfReach ? .12:1) * (o.id === u.last ? .8 : 1) * (o.spare ? .9 : 1) * (wall && !foeThru(u, o) ? .02 : 1); if (v > bv) { bv = v; best = o; }
+function projectedPalHit(K,f,i,o,q,all){
+  const u=f.foes[i];
+  if(q.wall&&!foeThru(u,o))return 0;
+  let v=Math.max(1,Math.round(onPal(K,f,i,o)*elementScale(f,q,affinity(o,u))
+    *(all?1:hareCover(f,q))*adapted(q,i+o.id)/(q.loose?K.foes[i].soft:1)));
+  if(q.id==='k_hare'&&!o.wide&&!o.dom)v=Math.min(v,Math.round(q.hpM*.25));
+  if(q.id==='mahoraga'&&!o.fire)v=Math.min(v,Math.round(q.hpM*.3));
+  return q.trait==='thick'?Math.max(1,Math.round(v*.7)):v;
+}
+const enemyWait={id:'wait',n:'戒备',d:'转身戒备，等待出手机会',cost:0,base:0,k:'ward',t:5};
+function enemyDecision(K,f,i,forced){
+  const u=f.foes[i],k=K.foes[i],low=u.hp/u.hpM;
+  const hero={q:f},others=palsUp(f).map(j=>({q:f.pals[j],to:j}));
+  if(f.wild?.hp>0)others.push({q:f.wild,to:'w'});
+  const targets=submerged(f)?others:[hero,...others];
+  const lock=others.find(t=>forced!=null&&String(t.to)===String(forced));
+  const focus=lock?[lock]:targets;
+  const can=o=>o.cost<=u.ce && !(o.tech&&u.burn) && !(u.cd[o.id]>0) &&
+    !(o.ten&&!f.ten) && !muted(u,o) && !(isMeteor(o)&&f.meteors?.some(m=>m.by==='foe'&&m.i===i));
+  const moves=k.his.filter(can);
+  const contact=moves.filter(o=>!o.spare&&contactMove(o));
+  const close=contact.length>0 && (k.zero || contact.length>=moves.filter(o=>o.base&&!contactMove(o)).length
+    || /^(nanami|yuji|maki|toji|todo|mahito|naoya)/.test(u.id));
+  const goal=lock?.q||focus[0]?.q||f;
+  const support=o=>({o,step:combatStep(f,u,goal,true,close)});
+  const call=moves.find(o=>o.call),heal=moves.find(o=>o.heal),dom=moves.find(o=>o.dom);
+  if(call&&makoWaits(f)&&(f.r>1||low<.7||!u.next))return support(call);
+  if(dom&&openBy(f)<0&&f.dom)return support(dom);
+  const canHeal=heal&&u.heals<k.healN&&u.last!==heal.id&&low<(u.heals ? .31:.44);
+  let best,score=-Infinity,lethal=false,approach,approachScore=-Infinity;
+  const pending=new Map();
+  for(const {q,to} of focus){
+    const main=q===f, gap=cellGap(u.cell,q.cell);
+    const priority=main?1.24+Math.min(.8,(u.diverted||0)*.36):to==='w'?1.18:SK[q.id]?.bait?1.38:
+      has(q,'k_deer')||has(q,'k_elephant')&&u.id==='jogo'||has(q,'k_toad')&&!f.yank?1.08:q.grand?1.05:.78;
+    const pressure=priority+(gap<=1 ? .14 : 0)+(q.hp/q.hpM<.35 ? .1 : 0);
+    // 面对一次性减伤，消耗防御也有价值；不能让一直挡着的术师白打整场。
+    const guardValue=main?1+.65*(1-f.guard)/Math.max(.35,f.guard):1;
+    for(const o of moves){
+      if(!o.base||o.dom||o.fire&&q.slit!==3)continue;
+      const touch=contactMove(o),rock=isMeteor(o),all=sweeps(f,i,o,to);
+      if(touch&&gap>1){
+        if(!pending.has(q))pending.set(q,approachPlan(f,u,q,o));
+        const path=pending.get(q);
+        if(path?.wait){
+          const rank=pressure-.1*gap;
+          if(path.cell!=null && rank>approachScore){
+            approachScore=rank;approach={o:enemyWait,step:path.cell,to};
+          }
+          continue;
+        }
+      }
+      const hit=main?onMe(K,f,i,o):projectedPalHit(K,f,i,o,q,all);
+      const victims=rock?targets.filter(t=>inCrater(q.cell,t.q.cell)):all?targets:[];
+      const finish=main&&!rock&&hit>=f.hp&&!f.evade&&!f.saves&&!(!f.yank&&inPack(f,'k_toad'))&&shieldDoll(f)<0;
+      let v=Math.min(hit,q.hp)*pressure*guardValue;
+      if(!rock&&hit>=q.hp)v+=Math.min(400,q.hpM*.22);
+      if(main&&f.evade&&!rock)v=o.cost?4:10;
+      if(finish)v+=1e6;
+      for(const t of victims)if(t.q!==q){
+        const splash=t.q===f?onMe(K,f,i,o):projectedPalHit(K,f,i,o,t.q,true);
+        v+=Math.min(splash,t.q.hp)*(t.q===f ? .9:.57);
+      }
+      if(rock)v*=low<.46 ? .28:.8;
+      if(o.slit && !(q.slit&o.slit))v*=1.14;
+      if(o.shield&&f.rise>1.35&&!wallUp(f))v*=1.55;
+      if(o.spare)v*=.92;
+      if(!hit&&!v&&ringOf(u))v=1;
+      if(!v)continue;
+      if(lock&&all)v*=.18;
+      const step=touch?pending.get(q)?.cell:undefined;
+      if(step!=null&&dangerCost(f,step,true)>dangerCost(f,u.cell,true))v*=.45;
+      if(v>score){score=v;best={o,to,step};lethal=finish}
+    }
   }
-  // 十影宿傩从第二轮起就把魔虚罗叫出来，伤得重了提前叫
-  if (call && makoWaits(f) && (f.r > 1 || low < .7 || !u.next)) return call;
-  if (heal && u.heals < k.healN && low < (u.heals ? .3 : .4) && u.last !== heal.id) return heal;
-  if (dom && (f.dom || wall && !p || f.r > 2 || f.r > 1 && low < .9)) return dom;
-  if (shield && f.rise > 1.35 && !wall) return shield;
-  return best || k.his.find(o => o.spare) || k.his.reduce((a, b) => b.base > a.base && !b.fire ? b : a);
+  if(!lethal){
+    if(canHeal)return support(heal);
+    if(!lock&&dom&&openBy(f)<0&&!submerged(f)&&!immune(K,f)&&
+      (wallUp(f)||f.r>2||f.r>1&&low<.9||others.length>=2&&f.r>1))return support(dom);
+  }
+  const pick=best||approach||{o:enemyWait,to:lock?.to};
+  if(!best&&!approach&&wallUp(f)&&!submerged(f)&&WRAP.has(u.id)&&canStride(f,u)){
+    const path=walkPath(f,u,f);
+    if(path?.length)pick.step=path[0];
+  }
+  const target=pick.to==='w'?f.wild:f.pals[pick.to]||goal;
+  const safeStep=combatStep(f,u,target,true,close);
+  if(pick.step==null&&!contactMove(pick.o))pick.step=safeStep;
+  // 有机会出圈就避开即将落下的陨；能结束战斗时优先补刀。
+  if(!lethal&&safeStep!=null&&dangerCost(f,pick.step??u.cell,true)>=2.2&&dangerCost(f,safeStep,true)<2.2){
+    if(contactMove(pick.o)&&cellGap(safeStep,target.cell)>1)pick.o=enemyWait;
+    pick.step=safeStep;
+  }
+  return pick;
 }
 // 对手这一招落下来有多重
 const floods = (f, i, o) => !!(o.wide || o.dom || o.fire && f.foes[i].dom);
@@ -7944,18 +8113,23 @@ function patchUp(K, f, i, log) {
   u.burn = 0; u.fix++; u.ce -= k.fixCost; if (log) log.push({ by: 'foe', i, n: '修脑', d: '抬手按了按太阳穴，用反转术式把烧坏的大脑修好了', k: 'fix', t: 12, x: [], hits: [], s: mark(f) });
 }
 function foeAct(K, f, i, to, log, fall) {
-  const u = f.foes[i], k = K.foes[i]; if(!fall){if (u.hp <= 0) return; foeVow(K, f, i, log);}
-  const w = to === 'w' && f.wild?.hp > 0 ? f.wild : null, p = w || (palOk(f, to) ? f.pals[to] : null), o = fall?.o || foePick(K, f, i, p), x = [], hits = [], pop = [], e = log && { by: 'foe', i, pop, id: o.id, n: o.n, d: p && !sweeps(f, i, o, to) ? o.d.replace(/你/g, p.nm) : o.d, k: o.k, t: o.t, x, hits }, done = () => { if (log) log.push({ ...e, s: mark(f) }); };
+  const u=f.foes[i],k=K.foes[i];
+  if(!fall&&u.hp<=0)return;
+  const choice=fall?{o:fall.o}:enemyDecision(K,f,i,to);
+  to=choice.to;
+  const w=to==='w'?f.wild:null,p=w||f.pals[to]||null,o=choice.o, x = [], hits = [], pop = [], e = log && { by: 'foe', i, pop, id: o.id, n: o.n, d: p && !sweeps(f, i, o, to) ? o.d.replace(/你/g, p.nm) : o.d, k: o.k, t: o.t, x, hits }, done = () => { if (log) log.push({ ...e, s: mark(f) }); };
   if(!fall){
-  const step=approachPlan(f,u,p||f,o);
-  if(step){
-    if(step.cell!==undefined){u.cell=step.cell;u.movedRound=f.r;}
-    if(step.wait){
-      if(e)Object.assign(e,{n:step.name,d:step.cell===undefined?'没能靠近目标':'向'+(p?.nm||'你')+'靠近一格',k:'ward',id:'walk',t:5});
-      return done();
-    }
-  }
+  const step=choice.step;
+  if(o.base)u.diverted=p&&!sweeps(f,i,o,to)?Math.min(3,(u.diverted||0)+1):0;
   for (const j in u.cd) if (u.cd[j]) u.cd[j]--;
+  if(step!=null){
+    u.cell=step;u.movedRound=f.r;
+    if(o!==enemyWait)x.push(u.nm+'移至'+cellName(step));
+  }
+  if(o===enemyWait){
+    if(e&&step!=null)Object.assign(e,{n:'移动',d:'移至'+cellName(step),id:'walk'});
+    return done();
+  }
   if (o.cd) u.cd[o.id] = o.cd; u.ce = Math.max(0, u.ce - o.cost);
   if(isMeteor(o)){
     const meteorWeight=weigh(K,f,i,o);
@@ -8088,11 +8262,11 @@ function stake(K, f, s, log) {
   const wait = (ask, e, i) => { if (log) { const m = mark(f); if (i !== undefined) m.foes[i].dom = 2; log.push({ x: [], hits: [], pend: 1, ...e, s: m }); } f.ask = ask; return 1; }, raise = by => ({ ...by, n: EXOR, d: '举起了退魔之剑，剑身上裹满了正能量', k: 'cut', t: 12 });
   if (s === 'x') return f.wild?.hp > 0 && !submerged(f) && !wallUp(f) ? wait({ k: 'maul' }, { by: 'wild', n: '冲击', d: '掌力震碎了脚下的地面', k: 'hit', t: 12 }) : 0;
   if (s === 'w') { const w = f.wild; if (!(w?.hp > 0) || !foesUp(f).length) return 0; const t = wildAim(f), o = wildPick(K, w); return wildBane(K, f, t, o) && wildHit(K, f, t, o) ? wait({ k: 'bane', on: t.me ? '你' : t.p !== undefined ? f.pals[t.p].nm : f.foes[t.i].nm }, raise({ by: 'wild' })) : 0; }
-  if (s[0] === 'p') { const i = +s.slice(1), p = f.pals[i]; if (!palOk(f, i) || !p.learn || !foesUp(f).length) return 0; retarget(f); const o = palPick(K, f, p), L = o.n === EXOR && !approachPlan(f,p,aimAt(f),o)?.wait ? aims(K, f, o).filter(j => isFiend(f.foes[j].id) && !palStop(f, p, o, f.foes[j])) : []; return L.length ? wait({ k: 'bane', on: listOf(L.map(j => f.foes[j].nm)) }, raise({ by: 'pal', i })) : 0; }
+  if (s[0] === 'p') { const i = +s.slice(1), p = f.pals[i]; if (!palOk(f, i) || !p.learn || !foesUp(f).length) return 0; retarget(f); const o = palPick(K, f, p), L = o.n === EXOR && !palStride(f,p,aimAt(f),o)?.wait ? aims(K, f, o).filter(j => isFiend(f.foes[j].id) && !palStop(f, p, o, f.foes[j])) : []; return L.length ? wait({ k: 'bane', on: listOf(L.map(j => f.foes[j].nm)) }, raise({ by: 'pal', i })) : 0; }
   const [a, b] = s.slice(1).split('>'), i = +a, u = f.foes[i]; if (!(u.hp > 0)) return 0;
-  const p = b === 'w' && f.wild?.hp > 0 ? f.wild : palOk(f, b) ? f.pals[b] : null, o = foePick(K, f, i, p);
+  const {o,to}=enemyDecision(K,f,i,b),p=to==='w'?f.wild:f.pals[to];
   if (o.dom && f.dom) return wait({ k: 'clash', i }, { by: 'foe', i, n: o.n, d: o.d, k: 'dom', t: o.t }, i);
-  if (o.n !== EXOR || approachPlan(f,u,p||f,o)?.wait) return 0; const all = sweeps(f, i, o, b), L = [...((all || !p) && !submerged(f) && K.curse && onMe(K, f, i, o) ? ['你'] : []), ...(all ? palsUp(f).map(j => f.pals[j]) : p ? [p] : []).filter(q => isFiend(q.id)).map(q => q.nm)];
+  if (o.n !== EXOR || approachPlan(f,u,p||f,o)?.wait) return 0; const all = sweeps(f, i, o, to), L = [...((all || !p) && !submerged(f) && K.curse && onMe(K, f, i, o) ? ['你'] : []), ...(all ? palsUp(f).map(j => f.pals[j]) : p ? [p] : []).filter(q => isFiend(q.id)).map(q => q.nm)];
   return L.length ? wait({ k: 'bane', on: listOf(L) }, raise({ by: 'foe', i })) : 0;
 }
 // 一直走到又轮到你，或者分出胜负。返回 2 是停下来等转盘
@@ -8116,7 +8290,10 @@ function flow(K, f, log) {
         continue;
       }
     }
-    if (s[0] === 'f') patchUp(K, f, parseInt(s.slice(1)), log);
+    if (s[0] === 'f') {
+      const j=parseInt(s.slice(1),10);
+      patchUp(K,f,j,log);foeVow(K,f,j,log);
+    }
     if (K.spin && !f.fate && stake(K, f, s, log)) return 2;
     f.q.shift(); if (s === 'x') maulAct(K, f, log); else if (s === 'w') wildAct(K, f, log); else if (s[0] === 'p') palAct(K, f, +s.slice(1), log); else { const [a, b] = s.slice(1).split('>'); foeAct(K, f, +a, b, log); }
     f.fate = '';
@@ -8135,7 +8312,7 @@ const take1 = (K, f, id, log) => { if(id.startsWith('pet_'))return commandPet(K,
   const count=summonCount(K,f,o);
   if(count){
     const slots=summonSlots(f);
-    const cells=K.requestedCells||slots.sort((a,b)=>cellGap(a,aimAt(f).cell)-cellGap(b,aimAt(f).cell)).slice(0,count);
+    const cells=K.requestedCells||slots.sort((a,b)=>spawnPreference(f,a,o)-spawnPreference(f,b,o)).slice(0,count);
     if(cells.length!==count||new Set(cells).size!==count||cells.some(i=>!slots.includes(i)))throw Error('召唤落点无效');
     K.spawn=cells;
   }
@@ -8172,7 +8349,7 @@ const take1 = (K, f, id, log) => { if(id.startsWith('pet_'))return commandPet(K,
   return apFinish(K,f,log,!!o.hideInShadow,true,pack,!!o.pull||o.n0==='苍'&&boost>=2); };
 
 /* ---------- 替你出招 ---------- */
-// 往前看一步，挑打完之后局面最好的那一招
+// 往前看一步，结合战场位置、式神指令和下一次反击挑选行动
 // 式神越多，后来的那只越不值得再花一大笔咒力
 const BEASTW = [.14, .12];
 function rank1(K, f) {
@@ -8185,21 +8362,83 @@ function rank1(K, f) {
   return s + buffWorth(f) - sum(f.foes.filter(u => u.hp > 0).map(buffWorth)) / f.foes.length + (f.rise > 1 ? .1 : 0) + .14 * (1 - f.guard) + .1 * (f.aegis || 0) + .03 * (f.liftN || 0) + .07 * f.foes.filter(u => u.weak < 1 && u.hp > 0).length / f.foes.length + (f.fguard < 1 ? -.05 : 0) + .4 * (f.scale || 0) + (f.blue ? .28 : 0) + (K.blood ? .03 * (f.bag || 0) + .04 * (f.make || 0) : 0) + Math.min(2, f.zone) * .025 + (K.amber ? .3 * f.amber : 0) + w * (.03 * u.volt + .09 * u.crack + 1.5 * u.searN * u.searV / u.hpM + .12 * u.numb);
 }
 // 对手不止一个的时候，单体的招还要想好打谁，写成 招@第几个
+// 托管只提交玩家自己能点的指令。不会改式神的自动开关或留守状态。
+function suggestPosition(K,f){
+  const t=aimAt(f),steps=fieldSteps(f).filter(a=>a.cell!=null);
+  let best,score=0;
+  for(const a of steps){
+    const u=a.walk==='me'?f:f.pals[+a.walk.slice(1)];
+    if(!u||u.stay||u!==f&&!SK[u.id]||u===f&&f.apCharge)continue;
+    const risk=dangerCost(f,u.cell),safe=dangerCost(f,a.cell);
+    const gain=risk-safe;
+    if(!risk||safe>=2.2)continue;
+    // 牺牲两次行动去救式神通常得不偿失，优先指挥它本轮先出手。
+    if(u!==f&&(safe>0||f.q.includes(a.walk)&&!u.autoAct))continue;
+    const before=cellGap(u.cell,t.cell),after=cellGap(a.cell,t.cell);
+    const rating=gain*(u===f?3:1)+(before-after)*.025;
+    if(u!==f&&(apLeft(f)<=2||f.hp<f.hpM*.4))continue;
+    if(gain>.12&&rating>score){best=a;score=rating}
+  }
+  return best;
+}
+function suggestPet(K,f){
+  const t=aimAt(f);
+  let best,score=0;
+  for(const a of petOrders(K,f)){
+    if(a.off)continue;
+    const p=f.pals[a.pet],m=K.pal(p).find(q=>q.id===a.move);
+    if(palStop(f,p,m,t)&&!p.learn)continue;
+    const score1=m.base*elementScale(f,t,affinity(m,p))*zeal(p,m,t)
+      *(p.last===m.id ? .8:1)*(m.wide&&foesUp(f).length>1?1.5:1)
+      *(has(p,'k_nue')&&!t.shocked&&repliesLeft(f)?2:1)
+      *(has(p,'k_elephant')&&!(t.wetUntil>=f.r)&&inPack(f,'k_nue')?3:1);
+    if(score1>score){best=a;score=score1}
+  }
+  return best;
+}
 function advise(K, f) {
+  // 先判断能否直接收掉最后一个目标，再考虑避险或防御。
+  if(foesUp(f).length===1&&!aimAt(f).next){
+    const t=aimAt(f);
+    const kill=K.mine.filter(o=>o.base&&!o.dom&&!o.life&&!isMeteor(o)&&!o.fuseAsk&&
+      !o.join&&!block(K,f,o)&&!apInfo(K,f,o).charge&&Math.min(topOf(t,o),power1(K,f,o,t))>=t.hp)
+      .sort((a,b)=>price(f,a)-price(f,b))[0];
+    if(kill)return kill.id;
+  }
+  const dodge=suggestPosition(K,f);
+  if(dodge&&dodge.walk==='me')return dodge.id;
+  const shadow=K.mine.find(o=>o.hideInShadow);
+  if(dangerCost(f,f.cell)>=9&&shadow&&!block(K,f,shadow))return shadow.id;
+  if(dodge&&dangerCost(f,f.cell)<9)return dodge.id;
+  const pet=suggestPet(K,f);
+  if(pet&&(!repliesLeft(f)||(f.untilReply||0)+1<responseEvery(f)||pet.base>=aimAt(f).hp))return pet.id;
+
   if (f.burn && K.on.fix && !block(K, f, K.on.fix) && f.ce - K.on.fix.cost > f.ceM * .16) return 'fix';
   // 无下限撑不撑：这一轮不撑要挨多少，撑着要烧多少
   const wall = K.mine.find(o => o.hold);
   if (wall && !block(K, f, wall)) {
-    const g = cloneF(f), due = on => { g.hold = on; let v = 0; for (const s of g.q) if (/^f\d+$/.test(s)) { const i = +s.slice(1), o = g.foes[i].hp > 0 && foePick(K, g, i); if (o && !o.heal && !o.call && !(o.dom && immune(K, g))) v += onMe(K, g, i, o); } return v / g.hpM; }, save = due(0) - due(1), burn = K.hold / Math.max(1, f.ceM);
+    const g = cloneF(f), due = on => { g.hold = on; let v = 0; for (const s of g.q) if (/^f\d+$/.test(s)) { const i=+s.slice(1);if(g.foes[i].hp<=0)continue;const {o,to}=enemyDecision(K,g,i); if (o.base && (to==null||sweeps(g,i,o,to)) && !o.heal && !o.call && !(o.dom && immune(K, g))) v += onMe(K, g, i, o); } return v / g.hpM; }, save = due(0) - due(1), burn = K.hold / Math.max(1, f.ceM);
     if (f.hold ? save < .03 && burn > .06 && f.q.some(s => s[0] === 'f') : save > .05 && save > burn * .45 && f.ce > K.hold * 1.3) return wall.id;
   }
   // 大战里一场一次的变身先开出来
   const big = f.big && K.mine.find(o => (o.king || o.rika) && !block(K, f, o)); if (big) return big.id;
-  let id = 'apEnd', top = -1e9; const A = foesUp(f);
+  let id='apEnd',top=-1e9;const A=foesUp(f);
+  const consider=(key,g,extra=0)=>{
+    const w=take1({...K},g,key);
+    const s=w?w*50+g.hp/g.hpM-g.r*.2-shareOf(g.foes)*5:rank1(K,g)+extra;
+    if(s>top){top=s;id=key}
+  };
+  if(pet)consider(pet.id,cloneF(f),.05);
+  for(const o of fieldSteps(f)){
+    if(o.cell==null||o.walk!=='me'||f.apCharge||dangerCost(f,o.cell)>dangerCost(f,f.cell))continue;
+    const t=aimAt(f),gap=cellGap(f.cell,t.cell),after=cellGap(o.cell,t.cell);
+    if(after>=gap||!K.mine.some(m=>contactMove(m)&&!m.cost)||K.mine.some(m=>m.base&&!contactMove(m)&&!block(K,f,m)))continue;
+    consider(o.id,cloneF(f),.04);
+  }
   for (const o of K.mine) for (const i of A.length > 1 && o.base && !reachAll(K, f, o) || o.zap || o.all ? A : [f.at]) {
     // 一辈子只能用一次的招，不会替你浪费在小仗上
     const g = cloneF(f); g.at = i; if (o.recall || o.hold || o.wild || block(K, g, o) || o.free || o.fuseAsk || o.life && !(f.big && f.F > K.pow - 1)) continue;
-    const see = h => { const w = take1(K, h, o.id); return w ? w * 50 + h.hp / h.hpM - h.r * .2 - shareOf(h.foes) * 5 : rank1(K, h); }, d = o.dom ? openBy(g) : -1, odds = d >= 0 && clashOdds(K.domS + o.inv, K.foes[d].domS), s = odds ? sum(Object.keys(odds).map(r => { const h = cloneF(g); h.fate = r; return odds[r] * see(h); })) : see(g); if (s > top) { top = s; id = o.id + (A.length > 1 ? '@' + i : ''); }
+    const see = h => { const w = take1({...K}, h, o.id); return w ? w * 50 + h.hp / h.hpM - h.r * .2 - shareOf(h.foes) * 5 : rank1(K, h) + (isMeteor(o) ? .8*power1(K,g,o)/aimAt(g).hpM:0) - (dangerCost(f,h.cell)>=9&&h.r===f.r&&!submerged(h) ? .38:0); }, d = o.dom ? openBy(g) : -1, odds = d >= 0 && clashOdds(K.domS + o.inv, K.foes[d].domS), s = odds ? sum(Object.keys(odds).map(r => { const h = cloneF(g); h.fate = r; return odds[r] * see(h); })) : see(g); if (s > top) { top = s; id = o.id + (A.length > 1 ? '@' + i : ''); }
   }
   return id;
 }
@@ -8285,11 +8524,22 @@ function menu(c, K, f) {
 function plans(K, f) {
   const q = f.q.filter(s => s[0] === 'f' && f.foes[+s[1]].hp > 0), then = lineup(cloneF(f)).filter(s => s[0] === 'f');
   const L = f.foes.map((u, i) => {
-    if (u.hp <= 0) return null; const mine = s => +s.slice(1).split('>')[0] === i, s = q.find(mine) || then.find(mine), to = s?.split('>')[1], p = wildUp(f, to) ? f.wild : palOk(f, to) ? f.pals[to] : null, o = foePick(K, f, i, p), all = sweeps(f, i, o, to);
-    if(isMeteor(o))return {i,nm:u.nm,n:'陨 · 下轮末落地',to:p?.nm||'你',val:0,next:(q[0]||then[0])===s,soon:q.some(mine)};
-    const step=approachPlan(f,u,p||f,o);
-    if(step?.wait)return {i,nm:u.nm,n:step.name,to:p?.nm||'你',val:0,next:(q[0]||then[0])===s,soon:q.some(mine),moving:true};
-    return { i, nm: u.nm, n: o.n, through: wallUp(f) && (!p || all) && !o.heal && !o.call && !(o.dom && immune(K,f)) && foeThru(u,o) ? thruWhy(u,o)[0] : '', dom: o.dom, heal: o.heal, call: o.call, all, to: o.heal || o.call ? '' : p && !all ? p.nm : '你', val: o.heal || o.call || o.dom && immune(K, f) ? 0 : p && !all ? Math.max(1, Math.round(onPal(K, f, i, o) * elementScale(f, p, affinity(o, f.foes[i])) * hareCover(f, p) / (p.loose ? K.foes[i].soft : 1))) : onMe(K, f, i, o), next: (q[0] || then[0]) === s, soon: q.some(mine), miss: !p && !o.heal && !o.call && !(o.dom && immune(K, f)) && !onMe(K, f, i, o) };
+    if(u.hp<=0)return null;
+    const mine=s=>parseInt(s.slice(1),10)===i,s=q.find(mine)||then.find(mine);
+    const g=cloneF(f),v=g.foes[i];
+    if(!q.some(mine)){g.r++;g.evade=0;if(v.burn)v.burn--}
+    patchUp(K,g,i);foeVow(K,g,i);
+    const {o,to,step}=enemyDecision(K,g,i,s?.split('>')[1]);
+    const p=to==='w'?g.wild:g.pals[to],all=sweeps(g,i,o,to);
+    const base={i,nm:u.nm,to:p?.nm||'你',val:0,next:(q[0]||then[0])===s,soon:q.some(mine),step:step==null?'':cellName(step)};
+    if(o===enemyWait)return {...base,n:step!=null?'移动至'+cellName(step):'戒备',moving:true};
+    if(isMeteor(o))return {...base,n:'陨 · 下轮末落地'};
+    const self=o.heal||o.call,hero=!p||all;
+    const blocked=hero&&(submerged(g)||o.dom&&immune(K,g));
+    const val=self||blocked?0:hero?onMe(K,g,i,o):projectedPalHit(K,g,i,o,p,all);
+    return {...base,n:o.n,val,all,dom:o.dom,heal:o.heal,call:o.call,to:self?'':hero?'你':p.nm,
+      through:hero&&wallUp(g)&&val&&foeThru(v,o)?thruWhy(v,o)[0]:'',
+      miss:hero&&!self&&!blocked&&!val};
   });
   if (f.wild?.hp > 0 && foesUp(f).length) { const t = wildAim(f), o = wildPick(K, f.wild); L.wild = { n: o.n, to: t.me ? '你' : t.p !== undefined ? f.pals[t.p].nm : f.foes[t.i].nm, val: wildHit(K, f, t, o) }; }
   return L;
@@ -9371,7 +9621,7 @@ function arms() {
   deck.placing=null;
   const st = now.step, c = now.c, f = c.st.fight, box = $('pick'), p = st.plan, first = last !== 'act', crowdy = f.foes.filter(u => !u.off).length > 1 || f.pals.some(p => p.hp > 0), heat = f.amber + (f.scale || 0), got = arms.lvl, src = f.amber > (arms.amb || 0) ? 'amber' : 'scale'; clearTimeout(timer); arms.lvl = heat; arms.amb = f.amber;
   last = 'act'; focus = -1; set('pick'); chained = false; $('cast').className = ''; panel(); paint(c); realm(); fall();
-  $('ask').textContent = `剩${apLeft(f)}行动点，` + (p.moving ? p.nm+' · 移动判定' : p.through ? p.nm + ' · ' + p.through : p.call ? `${crowdy ? p.nm : '对手'}要叫出` : crowdy ? `${p.nm}${p.to ? (p.all && p.to === '你' && f.pals.some(p => p.hp > 0) ? '要对所有人' : `要对${p.to}`) + '放' : '要'}` : p.miss ? '不可侵将拦截' : '对手要放'); word(p.val ? `${p.n} ${p.val}` : p.n, p.dom ? 12 : 10); $('go').textContent = '替我出招';
+  $('ask').textContent = `剩${apLeft(f)}行动点，` + (p.moving ? p.nm+' · '+(p.to?'目标'+p.to:'待命') : p.through ? p.nm + ' · ' + p.through : p.call ? `${crowdy ? p.nm : '对手'}要叫出` : crowdy ? `${p.nm}${p.to ? (p.all && p.to === '你' && f.pals.some(p => p.hp > 0) ? '要对所有人' : `要对${p.to}`) + '放' : '要'}` : p.miss ? '不可侵将拦截' : '对手要放') + (p.step&&!p.moving?' · 移至'+p.step:''); word(p.val ? `${p.n} ${p.val}` : p.n, p.dom ? 12 : 10); $('go').textContent = '替我出招';
   if (!c.st.fresh) { const L = f.log.filter(e => e.by && e.k !== 'tick').slice(-2).map(e => brief(c, e)); const told = new Set(f.log.map(e => e.line)), more = c.st.say.filter(x => !told.has(x.t)); say(L.length ? [...more.slice(-1), ...L].slice(-2) : c.st.say.slice(-2)); }
   // 头一回碰上好几个对手，说一声怎么选人
   if (f.foes.filter(u => !u.off).length > 1 && !S.taught) { S.taught = 1; say([{ t: '点地图上的敌人切换攻击目标。' }], 1, 2); keep(); }
@@ -10372,7 +10622,7 @@ function unitPage(i, pal) {
   if (!pal) buffShow(u.bf).forEach(o => B.push([o.n, `还剩${o.r}轮，${o.d}`])); const r = pal ? FART[u.id] : fartOf(u.id); if (r) B.push([r.n, fartTell(r) + (u.fc ? `，现在${u.fc}层` : '')]);
   const his = pal ? K.pal(u) : K.foes[i].his.filter(o => !(o.spare || o.ten && !f.ten || o.call && !makoWaits(f)));
   for (const o of his) { const wait = u.cd?.[o.id] > 0 ? `再缓${u.cd[o.id]}招` : !pal && (o.tech || o.dom) && u.burn ? '术式熔断' : o.fire && f.slit !== 3 ? '要先用解和捌' : ''; L.push(`<li class="${wait ? 'off' : ''}"><b style="color:${tint(Math.max(5, o.t))}">${esc(o.n)}${buffOf(o) ? `<i style="font-size:13px;margin-left:8px;color:${AIL[buffOf(o)].c}">${AIL[buffOf(o)].n}</i>` : ''}</b><em>${o.heal ? '回血' : o.call ? '召唤' : o.base}${o.wide ? '<sup>群</sup>' : ''}</em><p>${esc(pal ? o.d.replace(/你/g, '对手') : o.d)}</p>${wait ? `<small>${wait}</small>` : ''}</li>`); }
-  $('unit-h').textContent = u.nm; $('unit-b').innerHTML = faceRow(u.id) + `<div class="top"><div><p class="lv" style="color:${INK[t]}">${TIER[t]}</p>${bar('hpb', Math.max(0, u.hp), u.hpM)}${u.ceM ? bar('ceb', u.ce, u.ceM) : pal ? '' : '<p>没有咒力</p>'}${P ? `<p class="next">${P.soon ? '接下来' : '下一轮'}要${P.to && P.to !== '你' ? '对' + esc(P.to) : ''}放<b>${esc(P.n)}</b>${P.val ? P.val : ''}</p>` : ''}</div>${pal ? '' : '<svg id="uh" class="hx" viewBox="0 0 168 198" aria-hidden="true"></svg>'}</div>` + (B.length ? `<h2>本事</h2>${B.map(([n, d]) => `<p class="tr"><b>${esc(n)}</b>${esc(d)}。</p>`).join('')}` : '') + `<h2>招式</h2><ul class="mv">${L.join('')}</ul>`;
+  $('unit-h').textContent = u.nm; $('unit-b').innerHTML = faceRow(u.id) + `<div class="top"><div><p class="lv" style="color:${INK[t]}">${TIER[t]}</p>${bar('hpb', Math.max(0, u.hp), u.hpM)}${u.ceM ? bar('ceb', u.ce, u.ceM) : pal ? '' : '<p>没有咒力</p>'}${P ? `<p class="next">${P.soon ? '接下来' : '下一轮'}${P.step&&!P.moving?'移至'+P.step+'，':''}${P.moving?'':('要'+(P.to && P.to !== '你' ? '对' + esc(P.to) : '')+'放')}<b>${esc(P.n)}</b>${P.val ? P.val : ''}</p>` : ''}</div>${pal ? '' : '<svg id="uh" class="hx" viewBox="0 0 168 198" aria-hidden="true"></svg>'}</div>` + (B.length ? `<h2>本事</h2>${B.map(([n, d]) => `<p class="tr"><b>${esc(n)}</b>${esc(d)}。</p>`).join('')}` : '') + `<h2>招式</h2><ul class="mv">${L.join('')}</ul>`;
   if (!pal) { const his6 = foeHex(fo); hexagon({ stats: Object.fromEntries(HEX.map((k, j) => [k, his6.v[j]])), st: { ups: {} } }, null, null, { v: HEX.map(k => c.stats[k] ?? 0), c: '#5F86FF' }, 'uh'); }
   clearTimeout(timer); $('unit').showModal(); $('unit').scrollTop = 0;
 }
@@ -10855,7 +11105,7 @@ function mightTable() {
     mine = `<details><summary>你现在每一招的数值和咒力</summary><div><p>你有${f.hpM}血，咒力${f.ceM ? '一共' + f.ceM : '一点都没有'}。</p>${Object.keys(WAYS).map(w => L.filter(o => o.way === w)).filter(l => l.length).map(l => `<h2>${WAYS[l[0].way]}招</h2>` + l.map(o => `<div class="odd two"><span>${esc(o.n)}</span><u style="--c:${FILL[Math.max(4, o.t)]};width:${(o.val / m * 100).toFixed(1)}%"></u><i>${o.val}</i><i>${o.cost ? '咒力' + o.cost : ''}</i></div>`).join('')).join('')}</div></details>`;
   }
   const lv = [['二级', 5.9], ['一级', 7.8], ['标特', 11.4], ['超特', 16], ['超特+1', 18.1], ['超特+4', 21.5]], K = [['虚招', .7], ['常规', 1.05], ['重招', 1.4], ['压箱底', 1.85], ['领域', 1.8]], R = [[4, '准二级'], [6, '准一级'], [7, '一级'], [9, '弱特'], [11, '强特'], [12, '超特'], [13, '超特+1']];
-  return beast + `<h2>战斗怎么打</h2><p>战斗里没有转盘，每一招都由你自己挑，按住一张招式牌能看它的说明。招式的数值是多少，对手就掉多少血。对手接下来要放什么会提前写在上面，对手总是挑放得出来的最重的一招打，快不行了会回血，你开领域他也会跟着开。碰运气的只有黑闪、领域对抗、砍在咒灵身上的退魔之剑、咒具会不会破损，还有防御咒具能不能替你躲开。</p><p>对面可能不止一个人，点地图上的敌人切换攻击目标。牌上写着单的只打选中的那一个，写着群的一次打中所有人，对面有两个人时每人吃七成，三个人时每人吃六成。人越多，他们各自的血越薄，出手也越轻。</p><p>队友上场以后每一轮自己出一招，对手也得分出手来打他，场上最多站两个人。倒下的队友可以用反转外放拉起来。</p><h2>招式分三类</h2><p>按住一张招式牌，能看到它归在哪一类。咒招靠咒力和术式打出来，体招靠身子骨和手里的兵器打出来，混合招是把咒力或者术式裹在拳脚兵器上，比如黑闪、迳庭拳和领域展延。开了苍·附拳以后，空手的拳脚也算混合招。</p><p>天与咒缚只加重补给的那一头。补咒力的人，咒招重七成五，叫出来的式神也一样，混合招重37.5%。补肉体的人招招都是体招，全都重五成，身上没有咒力，对手察觉不到，所以每一场都先动手，每一轮头一下挨打还轻三成。</p>${hasArt(c, 'shrine') ? '<h2>御厨子</h2><p>开不能凭空放。先用解和捌都砍中同一个人，才算把他调理好了，这时候才能对他咏唱开，用过一次就得重新调理。伏魔御厨子展开以后，领域里的人全都算调理好了，开也能一次烧到所有人。宿傩用开也守这条规矩。</p>' : ''}<h2>新宿的宿傩</h2><p>新宿的宿傩要打两遍。先是借着伏黑惠身体的十影宿傩，打倒以后他换回四条手臂的原身，满血接着打。</p><p>十影宿傩把法阵戴在自己头上，从第二轮起叫出魔虚罗，法阵就换到魔虚罗头上。谁戴着法阵，谁挨过的招再打就没那么疼。魔虚罗活着，原身就还能用十种影法术；魔虚罗一倒，十种影法术也跟着没了。</p><p>原身每一轮多出一招，斩断世界的斩击什么减伤和护具都挡不住。他们三个一下最多掉${Math.round(MAKO.lid * 100)}%的血，神兵解放能打掉${Math.round(MAKO.lid * 200)}%。</p><p>一轮里各出几招看体术和咒操，压过对手一截就能多出一招。连着用同一招会被看穿，每多用一次少两成。压箱底的招要隔两招才能再放。从第七轮起双方都打红了眼，一轮比一轮重。</p><h2>黑闪</h2><p>拳脚和咒具每打中一下，都有小概率打出黑闪。伤害是平时的${SPARK}倍，咒力回${SPARK_CE * 100}%，血回${SPARK_HP * 100}%，下一招再重三成。${flashRate(c) ? `你现在每一下有${rateS(flashRate(c))}。` : c.heaven?.id === 'zero' ? '你身上没有咒力，打不出来。' : '你现在还打不出来，体术要到准二级，咒强要到三级。'}体术每高一级多0.5%，练成过黑闪再多4%，这一战里打出过一次以后更容易再打出来。</p><p>想稳稳打出来就用黑闪那张牌，练成过的人先打中两下，没练成的先打中四下，拳脚和咒具都算。身上带着咒具的话，咒具那一页也有一张黑闪，用的是你刚用过的那件，它的特性照样生效。原著里打出过黑闪的那几个人，当你的对手和队友时也打得出来。</p><h2>领域对抗</h2><p>两边的领域撞在一起，就停下来转一次盘。胜算看双方的咒强和咒效，两项各占一半，谁高谁的格子大。赢的那一方留下领域，输的那一方术式熔断，平手就两边一起熔断。</p><div><table><tr><th>两项平均</th><th>你赢</th><th>平手</th><th>对方赢</th></tr>${[-3, -1, 0, 1, 3].map(d => { const q = clashOdds(d, 0); return `<tr><th>${d ? `你${d > 0 ? '高' : '低'}${Math.abs(d)}级` : '一样'}</th>${['win', 'tie', 'lose'].map(k => `<td>${Math.round(q[k] * 100)}%</td>`).join('')}</tr>`; }).join('')}</table></div><p>会超级结界术，算你高出两级多。不用结界封闭的开放领域算高出一级多。开领域的时候灌1.5倍咒力也算一级多，灌2倍算两级多。宿傩和羂索这两样都会。</p><h2>咒操</h2><p>咒操管消耗。咒操越高，放同样一招花的咒力越少，撑无下限省得更多。咒操够高还能一心多用，一轮里放过一个术式以后，再放别的术式不占出招，咒力只要六成，标特每轮一次，超特两次，超特+2三次，能这样放的招式牌会亮起来，写着不占招。咒操比对手高的时候，每高一级挨打轻2.5%，最多两成。</p><h2>咒效</h2><p>咒效管伤害。灌进去同样多的咒力，咒效越高打出来越重，花的咒力不会变多。咒效比对手高的时候，每高一级出手再重2.5%，最多两成。</p><h2>无下限</h2><p>不可侵会拦截普通攻击。开启时支付一次咒力，每轮再支付维持费用，咒力不足时解除。术式熔断期间暂停。</p><p>领域必中、展延近战、破术攻击和完成适应后的攻击可以穿透。开领域后的普通攻击依旧会被拦截。</p><p>会无下限的人还能把苍附在拳头上。它不占出招，附一次管到打完，空手的拳脚和黑闪都重五成，打中以后对手被扯得站不稳，下一招轻${Math.round((1 - DRAG) * 100)}%。术式熔断的时候会散掉，恢复以后自己裹回来。</p><p>中了无量空处的人到下一轮结束都动不了，同一场里再中就只定得住当轮。简易领域、落花之情、弥虚葛笼和领域展延都能挡，自己也开领域、对抗赢了也能挡。</p>${hasArt(c, 'shadow') ? `<h2>十种影法术</h2><p>一开始只有玉犬听你的，平时可以选调伏，按顺序一只一只打。打赢了它就归你，还有力气可以接着打下一只，打输了它钻回影子里，下次重新来过。只有魔虚罗输了可能会死。</p><p>已调伏的式神默认待命。点式神可指定招式，或单独开启自动出招。本体和每只式神每轮各能移动一次，近战接近也算移动。叫一只要花一大笔咒力，叫出来以后就不用再花了，所以叫几只、先叫谁要看你剩多少咒力。场上最多站四只，站满了再叫就把血少的那只换下来，换下来的还能再叫，被打散的这一场就叫不出来了。嵌合暗翳庭开着的时候例外，已经在场的、被打散的都能再叫一只，魔虚罗也一样，领域散了以后多出来的那些还留在场上。未调伏的魔虚罗出场先把你拍到场边，可能致命，之后才会攻击对手。满象喷水和不知井底所需的式神被打散或用于嵌合后，相关招式暂时不可用。</p><h2>式神的特性</h2>${SHIKI.map(q => { const ok = tamedOf(c).includes(q.id) || q.fuse?.every(x => tamedOf(c).includes(x)); return `<p${ok ? '' : ' style="opacity:.5"'}><b>${q.n}</b>　${q.tr}${ok ? '' : q.fuse ? '，四种式神到齐才叫得出来' : '，还没调伏'}<br>${q.job}。</p>`; }).join('')}` : ''}<p>数值是招式威力乘上出手的人有多强。拳脚看体质和体术，术式主要看咒强和咒效，咒具只看体质，再乘上它自己藏着的倍数，等级、类型和分量越好，倍数越高。血量看实力和体质。</p><div></div><h2>领域</h2><p>领域开两轮，每轮打完必中一次，开着的时候术式多四分之一。两个领域撞上就转盘分胜负，规矩写在领域对抗那一段。领域自己散掉之后术式也会熔断一轮。身上有两个术式的人，各自的领域都能开，想用哪个就去哪一页找。简易领域、落花之情、弥虚葛笼和领域展延能挡住必中。</p>${mine}<details><summary>同一招在不同对手手里</summary><div><table><tr><th></th>${lv.map(l => `<th>${l[0]}</th>`).join('')}</tr>${K.map(k => `<tr><th>${k[0]}</th>${lv.map(l => `<td>${Math.round(k[1] * worth(l[1]))}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
+  return beast + `<h2>战斗怎么打</h2><p>战斗里没有转盘，每一招都由你自己挑，按住一张招式牌能看它的说明。招式的数值是多少，对手就掉多少血。上方会预告对手的下一招和走位。移动、召唤和束缚都会影响他选谁、往哪走。对手会找机会补刀，血少时也会考虑治疗。碰运气的只有黑闪、领域对抗、砍在咒灵身上的退魔之剑、咒具会不会破损，还有防御咒具能不能替你躲开。</p><p>对面可能不止一个人，点地图上的敌人切换攻击目标。牌上写着单的只打选中的那一个，写着群的一次打中所有人，对面有两个人时每人吃七成，三个人时每人吃六成。人越多，他们各自的血越薄，出手也越轻。</p><p>队友会自己出招，式神默认等你指挥。点头像可以切换操控，点箭头花1点行动移动，每轮每人一次。选了留守的式神不会自己跟进。倒下的队友可以用反转外放拉起来。</p><h2>招式分三类</h2><p>按住一张招式牌，能看到它归在哪一类。咒招靠咒力和术式打出来，体招靠身子骨和手里的兵器打出来，混合招是把咒力或者术式裹在拳脚兵器上，比如黑闪、迳庭拳和领域展延。开了苍·附拳以后，空手的拳脚也算混合招。</p><p>天与咒缚只加重补给的那一头。补咒力的人，咒招重七成五，叫出来的式神也一样，混合招重37.5%。补肉体的人招招都是体招，全都重五成，身上没有咒力，对手察觉不到，所以每一场都先动手，每一轮头一下挨打还轻三成。</p>${hasArt(c, 'shrine') ? '<h2>御厨子</h2><p>开不能凭空放。先用解和捌都砍中同一个人，才算把他调理好了，这时候才能对他咏唱开，用过一次就得重新调理。伏魔御厨子展开以后，领域里的人全都算调理好了，开也能一次烧到所有人。宿傩用开也守这条规矩。</p>' : ''}<h2>新宿的宿傩</h2><p>新宿的宿傩要打两遍。先是借着伏黑惠身体的十影宿傩，打倒以后他换回四条手臂的原身，满血接着打。</p><p>十影宿傩把法阵戴在自己头上，从第二轮起叫出魔虚罗，法阵就换到魔虚罗头上。谁戴着法阵，谁挨过的招再打就没那么疼。魔虚罗活着，原身就还能用十种影法术；魔虚罗一倒，十种影法术也跟着没了。</p><p>原身每一轮多出一招，斩断世界的斩击什么减伤和护具都挡不住。他们三个一下最多掉${Math.round(MAKO.lid * 100)}%的血，神兵解放能打掉${Math.round(MAKO.lid * 200)}%。</p><p>一轮里各出几招看体术和咒操，压过对手一截就能多出一招。连着用同一招会被看穿，每多用一次少两成。压箱底的招要隔两招才能再放。从第七轮起双方都打红了眼，一轮比一轮重。</p><h2>黑闪</h2><p>拳脚和咒具每打中一下，都有小概率打出黑闪。伤害是平时的${SPARK}倍，咒力回${SPARK_CE * 100}%，血回${SPARK_HP * 100}%，下一招再重三成。${flashRate(c) ? `你现在每一下有${rateS(flashRate(c))}。` : c.heaven?.id === 'zero' ? '你身上没有咒力，打不出来。' : '你现在还打不出来，体术要到准二级，咒强要到三级。'}体术每高一级多0.5%，练成过黑闪再多4%，这一战里打出过一次以后更容易再打出来。</p><p>想稳稳打出来就用黑闪那张牌，练成过的人先打中两下，没练成的先打中四下，拳脚和咒具都算。身上带着咒具的话，咒具那一页也有一张黑闪，用的是你刚用过的那件，它的特性照样生效。原著里打出过黑闪的那几个人，当你的对手和队友时也打得出来。</p><h2>领域对抗</h2><p>两边的领域撞在一起，就停下来转一次盘。胜算看双方的咒强和咒效，两项各占一半，谁高谁的格子大。赢的那一方留下领域，输的那一方术式熔断，平手就两边一起熔断。</p><div><table><tr><th>两项平均</th><th>你赢</th><th>平手</th><th>对方赢</th></tr>${[-3, -1, 0, 1, 3].map(d => { const q = clashOdds(d, 0); return `<tr><th>${d ? `你${d > 0 ? '高' : '低'}${Math.abs(d)}级` : '一样'}</th>${['win', 'tie', 'lose'].map(k => `<td>${Math.round(q[k] * 100)}%</td>`).join('')}</tr>`; }).join('')}</table></div><p>会超级结界术，算你高出两级多。不用结界封闭的开放领域算高出一级多。开领域的时候灌1.5倍咒力也算一级多，灌2倍算两级多。宿傩和羂索这两样都会。</p><h2>咒操</h2><p>咒操管消耗。咒操越高，放同样一招花的咒力越少，撑无下限省得更多。咒操够高还能一心多用，一轮里放过一个术式以后，再放别的术式不占出招，咒力只要六成，标特每轮一次，超特两次，超特+2三次，能这样放的招式牌会亮起来，写着不占招。咒操比对手高的时候，每高一级挨打轻2.5%，最多两成。</p><h2>咒效</h2><p>咒效管伤害。灌进去同样多的咒力，咒效越高打出来越重，花的咒力不会变多。咒效比对手高的时候，每高一级出手再重2.5%，最多两成。</p><h2>无下限</h2><p>不可侵会拦截普通攻击。开启时支付一次咒力，每轮再支付维持费用，咒力不足时解除。术式熔断期间暂停。</p><p>领域必中、展延近战、破术攻击和完成适应后的攻击可以穿透。开领域后的普通攻击依旧会被拦截。</p><p>会无下限的人还能把苍附在拳头上。它不占出招，附一次管到打完，空手的拳脚和黑闪都重五成，打中以后对手被扯得站不稳，下一招轻${Math.round((1 - DRAG) * 100)}%。术式熔断的时候会散掉，恢复以后自己裹回来。</p><p>中了无量空处的人到下一轮结束都动不了，同一场里再中就只定得住当轮。简易领域、落花之情、弥虚葛笼和领域展延都能挡，自己也开领域、对抗赢了也能挡。</p>${hasArt(c, 'shadow') ? `<h2>十种影法术</h2><p>一开始只有玉犬听你的，平时可以选调伏，按顺序一只一只打。打赢了它就归你，还有力气可以接着打下一只，打输了它钻回影子里，下次重新来过。只有魔虚罗输了可能会死。</p><p>已调伏的式神默认待命。点式神可指定招式，或单独开启自动出招。本体和每只式神每轮各能移动一次，近战接近也算移动。叫一只要花一大笔咒力，叫出来以后就不用再花了，所以叫几只、先叫谁要看你剩多少咒力。场上最多站四只，站满了再叫就把血少的那只换下来，换下来的还能再叫，被打散的这一场就叫不出来了。嵌合暗翳庭开着的时候例外，已经在场的、被打散的都能再叫一只，魔虚罗也一样，领域散了以后多出来的那些还留在场上。未调伏的魔虚罗出场先把你拍到场边，可能致命，之后才会攻击对手。满象喷水和不知井底所需的式神被打散或用于嵌合后，相关招式暂时不可用。</p><h2>式神的特性</h2>${SHIKI.map(q => { const ok = tamedOf(c).includes(q.id) || q.fuse?.every(x => tamedOf(c).includes(x)); return `<p${ok ? '' : ' style="opacity:.5"'}><b>${q.n}</b>　${q.tr}${ok ? '' : q.fuse ? '，四种式神到齐才叫得出来' : '，还没调伏'}<br>${q.job}。</p>`; }).join('')}` : ''}<p>数值是招式威力乘上出手的人有多强。拳脚看体质和体术，术式主要看咒强和咒效，咒具只看体质，再乘上它自己藏着的倍数，等级、类型和分量越好，倍数越高。血量看实力和体质。</p><div></div><h2>领域</h2><p>领域开两轮，每轮打完必中一次，开着的时候术式多四分之一。两个领域撞上就转盘分胜负，规矩写在领域对抗那一段。领域自己散掉之后术式也会熔断一轮。身上有两个术式的人，各自的领域都能开，想用哪个就去哪一页找。简易领域、落花之情、弥虚葛笼和领域展延能挡住必中。</p>${mine}<details><summary>同一招在不同对手手里</summary><div><table><tr><th></th>${lv.map(l => `<th>${l[0]}</th>`).join('')}</tr>${K.map(k => `<tr><th>${k[0]}</th>${lv.map(l => `<td>${Math.round(k[1] * worth(l[1]))}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
 }
 // 六边形点开以后：大图，挑一个人放在一起比，再往下是每一项眼下什么水平、打起来管什么用
 let versus = '';
@@ -10886,9 +11136,9 @@ $('hexd-b').onclick = e => { const b = e.target.closest('[data-who]'); if (b) he
 function mendPage() {
   const c = now.c, l = rctLv(c), t = rtOf(c), rx = c.rx || 0, nx = SKILLED.find(n => n > rx), pv = SKILLED.filter(n => n <= rx).pop() || 0, curse = c.kind?.id === 'curse';
   $('rct-h').textContent = rctName(c);
-  const now1 = l ? `<div class="lvl"><b style="color:${INK[l]}">${TIER[l]}</b><span>一次回${Math.round(mendOf(l) * 100)}%的血</span></div><div class="bar"><i style="width:${nx ? (rx - pv) / (nx - pv) * 100 : 100}%"></i></div><p>${nx ? `熟练度${rx}，攒到${nx}升一级。` : '熟练度已经满了。'}打仗时回血和平时精修都会涨，咒操和咒效涨了也会跟着升。</p><p>${c.rt === 'steady' ? '用过一次要隔一招才能再用。' : '同一场里每多用一次，回的血就少两成半，花的咒力不变，用过一次还要隔一招才能再用。'}</p>` : '<p>你还不会反转术式。抽技巧的时候可能抽到，剧情里钻研新招也可能学会。</p>';
+  const now1 = l ? `<div class="lvl"><b style="color:${INK[l]}">${TIER[l]}</b><span>一次回${Math.round(playerMend(l) * 100)}%的血</span></div><div class="bar"><i style="width:${nx ? (rx - pv) / (nx - pv) * 100 : 100}%"></i></div><p>${nx ? `熟练度${rx}，攒到${nx}升一级。` : '熟练度已经满了。'}打仗时回血和平时精修都会涨，咒操和咒效涨了也会跟着升。</p><p>${c.rt === 'steady' ? '用过一次要隔一招才能再用。' : '同一场里每多用一次，回的血就少两成半，花的咒力不变，用过一次还要隔一招才能再用。'}</p>` : '<p>你还不会反转术式。抽技巧的时候可能抽到，剧情里钻研新招也可能学会。</p>';
   const spec = '<h2>特性</h2>' + (t && l ? `<div class="spec"><b>${byKind(c, t)}</b><p>${t.d}</p></div>` : `<p>${l ? '还没抽，接着走剧情就会转到。' : '学会以后转一次特性转盘，一个人只有一种。'}</p>`) + `<details><summary>全部特性</summary><div>${RT.map(o => `<p><b>${byKind(c, o)}</b>　${o.d}</p>`).join('')}</div></details>`;
-  const rows = Array.from({ length: Math.max(14, l) - 1 }, (_, i) => i + 2).filter(i => i <= 14 || i === l).map(i => { const st = RCT_STEP.filter(x => x.l === i && (!curse || x.k)); return `<li class="${i === l ? 'now' : i < l ? 'got' : ''}"><b style="color:${INK[i]}">${TIER[i]}</b><span>回${Math.round(mendOf(i) * 100)}%</span>${st.map(x => `<em>${curse && x.k || x.n}</em><small>${x.d}</small>`).join('') || (i > 14 ? '<small>咒力越来越省</small>' : '')}</li>`; }).join('');
+  const rows = Array.from({ length: Math.max(14, l) - 1 }, (_, i) => i + 2).filter(i => i <= 14 || i === l).map(i => { const st = RCT_STEP.filter(x => x.l === i && (!curse || x.k)); return `<li class="${i === l ? 'now' : i < l ? 'got' : ''}"><b style="color:${INK[i]}">${TIER[i]}</b><span>回${Math.round(playerMend(i) * 100)}%</span>${st.map(x => `<em>${curse && x.k || x.n}</em><small>${x.d}</small>`).join('') || (i > 14 ? '<small>咒力越来越省</small>' : '')}</li>`; }).join('');
   $('rct-b').innerHTML = now1 + spec + `<h2>每一级的本事</h2><ul class="steps">${rows}</ul>`; $('rct').showModal(); $('rct').scrollTop = 0;
 }
 function odds() {
