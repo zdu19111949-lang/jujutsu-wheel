@@ -697,9 +697,9 @@ const canStride = (f,u) => stepsLeft(f,u)>0 && !(f.pals.includes(u)&&u.movedRoun
 function dangerCost(f,cell,enemy=false){
   let cost=0;
   for(const m of f.meteors||[]){
-    if((m.by==='foe')===enemy || !inCrater(m.cell,cell))continue;
+    if((m.by==='foe')===enemy || !inStrike(m,cell))continue;
     let escape=boardSize;
-    for(const j of battleTiles)if(!inCrater(m.cell,j))escape=Math.min(escape,cellGap(cell,j));
+    for(const j of battleTiles)if(!inStrike(m,j))escape=Math.min(escape,cellGap(cell,j));
     const turns=m.due-f.r;
     cost+=turns<=0 ? 9 : escape<=turns ? 1.2 : 2.2;
     cost+=escape*.22;
@@ -904,7 +904,7 @@ const rush = q => [...q.filter(s => s === 'me'), ...q.filter(s => s !== 'me')];
 function lineup(f) {
   const A = foesUp(f), P = palsUp(f), W = f.wild?.hp > 0, left = A.map(i => Math.max(0, f.foes[i].m - f.foes[i].numb)), acts = [], q = [], n = f.daze ? 0 : Math.max(1, f.n + (geared(f) ? 1 : 0) - (f.slow || 0)), pal = P.flatMap(i => f.pals[i].grand ? ['p' + i, 'p' + i] : 'p' + i);
   for (let g = 0; g < 4; g++) A.forEach((i, j) => { if (left[j]-- > 0) acts.push(i); });
-  const L = acts.map(i => 'f' + i + (W ? '>w' : ''));
+  const L = acts.map(i => 'f' + i);
   if (f.first === 'foe' && L.length) q.push(L.shift());
   for (let i = 0; i < n; i++) { const k = n - i; q.push('me', ...pal.splice(0, Math.ceil(pal.length / k)), ...L.splice(0, k > 1 ? Math.max(1, Math.floor(L.length / k)) : L.length)); }
   // 动不了的那一轮，队友和对手照样出招
@@ -1094,10 +1094,15 @@ function fzOn(K, id) {
 }
 // 陨锁定地面。施放消耗资源，下一轮结束才检查5×5范围内的单位。
 const isMeteor=o=>(o.n0||o.n)==='极之番·陨';
-const inCrater=(center,cell)=>cellGap(center,cell)<=2;
+const isVent=(u,o)=>u.id==='jogo'&&o.n==='火山口';
+const inStrike=(m,cell)=>cellGap(m.cell,cell)<=(m.vent?1:2);
 function queueMeteor(f,o,by,i,cell,log,extra={}) {
   const due=f.r+1;
   f.meteors=[...(f.meteors||[]),{o:{...o},by,i,cell,due,...extra}];
+  if(extra.vent){
+    if(log)log.push({by,i,id:o.id,n:'火山口·蓄势',d:'地面开始冒烟，第'+due+'轮结束时红框内喷发',k:'ward',t:o.t,x:[],hits:[],pop:[],s:mark(f)});
+    return;
+  }
   if(log) log.push({by,i,id:o.id,n:'极之番·陨',d:'锁定棋盘上标记的落点，第'+due+'轮结束时砸向落点周围5×5区域',k:'ward',t:o.t,x:[],hits:[],pop:[],s:mark(f)});
 }
 function dropMeteors(K,f,log){
@@ -1107,8 +1112,12 @@ function dropMeteors(K,f,log){
   for(const m of due){
     if(f.hp<=0||!foesUp(f).length)break;
     const {cell,by,i,o}=m,enemy=by==='foe';
-    const targets=fieldUnits(f).filter(a=>(a.enemy===undefined)===enemy && inCrater(cell,a.u.cell));
+    const targets=fieldUnits(f).filter(a=>(a.enemy===undefined)===enemy && inStrike(m,a.u.cell));
     if(!targets.length){
+      if(m.vent){
+        if(log)log.push({by,i,n:'火山口·落空',ventCell:cell,d:'火柱喷出，没有命中任何人',k:'ward',t:8,x:[],hits:[],pop:[],s:mark(f)});
+        continue;
+      }
       if(log)log.push({by,i,n:'陨·落空',impact:cell,d:'召来的陨石落空了',k:'ward',t:8,x:[],hits:[],pop:[],s:mark(f)});
       continue;
     }
@@ -1119,7 +1128,7 @@ function dropMeteors(K,f,log){
       if(by==='pal')palAct(K,f,i,log,{...m,area});
       else act(K,f,o.id,log,{...m,area});
     }
-    if(log?.[start])Object.assign(log[start],{n:'陨·坠落',d:'巨岩落地，冲击波覆盖周围5×5区域',impact:cell});
+    if(log?.[start])Object.assign(log[start],m.vent?{n:'火山口·喷发',d:'火柱从先前标记的地面喷出',ventCell:cell}:{n:'陨·坠落',d:'巨岩落地，冲击波覆盖周围5×5区域',impact:cell});
   }
 }
 function act(K, f, id, log, fall) {
@@ -1179,7 +1188,7 @@ function act(K, f, id, log, fall) {
     if (log) log.push({ ...e, join: ids[0], join2: ids[1], s: mark(f) }); f.q.unshift(...ids.map(i => 'p' + i)); return;
   }
   if (o.pack) { if (log) log.push({ ...e, s: mark(f) }); f.q.unshift(...packOf(f).map(i => 'p' + i)); return; }
-  if (o.wild) { f.wild = K.beast(); f.wild.cell=K.spawn[0]; f.q = f.q.map(s => /^f\d+$/.test(s) ? s + '>w' : s); f.q.unshift('x'); f.q.push('w'); x.push('它不认你这个主人'); if (log) log.push({ ...e, wild: 1, s: mark(f) });
+  if (o.wild) { f.wild = K.beast(); f.wild.cell=K.spawn[0]; f.q.unshift('x'); f.q.push('w'); x.push('它不认你这个主人'); if (log) log.push({ ...e, wild: 1, s: mark(f) });
     if(!wallUp(f)&&!submerged(f)){
       const from=f.cell;
       f.cell=slapEdge(f,f.wild.cell);
@@ -1540,10 +1549,10 @@ function enemyDecision(K,f,i,forced){
   const hero={q:f},others=palsUp(f).map(j=>({q:f.pals[j],to:j}));
   if(f.wild?.hp>0)others.push({q:f.wild,to:'w'});
   const targets=submerged(f)?others:[hero,...others];
-  const lock=others.find(t=>forced!=null&&String(t.to)===String(forced));
+  const lock=others.find(t=>forced!=null&&forced!=='w'&&String(t.to)===String(forced));
   const focus=lock?[lock]:targets;
   const can=o=>o.cost<=u.ce && !(o.tech&&u.burn) && !(u.cd[o.id]>0) &&
-    !(o.ten&&!f.ten) && !muted(u,o) && !(isMeteor(o)&&f.meteors?.some(m=>m.by==='foe'&&m.i===i));
+    !(o.ten&&!f.ten) && !muted(u,o) && !((isMeteor(o)||isVent(u,o))&&f.meteors?.some(m=>m.by==='foe'&&m.i===i&&!!m.vent===isVent(u,o)));
   const moves=k.his.filter(can);
   const contact=moves.filter(o=>!o.spare&&contactMove(o));
   const close=contact.length>0 && (k.zero || contact.length>=moves.filter(o=>o.base&&!contactMove(o)).length
@@ -1558,14 +1567,14 @@ function enemyDecision(K,f,i,forced){
   const pending=new Map();
   for(const {q,to} of focus){
     const main=q===f, gap=cellGap(u.cell,q.cell);
-    const priority=main?1.24+Math.min(.8,(u.diverted||0)*.36):to==='w'?1.18:SK[q.id]?.bait?1.38:
+    const priority=main?1.15:to==='w'?1.12:SK[q.id]?.bait?1.38:
       has(q,'k_deer')||has(q,'k_elephant')&&u.id==='jogo'||has(q,'k_toad')&&!f.yank?1.08:q.grand?1.05:.78;
     const pressure=priority+(gap<=1 ? .14 : 0)+(q.hp/q.hpM<.35 ? .1 : 0);
     // 面对一次性减伤，消耗防御也有价值；不能让一直挡着的术师白打整场。
     const guardValue=main?1+.65*(1-f.guard)/Math.max(.35,f.guard):1;
     for(const o of moves){
       if(!o.base||o.dom||o.fire&&q.slit!==3)continue;
-      const touch=contactMove(o),rock=isMeteor(o);
+      const touch=contactMove(o),rock=isMeteor(o)||isVent(u,o);
       let preview=hostileArea(f,i,o,to);
       if(touch&&gap>1){
         if(o.n!=='直撞'&&!pending.has(q))pending.set(q,approachPlan(f,u,q,o));
@@ -1591,7 +1600,7 @@ function enemyDecision(K,f,i,forced){
         const splash=t.q===f?onMe(K,f,i,o):projectedPalHit(K,f,i,o,t.q,true);
         v+=Math.min(splash,t.q.hp)*(t.q===f ? .9:.57);
       }
-      if(rock)v*=low<.46 ? .28:.8;
+      if(rock)v*=isVent(u,o)?(victims.length>1?1:.85):low<.46 ? .28:.8;
       if(o.slit && !(q.slit&o.slit))v*=1.14;
       if(o.shield&&f.rise>1.35&&!wallUp(f))v*=1.55;
       if(o.spare)v*=.92;
@@ -1631,8 +1640,7 @@ function enemyDecision(K,f,i,forced){
 }
 // 对手这一招落下来有多重
 
-// 对手冲着没调伏的魔虚罗去的时候腾不出手扫别人，领域除外
-const wildUp = (f,to)=>to==='w'&&f.wild?.hp>0;
+
 // 原身打出四臂连拳时，另一张嘴预先咏唱，强化紧接着的斩击。
 const parallelChant = (u, o) => u.id === 'sukunaO' && u.chant && /^(解|捌|斩断世界的斩击)$/.test(o.n);
 const weigh = (K, f, i, o) => { const u = f.foes[i]; if(o.meteorWeight!=null)return o.meteorWeight; return o.base * (parallelChant(u, o) ? 1.15 : 1) * hitBuff(u) * (u.vow ? 1.2 : 1) * foeRamp(u) * (o.id === u.last ? .8 : 1) * (u.dom && !o.dom ? 1.2 : 1) * u.weak * heat(f) * (u.thin || f.thin || 1) * (o.tech && inPack(f, 'k_deer') ? .85 : 1) * (FIRE.has(o.n) && inPack(f, 'k_elephant') ? .5 : 1); };
@@ -1692,7 +1700,7 @@ function foeAct(K, f, i, to, log, fall) {
   const w=to==='w'?f.wild:null,p=w||f.pals[to]||null,o=choice.o, x = [], hits = [], pop = [], e = log && { by: 'foe', i, pop, id: o.id, n: o.n, d: p && !hostileArea(f,i,o,to,choice.step).hit.includes(f) ? o.d.replace(/你/g, p.nm) : o.d, k: o.k, t: o.t, x, hits }, done = () => { if (log) log.push({ ...e, s: mark(f) }); };
   if(!fall){
   const step=choice.step;
-  if(o.base)u.diverted=p&&!hostileArea(f,i,o,to,choice.step).hit.includes(f)?Math.min(3,(u.diverted||0)+1):0;
+
   for (const j in u.cd) if (u.cd[j]) u.cd[j]--;
   if(step!=null){
     strideTo(f,u,step);
@@ -1703,10 +1711,10 @@ function foeAct(K, f, i, to, log, fall) {
     return done();
   }
   if (o.cd) u.cd[o.id] = o.cd; u.ce = Math.max(0, u.ce - o.cost);
-  if(isMeteor(o)){
+  if(isMeteor(o)||isVent(u,o)){
     const meteorWeight=weigh(K,f,i,o);
     u.last=o.id;u.weak=1;
-    return queueMeteor(f,{...o,meteorWeight},'foe',i,(p||f).cell,log);
+    return queueMeteor(f,{...o,meteorWeight},'foe',i,(p||f).cell,log,{vent:isVent(u,o)});
   }
   }
   const lucky = !fall && !!k.flash && !o.heal && !o.dom && swung(o) && !!K.dice && K.dice() < k.flash * (bf(u, 'keen') ? 2 : 1), dark = lucky || /黑闪/.test(o.n), base = onPal(K, f, i, o) * (lucky ? SPARK : 1), fate = o.dom ? '' : f.fate, sword = o.n === EXOR, mine0 = Math.round(onMe(K, f, i, o) * (lucky ? SPARK : 1)), mine = sword && K.curse && mine0 ? bane(fate, mine0, f.hp) : mine0; if (!o.dom) f.fate = ''; if(!fall)u.last = o.id;
@@ -1728,7 +1736,7 @@ function foeAct(K, f, i, to, log, fall) {
     u.dom = 2;
   }
   const area=fall?null:hostileArea(f,i,o,to),all=!!fall||area.area,
-    inside=q=>fall?inCrater(fall.cell,q.cell):area.hit.includes(q),
+    inside=q=>fall?inStrike(fall,q.cell):area.hit.includes(q),
     hero=inside(f),safe=submerged(f)||!hero||o.dom&&immune(K,f),
     P=palsUp(f).filter(j=>inside(f.pals[j])),miss=hero&&!safe&&!mine;
   let save=-1;if(!fall)u.weak=1;
@@ -2139,13 +2147,14 @@ function plans(K, f) {
     patchUp(K,g,i);foeVow(K,g,i);
     const {o,to,step}=enemyDecision(K,g,i,s?.split('>')[1]);
     const p=to==='w'?g.wild:g.pals[to],area=hostileArea(g,i,o,to,step),all=area.hit.length>1;
-    const base={i,nm:u.nm,to:p?.nm||'你',val:0,next:(q[0]||then[0])===s,soon:q.some(mine),step:step??null,zone:o.base?(o.n==='直撞'?hostileArea(g,i,o,to).cells:area.cells):[],range:o.base?area.label:''};
+    const base={i,nm:u.nm,aimCell:(p||g).cell,to:p?.nm||'你',val:0,next:(q[0]||then[0])===s,soon:q.some(mine),step:step??null,zone:o.base?(o.n==='直撞'?hostileArea(g,i,o,to).cells:area.cells):[],range:o.base?area.label:''};
     if(o===enemyWait)return {...base,n:step!=null?'移动':'戒备',moving:true};
+    if(isVent(v,o))return {...base,n:'火山口',range:'下轮末喷发 · 3×3',delayed:true};
     if(isMeteor(o))return {...base,n:'陨 · 下轮末落地'};
     const self=o.heal||o.call,hero=area.hit.includes(g)||!p;
     const blocked=hero&&(submerged(g)||o.dom&&immune(K,g));
     const val=self||blocked?0:hero?onMe(K,g,i,o):projectedPalHit(K,g,i,o,p,all);
-    return {...base,n:o.n,val,all,dom:o.dom,heal:o.heal,call:o.call,to:self?'':hero?'你':p.nm,
+    return {...base,aim:base.to,n:o.n,val,all,dom:o.dom,heal:o.heal,call:o.call,to:self?'':hero?'你':p.nm,
       through:hero&&wallUp(g)&&val&&foeThru(v,o)?thruWhy(v,o)[0]:'',
       miss:hero&&!self&&!blocked&&!val};
   });

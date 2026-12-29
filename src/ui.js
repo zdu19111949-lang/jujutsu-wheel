@@ -265,7 +265,7 @@ function arms() {
   deck.inspect=false;deck.placing=null;
   const st = now.step, c = now.c, f = c.st.fight, box = $('pick'), p = st.plan, first = last !== 'act', crowdy = f.foes.filter(u => !u.off).length > 1 || f.pals.some(p => p.hp > 0), heat = f.amber + (f.scale || 0), got = arms.lvl, src = f.amber > (arms.amb || 0) ? 'amber' : 'scale'; clearTimeout(timer); arms.lvl = heat; arms.amb = f.amber;
   last = 'act'; focus = -1; set('pick'); chained = false; $('cast').className = ''; panel(); paint(c); realm(); fall();
-  $('ask').textContent = `剩${apLeft(f)}行动点，` + (p.moving ? p.nm+' · '+(p.to?'目标'+p.to:'待命') : p.through ? p.nm + ' · ' + p.through : p.call ? `${crowdy ? p.nm : '对手'}要叫出` : crowdy ? `${p.nm}${p.to ? (p.all && p.to === '你' && f.pals.some(p => p.hp > 0) ? '要对范围内目标' : `要对${p.to}`) + '放' : '要'}` : p.miss ? '不可侵将拦截' : '对手要放'); word(p.val ? `${p.n} ${p.val}` : p.n, p.dom ? 12 : 10); $('go').textContent = '替我出招';
+  $('ask').textContent = `剩${apLeft(f)}行动点，` + (p.delayed ? p.nm+' → '+p.to+' · 下轮末喷发' : p.moving ? p.nm+' · '+(p.to?'目标'+p.to:'待命') : p.through ? p.nm + ' · ' + p.through : p.call ? `${crowdy ? p.nm : '对手'}要叫出` : crowdy ? `${p.nm}${p.to ? (p.all && p.to === '你' && f.pals.some(p => p.hp > 0) ? '要对范围内目标' : `要对${p.to}`) + '放' : '要'}` : p.miss ? '不可侵将拦截' : '对手要放'); word(p.val ? `${p.n} ${p.val}` : p.n, p.dom ? 12 : 10); $('go').textContent = '替我出招';
   if (!c.st.fresh) { const L = f.log.filter(e => e.by && e.k !== 'tick').slice(-2).map(e => brief(c, e)); const told = new Set(f.log.map(e => e.line)), more = c.st.say.filter(x => !told.has(x.t)); say(L.length ? [...more.slice(-1), ...L].slice(-2) : c.st.say.slice(-2)); }
   // 头一回碰上好几个对手，说一声怎么选人
   if (f.foes.filter(u => !u.off).length > 1 && !S.taught) { S.taught = 1; say([{ t: '点地图上的敌人切换攻击目标。' }], 1, 2); keep(); }
@@ -311,8 +311,8 @@ const boardArt=(()=>{
 })();
 function craterArt(m,r,j){
   const [x,y]=gridPoint(m.cell),enemy=m.by==='foe',due=m.due===r;
-  const ink=enemy?'#ff5141':'#ffc65a',edge=enemy?'#ff976b':'#ffe388';
-  const cells=battleTiles.filter(i=>inCrater(m.cell,i)).map(gridPoint);
+  const ink=m.vent?'#ff872b':enemy?'#ff5141':'#ffc65a',edge=enemy?'#ff976b':'#ffe388';
+  const cells=battleTiles.filter(i=>inStrike(m,i)).map(gridPoint);
   const X=cells.map(p=>p[0]),Y=cells.map(p=>p[1]);
   const l=Math.min(...X)-48,t=Math.min(...Y)-48,w=Math.max(...X)-l+48,h=Math.max(...Y)-t+48;
   const id='strike-'+j;
@@ -384,7 +384,7 @@ function showCastZone(o){
   });
   const note=$('pick').querySelector('[data-region]');
   if(note)note.textContent=preview?preview.n+' · '+preview.range+' · '+(isMeteor(preview)?'当前覆盖':'预计命中')+preview.count+'人':
-    intent?.zone?.length?intent.nm+' · '+intent.n+' · '+intent.range+(intent.soon?'':' · 下轮'):'暂无攻击范围';
+    intent?.zone?.length?intent.nm+((intent.aim||intent.to)?' → '+(intent.aim||intent.to):'')+' · '+intent.n+' · '+intent.range+(intent.soon?'':' · 下轮'):'暂无攻击范围';
   if(note)note.style.color=preview?'#7fffe8':'#ffac9e';
 }
 function bindCastZone(button,o){
@@ -434,7 +434,7 @@ function fieldBoard(f) {
   const friends=all.filter(a=>a.enemy===undefined&&a.key!=='wild');
   const allowance=walkAllowance(f,chosen.u);
   const hint=pinnedHere(f,chosen.u)?'被束缚':!allowance?'移动用尽':!steps.length?'无空位':(steps[0].ap.cost?'再移 1点':'免费')+' · '+allowance+'格';
-  const danger=f.meteors||[],warnings=danger.map(m=>(m.by==='foe'?'敌':'我')+'·陨 '+(m.due===f.r?'本':'下')+'轮末').join('　');
+  const danger=f.meteors||[],warnings=danger.map(m=>(m.by==='foe'?'敌':'我')+(m.vent?'·火山口 ':'·陨 ')+(m.due===f.r?'本':'下')+'轮末').join('　');
   const placing=deck.placing,slots=placing?summonSlots(f):[];
   map.classList.toggle('placing',!!placing);
   const showGrid=placing||!deck.fold||danger.length;
@@ -606,6 +606,10 @@ function fieldBoard(f) {
       tile.title=desc;
     };
     const intent=now.step.plans?.[f.at]||now.step.plan;
+    if(intent?.zone?.length&&intent.to){
+      const unit=all.find(a=>a.u.cell===intent.aimCell);
+      if(unit&&intent.zone.includes(unit.u.cell))markLanding(unit.u.cell,'red','靶','预计瞄准 · '+(intent.aim||intent.to));
+    }
     if(intent?.step!=null)markLanding(intent.step,'red','敌','敌方预计落点 · '+intent.nm);
     for(const a of friends.filter(a=>a.pal!=null&&SK[a.u.id])){
       const ready=f.q.includes(a.key),can=now.step.pick.some(o=>o.pet===a.pal&&!o.off);
@@ -637,14 +641,14 @@ function fieldBoard(f) {
     row.querySelector('strong').classList.add('warning');
     row.title=warnings;
     map.querySelectorAll('.square').forEach((b,i)=>{
-      const list=danger.filter(m=>inCrater(m.cell,i));
+      const list=danger.filter(m=>inStrike(m,i));
       if(!list.length)return;
       const hostile=list.some(m=>m.by==='foe'),center=list.some(m=>m.cell===i);
       b.classList.add('crater',hostile?'danger':'strike');
-      const label=(hostile?'敌方':'我方')+'陨'+(center?'落点':'范围');
+      const label=list.map(m=>(m.by==='foe'?'敌方':'我方')+(m.vent?'火山口':'陨')+(m.cell===i?'中心':'范围')+(m.due===f.r?' 本轮末':' 下轮末')).join('、');
       b.setAttribute('aria-label',b.getAttribute('aria-label')+' · '+label);
       b.title=label;
-      if(center){b.classList.add('center');b.insertAdjacentHTML('beforeend','<b class="rockmark">陨</b>')}
+      if(center){b.classList.add('center');b.insertAdjacentHTML('beforeend','<b class="rockmark">'+list.filter(m=>m.cell===i).map(m=>m.vent?'火':'陨').join('/')+'</b>')}
     });
   }
   if(placing){
@@ -947,6 +951,11 @@ function scene(e) {
     later(()=>{quake();on('e-me','hit')},365);
     return 695*k;
   }
+  if(e.ventCell!=null){
+    volcanoFX('火山口',src,[e.ventCell],k);
+    later(()=>{show();hurt();blow(e.n,e.t,'foe');if(H.some(h=>h.v))quake()},245);
+    return 820*k;
+  }
   if(e.impact!=null){
     meteorStrike(e.impact,k);
     later(()=>{quake();show();hurt();blow(e.n,e.t,ours?'me':'foe');if(e.risen)Fx.play('heal','e-me','e-me','',1.4,630*k)},620);
@@ -1236,9 +1245,15 @@ function volcanoFX(name,src,targets,k){
       emit(rect.width*(j+.5)/12,rect.height-h/2,rect.width/7,h,fire,plume,45*(j%4),730);
     }
   }else for(const id of targets){
-    const at=point(id);if(!at)continue;
+    const at=typeof id==='number'?[4.5+(id%boardSize+.5)*(rect.width-9)/boardSize,14+(Math.floor(id/boardSize)+.5)*(rect.height-20)/boardSize]:point(id);
+    if(!at)continue;
     const [x,y]=at,dx=origin[0]-x,dy=origin[1]-y;
     if(name==='火山口'){
+      if(typeof id==='number')for(const j of adjacentTiles(id)){
+        const a=x+(j%6-id%6)*(rect.width-9)/6,b=y+(Math.floor(j/6)-Math.floor(id/6))*(rect.height-20)/6;
+        emit(a,b+unit*.25,unit,unit*.45,glow,burst,75,420);
+        emit(a,b,unit*.72,unit*1.12,fire,plume,150,410);
+      }
       emit(x,y+unit*.38,unit*1.65,unit*.5,glow,burst,0,500);
       for(let j=-1;j<=1;j++)emit(x+j*unit*.28,y-unit*.45,unit*.62,unit*1.8,fire,plume,90+Math.abs(j)*65,475);
     }else if(name==='火砾虫'){
@@ -1356,7 +1371,7 @@ function unitPage(i, pal) {
   }
   if (!pal) buffShow(u.bf).forEach(o => B.push([o.n, `还剩${o.r}轮，${o.d}`])); const r = pal ? FART[u.id] : fartOf(u.id); if (r) B.push([r.n, fartTell(r) + (u.fc ? `，现在${u.fc}层` : '')]);
   const his = pal ? K.pal(u) : K.foes[i].his.filter(o => !(o.spare || o.ten && !f.ten || o.call && !makoWaits(f)));
-  for (const o of his) { const wait = u.cd?.[o.id] > 0 ? `再缓${u.cd[o.id]}招` : !pal && (o.tech || o.dom) && u.burn ? '术式熔断' : o.fire && f.slit !== 3 ? '要先用解和捌' : ''; L.push(`<li class="${wait ? 'off' : ''}"><b style="color:${tint(Math.max(5, o.t))}">${esc(o.n)}${buffOf(o) ? `<i style="font-size:13px;margin-left:8px;color:${AIL[buffOf(o)].c}">${AIL[buffOf(o)].n}</i>` : ''}</b><em>${o.heal ? '回血' : o.call ? '召唤' : o.base}</em><p>${o.base?castArea(f,u,o,pal?aimAt(f):f,[]).label+' · ':''}${esc(pal ? o.d.replace(/你/g, '对手') : o.d)}</p>${wait ? `<small>${wait}</small>` : ''}</li>`); }
+  for (const o of his) { const wait = u.cd?.[o.id] > 0 ? `再缓${u.cd[o.id]}招` : !pal && (o.tech || o.dom) && u.burn ? '术式熔断' : o.fire && f.slit !== 3 ? '要先用解和捌' : ''; L.push(`<li class="${wait ? 'off' : ''}"><b style="color:${tint(Math.max(5, o.t))}">${esc(o.n)}${buffOf(o) ? `<i style="font-size:13px;margin-left:8px;color:${AIL[buffOf(o)].c}">${AIL[buffOf(o)].n}</i>` : ''}</b><em>${o.heal ? '回血' : o.call ? '召唤' : o.base}</em><p>${o.base?castArea(f,u,o,pal?aimAt(f):f,[]).label+' · ':''}${esc(!pal&&isVent(u,o)?'锁定地格，下轮末喷发。走出红框即可躲开':pal ? o.d.replace(/你/g, '对手') : o.d)}</p>${wait ? `<small>${wait}</small>` : ''}</li>`); }
   $('unit-h').textContent = u.nm; $('unit-b').innerHTML = faceRow(u.id) + `<div class="top"><div><p class="lv" style="color:${INK[t]}">${TIER[t]}</p>${bar('hpb', Math.max(0, u.hp), u.hpM)}${u.ceM ? bar('ceb', u.ce, u.ceM) : pal ? '' : '<p>没有咒力</p>'}${P ? `<p class="next">${P.soon ? '接下来' : '下一轮'}${P.moving?'':('要'+(P.to && P.to !== '你' ? '对' + esc(P.to) : '')+'放')}<b>${esc(P.n)}</b>${P.val ? P.val : ''}</p>` : ''}</div>${pal ? '' : '<svg id="uh" class="hx" viewBox="0 0 168 198" aria-hidden="true"></svg>'}</div>` + (B.length ? `<h2>本事</h2>${B.map(([n, d]) => `<p class="tr"><b>${esc(n)}</b>${esc(d)}。</p>`).join('')}` : '') + `<h2>招式</h2><ul class="mv">${L.join('')}</ul>`;
   if (!pal) { const his6 = foeHex(fo); hexagon({ stats: Object.fromEntries(HEX.map((k, j) => [k, his6.v[j]])), st: { ups: {} } }, null, null, { v: HEX.map(k => c.stats[k] ?? 0), c: '#5F86FF' }, 'uh'); }
   clearTimeout(timer); $('unit').showModal(); $('unit').scrollTop = 0;

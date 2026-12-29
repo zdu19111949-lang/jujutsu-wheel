@@ -125,16 +125,32 @@ test('直线贯穿不打侧面，扇形有方向，追踪最多三人，领域�
  assert.equal(castArea(f,f,{dom:1},u,units).hit.length,5);
  assert(!castArea(f,f,{n:'压顶'},units[1],units).legal);
 });
-test('漏瑚火山口：圈外本体无伤，圈内式神受伤，分散不再稀释伤害',()=>{
- const {f,K,u}=duel('jogo');f.cell=0;u.cell=20;u.pinUntil=f.r;
- const a=K.recruit('k_dog'),b=K.recruit('k_nue');a.cell=21;b.cell=22;
- f.pals=[a,b];const fire=K.foes[0].his.find(o=>o.n==='火山口');assert(fire);
- K.foes[0].his=[fire];const log=[];
- const solo=cloneF(f);solo.pals.pop();assert.equal(weigh(K,solo,0,fire),weigh(K,f,0,fire));
- const hp=f.hp;foeAct(K,f,0,'0',log);assert.equal(f.hp,hp);
- assert.deepEqual(log[0].hits.map(h=>h.p),[0,1]);
- const apart=cloneF(solo);apart.pals.push({...b,cell:35,hp:b.hpM});apart.foes[0].cd={};
- const out=[];foeAct(K,apart,0,'0',out);assert.deepEqual(out[0].hits.map(h=>h.p),[0]);
+test('漏瑚火山口锁格一轮，移出免伤，走入受伤，只扣一次咒力',()=>{
+ const {K,f,u}=duel('jogo');f.cell=14;u.cell=17;u.pinUntil=f.r;
+ const a=K.recruit('k_dog'),b=K.recruit('k_nue');a.cell=15;b.cell=19;f.pals=[a,b];
+ const fire=K.foes[0].his.find(o=>o.n==='火山口');K.foes[0].his=[fire];
+ const hp=f.hp,ce=u.ce,log=[];foeAct(K,f,0,'0',log);
+ assert.equal(log[0].hits.length,0);assert.equal(f.hp,hp);assert.equal(u.ce,ce-fire.cost);
+ const m=f.meteors[0];assert(m.vent);assert.equal(m.cell,15);assert.equal(m.due,f.r+1);
+ assert.equal(battleTiles.filter(j=>inStrike(m,j)).length,9);assert.equal(dangerCost(f,13),0);
+ assert.notEqual(enemyDecision(K,f,0).o,fire);
+ dropMeteors(K,f,log);assert.equal(log.length,1);
+ f.cell=13;a.cell=12;b.cell=14;f.r++;dropMeteors(K,f,log);
+ assert.equal(f.hp,hp);assert.equal(log.at(-1).ventCell,15);
+ assert.deepEqual(log.at(-1).hits.map(h=>h.p),[1]);assert(b.hp<b.hpM);
+ assert.equal(f.meteors.length,0);assert.equal(u.ce,ce-fire.cost);
+});
+test('火山口在角落可躲开，陨仍覆盖5×5',()=>{
+ const {K,f,u}=duel('jogo');u.cell=4;f.cell=0;u.pinUntil=f.r;
+ const fire=K.foes[0].his.find(o=>o.n==='火山口');K.foes[0].his=[fire];
+ const log=[],p=plans(K,f)[0];assert.deepEqual(p.zone,[0,1,6,7]);assert(p.delayed);
+ foeAct(K,f,0,undefined,log);f.cell=2;f.r++;dropMeteors(K,f,log);
+ assert.equal(log.at(-1).n,'火山口·落空');assert.equal(log.at(-1).hits.length,0);
+ assert.equal(battleTiles.filter(j=>inStrike({cell:14},j)).length,25);
+});
+test('失控魔虚罗不强制全体锁敌，旧队列也能优先击杀近身目标',()=>{
+ const {K,f,u}=duel('toji');f.wild=K.beast();f.wild.cell=0;u.cell=34;f.cell=35;f.hp=1;
+ assert(!lineup(f).some(t=>t.includes('>w')));assert.equal(enemyDecision(K,f,0,'w').to,undefined);
 });
 test('玩家火山口：预览与命中相同，切换目标重算，超距禁止释放',()=>{
  const {f,c,K,u}=duel('nanami','volcano');f.cell=12;u.cell=14;
