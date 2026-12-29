@@ -511,14 +511,53 @@ function apBlock(K, f, o) {
 }
 const submerged=f=>f.shadowRound!=null && f.shadowRound===f.r;
 const repliesLeft=f=>f.q.filter(t=>t[0]==='f' && f.foes[parseInt(t.slice(1),10)]?.hp>0).length;
+function oxLine(f,p,t,start=p.cell){
+  const dx=t.cell%6-start%6,dy=Math.floor(t.cell/6)-Math.floor(start/6);
+  if(dx&&dy&&Math.abs(dx)!==Math.abs(dy))return {wait:true,name:'未对齐直线'};
+  if(start===t.cell)return {wait:true,name:'目标占位'};
+  const delta=Math.sign(dx)+6*Math.sign(dy),cells=[];
+  for(let j=start+delta;j!==t.cell;j+=delta)cells.push(j);
+  const blocker=fieldUnits(f).find(a=>a.u!==p&&cells.includes(a.u.cell));
+  if(blocker)return {wait:true,name:blocker.name+'挡住了路线'};
+  return {cell:cells.at(-1),cells,wait:false,name:'直撞'};
+}
+function petRoute(f,p,t,m){
+  if(!contactMove(m)||cellGap(p.cell,t.cell)<=1)return {};
+  if(pinnedHere(f,p))return {off:'被束缚，无法靠近'};
+  if(p.stay)return {off:'留守中，点「允许跟进」'};
+  const allowance=walkAllowance(f,p),fee=+(p.movedRound===f.r);
+  if(m.n==='直撞'){
+    const direct=oxLine(f,p,t);
+    if(!direct.wait)return {line:direct.cells};
+    // 先找能直冲的起点，优先避开陨石，再选冲程长、绕行少的格子。
+    let best,score=-Infinity;
+    for(const [cell,n] of strideMap(f,p,allowance)){
+      const ray=oxLine(f,p,t,cell);
+      if(ray.wait)continue;
+      const rank=ray.cells.length*10-n-100*dangerCost(f,ray.cell??cell);
+      if(rank>score){score=rank;best={setup:cell,n,fee,line:ray.cells}}
+    }
+    return best||{off:direct.name+(allowance?'，换目标或下轮调整':'，本轮已无法对位')};
+  }
+  const route=walkPath(f,p,t);
+  if(!route)return {off:'通往目标的路被挡住'};
+  if(route.length>allowance)return {off:'差'+(route.length-allowance)+'格，本次最多走'+allowance+'格'};
+  return {setup:route.at(-1),n:route.length,fee};
+}
 function petOrders(K,f){
-  const choices=[];
+  const choices=[],t=aimAt(f);
   for(const i of packOf(f)){
-    const p=f.pals[i], token='p'+i;
+    const p=f.pals[i],token='p'+i;
     for(const m of K.pal(p)){
-      const path=approachPlan(f,p,aimAt(f),m),area=friendlyArea(f,p,m,path?.cell);
-      const off=!f.q.includes(token)?'本轮已行动':p.cd[m.id]>0?'冷却'+p.cd[m.id]+'次':area.reason?area.reason:path?.wait?(!walkAllowance(f,p)?'移动用尽':p.movedRound===f.r?'先移动再出招':p.stay?'留守中，距离不足':m.n==='直撞'?path.name:'请先靠近'):'';
-      choices.push({id:'pet_'+i+'_'+m.id,pet:i,move:m.id,n:m.n,d:m.d,off,wide:area.area,zone:[...(path?.cells||[]),...area.cells],range:m.n==="直撞"?"直线 · 增伤"+(12.5*(path?.cells?.length||0))+"%":area.label,count:area.hit.length,base:m.base,cd:m.cd||0,near:contactMove(m),step:path?.cell,ap:{cost:0},w:1});
+      const plan=petRoute(f,p,t,m),{setup,n=0,fee=0,line=[]}=plan;
+      const area=friendlyArea(f,p,m,line.at(-1)??setup);
+      const off=!f.q.includes(token)?'本轮已出手':p.cd[m.id]>0?'冷却还剩'+p.cd[m.id]+'次':plan.off||area.reason||(fee>apLeft(f)?'再移动需要1行动点':'');
+      const ox=m.n==='直撞',zone=off?[]:[...new Set([setup,...line,...area.cells].filter(x=>x!=null))];
+      const projected={...p,run:line.length},notes=[];
+      const damage=off||palStop(f,p,m,t)?0:Math.min(topOf(t),petDamage(K,f,projected,m,cloneU(t),notes,false,p.last));
+      choices.push({id:'pet_'+i+'_'+m.id,pet:i,move:m.id,n:m.n,d:m.d,off,wide:area.area,zone,
+        range:ox?'直冲'+line.length+'格 · 增伤'+(12.5*line.length)+'%':area.label,count:area.hit.length,
+        base:m.base,damage,link:notes.join('，'),cd:m.cd||0,near:contactMove(m),step:line.at(-1)??setup,setup,nSteps:n,line,ap:{cost:fee},w:1});
     }
   }
   return choices;
@@ -528,7 +567,13 @@ function commandPet(K,f,id,log){
   if(!cmd||submerged(f))throw Error('式神无法执行指令');
   const token='p'+cmd.pet;
   f.q.splice(f.q.indexOf(token),1);
-  f.pals[cmd.pet].command=cmd.move;
+  const pet=f.pals[cmd.pet];
+  if(cmd.setup!=null){
+    strideTo(f,pet,cmd.setup,cmd.nSteps);
+    f.ap=apLeft(f)-cmd.ap.cost;
+  }
+  if(cmd.setup!=null)pet.orderNote=(cmd.n==='直撞'?'对位':'靠近')+cmd.nSteps+'格'+(cmd.ap.cost?'（消耗1行动点）':'')+'，';
+  pet.command=cmd.move;
   return apFinish(K,f,log,false,true,[token]);
 }
 // 主动指挥从本轮队列取一次出手。未指挥的式神留到收尾。
@@ -730,18 +775,12 @@ const contactMove=o=>!!(o.base&&!o.dom&&!o.wide&&!o.world&&!o.call&&!o.heal&&!o.
 const pinnedHere=(f,u)=>u.pinUntil>=f.r;
 function approachPlan(f,u,t,o) {
   if(!contactMove(o)||cellGap(u.cell,t.cell)<=1)return null;
-  if(f.pals.includes(u)&&u.movedRound===f.r)return {wait:true,name:'请手动移动'};
-  if(!stepsLeft(f,u))return {wait:true,name:'步数用尽'};
   if(u.stay)return {wait:true,name:'留守'};
-  if(o.n==='直撞'){
-    const dx=t.cell%6-u.cell%6,dy=Math.floor(t.cell/6)-Math.floor(u.cell/6);
-    if(dx&&dy&&Math.abs(dx)!==Math.abs(dy))return {wait:true,name:'未对齐直线'};
-    if(pinnedHere(f,u))return {wait:true,name:'被束缚'};
-    const delta=Math.sign(dx)+6*Math.sign(dy),cells=[];
-    for(let i=u.cell+delta;i!==t.cell;i+=delta)cells.push(i);
-    if(fieldUnits(f).some(a=>cells.includes(a.u.cell)))return {wait:true,name:'冲锋受阻'};
-    return {cell:cells.at(-1),cells,wait:false,name:'直撞'};
-  }
+  if(pinnedHere(f,u))return {wait:true,name:'被束缚'};
+  if(o.n==='直撞'&&f.pals.includes(u))return oxLine(f,u,t);
+  if(f.pals.includes(u)&&u.movedRound===f.r)return {wait:true,name:'本轮已走位'};
+  if(!stepsLeft(f,u))return {wait:true,name:'步数用尽'};
+  if(o.n==='直撞')return oxLine(f,u,t);
   const path=pinnedHere(f,u)?null:walkPath(f,u,t);
   const reach=stepsLeft(f,u);
   return {cell:path?.[Math.min(path.length,reach)-1],wait:!path||path.length>reach,
@@ -1369,8 +1408,12 @@ function shadowLink(f, p, o, u, x) {
   if (p.hun && u.hp * 2 <= u.hpM) add(25, '浑的追猎');
   return 1 + bonus / 100;
 }
+function petDamage(K,f,p,o,u,x,lucky,last){
+  const key='p'+p.id+(p.hun||'')+o.id;
+  return Math.max(1, Math.round(o.base * (lucky ? SPARK : 1) * zeal(p, o, u) * elementScale(f, u, affinity(o, p)) * shadowLink(f, p, o, u, x) * (1 + .18 * (p.copy || 0)) * palRamp(p) * coreCrew(K, f) * adapted(u, key) * (o.id === last && p.core !== 'memory' ? .8 : 1) * heat(f) * (1 + .04 * u.crack) * takeBuff(u)));
+}
 function palAct(K, f, i, log, fall) {
-  const p = f.pals[i]; if (!fall && !palOk(f, i) || !foesUp(f).length) return; retarget(f); const o = fall?.o || palPick(K, f, p), fate = f.fate; f.fate = '';
+  const p = f.pals[i],orderNote=p.orderNote||'';delete p.orderNote; if (!fall && !palOk(f, i) || !foesUp(f).length) return; retarget(f); const o = fall?.o || palPick(K, f, p), fate = f.fate; f.fate = '';
   if(!fall){
   const path=palStride(f,p,aimAt(f),o);
   delete p.command;
@@ -1383,7 +1426,11 @@ function palAct(K, f, i, log, fall) {
   }
   if(path){
     if(o.n==='直撞')p.run=path.cells?.length||0;
-    if(path.cell!==undefined){strideTo(f,p,path.cell);}
+    if(path.cell!==undefined){
+      // 冲锋本身是技能，不重复扣除对位所用的移动或行动点。
+      if(o.n==='直撞')p.cell=path.cell;
+      else strideTo(f,p,path.cell);
+    }
     if(path.wait){
       if(p.stay){
         if(log)log.push({by:'pal',i,n:'留守',d:'守在原地，目标不在近战范围内',k:'ward',t:5,x:[],hits:[],pop:[],s:mark(f)});
@@ -1398,7 +1445,7 @@ function palAct(K, f, i, log, fall) {
   }
   const T = fall ? fall.area : aims(K, f, o,p), x = [], pop = [], nm = f.foes[T[0]].nm, lucky = !fall && BLACK.has(p.id) && swung(o) && !!K.dice && K.dice() < .06, hits = T.map(j => {
     const u = f.foes[j]; if (palStop(f, p, o, u)) { if (p.learn) p.turn++; return { i: j, v: 0, stop: 1 }; }
-    const key = 'p' + p.id + (p.hun || '') + o.id, v = Math.max(1, Math.round(o.base * (lucky ? SPARK : 1) * zeal(p, o, u) * elementScale(f, u, affinity(o, p)) * shadowLink(f, p, o, u, x) * (1 + .18 * (p.copy || 0)) * palRamp(p) * coreCrew(K, f) * adapted(u, key) * (o.id === (fall ? fall.last : p.last) && p.core !== 'memory' ? .8 : 1) * heat(f) * (1 + .04 * u.crack) * takeBuff(u))), w = o.n === EXOR && isFiend(u.id) ? bane(fate, v, u.hp) : v; if (ringOf(u)) learnt(ringOf(u), key, o.n); return { i: j, v: hurtFoe(u, w) };
+    const key = 'p' + p.id + (p.hun || '') + o.id, v = petDamage(K,f,p,o,u,x,lucky,fall?fall.last:p.last), w = o.n === EXOR && isFiend(u.id) ? bane(fate, v, u.hp) : v; if (ringOf(u)) learnt(ringOf(u), key, o.n); return { i: j, v: hurtFoe(u, w) };
   }); if (hits.every(h => h.stop)) x.push('可是停在了半空，没有碰到他'); if(!fall)p.last = o.id; if (fate && o.n === EXOR) judged(fate, hits.filter(h => !h.stop && isFiend(f.foes[h.i].id)).map(h => ['e-f' + h.i, f.foes[h.i].nm]), x, pop);
   const live = hits.filter(h => !h.stop && f.foes[h.i].hp > 0).map(h => h.i), they = l => l.length > 1 ? '他们' : f.foes[l[0]].nm, soft = (n, t) => { live.forEach(j => { f.foes[j].weak = Math.min(f.foes[j].weak, n); }); x.push(`${they(live)}下一招轻了${t}`); };
   if (live.length) {
@@ -1417,6 +1464,7 @@ function palAct(K, f, i, log, fall) {
   }
   palBuff(K, f, p, o, live, x, pop);
   if (isDoll(p)) { p.turns++; if (p.trait === 'twin' && f.r % 2 && p.dbl !== f.r) { p.dbl = f.r; f.q.unshift('p' + i); } }
+  const run=p.run||0;
   if(has(p,'k_ox')&&o.n==='直撞'){
     if(p.run)x.push('直线冲过'+p.run+'格，增伤'+(12.5*p.run)+'%');
     p.run=0;
@@ -1431,7 +1479,7 @@ function palAct(K, f, i, log, fall) {
   if (p.id === 'k_agito' && p.hp < p.hpM) { const d = Math.min(p.hpM - p.hp, Math.round(p.hpM * .1)); p.hp += d; x.push(`自己长回了${d}血`); }
   if (lucky || /黑闪/.test(o.n) && live.length) { const h = Math.min(p.hpM - p.hp, Math.round(p.hpM * SPARK_HP * 2)); p.hp += h; if (h) x.push(`血回了${h}`); }
   resolveElements(K, f, affinity(o, p), hits, x);
-  retarget(f); if (log) log.push({ by: 'pal', i, id: o.id, n: lucky ? '黑闪' : o.n, d: o.d.replace(/你/g, nm) + (lucky ? `，${spotOf(o)}上炸开了黑色的火花` : ''), k: lucky ? 'dark' : o.k, t: lucky ? 12 : o.t, x, hits, pop, s: mark(f) });
+  retarget(f); if (log) log.push({ by: 'pal', i, id: o.id, n: lucky ? '黑闪' : o.n, d: orderNote+(o.n==='直撞'?(run?'直冲'+run+'格（+'+12.5*run+'%）':'贴身撞击')+'，对'+nm+'造成'+(hits[0]?.v||0)+'点伤害':o.d.replace(/你/g,nm)) + (lucky ? `，${spotOf(o)}上炸开了黑色的火花` : ''), k: lucky ? 'dark' : o.k, t: lucky ? 12 : o.t, x, hits, pop, s: mark(f) });
 }
 // 退魔之剑转出来的结果写成一句话，再在眼睛上跳两个字
 const judged = (fate, L, x, pop) => { if (!L.length || fate === 'plain') return; const nm = listOf(L.map(l => l[1])); x.push(fate === 'slay' ? `剑身上的正能量灌了进去，${nm}当场散成了灰` : `剑身上的正能量烧穿了${nm}`); L.forEach(l => pop.push([l[0], fate === 'slay' ? '秒杀' : '重创'])); };
@@ -1885,8 +1933,7 @@ function suggestPet(K,f){
     if(a.off)continue;
     const p=f.pals[a.pet],m=K.pal(p).find(q=>q.id===a.move);
     if(palStop(f,p,m,t)&&!p.learn)continue;
-    const score1=m.base*elementScale(f,t,affinity(m,p))*zeal(p,m,t)
-      *(p.last===m.id ? .8:1)*(1+.5*(a.count-1))
+    const score1=a.damage*(a.ap.cost ? .65 : 1)*(1+.5*(a.count-1))
       *(has(p,'k_nue')&&!t.shocked&&repliesLeft(f)?2:1)
       *(has(p,'k_elephant')&&!(t.wetUntil>=f.r)&&inPack(f,'k_nue')?3:1);
     if(score1>score){best=a;score=score1}

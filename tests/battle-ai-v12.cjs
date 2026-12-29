@@ -156,8 +156,9 @@ test('贯牛只能直冲，身前阻挡时不能绕路',()=>{
  const {f,K,u}=duel();const p=K.recruit('k_ox');p.cell=12;f.cell=0;f.pals=[p];f.q.unshift('p0');
  const ox=()=>petOrders(K,f).find(a=>a.n==='直撞');
  u.cell=16;assert.deepEqual(ox().zone,[13,14,15,16]);assert(ox().range.includes('37.5%'));
- u.cell=10;assert.equal(ox().off,'未对齐直线');u.cell=16;
- const d=K.recruit('k_dog');d.cell=14;f.pals.push(d);assert.equal(ox().off,'冲锋受阻');
+ u.cell=10;assert.equal(oxLine(f,p,u).name,'未对齐直线');
+ assert(!ox().off);assert(ox().setup!=null);u.cell=16;
+ const d=K.recruit('k_dog');d.cell=14;f.pals.push(d);assert(oxLine(f,p,u).wait);assert(!ox().line.includes(14));
  f.pals.pop();const log=[];commandPet(K,f,ox().id,log);assert.equal(p.cell,15);assert(log[0].x.some(t=>t.includes('37.5%')));
 });
 test('圆鹿治疗限周围两格',()=>{
@@ -166,6 +167,25 @@ test('圆鹿治疗限周围两格',()=>{
   const hp=f.hp;commandPet(K,f,petOrders(K,f).find(a=>a.n==='鹿角').id,[]);
   assert.equal(f.hp>hp,cell===14);
  }
+});
+test('手动走位后仍能直撞，预览与落点、伤害一致',()=>{
+ const {c,K,f,u}=duel();const p=K.recruit('k_ox');p.cell=6;f.cell=0;u.cell=16;f.pals=[p];f.q.unshift('p0');
+ const before=f.ap;doMove(c,'walk_p0_12');
+ const ox=petOrders(kit(c),f).find(a=>a.n==='直撞');assert(!ox.off);assert.equal(ox.ap.cost,0);
+ const hp=u.hp;doMove(c,ox.id);assert.equal(f.ap,before);assert.equal(p.cell,15);assert.equal(hp-u.hp,Math.min(hp,ox.damage));
+});
+test('贯牛一键对位后直撞，禁止越过障碍和束缚',()=>{
+ const {K,f,u}=duel();const p=K.recruit('k_ox');p.cell=12;f.cell=0;u.cell=10;f.pals=[p];f.q.unshift('p0');
+ const ox=()=>petOrders(K,f).find(a=>a.n==='直撞');
+ p.pinUntil=f.r;assert.match(ox().off,/束缚/);delete p.pinUntil;
+ const preview=ox(),before=f.ap;assert(preview.setup!=null);assert(preview.line.length);
+ commandPet(K,f,preview.id,[]);assert.equal(p.cell,preview.step);assert.equal(f.ap,before);
+ assert.equal(ox().off,'本轮已出手');
+});
+test('玉犬第二次走位随指令结算，扣一点后确实咬到目标',()=>{
+ const {c,K,f,u}=duel();const p=K.recruit('k_dog');p.cell=7;f.cell=0;u.cell=16;f.pals=[p];f.q.unshift('p0');
+ doMove(c,'walk_p0_14');const before=f.ap,cmd=petOrders(kit(c),f).find(a=>a.n==='撕咬');
+ assert.equal(cmd.ap.cost,1);assert(!cmd.off);const hp=u.hp;doMove(c,cmd.id);assert.equal(f.ap,before-1);assert(u.hp<hp);assert.equal(p.cell,cmd.setup);
 });
 console.log(count+' checks');
 })();
