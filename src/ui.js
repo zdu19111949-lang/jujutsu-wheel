@@ -357,7 +357,7 @@ function paintBattleTiles(stage,grid,danger,round){
   if(art.dataset.stamp===key)return;
   art.dataset.stamp=key;
   art.innerHTML='<svg viewBox="0 0 '+gridN+' '+gridN+'" fill="none" aria-hidden="true">'+
-    danger.map((m,j)=>craterArt(m,round,j)).join('')+boardArt+'</svg>';
+    danger.map((m,j)=>craterArt(m,round,j)).join('')+'<g class="street-grid">'+boardArt+'</g></svg>';
 }
 function stepGlyph(from,to){
   const [x,y]=gridPoint(from),[u,v]=gridPoint(to);
@@ -1783,6 +1783,106 @@ function boardRect(w,h,foot){
   const side=tile*6+15;
   return {side,left:Math.floor((w-side)/2),top:lead+34+Math.floor((avail-side)/2)};
 }
+// 天平胜宝四年 · 守大佛。门楣和南门外的石铺地共用棋盘基准。
+function southGate(g,w,h,left,top,size,lead){
+  const ink='#18141b',red='#9c3926',ochre='#db9651',gold='#ffdf91';
+  const rect=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(x,y,a,b)};
+  const disk=(x,y,r,c)=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=c;g.fill()};
+  const line=(x,y,X,Y,c,n=1)=>{g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.lineWidth=n;g.strokeStyle=c;g.stroke()};
+  const shape=(d,c)=>{g.fillStyle=c;g.fill(new Path2D(d))};
+  const ring=(r,c,n)=>{g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.lineWidth=n;g.strokeStyle=c;g.stroke()};
+  let seed=752;
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+  rect(0,0,w,h,ink);
+  g.save();
+  const roof=Math.max(16,top-lead-55);
+  g.beginPath();g.rect(0,lead,w,roof);g.clip();
+  g.translate(w/2,lead);g.scale(Math.min(w/400,roof/78),roof/80);
+  rect(-1600,0,3200,84,'#56272a');
+  rect(-133,0,266,82,'#dd8643');
+  for(let i=0;i<10;i++)rect(-130,5+i*6,260,2,'#f8ad51');
+  g.save();g.translate(0,52);
+  disk(0,0,59,'#a14a2c');disk(0,0,55,gold);
+  for(let i=0;i<48;i++){
+    g.rotate(Math.PI/24);line(0,38,0,51,'#bf642c',1);
+    if(i%2)disk(0,48,1.6,'#bf642c');
+  }
+  ring(43,'#c97031',1.7);ring(37,'#a64f26',2);
+  disk(0,-32,5,ink);disk(0,-18,13,ink);
+  shape('M-12 -19H12L10 0L7 3V7Q34 10 43 30H-43Q-35 11 -7 7V3L-10 0Z',ink);
+  for(const sign of [-1,1]){
+    g.save();g.scale(sign,1);
+    shape('M9 -14Q18 -19 13 -5Q12 4 9 1Z',ink);
+    shape('M1 -9Q6 -8 9 -11Q7 -7 1 -9Z',ochre);
+    shape('M10 9L26 15L32 22L13 13Z','#70342c');
+    g.restore();
+  }
+  disk(0,-14,1.1,gold);
+  g.restore();
+  for(const sign of [-1,1]){
+    g.save();g.scale(sign,1);
+    for(let x=103;x<900;x+=87){
+      rect(x,0,25,83,ink);rect(x+4,0,15,81,red);rect(x+5,0,2,80,ochre);
+      for(let j=0;j<3;j++){
+        rect(x-18+j*5,j*6,60-j*10,6,ink);rect(x-14+j*5,1+j*6,51-j*10,2,red);
+      }
+      rect(x,19,24,3,ochre);rect(x,67,25,5,ink);
+      for(let j=0;j<6;j++)rect(x+28+9*j,6,3,74,ink);
+    }
+    shape('M65 0H106V15H89V10H77Z',ink);
+    rect(76,0,2,29,ink);rect(67,26,20,4,ink);
+    rect(69,29,16,22,ink);rect(71,30,12,17,gold);rect(76,30,2,17,'#d25b25');
+    rect(67,48,20,3,ink);rect(76,51,2,7,ink);rect(75,57,4,6,red);
+    rect(40,72,600,8,ink);rect(46,64,600,3,ink);
+    for(let j=50;j<600;j+=21)rect(j,61,4,17,ink);
+    g.restore();
+  }
+  g.restore();
+  g.save();g.translate(left,top);g.scale(size/600,size/600);
+  // 两侧朱漆栏杆。没有障碍物，全部三十六格可用。
+  for(const sign of [-1,1]){
+    g.save();if(sign<0){g.translate(600,0);g.scale(-1,1)}
+    rect(-700,-16,700,660,'#332124');
+    for(let x=-42;x>-700;x-=36)rect(x,-16,2,660,'#21191c');
+    rect(-29,-15,16,660,'#842f21');rect(-24,-15,3,660,ochre);
+    for(let y=0;y<=600;y+=100){
+      rect(-35,y-13,25,26,ink);rect(-32,y-10,19,20,red);
+      disk(-22,y,7,ink);disk(-22,y,4,ochre);
+    }
+    g.restore();
+  }
+  rect(-700,610,2000,8,"#782c20");rect(-700,611,2000,2,ochre);
+  for(let x=0;x<=600;x+=50){rect(x-8,618,16,23,"#4c2424");rect(x-11,617,22,5,red)}
+  rect(-7,-7,614,614,ochre);rect(-5,-5,610,610,ink);
+  for(let j=0;j<6;j++)for(let i=0;i<6;i++){
+    const x=i*100,y=j*100;
+    rect(x+1,y+1,98,98,['#3b3434','#413835','#393334','#423936'][Math.floor(rand()*4)]);
+    rect(x+3,y+2,94,1.5,'#8c7359');rect(x+2,y+3,1,94,'#776452');
+    for(let a=0;a<45;a++)rect(x+rand()*92+2,y+rand()*95+2,rand()*6,1,a%2?'#ead9aa12':'#120e1226');
+  }
+  g.save();g.translate(300,300);
+  ring(147,'#be8b4744',2);ring(141,'#be8b4744',1);
+  for(let j=0;j<16;j++){
+    g.rotate(Math.PI/8);
+    shape('M0 135Q-39 95 0 39Q39 95 0 135ZM0 129Q30 94 0 48Q-30 94 0 129Z','#d9aa6044');
+    disk(0,33,3,'#c7975459');
+  }
+  ring(23,'#e6b87344',3);g.restore();
+  for(let x=0;x<=600;x+=100)for(let y=0;y<=600;y+=100){
+    g.save();g.translate(x,y);g.rotate(Math.PI/4);rect(-4,-4,8,8,'#d0aa6c');rect(-2,-2,4,4,ink);g.restore();
+  }
+  for(let j=0;j<46;j++){
+    g.save();const edge=rand()*600,depth=rand()**3*72;
+    g.translate(...[[edge,depth],[600-depth,edge],[edge,600-depth],[depth,edge]][j%4]);
+    g.rotate(rand()*6.28);shape('M-6 0Q-1 -6 7 0Q1 5 -6 0Z',j%2?'#d1934a':'#a34b30');g.restore();
+  }
+  g.restore();
+}
+
+function isSouthGate(c){
+  const st=c?.st;
+  return st?.sim?c.battleScene==='southGate':st?.path?.[st.i]==='nara2'&&st.ev?.id==='n8';
+}
 function nightStreet(){
   const stage=$('stage');
   let road=$('night-street');
@@ -1790,6 +1890,12 @@ function nightStreet(){
     const style=document.createElement('style');
     style.textContent=`
       #stage.fight{background:#080e16}
+      #stage.fight.south-gate:not(.inside) .board-ink{background:none;box-shadow:none}
+      #stage.fight.south-gate:not(.inside) .board-ink .street-grid{display:none}
+      #stage.fight.south-gate:not(.inside) .mapline{background:#231919;border-color:#96663c}
+      @media(max-width:919px){
+        #stage.fight.south-gate:not(.bout){height:clamp(436px,min(100vw + 216px,72svh),790px)}
+      }
       @media(max-width:919px){
         #stage.fight:not(.bout){height:clamp(398px,min(100vw + 135px,66svh),720px);min-height:398px}
       }
@@ -1820,16 +1926,21 @@ function nightStreet(){
     document.head.append(style);
     road=document.createElement('canvas');road.id='night-street';road.setAttribute('aria-hidden','true');stage.prepend(road);
   }
+  const gate=isSouthGate(now?.c);
+  stage.classList.toggle('south-gate',gate);
   const w=stage.clientWidth,h=stage.clientHeight,d=Math.min(2,devicePixelRatio||1);
   const foot=innerWidth>=920?60:46;
-  if(!w||h<160||road.dataset.size===[w,h,d,foot].join())return;
-  const {side,left,top}=boardRect(w,h,foot);
+  if(!w||h<160||road.dataset.size===[w,h,d,foot,gate].join())return;
+  const extra=gate?Math.min(108,Math.max(40,Math.floor((h-330)*.30))):0;
+  const {side,left,top:baseTop}=boardRect(w,h-extra,foot),top=baseTop+extra;
   stage.style.setProperty('--board-left',left+'px');
   stage.style.setProperty('--board-top',top+'px');
   stage.style.setProperty('--board-size',side+'px');
-  road.dataset.size=[w,h,d,foot].join();road.width=Math.round(w*d);road.height=Math.round(h*d);
+  road.dataset.size=[w,h,d,foot,gate].join();road.width=Math.round(w*d);road.height=Math.round(h*d);
   const g=road.getContext('2d'),sx=(side+3)/6,sy=sx;
-  g.scale(d,d);g.fillStyle='#101b25';g.fillRect(0,0,w,h);
+  g.scale(d,d);
+  if(gate){southGate(g,w,h,left-1.5,top+21.5,side+3,foot===60?78:62);return}
+  g.fillStyle='#101b25';g.fillRect(0,0,w,h);
   g.save();g.translate(left-1.5,top+21.5);g.scale(sx,sy);
   let seed=371;
   const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
