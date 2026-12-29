@@ -2463,7 +2463,7 @@ const SHIKI = [
   { id: 'k_hare', tg: '复制', tr: '复制', n: '脱兔', t: 6, lv: -1.4, p: 1.05, hp: 0.9, c: 1.3, bait: 1, say: '你合上双手，几千只兔子从影子里涌了出来，挡在你前面', job: '每出一次手自我复制一倍，最多五层，一层多一成八的伤害，血也垫厚补回；单体的一击最多打掉它四分之一的血', d: '你刚合上双手，成千上万只兔子从影子里涌了出来，转眼就把你埋在了下面。你得从兔子堆里找出打头的那一只。', win: '打头的兔子被你揪着耳朵拎了起来，剩下的全钻回了影子里。' },
   { id: 'k_elephant', tg: '大水', tr: '大水', n: '满象', t: 8, lv: .2, p: 1.8, hp: 0.7, c: 2.1, say: '你合上双手，满象带着水从半空砸了下来', job: '每次出手都冲到所有对手，让他们下一招轻一成半。有它在场，对手的火只剩一半威力', d: '满象一出来就把半个山谷灌成了湖。你踩着水往它身上爬，鼻子又卷过来一道水柱。', win: '满象慢慢跪了下来，把灌满山谷的水又吸了回去。' },
   { id: 'k_deer', tg: '反转', tr: '反转', n: '圆鹿', t: 9, lv: 0, p: 1.2, hp: 0.6, c: 2.2, say: '你合上双手，圆鹿从影子里走了出来，角上亮着光', job: '每次出手治疗周围2格内的你和一名伤势最重的队友，分别回复5%和20%生命。有它在场，对手的术式轻一成半', d: '圆鹿站在影子中间，你打在它身上的伤转眼就长好了，打过去的咒力也被它的光冲散了一半。', win: '圆鹿低下头，拿鹿角碰了碰你的伤口，血当场就止住了。' },
-  { id: 'k_ox', tg: '直冲', tr: '直冲', n: '贯牛', t: 9, lv: .4, p: 1.95, hp: 0.52, c: 2, say: '你合上双手，贯牛从影子里冲了出来', job: '直撞只能沿横、竖、斜线冲锋，途中不能有人。冲过1至4格，依次增伤25%、50%、100%、200%。直撞击退1格，甩头击退2格', d: '贯牛只会走直线，可是跑得越远撞得越重。它退到山谷另一头，低下头朝你冲了过来。', win: '贯牛一头撞塌了半面山壁，被你按住牛角拦了下来，喘着粗气认了主人。' },
+  { id: 'k_ox', tg: '直冲', tr: '直冲', n: '贯牛', t: 9, lv: .4, p: 1.95, hp: 0.52, c: 2, say: '你合上双手，贯牛从影子里冲了出来', job: '直撞只能沿横、竖、斜线冲锋，途中不能有人。冲过1至4格，依次增伤25%、50%、100%、300%。直撞击退1格，甩头击退2格', d: '贯牛只会走直线，可是跑得越远撞得越重。它退到山谷另一头，低下头朝你冲了过来。', win: '贯牛一头撞塌了半面山壁，被你按住牛角拦了下来，喘着粗气认了主人。' },
   { id: 'k_tiger', tg: '猎伤', tr: '猎伤', n: '虎葬', t: 10, lv: .8, p: 2, hp: 0.6, c: 2.6, say: '你合上双手，虎葬从影子里扑了出来', job: '对手剩的血越少，它扑得越狠，最多重六成', d: '虎葬从影子里走出来的时候，连玉犬都夹起了尾巴。它绕着你走了一圈，扑了上来。', win: '虎葬舔了舔爪子，趴在了你脚边。十种式神里，只剩最后一种还没有听过你的话。' },
   { id: 'mahoraga', tg: '适应', tr: '适应', n: '魔虚罗', t: 12, c: 7, job: '没见过的招一次最多打掉它三成血，再挨同一招就只剩四成威力，越往后越轻。每挨一下法阵就转一格，它回一成血，出手再重一成。只有开不受这个限制。退魔之剑砍中咒灵要转一次盘，小概率当场秒杀，运气一般也可能重创' },
   // 四种式神的影子叠在一起才叫得出来
@@ -7080,7 +7080,7 @@ function apBlock(K, f, o) {
 }
 const submerged=f=>f.shadowRound!=null && f.shadowRound===f.r;
 const repliesLeft=f=>f.q.filter(t=>t[0]==='f' && f.foes[parseInt(t.slice(1),10)]?.hp>0).length;
-const oxBonus=steps=>steps>0?25*2**(steps-1):0;
+const oxBonus=steps=>steps===4?300:steps>0?25*2**(steps-1):0;
 function oxPush(f,p,target,origin,move){
   const tx=target.cell%6,ty=Math.floor(target.cell/6);
   const dx=Math.sign(tx-origin%6),dy=Math.sign(ty-Math.floor(origin/6));
@@ -7459,13 +7459,13 @@ function newFight(c, id, e, crew = []) {
   const f = { id, ap:6, apMax:6, thin: thin * thin, F: foes[0].F + .3 * crew.length, big: !!e.big, kill: e.kill ?? 1, r: 1, n: crew.length ? Math.max(2, n) : n, first: ambushed ? 'foe' : 'me', at: 0, foes, pals, q: [], hpM, hp: Math.round(hpM * (c.st.hurt ? .75 : 1)), ceM, ce: ceM,
     burn: 0, dom: 0, domS: 0, ward: 0, guard: 1, rise: 1, fguard: 1, zone: 0, arm: '', hold: 0, amp: 0, daze: 0, dazed: 0, wild: null, last: '', streak: 0, heals: 0, fix: 0, took: 0, amber: 0, dash: 0, keep: 0, multi: castsFor(c), chain: '', scale: 0, slit: 0, bag: bleeds(c) ? bagOf(c) : 0, make: bleeds(c) && lv ? clamp(Math.floor(lv / 3), 1, 5) : 0, saves: (lv >= 14 ? 2 : lv >= 10 ? 1 : 0) + (relicOf(c, 'ward') ? 1 : 0), shield: relicOf(c, 'ward')?.n || '', honed: 0, raged: 0, aegis: 0, lift: -1, liftN: 0, risen: 0, used: {}, cd: {}, fav: {}, flash: 0, hist: [], log: [] };
   if (two) { f.two = 1; f.r0 = 0; f.ten = foes[0].tn ? 1 : 0; }
-  // 单独挑战魔虚罗，预留一条完整的六格冲锋线。宿傩战和己方式神沿用各自规则。
+  // 单独挑战魔虚罗从中场出发，需引敌至边线才能打满直撞。宿傩战和己方式神沿用各自规则。
   if(id==='mahoraga'&&ids.length===1){
     const boss=foes[0];
-    boss.hpM=Math.round(boss.hpM*.45);
-    boss.hp=Math.max(1,Math.round(boss.hp*.45));
+    boss.hpM=Math.round(boss.hpM*.44);
+    boss.hp=Math.max(1,Math.round(boss.hp*.44));
     boss.regrow=true;
-    boss.cell=17;
+    boss.cell=15;
   }
   settleCells(f); f.q = lineup(f); return f;
 }
@@ -8433,7 +8433,7 @@ function arise(K, f, log) {
 // 两轮之间喘口气，能缓回来一点咒力
 // 轻伤迅速修复，重伤时受残存躯体限制。按整轮触发，不随敌方行动次数增加。
 const wheelHeal = u => !u.regrow||u.hp<=0||u.off ? 0 :
-  Math.min(u.hpM-u.hp, Math.round(u.hpM*(u.hp*5<2*u.hpM ? .12 : .40)));
+  Math.min(u.hpM-u.hp, Math.round(u.hpM*(u.hp*5<2*u.hpM ? .25 : .60)));
 const BREATH = .08, LAST = 15, endOf = f => f.two && !f.foes[0].off ? 99 : LAST + (f.r0 || 0);
 function bell(K, f, log) {
   dropMeteors(K,f,log);
@@ -8820,7 +8820,7 @@ function startFight(c, id) {
   const f = st.fight = newFight(c, id, e, crew), B = e.kill === 0 ? '' : st.buff;
   brawl(c, f); for (const r of coresOf(c)) if (r.start && r.on === 'me') stackUp(f, null, r, r.start); if (B) { st.buff = ''; if (B === 'hp') { f.hpM = Math.round(f.hpM * 1.12); f.hp = Math.round(f.hp * 1.12); } if (B === 'ce') f.ce = f.ceM = Math.round(f.ceM * 1.15); if (B === 'atk') f.rise = 1.4; } f.s0 = mark(f);
   if (!e.rite) note(c, say1(c, new Set(e.foe).size > 1 ? [...TALK.meet, ...TALK.first] : TALK.meet).replace('{f}', gangName(c, [id, ...crew])) + (f.pals.length ? `${listOf(f.pals.map(p => p.nm))}站在你身边。` : ''));
-  if(f.foes.some(u=>u.regrow))note(c,'魔虚罗轮末回40%最大生命。压到40%以下只回12%。须在15轮内击倒。');
+  if(f.foes.some(u=>u.regrow))note(c,'魔虚罗轮末回60%最大生命，压到40%以下只回25%。把它引到边线，给贯牛留出整条冲锋线。须在15轮内击倒。');
   const wall = f.foes.find(u => u.wall), wheel = f.foes.find(u => u.learn && !u.off);
   if (wall) note(c, `${wall.nm}的无下限一直撑着。可以等他熔断，或用领域必中、展延近战及破术攻击。`); if (wheel) note(c, '魔虚罗会适应。式神同类攻击第二击减伤60%，第三击起免疫，分身也算。' + (c.kind.id === 'curse' ? '它的退魔之剑专克咒灵，砍中你要转一次盘。' : ''));
   if (f.two) note(c, f.ten ? '宿傩头上悬着法阵，挨过的招再打就没那么疼。魔虚罗活着的话，他换回原身以后还能接着用十种影法术。' + (c.kind.id === 'curse' ? '退魔之剑专克咒灵，砍中你要转一次盘。' : '') : '魔虚罗已经被五条悟的茈打碎了，别的式神他还叫得出来。他还会换回原身再打一场。');
@@ -10339,7 +10339,7 @@ function deck() {
     row.innerHTML='<b>'+label+' · 法轮 '+q.g+' 转</b><span>'+esc(adaptationText(q))+'</span>';
     if(unit.regrow){
       const h=wheelHeal(unit);
-      row.querySelector('span').textContent=(unit.hp*5<unit.hpM*2?'重伤 · ':'')+(h?'轮末 +'+h+' → '+(unit.hp+h)+' 血':'轮末回40%')+' · '+(Math.ceil(unit.hpM*.4)-1)+'血及以下回12%'+' · '+adaptationText(q);
+      row.querySelector('span').textContent=(unit.hp*5<unit.hpM*2?'重伤 · ':'')+(h?'轮末 +'+h+' → '+(unit.hp+h)+' 血':'轮末回60%')+' · '+(Math.ceil(unit.hpM*.4)-1)+'血及以下回25%'+' · '+adaptationText(q);
     }
     bar.append(row);
   }
@@ -10356,7 +10356,7 @@ function deck() {
         const route=ox?(o.nSteps?'自动走'+o.nSteps+'格到「起」 → ':'')+(charge?'直冲'+charge+'格，增伤'+oxBonus(charge)+'%':'贴身撞击，无助跑加成'):
           p.id==='mahoraga'?(o.nSteps?'自动走'+o.nSteps+'格 → ':'')+(o.wide?'周身1格 · 命中'+o.count+'人':'相邻单体'):
           o.nSteps?'自动走'+o.nSteps+'格 → 攻击':o.near?'贴身攻击':o.range+(o.wide?' · 覆盖'+o.count+'人':'');
-        const effect=p.id==='mahoraga'?({退魔之剑:'正能量斩击，对咒灵触发判定',重拳:'将目标向后打退1格',横扫:'扫过身边八格，不伤友军'}[o.n]||''):ox?'助跑越远越强，目标被束缚时再加35%':o.n==='甩头'?'最多顶开2格，给直撞留出助跑距离':
+        const effect=p.id==='mahoraga'?({退魔之剑:'正能量斩击，对咒灵触发判定',重拳:'将目标向后打退1格',横扫:'扫过身边八格，不伤友军'}[o.n]||''):ox?'引到边线，清空冲锋路线。直冲4格伤害×4，束缚再加35%':o.n==='甩头'?'最多顶开2格，给直撞留出助跑距离':
           p.dog&&!p.hun?'黑白交替攻击同一目标 +20%':p.hun?'半血以下追猎 +25%':
           p.id==='k_nue'?'雷击，浸湿增伤40%':p.id==='k_elephant'?'浸湿，削弱目标下一招':
           p.id==='k_toad'&&/舌/.test(o.n)?'拉近并束缚，保护本体':
@@ -10996,7 +10996,7 @@ function unitPage(i, pal) {
   }
   if(u.id==='mahoraga'){
     B.push(['退魔之剑','相邻单体，对咒灵触发正能量判定'],['重拳','相邻单体，击退1格'],['横扫','攻击周身八格的敌人']);
-    if(u.regrow)B.push(['肉身再生','轮末回复最大生命的40%，剩余生命低于40%时只回12%。15轮内必须击倒。']);
+    if(u.regrow)B.push(['肉身再生','轮末回复最大生命的60%，剩余生命低于40%时只回25%。15轮内必须击倒。']);
     for(const [name,pct] of wheelOf(u)?.l||[])B.push(['适应 · '+name,pct===101?'免疫':pct>=100?'已适应':'伤害降低'+pct+'%']);
   }
   if (!pal) buffShow(u.bf).forEach(o => B.push([o.n, `还剩${o.r}轮，${o.d}`])); const r = pal ? FART[u.id] : fartOf(u.id); if (r) B.push([r.n, fartTell(r) + (u.fc ? `，现在${u.fc}层` : '')]);

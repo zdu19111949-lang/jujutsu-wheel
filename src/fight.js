@@ -525,7 +525,7 @@ function apBlock(K, f, o) {
 }
 const submerged=f=>f.shadowRound!=null && f.shadowRound===f.r;
 const repliesLeft=f=>f.q.filter(t=>t[0]==='f' && f.foes[parseInt(t.slice(1),10)]?.hp>0).length;
-const oxBonus=steps=>steps>0?25*2**(steps-1):0;
+const oxBonus=steps=>steps===4?300:steps>0?25*2**(steps-1):0;
 function oxPush(f,p,target,origin,move){
   const tx=target.cell%6,ty=Math.floor(target.cell/6);
   const dx=Math.sign(tx-origin%6),dy=Math.sign(ty-Math.floor(origin/6));
@@ -904,13 +904,13 @@ function newFight(c, id, e, crew = []) {
   const f = { id, ap:6, apMax:6, thin: thin * thin, F: foes[0].F + .3 * crew.length, big: !!e.big, kill: e.kill ?? 1, r: 1, n: crew.length ? Math.max(2, n) : n, first: ambushed ? 'foe' : 'me', at: 0, foes, pals, q: [], hpM, hp: Math.round(hpM * (c.st.hurt ? .75 : 1)), ceM, ce: ceM,
     burn: 0, dom: 0, domS: 0, ward: 0, guard: 1, rise: 1, fguard: 1, zone: 0, arm: '', hold: 0, amp: 0, daze: 0, dazed: 0, wild: null, last: '', streak: 0, heals: 0, fix: 0, took: 0, amber: 0, dash: 0, keep: 0, multi: castsFor(c), chain: '', scale: 0, slit: 0, bag: bleeds(c) ? bagOf(c) : 0, make: bleeds(c) && lv ? clamp(Math.floor(lv / 3), 1, 5) : 0, saves: (lv >= 14 ? 2 : lv >= 10 ? 1 : 0) + (relicOf(c, 'ward') ? 1 : 0), shield: relicOf(c, 'ward')?.n || '', honed: 0, raged: 0, aegis: 0, lift: -1, liftN: 0, risen: 0, used: {}, cd: {}, fav: {}, flash: 0, hist: [], log: [] };
   if (two) { f.two = 1; f.r0 = 0; f.ten = foes[0].tn ? 1 : 0; }
-  // 单独挑战魔虚罗，预留一条完整的六格冲锋线。宿傩战和己方式神沿用各自规则。
+  // 单独挑战魔虚罗从中场出发，需引敌至边线才能打满直撞。宿傩战和己方式神沿用各自规则。
   if(id==='mahoraga'&&ids.length===1){
     const boss=foes[0];
-    boss.hpM=Math.round(boss.hpM*.45);
-    boss.hp=Math.max(1,Math.round(boss.hp*.45));
+    boss.hpM=Math.round(boss.hpM*.44);
+    boss.hp=Math.max(1,Math.round(boss.hp*.44));
     boss.regrow=true;
-    boss.cell=17;
+    boss.cell=15;
   }
   settleCells(f); f.q = lineup(f); return f;
 }
@@ -1878,7 +1878,7 @@ function arise(K, f, log) {
 // 两轮之间喘口气，能缓回来一点咒力
 // 轻伤迅速修复，重伤时受残存躯体限制。按整轮触发，不随敌方行动次数增加。
 const wheelHeal = u => !u.regrow||u.hp<=0||u.off ? 0 :
-  Math.min(u.hpM-u.hp, Math.round(u.hpM*(u.hp*5<2*u.hpM ? .12 : .40)));
+  Math.min(u.hpM-u.hp, Math.round(u.hpM*(u.hp*5<2*u.hpM ? .25 : .60)));
 const BREATH = .08, LAST = 15, endOf = f => f.two && !f.foes[0].off ? 99 : LAST + (f.r0 || 0);
 function bell(K, f, log) {
   dropMeteors(K,f,log);
@@ -2265,7 +2265,7 @@ function startFight(c, id) {
   const f = st.fight = newFight(c, id, e, crew), B = e.kill === 0 ? '' : st.buff;
   brawl(c, f); for (const r of coresOf(c)) if (r.start && r.on === 'me') stackUp(f, null, r, r.start); if (B) { st.buff = ''; if (B === 'hp') { f.hpM = Math.round(f.hpM * 1.12); f.hp = Math.round(f.hp * 1.12); } if (B === 'ce') f.ce = f.ceM = Math.round(f.ceM * 1.15); if (B === 'atk') f.rise = 1.4; } f.s0 = mark(f);
   if (!e.rite) note(c, say1(c, new Set(e.foe).size > 1 ? [...TALK.meet, ...TALK.first] : TALK.meet).replace('{f}', gangName(c, [id, ...crew])) + (f.pals.length ? `${listOf(f.pals.map(p => p.nm))}站在你身边。` : ''));
-  if(f.foes.some(u=>u.regrow))note(c,'魔虚罗轮末回40%最大生命。压到40%以下只回12%。须在15轮内击倒。');
+  if(f.foes.some(u=>u.regrow))note(c,'魔虚罗轮末回60%最大生命，压到40%以下只回25%。把它引到边线，给贯牛留出整条冲锋线。须在15轮内击倒。');
   const wall = f.foes.find(u => u.wall), wheel = f.foes.find(u => u.learn && !u.off);
   if (wall) note(c, `${wall.nm}的无下限一直撑着。可以等他熔断，或用领域必中、展延近战及破术攻击。`); if (wheel) note(c, '魔虚罗会适应。式神同类攻击第二击减伤60%，第三击起免疫，分身也算。' + (c.kind.id === 'curse' ? '它的退魔之剑专克咒灵，砍中你要转一次盘。' : ''));
   if (f.two) note(c, f.ten ? '宿傩头上悬着法阵，挨过的招再打就没那么疼。魔虚罗活着的话，他换回原身以后还能接着用十种影法术。' + (c.kind.id === 'curse' ? '退魔之剑专克咒灵，砍中你要转一次盘。' : '') : '魔虚罗已经被五条悟的茈打碎了，别的式神他还叫得出来。他还会换回原身再打一场。');

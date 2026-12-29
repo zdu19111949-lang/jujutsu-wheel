@@ -219,7 +219,7 @@ test('贯牛甩头击退与预览一致，受阻停止，直撞接续助跑',()=
   assert.equal(next[0].hits[0].v,ox.damage);
   assert.equal(u.cell,end+(end===15?1:end===28?7:0));
  }
- assert.deepEqual([0,1,2,3,4,5].map(oxBonus),[0,25,50,100,200,400]);
+ assert.deepEqual([0,1,2,3,4,5].map(oxBonus),[0,25,50,100,300,400]);
 });
 test('潜影状态随回合写入回放，现身后解除',()=>{
  const {f}=duel();assert(!mark(f).submerged);
@@ -230,8 +230,8 @@ test('贯牛全程直撞魔虚罗，显示与实伤一致',()=>{
  const {f,K,u}=duel('mahoraga','shadow',12),p=K.recruit('k_ox');
  f.cell=0;p.cell=12;u.cell=17;f.pals=[p];f.q.unshift('p0');
  const o=petOrders(K,f).find(a=>a.n==='直撞'),log=[],hp=u.hp;
- assert(o.range.includes('200%'));assert.equal(o.damage,3*K.pal(p).find(m=>m.n==='直撞').base);
- commandPet(K,f,o.id,log);assert.equal(hp-u.hp,o.damage);
+ assert(o.range.includes('300%'));assert.equal(o.damage,4*K.pal(p).find(m=>m.n==='直撞').base);
+ commandPet(K,f,o.id,log);assert.equal(hp-u.hp,Math.min(hp,o.damage));assert.equal(log[0].hits[0].v,o.damage);
 });
 test('魔虚罗贴身剑击只砍一人，横扫命中八邻格，墙角不跨行',()=>{
  const {f,K,u}=duel(),p=K.recruit('mahoraga');
@@ -356,11 +356,11 @@ test('犬牙由双犬和浑共享，满象大水和压顶各自适应',()=>{
 });
 test('魔虚罗整轮再生一次，40%以下重伤，不能溢出或复活',()=>{
  const {K,f,u}=duel('mahoraga');
- assert.equal(u.hpM,3252);assert.equal(wheelHeal(u),0);
+ assert.equal(u.hpM,3180);assert.equal(wheelHeal(u),0);
  u.hp=u.hpM-100;assert.equal(wheelHeal(u),100);
- u.hp=1301;assert.equal(wheelHeal(u),1301);
- u.hp=1300;assert.equal(wheelHeal(u),390);
- const log=[];bell(K,f,log);assert.equal(u.hp,1690);
+ u.hp=1272;assert.equal(wheelHeal(u),1908);
+ u.hp=1271;assert.equal(wheelHeal(u),795);
+ const log=[];bell(K,f,log);assert.equal(u.hp,2066);
  assert.equal(log.filter(e=>e.n==='肉身再生').length,1);
  u.hp=0;bell(K,f,log);assert.equal(u.hp,0);
  assert.equal(wheelHeal(K.recruit('mahoraga')),0);
@@ -371,19 +371,36 @@ test('魔虚罗未死，调伏超时不能靠血量比例获胜',()=>{
  f.r=endOf(f);f.q=[];u.hp=10;f.hp=f.hpM;
  assert.equal(flow(K,f,[]),-1);assert(u.hp>0);
 });
-test('实战调伏：标特满程影缚接鵺，第二轮压血后虎葬收尾，超特首轮击杀',()=>{
- for(const lv of [10,12]){
-  Math.random=dicer(314159);
-  const c=simChar({art:'shadow',lv,foe:'mahoraga',shiki:SHIKI.filter(q=>!q.fuse&&q.id!=='mahoraga').map(q=>q.id)});
-  c.st.ev=riteEv(c);startFight(c,'mahoraga');
-  const f=c.st.fight,u=f.foes[0];assert.equal(u.cell,17);
-  for(const key of ['walk_me_7','w7@0@0@12','m3','pet_0_m0','w1','pet_1_m0','apEnd','w8','pet_1_m2','pet_0_m1','m0','pet_2_m0','m1']){
+test('中场起步，旧版超特冲锋只能走两格，原连段无法开局击杀',()=>{
+ const {c,f,u}=ritualLayout(12);
+ for(const key of ['walk_me_7','w7@0@0@12','m3','pet_0_m0','w1','pet_1_m0']){
+   if(key==='pet_0_m0')assert.equal(petOrders(kit(c),f).find(o=>o.id===key).line.length,2);
+   doMove(c,key);
+ }
+ assert.equal(f.r,1);assert(u.hp>0);
+});
+function ritualLayout(lv){
+ Math.random=dicer(314159);
+ const c=simChar({art:'shadow',lv,foe:'mahoraga',shiki:SHIKI.filter(q=>!q.fuse&&q.id!=='mahoraga').map(q=>q.id)});
+ c.st.ev=riteEv(c);startFight(c,'mahoraga');
+ const f=c.st.fight,u=f.foes[0];assert.equal(u.cell,15);
+ return {c,f,u};
+}
+test('引敌到上边线，鵺换位、虎葬侧击，贯牛四格直撞',()=>{
+ for(const lv of [10,11,12]){
+  const {c,f,u}=ritualLayout(lv);
+  for(const key of ['w7@0@0@20','walk_me_0','w1@0@0@6','rest','walk_p0_31','walk_p1_12','w8@0@0@6','m3','pet_0_m0','pet_1_m0','pet_2_m0']){
     if(u.hp<=0)break;
+    if(key==='pet_0_m0'){
+      const order=petOrders(kit(c),f).find(o=>o.id===key);
+      assert(!order.off);assert.deepEqual(order.line,[25,19,13,7]);
+    }
     c.st.seed=(c.st.seed*31+hash('!'+key))>>>0;
     doMove(c,key);
-    if(key==='apEnd')assert.equal(u.hp,1524);
+    if(key==='rest'){assert.equal(u.hp,u.hpM);assert.equal(u.cell,1)}
+    if(lv===10&&key==='pet_1_m0')assert.equal(u.hp,482);
   }
-  assert.equal(u.hp,0);assert.equal(f.r,lv===12?1:2);assert(c.st.won);
+  assert.equal(u.hp,0);assert.equal(f.r,2);assert(c.st.won);
  }
 });
 console.log(count+' checks');

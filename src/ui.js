@@ -748,7 +748,7 @@ function deck() {
     row.innerHTML='<b>'+label+' · 法轮 '+q.g+' 转</b><span>'+esc(adaptationText(q))+'</span>';
     if(unit.regrow){
       const h=wheelHeal(unit);
-      row.querySelector('span').textContent=(unit.hp*5<unit.hpM*2?'重伤 · ':'')+(h?'轮末 +'+h+' → '+(unit.hp+h)+' 血':'轮末回40%')+' · '+(Math.ceil(unit.hpM*.4)-1)+'血及以下回12%'+' · '+adaptationText(q);
+      row.querySelector('span').textContent=(unit.hp*5<unit.hpM*2?'重伤 · ':'')+(h?'轮末 +'+h+' → '+(unit.hp+h)+' 血':'轮末回60%')+' · '+(Math.ceil(unit.hpM*.4)-1)+'血及以下回25%'+' · '+adaptationText(q);
     }
     bar.append(row);
   }
@@ -765,7 +765,7 @@ function deck() {
         const route=ox?(o.nSteps?'自动走'+o.nSteps+'格到「起」 → ':'')+(charge?'直冲'+charge+'格，增伤'+oxBonus(charge)+'%':'贴身撞击，无助跑加成'):
           p.id==='mahoraga'?(o.nSteps?'自动走'+o.nSteps+'格 → ':'')+(o.wide?'周身1格 · 命中'+o.count+'人':'相邻单体'):
           o.nSteps?'自动走'+o.nSteps+'格 → 攻击':o.near?'贴身攻击':o.range+(o.wide?' · 覆盖'+o.count+'人':'');
-        const effect=p.id==='mahoraga'?({退魔之剑:'正能量斩击，对咒灵触发判定',重拳:'将目标向后打退1格',横扫:'扫过身边八格，不伤友军'}[o.n]||''):ox?'助跑越远越强，目标被束缚时再加35%':o.n==='甩头'?'最多顶开2格，给直撞留出助跑距离':
+        const effect=p.id==='mahoraga'?({退魔之剑:'正能量斩击，对咒灵触发判定',重拳:'将目标向后打退1格',横扫:'扫过身边八格，不伤友军'}[o.n]||''):ox?'引到边线，清空冲锋路线。直冲4格伤害×4，束缚再加35%':o.n==='甩头'?'最多顶开2格，给直撞留出助跑距离':
           p.dog&&!p.hun?'黑白交替攻击同一目标 +20%':p.hun?'半血以下追猎 +25%':
           p.id==='k_nue'?'雷击，浸湿增伤40%':p.id==='k_elephant'?'浸湿，削弱目标下一招':
           p.id==='k_toad'&&/舌/.test(o.n)?'拉近并束缚，保护本体':
@@ -1405,7 +1405,7 @@ function unitPage(i, pal) {
   }
   if(u.id==='mahoraga'){
     B.push(['退魔之剑','相邻单体，对咒灵触发正能量判定'],['重拳','相邻单体，击退1格'],['横扫','攻击周身八格的敌人']);
-    if(u.regrow)B.push(['肉身再生','轮末回复最大生命的40%，剩余生命低于40%时只回12%。15轮内必须击倒。']);
+    if(u.regrow)B.push(['肉身再生','轮末回复最大生命的60%，剩余生命低于40%时只回25%。15轮内必须击倒。']);
     for(const [name,pct] of wheelOf(u)?.l||[])B.push(['适应 · '+name,pct===101?'免疫':pct>=100?'已适应':'伤害降低'+pct+'%']);
   }
   if (!pal) buffShow(u.bf).forEach(o => B.push([o.n, `还剩${o.r}轮，${o.d}`])); const r = pal ? FART[u.id] : fartOf(u.id); if (r) B.push([r.n, fartTell(r) + (u.fc ? `，现在${u.fc}层` : '')]);
