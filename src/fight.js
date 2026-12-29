@@ -229,8 +229,8 @@ const shikiStats = c => (c.stats.out || 0) + (c.stats.eff || 0);
 const shikiCost = c => 1.5625 * (1 + .04 * shikiStats(c));
 const shikiUp = (c, q) => {
   const k = 1 + .025 * shikiStats(c);
-  q.p *= k * 1.15;
-  q.hpM = Math.round(q.hpM * k * 1.16);
+  q.p *= k;
+  q.hpM = Math.round(q.hpM * k * .92);
   q.hp = q.hpM;
   return q;
 };
@@ -261,7 +261,7 @@ const steady = t => Math.min(1, waste(t) / waste(9)), focusOf = (a, b) => a ? cl
 const tied = (f, o) => !!(o.tech && !o.dom && !o.quick && f.multi > 0 && f.chain && f.chain !== o.id);
 const holdCost = c => Math.round(HOLD * SWELL(c.stats.out || 1) * thrift(c) * steady(c.stats.ctl || 0) * (c.trait?.id === 'eyes' ? SIX : 1));
 // 只调整伤害基数，控制、咒力消耗和式神生命值独立结算。
-const ART_DAMAGE={shadow:.76,infinity:1.18,shrine:1.22,blood:1.21,frame:1.18,ice:1.21,boogie:1.16,volcano:1.35};
+const ART_DAMAGE={shadow:.68,infinity:1.18,shrine:1.22,blood:1.21,frame:1.18,ice:1.21,boogie:1.16,volcano:1.35};
 const VOLCANO_DAMAGE={'火山口':1.48,'火砾虫':1.55,'熔岩掌':1.45,'极之番·陨':1.65,'盖棺铁围山':1.4};
 const artDamage=(art,n)=>!art?1:art==='volcano'?(VOLCANO_DAMAGE[n]||ART_DAMAGE.volcano):(ART_DAMAGE[art]??1.15);
 function myMoves(c) {
@@ -269,7 +269,7 @@ function myMoves(c) {
   const add = (id, n, d, p, x) => {
     // 身上没有咒力，咒招一样都放不出来，剩下的全靠身子骨，也不用花咒力
     const way = x?.gi === 4 ? 'body' : wayOf(n), none = noCE(c); if (none && way === 'ce') return;
-    const tech = isTech(id); out.push({ id, n, d, p0: p, way: none ? 'body' : way, base: p ? Math.round(value(c, id, p * grain(n)) * artDamage(x?.ar||x?.den,n) * (x?.ar !== undefined ? artLift(p) * (ARTX[x.ar]?.w || 1) : 1) * (c.art && !none && !x?.gi && (FIST.has(id) || id === 'punch') ? .86 : 1)) : 0, cost: none ? 0 : Math.round(costOf(c, id, p) * (x?.ar !== undefined ? .62 : id === 'punch' && c.art ? 1.7 : 1)), tech, wide: WIDE.has(n) || n.startsWith('极之番') || h === 'force' && tech ? 1 : 0, dull: h === 'zero' && FIST.has(id) ? 1 : 0, k: tech ? 'art' : 'hit', t: hue(p), cd: p >= 2.4 ? 2 : p >= 1.9 ? 1 : 0, c: tech ? TINT[c.art?.id] || '' : '', ...(TWIST[n] || 0), ...x });
+    const tech = isTech(id); out.push({ id, n, d, p0: p, way: none ? 'body' : way, base: p ? Math.round(value(c, id, p * grain(n)) * artDamage(x?.ar||x?.den,n) * (x?.ar !== undefined ? artLift(p) * (ARTX[x.ar]?.w || 1) : 1) * (c.art && !none && !x?.gi && (FIST.has(id) || id === 'punch') ? (c.art.id==='shadow' ? .77 : .86) : 1)) : 0, cost: none ? 0 : Math.round(costOf(c, id, p) * (x?.ar !== undefined ? .62 : id === 'punch' && c.art ? 1.7 : 1)), tech, wide: WIDE.has(n) || n.startsWith('极之番') || h === 'force' && tech ? 1 : 0, dull: h === 'zero' && FIST.has(id) ? 1 : 0, k: tech ? 'art' : 'hit', t: hue(p), cd: p >= 2.4 ? 2 : p >= 1.9 ? 1 : 0, c: tech ? TINT[c.art?.id] || '' : '', ...(TWIST[n] || 0), ...x });
   };
   if (c.art && !noCE(c)) {
     const own = new Set();
@@ -511,7 +511,7 @@ function apBlock(K, f, o) {
 }
 const submerged=f=>f.shadowRound!=null && f.shadowRound===f.r;
 const repliesLeft=f=>f.q.filter(t=>t[0]==='f' && f.foes[parseInt(t.slice(1),10)]?.hp>0).length;
-const oxBonus=steps=>25*Math.min(4,steps||0);
+const oxBonus=steps=>steps>0?25*2**(steps-1):0;
 function oxPush(f,p,target,origin,move){
   const tx=target.cell%6,ty=Math.floor(target.cell/6);
   const dx=Math.sign(tx-origin%6),dy=Math.sign(ty-Math.floor(origin/6));
@@ -879,7 +879,7 @@ function newFight(c, id, e, crew = []) {
   // 剧情里身边有厉害的人分担，对手落到你头上的那一份就轻：头一个数是出手轻多少，后一个数是血剩几成
   if (e.soft) { const u = foes[0]; u.F -= e.soft[0]; u.hpM = u.hp = Math.round(u.hpM * e.soft[1]); }
   if (e.cut) { const u = foes[0]; u.F -= e.tire || 0; u.hp = Math.round(u.hpM * e.cut); u.ce = Math.round(u.ceM * (.35 + .65 * e.cut)); }
-  const hpM = Math.round(bulk(c.power, S.body, S.out, S.cap, blendOf(c).mid) * H * MINE), ceM = Math.round(tank(S.cap) * (1 + sum(guardsOf(c).filter((g, i, L) => !g.wear || !L.some((x, j) => j < i && x.k === g.k)).map(g => g.ring || 0))));
+  const hpM = Math.round(bulk(c.power, S.body, S.out, S.cap, blendOf(c).mid) * H * MINE * (c.art?.id==="shadow"?.92:1)), ceM = Math.round(tank(S.cap) * (1 + sum(guardsOf(c).filter((g, i, L) => !g.wear || !L.some((x, j) => j < i && x.k === g.k)).map(g => g.ring || 0))));
   // 体术压过你一截的对手会先动手。身上没有咒力的人谁都察觉不到，永远是你先
   const f = { id, ap:6, apMax:6, thin: thin * thin, F: foes[0].F + .3 * crew.length, big: !!e.big, kill: e.kill ?? 1, r: 1, n: crew.length ? Math.max(2, n) : n, first: v[5] > S.fight + 1 && !e.boost && !noCE(c) ? 'foe' : 'me', at: 0, foes, pals, q: [], hpM, hp: Math.round(hpM * (c.st.hurt ? .75 : 1)), ceM, ce: ceM,
     burn: 0, dom: 0, domS: 0, ward: 0, guard: 1, rise: 1, fguard: 1, zone: 0, arm: '', hold: 0, amp: 0, daze: 0, dazed: 0, wild: null, last: '', streak: 0, heals: 0, fix: 0, took: 0, amber: 0, dash: 0, keep: 0, multi: castsFor(c), chain: '', scale: 0, slit: 0, bag: bleeds(c) ? bagOf(c) : 0, make: bleeds(c) && lv ? clamp(Math.floor(lv / 3), 1, 5) : 0, saves: (lv >= 14 ? 2 : lv >= 10 ? 1 : 0) + (relicOf(c, 'ward') ? 1 : 0), shield: relicOf(c, 'ward')?.n || '', honed: 0, raged: 0, aegis: 0, lift: -1, liftN: 0, risen: 0, used: {}, cd: {}, fav: {}, flash: 0, hist: [], log: [] };
@@ -919,7 +919,7 @@ const domRival = (K, f) => { const d = openBy(f); return d >= 0 ? d : foesUp(f).
 /* ---------- 一步一步打 ---------- */
 const cloneU = u => u && ({ ...u, bf: cloneBf(u.bf), mk: { ...u.mk }, cd: { ...u.cd }, learn: u.learn && { ...u.learn }, ring: u.ring && { ...u.ring, learn: { ...u.ring.learn } } }), cloneF = f => ({ ...f, bf: cloneBf(f.bf), wild: cloneU(f.wild), used: { ...f.used }, mk: { ...f.mk }, cheated: f.cheated && [...f.cheated], read: { ...f.read }, cd: { ...f.cd }, q: [...f.q], foes: f.foes.map(cloneU), pals: f.pals.map(cloneU) });
 const elementState = q => ({ wetUntil: q.wetUntil, brittleUntil: q.brittleUntil, pinUntil: q.pinUntil });
-const mark = f => ({ cells:{me:f.cell,foes:f.foes.map(u=>u.cell),pals:f.pals.map(u=>u.cell),wild:f.wild?.cell}, ...elementState(f), evade: f.evade || 0, counter: f.counter || 0, fly: f.fly || 0, bf: cloneBf(f.bf), mk: { ...f.mk }, q: [...f.q], vow: f.vow, hpM: f.hpM, jack: f.jack || 0, bank: f.bank || 0, hp: f.hp, ce: f.ce, burn: f.burn, dom: f.dom, den: f.den, r: f.r, r0: f.r0 || 0, ten: f.ten, at: f.at, amber: f.amber, guard: f.guard, rise: f.rise, fguard: f.fguard, ward: f.ward, scale: f.scale, bag: f.bag, make: f.make, slit: f.slit, hold: wallUp(f), aegis: f.aegis, broke: f.broke, lift: f.lift, liftN: f.liftN, blue: f.blue && !f.burn ? 1 : 0, amp: f.amp, multi: f.multi, wild: f.wild && { hp: f.wild.hp, fit: wheelOf(f.wild) }, foes: f.foes.map(u => ({ ...elementState(u), bf: cloneBf(u.bf), mk: { ...u.mk }, fc: u.fc || 0, vow: u.vow || 0, clap: u.clap || 0, off: u.off || 0, wall: walled(u), hp: u.hp, ce: u.ce, burn: u.burn, dom: u.dom, volt: u.volt, chill: u.chill, zip: u.zip, crack: u.crack, sear: u.searN, numb: u.numb, weak: u.weak, slit: u.slit, fit: wheelOf(u) })), pals: f.pals.map(p => ({ ...elementState(p), id: p.id, nm: p.nm, hp: p.off ? 0 : p.hp, off: p.off ? 1 : 0, fit: wheelOf(p) })) });
+const mark = f => ({ submerged:submerged(f), cells:{me:f.cell,foes:f.foes.map(u=>u.cell),pals:f.pals.map(u=>u.cell),wild:f.wild?.cell}, ...elementState(f), evade: f.evade || 0, counter: f.counter || 0, fly: f.fly || 0, bf: cloneBf(f.bf), mk: { ...f.mk }, q: [...f.q], vow: f.vow, hpM: f.hpM, jack: f.jack || 0, bank: f.bank || 0, hp: f.hp, ce: f.ce, burn: f.burn, dom: f.dom, den: f.den, r: f.r, r0: f.r0 || 0, ten: f.ten, at: f.at, amber: f.amber, guard: f.guard, rise: f.rise, fguard: f.fguard, ward: f.ward, scale: f.scale, bag: f.bag, make: f.make, slit: f.slit, hold: wallUp(f), aegis: f.aegis, broke: f.broke, lift: f.lift, liftN: f.liftN, blue: f.blue && !f.burn ? 1 : 0, amp: f.amp, multi: f.multi, wild: f.wild && { hp: f.wild.hp, fit: wheelOf(f.wild) }, foes: f.foes.map(u => ({ ...elementState(u), bf: cloneBf(u.bf), mk: { ...u.mk }, fc: u.fc || 0, vow: u.vow || 0, clap: u.clap || 0, off: u.off || 0, wall: walled(u), hp: u.hp, ce: u.ce, burn: u.burn, dom: u.dom, volt: u.volt, chill: u.chill, zip: u.zip, crack: u.crack, sear: u.searN, numb: u.numb, weak: u.weak, slit: u.slit, fit: wheelOf(u) })), pals: f.pals.map(p => ({ ...elementState(p), id: p.id, nm: p.nm, hp: p.off ? 0 : p.hp, off: p.off ? 1 : 0, fit: wheelOf(p) })) });
 // 苍附在拳头上：空手的拳脚和黑闪重五成，打中了把对手扯得站不稳。术式熔断的时候会散，恢复以后自己裹回来
 const BLUE = 1.5, DRAG = .85, blued = (f, o) => !!f.blue && !f.burn && !o.gi && !!(o.fist || o.need || o.k === 'hit' && !o.tech);
 // 这一招眼下算哪一类：体招裹上苍就成了混合。天与咒缚按这个给加成

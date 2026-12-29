@@ -155,11 +155,11 @@ test('满象以自身为起点，水扇与压顶范围独立',()=>{
 test('贯牛只能直冲，身前阻挡时不能绕路',()=>{
  const {f,K,u}=duel();const p=K.recruit('k_ox');p.cell=12;f.cell=0;f.pals=[p];f.q.unshift('p0');
  const ox=()=>petOrders(K,f).find(a=>a.n==='直撞');
- u.cell=16;assert.deepEqual(ox().zone,[13,14,15,16]);assert(ox().range.includes('75%'));
+ u.cell=16;assert.deepEqual(ox().zone,[13,14,15,16]);assert(ox().range.includes('100%'));
  u.cell=10;assert.equal(oxLine(f,p,u).name,'未对齐直线');
  assert(!ox().off);assert(ox().setup!=null);u.cell=16;
  const d=K.recruit('k_dog');d.cell=14;f.pals.push(d);assert(oxLine(f,p,u).wait);assert(!ox().line.includes(14));
- f.pals.pop();const log=[];commandPet(K,f,ox().id,log);assert.equal(p.cell,15);assert(log[0].x.some(t=>t.includes('75%')));
+ f.pals.pop();const log=[];commandPet(K,f,ox().id,log);assert.equal(p.cell,15);assert(log[0].x.some(t=>t.includes('100%')));
 });
 test('圆鹿治疗限周围两格',()=>{
  for(const cell of [0,14]){
@@ -201,7 +201,19 @@ test('贯牛甩头击退与预览一致，受阻停止，直撞接续助跑',()=
   assert.equal(next[0].hits[0].v,ox.damage);
   assert.equal(u.cell,end+(end===15?1:end===28?7:0));
  }
- assert.equal(oxBonus(4),100);assert.equal(oxBonus(5),100);
+ assert.deepEqual([0,1,2,3,4,5].map(oxBonus),[0,25,50,100,200,400]);
+});
+test('潜影状态随回合写入回放，现身后解除',()=>{
+ const {f}=duel();assert(!mark(f).submerged);
+ f.shadowRound=f.r;const hidden=mark(f);f.r++;
+ assert(hidden.submerged);assert(!mark(f).submerged);
+});
+test('贯牛全程直撞魔虚罗，显示与实伤一致',()=>{
+ const {f,K,u}=duel('mahoraga','shadow',12),p=K.recruit('k_ox');
+ f.cell=0;p.cell=12;u.cell=17;f.pals=[p];f.q.unshift('p0');
+ const o=petOrders(K,f).find(a=>a.n==='直撞'),log=[],hp=u.hp;
+ assert(o.range.includes('200%'));assert.equal(o.damage,3*K.pal(p).find(m=>m.n==='直撞').base);
+ commandPet(K,f,o.id,log);assert.equal(hp-u.hp,o.damage);
 });
 console.log(count+' checks');
 })();

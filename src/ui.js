@@ -475,6 +475,18 @@ function fieldBoard(f) {
   #stage .squares{grid-row:2;position:relative;display:grid;gap:3px;min-height:0;pointer-events:auto}
   #stage .square{position:relative;display:grid;place-items:center;appearance:none;touch-action:manipulation;background:transparent;border:0;border-radius:0;padding:0;opacity:1;min-height:0;overflow:visible;color:white;isolation:isolate;--side:#78e0ff}
   #stage .square>*{pointer-events:none}
+  #duo .ink-depth{pointer-events:none;position:absolute;left:-11%;top:66%;width:122%;height:36%;border-radius:51% 45% 55% 46%;background:radial-gradient(ellipse,#010108 28%,#09051b 54%,#43336c 64%,#080314 70%);box-shadow:0 0 0 1px #af9bfc,0 0 9px #694bb5aa,inset 1px 2px 3px #ad9aff88;opacity:0;scale:.12}
+  #duo .under-ink .ink-depth{opacity:1;scale:1}
+  #duo .unit.me.under-ink #e-me{translate:0 74%;clip-path:inset(0 0 100% 0);opacity:0;filter:brightness(.12) saturate(.3)}
+  #duo .ink-motion #e-me{transition:translate .38s ease-out,clip-path .38s ease-out,opacity .26s ease-out,filter .34s}
+  #duo .ink-motion.under-ink #e-me{transition:translate .42s .09s ease-in,clip-path .42s .09s ease-in,opacity .17s .35s,filter .26s .08s}
+  #duo .ink-motion .ink-depth{transition:scale .28s .18s,opacity .28s .18s}
+  #duo .ink-motion.under-ink .ink-depth{transition:scale .24s ease-out,opacity .12s}
+  #duo .ink-depth i{position:absolute;inset:6%;border-radius:50%;border:1.5px solid #d3ccff;border-right-color:transparent;border-left-color:#7865db;opacity:0}
+  #duo .ink-motion.under-ink .ink-depth i{animation:inkWake 1.48s ease-out infinite}
+  #duo .ink-motion.under-ink .ink-depth i:nth-child(2){animation-delay:.24s;border-color:#9b82ff transparent #ece5ff}
+  #duo .ink-motion.under-ink .ink-depth i:last-child{animation-delay:.53s}
+  @keyframes inkWake{0%{opacity:0;transform:scale(.12)}22%{opacity:.95}100%{opacity:0;transform:scale(1.38,1.68)}}
   #stage .square:disabled{cursor:default;-webkit-text-fill-color:currentColor}
   #stage .square:not(:disabled){cursor:pointer}
   #stage .square:focus-visible{outline:2px solid #fff7c6;outline-offset:-3px}
@@ -737,7 +749,7 @@ function deck() {
         const ox=o.n==='直撞',charge=o.line.length;
         const route=ox?(o.nSteps?'自动走'+o.nSteps+'格到「起」 → ':'')+(charge?'直冲'+charge+'格，增伤'+oxBonus(charge)+'%':'贴身撞击，无助跑加成'):
           o.nSteps?'自动走'+o.nSteps+'格 → 攻击':o.near?'贴身攻击':o.range+(o.wide?' · 覆盖'+o.count+'人':'');
-        const effect=ox?'每冲一格 +25%，目标被束缚时再加35%':o.n==='甩头'?'最多顶开2格，给直撞留出助跑距离':
+        const effect=ox?'助跑越远越强，目标被束缚时再加35%':o.n==='甩头'?'最多顶开2格，给直撞留出助跑距离':
           p.dog&&!p.hun?'黑白交替攻击同一目标 +20%':p.hun?'半血以下追猎 +25%':
           p.id==='k_nue'?'雷击，浸湿增伤40%':p.id==='k_elephant'?'浸湿，削弱目标下一招':
           p.id==='k_toad'&&/舌/.test(o.n)?'拉近并束缚，保护本体':
@@ -886,7 +898,11 @@ function scene(e) {
     const id = 'e-f' + e.i; focus = e.i; view = { ...e.s, foes: e.s.foes.map((u, i) => i === e.i ? { ...u, hp: 0 } : u) }; gauge(); realm(); $('ask').textContent = '十影宿傩倒下了'; word(e.n, 12); unfold('宿傩', e.n, '十影宿傩倒下了'); quake();
     later(() => { $('cast').className = ''; show(); on(id, 'cast'); Fx.play('storm', id, id, '#FF3B30', 1.5, 1000 * k); blow(e.n, 12, 'foe'); quake(); }, 1500); return 2700 * k;
   }
-  if (!e.by) { show(); blow(e.n, 8, ''); (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 60)); return (e.k === 'note' ? 1200 : e.pop?.length ? 900 : 480) * k; }
+  if(me&&e.n==='潜影'&&e.s.submerged){
+    show();blow('潜影',8,'me');$('ask').textContent='潜影 · 本轮免疫';
+    return 740*k;
+  }
+  if (!e.by) { const emerging=view?.submerged&&!e.s.submerged;show(); blow(e.n, 8, ''); (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 60)); return (e.k === 'note' ? 1200 : e.pop?.length ? 900 : emerging ? 620 : 480) * k; }
   focus = ours ? H[0]?.i ?? -1 : e.i ?? -1; if (e.join !== undefined || e.wild || e.call !== undefined) { view = oldHp(e.s, view); field(c, f, view); }
   const v = Math.max(0, ...H.map(h => (h.v || 0) + (h.chase || 0))); $('ask').textContent = nm; word(v ? `${e.n} ${v}` : e.n, e.t);
   const tough = H[0]?.me ? f.hpM : H[0]?.w ? f.wild.hpM : H[0]?.p !== undefined ? f.pals[H[0].p].hpM : f.foes[H[0]?.i ?? 0].hpM, z = Math.min(1.7, .75 + (H[0]?.v || 0) / tough * 2.4), low = e.c || (ours ? '' : '#FF3B30');
@@ -1297,6 +1313,12 @@ function form() {
 addEventListener('resize', () => requestAnimationFrame(()=>{if(arena)nightStreet();form()}));
 function field(c, f, v) {
   form.cells=v.cells || mark(f).cells;
+  const hero=$('e-me').parentElement;
+  if(!hero.querySelector('.ink-depth')){
+    hero.insertAdjacentHTML('beforeend','<span aria-hidden="true" class="ink-depth"><i></i><i></i><i></i></span>');
+  }
+  hero.classList.toggle('under-ink',!!v.submerged);
+  hero.classList.toggle('ink-motion',!!flashy()&&phase==='play');
   for (const id of [...tamedOf(c), 'k_dog_b', 'k_dog_h', 'k_well']) Fx.warm(id);
   const box = $('duo'), A = f.foes.map((u, i) => i).filter(i => !v.foes[i].off), k = A.length, P = v.pals.map((p, i) => i).filter(i => v.pals[i].hp > 0 || !v.pals[i].off && field.pals?.includes(i) && phase === 'play'), key = [S.id, A.map(i => i + f.foes[i].nm + (v.foes[i].fit ? '*' : '')), P.map(i => v.pals[i].nm || f.pals[i].id), f.pals.length, v.wild ? 'w' : ''].join('|');
   if (field.key === key && box.childElementCount > 1) return form(); field.key = key; field.pals = P;
@@ -1347,7 +1369,7 @@ function gauge(pop) {
     const e = $(k), [b, n] = e.querySelector('p').children; b.textContent = nm; n.textContent = hp; e.style.setProperty('--hp', hp / hpM * 100 + '%'); e.style.setProperty('--ce', (ceM ? ce / ceM * 100 : 0) + '%');
     e.classList.toggle('low', hp / hpM < .3); e.classList.toggle('bare', !ceM); e.querySelector('.ce u').textContent = ceM ? ce : '没有咒力'; e.querySelector('small').innerHTML = tag ? `<i class="${tag[1]}">${tag[0]}</i>` : ''; e.classList.toggle('burnt-out', tag?.[1] === 'burnt');
   };
-  const tag = u => u.dom ? ['领域', 'dom'] : u.burn ? ['熔断', 'burnt'] : null; side('g-me', who(c), v.hp, v.hpM || f.hpM, v.ce, f.ceM, tag(v)); side('g-foe', foe.nm, u.hp, foe.hpM, u.ce, foe.ceM, tag(u));
+  const tag = u => u.submerged ? ['潜影 · 免疫','dom'] : u.dom ? ['领域', 'dom'] : u.burn ? ['熔断', 'burnt'] : null; side('g-me', who(c), v.hp, v.hpM || f.hpM, v.ce, f.ceM, tag(v)); side('g-foe', foe.nm, u.hp, foe.hpM, u.ce, foe.ceM, tag(u));
   // 谁掉了血，数字就从谁的眼睛上面跳出来
   const S0 = $('stage').getBoundingClientRect(), unit = (id, hp, hpM, was, cls) => {
     const eye = $(id); if (!eye) return; eye.classList.toggle('low', hp > 0 && hp / hpM < .3); eye.classList.toggle('dead', hp <= 0); const o = eye.parentElement; o.style.setProperty('--hp', hp / hpM * 100 + '%'); o.classList.toggle('gone', hp <= 0);
