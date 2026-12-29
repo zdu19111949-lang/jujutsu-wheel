@@ -268,7 +268,7 @@ function roam(c) {
 const SCARS = {
   arm: { n: '断臂', d: '你醒过来的时候，左边的袖子是空的。', h: '拳脚和兵器轻一成八', fit: '你只用一条胳膊打赢了三场，往后空着的那一边反而成了你骗人的地方。', on: '单臂，拳脚和兵器重一成', up: { fight: 1 } },
   eye: { n: '独眼', d: '纱布拆开以后，你的右眼什么都看不见了。', h: '出手轻一成，挨打重半成', fit: '你学会了用耳朵补上看不见的那一半，背后有人抬手你都知道。', on: '听声辨位，一成二的招打不中你', up: { ctl: 1 } },
-  leg: { n: '跛脚', d: '腿上的骨头长歪了，你走路一高一低。', h: '总是对手先动，挨打重一成', fit: '你走路的节奏谁都摸不准，追着你打的人总是差半步。', on: '步子乱，每一招重半成', up: { body: 1 } },
+  leg: { n: '跛脚', d: '腿上的骨头长歪了，你走路一高一低。', h: '挨打重一成', fit: '你走路的节奏谁都摸不准，追着你打的人总是差半步。', on: '步子乱，每一招重半成', up: { body: 1 } },
 };
 const badScars = c => (c.scars || []).filter(s => !s.fit), canRegrow = c => rctLv(c) >= 5;
 function maim(c) {
@@ -280,22 +280,22 @@ const mendStep = c => { const s = badScars(c)[0], x = SCARS[s.k]; return { key: 
 
 /* ---------- 打仗时怎么算 ---------- */
 function tuneOf(c) {
-  const t = { hit: 1, fist: 1, take: 1, dodge: 0, n: 0, hp: 1, ce: 0, slow: 0 };
-  for (const s of c.scars || []) { if (s.k === 'arm') t.fist *= s.fit ? 1.1 : .82; if (s.k === 'eye') { if (s.fit) t.dodge += .12; else { t.hit *= .9; t.take *= 1.05; } } if (s.k === 'leg') { if (s.fit) t.hit *= 1.05; else { t.take *= 1.1; t.slow = 1; } } }
+  const t = { hit: 1, fist: 1, take: 1, dodge: 0, n: 0, hp: 1, ce: 0 };
+  for (const s of c.scars || []) { if (s.k === 'arm') t.fist *= s.fit ? 1.1 : .82; if (s.k === 'eye') { if (s.fit) t.dodge += .12; else { t.hit *= .9; t.take *= 1.05; } } if (s.k === 'leg') { if (s.fit) t.hit *= 1.05; else t.take *= 1.1; } }
   for (const f of c.forms || []) { if (f === 'arms') t.n++; if (f === 'human') t.hit *= 1.12; if (f === 'giant') t.hp *= 1.3; if (f === 'den') t.ce += .15; if (f === 'swarm') t.dodge += .2; if (f === 'shell') t.take *= .82; }
   if (isK(c) && c.fame) t.hit *= 1 + .012 * Math.min(12, c.fame); return t;
 }
 // 开打之前，把身上的变化、查来的底细和对手记的仇都算进去
 const FIRM = { f: .5, hp: 1 };
 function brawl(c, f) {
-  const st = c.st, t = tuneOf(c), e = st.ev; f.hpM = Math.round(f.hpM * t.hp); f.hp = Math.round(f.hp * t.hp); if (t.n) f.n += t.n; if (t.slow) f.first = 'foe';
+  const st = c.st, t = tuneOf(c), e = st.ev; f.hpM = Math.round(f.hpM * t.hp); f.hp = Math.round(f.hp * t.hp); if (t.n) f.n += t.n;
   if (f.kill !== 0) for (const u of f.foes) {
     const g = st.grudge?.[grudgeKey(u.id)]; if (g) { u.knows = g.mv; u.F += .3 * g.lv; if (!e.rev) note(c, `${u.nm}还记得你的${g.n}，早就防着了。`); }
     const q = st.intel; if (q && !e.job && q.at === st.i && grudgeKey(q.id) === grudgeKey(u.id)) { u.intel = q.k; note(c, `你先前查过${u.nm}的底细，现在派上了用场。`); }
   }
   // 会术式的人比从前能打得多，对手也跟着硬一截
   if (f.kill !== 0 && coresOf(c).length) for (const u of f.foes) { u.F += FIRM.f; u.hpM = Math.round(u.hpM * FIRM.hp); u.hp = Math.round(u.hp * FIRM.hp); }
-  if (t.n || t.slow) f.q = lineup(f);
+  if (t.n) f.q = lineup(f);
 }
 
 /* ---------- 夜蛾正道的秘密 ---------- */

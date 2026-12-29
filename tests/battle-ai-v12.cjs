@@ -288,6 +288,26 @@ test('召唤费不会随效率提高而上涨，重型式神保留高消耗',()=
  assert.equal(summonCost(c,'mahoraga'),Math.round(f.ceM*.9));
  assert(fuseCost(c,['k_nue','k_dog'])>base);
 });
+test('普通战斗开局玩家先动，体术差距、腿伤和多人战不抢先手',()=>{
+ for(const group of [false,true]){
+  const c=simChar({art:'shadow',lv:5,foe:'toji',shiki:['k_dog'],group});
+  const f=c.st.fight;assert.equal(f.q[0],'me');assert.equal(f.hp,f.hpM);
+  assert(!f.log.some(e=>e.by==='foe'));
+  c.scars=[{k:'leg'}];brawl(c,f);assert.equal(f.q[0],'me');assert.equal(tuneOf(c).take,1.1);
+  assert.equal(newFight(c,'toji',{id:'siege1',kill:2},['g2']).q[0],'me');
+ }
+});
+test('咒灵只在狩猎或围剿中被多人围攻时让出开局第一招',()=>{
+ const {c}=duel();c.kind={...c.kind,id:'curse'};
+ for(const id of ['siege1','hunt12','sim','hunt']){
+  for(const gang of [[],['g2','g1']]){
+   const f=newFight(c,'nanami',{id,kill:2},gang);
+   const ambush=gang.length>0&&['siege1','hunt12'].includes(id);
+   assert.equal(f.q[0],ambush?'f0':'me');if(ambush)assert.equal(f.q[1],'me');
+   f.r++;assert.equal(lineup(f)[0],'me');
+  }
+ }
+});
 console.log(count+' checks');
 })();
 };

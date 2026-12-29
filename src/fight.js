@@ -889,8 +889,9 @@ function newFight(c, id, e, crew = []) {
   if (e.soft) { const u = foes[0]; u.F -= e.soft[0]; u.hpM = u.hp = Math.round(u.hpM * e.soft[1]); }
   if (e.cut) { const u = foes[0]; u.F -= e.tire || 0; u.hp = Math.round(u.hpM * e.cut); u.ce = Math.round(u.ceM * (.35 + .65 * e.cut)); }
   const hpM = Math.round(bulk(c.power, S.body, S.out, S.cap, blendOf(c).mid) * H * MINE * (c.art?.id==="shadow"?.92:1)), ceM = Math.round(tank(S.cap) * (1 + sum(guardsOf(c).filter((g, i, L) => !g.wear || !L.some((x, j) => j < i && x.k === g.k)).map(g => g.ring || 0))));
-  // 体术压过你一截的对手会先动手。身上没有咒力的人谁都察觉不到，永远是你先
-  const f = { id, ap:6, apMax:6, thin: thin * thin, F: foes[0].F + .3 * crew.length, big: !!e.big, kill: e.kill ?? 1, r: 1, n: crew.length ? Math.max(2, n) : n, first: v[5] > S.fight + 1 && !e.boost && !noCE(c) ? 'foe' : 'me', at: 0, foes, pals, q: [], hpM, hp: Math.round(hpM * (c.st.hurt ? .75 : 1)), ceM, ce: ceM,
+  // 普通战斗由玩家开场。咒灵被多人围猎时，敌方只抢开局第一招。
+  const ambushed = isK(c) && crew.length > 0 && /^(hunt|siege)\d+$/.test(e.id);
+  const f = { id, ap:6, apMax:6, thin: thin * thin, F: foes[0].F + .3 * crew.length, big: !!e.big, kill: e.kill ?? 1, r: 1, n: crew.length ? Math.max(2, n) : n, first: ambushed ? 'foe' : 'me', at: 0, foes, pals, q: [], hpM, hp: Math.round(hpM * (c.st.hurt ? .75 : 1)), ceM, ce: ceM,
     burn: 0, dom: 0, domS: 0, ward: 0, guard: 1, rise: 1, fguard: 1, zone: 0, arm: '', hold: 0, amp: 0, daze: 0, dazed: 0, wild: null, last: '', streak: 0, heals: 0, fix: 0, took: 0, amber: 0, dash: 0, keep: 0, multi: castsFor(c), chain: '', scale: 0, slit: 0, bag: bleeds(c) ? bagOf(c) : 0, make: bleeds(c) && lv ? clamp(Math.floor(lv / 3), 1, 5) : 0, saves: (lv >= 14 ? 2 : lv >= 10 ? 1 : 0) + (relicOf(c, 'ward') ? 1 : 0), shield: relicOf(c, 'ward')?.n || '', honed: 0, raged: 0, aegis: 0, lift: -1, liftN: 0, risen: 0, used: {}, cd: {}, fav: {}, flash: 0, hist: [], log: [] };
   if (two) { f.two = 1; f.r0 = 0; f.ten = foes[0].tn ? 1 : 0; }
   settleCells(f); f.q = lineup(f); return f;
@@ -909,7 +910,7 @@ function lineup(f) {
   const A = foesUp(f), P = palsUp(f), W = f.wild?.hp > 0, left = A.map(i => Math.max(0, f.foes[i].m - f.foes[i].numb)), acts = [], q = [], n = f.daze ? 0 : Math.max(1, f.n + (geared(f) ? 1 : 0) - (f.slow || 0)), pal = P.flatMap(i => f.pals[i].grand ? ['p' + i, 'p' + i] : 'p' + i);
   for (let g = 0; g < 4; g++) A.forEach((i, j) => { if (left[j]-- > 0) acts.push(i); });
   const L = acts.map(i => 'f' + i);
-  if (f.first === 'foe' && L.length) q.push(L.shift());
+  if (f.r === 1 && f.first === 'foe' && L.length) q.push(L.shift());
   for (let i = 0; i < n; i++) { const k = n - i; q.push('me', ...pal.splice(0, Math.ceil(pal.length / k)), ...L.splice(0, k > 1 ? Math.max(1, Math.floor(L.length / k)) : L.length)); }
   // 动不了的那一轮，队友和对手照样出招
   if (!n) q.push(...pal, ...L); if (W) q.push('w');
