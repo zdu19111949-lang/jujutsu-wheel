@@ -413,7 +413,7 @@ test('四边引诱预览与实际追击一致，被束缚时不显示诱导格',
 test('脱兔引到上边线，贯牛冲四格，鵺和虎葬收尾',()=>{
  for(const lv of [10,11,12]){
   const {c,f,u}=ritualLayout(lv);
-  for(const key of ['w4@0@0@8','walk_p0_3','w7@0@0@19','w1@0@0@12','walk_p1_32','w8@0@0@7','m3','pet_1_m0','pet_2_m0','pet_3_m0']){
+  for(const key of ['w4@0@0@8','walk_p0_3','w7@0@0@18','w1@0@0@12','walk_p1_32','w8@0@0@7','m3','pet_1_m0','pet_2_m0','pet_3_m0']){
     if(u.hp<=0)break;
     if(key==='walk_p0_3')assert(hareLures(kit(c),f,0,fieldSteps(f).filter(o=>o.walk==='p0'&&!o.order)).includes(3));
     if(key==='pet_1_m0'){
@@ -427,6 +427,30 @@ test('脱兔引到上边线，贯牛冲四格，鵺和虎葬收尾',()=>{
   }
   assert.equal(u.hp,0);assert.equal(f.r,2);assert(c.st.won);assert.equal(f.hp,f.hpM);
  }
+});
+test('贯牛任意起点只能走八条射线，不能拐弯、穿人或跨行',()=>{
+ const {K,f,u}=duel(),p=K.recruit('k_ox');f.pals=[p];
+ for(let from=0;from<36;from++){
+   p.cell=from;f.cell=(from+9)%36;u.cell=(from+17)%36;
+   const actual=fieldSteps(f).filter(o=>o.walk==='p0'&&!o.order);
+   const expected=battleTiles.filter(cell=>cell!==from&&cell!==f.cell&&cell!==u.cell&&!oxLine(f,p,{cell}).wait);
+   assert.deepEqual(actual.map(o=>o.cell).sort(),expected.sort());
+   for(const m of actual)assert.equal(m.steps,cellGap(m.cell,from));
+ }
+});
+test('贯牛跨五格不花点，转向再走花一点，束缚禁止移动',()=>{
+ const {c,f,K,u}=duel(),p=K.recruit('k_ox');
+ f.pals=[p];p.cell=0;f.cell=12;u.cell=9;f.q.unshift('p0');
+ const ap=f.ap;doMove(c,'walk_p0_35');assert.equal(p.cell,35);assert.equal(f.ap,ap);
+ doMove(c,'walk_p0_30');assert.equal(p.cell,30);assert.equal(f.ap,ap-1);
+ p.pinUntil=f.r;assert(!fieldSteps(f).some(o=>o.walk==='p0'&&!o.order));
+});
+test('贯牛自动对位和甩头只用合法直线，满程倍率符合实伤',()=>{
+ const {K,f,u}=duel(),p=K.recruit('k_ox');
+ f.pals=[p];f.q.unshift('p0');f.cell=8;u.cell=17;p.cell=0;
+ for(const m of petOrders(K,f))if(m.setup!=null)assert(oxSteps(f,p).has(m.setup));
+ assert.equal(oxFactor(4),'×4');
+ assert.equal(oxFactor(1),'×1.25');
 });
 console.log(count+' checks');
 })();

@@ -433,7 +433,10 @@ function fieldBoard(f) {
   const moves=now.step.pick.filter(o=>o.walk===chosen.key),steps=moves.filter(o=>!o.order),order=moves.find(o=>o.order);
   const friends=all.filter(a=>a.enemy===undefined&&a.key!=='wild');
   const allowance=walkAllowance(f,chosen.u);
-  const hint=pinnedHere(f,chosen.u)?'被束缚':!allowance?'移动用尽':!steps.length?'无空位':(steps[0].ap.cost?'再移 1点':'免费')+' · '+allowance+'格';
+  const isOx=chosen.u.id==='k_ox';
+  const chargeCard=isOx&&now.step.pick.find(o=>o.pet===chosen.pal&&o.n==='直撞');
+  const showPower=chargeCard&&!chosen.u.stay&&f.q.includes(chosen.key)&&!(chosen.u.cd[chargeCard.move]>0);
+  const hint=pinnedHere(f,chosen.u)?'被束缚':!allowance?'移动用尽':!steps.length?'无空位':isOx?(steps[0].ap.cost?'再移 1 点':'八向直走 · 免费'):(steps[0].ap.cost?'再移 1点':'免费')+' · '+allowance+'格';
   const danger=f.meteors||[],warnings=danger.map(m=>(m.by==='foe'?'敌':'我')+(m.vent?'·火山口 ':'·陨 ')+(m.due===f.r?'本':'下')+'轮末').join('　');
   const placing=deck.placing,slots=placing?summonSlots(f):[];
   map.classList.toggle('placing',!!placing);
@@ -444,6 +447,12 @@ function fieldBoard(f) {
     if(!a&&placing){
       const ok=slots.includes(i),marked=placing.spots.includes(i);
       return '<button type="button" class="square '+(ok?'summon-spot':'')+(marked?' chosen-spot':'')+'" '+(ok?'data-spawn="'+i+'"':'disabled')+' aria-label="'+(marked?'撤销白犬落点':ok?'召唤到':'空地')+cellName(i)+'">'+(ok?gateGlyph+'<i>'+(marked?'白犬':'召')+'</i>':'')+'</button>';
+    }
+    if(!a&&isOx&&step){
+      const ray=showPower&&oxLine(f,chosen.u,goal,i);
+      const power=ray?.cells?.length?oxFactor(ray.cells.length):'';
+      const fee=step.ap.cost?'再移 1 点':'免费移动';
+      return '<button type="button" class="square walk ox-move'+(power?' lined':'')+(power==='×4'?' full-run':'')+'" data-step="'+step.id+'" aria-label="'+fee+cellName(i)+(power?'，直撞'+power:'')+'"><span>'+(power||'•')+'</span></button>';
     }
     if(!a)return '<button type="button" class="square '+(step?step.ap.cost?'walk dash':'walk':'')+'" '+(step?'data-step="'+step.id+'"':'disabled')+' aria-label="'+(step?step.ap.cost?'再移动1点到':'移动到':'空地')+cellName(i)+'">'+(step?step.ap.cost?'<b>−1</b>':step.steps===1?stepGlyph(chosen.u.cell,i):'<small>'+step.steps+'</small>':'')+'</button>';
     const u=a.u,enemy=a.enemy!==undefined,hero=a.key==='me',active=enemy?f.at===a.enemy:a===chosen;
@@ -574,6 +583,11 @@ function fieldBoard(f) {
   #pick.moves .pet-title{display:flex;gap:6px;align-items:center;justify-content:space-between}
   #pick.moves .pet-title b{font:700 16px system-ui;color:#98f1d2}
   #pick.moves .pet-title button{width:auto;font-size:13px;padding:7px;border:1px solid #478e80;background:#142326;color:#cff8eb}
+  #stage .square.ox-move>span{font:700 19px system-ui;color:#9de9fc;pointer-events:none}
+  #stage .square.ox-move.lined{background:#ad7b283b;box-shadow:inset 0 0 0 1px #e7bc6c99}
+  #stage .square.ox-move.lined>span{font-size:clamp(11px,3.2cqw,17px);color:#ffe0a3;text-shadow:0 1px 3px #000}
+  #stage .square.ox-move.full-run{background:#b37c2c77;outline:2px solid #ffda87;outline-offset:-2px}
+  #stage .square.charge-track:not(.crater):after{content:'';position:absolute;inset:5px;border:1px dashed #ffce68aa;pointer-events:none}
   #stage .square .land.ox{background:#645021;border-color:#ffce68;top:auto;bottom:3px}
   #stage .square .land.lure{top:auto;bottom:2px;left:auto;right:2px;background:#51371c;border-color:#ffd990;color:#fff3af}
   #stage .square:has(.land.lure){outline:2px solid #ffd990;outline-offset:-2px}
@@ -622,14 +636,14 @@ function fieldBoard(f) {
     if(!placing&&goal.regrow&&chosen.u.id==='k_hare'){
       const lures=hareLures(kit(now.c),f,chosen.pal,steps);
       for(const cell of lures)markLanding(cell,'lure','引','移到这里，预计能引魔虚罗到边线');
-      if(lures.length)map.querySelector('.map-hint').textContent='金色「引」可诱到边线';
+      if(lures.length)map.querySelector('.map-hint').textContent='点「引」诱到边线';
     }
     const bull=chosen.pal==null?null:now.step.pick.find(o=>o.pet===chosen.pal&&o.n==='直撞'&&!o.off);
     if(bull){
       if(bull.setup!=null)markLanding(bull.setup,'ox','起','自动对位至此，再直撞');
-      for(const j of bull.line)markLanding(j,'ox','冲','直撞路线');
+      for(const j of bull.line)squares[j].classList.add('charge-track');
     }
-    const near=bull?[]:chosen.key==='me'?now.step.pick.filter(o=>o.pet==null&&!o.off&&o.ap?.walk).map(o=>o.ap.route.at(-1)):
+    const near=bull||isOx?[]:chosen.key==='me'?now.step.pick.filter(o=>o.pet==null&&!o.off&&o.ap?.walk).map(o=>o.ap.route.at(-1)):
       now.step.pick.filter(o=>o.pet===chosen.pal&&!o.off&&o.step!=null).map(o=>o.step);
     for(const cell of new Set(near))markLanding(cell,'mint','近','近战预计落点 · '+chosen.name);
   }
@@ -639,7 +653,7 @@ function fieldBoard(f) {
   if(placing)control.hidden=true;
   if(!control.hidden){
     control.innerHTML='<label>操控 <select aria-label="选择操控单位">'+friends.map(a=>'<option value="'+a.key+'"'+(a.key===chosen.key?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select></label>'+
-      (order?'<span>'+(chosen.u.stay?'留守中':'可跟进')+'</span><button type="button" data-position>'+ (chosen.u.stay?'允许跟进':'原地留守')+'</button>':'<span>可＝可出招，待＝暂无招，已＝已出手</span>');
+      (order?'<button type="button" data-position>'+ (chosen.u.stay?'允许跟进':'原地留守')+'</button>':'');
     control.querySelector('select').onchange=e=>{deck.mover=e.target.value;deck.fold=false;deck();if(deck.mover==='me'&&innerWidth<920)$('stage').scrollIntoView({block:'start'})};
     if(order)control.querySelector('button').onclick=e=>{e.stopPropagation();if(phase==='pick'&&now.step?.key==='act')choose(order.id)};
   }
@@ -756,11 +770,9 @@ function deck() {
     row.innerHTML='<b>'+label+' · 法轮 '+q.g+' 转</b><span>'+esc(adaptationText(q))+'</span>';
     if(unit.regrow){
       const h=wheelHeal(unit);
-      const rule=document.createElement('span');
-      rule.className='adapt-line';
-      rule.innerHTML='<b>追最近</b><span>同距先追脱兔 · 兔贴边，它跟到边线 · 近身两人优先横扫</span>';
-      bar.append(rule);
-      row.querySelector('span').textContent=(unit.hp*5<unit.hpM*2?'重伤 · ':'')+(h?'轮末 +'+h+' → '+(unit.hp+h)+' 血':'轮末回60%')+' · '+(Math.ceil(unit.hpM*.4)-1)+'血及以下回25%'+' · '+adaptationText(q);
+      const target=now.step.plans?.[f.at]||now.step.plan;
+      const prey=target?.aim||target?.to;
+      row.innerHTML='<b>'+esc(prey?'追 '+prey:'魔虚罗')+'</b><span>'+esc((h?'轮末 +'+h:'满血')+' · '+(q.l.length?adaptationText(q):'同距先追脱兔'))+'</span>';
     }
     bar.append(row);
   }
@@ -774,6 +786,14 @@ function deck() {
       '<p>目标 '+esc(target.nm)+'　距离 '+cellGap(p.cell,target.cell)+'格　'+(count?'可出手 '+count+' 次':'本轮已出手')+'　生命 '+p.hp+'/'+p.hpM+'</p>'+
       '<div class="pet-buttons">'+commands.map(o=>{
         const ox=o.n==='直撞',charge=o.line.length;
+        if(p.id==='k_ox'){
+          const move=o.setup!=null?(ox?'自动对位':'自动靠近'):'';
+          const push=o.push?'击退'+o.push+'格':'背后受阻';
+          const detail=[move,ox?(charge?'冲'+charge+'格 '+oxFactor(charge):'贴身'):'',push].filter(Boolean).join(' · ');
+          const state=o.off||(!o.damage&&o.link?o.link:detail);
+          return '<button type="button" class="pet-act" data-command="'+esc(o.id)+'" '+(o.off?'disabled':'')+'><b>'+esc(o.n)+(o.ap.cost&&!o.off?' · 1点':'')+'</b>'+
+            (o.off?'':'<span class="forecast">'+o.damage+' 伤害</span>')+'<small>'+esc(state)+'</small></button>';
+        }
         const route=ox?(o.nSteps?'自动走'+o.nSteps+'格到「起」 → ':'')+(charge?'直冲'+charge+'格，增伤'+oxBonus(charge)+'%':'贴身撞击，无助跑加成'):
           p.id==='mahoraga'?(o.nSteps?'自动走'+o.nSteps+'格 → ':'')+(o.wide?'周身1格 · 命中'+o.count+'人':'相邻单体'):
           o.nSteps?'自动走'+o.nSteps+'格 → 攻击':o.near?'贴身攻击':o.range+(o.wide?' · 覆盖'+o.count+'人':'');
@@ -787,8 +807,8 @@ function deck() {
         return '<button type="button" class="pet-act" data-command="'+esc(o.id)+'" '+(o.off?'disabled':'')+'><b><span class="fee '+(o.ap.cost?'paid':'')+'">'+fee+'</span>'+esc(o.n)+'</b>'+
           (o.off?'<small>'+esc(o.off)+'</small>':'<span class="forecast">预计伤害 '+o.damage+'</span><small>'+esc(route)+(o.push!=null?(o.push?' · 击退'+o.push+'格':' · 后方受阻'):'')+'</small>')+
           '<span class="effect">'+esc(o.link||effect)+'</span></button>';
-      }).join('')+'</div><p>'+(deck.inspect?'预览中，退出后才能出招。':count?'点招式直接执行，自动走位的费用已写在招式上。':'可以切换其他式神或返回本体。')+'</p>'+
-      '<button type="button" class="auto-cast" aria-pressed="'+!!p.autoAct+'">'+(p.autoAct?'关闭自动出招':'开启自动出招')+'</button><p>'+(p.autoAct?'未指挥时轮末自动出招。':'手动指挥，未下令就待命。')+'</p></section>';
+      }).join('')+'</div>'+(deck.inspect?'<p>预览中，退出后可出招</p>':p.id==='k_ox'&&count?'<p>金色格显示移位后的直撞倍率</p>':'')+
+      '<button type="button" class="auto-cast" aria-pressed="'+!!p.autoAct+'">'+(p.autoAct?'关闭自动出招':'开启自动出招')+'</button></section>';
     d.querySelector('[data-backhero]').onclick=()=>{deck.mover='me';deck()};
     const auto=now.step.pick.find(o=>o.order==='cast'&&o.walk===actor.key);
     const toggle=d.querySelector('.auto-cast');toggle.disabled=!auto;

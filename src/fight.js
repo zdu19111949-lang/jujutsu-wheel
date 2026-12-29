@@ -525,6 +525,7 @@ function apBlock(K, f, o) {
 }
 const submerged=f=>f.shadowRound!=null && f.shadowRound===f.r;
 const repliesLeft=f=>f.q.filter(t=>t[0]==='f' && f.foes[parseInt(t.slice(1),10)]?.hp>0).length;
+const oxFactor=n=>'×'+(1+oxBonus(n)/100);
 const oxBonus=steps=>steps===4?300:steps>0?25*2**(steps-1):0;
 function oxPush(f,p,target,origin,move){
   const tx=target.cell%6,ty=Math.floor(target.cell/6);
@@ -568,7 +569,7 @@ function petRoute(f,p,t,m){
       const rank=ray.cells.length*10-n-100*dangerCost(f,ray.cell??cell);
       if(rank>score){score=rank;best={setup:cell,n,fee,line:ray.cells}}
     }
-    return best||{off:direct.name+(allowance?'，换目标或下轮调整':'，本轮已无法对位')};
+    return best||{off:direct.name};
   }
   const route=walkPath(f,p,t);
   if(!route)return {off:'通往目标的路被挡住'};
@@ -675,7 +676,22 @@ const neighbors6 = battleTiles.map(i => battleTiles.filter(j => cellGap(i,j)===1
 const adjacentTiles = i => neighbors6[i].slice();
 const manhattan6 = (a,b) => Math.abs(a%boardSize-b%boardSize)+Math.abs(Math.floor(a/boardSize)-Math.floor(b/boardSize));
 const bodySteps = body => body>=10?3:body>=6?2:1;
+// 贯牛每次沿一条直线移动，遇到单位就停。直撞只计攻击段的距离。
+function oxSteps(f,u,limit=boardSize-1){
+  const busy=new Set(fieldUnits(f).map(a=>a.u.cell)),out=new Map();
+  const x=u.cell%boardSize,y=Math.floor(u.cell/boardSize);
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+    if(!dx&&!dy)continue;
+    for(let n=1;n<=limit;n++){
+      const a=x+dx*n,b=y+dy*n,j=b*boardSize+a;
+      if(a<0||a>=boardSize||b<0||b>=boardSize||busy.has(j))break;
+      out.set(j,n);
+    }
+  }
+  return out;
+}
 function strideCap(f,u){
+  if(u.id==='k_ox')return boardSize-1;
   const body=u.bodyTier??FOE[u.id]?.v?.[0]??(SK[u.id]?f.bodyTier:5);
   return bodySteps(body);
 }
@@ -685,11 +701,13 @@ function stepsLeft(f,u){
 }
 // 八向等距，无穿人。按最短可走路线扣步数，强制位移不走这里。
 function walkAllowance(f,u){
+  if(u.id==='k_ox')return boardSize-1;
   if(u.movedRound!==f.r)return strideCap(f,u);
   if(u.paidMoveRound===f.r)return 0;
   return Math.max(1,stepsLeft(f,u));
 }
 function strideMap(f,u,limit){
+  if(u.id==='k_ox')return oxSteps(f,u,limit);
   const busy=new Set(fieldUnits(f).map(a=>a.u.cell)),dist=new Map(),queue=[u.cell];
   for(const from of queue){
     const n=(dist.get(from)||0)+1;
@@ -701,7 +719,7 @@ function strideMap(f,u,limit){
   }
   return dist;
 }
-function strideTo(f,u,cell,n=strideMap(f,u,4).get(cell)){
+function strideTo(f,u,cell,n=strideMap(f,u,boardSize-1).get(cell)){
   if(!n)throw Error('不可达的落点');
   if(u.movedRound===f.r)u.paidMoveRound=f.r;
   u.stepsUsed=(u.movedRound===f.r?u.stepsUsed??strideCap(f,u):0)+n;
@@ -740,6 +758,13 @@ function deployPet(f,i,cell){
 }
 function walkPath(f,a,b) {
   if(cellGap(a.cell,b.cell)<=1)return [];
+  if(a.id==='k_ox'){
+    // 甩头也只能沿一条畅通的线接近，优先最近的贴身格。
+    let end,dist=Infinity;
+    for(const [cell,n] of oxSteps(f,a))if(cellGap(cell,b.cell)===1&&n<dist){end=cell;dist=n}
+    if(end==null)return null;
+    return Array.from({length:dist},(_,i)=>a.cell+(i+1)*(end-a.cell)/dist);
+  }
   const enemy=f.foes.includes(a),seen=new Set(fieldUnits(f).map(t=>t.u.cell));
   const queue=[[a.cell]];
   // 广度优先；同样步数先选安全的落脚点，再选直线。地图编号跨行不代表格子相邻。
