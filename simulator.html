@@ -1688,11 +1688,13 @@ function settle(c) {
 function power(c) {
   const g = id => c.stats[id] ?? 0;
   const C = .34 * g('out') + .26 * g('ctl') + .22 * g('cap') + .18 * g('eff'), B = .5 * g('body') + .5 * g('fight');
-  let p = .68 * Math.max(C, B) + .32 * Math.min(C, B);
+  const foundation=.68 * Math.max(C, B) + .32 * Math.min(C, B);
+  let p=foundation;
   if (c.art) p += c.art.p ?? { common: .35, strong: .8 }[c.tier] ?? 1;
   p += .6 * (c.arts?.length || 0) + Math.min(2, sum(c.skills.map(s => s.p)));
   p += sum(COMBOS.filter(x => x.p && x.if(c)).map(x => typeof x.p === 'function' ? x.p(c) : x.p));
-  return p;
+  // 模拟器全员自带高级技能，限定这套初始配置对评级的贡献。
+  return c.duelPreset ? Math.min(p,foundation+1.25) : p;
 }
 //           四级 三级 准二 二级 准一 一级 顶尖 弱特 标特 强特 超特
 const CUT = [2.6, 3.7, 4.7, 5.5, 6.2, 7.2, 8.3, 9.6, 10.7, 12.1, 15, 17.4, 18.6, 19.8, 21, 22.2, 23.4, 24.6, 25.8, 27];
@@ -6737,7 +6739,7 @@ const wraps = (u, o) => WRAP.has(u.id) && melee(o) && !o.tech, foeThru = (u, o) 
 const WILD = ['4退魔之剑|挥起退魔之剑，把你连同脚下的地面一起劈开', '3重拳|一拳砸下来，把你砸进了地里', '3横扫|抡圆手臂扫过来，你撞穿了两道墙'];
 // 适应了什么记在 fit 里，最近的排最前面，头上的轮子跟着转一格
 const learnt = (q, key, n) => { q.learn[key] = (q.learn[key] || 0) + 1; q.fit = [[n, key], ...(q.fit || []).filter(x => x[1] !== key)].slice(0, 3); q.cog = (q.cog || 0) + 1; };
-const wheelOf = u => { const q = ringOf(u); return q ? { g: (q.cog || 0) + (q.turn || 0), l: [...(q.turn > 1 ? [['无下限', 100]] : []), ...(q.fit || []).map(([n, k]) => [n, k === 'void' ? 101 : Math.round((1 - adapted(u, k)) * 100)])].slice(0, 3) } : 0; };
+const wheelOf = u => { const q = ringOf(u); return q ? { g: (q.cog || 0) + (q.turn || 0), partial:q.turn===1, l: [...(q.turn > 1 ? [['无下限', 100]] : []), ...(q.fit || []).map(([n, k]) => [n, k === 'void' ? 101 : Math.round((1 - adapted(u, k)) * 100)])].slice(0, 3) } : 0; };
 const adapted = (u, key) => { const q = ringOf(u); return q ? Math.max(u.loose ? .3 : u.keen ? .08 : .2, (u.loose ? .6 : u.keen ? .4 : .55) ** (q.learn[key] || 0)) : 1; };
 const makora = (c, H, k) => { const F = clamp(c.power + 1, 14.2, 18), hpM = Math.round(worth(F) * H * k * THEIRS); return { id: 'mahoraga', nm: '魔虚罗', F, lv: F, p: 1.9, hpM, hp: hpM, last: '', cd: {}, slit: 0, learn: {}, turn: 0, keen: 1, spin: 0 }; };
 
@@ -10347,6 +10349,13 @@ function deck() {
     bar.append(inspect,note);showCastZone();
   }
   const actor=fieldUnits(f).find(a=>a.key===deck.mover && a.pal!=null);
+  for(const [unit,label] of [[aimAt(f),'敌'],[actor?.u,'我'],[f.wild,'失控']]){
+    if(!unit||unit.hp<=0||deck.placing)continue;
+    const q=wheelOf(unit);if(!q)continue;
+    const row=document.createElement('span');row.className='adapt-line';
+    row.innerHTML='<b>'+label+' · 法轮 '+q.g+' 转</b><span>'+esc(adaptationText(q))+'</span>';
+    bar.append(row);
+  }
   const commands=actor?now.step.pick.filter(o=>o.pet===actor.pal):[];
   if(commands.length){
     const p=actor.u,target=aimAt(f),spec=SK[p.id],count=f.q.filter(t=>t==='p'+actor.pal).length;
@@ -10816,10 +10825,34 @@ const artLabel = () => { $('b-art').textContent = useArt ? '用眼珠子' : '换
 $('b-art').onclick = () => { dressAs(!useArt); artLabel(); }; artLabel();
 $('faces-eye').onclick = () => dressAs(false); $('faces-pic').onclick = () => dressAs(true);
 // 魔虚罗头上戴着的轮子，八根辐条。平时慢慢转，适应了一样东西就咔地转过去一格，旁边写着它适应了什么
-const COG = (() => { const S = Array.from({ length: 8 }, (_, i) => `<g transform="rotate(${i * 45})"><path d="M0-14V-78"/><circle cy="-86" r="5"/></g>`).join('') + '<circle r="56"/><circle r="13"/>'; return `<span class="fa" aria-hidden="true"><i><svg viewBox="-100 -100 200 200"><g class="o">${S}</g><g>${S}</g></svg></i></span><span class="fit"></span>`; })();
+const COG = (() => {
+  const spokes=Array.from({length:8},(_,i)=>`<g transform="rotate(${45*i})">
+    <path d="M0-15V-83" stroke="#f6d47f" stroke-width="7"/>
+    <circle cy="-83" r="11" fill="${i?'#d8a64c':'#fff5bd'}" stroke="#ffecae" stroke-width="3"/>
+    <circle cy="-86" cx="-2" r="3" fill="white" stroke="none"/></g>`).join('');
+  return `<span class="fa" aria-hidden="true"><i><svg viewBox="-100 -100 200 200">
+    <circle r="57" stroke="#523519" stroke-width="16"/><circle r="57" stroke="#ffde88" stroke-width="8"/>
+    ${spokes}<circle r="17" stroke="#ffedb7" stroke-width="5" fill="#603b1c"/>
+    <path d="M0-12L9 0 0 12-9 0Z" fill="#fff6d2" stroke="none"/>
+    <path d="M-9-68L0-48 9-68Z" fill="#fffce9" stroke="none"/>
+  </svg></i></span><span class="fit"></span>`;
+})();
+function adaptationText(q){
+  const lines=(q?.l||[]).map(([n,v])=>n+(v===101?' 免疫':v===100?' 已穿透':' −'+v+'%'));
+  if(q?.partial)lines.unshift('无下限 1/2');
+  return lines.join('　')||'尚未适应';
+}
 function cog(id, q, was) {
   const u = $(id)?.parentElement, e = u?.querySelector('.fa'); if (!e) return; const g = q?.g || 0, t = u.querySelector('.fit');
-  e.style.setProperty('--g', g * 45 + 'deg'); if (was !== undefined && g > was && flashy()) { e.classList.remove('tick'); e.getBoundingClientRect(); e.classList.add('tick'); }
+  const changed=was!==undefined&&g>was;
+  e.style.setProperty('--g',g*45+'deg');
+  e.classList.toggle('awakened',g>0);
+  if(changed&&flashy()){
+    const ring=e.querySelector('svg');
+    ring.getAnimations().forEach(a=>a.cancel());
+    ring.animate([{transform:'rotate('+was*45+'deg)'},{transform:'rotate('+(g*45+6)+'deg)',offset:.75},{transform:'rotate('+g*45+'deg)'}],{duration:520*pace(),easing:'cubic-bezier(.25,.8,.3,1)'});
+    e.animate([{filter:'brightness(1)'},{filter:'brightness(1.9) drop-shadow(0 0 4px #ffc044)',offset:.42},{filter:'brightness(1)'}],{duration:630*pace()});
+  }
   const h = (q?.l || []).map(([n, p]) => `<em>${esc([...n].length < 6 ? n : n.includes('·') ? n.split('·').pop() : n.slice(0, 4))} <b>${p > 100 ? '免疫' : p > 99 ? '打穿' : `−${p}%`}</b></em>`).join(''); if (t.dataset.h !== h) { t.dataset.h = h; t.innerHTML = h && '<em>适应</em>' + h; }
 }
 // 以实际落点为中心，冲击波按棋盘横纵格距扩散。
@@ -11343,7 +11376,13 @@ function nightStreet(){
       #stage.fight #duo .unit{filter:drop-shadow(1px 5px 4px #0009)}
       #stage.fight:not(.bout) #duo .unit.makora{aspect-ratio:1;height:var(--w);overflow:visible}
       #stage.fight:not(.bout) #duo .unit.makora .eye{width:100%;height:100%;margin:0;display:block}
-      #stage.fight:not(.bout) #duo .unit.makora .fa{left:50%;top:0;width:42%;translate:-50% -32%;z-index:2}
+      #stage.fight #duo .fa i{animation:none}
+      #stage.fight #duo .fa svg{transition:none;filter:drop-shadow(0 1px 1px #0a0601)}
+      #stage.fight #duo .fa.awakened{filter:drop-shadow(0 0 2px #ffd47099)}
+      #stage.fight:not(.bout) #duo .unit.makora .fa{left:50%;top:0;width:62%;translate:-50% -25%;z-index:2}
+      #pick .adapt-line{display:flex;align-items:center;gap:8px;flex:1 0 100%;min-width:0;max-width:100%;font:600 12px/1.6 system-ui;color:#ffe7af;padding:3px 7px;background:linear-gradient(100deg,#76542344,transparent);border-left:2px solid #e4b964}
+      #pick .adapt-line b{white-space:nowrap}
+      #pick .adapt-line span{white-space:normal;overflow-wrap:anywhere;color:#f7edd8}
       #stage.fight:not(.bout) #duo .unit.makora .fit{display:none}
 
 
@@ -11731,17 +11770,22 @@ function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly}){
   c.trait=art==='infinity'?TRAITS.person.find(q=>q.id==='eyes'):null;
   c.era=ERAS.find(q=>q.id==='culling');c.age=17;c.boon=[];c.shiki=art==='shadow'?[...shiki]:[];c.seals=0;c.has=true;c.clan=CLANS.find(q=>q.id==='none');
   c.skills=SKILLS.filter(s=>['domain','ext','flash','simple','rct','amplify',...(art==='infinity'?['rev']:art==='volcano'?['max']:[])].includes(s.id));c.log=[];
-  // 先计入术式、技巧和组合，再反求评级对应的六维。
+  c.duelPreset=true;
   const axes=['body','out','cap','fight','ctl','eff'];
+  const focus={
+    shadow:['cap','ctl'],infinity:['ctl','eff'],shrine:['out','fight'],volcano:['out','cap'],
+    blood:['body','ctl'],ice:['ctl','out'],frame:['fight','body'],boogie:['fight','ctl']
+  }[art]||['out','cap'];
   const target=(CUT[lv-2]+CUT[lv-1])/2;
   let best=Infinity,stats={...c.stats};
   for(let n=0;n<=axes.length*17;n++){
     const base=1+Math.floor(n/axes.length);
-    axes.forEach((key,i)=>c.stats[key]=base+(i<n%axes.length?1:0));
+    axes.forEach((key,i)=>c.stats[key]=base+(i<n%axes.length?1:0)+(focus.includes(key)?2:0));
     const powerNow=power(c),dist=Math.abs(powerNow-target)+(gradeOf(powerNow)===lv?0:10);
     if(dist<best){best=dist;stats={...c.stats}}
     if(powerNow>target+1.5)break;
   }
+  if(lv===9||lv===10)for(const k of axes)stats[k]=lv+(focus.includes(k)?1:-1);
   if(custom)for(const key of axes)stats[key]=custom[key]??stats[key];
   c.stats=stats;
   if(panelOnly)return finish(c);
@@ -11769,7 +11813,7 @@ const duelBuilds={
  '轻身体术型':[5,10,6,6,7,6],
  '均衡型':[7,7,7,7,7,7],
  '近战技巧型':[7,11,7,7,7,7],
- '十影 · 持续控场':[6,6,7,10,10,8],
+ '十影 · 持续控场':[8,8,8,10,10,8],
  '高输出 · 低效率':[8,6,11,9,6,5],
  '咒力储备型':[9,7,8,13,7,7],
  '强体突进型':[10,10,6,6,7,6],
@@ -11804,7 +11848,7 @@ function syncDuel(){
  $('shPanel').hidden=p.art!=='shadow';$('owned').textContent='已调伏 '+p.shiki.length+' / 10';
  for(const b of $('spirits').children)b.setAttribute('aria-pressed',p.shiki.includes(b.dataset.key));
  for(const b of $('enemies').children)b.setAttribute('aria-pressed',p.foe===b.dataset.key);
- $('tip').textContent=!auto?'试验面板仅用于模拟器。六维可单独修改，评级随术式、技巧和数值重算。':p.art==='shadow'?'评级已计入术式和技巧。点召唤牌，再点本体周围标「召」的格子。':'六维按所选评级折算，包含术式和技巧加成。战斗中可在菜单开启自动出招。';
+ $('tip').textContent=!auto?'试验面板仅用于模拟器。六维可单独修改，评级随术式、技巧和数值重算。':p.art==='shadow'?'十影侧重咒总量和咒操。点召唤牌，再选周围标「召」的格子。':'六维按所选评级折算，包含术式和技巧加成。战斗中可在菜单开启自动出招。';
 }
 $('onlyDog').onclick=()=>{choice.shiki=['k_dog'];syncDuel()};
 $('comboSet').onclick=()=>{choice.shiki=[...comboSet];syncDuel()};

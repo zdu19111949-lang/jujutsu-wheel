@@ -112,7 +112,7 @@ const wraps = (u, o) => WRAP.has(u.id) && melee(o) && !o.tech, foeThru = (u, o) 
 const WILD = ['4退魔之剑|挥起退魔之剑，把你连同脚下的地面一起劈开', '3重拳|一拳砸下来，把你砸进了地里', '3横扫|抡圆手臂扫过来，你撞穿了两道墙'];
 // 适应了什么记在 fit 里，最近的排最前面，头上的轮子跟着转一格
 const learnt = (q, key, n) => { q.learn[key] = (q.learn[key] || 0) + 1; q.fit = [[n, key], ...(q.fit || []).filter(x => x[1] !== key)].slice(0, 3); q.cog = (q.cog || 0) + 1; };
-const wheelOf = u => { const q = ringOf(u); return q ? { g: (q.cog || 0) + (q.turn || 0), l: [...(q.turn > 1 ? [['无下限', 100]] : []), ...(q.fit || []).map(([n, k]) => [n, k === 'void' ? 101 : Math.round((1 - adapted(u, k)) * 100)])].slice(0, 3) } : 0; };
+const wheelOf = u => { const q = ringOf(u); return q ? { g: (q.cog || 0) + (q.turn || 0), partial:q.turn===1, l: [...(q.turn > 1 ? [['无下限', 100]] : []), ...(q.fit || []).map(([n, k]) => [n, k === 'void' ? 101 : Math.round((1 - adapted(u, k)) * 100)])].slice(0, 3) } : 0; };
 const adapted = (u, key) => { const q = ringOf(u); return q ? Math.max(u.loose ? .3 : u.keen ? .08 : .2, (u.loose ? .6 : u.keen ? .4 : .55) ** (q.learn[key] || 0)) : 1; };
 const makora = (c, H, k) => { const F = clamp(c.power + 1, 14.2, 18), hpM = Math.round(worth(F) * H * k * THEIRS); return { id: 'mahoraga', nm: '魔虚罗', F, lv: F, p: 1.9, hpM, hp: hpM, last: '', cd: {}, slit: 0, learn: {}, turn: 0, keen: 1, spin: 0 }; };
 

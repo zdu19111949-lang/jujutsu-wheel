@@ -150,7 +150,9 @@ test('火山口在角落可躲开，陨仍覆盖5×5',()=>{
 });
 test('失控魔虚罗不强制全体锁敌，旧队列也能优先击杀近身目标',()=>{
  const {K,f,u}=duel('toji');f.wild=K.beast();f.wild.cell=0;u.cell=34;f.cell=35;f.hp=1;
- assert(!lineup(f).some(t=>t.includes('>w')));assert.equal(enemyDecision(K,f,0,'w').to,undefined);
+ assert(!lineup(f).some(t=>t.includes('>w')));
+ f.saves=1;assert.deepEqual(enemyDecision(K,f,0,'w'),enemyDecision(K,f,0));
+ f.saves=0;assert.equal(enemyDecision(K,f,0,'w').to,undefined);
 });
 test('玩家火山口：预览与命中相同，切换目标重算，超距禁止释放',()=>{
  const {f,c,K,u}=duel('nanami','volcano');f.cell=12;u.cell=14;
@@ -307,6 +309,27 @@ test('咒灵只在狩猎或围剿中被多人围攻时让出开局第一招',()=
    f.r++;assert.equal(lineup(f)[0],'me');
   }
  }
+});
+test('弱特有两项标特强项，面板、入场和回放评级一致',()=>{
+ for(const art of ['shadow','infinity','shrine','volcano','blood','ice','frame','boogie']){
+  for(const lv of [6,7,8,9,10,11,12,13]){
+   const opt={art,lv,foe:'mahoraga',shiki:['k_dog']};
+   const p=simChar({...opt,panelOnly:true}),c=simChar(opt),r=replay(snap(c),[],true).c;
+   assert.equal(p.grade,lv,art+' '+lv);assert.equal(c.grade,lv);assert.equal(r.grade,lv);
+   const axis=['body','fight','out','cap','ctl','eff'];
+   for(const k of axis){assert.equal(p.stats[k],r.stats[k]);assert.equal(c.stats[k],p.stats[k])}
+   if(lv===9){
+    assert.deepEqual(axis.map(k=>p.stats[k]).sort((a,b)=>a-b),[8,8,8,8,10,10]);
+    if(art==='shadow')assert.equal(p.stats.cap+p.stats.ctl,20);
+   }
+  }
+ }
+});
+test('法轮显示适应转数、减伤和无下限进度',()=>{
+ const {u}=duel('mahoraga');assert.equal(wheelOf(u).g,0);
+ learnt(u,'p','重拳');assert.deepEqual(wheelOf(u).l,[['重拳',45]]);
+ u.turn=1;assert(wheelOf(u).partial);assert.equal(wheelOf(u).g,2);
+ u.turn=2;assert(!wheelOf(u).partial);assert.equal(wheelOf(u).l[0][1],100);
 });
 console.log(count+' checks');
 })();

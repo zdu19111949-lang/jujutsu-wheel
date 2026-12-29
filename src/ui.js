@@ -741,6 +741,13 @@ function deck() {
     bar.append(inspect,note);showCastZone();
   }
   const actor=fieldUnits(f).find(a=>a.key===deck.mover && a.pal!=null);
+  for(const [unit,label] of [[aimAt(f),'敌'],[actor?.u,'我'],[f.wild,'失控']]){
+    if(!unit||unit.hp<=0||deck.placing)continue;
+    const q=wheelOf(unit);if(!q)continue;
+    const row=document.createElement('span');row.className='adapt-line';
+    row.innerHTML='<b>'+label+' · 法轮 '+q.g+' 转</b><span>'+esc(adaptationText(q))+'</span>';
+    bar.append(row);
+  }
   const commands=actor?now.step.pick.filter(o=>o.pet===actor.pal):[];
   if(commands.length){
     const p=actor.u,target=aimAt(f),spec=SK[p.id],count=f.q.filter(t=>t==='p'+actor.pal).length;
@@ -1209,10 +1216,34 @@ const artLabel = () => { $('b-art').textContent = useArt ? '用眼珠子' : '换
 $('b-art').onclick = () => { dressAs(!useArt); artLabel(); }; artLabel();
 $('faces-eye').onclick = () => dressAs(false); $('faces-pic').onclick = () => dressAs(true);
 // 魔虚罗头上戴着的轮子，八根辐条。平时慢慢转，适应了一样东西就咔地转过去一格，旁边写着它适应了什么
-const COG = (() => { const S = Array.from({ length: 8 }, (_, i) => `<g transform="rotate(${i * 45})"><path d="M0-14V-78"/><circle cy="-86" r="5"/></g>`).join('') + '<circle r="56"/><circle r="13"/>'; return `<span class="fa" aria-hidden="true"><i><svg viewBox="-100 -100 200 200"><g class="o">${S}</g><g>${S}</g></svg></i></span><span class="fit"></span>`; })();
+const COG = (() => {
+  const spokes=Array.from({length:8},(_,i)=>`<g transform="rotate(${45*i})">
+    <path d="M0-15V-83" stroke="#f6d47f" stroke-width="7"/>
+    <circle cy="-83" r="11" fill="${i?'#d8a64c':'#fff5bd'}" stroke="#ffecae" stroke-width="3"/>
+    <circle cy="-86" cx="-2" r="3" fill="white" stroke="none"/></g>`).join('');
+  return `<span class="fa" aria-hidden="true"><i><svg viewBox="-100 -100 200 200">
+    <circle r="57" stroke="#523519" stroke-width="16"/><circle r="57" stroke="#ffde88" stroke-width="8"/>
+    ${spokes}<circle r="17" stroke="#ffedb7" stroke-width="5" fill="#603b1c"/>
+    <path d="M0-12L9 0 0 12-9 0Z" fill="#fff6d2" stroke="none"/>
+    <path d="M-9-68L0-48 9-68Z" fill="#fffce9" stroke="none"/>
+  </svg></i></span><span class="fit"></span>`;
+})();
+function adaptationText(q){
+  const lines=(q?.l||[]).map(([n,v])=>n+(v===101?' 免疫':v===100?' 已穿透':' −'+v+'%'));
+  if(q?.partial)lines.unshift('无下限 1/2');
+  return lines.join('　')||'尚未适应';
+}
 function cog(id, q, was) {
   const u = $(id)?.parentElement, e = u?.querySelector('.fa'); if (!e) return; const g = q?.g || 0, t = u.querySelector('.fit');
-  e.style.setProperty('--g', g * 45 + 'deg'); if (was !== undefined && g > was && flashy()) { e.classList.remove('tick'); e.getBoundingClientRect(); e.classList.add('tick'); }
+  const changed=was!==undefined&&g>was;
+  e.style.setProperty('--g',g*45+'deg');
+  e.classList.toggle('awakened',g>0);
+  if(changed&&flashy()){
+    const ring=e.querySelector('svg');
+    ring.getAnimations().forEach(a=>a.cancel());
+    ring.animate([{transform:'rotate('+was*45+'deg)'},{transform:'rotate('+(g*45+6)+'deg)',offset:.75},{transform:'rotate('+g*45+'deg)'}],{duration:520*pace(),easing:'cubic-bezier(.25,.8,.3,1)'});
+    e.animate([{filter:'brightness(1)'},{filter:'brightness(1.9) drop-shadow(0 0 4px #ffc044)',offset:.42},{filter:'brightness(1)'}],{duration:630*pace()});
+  }
   const h = (q?.l || []).map(([n, p]) => `<em>${esc([...n].length < 6 ? n : n.includes('·') ? n.split('·').pop() : n.slice(0, 4))} <b>${p > 100 ? '免疫' : p > 99 ? '打穿' : `−${p}%`}</b></em>`).join(''); if (t.dataset.h !== h) { t.dataset.h = h; t.innerHTML = h && '<em>适应</em>' + h; }
 }
 // 以实际落点为中心，冲击波按棋盘横纵格距扩散。
@@ -1735,7 +1766,13 @@ function nightStreet(){
       #stage.fight #duo .unit{filter:drop-shadow(1px 5px 4px #0009)}
       #stage.fight:not(.bout) #duo .unit.makora{aspect-ratio:1;height:var(--w);overflow:visible}
       #stage.fight:not(.bout) #duo .unit.makora .eye{width:100%;height:100%;margin:0;display:block}
-      #stage.fight:not(.bout) #duo .unit.makora .fa{left:50%;top:0;width:42%;translate:-50% -32%;z-index:2}
+      #stage.fight #duo .fa i{animation:none}
+      #stage.fight #duo .fa svg{transition:none;filter:drop-shadow(0 1px 1px #0a0601)}
+      #stage.fight #duo .fa.awakened{filter:drop-shadow(0 0 2px #ffd47099)}
+      #stage.fight:not(.bout) #duo .unit.makora .fa{left:50%;top:0;width:62%;translate:-50% -25%;z-index:2}
+      #pick .adapt-line{display:flex;align-items:center;gap:8px;flex:1 0 100%;min-width:0;max-width:100%;font:600 12px/1.6 system-ui;color:#ffe7af;padding:3px 7px;background:linear-gradient(100deg,#76542344,transparent);border-left:2px solid #e4b964}
+      #pick .adapt-line b{white-space:nowrap}
+      #pick .adapt-line span{white-space:normal;overflow-wrap:anywhere;color:#f7edd8}
       #stage.fight:not(.bout) #duo .unit.makora .fit{display:none}
 
 
