@@ -23,7 +23,7 @@ function duel(foe='nanami',art='shadow',lv=10){
 }
 test('近战将走位和远程招搭配，同轮不能再走，预告和实战相同',()=>{
  const {K,f,u}=duel();u.bodyTier=5;const move=plans(K,f)[0];const log=[];
- assert(move.step);foeAct(K,f,0,undefined,log);assert.equal(cellName(u.cell),move.step);
+ assert(move.step);foeAct(K,f,0,undefined,log);assert.equal(u.cell,move.step);
  assert.equal(move.n,log[0].n);assert.equal(move.val,log[0].hits[0].v);
  assert.equal(cellGap(u.cell,f.cell),2);const cell=u.cell;foeAct(K,f,0);assert.equal(u.cell,cell);
 });
@@ -56,18 +56,17 @@ test('手动召唤后不擅自出招，托管允许发指令',()=>{
  const {c,f}=duel();doMove(c,'w0@0@0@14,8');
  assert.equal(f.pals.length,2);assert(f.pals.every(q=>!q.autoAct));
  const K=kit(c);assert(petOrders(K,f).some(o=>!o.off));
- f.untilReply=0;const best=advise(K,f);assert(best.startsWith('pet_'),best);
+ const best=advise(K,f);assert(best.startsWith('pet_'),best);
  const prev=f.ap;doMove(c,best);assert.equal(f.ap,prev);assert(f.log.some(e=>e.by==='pal'));
  assert(f.pals.every(q=>!q.autoAct));assert(!petOrders(kit(c),f).some(o=>o.id===best&&!o.off));
 });
-test('行动间隔与人头无关，不复制敌人回合',()=>{
+test('多次操作不触发插招，主动结束后敌方行动',()=>{
  const {K,f}=duel();const n=()=>lineup(cloneF(f)).filter(t=>t[0]==='f').length,before=n();
  f.pals.push(K.recruit('k_hare'),K.recruit('k_nue'));settleCells(f);
  assert.equal(n(),before);
- for(const pace of [1,2,3]){
-  const g=cloneF(f);g.q=['me','f0','f0'];g.replyEvery=pace;g.untilReply=0;
-  for(let i=1;i<=pace;i++){const log=[];apFinish(K,g,log,false);assert.equal(log.filter(e=>e.by==='foe').length,i===pace?1:0)}
- }
+ const g=cloneF(f);g.q=['me','f0','f0'];g.first='me';
+ for(let i=0;i<4;i++){const log=[];apFinish(K,g,log,false);assert(!log.some(e=>e.by==='foe'));assert.equal(repliesLeft(g),2)}
+ const log=[];take1(K,g,'apEnd',log);assert.equal(log.filter(e=>e.by==='foe').length,2);
 });
 test('首招后不能潜影，技能菜单和伤害一致',()=>{
  const {c,f,K}=duel('nanami','shadow',9);const action=menu(c,K,f).find(o=>o.n==='影中突袭');const hp=f.foes[0].hp;
@@ -78,13 +77,13 @@ test('浸湿后优先打雷伤',()=>{
  K.foes[0].his=[a,b];assert.equal(enemyDecision(K,f,0).o,a);
  f.wetUntil=f.r;assert.equal(enemyDecision(K,f,0).o,b);
 });
-test('体质阈值、分段走、冲刺一次及跨轮刷新',()=>{
+test('首次免费、第二次扣一点、禁止第三次及跨轮刷新',()=>{
  assert.deepEqual([1,5,6,9,10,15].map(bodySteps),[1,1,2,2,3,3]);
- const {c,f}=duel();c.stats.body=6;f.replyEvery=3;f.untilReply=0;
+ const {c,f}=duel();c.stats.body=6;
  const before=f.ap;
- doMove(c,'walk_me_14');assert.equal(f.ap,before);assert.equal(f.untilReply,0);assert.equal(stepsLeft(f,f),1);
- doMove(c,'walk_me_15');assert.equal(f.ap,before);assert.equal(stepsLeft(f,f),0);
- doMove(c,'walk_me_9');assert.equal(f.ap,before-1);assert.equal(f.untilReply,1);
+ doMove(c,'walk_me_14');assert.equal(f.ap,before);assert.equal(stepsLeft(f,f),1);
+ assert(fieldSteps(f).filter(o=>o.walk==='me').every(o=>o.ap.cost===1));
+ doMove(c,'walk_me_15');assert.equal(f.ap,before-1);assert.equal(stepsLeft(f,f),0);
  assert(!fieldSteps(f).some(o=>o.walk==='me'));f.r++;assert.equal(stepsLeft(f,f),2);
  f.pinUntil=f.r;assert(!fieldSteps(f).some(o=>o.walk==='me'));
 });
@@ -103,6 +102,18 @@ test('式神独立走位，无法穿越占位',()=>{
  const {c,K,f}=duel();const p=K.recruit('k_dog');p.cell=14;f.pals=[p];
  const before=stepsLeft(f,f);assert(!strideMap(f,f,2).has(14));
  doMove(c,'walk_p0_8');assert.equal(p.cell,8);assert.equal(stepsLeft(f,f),before);assert.equal(p.stepsUsed,1);
+});
+test('首次走满后仍可花一点移动，近战追击同价',()=>{
+ const {c,f}=duel();c.stats.body=5;const before=f.ap;
+ doMove(c,'walk_me_14');assert.equal(f.ap,before);
+ const K=kit(c),m=K.mine.find(o=>contactMove(o)&&!block(K,f,o)&&apInfo(K,f,o).cost<before);
+ assert(m);const a=apInfo(K,f,m);assert.equal(a.moveFee,1);
+ assert.equal(a.walk,1);doMove(c,m.id);assert.equal(f.ap,before-a.cost);assert.equal(walkAllowance(f,f),0);
+});
+test('最后一点移动直接结束回合，式神独立计费',()=>{
+ const {c,K,f}=duel();const p=K.recruit('k_dog');p.cell=14;f.pals=[p];f.ap=1;
+ doMove(c,'walk_p0_8');assert.equal(f.ap,1);assert(fieldSteps(f).some(o=>o.walk==='me'&&!o.ap.cost));
+ const r=f.r;doMove(c,'walk_p0_7');assert(f.r>r||f.hp<=0||f.ask);assert(f.log.some(e=>e.by==='foe'));
 });
 console.log(count+' checks');
 })();
