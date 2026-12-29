@@ -746,6 +746,10 @@ function deck() {
     const q=wheelOf(unit);if(!q)continue;
     const row=document.createElement('span');row.className='adapt-line';
     row.innerHTML='<b>'+label+' · 法轮 '+q.g+' 转</b><span>'+esc(adaptationText(q))+'</span>';
+    if(unit.regrow){
+      const h=wheelHeal(unit);
+      row.querySelector('span').textContent=(unit.hp*5<unit.hpM*2?'重伤 · ':'')+(h?'轮末 +'+h+' → '+(unit.hp+h)+' 血':'轮末回40%')+' · '+(Math.ceil(unit.hpM*.4)-1)+'血及以下回12%'+' · '+adaptationText(q);
+    }
     bar.append(row);
   }
   const commands=actor?now.step.pick.filter(o=>o.pet===actor.pal):[];
@@ -906,6 +910,9 @@ function scene(e) {
   const show = how => { view = e.s; gauge(how || 1); realm(); }, fx = (kind, col, z, ms, L = ids.length ? ids : [dst], x) => L.forEach((id, j) => Fx.play(j && FULL.has(kind) ? 'hit' : kind, src, id, col, j ? z * .85 : z, ms * k, x));
   if (!e.by) { if (e.line) say([{ t: e.line }], 1, 2); } else if (e.k !== 'tick') say([brief(c, e)], 1, 2);
   // 十影宿傩倒下，换回原身：名字砸下来，眼睛睁开，血条灌满
+  if(e.by==='foe'&&e.n==='肉身再生'){
+    show();Fx.play('heal',src,src,'#FFE095',1.25,580*k);blow('再生 +'+e.h,8,'foe');return 660*k;
+  }
   if (e.k === 'form') {
     const id = 'e-f' + e.i; focus = e.i; view = { ...e.s, foes: e.s.foes.map((u, i) => i === e.i ? { ...u, hp: 0 } : u) }; gauge(); realm(); $('ask').textContent = '十影宿傩倒下了'; word(e.n, 12); unfold('宿傩', e.n, '十影宿傩倒下了'); quake();
     later(() => { $('cast').className = ''; show(); on(id, 'cast'); Fx.play('storm', id, id, '#FF3B30', 1.5, 1000 * k); blow(e.n, 12, 'foe'); quake(); }, 1500); return 2700 * k;
@@ -1398,6 +1405,7 @@ function unitPage(i, pal) {
   }
   if(u.id==='mahoraga'){
     B.push(['退魔之剑','相邻单体，对咒灵触发正能量判定'],['重拳','相邻单体，击退1格'],['横扫','攻击周身八格的敌人']);
+    if(u.regrow)B.push(['肉身再生','轮末回复最大生命的40%，剩余生命低于40%时只回12%。15轮内必须击倒。']);
     for(const [name,pct] of wheelOf(u)?.l||[])B.push(['适应 · '+name,pct===101?'免疫':pct>=100?'已适应':'伤害降低'+pct+'%']);
   }
   if (!pal) buffShow(u.bf).forEach(o => B.push([o.n, `还剩${o.r}轮，${o.d}`])); const r = pal ? FART[u.id] : fartOf(u.id); if (r) B.push([r.n, fartTell(r) + (u.fc ? `，现在${u.fc}层` : '')]);

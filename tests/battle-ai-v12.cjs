@@ -354,6 +354,38 @@ test('犬牙由双犬和浑共享，满象大水和压顶各自适应',()=>{
  const [water,fall]=K.pal(e);learnt(u,petKey(e,water),'大水');
  assert.equal(adapted(u,petKey(e,fall)),1);
 });
+test('魔虚罗整轮再生一次，40%以下重伤，不能溢出或复活',()=>{
+ const {K,f,u}=duel('mahoraga');
+ assert.equal(u.hpM,3252);assert.equal(wheelHeal(u),0);
+ u.hp=u.hpM-100;assert.equal(wheelHeal(u),100);
+ u.hp=1301;assert.equal(wheelHeal(u),1301);
+ u.hp=1300;assert.equal(wheelHeal(u),390);
+ const log=[];bell(K,f,log);assert.equal(u.hp,1690);
+ assert.equal(log.filter(e=>e.n==='肉身再生').length,1);
+ u.hp=0;bell(K,f,log);assert.equal(u.hp,0);
+ assert.equal(wheelHeal(K.recruit('mahoraga')),0);
+ assert.equal(wheelHeal(duel('jogo').u),0);
+});
+test('魔虚罗未死，调伏超时不能靠血量比例获胜',()=>{
+ const {K,f,u}=duel('mahoraga');
+ f.r=endOf(f);f.q=[];u.hp=10;f.hp=f.hpM;
+ assert.equal(flow(K,f,[]),-1);assert(u.hp>0);
+});
+test('实战调伏：标特满程影缚接鵺，第二轮压血后虎葬收尾，超特首轮击杀',()=>{
+ for(const lv of [10,12]){
+  Math.random=dicer(314159);
+  const c=simChar({art:'shadow',lv,foe:'mahoraga',shiki:SHIKI.filter(q=>!q.fuse&&q.id!=='mahoraga').map(q=>q.id)});
+  c.st.ev=riteEv(c);startFight(c,'mahoraga');
+  const f=c.st.fight,u=f.foes[0];assert.equal(u.cell,17);
+  for(const key of ['walk_me_7','w7@0@0@12','m3','pet_0_m0','w1','pet_1_m0','apEnd','w8','pet_1_m2','pet_0_m1','m0','pet_2_m0','m1']){
+    if(u.hp<=0)break;
+    c.st.seed=(c.st.seed*31+hash('!'+key))>>>0;
+    doMove(c,key);
+    if(key==='apEnd')assert.equal(u.hp,1524);
+  }
+  assert.equal(u.hp,0);assert.equal(f.r,lv===12?1:2);assert(c.st.won);
+ }
+});
 console.log(count+' checks');
 })();
 };
