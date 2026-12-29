@@ -1392,13 +1392,13 @@ function unitPage(i, pal) {
   const c = now.c, f = c.st.fight, K = kit(c), u = pal ? f.pals[i] : f.foes[i], fo = pal ? null : foeOf(c, u.id), t = pal ? clamp(gradeOf(u.lv), 1, MAX) : foeGrade(u.id), P = pal ? null : now.step.plans?.[i], bar = (k, a, b, x) => `<div class="ub ${k}"><s><i style="width:${b ? clamp(a / b * 100, 0, 100) : 0}%"></i></s><b>${a}<small>/${b}</small></b></div>`, L = [], B = [];
   if (pal) { const q = SK[u.id]; if (q) B.push([q.tr, q.job]); if (isDoll(u) && TRICKS[u.trait]) B.push([TRICKS[u.trait].n, TRICKS[u.trait].d]); if (u.grand) B.push(['拿出了全力', '每一轮出两招，伤口自己会长好']); }
   else {
-    if (u.wall) B.push(['无下限', walled(u) ? '可用领域必中、展延近战、破术攻击或适应后的攻击穿透' : '眼下碰得到他']); if (u.learn || u.ring) B.push(['适应', '同一招越用越不疼' + ((ringOf(u)?.fit || []).length ? '，已经适应了' + listOf(ringOf(u).fit.map(x => x[0])) : '')]);
+    if (u.wall) B.push(['无下限', walled(u) ? '可用领域必中、展延近战、破术攻击或适应后的攻击穿透' : '眼下碰得到他']); if (u.learn || u.ring) B.push(['适应', '式神同类攻击第2次减伤60%，第3次起免疫。分身共用进度' + ((ringOf(u)?.fit || []).length ? '，已经适应了' + listOf(ringOf(u).fit.map(x => x[0])) : '')]);
     if (K.foes[i].domS) B.push(['领域', f.dom || K.domS ? `和你的领域撞上，你有${Math.round(clashOdds(K.domS, K.foes[i].domS).win * 100)}%能赢` : '你没有领域，被关进去只能硬扛']); if (K.foes[i].healN && K.foes[i].his.some(o => o.heal)) B.push([CURSED.has(u.id) ? '再生' : '反转术式', `血少于四成会回血，还能用${Math.max(0, K.foes[i].healN - u.heals)}次`]); if (K.foes[i].fixer > u.fix) B.push(['修脑', '术式熔断了能马上修好']);
     if (u.knows) B.push(['记仇', '他记得你最常用的那一招，打在他身上轻两成八']); if (u.vow) B.push(['束缚', '出手重两成，挨打也重两成']);
   }
   if(u.id==='mahoraga'){
     B.push(['退魔之剑','相邻单体，对咒灵触发正能量判定'],['重拳','相邻单体，击退1格'],['横扫','攻击周身八格的敌人']);
-    for(const [name,pct] of wheelOf(u)?.l||[])B.push(['适应 · '+name,pct>=100?'已适应':'伤害降低'+pct+'%']);
+    for(const [name,pct] of wheelOf(u)?.l||[])B.push(['适应 · '+name,pct===101?'免疫':pct>=100?'已适应':'伤害降低'+pct+'%']);
   }
   if (!pal) buffShow(u.bf).forEach(o => B.push([o.n, `还剩${o.r}轮，${o.d}`])); const r = pal ? FART[u.id] : fartOf(u.id); if (r) B.push([r.n, fartTell(r) + (u.fc ? `，现在${u.fc}层` : '')]);
   const his = pal ? K.pal(u) : K.foes[i].his.filter(o => !(o.spare || o.ten && !f.ten || o.call && !makoWaits(f)));

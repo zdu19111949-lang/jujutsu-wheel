@@ -111,9 +111,19 @@ const wraps = (u, o) => WRAP.has(u.id) && melee(o) && !o.tech, foeThru = (u, o) 
 // 没调伏的时候先把主人拍到场边，再去打对手，谁剩的血多先打谁。它吃过的招，下回再吃就不疼了
 const WILD = ['4退魔之剑|挥起退魔之剑，把你连同脚下的地面一起劈开', '3重拳|一拳砸下来，把你砸进了地里', '3横扫|抡圆手臂扫过来，你撞穿了两道墙'];
 // 适应了什么记在 fit 里，最近的排最前面，头上的轮子跟着转一格
+// 法轮记住攻击方式。同类式神、领域分身、嵌合中的同源招式共用记录。
+const shadowKinds = {
+  撕咬:'犬牙',追咬:'犬牙',撕裂:'犬牙',猛扑:'犬牙',
+  兔群:'兔群',堆成山:'兔群',俯冲:'雷击',带着电的翅膀:'雷击',带电的翅膀:'雷击',雷爪:'雷击',电舌:'雷击',
+  长舌:'卷舌',齐舌:'卷舌',扑杀:'虎爪',虎爪:'虎爪',直撞:'牛角',甩头:'牛角'
+};
+const petKind=(p,o)=>SK[p.id]&&p.id!=='mahoraga'?(shadowKinds[o.n]||o.n):'';
+const petKey=(p,o)=>petKind(p,o)?'shadow:'+petKind(p,o):'p'+p.id+(p.hun||'')+o.id;
 const learnt = (q, key, n) => { q.learn[key] = (q.learn[key] || 0) + 1; q.fit = [[n, key], ...(q.fit || []).filter(x => x[1] !== key)].slice(0, 3); q.cog = (q.cog || 0) + 1; };
-const wheelOf = u => { const q = ringOf(u); return q ? { g: (q.cog || 0) + (q.turn || 0), partial:q.turn===1, l: [...(q.turn > 1 ? [['无下限', 100]] : []), ...(q.fit || []).map(([n, k]) => [n, k === 'void' ? 101 : Math.round((1 - adapted(u, k)) * 100)])].slice(0, 3) } : 0; };
-const adapted = (u, key) => { const q = ringOf(u); return q ? Math.max(u.loose ? .3 : u.keen ? .08 : .2, (u.loose ? .6 : u.keen ? .4 : .55) ** (q.learn[key] || 0)) : 1; };
+const wheelOf = u => { const q = ringOf(u); return q ? { g: (q.cog || 0) + (q.turn || 0), partial:q.turn===1, l: [...(q.turn > 1 ? [['无下限', 100]] : []), ...(q.fit || []).map(([n, k]) => [n, k === 'void' || !adapted(u,k) ? 101 : Math.round((1 - adapted(u, k)) * 100)])].slice(0, 3) } : 0; };
+const adapted = (u, key) => { const q = ringOf(u);
+  if(q && String(key).startsWith('shadow:'))return [1,.4,0][Math.min(2,q.learn[key]||0)];
+  return q ? Math.max(u.loose ? .3 : u.keen ? .08 : .2, (u.loose ? .6 : u.keen ? .4 : .55) ** (q.learn[key] || 0)) : 1; };
 const makora = (c, H, k) => { const F = clamp(c.power + 1, 14.2, 18), hpM = Math.round(worth(F) * H * k * THEIRS); return { id: 'mahoraga', nm: '魔虚罗', F, lv: F, p: 1.9, hpM, hp: hpM, last: '', cd: {}, slit: 0, learn: {}, turn: 0, keen: 1, spin: 0 }; };
 
 /* ---------- 单体和群攻 ---------- */
@@ -1324,7 +1334,9 @@ function palPick(K,f,p){
     if(step?.wait&&step.cell==null)continue;
     const zone=friendlyArea(f,p,o,step?.cell);
     if(!zone.legal&&!step?.wait)continue;
-    const v=o.base*(o.id===p.last&&p.core!=='memory' ? .8:1)*(1+.4*(Math.max(1,zone.hit.length)-1))
+    const scale=Math.max(0,...zone.hit.map(t=>adapted(t,petKey(p,o))));
+    if(!scale&&!step?.wait&&!has(p,'k_deer')&&!has(p,'k_toad'))continue;
+    const v=scale*o.base*(o.id===p.last&&p.core!=='memory' ? .8:1)*(1+.4*(Math.max(1,zone.hit.length)-1))
       *elementScale(f,t,affinity(o,p))*zeal(p,o,t)*(step?.wait ? .08:1)*(palStop(f,p,o,t) ? .1:1);
     if(v>score){score=v;best=o}
   }
@@ -1444,8 +1456,10 @@ function shadowLink(f, p, o, u, x) {
   return 1 + bonus / 100;
 }
 function petDamage(K,f,p,o,u,x,lucky,last){
-  const key='p'+p.id+(p.hun||'')+o.id;
-  return Math.max(1, Math.round(o.base * (lucky ? SPARK : 1) * zeal(p, o, u) * elementScale(f, u, affinity(o, p)) * shadowLink(f, p, o, u, x) * (1 + .18 * (p.copy || 0)) * palRamp(p) * coreCrew(K, f) * adapted(u, key) * (o.id === last && p.core !== 'memory' ? .8 : 1) * heat(f) * (1 + .04 * u.crack) * takeBuff(u)));
+  const key=petKey(p,o),scale=adapted(u,key);
+  if(!scale){x.push(u.nm+'已免疫'+petKind(p,o));return 0}
+  if(petKind(p,o)&&scale<1)x.push(petKind(p,o)+'减伤60% · 本次命中后免疫');
+  return Math.max(1, Math.round(o.base * (lucky ? SPARK : 1) * zeal(p, o, u) * elementScale(f, u, affinity(o, p)) * shadowLink(f, p, o, u, x) * (1 + .18 * (p.copy || 0)) * palRamp(p) * coreCrew(K, f) * scale * (o.id === last && p.core !== 'memory' ? .8 : 1) * heat(f) * (1 + .04 * u.crack) * takeBuff(u)));
 }
 function palAct(K, f, i, log, fall) {
   const p = f.pals[i],orderNote=p.orderNote||'';delete p.orderNote; if (!fall && !palOk(f, i) || !foesUp(f).length) return; retarget(f); const o = fall?.o || palPick(K, f, p), fate = f.fate; f.fate = '';
@@ -1480,9 +1494,15 @@ function palAct(K, f, i, log, fall) {
   }
   const T = fall ? fall.area : aims(K, f, o,p), x = [], pop = [], nm = f.foes[T[0]].nm, lucky = !fall && BLACK.has(p.id) && swung(o) && !!K.dice && K.dice() < .06, hits = T.map(j => {
     const u = f.foes[j]; if (palStop(f, p, o, u)) { if (p.learn) p.turn++; return { i: j, v: 0, stop: 1 }; }
-    const key = 'p' + p.id + (p.hun || '') + o.id, v = petDamage(K,f,p,o,u,x,lucky,fall?fall.last:p.last), w = o.n === EXOR && isFiend(u.id) ? bane(fate, v, u.hp) : v; if (ringOf(u)) learnt(ringOf(u), key, o.n); return { i: j, v: hurtFoe(u, w) };
+    const key = petKey(p,o), v = petDamage(K,f,p,o,u,x,lucky,fall?fall.last:p.last), w = o.n === EXOR && isFiend(u.id) ? bane(fate, v, u.hp) : v; if(!v)return {i:j,v:0,immune:true};
+    if(ringOf(u)){
+      const kind=petKind(p,o);
+      learnt(ringOf(u),key,kind||o.n);
+      if(kind)pop.push(['e-f'+j,kind+(adapted(u,key)?' −60%':' 免疫')]);
+    }
+    return { i: j, v: hurtFoe(u, w) };
   }); if (hits.every(h => h.stop)) x.push('可是停在了半空，没有碰到他'); if(!fall)p.last = o.id; if (fate && o.n === EXOR) judged(fate, hits.filter(h => !h.stop && isFiend(f.foes[h.i].id)).map(h => ['e-f' + h.i, f.foes[h.i].nm]), x, pop);
-  const live = hits.filter(h => !h.stop && f.foes[h.i].hp > 0).map(h => h.i), they = l => l.length > 1 ? '他们' : f.foes[l[0]].nm, soft = (n, t) => { live.forEach(j => { f.foes[j].weak = Math.min(f.foes[j].weak, n); }); x.push(`${they(live)}下一招轻了${t}`); };
+  const live = hits.filter(h => !h.stop && !h.immune && f.foes[h.i].hp > 0).map(h => h.i), they = l => l.length > 1 ? '他们' : f.foes[l[0]].nm, soft = (n, t) => { live.forEach(j => { f.foes[j].weak = Math.min(f.foes[j].weak, n); }); x.push(`${they(live)}下一招轻了${t}`); };
   if (live.length) {
     palCore(f, p, live[0], x, pop);
     if (/舌/.test(o.n) && has(p,'k_toad')) shiftCell(f,p,f.foes[live[0]],false,x);
@@ -1510,7 +1530,7 @@ function palAct(K, f, i, log, fall) {
     p.run=0;
   }
   // 脱兔每出一次手自己复制一倍：出手一层比一层重，血也跟着补回来、垫厚
-  if (has(p, 'k_hare') && (p.copy || 0) < 5) { p.copy = (p.copy || 0) + 1; p.hpM0 ??= p.hpM; const add = Math.round(p.hpM0 * .15); p.hpM += add; p.hp = Math.min(p.hpM, p.hp + add + Math.round(p.hpM0 * .15)); if (p.id === 'k_hare') p.nm = `脱兔×${2 ** p.copy}${tailOf(p)}`; x.push(`兔子自己复制了一倍，现在是${2 ** p.copy}倍`); pop.push(['e-p' + i, `×${2 ** p.copy}`]); }
+  if (hits.some(h=>!h.immune) && has(p, 'k_hare') && (p.copy || 0) < 5) { p.copy = (p.copy || 0) + 1; p.hpM0 ??= p.hpM; const add = Math.round(p.hpM0 * .15); p.hpM += add; p.hp = Math.min(p.hpM, p.hp + add + Math.round(p.hpM0 * .15)); if (p.id === 'k_hare') p.nm = `脱兔×${2 ** p.copy}${tailOf(p)}`; x.push(`兔子自己复制了一倍，现在是${2 ** p.copy}倍`); pop.push(['e-p' + i, `×${2 ** p.copy}`]); }
   if (has(p, 'k_toad') && /舌/.test(o.n)) { f.guard = Math.min(f.guard, .7); x.push('把你往后拽了一把，你下一次挨打少三成'); }
   if (has(p, 'k_deer')) {
     const h = (cellGap(f.cell,p.cell)<=2?Math.min(f.hpM-f.hp,Math.round(f.hpM*.05)):0), l = palsUp(f).filter(j => cellGap(f.pals[j].cell,p.cell)<=2&&f.pals[j].hp < f.pals[j].hpM && !isDoll(f.pals[j])), w = l.length ? l.reduce((a, b) => f.pals[b].hp / f.pals[b].hpM < f.pals[a].hp / f.pals[a].hpM ? b : a) : -1;
@@ -1572,7 +1592,8 @@ function enemyDecision(K,f,i,forced){
   const pending=new Map();
   for(const {q,to} of focus){
     const main=q===f, gap=cellGap(u.cell,q.cell);
-    const priority=main?1.15:to==='w'?1.12:SK[q.id]?.bait?1.38:
+    const harmless= !main && SK[q.id] && ringOf(u) && !has(q,'k_deer') && K.pal(q).every(m=>!adapted(u,petKey(q,m)));
+    const priority=main?1.15:to==='w'?1.12:harmless ? .16 :SK[q.id]?.bait?1.38:
       has(q,'k_deer')||has(q,'k_elephant')&&u.id==='jogo'||has(q,'k_toad')&&!f.yank?1.08:q.grand?1.05:.78;
     const pressure=priority+(gap<=1 ? .14 : 0)+(q.hp/q.hpM<.35 ? .1 : 0);
     // 面对一次性减伤，消耗防御也有价值；不能让一直挡着的术师白打整场。
@@ -1980,7 +2001,13 @@ function rank1(K, f) {
   let s = coreWorth(K, f) + 1.5 * a - 1.7 * b + .22 * gone + (a < .25 ? -.35 * (.25 - a) * 4 : 0);
   if (f.ceM) s += .5 * Math.min(1, f.ce / f.ceM) + (heal && f.ce > price(f, heal) ? .22 * healOf(f, heal) : 0);
   s += .12 * (f.evade || 0) + .1 * (f.counter || 0) + .02 * (f.fly || 0) + (f.king > 0 ? .35 : 0) + (f.rika > 0 ? .35 : 0); s += f.burn && K.art ? (K.fixN > f.fix ? -.04 : -.2) : 0; s += .14 * f.foes.filter(u => u.burn && u.hp > 0).length / f.foes.length; s += f.dom ? .24 : 0; s -= openBy(f) >= 0 && !f.ward ? .3 : 0;
-  const on = f.pals.filter(p => p.hp > 0 && !p.off), well = p => .4 + .6 * p.hp / p.hpM, kin = on.filter(p => SK[p.id]).map(p => well(p) * (BEASTW[0] + BEASTW[1] * p.p)).sort((a, b) => b - a); s += (.2 * sum(on.filter(p => !SK[p.id]).map(well)) + sum(kin.map((v, i) => v * [1, .8, .5, .3][i] || 0)) * clamp(b * 1.6, .3, 1)) * (f.r < 4 ? 1 : .5); if (K.fire && u.hp > 0) s += .75 * Math.min(u.hp, K.fire) / sum(f.foes.map(u => u.hpM)) * [0, .3, .3, 1][u.slit];
+  const on = f.pals.filter(p => p.hp > 0 && !p.off), well = p => {
+    const health=.4+.6*p.hp/p.hpM;
+    if(!SK[p.id]||!ringOf(u))return health;
+    const left=Math.max(0,...K.pal(p).map(m=>adapted(u,petKey(p,m))));
+    return health*(.12+.88*left);
+  }, kin = on.filter(p => SK[p.id]).map(p => well(p) * (BEASTW[0] + BEASTW[1] * p.p)
+    * (['k_hare','k_dog'].includes(p.id) && on.some(q=>q.id===p.id && (q.no||1)<(p.no||1)) ? .25 : 1)).sort((a, b) => b - a); s += (.2 * sum(on.filter(p => !SK[p.id]).map(well)) + sum(kin.map((v, i) => v * [1, .8, .5, .3][i] || 0)) * clamp(b * 1.6, .3, 1)) * (f.r < 4 ? 1 : .5); if (K.fire && u.hp > 0) s += .75 * Math.min(u.hp, K.fire) / sum(f.foes.map(u => u.hpM)) * [0, .3, .3, 1][u.slit];
   if (f.wild?.hp > 0) s += .35 * (b - a); if (f.amp && f.foes.some(walled)) s += .14;
   return s + buffWorth(f) - sum(f.foes.filter(u => u.hp > 0).map(buffWorth)) / f.foes.length + (f.rise > 1 ? .1 : 0) + .14 * (1 - f.guard) + .1 * (f.aegis || 0) + .03 * (f.liftN || 0) + .07 * f.foes.filter(u => u.weak < 1 && u.hp > 0).length / f.foes.length + (f.fguard < 1 ? -.05 : 0) + .4 * (f.scale || 0) + (f.blue ? .28 : 0) + (K.blood ? .03 * (f.bag || 0) + .04 * (f.make || 0) : 0) + Math.min(2, f.zone) * .025 + (K.amber ? .3 * f.amber : 0) + w * (.03 * u.volt + .09 * u.crack + 1.5 * u.searN * u.searV / u.hpM + .12 * u.numb);
 }
@@ -2058,9 +2085,20 @@ function advise(K, f) {
     consider(o.id,cloneF(f),.04);
   }
   for (const o of K.mine) for (const i of A.length > 1 && o.base && !reachAll(K, f, o) || o.zap || o.all ? A : [f.at]) {
+    // 保留手动掩护。自动召唤只在至少一个敌人还会受伤时花点数。
+    if(['k_hare','k_dog'].includes(o.join)&&A.every(j=>!adapted(f.foes[j],o.join==='k_hare'?'shadow:兔群':'shadow:犬牙')))continue;
     // 一辈子只能用一次的招，不会替你浪费在小仗上
     const g = cloneF(f); g.at = i; if (o.recall || o.hold || o.wild || block(K, g, o) || o.free || o.fuseAsk || o.life && !(f.big && f.F > K.pow - 1)) continue;
-    const see = h => { const w = take1({...K}, h, o.id); return w ? w * 50 + h.hp / h.hpM - h.r * .2 - shareOf(h.foes) * 5 : rank1(K, h) + (isMeteor(o) ? .8*power1(K,g,o)/aimAt(g).hpM:0) - (dangerCost(f,h.cell)>=9&&h.r===f.r&&!submerged(h) ? .38:0); }, d = o.dom ? openBy(g) : -1, odds = d >= 0 && clashOdds(K.domS + o.inv, K.foes[d].domS), s = odds ? sum(Object.keys(odds).map(r => { const h = cloneF(g); h.fate = r; return odds[r] * see(h); })) : see(g); if (s > top) { top = s; id = o.id + (A.length > 1 ? '@' + i : ''); }
+    const before=g.pals.length;
+    const see = h => { const w = take1({...K}, h, o.id);
+      let fresh=0;
+      if(o.join&&SK[o.join]&&ringOf(aimAt(f))){
+        const p=h.pals[before],t=aimAt(f);
+        if(p){
+          const value=Math.max(0,...K.pal(p).map(m=>m.base*adapted(t,petKey(p,m))));
+          fresh=value ? Math.min(.32,value*3/t.hpM)*(inPack(f,p.id) ? .15 : 1) : -.32;
+        }
+      } return w ? w * 50 + h.hp / h.hpM - h.r * .2 - shareOf(h.foes) * 5 : rank1(K, h) + fresh + (isMeteor(o) ? .8*power1(K,g,o)/aimAt(g).hpM:0) - (dangerCost(f,h.cell)>=9&&h.r===f.r&&!submerged(h) ? .38:0); }, d = o.dom ? openBy(g) : -1, odds = d >= 0 && clashOdds(K.domS + o.inv, K.foes[d].domS), s = odds ? sum(Object.keys(odds).map(r => { const h = cloneF(g); h.fate = r; return odds[r] * see(h); })) : see(g); if (s > top) { top = s; id = o.id + (A.length > 1 ? '@' + i : ''); }
   }
   return id;
 }
@@ -2107,6 +2145,7 @@ function menu(c, K, f) {
     if (o.ar==='infinity' && ['苍','赫'].includes(o.n0)) tip.push('命中后为茈积蓄一份对应术式，同色不叠加');
     if (o.ar==='infinity' && o.n0==='虚式·茈') tip.push('释放后清空苍与赫。无需先放两招也能释放');
     if (linkTip[o.join]) tip.push(linkTip[o.join]);
+    if (['k_hare','k_dog'].includes(o.join) && !adapted(aimAt(f),o.join==='k_hare'?'shadow:兔群':'shadow:犬牙')) tip.push('目标已免疫这类攻击，重新召唤也无法造成伤害');
     if (o.join) tip.push(SK[o.join] ? `特性${SK[o.join].tr}，${SK[o.join].job}。点头像可指定出招，默认手动，可单独开启自动出招，不另耗咒力，${inDen(f, 'shadow') ? '领域开着，在场的、被打散的都能再叫一只' : o.join === 'k_well' ? '被打散了也能再叫' : '被打散了这一场就叫不出来'}` : '上场以后每一轮自己出一招，也会替你分走对手的招'); if (o.pack) tip.push('场上的式神每只马上再打一下');
     if (o.dom) { const q = d >= 0 && clashOdds(K.domS + o.inv, K.foes[d].domS), P = x => Math.round(x * 100) + '%'; if (o.den === 'shadow') tip.push('开着的时候式神可以重复召唤，魔虚罗也行'); tip.push((q ? `${openBy(f) >= 0 ? '' : '对手跟着开的话'}要转一次盘，你赢${P(q.win)}，平手${P(q.tie)}，对方赢${P(q.lose)}` : '开两轮，每轮必中一次')); }
     const up = o.lift ? '−' + Math.round(o.cut * 100) + '%' : o.heal && !o.base ? `+${Math.round(healOf(f, o) * 100)}%` : o.aid ? `+${Math.round(o.aid * 100)}%` : ''; if (o.heal && !up) tip.push(`回${Math.round(healOf(f, o) * 100)}%血`);
@@ -2210,7 +2249,7 @@ function startFight(c, id) {
   brawl(c, f); for (const r of coresOf(c)) if (r.start && r.on === 'me') stackUp(f, null, r, r.start); if (B) { st.buff = ''; if (B === 'hp') { f.hpM = Math.round(f.hpM * 1.12); f.hp = Math.round(f.hp * 1.12); } if (B === 'ce') f.ce = f.ceM = Math.round(f.ceM * 1.15); if (B === 'atk') f.rise = 1.4; } f.s0 = mark(f);
   if (!e.rite) note(c, say1(c, new Set(e.foe).size > 1 ? [...TALK.meet, ...TALK.first] : TALK.meet).replace('{f}', gangName(c, [id, ...crew])) + (f.pals.length ? `${listOf(f.pals.map(p => p.nm))}站在你身边。` : ''));
   const wall = f.foes.find(u => u.wall), wheel = f.foes.find(u => u.learn && !u.off);
-  if (wall) note(c, `${wall.nm}的无下限一直撑着。可以等他熔断，或用领域必中、展延近战及破术攻击。`); if (wheel) note(c, '魔虚罗会适应，同一招越用越不疼。' + (c.kind.id === 'curse' ? '它的退魔之剑专克咒灵，砍中你要转一次盘。' : ''));
+  if (wall) note(c, `${wall.nm}的无下限一直撑着。可以等他熔断，或用领域必中、展延近战及破术攻击。`); if (wheel) note(c, '魔虚罗会适应。式神同类攻击第二击减伤60%，第三击起免疫，分身也算。' + (c.kind.id === 'curse' ? '它的退魔之剑专克咒灵，砍中你要转一次盘。' : ''));
   if (f.two) note(c, f.ten ? '宿傩头上悬着法阵，挨过的招再打就没那么疼。魔虚罗活着的话，他换回原身以后还能接着用十种影法术。' + (c.kind.id === 'curse' ? '退魔之剑专克咒灵，砍中你要转一次盘。' : '') : '魔虚罗已经被五条悟的茈打碎了，别的式神他还叫得出来。他还会换回原身再打一场。');
   st.ph = 'act'; const K = kit(c), log = []; K.dice = luckOf(c); K.spin = 1; const w = flow(K, f, log); tellLog(c, K, log); if (w === 2) st.ph = 'bout'; else if (w) settleFight(c, w);
 }

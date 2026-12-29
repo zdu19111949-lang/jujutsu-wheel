@@ -331,6 +331,29 @@ test('法轮显示适应转数、减伤和无下限进度',()=>{
  u.turn=1;assert(wheelOf(u).partial);assert.equal(wheelOf(u).g,2);
  u.turn=2;assert(!wheelOf(u).partial);assert.equal(wheelOf(u).l[0][1],100);
 });
+test('法轮跨分身记忆兔群，免疫后不再分裂，普通对手不受影响',()=>{
+ for(const id of ['mahoraga','jogo']){
+  const {K,f,u}=duel(id),log=[];
+  for(let i=0;i<3;i++){
+   const p=K.recruit('k_hare');p.cell=15;f.pals=[p];
+   palAct(K,f,0,log,{o:K.pal(p)[i%2],area:[0]});
+   const immune=id==='mahoraga'&&i===2;
+   assert.equal(log.at(-1).hits[0].v===0,immune);
+   assert.equal(p.copy||0,immune?0:1);
+   if(id==='mahoraga')assert.deepEqual(wheelOf(u).l,[['兔群',i?101:60]]);
+  }
+  if(id==='mahoraga')assert.equal(wheelOf(u).g,2);
+ }
+});
+test('犬牙由双犬和浑共享，满象大水和压顶各自适应',()=>{
+ const {K,f,u}=duel('mahoraga'),p=K.recruit('k_dog'),e=K.recruit('k_elephant');
+ const [a,b]=K.pal(p);learnt(u,petKey(p,a),'犬牙');
+ assert.equal(adapted(u,petKey(p,b)),.4);
+ learnt(u,petKey(p,b),'犬牙');p.hun=1;
+ for(const m of K.pal(p))assert.equal(petDamage(K,f,p,m,u,[],true),0);
+ const [water,fall]=K.pal(e);learnt(u,petKey(e,water),'大水');
+ assert.equal(adapted(u,petKey(e,fall)),1);
+});
 console.log(count+' checks');
 })();
 };
