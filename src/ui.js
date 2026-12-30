@@ -1825,23 +1825,36 @@ function southGate(g,w,h,left,top,size,lead){
       rect(-83,y,30,32,'#1a191c');rect(-80,y+2,25,24,'#a94723');rect(-77,y+4,19,18,'#e57735')
     }
   });
-  // 错缝的铺石、碎角和苔痕
-  rect(0,0,600,600,'#293639');
-  for(let j=0;j<16;j++){
-    const y=j*37.5;
+  // 石板以不同大小交错砌筑，棱边向光，石纹随各自的切面变化。
+  rect(0,0,600,600,'#222e33');
+  for(let j=0;j<15;j++){
+    const y=j*40;
     for(let x=0;x<600;){
-      let b=55+Math.floor(r()*48);if(600-x-b<34)b=600-x;
-      const a=x+1,z=x+b-1,k=y+36.8,m=1+r()*4;
-      const c=['#798184','#788481','#828987','#889190','#7b8481','#8e9088'][Math.floor(r()*6)];
-      path('M'+a+' '+(y+m)+'L'+(a+m)+' '+(y+1)+'H'+(z-2)+'L'+z+' '+(y+3)+'V'+(k-2)+'L'+(z-m)+' '+k+'H'+(a+2)+'L'+a+' '+(k-m)+'Z',ramp(a,y,z,k,c,'#717d7d',c));
-      rect(a+m,y+1,b-8,1.4,'#e0deb877');rect(z-1,y+3,1,30,'#1b343d77');
-      for(let n=0;n<24;n++)oval(a+r()*(b-2),y+3+r()*31,1+r()*6,.4+r()*1.6,n%2?'#232c3515':'#f3e1bd14',r()-.5);
-      if(r()<.17)path('M'+a+' '+(y+1)+'l9 8 5 -1 12 13 -9 -12 6 -5 -9 3 -4 -1Z','#3a494c99');
-      for(let n=0;n<(x<35||z>563?22:3);n++)oval(a+r()*20,y+r()*5,r()*6,r()*3,n%2?'#4c602ec9':'#7d893d99');
+      let b=57+Math.floor(r()*52);if(600-x-b<36)b=600-x;
+      const a=x+1,z=x+b-1,k=y+39,m=1+r()*4;
+      const c=['#7d8c8d','#767e82','#747e80','#969991','#829093','#919694'][Math.floor(r()*6)];
+      const face=new Path2D('M'+a+' '+(y+m)+'L'+(a+m)+' '+(y+1)+'H'+(z-2)+'L'+z+' '+(y+3)+'V'+(k-2)+'L'+(z-m)+' '+k+'H'+(a+2)+'L'+a+' '+(k-m)+'Z');
+      g.save();g.clip(face);
+      rect(x,y,b,40,ramp(x,y,x+26,y+53,c,c,'#596c74'));
+      for(let n=0;n<42;n++){
+        const X=x+r()*b,Y=y+r()*40;
+        oval(X,Y,2+r()*13,.4+r()*2,n%2?'#26354b14':'#f3e4d017',-.45+r()*.25)
+      }
+      rect(x,y,b,2.4,'#dedbb697');rect(x,y,2,40,'#e8e0c55a');
+      rect(x,k-1,b,2,'#1a253a6b');
+      if(r()<.24){
+        let d='M'+(x+b*r())+' '+y;
+        for(let i=0;i<6;i++)d+='l'+(r()*14-5)+' '+(2+r()*6);
+        g.translate(1,0);path(d,'#fff1c866',1.2);g.translate(-1,0);path(d,'#344049b3',1.2)
+      }
+      g.restore();
+      const moss=x===0||z>580||r()<.18;
+      if(moss)for(let n=0;n<18;n++)oval((z>580?z:a)+(z>580?-1:1)*r()*26,y+r()*5,r()*6,r()*3,n%2?'#41582eaa':'#87974698');
       x+=b;
     }
   }
-  rect(0,0,600,600,ramp(0,0,600,460,'#182e48ab','#46525b40','#26384991'));
+  rect(0,0,600,600,ramp(0,0,540,490,'#122338b3','#2c485956','#172a40a6'));
+
   // 南阶与石扶手
   for(let j=0;j<14;j++){
     const y=600+j*15;
@@ -1854,14 +1867,32 @@ function southGate(g,w,h,left,top,size,lead){
     rect(73,602,40,33,'#333e40');rect(76,599,34,28,'#888a79');rect(79,602,28,18,'#b4ad93');
     oval(93,609,9,9,'#47493e');oval(91,606,7,6,'#dbbd83')
   });
-  // 斜阳穿过山门
-  path('M174 -12H404L610 464V600H489Z',ramp(200,0,550,610,'#ffe6a4a6','#ffc47761','#ffcc7c12'));
-  path('M-10 0H165L248 120H202L193 104H124L151 151H126L66 61H-10ZM416 0H617V214H572L528 140H493Z','#10213963');
-  for(let i=0;i<6200;i++)rect(r()*600,r()*640,r()*2.8,.5+r()*1.3,i%2?'#1d233629':'#f8e0a433');
+  // 斜阳在越远的石板上越散，门柱与斗拱在地上留出缺口。
+  g.save();g.beginPath();g.rect(0,0,600,600);g.clip();
+  const k=Math.abs(g.getTransform().a);
+  for(let y=0;y<600;y+=2){
+    const spread=8+y*.16,x=188+.46*y,energy=.82*(1-y/720);
+    const sun=g.createLinearGradient(x-spread,0,x+226+spread,0),q=spread/(226+2*spread);
+    for(const [k,v] of [[0,0],[q,.42],[q*1.65,.79],[.52,.63],[1-q,.28],[1,0]])sun.addColorStop(k,'rgba(255,199,111,'+v*energy+')');
+    rect(0,Math.round(y*k)/k,600,(Math.round((y+2)*k)-Math.round(y*k))/k,sun);
+  }
+  path('M0 0H165L229 109H191L180 90H125L160 154H134L72 63H0ZM421 0H600V165H550L498 87H467Z','#09182d45');
+  for(let i=0;i<3900;i++)rect(r()*600,r()*600,1+r()*2,.6+r()*1.4,i%2?'#071d2b30':'#f8e0a433');
+  g.restore();
+
   // 朱门、斗拱、瓦当与开着的门扇
   g.save();g.scale(1,Math.max(.25,roof/164));
   rect(-margin,-180,600+2*margin,180,'#281d24');
   rect(171,-127,258,111,ramp(0,-120,0,-15,'#331c1d','#ac4921','#f6ab48','#ffe6a6'));
+  // 门内露出第二进回廊的檐口，日光从廊柱之间透过。
+  rect(216,-103,169,53,ramp(0,-103,0,-51,'#f68d3c','#ffe09b'));
+  path('M208 -99Q249 -92 277 -116H326Q350 -93 391 -99L385 -90H213Z','#673325');
+  for(let x=224;x<394;x+=30){
+    rect(x,-94,7,39,'#a94721');rect(x,-94,2,39,'#f58e31');rect(x-3,-91,13,5,'#7b3726')
+  }
+  rect(215,-70,178,3,'#af5127');rect(215,-61,178,5,'#9b3722');
+  light(319,-65,53,'#ffec9cb3');
+
   for(let y=-56;y<0;y+=10){
     rect(150,y,300,10,ramp(0,y,0,y+10,'#ffc267','#9a4523','#4b2922'));
     rect(224,y,152,2,'#ffe89e')
@@ -1883,12 +1914,24 @@ function southGate(g,w,h,left,top,size,lead){
     }
   });
   rect(-margin,-119,600+margin*2,14,'#2d1419');rect(-margin,-113,600+margin*2,5,'#bf3b1a');
-  for(let x=300-Math.ceil((300+margin)/14)*14;x<600+margin;x+=14){
-    const y=-125-Math.min(30,Math.max(0,Math.abs(x-300)-190)**2*.0007);
-    rect(x,-220,15,220+y,ramp(x,0,x+14,0,'#18202b','#526073','#384057','#182233'));
-    for(let j=1;j<4;j++)rect(x,y-j*14,14,1.5,'#22202c');
-    oval(x+7,y,7.6,6,'#151623');oval(x+7,y-2,5,4,'#616674');oval(x+7,y-2,3,2.5,'#33313a')
+  // 阴阳瓦：板瓦横向压茬，筒瓦露出一条受光棱。
+  for(let x=300-Math.ceil((300+margin)/17)*17;x<600+margin;x+=17){
+    const y=-124-Math.min(26,Math.max(0,Math.abs(x-300)-163)**2*.0009);
+    for(let j=5;j>=0;j--){
+      const Y=y-12*j;
+      rect(x,Y-13,17.5,14,ramp(x,Y-13,x,Y,'#192230',r()<.5?'#445566':'#384656','#69717a','#192434'));
+      rect(x,Y-1,17,1,'#afaba17d');
+    }
+    rect(x-2,y-70,6,70,ramp(x-2,0,x+4,0,'#111927','#7d8590','#374453','#162334'));
+    for(let i=1;i<5;i++)rect(x-2,y-14*i,6,1.5,'#192130');
+    oval(x+1,y,5.8,6,'#131824');oval(x+1,y-1,4.5,4.5,'#6d716f');oval(x+1,y-1,3.4,3.4,'#263444');oval(x+1,y-1,1.45,1.5,'#aca38b')
   }
+  for(let j=0;j<320;j++)rect(r()*600,-110+r()*78,.35+r()*.6,r()*9,j%2?'#42141654':'#ffb96e33');
+  for(const x of [40,167,433,560]){
+    for(const y of [-83,-33])for(const i of [-8,0,8])oval(x+i,y,1.9,1.8,'#efb359');
+    rect(x-12,-75,1,37,'#ed945470')
+  }
+
   rect(281,-125,38,45,'#32191a');rect(284,-123,32,39,'#d79837');rect(286,-121,28,35,'#213441');
   path('M290 -106Q300 -104 300 -93Q290 -94 290 -106ZM310 -106Q300 -104 300 -93Q310 -94 310 -106ZM296 -104L300 -114L304 -104','#efbf65',2);
   for(const x of [109,491]){
@@ -1908,29 +1951,46 @@ function southGate(g,w,h,left,top,size,lead){
     for(let i=0;i<5;i++)path('M0 -29C'+(12+i*2)+' -39 -20 -42 4 -53S19 -68 7 -76','#fff4ce21',1+i*.65);
     g.restore()
   }
-  // 庭树的投影和枫叶
-  both(()=>{
-    for(let j=0;j<65;j++){
-      const x=r()*114-38,y=r()*610;
-      for(let b=0;b<12;b++)oval(x+34+r()*36,y+12+r()*34,4+r()*17,2+r()*6,'#0b233324',r()*2-1)
+  const maple=new Path2D('M0 3L-6 4L-4 1L-10 -2L-5 -3L-7 -9L-2 -5L0 -13L2 -5L7 -9L5 -3L10 -2L4 1L6 4L0 3L0 8Z');
+  function leaf(x,y,a,k,c){
+    g.save();g.translate(x,y);g.rotate(a);g.scale(k,k);
+    g.fillStyle=c;g.fill(maple);rect(-.5,-6,1,13,'#51261977');g.restore()
+  }
+  const autumn=['#631e1e','#96281a','#b63818','#df5516','#f47c1d','#ffb338','#ffd671'];
+  const green=['#132b26','#263b27','#41502a','#697228','#929133','#bfb542','#ebce67'];
+  function crown(y,len,angle,palette){
+    const branches=[];
+    function twig(x,y,t,l,n){
+      const X=x+Math.cos(t)*l,Y=y+Math.sin(t)*l;
+      branches.push([x,y,X,Y,n]);
+      if(n>0){twig(X,Y,t-.36-r()*.44,l*.66,n-1);twig(X,Y,t+.22+r()*.69,l*.69,n-1)}
     }
-    for(const [a,b,n] of [[-30,51,75],[-59,264,62],[-37,540,73],[0,645,65]]){
-      for(let j=0;j<74;j++){
-        const t=r()*6.28,k=r()*n,x=a+Math.cos(t)*k,y=b+Math.sin(t)*k;
-        oval(x,y,14,11,'#182823b8');
-        for(let u=0;u<11;u++){
-          const px=x+r()*24-12,py=y+r()*19-17;
-          oval(px,py,3+r()*6,1+r()*3,(j%5===0?['#932e12','#be4a18','#ed8424','#ffc657']:['#273829','#57652a','#898431','#c5a43a'])[u%4],r()*3)
-        }
+    twig(-74,y,angle,len,4);
+    g.save();g.translate(54,56);
+    for(const [x,y,X,Y,n] of branches){
+      path('M'+x+' '+y+'L'+X+' '+Y,'#0b1e3080',n*1.4+1);
+      if(n<2)for(let i=0;i<9;i++)oval(X+r()*40-20,Y+r()*32-16,4+r()*10,3+r()*5,'#11253930',r()*3)
+    }
+    g.restore();
+    for(const [x,y,X,Y,n] of branches){
+      const d='M'+x+' '+y+'L'+X+' '+Y;
+      path(d,'#261a1c',n*n*.94+1.7);path(d,'#68402d',n*1.5+.5);
+      if(n>1)continue;
+      for(let j=0;j<16;j++){
+        const t=r()*6.28,m=r()*24,h=Math.sin(t)*m;
+        leaf(X+Math.cos(t)*m,Y+h,t+1.57,.48+r()*.68,palette[Math.max(0,Math.min(6,Math.floor(2.5+j/8-h/8+r()-.8)))])
       }
     }
-  });
-  for(let j=0;j<115;j++){
-    g.save();g.translate(r()*600,r()*600);g.rotate(r()*6);
-    if(j%3===0)g.scale(.6,.6);
-    path('M-5 1L-3 -2L-1 0L1 -6L3 -1L6 -3L3 3L-1 4Z',j%2?'#a33e1a':'#e19932');
-    rect(-2,1,5,1,'#f4b449');g.restore()
   }
+  crown(144,49,-.87,autumn);crown(346,35,-.36,green);crown(571,45,-.82,green);
+  g.save();g.translate(600,0);g.scale(-1,1);
+  crown(15,44,.7,green);crown(322,38,-1.07,autumn);crown(514,44,.49,autumn);g.restore();
+  for(let j=0;j<84;j++){
+    const x=j<50?(j%2?600:0)+(j%2?-1:1)*r()*74:r()*600,y=r()*600;
+    oval(x+2,y+2,5,2,'#131a2366',.25);
+    leaf(x,y,r()*6,.22+r()*.38,autumn[2+Math.floor(r()*5)])
+  }
+
   // 两盏石灯笼
   both(()=>{
     g.save();g.translate(39,672);g.scale(.8,.8);
