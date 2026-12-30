@@ -479,6 +479,50 @@ test('贯牛自动对位和甩头只用合法直线，满程倍率符合实伤',
  assert.equal(oxFactor(4),'×4');
  assert.equal(oxFactor(1),'×1.25');
 });
+test('托管通过正规指令诱敌、蓄势、满程直撞并收尾',()=>{
+ for(const cell of [15,16,9]){
+  const {c,f,u}=ritualLayout(10);u.cell=cell;
+  let charged=false,lure=false;
+  for(let i=0;i<24&&u.hp>0&&f.hp>0;i++){
+   const step=storyNext(c),key=step.best(),o=seek(step,'!'+key);
+   assert(o&&!o.off,key);
+   if(o.n==='直撞'&&o.line.length===4)charged=true;
+   if(o.n==='脱兔')lure=true;
+   c.st.seed=(c.st.seed*31+hash('!'+key))>>>0;step.put(o);
+  }
+  assert.equal(u.hp,0);assert(lure&&charged);assert(f.r<=3);
+ }
+});
+test('第五只上场不顶替队友，脱兔复制不额外计费，领域最后一轮免费',()=>{
+ const {c,f}=ritualLayout(10),K=kit(c);
+ f.pals=['k_hare','k_toad','k_nue','k_ox'].map((id,i)=>({...K.recruit(id),cell:i}));
+ doMove(c,'w3');assert.equal(packOf(f).length,5);
+ const bill=shadowBill(K,f);assert(bill>0);setHares(f.pals[0],32);assert.equal(shadowBill(K,f),bill);
+ f.ce=f.ceM;f.dom=1;f.den='shadow';assert.equal(shadowBill(K,f),0);bell(K,f,[]);assert.equal(f.ce,f.ceM);
+});
+test('欠费可连续选收，结清只扣一次，不占行动点，托管可继续',()=>{
+ const {c,f}=ritualLayout(10),K=kit(c);
+ f.pals=['k_hare','k_tiger','k_ox'].map((id,i)=>({...K.recruit(id),cell:i}));
+ f.ce=shadowFee(K,f.pals[0])+1;const start=apLeft(f);
+ settleShadows(K,f,[]);assert(f.chooseRecall);
+ for(const id of ['back_k_tiger','back_k_ox']){
+  const step=storyNext(c);assert(step.list.every(x=>x.recall));assert(step.list.some(x=>x.id===step.best()));
+  step.put(seek(step,'!'+id));
+ }
+ assert.equal(f.ce,1);assert.equal(apLeft(f),start);assert(!f.chooseRecall);assert.equal(packOf(f).length,1);
+});
+test('模拟器逐步托管和完整回放结果一致',()=>{
+ const {c}=ritualLayout(10);
+ const sim=simChar({art:'shadow',lv:10,foe:'mahoraga',shiki:c.shiki});
+ const base=snap(sim),inputs=[];
+ for(let i=0;i<24;i++){
+  const {step}=replay(base,inputs,true);
+  if(step.key!=='act')break;
+  const key='!'+step.best();assert(seek(step,key));inputs.push(key);
+ }
+ const result=replay(base,inputs,true);
+ assert(result.c.st.won);assert.equal(result.c.st.fight.r,2);
+});
 console.log(count+' checks');
 })();
 };
