@@ -5,7 +5,7 @@ assert.deepEqual(C.err.slice(0, 5), []);
 const order = [...fs.readFileSync(path.join(ROOT, 'src/index.html'), 'utf8').matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(f => !['ui.js', 'fx.js'].includes(f));
 const box = vm.createContext({ LOOM_DATA: { rules: C.rules, ...C.text }, navigator: { userAgent: '' }, document: { querySelector: () => null, addEventListener() {}, createElement: () => ({ getContext: () => null, style: {} }) }, matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {}, localStorage: { getItem: () => null, setItem() {} }, console, performance, setTimeout, queueMicrotask, structuredClone }); box.window = box;
 for (const f of order) new vm.Script(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8'), { filename: f }).runInContext(box);
-const G = new vm.Script(`({ newChar, nextStep, finish, startStory, storyNext, snap, revive, hash, seek, lmLoad, lmNew, lmBlank, lmPick, lmDo, lmEnd, lmRec, lmWho, lmReplay, lmGone, lmNet, lmBefore, lmPast, lmNode, netR, FOE, WHO, SKILLS, LIFE, BOND, get LM() { return LM } })`).runInContext(box);
+const G = new vm.Script(`({ newChar, nextStep, finish, startStory, storyNext, snap, revive, hash, seek, lmLoad, lmNew, lmBlank, lmPick, lmDo, lmEnd, lmRec, lmWho, lmReplay, lmGone, lmNet, lmBefore, lmPast, lmNode, netR, FOE, WHO, SKILLS, LIFE, BOND, NODES, NIGHT_NEW, nightOn, get LM() { return LM } })`).runInContext(box);
 G.lmLoad(); const M = G.LM;
 
 // 行动里提到的人、对手、技巧都要真的有
@@ -13,6 +13,9 @@ for (const K of M.K) for (const a of K.a || []) {
   for (const f of [...a.f || [], ...a.gang || []]) assert(G.FOE[f], `${K.id} 没有对手 ${f}`); for (const p of [...a.w || [], ...Object.keys(a.rel || {}), a.t?.[2]].filter(Boolean)) assert(G.WHO[p], `${K.id} 没有人 ${p}`);
   for (const v of Object.values(a.rel || {})) assert(v === 1 || G.BOND[v], `${K.id} 没有关系 ${v}`); assert(!a.give || G.SKILLS.some(s => s.id === a.give), `${K.id} 没有技巧 ${a.give}`); assert(!a.life || G.LIFE[a.life], `${K.id} 没有命运 ${a.life}`);
 }
+// 改现代的那几条要对得上号；涩谷那一夜的编号不能跟别的事撞上，撞上了后面的事会以为自己已经办过
+const evs = Object.values(G.NODES).flatMap(n => (n.ev || []).map(e => e.id)), night = G.NIGHT_NEW.map(e => e.id); for (const id of night) assert(!evs.includes(id), '编号撞上了 ' + id);
+for (const id of Object.keys(M.C.ev)) assert(evs.includes(id) || night.includes(id), '99-carry 里没有这件事 ' + id); for (const id of Object.keys(M.C.life)) assert(G.LIFE[id], '99-carry 里没有这条命运 ' + id);
 // 从头推一遍。F 指定哪件事走哪一种，别的都照世界自己的来
 function world(seed, F = {}) {
   const w = G.lmNew(seed), s = G.lmBlank(); for (let i = 0; i < s.q.length; i++) s.q[i] = +w.q[i];
@@ -30,12 +33,14 @@ for (const f of ['signKash', 'signRyu', 'signUro', 'signWan', 'signUra', 'signAn
 let q = 1; const rnd = () => (q = q * 48271 % 2147483647) / 2147483647, any = L => { const W = L.reduce((a, o) => a + Math.max(0, +o.w || 0), 0); let r = rnd() * W; return L.find(o => (r -= Math.max(0, +o.w || 0)) <= 0) || L.at(-1); };
 function hero(seed, era) { for (let t = 0; t < 400; t++) { q = seed * 7919 + t * 31 + 1; const c = G.newChar(); let s = G.nextStep(c); while (s) { const o = s.key === 'era' ? s.list.find(x => x.id === era) : any(s.list), l = { key: s.key, title: s.title, o, p: 1 }; c.shift = null; c.log.push(l); s.put(o); l.shift = c.shift?.t; s = G.nextStep(c); } G.finish(c); c.first = { ...c.stats }; c.firstGrade = c.grade; c.shift = null; return G.snap(c); } }
 function play(seed, era, w) {
-  let c = G.revive(hero(seed, era)); c.web = seed; G.startStory(c); if (w) c.st.w = w; q = seed * 104729 + 7; let s = G.storyNext(c), k = 0, own = 0;
-  while (s) { assert(k++ < 3000, '走不到头'); const P = s.pick?.filter(x => !x.off), o = s.key === 'act' ? G.seek(s, '!' + s.best()) || any(s.list) : P?.length ? P[Math.floor(rnd() * P.length)] : any(s.list); if (s.key === 'ev' && G.lmNode(c)) own++; c.st.say = []; c.st.ups = {}; c.st.fresh = 0; c.st.seed = c.st.seed * 31 + G.hash(String(o.id)) >>> 0; s.put(o); G.finish(c); if (k % 7 === 0) c = G.revive(JSON.parse(JSON.stringify(G.snap(c)))); s = G.storyNext(c); }
-  for (const h of c.st.ch) for (const p of h.p) assert(!/undefined|NaN|\{\w*\}|\[object/.test(p.t), p.t); return { c, own };
+  let c = G.revive(hero(seed, era)); c.web = seed; G.startStory(c); if (w) c.st.w = w; q = seed * 104729 + 7; let s = G.storyNext(c), k = 0, own = 0, late = 0;
+  while (s) { assert(k++ < 3000, '走不到头'); const P = s.pick?.filter(x => !x.off), o = s.key === 'act' ? G.seek(s, '!' + s.best()) || any(s.list) : P?.length ? P[Math.floor(rnd() * P.length)] : any(s.list); if (s.key === 'ev' && G.lmNode(c)) own++; if (s.key === 'night') { late++; assert(s.pick.length > 1 || c.st.hurt || c.st.night.f, '涩谷有一段没有事可做'); } c.st.say = []; c.st.ups = {}; c.st.fresh = 0; c.st.seed = c.st.seed * 31 + G.hash(String(o.id)) >>> 0; s.put(o); G.finish(c); if (k % 7 === 0) c = G.revive(JSON.parse(JSON.stringify(G.snap(c)))); s = G.storyNext(c); }
+  for (const h of c.st.ch) for (const p of h.p) assert(!/undefined|NaN|\{\w*\}|\[object/.test(p.t), p.t); return { c, own, late };
 }
 for (const era of ['nara', 'heian', 'keicho', 'kashimo', 'meiji']) for (let i = 1; i < 4; i++) assert(play(i, era).own > 3, era + ' 没有走进新的流程');
 // 验收：明治年间装胀相的箱子到了渔村，2018 年涩谷就没有他，宿傩也醒不过来
 { const { w } = world(11, { muqx: 'd', muqmu: 'b' }), { c } = play(5, 'culling', w); assert(G.lmGone(c, 'choso')); assert.equal(G.netR(c, 'awake'), 'ok'); assert.equal(G.netR(c, 'toge'), 'ok'); }
 { const { w } = world(12, { yuanx: 'b', men1: 'b' }), { c } = play(6, 'shibuya', w); assert.equal(G.netR(c, 'gojo'), 'ok'); }
+// 涩谷那一夜从七点走到天亮
+for (let i = 1; i < 6; i++) assert(play(i * 3, 'shibuya').late > 3, '涩谷的一夜没有走完');
 console.log('推演检查通过');

@@ -18,7 +18,7 @@ const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parse
 const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, hold: 800 }, { n: '瞬间', ms: 0, hold: 60 }];
 const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
 // RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
-const RULE = 61, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
+const RULE = 62, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
 
 // 这几个转盘接在上一个后面自己转，不用再点
 const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield']);
@@ -261,8 +261,9 @@ function offer() {
   const c = now.c, em = t => `<em class="em" style="color:${INK[t]}">${TIER[t]}</em>`;
   box.innerHTML = st.pick.map((o, i) => {
     const q = S.on ? rival(c, o.ev || o) : null, h = o.h || o.date || '';
-    return `<button data-i="${i}">${q?.risk > 1 ? `<span class="risk">${q.risk > 2 ? '九死一生' : '可能会死'}</span>` : ''}<b>${esc(o.go || o.n)}</b><small>${q ? `${q.more ? `${'零一两三四五六七八九'[q.more] || q.more}个对手里挑　${em(q.lo)}${q.hi > q.lo ? '到' + em(q.hi) : ''}` : `对上${esc(q.n)}　${em(q.t)}`}${q.sneak ? '　偷袭' : ''}${h ? '　' + esc(h) : ''}` : st.key === 'foe' ? em(o.t) : esc(h)}</small></button>`;
+    return `<button data-i="${i}">${o.where ? `<span class="where">${o.where}</span>` : ''}${q?.risk > 1 ? `<span class="risk">${q.risk > 2 ? '九死一生' : '可能会死'}</span>` : ''}<b>${esc(o.go || o.n)}</b><small>${q ? `${q.more ? `${'零一两三四五六七八九'[q.more] || q.more}个对手里挑　${em(q.lo)}${q.hi > q.lo ? '到' + em(q.hi) : ''}` : `对上${esc(q.n)}　${em(q.t)}`}${q.sneak ? '　偷袭' : ''}${h ? '　' + esc(h) : ''}` : st.key === 'foe' ? em(o.t) : esc(h)}</small></button>`;
   }).join('');
+  if (st.clock) box.insertAdjacentHTML('afterbegin', `<div class="clock"><ol>${NIGHT_S.map((t, i) => `<li class="${i < st.clock.k ? 'past' : i === st.clock.k ? 'now' : ''}">${t}</li>`).join('')}</ol><p>你在${st.clock.at}${st.clock.f ? '，' + st.clock.f : ''}</p></div>`);
 }
 // 打宿傩的出场顺序：点谁就排到谁后面，也能用箭头一格一格挪
 function queue(to) {
@@ -1739,7 +1740,7 @@ function netOne(B, e, box) {
   const seen = new Set([e.id]), lay = L => { const o = [...new Set(L)].filter(x => !seen.has(x)).map(x => B.by[x]); o.forEach(x => seen.add(x.id)); return o.sort((a, b) => (b.known - a.known) || (b.mine ? 1 : 0) - (a.mine ? 1 : 0)); }, cut = L => ({ L: L.slice(0, 6), more: L.length - 6 });
   const u1 = cut(lay(e.why)), u2 = cut(lay(u1.L.filter(x => x.known).flatMap(x => x.why))), d1 = cut(lay(B.kids[e.id] || [])), d2 = cut(lay(d1.L.filter(x => x.known).flatMap(x => B.kids[x.id] || [])));
   const row = (o, k) => o.L.length ? `<div class="lay ${k}">${o.L.map(netChip).join('')}${o.more > 0 ? `<span>还有${o.more}件</span>` : ''}</div>` : '';
-  const say = [...e.q.map(t => `从一开始就是这样：${t}。`), e.by && e.net ? (e.by === 1 ? '你亲手办成的。' : '你去管过，没有成。') : '', e.told ? '你说过的话在里面起了作用。' : ''].filter(Boolean);
+  const say = [...e.q.map(t => `从一开始就是这样：${t}。`), e.by && e.net ? (e.by === 1 ? '你亲手办成的。' : '你去管过，没有成。') : '', e.told ? '你说过的话在里面起了作用。' : '', e.did ? `你那天晚上做的事推了它一把：${e.did.join('，')}。` : ''].filter(Boolean);
   box.innerHTML = `<button class="plain" data-net="">回到列表</button><div id="web" class="one"><svg aria-hidden="true"></svg>${row(u2, 'far')}${row(u1, 'near')}<div class="hub ${e.st}" data-hub="${e.id}"><small>${esc(e.date)}</small><b>${esc(e.nm)}</b>${e.say ? `<p>${esc(e.say)}</p>` : ''}${e.then ? `<p>${esc(e.then)}</p>` : ''}${say.map(t => `<p class="by">${esc(t)}</p>`).join('')}</div>${row(d1, 'near')}${row(d2, 'far')}</div>`;
 }
 function netLines() {
@@ -2839,7 +2840,7 @@ for (const id of ['r-rct', 'd-rct']) { $(id).onclick = mendPage; $(id).onkeydown
 $('b-menu').onclick = () => { if (S.auto) return $('b-auto').onclick(); $('menu').hidden = false; $('b-menu').setAttribute('aria-expanded', true); };
 document.addEventListener('pointerdown', e => { if (!$('menu').hidden && !e.target.closest('#menu,#b-menu')) shut(); });
 document.querySelectorAll('dialog:not(#start)').forEach(d => d.onclick = e => { const b = d.getBoundingClientRect(); if (e.target.closest('[data-close]') || e.target === d && (e.clientX < b.left || e.clientX > b.right)) d.close(); });
-$('past-b').onclick = e => { const b = e.target.closest('[data-id]'), o = b && PAST.find(r => String(r.id) === b.dataset.id); if (!o) return; if (o.id === S.id && S.on && !now.c.st?.end) return $('past').close(); busy(); S.auto = false; label(); $('wheel').classList.remove('swap'); S.id = o.id; S.luck = o.luck; S.boon = o.boon || []; S.wish = undefined; S.hero = o.h; S.base = o.p || o.b || o.h; S.on = !!(o.p || o.b); S.picks = []; if (o.p && ![59,60,RULE].includes(o.rule)) S.base = renew(JSON.parse(JSON.stringify(o.p)), 0); redo(); keep(); $('past').close(); show(); scrollTo(0, 0); };
+$('past-b').onclick = e => { const b = e.target.closest('[data-id]'), o = b && PAST.find(r => String(r.id) === b.dataset.id); if (!o) return; if (o.id === S.id && S.on && !now.c.st?.end) return $('past').close(); busy(); S.auto = false; label(); $('wheel').classList.remove('swap'); S.id = o.id; S.luck = o.luck; S.boon = o.boon || []; S.wish = undefined; S.hero = o.h; S.base = o.p || o.b || o.h; S.on = !!(o.p || o.b); S.picks = []; if (o.p && ![59,60,61,RULE].includes(o.rule)) S.base = renew(JSON.parse(JSON.stringify(o.p)), 0); redo(); keep(); $('past').close(); show(); scrollTo(0, 0); };
 async function copy(b, t) {
   try { await navigator.clipboard.writeText(t); b.textContent = '已复制'; }
   catch { const p = $('paper'); p.hidden = false; p.value = t; p.focus(); p.select(); b.textContent = '请手动复制'; }
@@ -2876,7 +2877,7 @@ let wide = 0;
 const ro = new ResizeObserver(() => { const w = $('stage').clientWidth * 1e4 + $('stage').clientHeight; if (w === wide || !now) return; wide = w; scenery(); if(arena)form(); Realm.size(); Fx.size(); fall(); spare = null; draw(); });
 
 function open(s) {
-  if (s) { const { at, rule, ...x } = s; S = { ...S, ...x, auto: false }; const j = at ? at.log?.length && at : S.on ? S.base : null; if (j && ![59,60,RULE].includes(rule)) { S.base = renew(j, 0); S.picks = []; } }
+  if (s) { const { at, rule, ...x } = s; S = { ...S, ...x, auto: false }; const j = at ? at.log?.length && at : S.on ? S.base : null; if (j && ![59,60,61,RULE].includes(rule)) { S.base = renew(j, 0); S.picks = []; } }
   redo(); S.picks = S.picks.slice(0, now.used);
   scenery(); label(); show(); ro.observe($('stage'));
   document.fonts?.load('20px Zhouci', '布').catch(() => {});

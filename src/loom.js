@@ -331,9 +331,9 @@ function lmBook(c) {
   }
   if (webOn(c)) for (const e of NET) {
     const r = st.web.r[e.id]; if (!r) continue; const id = NODES[r.at] ? r.at : '', ch = NODES[id];
-    put({ id: 'n:' + e.id, sec: Y[id] ||= { key: id, n: ch?.n || '', when: ch?.date || '' }, date: ch?.date || '', nm: r.r === 'ok' ? e.b : e.a, say: lmSwap(c, netText(c, e.id)), st: r.by === 'me' ? 'me' : r.r === 'ok' ? 'new' : '', by: r.by === 'me' ? 1 : r.by === 'try' ? 2 : 0, known: netKnown(c, e.id), why: r.why.map(x => x[0] === '@' ? x.slice(1) : 'n:' + x).filter(x => x[0] !== 'q' || x[1] === ':'), q: [], net: 1 });
+    put({ id: 'n:' + e.id, sec: Y[id] ||= { key: id, n: ch?.n || '', when: ch?.date || '' }, date: ch?.date || '', nm: r.r === 'ok' ? e.b : e.a, say: lmSwap(c, netText(c, e.id)), st: r.by === 'me' ? 'me' : r.r === 'ok' ? 'new' : '', by: r.by === 'me' ? 1 : r.by === 'try' ? 2 : 0, known: netKnown(c, e.id), why: r.why.map(x => x[0] === '@' ? x.slice(1) : 'n:' + x).filter(x => x[0] !== 'q' || x[1] === ':'), q: [], net: 1, did: r.did });
   }
-  const kids = {}, own = new Set(L.flatMap(e => e.why.filter(x => x[0] === 'a'))); for (const e of L) if (e.by3 && own.has(e.by3)) e.mine = true; for (const e of L) { e.why = [...new Set(e.why.map(x => x[0] === 'a' ? 'k' + x.slice(1) : x))].filter(x => by[x]); for (const x of e.why) (kids[x] ||= []).push(e.id); if (e.net) e.mine = e.by === 1 || e.why.some(x => by[x].mine); }
+  const kids = {}, own = new Set(L.flatMap(e => e.why.filter(x => x[0] === 'a'))); for (const e of L) if (e.by3 && own.has(e.by3)) e.mine = true; for (const e of L) { e.why = [...new Set(e.why.map(x => x[0] === 'a' ? 'k' + x.slice(1) : x))].filter(x => by[x]); for (const x of e.why) (kids[x] ||= []).push(e.id); if (e.net) e.mine = e.by === 1 || !!e.did || e.why.some(x => by[x].mine); }
   return { L, by, kids };
 }
 // 你手里攥着的消息和东西

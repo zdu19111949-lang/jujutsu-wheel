@@ -1,6 +1,6 @@
 import re,subprocess,os
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
-s=''.join(open('src/'+f,encoding='utf-8').read() for f in('data.js','engine.js','forge.js','ties.js','dolls.js','strolls.js','lives.js','hidden.js','web.js','cicada.js','cores.js','vows.js','paths.js','arcs.js','loom.js','story.js','fight.js','ui.js','index.html'))
+s=''.join(open('src/'+f,encoding='utf-8').read() for f in('data.js','engine.js','forge.js','ties.js','dolls.js','strolls.js','lives.js','hidden.js','web.js','night.js','cicada.js','cores.js','vows.js','paths.js','arcs.js','loom.js','story.js','fight.js','ui.js','index.html'))
 # 展示字体只收名称和界面短字：引号里的 n/s/dom/max/rev/ext/title/date 等，加上界面固定文字
 keep=set()
 for m in re.finditer(r"\b(?:n|s|dom|max|rev|ext|title|full|date)\s*:\s*[^'`\n]*?['`]([^'`]*)['`]",s): keep|=set(m.group(1))
@@ -11,7 +11,7 @@ ui=open('src/ui.js',encoding='utf-8').read()+open('src/engine.js',encoding='utf-
 keep|=set(subprocess.check_output(['node','tools/names.js'],text=True))
 keep|=set(subprocess.check_output(['node','tools/loom.cjs','glyphs'],text=True))
 for m in re.finditer(r"['`]([^'`]*[\u4e00-\u9fff][^'`]*)['`]",ui): keep|=set(m.group(1))
-st=open('src/story.js',encoding='utf-8').read()+open('src/fight.js',encoding='utf-8').read()+open('src/realm.js',encoding='utf-8').read()+open('src/fx.js',encoding='utf-8').read()+open('src/forge.js',encoding='utf-8').read()+''.join(open('src/'+f+'.js',encoding='utf-8').read() for f in('ties','dolls','strolls','lives','hidden','web','cicada','vows','loom'))
+st=open('src/story.js',encoding='utf-8').read()+open('src/fight.js',encoding='utf-8').read()+open('src/realm.js',encoding='utf-8').read()+open('src/fx.js',encoding='utf-8').read()+open('src/forge.js',encoding='utf-8').read()+''.join(open('src/'+f+'.js',encoding='utf-8').read() for f in('ties','dolls','strolls','lives','hidden','web','night','cicada','vows','loom'))
 # short names in story：按钮、选项、招式这些短字全收
 for m in re.finditer(r"'([^'\n]{1,16})'",st): keep|=set(m.group(1))
 for m in re.finditer(r'`([^`\n]{1,30})`',st): keep|=set(m.group(1))

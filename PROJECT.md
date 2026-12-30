@@ -13,6 +13,7 @@
 | 评级、流程 | src/engine.js、src/story.js · storyNext |
 | 剧情数据 | src/nodes.js、daily.js、arcs.js、lives.js、web.js |
 | 网状叙事（古代各章和传到现代的部分） | 原文 src/loom/*.txt，引擎 src/loom.js，写法 docs/loom.md，检查 node tools/loom.cjs |
+| 涩谷的一夜（分段、走路、托人） | src/night.js |
 | 因果页 | src/ui.js · netPage、netOne，数据来自 src/loom.js · lmBook |
 | 敌人、技能、属性 | src/foes.js、moves.js、data.js |
 

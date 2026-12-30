@@ -2512,7 +2512,10 @@ function settleFight(c, w) {
 function startFight(c, id) {
   const st = c.st, e = st.ev, crew = crewOf(c, e, id);
   const f = st.fight = newFight(c, id, e, crew), B = e.kill === 0 ? '' : st.buff;
-  brawl(c, f); for (const r of coresOf(c)) if (r.start && r.on === 'me') stackUp(f, null, r, r.start); if (B) { st.buff = ''; if (B === 'hp') { f.hpM = Math.round(f.hpM * 1.12); f.hp = Math.round(f.hp * 1.12); } if (B === 'ce') f.ce = f.ceM = Math.round(f.ceM * 1.15); if (B === 'atk') f.rise = 1.4; } f.s0 = mark(f);
+  brawl(c, f); for (const r of coresOf(c)) if (r.start && r.on === 'me') stackUp(f, null, r, r.start); if (B) { st.buff = ''; if (B === 'hp') { f.hpM = Math.round(f.hpM * 1.12); f.hp = Math.round(f.hp * 1.12); } if (B === 'ce') f.ce = f.ceM = Math.round(f.ceM * 1.15); if (B === 'atk') f.rise = 1.4; }
+  // 涩谷那一晚接连打下去，越打越没有力气
+  if (nightOn(c)) { const t = 1 - nightTire(st.night); f.hp = Math.max(1, Math.round(f.hp * t)); f.ce = Math.round(f.ce * t); st.night.f++; }
+  f.s0 = mark(f);
   if (!e.rite) note(c, say1(c, new Set(e.foe).size > 1 ? [...TALK.meet, ...TALK.first] : TALK.meet).replace('{f}', gangName(c, [id, ...crew])) + (f.pals.length ? `${listOf(f.pals.map(p => p.nm))}站在你身边。` : ''));
   if(f.foes.some(u=>u.regrow))note(c,'魔虚罗轮末回60%最大生命，压到40%以下只回25%。它追最近的目标，同距先追脱兔。让脱兔贴边，引它进入贯牛的冲锋线。须在15轮内击倒。');
   const wall = f.foes.find(u => u.wall), wheel = f.foes.find(u => u.learn && !u.off);

@@ -295,6 +295,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #pick .line .gone b{color:#8C8FA0}#pick .line .mate b,#pick .line .mate small{color:#A9BBFF}
 #pick .line .me{height:48px;padding-right:0;background:#2A1114}#pick .line .me b{font-size:20px;line-height:46px;color:#FF7A70}#pick .line .me small{margin:0 auto 0 0;color:#FFB0A8}#pick .line .me button{flex:none;width:52px;height:48px;padding:0;border:0;border-left:1px solid #5A2026;border-radius:0;background:none;text-align:center;font-size:17px;color:#FF7A70}#pick .line .me button:disabled{opacity:.25}
 #pick .left span{font:900 16px/24px var(--big);color:var(--bone)}#pick .left .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}#pick .left s{display:block;height:8px;margin:4px 0 6px;background:#33202A;overflow:hidden}#pick .left i{display:block;height:100%;background:var(--red);transition:width .2s}
+#pick .clock{padding:2px 0 4px}#pick.dense .clock{grid-column:1/-1}#pick .clock ol{display:flex;margin:0;padding:0;list-style:none}#pick .clock li{flex:1 1 0;padding-top:9px;border-top:2px solid #33353F;font-size:12px;line-height:16px;text-align:center;white-space:nowrap;color:#8C8FA0;position:relative}#pick .clock li::before{content:'';position:absolute;top:-5px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#33353F}#pick .clock .past{border-color:#7A2A33}#pick .clock .past::before{background:#7A2A33}#pick .clock .now{color:var(--bone);font-weight:600}#pick .clock .now::before{top:-7px;width:12px;height:12px;margin-left:-6px;background:var(--red)}#pick .clock p{margin:6px 0 0;font-size:13px;line-height:19px;color:#B4B7C5}
+#pick .where{float:right;margin-left:10px;font-size:12px;line-height:26px;color:#A9BBFF}
 #pick.dense button{padding:6px 10px 7px}#pick.dense b{font-size:16px;line-height:22px}#pick.dense small{line-height:17px}
 .choosing #tell{min-height:0!important}
 .up{color:#A9BBFF;font-weight:600}.down{color:#FF8A80;font-weight:600}.rel{color:var(--bone);font-weight:600}.flag{color:#C49BFF;font-weight:600}.web{color:#FFD98A}
@@ -549,6 +551,7 @@ main{display:grid;grid-template-columns:52vw 1fr}
 <script src="lives.js"></script>
 <script src="hidden.js"></script>
 <script src="web.js"></script>
+<script src="night.js"></script>
 <script src="cicada.js"></script>
 <script src="cores.js"></script>
 <script src="vows.js"></script>

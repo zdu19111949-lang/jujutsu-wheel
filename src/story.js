@@ -277,7 +277,7 @@ function enter(c) {
   let t = typeof n.in === 'string' ? (st.path.indexOf(id) < st.i && n.again) || (x && n['in' + x]) || n.in : (st.reborn && ((x && n.in['R' + x]) || n.in.R)) || n.in[st.side];
   t = lmIntro(c, id) || retold(c, id) || t;
   if (id === 'yuta' && flagged(c, 'geto') && st.side === 'A') t += '夏油杰也来看他，隔着窗户和五条悟争论里香到底算不算特级。';
-  note(c, t); lmSaid(c, id); if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); echoes(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
+  note(c, t); lmSaid(c, id); if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); echoes(c, id); nightEcho(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
   st.fresh = 1; st.month = 0; st.fight = null; st.ev = null; const first = !st.i || st.land; st.land = 0; st.days = !first || n.pact ? 0 : lmNode(c) ? 1 : PRE[id] ?? 2; st.next = id === 'train' ? 'month' : 'who';
   st.ph = n.pact ? 'pact' : st.days ? 'daily' : st.next;
 }
@@ -532,7 +532,7 @@ function growList(c) {
   const m = Math.exp(.18 * clamp(f.F - c.power, -2, 3)) * knack(c, .21) * (Object.values(st.rel).some(r => r.k === 'mentor') ? 1.2 : 1);
   const hard = hardOf(c);
   const high = highList(c).length, tool = toolList(c).length;
-  const l = GROW.map(o => ({ ...o, w: o.w[col] * (o.id === 'none' ? (f.flash ? .15 : 1) * (st.ev?.job && st.won ? .4 : 1) : o.id === 'skill' ? m : m * hard) * (o.id === 'two' || o.id === 'leap' ? knack(c, .1) : 1) * (o.id === 'skill' && f.flash ? 1.8 : 1) })).filter(o => o.id === 'none' || (o.id === 'skill' ? high : o.id === 'two' ? up > 1 : up > 0));
+  const l = GROW.map(o => ({ ...o, w: o.w[col] * (o.id === 'none' ? (f.flash ? .15 : 1) * (nightOn(c) ? Math.max(1, st.night.f) : 1) * (st.ev?.job && st.won ? .4 : 1) : o.id === 'skill' ? m : m * hard) * (o.id === 'two' || o.id === 'leap' ? knack(c, .1) : 1) * (o.id === 'skill' && f.flash ? 1.8 : 1) })).filter(o => o.id === 'none' || (o.id === 'skill' ? high : o.id === 'two' ? up > 1 : up > 0));
   const a = st.won && !st.ev?.job && sealLuck(c) && prize(c)?.a; if (a) l.push({ id: 'steal', art: a.id, n: `夺到${a.n}`, s: '夺术式', t: 13, w: sum(l.map(o => o.w)) * sealLuck(c) * 1.6 });
   if (tool) l.push({ id: 'tool', n: '得到特级咒具', s: '特级咒具', t: 12, w: (c.heaven && c.heaven.id !== 'force' ? 13 : 5) * (st.won ? 1 : .4) });
   return l;
@@ -604,7 +604,7 @@ function turn(c) {
   if (st.prizeG) { const g = st.prizeG; st.prizeG = 0; st.resume = '@'; st.fight = null; return found(c, g); }
   if (st.ev?.job) return spent(c);
   if (st.ev?.then && st.won) { st.then = st.ev.then; st.ev = null; st.fight = null; st.ph = 'more'; return; }
-  st.fight = null; if (st.ph === 'over') return; afterCamp(c);
+  st.fight = null; if (st.ph === 'over') return; if (nightOn(c)) return nightTurn(c); afterCamp(c);
   if (lmNode(c)) { if (!lmTurn(c)) return; } else if (!st.meddled) {
     st.meddled = 1; kidAway(c); if (webOn(c)) netPre(c); st.risk = atRisk(c).map(F => F.id); st.tried = []; st.hands = { me: 1, doll: [], pal: 1 }; if (openLives(c).length) { st.ev = null; st.ph = 'meddle'; return; }
     if (webOn(c)) netSettle(c); st.life ||= {}; for (const F of atRisk(c, 1)) st.life[F.id] = 'no'; st.risk = st.tried = st.hands = null;
@@ -973,7 +973,8 @@ function storyNext(c) {
       } };
     }
     case 'lmroll': return lmRoll(c); case 'lmtell': return lmTellStep(c); case 'lmsend': return lmSendStep(c);
-    case 'camp': case 'ev': { if (lmNode(c)) return lmStep(c); if (campDue(c)) return campStep(c); const pick = pickList(c); return { key: 'ev', title: '参与事件', btn: '参与事件', ms: .85, ask: '', pick, askPick: pick && ASK(c), list: eventList(c), more: k => [...evsOf(c), HOST_RISE].find(e => e.id === k), put: o => { if (o.line) st.ph = 'order'; else doEvent(c, o); } }; }
+    case 'night': return nightStep(c);
+    case 'camp': case 'ev': { if (lmNode(c)) return lmStep(c); if (nightDue(c)) return nightStep(c); if (campDue(c)) return campStep(c); const pick = pickList(c); return { key: 'ev', title: '参与事件', btn: '参与事件', ms: .85, ask: '', pick, askPick: pick && ASK(c), list: eventList(c), more: k => [...evsOf(c), HOST_RISE].find(e => e.id === k), put: o => { if (o.line) st.ph = 'order'; else doEvent(c, o); } }; }
     // 怀玉篇：选了保卫天内理子，先转跟着谁，再转来不来得及反应子弹
     case 'post': return postStep(c);
     case 'shot': return shotStep(c);
