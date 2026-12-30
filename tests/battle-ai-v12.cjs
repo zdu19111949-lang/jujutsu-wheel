@@ -523,6 +523,38 @@ test('模拟器逐步托管和完整回放结果一致',()=>{
  const result=replay(base,inputs,true);
  assert(result.c.st.won);assert.equal(result.c.st.fight.r,2);
 });
+test('敌情按行动队列逐招展示，路线绕开占位，预演不消耗随机数或改变战局',()=>{
+ for(const foe of ['nanami','jogo','mahoraga','sukuna','toji','gojo']){
+  const {c,f,u,K}=duel(foe);
+  f.q=['me','f0','me','f0'];f.hp=f.hpM=999999;
+  const before=JSON.stringify(f);K.dice=()=>{throw Error('不应投骰')};
+  const rows=forecastRound(K,f);assert.equal(JSON.stringify(f),before);assert.deepEqual(forecastRound(K,f),rows);
+  const g=JSON.parse(before),log=[];g.q=g.q.filter(s=>s!=='me');
+  flow({...K,dice:null},g,log);
+  assert.deepEqual(rows.map(a=>a.n),log.slice(0,log.findIndex(a=>a.k==='bell')).filter(a=>a.by==='foe'&&a.k!=='tick').map(a=>a.n));
+  assert(rows.length>=2);
+  for(const row of rows)for(let j=1;j<row.path.length;j++)assert.equal(cellGap(row.path[j-1],row.path[j]),1);
+ }
+});
+test('多人交错行动、强制目标与轮末陨石',()=>{
+ const c=simChar({art:'shadow',foe:'jogo',lv:10,group:true,shiki:['k_hare']});
+ const f=c.st.fight,K=kit(c);f.hp=f.hpM=999999;
+ f.q=['me','f1','f0','me','f2','f0'];
+ f.meteors=[{by:'foe',i:0,cell:14,due:f.r,o:{n:'极之番·陨'}}];
+ const rows=forecastRound(K,f);
+ assert.deepEqual(rows.slice(0,4).map(o=>o.i),[1,0,2,0]);
+ assert.equal(rows.at(-1).n,'陨落地');assert.equal(rows.at(-1).zone.length,25);
+ f.pals=[Object.assign(K.recruit('k_hare'),{cell:8})];f.q=['me','f1>0','f0'];f.foes[1].cell=9;
+ assert.match(forecastRound(K,f)[0].to,/脱兔/);
+});
+test('避险只推荐能减少直伤的免费移动，不改动原局',()=>{
+ const {K,f}=duel('nanami');f.q=['me','f0'];f.foes[0].cell=14;
+ K.foes[0].his=K.foes[0].his.filter(contactMove);f.foes[0].pinUntil=f.r;
+ const before=JSON.stringify(f),rows=forecastRound(K,f),o=saferStep(K,f,rows);
+ assert(o&&o.saved>0);assert.equal(JSON.stringify(f),before);
+ assert(fieldSteps(f).some(m=>m.cell===o.cell&&!m.ap.cost&&m.walk==='me'));
+ f.apCharge={};assert.equal(saferStep(K,f,rows),undefined)
+});
 console.log(count+' checks');
 })();
 };

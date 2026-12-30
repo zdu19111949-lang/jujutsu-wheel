@@ -372,10 +372,92 @@ function stepGlyph(from,to){
 }
 const gateGlyph='<svg class="gate-glyph" aria-hidden="true" viewBox="-42 -42 84 84"><circle r="36" fill="#04171d" fill-opacity=".94"/><g fill="none" stroke="currentColor"><circle r="33" stroke-width="1.2"/><circle class="gate-orbit" r="29" stroke-dasharray="18 4 2 4" stroke-width="2"/><path d="M-10 -30 0 -40 10 -30M-10 30 0 40 10 30M-30 -10 -40 0 -30 10M30 -10 40 0 30 10" stroke-width="2.8"/></g></svg>';
 const markerGlyph='<svg class="focus-marks" aria-hidden="true" viewBox="0 0 100 100"><path d="M4 23V10L10 4H23M77 4H90L96 10V23M96 77V90L90 96H77M23 96H10L4 90V77" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M39 3H61L50 10Z" fill="currentColor"/></svg>';
+let battleHints=true;
+try{battleHints=localStorage.getItem('duels12-intents')!=='off'}catch{}
+const predictedTurns=new WeakMap();
+function intentPanel(f,bar){
+  const map=$('stage').querySelector('.tactics'),grid=map?.querySelector('.squares');
+  delete deck.intent;
+  if(deck.placing)return;
+  const panel=document.createElement('div');
+  panel.className='intent-sheet';
+  panel.innerHTML=`<style>
+  #pick .intent-sheet{flex:1 0 100%;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 8px;border-top:1px solid #635352;padding:7px 0 2px}
+  #pick .intent-sheet button{width:auto;min-height:38px;margin:0;padding:5px 9px;line-height:1.35;font-size:13px;white-space:nowrap;border:1px solid #544441;color:#eee2d6;background:#211e20;border-radius:2px}
+  #pick .intent-sheet button[aria-pressed=true]{border-color:#fa8976;color:#ffdfce;background:#432320}
+  #pick .intent-sheet .intent-toggle{font-weight:800;border-left:3px solid #fb7b64}
+  #pick .intent-rail{display:flex;gap:5px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#b4574d transparent}
+  #pick .intent-rail button{flex:none;text-align:left}
+  #pick .intent-rail b{color:#ff9a82;margin-right:6px}
+  #pick .intent-rail small{display:block;font-size:11px;color:#ddd0c8}
+  #pick .intent-sheet output{grid-column:1/-1;color:#e0c7bb;font-size:12px;line-height:1.45}
+  #stage .enemy-trace{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;overflow:visible}
+  #stage .squares:has(.own-zone) .enemy-trace{opacity:.14}
+  #stage .squares:has(.enemy-trace) .land.red{display:none}
+  </style><button type="button" class="intent-toggle" aria-pressed="${battleHints}">敌情 · ${battleHints?'开':'关'}</button><div class="intent-rail"></div><output aria-live="polite"></output>`;
+  bar.append(panel);
+  const toggle=panel.querySelector('button'),rail=panel.querySelector('.intent-rail'),note=panel.querySelector('output');
+  toggle.onclick=e=>{e.stopPropagation();battleHints=!battleHints;try{localStorage.setItem('duels12-intents',battleHints?'on':'off')}catch{}deck()};
+  if(!battleHints){rail.textContent='开启查看整轮行动';return}
+  if(!predictedTurns.has(now.step))predictedTurns.set(now.step,{list:forecastRound(kit(now.c),f),at:0});
+  const state=predictedTurns.get(now.step),list=state.list;
+  if(!list.length){rail.textContent='本轮没有后续敌方行动';return}
+  const point=j=>[50+100*(j%6),50+100*Math.floor(j/6)];
+  const select=i=>{
+    state.at=i;
+    const action=deck.intent=list[i];
+    Array.from(rail.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+    const hurt=sum(list.map(a=>a.hurt||0));
+    note.textContent=[action.path.length>1?'移动 '+(action.path.length-1)+' 格':action.path.length?'原地':'',action.range,
+      hurt?(hurt>=f.hp?'有致命风险':'直伤预计 '+hurt):'', '按现在结束行动推演，出招后重算'].filter(Boolean).join(' · ');
+    if(!grid)return;
+    grid.querySelector('.enemy-trace')?.remove();
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','enemy-trace');svg.setAttribute('viewBox','0 0 600 600');svg.setAttribute('aria-hidden','true');
+    let ink='';
+    for(const j of [...list.keys()].sort((a,b)=>Number(a===i)-Number(b===i))){
+      const a=list[j],p=a.path,focus=i===j;
+      if(!p.length||p.length===1&&!focus)continue;
+      const [x,y]=point(p.at(-1)),color=focus?'#ffbe82':'#ff827e';
+      ink+='<g opacity="'+(focus?1:.62)+'">';
+      if(p.length>1){
+        const pts=p.map(point).join(' '),[tx,ty]=point(p.at(-2)),ang=Math.atan2(y-ty,x-tx)*180/Math.PI;
+        ink+='<polyline points="'+pts+'" fill="none" stroke="#170f16" stroke-width="10" stroke-linejoin="round"/><polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="5" stroke-dasharray="11 5" stroke-linejoin="round"/><path transform="translate('+x+' '+y+') rotate('+ang+')" d="M0 0L-25 -13L-18 0L-25 13Z" fill="'+color+'" stroke="#271319" stroke-width="3"/>';
+      }
+      ink+='<circle cx="'+(x+29)+'" cy="'+(y-29)+'" r="16" fill="#341419" stroke="'+color+'" stroke-width="3"/><text x="'+(x+29)+'" y="'+(y-21)+'" text-anchor="middle" font-size="23" font-weight="900" fill="#fff">'+(j+1)+'</text></g>';
+    }
+    if(action.aimCell!=null){const [x,y]=point(action.aimCell);ink+='<circle cx="'+x+'" cy="'+y+'" r="42" stroke="#ff6859" stroke-width="5" stroke-dasharray="38 28" fill="none"/>'}
+    svg.innerHTML=ink;grid.append(svg);showCastZone();
+  };
+  list.forEach((a,i)=>{
+    const b=document.createElement('button');b.type='button';
+    b.innerHTML='<b>'+(i+1)+'</b>'+esc(a.n)+'<small>'+esc(a.nm)+(a.to?' → '+esc(a.to):'')+'</small>';
+    b.onclick=e=>{e.stopPropagation();if(!grid){deck.fold=false;state.at=i;deck();return}select(i)};
+    rail.append(b);
+  });
+  if(grid&&deck.mover==='me'&&list.some(a=>a.hurt)&&!f.apCharge){
+    const help=document.createElement('button');
+    help.type='button';help.textContent='帮我躲';help.style.cssText='grid-column:1;grid-row:2;color:#94eed3;border-color:#468778';
+    note.style.gridColumn='2';panel.append(help);
+    help.onclick=e=>{
+      e.stopPropagation();
+      if(!('safe' in state))state.safe=saferStep(kit(now.c),f,list);
+      const a=state.safe;
+      if(!a){note.textContent='当前没有预计能减少直伤的免费走位。';return}
+      const tile=grid.querySelectorAll('.square')[a.cell];
+      if(!tile?.dataset.step)return;
+      tile.style.boxShadow='inset 0 0 0 3px #74ffcf';
+      if(!tile.querySelector('.dodge-hint'))tile.insertAdjacentHTML('beforeend','<b class="dodge-hint" style="position:absolute;bottom:2px;left:2px;background:#97f5d4;color:#102621;padding:1px 4px">避</b>');
+      note.textContent='点「避」免费移动，预计少受 '+a.saved+' 直伤。未计黑闪和轮末伤害。';
+    };
+  }
+  select(state.at);
+  rail.scrollLeft=Math.max(0,rail.children[state.at].offsetLeft-rail.children[0].offsetLeft-10);
+}
 function showCastZone(o){
   const map=$('stage').querySelector('.tactics');
   if(!map||deck.placing)return;
-  const intent=now.step.plans?.[now.c.st.fight.at]||now.step.plan;
+  const intent=deck.intent?{...deck.intent,soon:true}:now.step.plans?.[now.c.st.fight.at]||now.step.plan;
   const preview=o?.zone?.length?o:null;
   const cells=preview?.zone||intent?.zone||[];
   map.querySelectorAll('.square').forEach((tile,i)=>{
@@ -681,6 +763,7 @@ function fieldBoard(f) {
 }
 
 function deck() {
+  delete deck.intent;
   deck.sure = '';
   if(now.c.st.fight.chooseRecall){
     const f=now.c.st.fight,K=kit(now.c),box=$('pick');
@@ -774,7 +857,7 @@ function deck() {
     inspect.style.cssText='color:#9ff7ef;padding:6px 9px;min-height:34px;border:1px solid #529e9b;border-radius:6px;background:#123136';
     note.dataset.region='';note.style.cssText='font-size:12px;flex:1 1 180px';note.setAttribute('role','status');
     inspect.onclick=e=>{e.stopPropagation();deck.inspect=!deck.inspect;deck.fold=false;deck()};
-    bar.append(inspect,note);showCastZone();
+    bar.append(inspect,note);intentPanel(f,bar);showCastZone();
   }
   const actor=fieldUnits(f).find(a=>a.key===deck.mover && a.pal!=null);
   for(const [unit,label] of [[aimAt(f),'敌'],[actor?.u,'我'],[f.wild,'失控']]){

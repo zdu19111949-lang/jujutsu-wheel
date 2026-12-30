@@ -735,7 +735,7 @@ function walkAllowance(f,u){
   if(u.paidMoveRound===f.r)return 0;
   return Math.max(1,stepsLeft(f,u));
 }
-function strideMap(f,u,limit){
+function strideMap(f,u,limit,prev){
   if(u.id==='k_ox')return oxSteps(f,u,limit);
   const busy=new Set(fieldUnits(f).map(a=>a.u.cell)),dist=new Map(),queue=[u.cell];
   for(const from of queue){
@@ -743,7 +743,7 @@ function strideMap(f,u,limit){
     if(n>limit)break;
     for(const to of adjacentTiles(from)){
       if(busy.has(to)||dist.has(to))continue;
-      dist.set(to,n);queue.push(to);
+      dist.set(to,n);if(prev)prev.set(to,from);queue.push(to);
     }
   }
   return dist;
@@ -1840,6 +1840,7 @@ function foeAct(K, f, i, to, log, fall) {
   const w=to==='w'?f.wild:null,p=w||f.pals[to]||null,o=choice.o, x = [], hits = [], pop = [], e = log && { by: 'foe', i, pop, id: o.id, n: o.n, d: p && !hostileArea(f,i,o,to,choice.step).hit.includes(f) ? o.d.replace(/你/g, p.nm) : o.d, k: o.k, t: o.t, x, hits }, done = () => { if (log) log.push({ ...e, s: mark(f) }); };
   if(!fall){
   const step=choice.step;
+  if(K.forecast&&e)e.trace=forecastIntent(f,i,o,to,step);
 
   for (const j in u.cd) if (u.cd[j]) u.cd[j]--;
   if(step!=null){
@@ -2060,7 +2061,7 @@ function flow(K, f, log) {
       if (log) log.push({ by: 'me', n: K.tr === 'spare' ? '换一具身体' : '重新站起来', d: K.tr === 'spare' ? '核从破掉的身体里转进了备用的那一具' : '顺着灵魂的形状，肉体又长了回来', k: 'heal', t: 12, x: [], hits: [], full: 1, s: mark(f) });
     }
     const s = f.q[0];
-    if (s === undefined) { bell(K, f, log); if (f.r > endOf(f) && foesUp(f).length && f.hp > 0) return !f.foes.some(u=>u.regrow&&u.hp>0)&&f.hp / f.hpM >= shareOf(f.foes) ? 1 : -1; continue; }
+    if (s === undefined) { if(K.forecast)return 0; bell(K, f, log); if (f.r > endOf(f) && foesUp(f).length && f.hp > 0) return !f.foes.some(u=>u.regrow&&u.hp>0)&&f.hp / f.hpM >= shareOf(f.foes) ? 1 : -1; continue; }
     if (s === 'me') { if (K.rt === 'brain' && f.burn) { f.burn = 0; if (log) log.push({ by: 'me', n: '烧不坏的脑子', d: '烧坏的脑子自己长好了，术式又能用了', k: 'fix', t: 12, x: [], hits: [], full: 1, s: mark(f) }); } return 0; }
     if(s[0]==='p'){
       const p=f.pals[+s.slice(1)];
@@ -2075,7 +2076,14 @@ function flow(K, f, log) {
       patchUp(K,f,j,log);foeVow(K,f,j,log);
     }
     if (K.spin && !f.fate && stake(K, f, s, log)) return 2;
+    let wildTrace;
+    if(K.forecast&&f.wild?.hp>0&&(s==='x'||s==='w')){
+      const a=s==='w'?wildPlan(K,f):null,t=a?f.foes[a.t.i]:f;
+      wildTrace={path:intentPath(f,f.wild,a?.step),zone:a?a.zone:[f.cell],aimCell:t.cell,to:a?t.nm:'你'};
+    }
+    const traceStart=log?.length;
     f.q.shift(); if (s === 'x') maulAct(K, f, log); else if (s === 'w') wildAct(K, f, log); else if (s[0] === 'p') palAct(K, f, +s.slice(1), log); else { const [a, b] = s.slice(1).split('>'); foeAct(K, f, +a, b, log); }
+    if(wildTrace&&log.length>traceStart)log[traceStart].trace=wildTrace;
     f.fate = '';
   }
   return -1;
@@ -2381,6 +2389,63 @@ function menu(c, K, f) {
   return L;
 }
 // 每个对手接下来要放什么、冲着谁去。这一轮没有招了就看下一轮
+// 只对战况副本执行结束行动。每次出招都在当时的棋盘上取路，避免后手穿过前手。
+function intentPath(f,u,end,target){
+  if(end==null||u.cell===end)return [u.cell];
+  if(u.id==='k_ox'){
+    const n=cellGap(u.cell,end);
+    return Array.from({length:n+1},(_,i)=>u.cell+i*(end-u.cell)/n);
+  }
+  const approach=target&&walkPath(f,u,target);
+  if(approach?.includes(end))return [u.cell,...approach.slice(0,approach.indexOf(end)+1)];
+  const prev=new Map(),path=[end];
+  strideMap(f,u,boardSize*boardSize,prev);
+  while(path[0]!==u.cell&&prev.has(path[0]))path.unshift(prev.get(path[0]));
+  return path[0]===u.cell?path:[u.cell,end];
+}
+function forecastRound(K,f){
+  const g=JSON.parse(JSON.stringify({...f,log:[],s0:null})),log=[];
+  const preview={...K,spin:0,dice:null,forecast:true,on:{...K.on}};
+  g.q=g.q.filter(s=>s!=='me');
+  flow(preview,g,log);
+  const list=[];
+  for(const e of log){
+    if(!['foe','wild'].includes(e.by))continue;
+    const u=e.by==='wild'?g.wild:g.foes[e.i];
+    if(!u)continue;
+    const hit=e.hits||[],hurt=sum(hit.filter(h=>h.me).map(h=>h.v||0));
+    list.push({i:e.i,nm:e.by==='wild'?'失控魔虚罗':u.nm,n:e.n,path:[e.s?.foes?.[e.i]?.cell??u.cell],zone:[],to:'',hurt,...e.trace});
+  }
+  for(const m of g.meteors||[])if(m.by==='foe'&&m.due<=g.r&&g.hp>0&&foesUp(g).length)
+    list.push({i:m.i,nm:g.foes[m.i]?.nm||'敌方',n:m.vent?'火山口喷发':'陨落地',to:'轮末',path:[],aimCell:m.cell,zone:battleTiles.filter(j=>inStrike(m,j))});
+  return list;
+}
+function forecastIntent(f,i,o,to,step){
+  const u=f.foes[i],target=to==='w'?f.wild:f.pals[to]||f;
+  const vent=isVent(u,o),late=vent||isMeteor(o),self=o.heal||o.call||o===enemyWait;
+  const area=hostileArea(f,i,o,to,o.n==='直撞'?u.cell:step??u.cell);
+  return {path:intentPath(f,u,step,target),to:self?'':target===f?'你':target.nm||'魔虚罗',
+    aimCell:self?null:target.cell,zone:late?battleTiles.filter(j=>inStrike({cell:target.cell,vent},j)):o.base?area.cells:[],
+    range:late?'下轮末生效':o.base?area.label:''};
+}
+// 仅比较本体的免费走位，不能中断蓄力或走进已标示的延迟攻击。
+function saferStep(K,f,rows){
+  if(f.apCharge||submerged(f))return;
+  const loss=list=>sum(list.map(a=>a.hurt||0));
+  const current=loss(rows);
+  if(!current)return;
+  let best;
+  for(const o of fieldSteps(f)){
+    if(o.walk!=='me'||o.cell==null||o.ap.cost||dangerCost(f,o.cell)>0)continue;
+    const g=cloneF(f);
+    strideTo(g,g,o.cell,o.steps);g.turnActions=1;
+    const next=forecastRound(K,g);
+    if(next.some(a=>a.range==='下轮末生效'&&a.zone.includes(o.cell)))continue;
+    const saved=current-loss(next);
+    if(saved>0&&(!best||saved>best.saved||saved===best.saved&&o.steps<best.steps))best={cell:o.cell,saved,steps:o.steps};
+  }
+  return best;
+}
 function plans(K, f) {
   const q = f.q.filter(s => s[0] === 'f' && f.foes[+s[1]].hp > 0), then = lineup(cloneF(f)).filter(s => s[0] === 'f');
   const L = f.foes.map((u, i) => {

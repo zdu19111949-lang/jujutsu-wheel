@@ -7522,7 +7522,7 @@ function walkAllowance(f,u){
   if(u.paidMoveRound===f.r)return 0;
   return Math.max(1,stepsLeft(f,u));
 }
-function strideMap(f,u,limit){
+function strideMap(f,u,limit,prev){
   if(u.id==='k_ox')return oxSteps(f,u,limit);
   const busy=new Set(fieldUnits(f).map(a=>a.u.cell)),dist=new Map(),queue=[u.cell];
   for(const from of queue){
@@ -7530,7 +7530,7 @@ function strideMap(f,u,limit){
     if(n>limit)break;
     for(const to of adjacentTiles(from)){
       if(busy.has(to)||dist.has(to))continue;
-      dist.set(to,n);queue.push(to);
+      dist.set(to,n);if(prev)prev.set(to,from);queue.push(to);
     }
   }
   return dist;
@@ -8627,6 +8627,7 @@ function foeAct(K, f, i, to, log, fall) {
   const w=to==='w'?f.wild:null,p=w||f.pals[to]||null,o=choice.o, x = [], hits = [], pop = [], e = log && { by: 'foe', i, pop, id: o.id, n: o.n, d: p && !hostileArea(f,i,o,to,choice.step).hit.includes(f) ? o.d.replace(/你/g, p.nm) : o.d, k: o.k, t: o.t, x, hits }, done = () => { if (log) log.push({ ...e, s: mark(f) }); };
   if(!fall){
   const step=choice.step;
+  if(K.forecast&&e)e.trace=forecastIntent(f,i,o,to,step);
 
   for (const j in u.cd) if (u.cd[j]) u.cd[j]--;
   if(step!=null){
@@ -8847,7 +8848,7 @@ function flow(K, f, log) {
       if (log) log.push({ by: 'me', n: K.tr === 'spare' ? '换一具身体' : '重新站起来', d: K.tr === 'spare' ? '核从破掉的身体里转进了备用的那一具' : '顺着灵魂的形状，肉体又长了回来', k: 'heal', t: 12, x: [], hits: [], full: 1, s: mark(f) });
     }
     const s = f.q[0];
-    if (s === undefined) { bell(K, f, log); if (f.r > endOf(f) && foesUp(f).length && f.hp > 0) return !f.foes.some(u=>u.regrow&&u.hp>0)&&f.hp / f.hpM >= shareOf(f.foes) ? 1 : -1; continue; }
+    if (s === undefined) { if(K.forecast)return 0; bell(K, f, log); if (f.r > endOf(f) && foesUp(f).length && f.hp > 0) return !f.foes.some(u=>u.regrow&&u.hp>0)&&f.hp / f.hpM >= shareOf(f.foes) ? 1 : -1; continue; }
     if (s === 'me') { if (K.rt === 'brain' && f.burn) { f.burn = 0; if (log) log.push({ by: 'me', n: '烧不坏的脑子', d: '烧坏的脑子自己长好了，术式又能用了', k: 'fix', t: 12, x: [], hits: [], full: 1, s: mark(f) }); } return 0; }
     if(s[0]==='p'){
       const p=f.pals[+s.slice(1)];
@@ -8862,7 +8863,14 @@ function flow(K, f, log) {
       patchUp(K,f,j,log);foeVow(K,f,j,log);
     }
     if (K.spin && !f.fate && stake(K, f, s, log)) return 2;
+    let wildTrace;
+    if(K.forecast&&f.wild?.hp>0&&(s==='x'||s==='w')){
+      const a=s==='w'?wildPlan(K,f):null,t=a?f.foes[a.t.i]:f;
+      wildTrace={path:intentPath(f,f.wild,a?.step),zone:a?a.zone:[f.cell],aimCell:t.cell,to:a?t.nm:'你'};
+    }
+    const traceStart=log?.length;
     f.q.shift(); if (s === 'x') maulAct(K, f, log); else if (s === 'w') wildAct(K, f, log); else if (s[0] === 'p') palAct(K, f, +s.slice(1), log); else { const [a, b] = s.slice(1).split('>'); foeAct(K, f, +a, b, log); }
+    if(wildTrace&&log.length>traceStart)log[traceStart].trace=wildTrace;
     f.fate = '';
   }
   return -1;
@@ -9168,6 +9176,63 @@ function menu(c, K, f) {
   return L;
 }
 // 每个对手接下来要放什么、冲着谁去。这一轮没有招了就看下一轮
+// 只对战况副本执行结束行动。每次出招都在当时的棋盘上取路，避免后手穿过前手。
+function intentPath(f,u,end,target){
+  if(end==null||u.cell===end)return [u.cell];
+  if(u.id==='k_ox'){
+    const n=cellGap(u.cell,end);
+    return Array.from({length:n+1},(_,i)=>u.cell+i*(end-u.cell)/n);
+  }
+  const approach=target&&walkPath(f,u,target);
+  if(approach?.includes(end))return [u.cell,...approach.slice(0,approach.indexOf(end)+1)];
+  const prev=new Map(),path=[end];
+  strideMap(f,u,boardSize*boardSize,prev);
+  while(path[0]!==u.cell&&prev.has(path[0]))path.unshift(prev.get(path[0]));
+  return path[0]===u.cell?path:[u.cell,end];
+}
+function forecastRound(K,f){
+  const g=JSON.parse(JSON.stringify({...f,log:[],s0:null})),log=[];
+  const preview={...K,spin:0,dice:null,forecast:true,on:{...K.on}};
+  g.q=g.q.filter(s=>s!=='me');
+  flow(preview,g,log);
+  const list=[];
+  for(const e of log){
+    if(!['foe','wild'].includes(e.by))continue;
+    const u=e.by==='wild'?g.wild:g.foes[e.i];
+    if(!u)continue;
+    const hit=e.hits||[],hurt=sum(hit.filter(h=>h.me).map(h=>h.v||0));
+    list.push({i:e.i,nm:e.by==='wild'?'失控魔虚罗':u.nm,n:e.n,path:[e.s?.foes?.[e.i]?.cell??u.cell],zone:[],to:'',hurt,...e.trace});
+  }
+  for(const m of g.meteors||[])if(m.by==='foe'&&m.due<=g.r&&g.hp>0&&foesUp(g).length)
+    list.push({i:m.i,nm:g.foes[m.i]?.nm||'敌方',n:m.vent?'火山口喷发':'陨落地',to:'轮末',path:[],aimCell:m.cell,zone:battleTiles.filter(j=>inStrike(m,j))});
+  return list;
+}
+function forecastIntent(f,i,o,to,step){
+  const u=f.foes[i],target=to==='w'?f.wild:f.pals[to]||f;
+  const vent=isVent(u,o),late=vent||isMeteor(o),self=o.heal||o.call||o===enemyWait;
+  const area=hostileArea(f,i,o,to,o.n==='直撞'?u.cell:step??u.cell);
+  return {path:intentPath(f,u,step,target),to:self?'':target===f?'你':target.nm||'魔虚罗',
+    aimCell:self?null:target.cell,zone:late?battleTiles.filter(j=>inStrike({cell:target.cell,vent},j)):o.base?area.cells:[],
+    range:late?'下轮末生效':o.base?area.label:''};
+}
+// 仅比较本体的免费走位，不能中断蓄力或走进已标示的延迟攻击。
+function saferStep(K,f,rows){
+  if(f.apCharge||submerged(f))return;
+  const loss=list=>sum(list.map(a=>a.hurt||0));
+  const current=loss(rows);
+  if(!current)return;
+  let best;
+  for(const o of fieldSteps(f)){
+    if(o.walk!=='me'||o.cell==null||o.ap.cost||dangerCost(f,o.cell)>0)continue;
+    const g=cloneF(f);
+    strideTo(g,g,o.cell,o.steps);g.turnActions=1;
+    const next=forecastRound(K,g);
+    if(next.some(a=>a.range==='下轮末生效'&&a.zone.includes(o.cell)))continue;
+    const saved=current-loss(next);
+    if(saved>0&&(!best||saved>best.saved||saved===best.saved&&o.steps<best.steps))best={cell:o.cell,saved,steps:o.steps};
+  }
+  return best;
+}
 function plans(K, f) {
   const q = f.q.filter(s => s[0] === 'f' && f.foes[+s[1]].hp > 0), then = lineup(cloneF(f)).filter(s => s[0] === 'f');
   const L = f.foes.map((u, i) => {
@@ -10380,10 +10445,92 @@ function stepGlyph(from,to){
 }
 const gateGlyph='<svg class="gate-glyph" aria-hidden="true" viewBox="-42 -42 84 84"><circle r="36" fill="#04171d" fill-opacity=".94"/><g fill="none" stroke="currentColor"><circle r="33" stroke-width="1.2"/><circle class="gate-orbit" r="29" stroke-dasharray="18 4 2 4" stroke-width="2"/><path d="M-10 -30 0 -40 10 -30M-10 30 0 40 10 30M-30 -10 -40 0 -30 10M30 -10 40 0 30 10" stroke-width="2.8"/></g></svg>';
 const markerGlyph='<svg class="focus-marks" aria-hidden="true" viewBox="0 0 100 100"><path d="M4 23V10L10 4H23M77 4H90L96 10V23M96 77V90L90 96H77M23 96H10L4 90V77" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M39 3H61L50 10Z" fill="currentColor"/></svg>';
+let battleHints=true;
+try{battleHints=localStorage.getItem('duels12-intents')!=='off'}catch{}
+const predictedTurns=new WeakMap();
+function intentPanel(f,bar){
+  const map=$('stage').querySelector('.tactics'),grid=map?.querySelector('.squares');
+  delete deck.intent;
+  if(deck.placing)return;
+  const panel=document.createElement('div');
+  panel.className='intent-sheet';
+  panel.innerHTML=`<style>
+  #pick .intent-sheet{flex:1 0 100%;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 8px;border-top:1px solid #635352;padding:7px 0 2px}
+  #pick .intent-sheet button{width:auto;min-height:38px;margin:0;padding:5px 9px;line-height:1.35;font-size:13px;white-space:nowrap;border:1px solid #544441;color:#eee2d6;background:#211e20;border-radius:2px}
+  #pick .intent-sheet button[aria-pressed=true]{border-color:#fa8976;color:#ffdfce;background:#432320}
+  #pick .intent-sheet .intent-toggle{font-weight:800;border-left:3px solid #fb7b64}
+  #pick .intent-rail{display:flex;gap:5px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#b4574d transparent}
+  #pick .intent-rail button{flex:none;text-align:left}
+  #pick .intent-rail b{color:#ff9a82;margin-right:6px}
+  #pick .intent-rail small{display:block;font-size:11px;color:#ddd0c8}
+  #pick .intent-sheet output{grid-column:1/-1;color:#e0c7bb;font-size:12px;line-height:1.45}
+  #stage .enemy-trace{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;overflow:visible}
+  #stage .squares:has(.own-zone) .enemy-trace{opacity:.14}
+  #stage .squares:has(.enemy-trace) .land.red{display:none}
+  </style><button type="button" class="intent-toggle" aria-pressed="${battleHints}">敌情 · ${battleHints?'开':'关'}</button><div class="intent-rail"></div><output aria-live="polite"></output>`;
+  bar.append(panel);
+  const toggle=panel.querySelector('button'),rail=panel.querySelector('.intent-rail'),note=panel.querySelector('output');
+  toggle.onclick=e=>{e.stopPropagation();battleHints=!battleHints;try{localStorage.setItem('duels12-intents',battleHints?'on':'off')}catch{}deck()};
+  if(!battleHints){rail.textContent='开启查看整轮行动';return}
+  if(!predictedTurns.has(now.step))predictedTurns.set(now.step,{list:forecastRound(kit(now.c),f),at:0});
+  const state=predictedTurns.get(now.step),list=state.list;
+  if(!list.length){rail.textContent='本轮没有后续敌方行动';return}
+  const point=j=>[50+100*(j%6),50+100*Math.floor(j/6)];
+  const select=i=>{
+    state.at=i;
+    const action=deck.intent=list[i];
+    Array.from(rail.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+    const hurt=sum(list.map(a=>a.hurt||0));
+    note.textContent=[action.path.length>1?'移动 '+(action.path.length-1)+' 格':action.path.length?'原地':'',action.range,
+      hurt?(hurt>=f.hp?'有致命风险':'直伤预计 '+hurt):'', '按现在结束行动推演，出招后重算'].filter(Boolean).join(' · ');
+    if(!grid)return;
+    grid.querySelector('.enemy-trace')?.remove();
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','enemy-trace');svg.setAttribute('viewBox','0 0 600 600');svg.setAttribute('aria-hidden','true');
+    let ink='';
+    for(const j of [...list.keys()].sort((a,b)=>Number(a===i)-Number(b===i))){
+      const a=list[j],p=a.path,focus=i===j;
+      if(!p.length||p.length===1&&!focus)continue;
+      const [x,y]=point(p.at(-1)),color=focus?'#ffbe82':'#ff827e';
+      ink+='<g opacity="'+(focus?1:.62)+'">';
+      if(p.length>1){
+        const pts=p.map(point).join(' '),[tx,ty]=point(p.at(-2)),ang=Math.atan2(y-ty,x-tx)*180/Math.PI;
+        ink+='<polyline points="'+pts+'" fill="none" stroke="#170f16" stroke-width="10" stroke-linejoin="round"/><polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="5" stroke-dasharray="11 5" stroke-linejoin="round"/><path transform="translate('+x+' '+y+') rotate('+ang+')" d="M0 0L-25 -13L-18 0L-25 13Z" fill="'+color+'" stroke="#271319" stroke-width="3"/>';
+      }
+      ink+='<circle cx="'+(x+29)+'" cy="'+(y-29)+'" r="16" fill="#341419" stroke="'+color+'" stroke-width="3"/><text x="'+(x+29)+'" y="'+(y-21)+'" text-anchor="middle" font-size="23" font-weight="900" fill="#fff">'+(j+1)+'</text></g>';
+    }
+    if(action.aimCell!=null){const [x,y]=point(action.aimCell);ink+='<circle cx="'+x+'" cy="'+y+'" r="42" stroke="#ff6859" stroke-width="5" stroke-dasharray="38 28" fill="none"/>'}
+    svg.innerHTML=ink;grid.append(svg);showCastZone();
+  };
+  list.forEach((a,i)=>{
+    const b=document.createElement('button');b.type='button';
+    b.innerHTML='<b>'+(i+1)+'</b>'+esc(a.n)+'<small>'+esc(a.nm)+(a.to?' → '+esc(a.to):'')+'</small>';
+    b.onclick=e=>{e.stopPropagation();if(!grid){deck.fold=false;state.at=i;deck();return}select(i)};
+    rail.append(b);
+  });
+  if(grid&&deck.mover==='me'&&list.some(a=>a.hurt)&&!f.apCharge){
+    const help=document.createElement('button');
+    help.type='button';help.textContent='帮我躲';help.style.cssText='grid-column:1;grid-row:2;color:#94eed3;border-color:#468778';
+    note.style.gridColumn='2';panel.append(help);
+    help.onclick=e=>{
+      e.stopPropagation();
+      if(!('safe' in state))state.safe=saferStep(kit(now.c),f,list);
+      const a=state.safe;
+      if(!a){note.textContent='当前没有预计能减少直伤的免费走位。';return}
+      const tile=grid.querySelectorAll('.square')[a.cell];
+      if(!tile?.dataset.step)return;
+      tile.style.boxShadow='inset 0 0 0 3px #74ffcf';
+      if(!tile.querySelector('.dodge-hint'))tile.insertAdjacentHTML('beforeend','<b class="dodge-hint" style="position:absolute;bottom:2px;left:2px;background:#97f5d4;color:#102621;padding:1px 4px">避</b>');
+      note.textContent='点「避」免费移动，预计少受 '+a.saved+' 直伤。未计黑闪和轮末伤害。';
+    };
+  }
+  select(state.at);
+  rail.scrollLeft=Math.max(0,rail.children[state.at].offsetLeft-rail.children[0].offsetLeft-10);
+}
 function showCastZone(o){
   const map=$('stage').querySelector('.tactics');
   if(!map||deck.placing)return;
-  const intent=now.step.plans?.[now.c.st.fight.at]||now.step.plan;
+  const intent=deck.intent?{...deck.intent,soon:true}:now.step.plans?.[now.c.st.fight.at]||now.step.plan;
   const preview=o?.zone?.length?o:null;
   const cells=preview?.zone||intent?.zone||[];
   map.querySelectorAll('.square').forEach((tile,i)=>{
@@ -10689,6 +10836,7 @@ function fieldBoard(f) {
 }
 
 function deck() {
+  delete deck.intent;
   deck.sure = '';
   if(now.c.st.fight.chooseRecall){
     const f=now.c.st.fight,K=kit(now.c),box=$('pick');
@@ -10782,7 +10930,7 @@ function deck() {
     inspect.style.cssText='color:#9ff7ef;padding:6px 9px;min-height:34px;border:1px solid #529e9b;border-radius:6px;background:#123136';
     note.dataset.region='';note.style.cssText='font-size:12px;flex:1 1 180px';note.setAttribute('role','status');
     inspect.onclick=e=>{e.stopPropagation();deck.inspect=!deck.inspect;deck.fold=false;deck()};
-    bar.append(inspect,note);showCastZone();
+    bar.append(inspect,note);intentPanel(f,bar);showCastZone();
   }
   const actor=fieldUnits(f).find(a=>a.key===deck.mover && a.pal!=null);
   for(const [unit,label] of [[aimAt(f),'敌'],[actor?.u,'我'],[f.wild,'失控']]){
