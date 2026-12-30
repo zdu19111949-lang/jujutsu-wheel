@@ -7114,16 +7114,19 @@ function lmSends(c, L) {
   }
   return out.sort((a, b) => b.p - a.p).slice(0, 1);
 }
-const LM_SEND = { ask: ['你托{n}跑一趟。', '你把事情跟{n}交代清楚，看着{n}出了门。', '你请{n}吃了一顿饭，吃到一半才开口求{n}帮忙。'], doll: ['你把{n}派了出去，教它照你说的做。'], yes: ['没过几天{n}就捎了信回来，说事情办成了，{x}。', '{n}回来的时候满身是土，头一句话就是办成了，{x}。', '{n}办得很利落，{x}。'], no: ['没过几天{n}就回来了，说{x}这件事没有办成。', '{n}去晚了一步，{x}这件事只能算了。', '{n}空着手回来了，{x}这件事没有办成。'] };
+const LM_SEND = {
+  yes: ['你托{n}跑了一趟，没过几天就有信捎回来，说事情办成了。', '你把事情跟{n}交代清楚，看着人出了门。过了几天{n}带着一身土回来，头一句话就说办成了。', '你请{n}吃了一顿饭，吃到一半才开口求人帮忙。{n}放下筷子就去了，事情办得很利落。'],
+  no: ['你托{n}跑了一趟，没过几天人就空着手回来了，说去晚了一步。', '你把事情跟{n}交代清楚，看着人出了门。过了几天{n}才回来，说能试的办法都试过了，没有办成。', '你请{n}吃了一顿饭，吃到一半才开口求人帮忙。{n}答应得很痛快，去了才发现已经来不及了。'],
+  dollY: ['你把{n}派了出去，教它照你说的做。几天以后它自己走了回来，身上多了两道口子，事情倒是办成了。'], dollN: ['你把{n}派了出去，教它照你说的做。它半路上走丢了，过了好几天才自己找回来，什么都没有办成。'],
+};
 function lmSendStep(c) {
-  const st = c.st, d = st.send, K = LM.K[d.k], A = K.a[d.i], T = lmText(lmNodeOf(d.k)).s[K.id][2][d.i];
+  const st = c.st, d = st.send, K = LM.K[d.k], A = K.a[d.i];
   return { key: 'luck', title: `${d.who}办成没有`, btn: '等他的消息', ms: .7, ask: '', list: [{ id: 'y', n: '办成了', t: 11, w: d.p * 100 }, { id: 'n', n: '没办成', t: 3, w: 100 - d.p * 100 }], put: o => {
-    const ok = o.id === 'y', pick = (L, k) => L[hash([st.seed, d.k, k].join()) % L.length].replaceAll('{n}', d.who); note(c, pick(LM_SEND[d.doll ? 'doll' : 'ask'], 1) + pick(LM_SEND[ok ? 'yes' : 'no'], 2).replace('{x}', ok ? lmNmOf(d.k, A.g ? A.g[0] : 0) : T[0]));
+    const ok = o.id === 'y', P = LM_SEND[d.doll ? ok ? 'dollY' : 'dollN' : ok ? 'yes' : 'no']; note(c, P[hash([st.seed, d.k].join()) % P.length].replaceAll('{n}', d.who));
     if (ok) { const s = lmOpen(c); for (const x of A.in || []) if (!s.kw[x]) note(c, `${d.who}还打听到一件事，${LM.IN[x][2]}`, 'web'); }
     st.sent = { at: st.i, k: d.k, i: d.i, t: d.at, who: d.sub, ok: ok ? 1 : 0 }; st.send = null; st.ph = 'ev';
   } };
 }
-const lmNmOf = (k, i) => lmText(lmNodeOf(k)).s[LM.K[k].id][1][LM.K[k].w[i].k][0].replace(/\{\d\}/g, '有人');
 const lmHeard = (c, o) => clamp(.38 + .17 * o.r + ((c.stats.gift || 5) - 5) * .02 + (c.power - 6) * .015, .15, .92);
 function lmStep(c) {
   const st = c.st, id = st.path[st.i], N = lmNode(c), g = st.seg || 0, [a, b] = N.g[g], L = lmOpts(c), all = [...L, ...lmSends(c, L), ...lmTells(c)]; if (!L.length) { lmSit(c); return storyNext(c); }
@@ -7175,7 +7178,7 @@ function lmTurn(c) {
 }
 // 你没有管的那些事后来怎么样了。跟你有关的先说，最多三件
 function lmNews(c, a, b, from) {
-  const H = lmPast(c), M = lmMine(H), kin = p => !!c.st.rel[LM.P[p][0]], L = H.filter(h => h.t >= a && h.t <= b).map(h => ({ h, K: h.run ? { i: -1 } : LM.K[h.k], me: h.by === 2 || h.by === 3 })).filter(x => x.h.run ? M.has(x.h.id) || kin(x.h.p) || kin(x.h.to) : x.h.by !== 1 && (x.me || !x.K.h && !x.K.w[x.h.i].h && !x.K.w[x.h.i].x));
+  const H = lmPast(c), M = lmMine(H), kin = p => !!c.st.rel[LM.P[p][0]], L = H.filter(h => h.t >= a && h.t <= b).map(h => ({ h, K: h.run ? { i: -1 } : LM.K[h.k], me: h.by === 2 || h.by === 3 || !!h.sub })).filter(x => x.h.run ? M.has(x.h.id) || kin(x.h.p) || kin(x.h.to) : (x.h.by !== 1 || x.h.sub) && (x.me || !x.K.h && !x.K.w[x.h.i].h && !x.K.w[x.h.i].x));
   for (const x of L) x.v = (x.me ? 20 : 0) + (x.h.i ? 1.5 : 0) + (M.has(x.h.id) ? 3 : 0) + (x.h.who.some(kin) ? 1.5 : 0) + (x.K.i ?? 1); L.sort((x, y) => y.v - x.v);
   for (const x of L.slice(0, 3).sort((x, y) => x.h.t - y.h.t || (x.h.run ? 1 : 0) - (y.h.run ? 1 : 0))) note(c, lmSay(x.h), M.has(x.h.id) ? 'web' : '');
   // 处得来的人待在你旁边，会把他知道的告诉你
