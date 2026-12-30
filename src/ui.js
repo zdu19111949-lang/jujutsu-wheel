@@ -267,7 +267,7 @@ function arms() {
   deck.inspect=false;deck.placing=null;
   const st = now.step, c = now.c, f = c.st.fight, box = $('pick'), p = st.plan, first = last !== 'act', crowdy = f.foes.filter(u => !u.off).length > 1 || f.pals.some(p => p.hp > 0), heat = f.amber + (f.scale || 0), got = arms.lvl, src = f.amber > (arms.amb || 0) ? 'amber' : 'scale'; clearTimeout(timer); arms.lvl = heat; arms.amb = f.amber;
   last = 'act'; focus = -1; set('pick'); chained = false; $('cast').className = ''; panel(); paint(c); realm(); fall();
-  $('ask').textContent = (f.chooseRecall?'咒力不足，请收回式神 · ':packOf(f).length?'维持 '+shadowBill(kit(now.c),f)+'/轮 · ':'')+`剩${apLeft(f)}行动点，` + (p.delayed ? p.nm+' → '+p.to+' · 下轮末喷发' : p.moving ? p.nm+' · '+(p.to?'目标'+p.to:'待命') : p.through ? p.nm + ' · ' + p.through : p.call ? `${crowdy ? p.nm : '对手'}要叫出` : crowdy ? `${p.nm}${p.to ? (p.all && p.to === '你' && f.pals.some(p => p.hp > 0) ? '要对范围内目标' : `要对${p.to}`) + '放' : '要'}` : p.miss ? '不可侵将拦截' : '对手要放'); word(p.val ? `${p.n} ${p.val}` : p.n, p.dom ? 12 : 10); $('go').textContent = '替我出招';
+  $('ask').textContent = (f.chooseRecall?'咒力不足，请收回式神 · ':packOf(f).length?'维持 '+shadowBill(kit(now.c),f)+'/轮 · ':'')+`剩${apLeft(f)}行动点，` + (p.delayed ? p.nm+' → '+p.to+' · 下轮末喷发' : p.moving ? p.nm+' · '+(p.tied?'被束缚，够不着'+p.to:p.to?'目标'+p.to:'待命') : p.through ? p.nm + ' · ' + p.through : p.call ? `${crowdy ? p.nm : '对手'}要叫出` : crowdy ? `${p.nm}${p.to ? (p.all && p.to === '你' && f.pals.some(p => p.hp > 0) ? '要对范围内目标' : `要对${p.to}`) + '放' : '要'}` : p.miss ? '不可侵将拦截' : '对手要放'); word(p.val ? `${p.n} ${p.val}` : p.n, p.dom ? 12 : 10); $('go').textContent = '替我出招';
   if (!c.st.fresh) { const L = f.log.filter(e => e.by && e.k !== 'tick').slice(-2).map(e => brief(c, e)); const told = new Set(f.log.map(e => e.line)), more = c.st.say.filter(x => !told.has(x.t)); say(L.length ? [...more.slice(-1), ...L].slice(-2) : c.st.say.slice(-2)); }
   // 头一回碰上好几个对手，说一声怎么选人
   if (f.foes.filter(u => !u.off).length > 1 && !S.taught) { S.taught = 1; say([{ t: '点地图上的敌人切换攻击目标。' }], 1, 2); keep(); }
@@ -410,7 +410,7 @@ function intentPanel(f,bar){
     const action=deck.intent=list[i];
     Array.from(rail.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
     const hurt=sum(list.map(a=>a.hurt||0));
-    note.textContent=[action.path.length>1?'移动 '+(action.path.length-1)+' 格':action.path.length?'原地':'',action.range,
+    note.textContent=[action.tied?'被束缚，走不动':action.path.length>1?'移动 '+(action.path.length-1)+' 格':action.path.length?'原地':'',action.range,
       hurt?(hurt>=f.hp?'有致命风险':'直伤预计 '+hurt):'', '按现在结束行动推演，出招后重算'].filter(Boolean).join(' · ');
     if(!grid)return;
     grid.querySelector('.enemy-trace')?.remove();
@@ -871,7 +871,8 @@ function deck() {
       const h=wheelHeal(unit);
       const target=now.step.plans?.[f.at]||now.step.plan;
       const prey=target?.aim||target?.to;
-      row.innerHTML='<b>'+esc(prey?'追 '+prey:'魔虚罗')+'</b><span>'+esc((h?'轮末 +'+h:'满血')+' · '+(q.l.length?adaptationText(q):'同距先追脱兔'))+'</span>';
+      const tied=pinnedHere(f,unit)?'束缚还剩'+(unit.pinUntil-f.r+1)+'轮 · ':'';
+      row.innerHTML='<b>'+esc(target?.tied?'够不着'+prey:prey?'追 '+prey:'魔虚罗')+'</b><span>'+esc(tied+(h?'轮末 +'+h:'满血')+' · '+(q.l.length?adaptationText(q):'同距先追脱兔'))+'</span>';
     }
     bar.append(row);
   }
@@ -900,7 +901,7 @@ function deck() {
           p.dog&&!p.hun?'黑白交替攻击同一目标 +20%':p.hun?'半血以下追猎 +25%':
           p.id==='k_nue'?'雷击，浸湿增伤40%':p.id==='k_elephant'?'浸湿，削弱目标下一招':
           p.id==='k_toad'&&/舌/.test(o.n)?'拉近并束缚，保护本体':
-          p.id==='k_orochi'?'束缚并吸引目标下一击':p.id==='k_hare'?'每只1血1攻 · 轮末数量翻倍':
+          p.id==='k_orochi'?'束缚到下轮末，期间走不动，下一击只打大蛇':p.id==='k_hare'?'每只1血1攻 · 轮末数量翻倍':
           p.id==='k_deer'?'治疗周围2格内的本体和一名队友':p.id==='k_tiger'?'目标血量越低，伤害越高':'';
         const fee=o.off?'':o.ap.cost?'再移 −1点':o.nSteps?'移动免费':'0点';
         return '<button type="button" class="pet-act" data-command="'+esc(o.id)+'" '+(o.off?'disabled':'')+'><b><span class="fee '+(o.ap.cost?'paid':'')+'">'+fee+'</span>'+esc(o.n)+'</b>'+

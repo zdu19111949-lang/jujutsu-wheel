@@ -1489,7 +1489,7 @@ function resolveElements(K, f, a, hits, x, incoming = false) {
     if (++jumps === 2) break;
   }
 }
-const pinTip = '束缚至下轮结束，贯牛直撞或虎葬扑击消耗束缚，伤害提高35%';
+const pinTip = '束缚至下轮结束，期间不能移动。贯牛直撞或虎葬扑击消耗束缚，伤害提高35%';
 const wetTip = '浸湿至下轮结束，所有雷击增伤40%，可传导至另外两名浸湿目标';
 const linkTip = {
   k_dog: '黑白交替咬中同一目标，后手增伤20%。浑攻击半血及以下的目标增伤25%',
@@ -1850,6 +1850,7 @@ function foeAct(K, f, i, to, log, fall) {
   }
   if(o===enemyWait){
     if(e&&step!=null)Object.assign(e,{n:'移动',d:'调整了位置',id:'walk'});
+    else if(e&&pinnedHere(f,u)&&cellGap(u.cell,(p||f).cell)>1)e.d='被捆在原地，够不着人';
     return done();
   }
   if (o.cd) u.cd[o.id] = o.cd; u.ce = Math.max(0, u.ce - o.cost);
@@ -2425,7 +2426,7 @@ function forecastIntent(f,i,o,to,step){
   const u=f.foes[i],target=to==='w'?f.wild:f.pals[to]||f;
   const vent=isVent(u,o),late=vent||isMeteor(o),self=o.heal||o.call||o===enemyWait;
   const area=hostileArea(f,i,o,to,o.n==='直撞'?u.cell:step??u.cell);
-  return {path:intentPath(f,u,step,target),to:self?'':target===f?'你':target.nm||'魔虚罗',
+  return {path:intentPath(f,u,step,target),tied:o===enemyWait&&pinnedHere(f,u)&&cellGap(u.cell,target.cell)>1,to:self?'':target===f?'你':target.nm||'魔虚罗',
     aimCell:self?null:target.cell,zone:late?battleTiles.filter(j=>inStrike({cell:target.cell,vent},j)):o.base?area.cells:[],
     range:late?'下轮末生效':o.base?area.label:''};
 }
@@ -2457,7 +2458,7 @@ function plans(K, f) {
     patchUp(K,g,i);foeVow(K,g,i);
     const {o,to,step}=enemyDecision(K,g,i,s?.split('>')[1]);
     const p=to==='w'?g.wild:g.pals[to],area=hostileArea(g,i,o,to,step),all=area.area;
-    const base={i,nm:u.nm,aimCell:(p||g).cell,to:p?.nm||'你',val:0,next:(q[0]||then[0])===s,soon:q.some(mine),step:step??null,zone:o.base?(o.n==='直撞'?hostileArea(g,i,o,to).cells:area.cells):[],range:o.base?area.label:''};
+    const base={i,nm:u.nm,tied:pinnedHere(g,v)&&cellGap(v.cell,(p||g).cell)>1,aimCell:(p||g).cell,to:p?.nm||'你',val:0,next:(q[0]||then[0])===s,soon:q.some(mine),step:step??null,zone:o.base?(o.n==='直撞'?hostileArea(g,i,o,to).cells:area.cells):[],range:o.base?area.label:''};
     if(o===enemyWait)return {...base,hunting:!!v.regrow&&(!submerged(g)||!!p),n:step!=null?'移动':'戒备',moving:true};
     if(isVent(v,o))return {...base,n:'火山口',range:'下轮末喷发 · 3×3',delayed:true};
     if(isMeteor(o))return {...base,n:'陨 · 下轮末落地'};
@@ -2514,7 +2515,7 @@ function startFight(c, id) {
   const f = st.fight = newFight(c, id, e, crew), B = e.kill === 0 ? '' : st.buff;
   brawl(c, f); for (const r of coresOf(c)) if (r.start && r.on === 'me') stackUp(f, null, r, r.start); if (B) { st.buff = ''; if (B === 'hp') { f.hpM = Math.round(f.hpM * 1.12); f.hp = Math.round(f.hp * 1.12); } if (B === 'ce') f.ce = f.ceM = Math.round(f.ceM * 1.15); if (B === 'atk') f.rise = 1.4; } f.s0 = mark(f);
   if (!e.rite) note(c, say1(c, new Set(e.foe).size > 1 ? [...TALK.meet, ...TALK.first] : TALK.meet).replace('{f}', gangName(c, [id, ...crew])) + (f.pals.length ? `${listOf(f.pals.map(p => p.nm))}站在你身边。` : ''));
-  if(f.foes.some(u=>u.regrow))note(c,'魔虚罗轮末回60%最大生命，压到40%以下只回25%。它追最近的目标，同距先追脱兔。让脱兔贴边，引它进入贯牛的冲锋线。须在15轮内击倒。');
+  if(f.foes.some(u=>u.regrow))note(c,'魔虚罗轮末回60%最大生命，压到40%以下只回25%。它追最近的目标，同距先追脱兔。让脱兔贴边，引它进入贯牛的冲锋线，引到之前别束缚它。须在15轮内击倒。');
   const wall = f.foes.find(u => u.wall), wheel = f.foes.find(u => u.learn && !u.off);
   if (wall) note(c, `${wall.nm}的无下限一直撑着。可以等他熔断，或用领域必中、展延近战及破术攻击。`); if (wheel) note(c, '魔虚罗会适应。式神同类攻击第二击减伤60%，第三击起免疫，分身也算。' + (c.kind.id === 'curse' ? '它的退魔之剑专克咒灵，砍中你要转一次盘。' : ''));
   if (f.two) note(c, f.ten ? '宿傩头上悬着法阵，挨过的招再打就没那么疼。魔虚罗活着的话，他换回原身以后还能接着用十种影法术。' + (c.kind.id === 'curse' ? '退魔之剑专克咒灵，砍中你要转一次盘。' : '') : '魔虚罗已经被五条悟的茈打碎了，别的式神他还叫得出来。他还会换回原身再打一场。');
