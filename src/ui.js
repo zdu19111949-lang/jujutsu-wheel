@@ -1056,12 +1056,10 @@ function scene(e) {
   const v = Math.max(0, ...H.map(h => (h.v || 0) + (h.chase || 0))); $('ask').textContent = nm; word(v ? `${e.n} ${v}` : e.n, e.t);
   const tough = H[0]?.me ? f.hpM : H[0]?.w ? f.wild.hpM : H[0]?.p !== undefined ? f.pals[H[0].p].hpM : f.foes[H[0]?.i ?? 0].hpM, z = Math.min(1.7, .75 + (H[0]?.v || 0) / tough * 2.4), low = e.c || (ours ? '' : '#FF3B30');
   if (e.call !== undefined) { const id = 'e-f' + e.call; blow('魔虚罗', 12, 'foe'); Fx.play('storm', id, id, '#C9CBD6', 1, 800 * k); on(id, 'cast'); quake(); show(); return 1000 * k; }
-  if (e.wild) { blow('魔虚罗', 12, ''); Fx.play('storm', 'e-w', 'e-w', '#C9CBD6', 1, 800 * k); on('e-w', 'cast'); quake(); show(); return 1000 * k; }
+  if (e.wild) { show();shadowArrival(f,'wild',k);later(()=>{blow('魔虚罗',12,'');quake()},600);return 1050*k; }
   if (e.recalled?.length) {
     for (const j of e.recalled) {
-      const id = 'e-p' + j;
-      Fx.play('shadowGate', id, id, '#AA91FF', 1, 660*k, true);
-      if (flashy()) $(id)?.animate([{opacity:1},{opacity:0,transform:'translateY(20px) scale(.25)'}],{duration:485*k,fill:'forwards'});
+      shadowArrival(f,j,k,true);
     }
     later(() => { show(); field(c,f,e.s); }, 500);
     return 700*k;
@@ -1145,17 +1143,42 @@ function scene(e) {
   return ((v ? 900 : 760) + more) * k;
 }
 // 式神从影子里钻出来，咒骸从天上掉下来，人从场边冲进来。每种式神落地的时候还带着自己那一手
-const ARRIVE = { k_nue: ['amber', '#FFE36B', 1], k_orochi: ['rise', '#B9B0F0', 1.4], k_elephant: ['wave', '#6FB7FF', 1.2], k_deer: ['heal', '', 1.3], k_ox: ['tick', '#F6F2E6', 1.3], k_tiger: ['hit', '#FF9F45', 1], k_fuse: ['rise', '#B9B0F0', 1.4], k_agito: ['storm', '#FFE36B', 1.2], k_hare: ['rain', '#F6F2E6', .8], k_toad: ['fix', '', 1], k_dog: ['hit', '#C9CBD6', .8] };
+function shadowArrival(f,i,k,back=false,second=false){
+  const id=i==='wild'?'e-w':'e-p'+i,p=i==='wild'?{id:'mahoraga'}:f.pals[i],el=$(id);
+  if(!el||!flashy()||!k)return;
+  const colors={k_nue:'#ffdd57',k_toad:'#a4ed96',k_deer:'#98ffd3',k_ox:'#ffb452',k_orochi:'#c69aff',k_tiger:'#ff873e',k_elephant:'#73d6ff',mahoraga:'#f6d782'};
+  const ms=(back?650:990)*k,delay=second?.105:0;
+  const col=colors[p.id]||(p.dog==='b'?'#98acdc':'#f2f3e8');
+  // 先量落点再启动头像动画，避免读取到压扁后的高度。
+  Fx.play('shadowGate','e-me',id,col,1,ms,{id:p.id,back,delay,side:p.dog==='b'?-1:1});
+  const lift=p.id==='k_nue'?-36:p.id==='k_hare'?-29:p.id==='k_elephant'?-5:-15;
+  const frames=[
+    {offset:0,opacity:0,clipPath:'inset(100% 0 0)',transform:'translateY(46%)',filter:'brightness(0)'},
+    {offset:.24,opacity:1,clipPath:'inset(92% 0 0)',transform:'translateY(5%)',filter:'brightness(0)'},
+    {offset:.46,opacity:1,clipPath:'inset(0% 0 0)',transform:'translateY('+lift+'%)',filter:'brightness(0)'},
+    {offset:.58,opacity:1,clipPath:'inset(0% 0 0)',transform:'translateY(3%)',filter:'brightness(1.42)'},
+    {offset:.76,opacity:1,clipPath:'inset(0% 0 0)',transform:'none',filter:'none'},
+    {offset:1,opacity:1,clipPath:'inset(0% 0 0)',transform:'none',filter:'none'}
+  ];
+  const timing={duration:ms*(1-delay),delay:ms*delay,direction:back?'reverse':'normal',fill:back?'forwards':'backwards'};
+  el.animate(frames,timing);
+  el.parentElement?.querySelector('.cap')?.animate([{opacity:0},{offset:.61,opacity:0},{opacity:1}],timing);
+}
 function enterAs(el, how, ms) { if (!el || !flashy()) return; el.classList.remove('in-shadow', 'in-drop', 'in-dash', 'in-foe', 'in-merge'); el.getBoundingClientRect(); el.classList.add(how); if (how === 'in-shadow') { const p = document.createElement('i'); p.className = 'pool'; el.prepend(p); setTimeout(() => p.remove(), 1300); } setTimeout(() => el.classList.remove(how), ms); }
 function entrance(e, f, k, show, later) {
   const p = f.pals[e.join], id = 'e-p' + e.join, sk = SK[p.id], doll = isDoll(p), mix = p.mix && (p.id === 'k_well' ? 'wellup' : 'merge'), how = mix ? 'in-merge' : sk ? 'in-shadow' : doll ? 'in-drop' : 'in-dash', g = $('stage'), ms = (mix ? 2500 : 1250) * k;
+  if(sk&&!mix){
+    show();
+    shadowArrival(f,e.join,k);
+    if(e.join2!==undefined)shadowArrival(f,e.join2,k,false,true);
+    return 1010*k;
+  }
   show(); for (const n of [id, e.join2 === undefined ? '' : 'e-p' + e.join2]) { const U = n && $(n)?.parentElement; if (U) { U.style.setProperty('--k', k); enterAs(U, how, ms); } }
   // 嵌合兽和不知井底：先在场子中间把材料的影子叠起来，再落到自己的位置上
   if (mix) { later(() => Fx.play(mix, id, id, p.id === 'k_agito' ? 'agito' : '', 1, 2100 * k, p.mix), 40); later(() => { blow(p.nm, p.id === 'k_agito' ? 13 : 12, ''); quake(); }, mix === 'merge' ? 1480 : 1860); return 2550 * k; }
-  if (sk) for (const i of [e.join,e.join2]) if (i !== undefined) Fx.play('shadowGate','e-me','e-p'+i,ARRIVE[p.id]?.[1] || '#B19AFF',1,850*k);
-  if (sk) { g.classList.add('dusk'); setTimeout(() => g.classList.remove('dusk'), 900 * k); }
-  later(() => { blow(p.nm, sk ? 9 : 8, ''); const [fx, col, z] = ARRIVE[p.id] || (doll ? ['tick', '#F6F2E6', 1] : ['fix', '', 1.1]); Fx.play(fx, id, id, col, z, 720 * k); if (sk || doll) quake(); }, sk ? 430 : doll ? 300 : 260);
-  return (sk ? 1300 : 1000) * k;
+  later(()=>{blow(p.nm,8,'');Fx.play(doll?'tick':'fix',id,id,doll?'#F6F2E6':'',1,720*k);if(doll)quake()},doll?300:260);
+  return 1000*k;
+
 }
 // 在谁的眼睛上面跳一行小字
 function pop(id, t, cls) { const e = $(id)?.parentElement, box = $('hud'); if (!e || !flashy()) return; const S0 = $('stage').getBoundingClientRect(), r = e.getBoundingClientRect(), d = document.createElement('q'); d.textContent = t; d.className = cls; d.style.left = r.left - S0.left + r.width / 2 + 'px'; d.style.top = Math.max(arena ? 58 : 0, r.top - S0.top - 6) + 'px'; box.append(d); setTimeout(() => d.remove(), 1300); }

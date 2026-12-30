@@ -59,23 +59,122 @@ const Fx = (() => {
     return [x, y];
   };
   const DRAW = {
-    // 墨池沿着式神所在的位置张开，收回时反向收束。
-    shadowGate(a,b,p,c,z,s,back) {
-      const [x,y,w] = b, r = Math.max(.48,w)*53, t = back ? 1-p : p, R = rng(s);
-      const fade = Math.sin(Math.PI*p), cy = y+r*.58;
-      pool(x,cy,r*(.32+.83*fade),fade);
-      g.save(); g.translate(x,cy); g.scale(1,.39);
-      for (let j=0;j<3;j++) {
-        g.globalAlpha=fade*(1-j*.2); g.strokeStyle=j===1?'#E3D8FF':c; g.lineWidth=3-j*.6;
-        const angle=(j%2?-1:1)*t*4+j*2;
-        for(let k=0;k<5;k++) { const start=angle+k*TAU/5; g.beginPath(); g.arc(0,0,r*(.42+t*.67+j*.13),start,start+.93); g.stroke(); }
+    // 阴影沿脚下的曲线流动。收回沿原路逆行，只在落点附近显出术式色。
+    shadowGate(a,b,p,c,z,s,info={}) {
+      const {id,back,delay=0,side:dir=1}=info;
+      if(p<=delay)return;
+      const t=back?1-p:seg(p,delay,1),R=rng(s),ink='#060813',rim='#97d5d1';
+      const r=Math.max(13,b[2]*52),x=b[0],y=b[1]+.81*r,ax=a[0],ay=a[1]+a[2]*40;
+      const dx=x-ax,dy=y-ay,d=Math.hypot(dx,dy)||1;
+      const grow=out(seg(t,0,.34)),open=out(seg(t,.18,.46))*(1-seg(t,.62,.97)**2);
+      g.save();g.lineJoin='round';g.lineCap='round';
+      // 三道不规则的墨痕，前端汇合，尾端向落点收束
+      if(t<.64){
+        g.globalAlpha=1-seg(t,.34,.64);
+        for(let j=-1;j<=1;j++){
+          const edge=[],other=[];
+          for(let k=0;k<=20;k++){
+            const v=k/20,q=grow*lerp(seg(t,.29,.64),1,v),sin=Math.sin(q*Math.PI);
+            const bend=r*sin*(dir*.16+j*.17+.06*Math.sin(9*q+j)+.035*R());
+            const X=ax+dx*q-dy/d*bend,Y=ay+dy*q+dx/d*bend;
+            const w=r*(j?.044:.15)*(.36+Math.sin(Math.PI*v)+R()*.26)*grow;
+            edge.push([X+w*dy/d,Y-w*dx/d]);other.unshift([X-w*dy/d,Y+w*dx/d]);
+          }
+          poly(edge.concat(other),ink);if(j===dir)line(edge,rim,.8)
+        }
       }
       g.restore();
-      for(let i=0;i<22;i++){
-        const dx=(R()-.5)*r*1.9, h=r*(.52+R()*1.64), u=seg(t,R()*.28,.81+R()*.19);
-        const at=v=>[x+dx*(1-.72*v)+Math.sin(v*5+i)*r*.09,cy-h*v];
-        g.globalAlpha=Math.sin(u*Math.PI);
-        line([at(Math.max(0,u-.24)),at(u)],i%3?c:'#F3EEFF',w*(1.5+R()*3));
+      if(open<=0)return;
+      g.translate(x,y);g.scale(r,r);
+      const oval=(X,Y,w,h,paint,rot=0)=>{g.beginPath();g.ellipse(X,Y,w,h,rot,0,TAU);g.fillStyle=paint;g.fill()};
+      const ring=(X,Y,w,h,paint,n=.04,start=0,end=TAU)=>{
+        g.beginPath();g.ellipse(X,Y,w,h,0,start,end);g.strokeStyle=paint;g.lineWidth=n;g.stroke()
+      };
+      const burst=seg(t,.31,.90),lift=Math.sin(burst*Math.PI);
+      const heavy=['k_elephant','k_ox','mahoraga'].includes(id);
+      g.save();g.scale(open*(heavy?1.4:1.19),open*.39);
+      const P=[];
+      for(let i=0;i<80;i++){
+        const th=TAU*i/80,rad=.97+.052*Math.sin(th*7-t*10)+.045*Math.cos(th*11+t*9)+R()*.08;
+        P.push([Math.cos(th)*rad,Math.sin(th)*rad])
+      }
+      poly(P,ink,rim,.038);
+      for(let j=0;j<4;j++)ring(0,0,.92-j*.12,.82-j*.12,j%2?'#47637a':c,.034,t*6+j*1.73,t*6+j*1.73+.83);
+      g.restore();
+      for(let j=0;j<24;j++){
+        const sign=j%2?1:-1,u=seg(t,.21+R()*.21,.68+R()*.25);
+        const X=sign*(.35+R()*.67+u*.53),Y=-Math.sin(u*Math.PI)*(.21+R()**2*1.45);
+        const w=Math.sin(u*Math.PI)*(.02+.042*R());
+        if(w>.001)oval(X,Y,w,w*2.3,j%5?ink:rim,sign*(.26+u*.6))
+      }
+      if(lift>0){
+        for(let j=0;j<10;j++){
+          const sign=j%2?1:-1,X=sign*(.35+R()*.65),h=lift*(.4+R()*1.25);
+          poly([[X-.18,0],[X-.1,-h*.4],[X+sign*.23,-h],[X+.13,-h*.32],[X+.17,0]],ink)
+        }
+      }
+      const u=seg(t,.42,.97),v=out(u),alpha=Math.sin(u*Math.PI);
+      if(!alpha)return;
+      g.globalAlpha=alpha;
+      g.translate(0,-.76);
+      // 每种式神的形状只占头像外围，不挡中央。
+      if(id==='mahoraga'){
+        g.rotate(v*Math.PI/4);ring(0,0,1.23,1.23,c,.095);
+        for(let i=0;i<8;i++){g.rotate(TAU/8);line([[0,.87],[0,1.43]],c,.08);oval(0,1.43,.145,.145,ink);ring(0,1.43,.145,.145,c,.063)}
+      }else if(id==='k_hare'){
+        for(let j=-2;j<=2;j++){
+          const X=j*.71*v,Y=.83-alpha*(1.52+R()*.72);
+          oval(X,Y,.17,.15,c);for(const m of [-1,1])oval(X+m*.09,Y-.22,.054,.19,c,m*.26)
+        }
+      }else if(id==='k_deer'){
+        for(const m of [-1,1]){
+          const pts=[[m*.65,-.24],[m*1.16,-.84],[m*1.2,-1.46],[m*.99,-1.93]];
+          line(pts,c,.083);line([pts[1],[m*1.65,-1.27],[m*1.75,-1.65]],c,.06);
+          line([pts[2],[m*.75,-1.22],[m*.62,-1.48]],c,.048)
+        }
+        ring(0,0,1.42*v,1.42*v,c,.027)
+      }else if(id==='k_ox'){
+        for(const m of [-1,1]){
+          g.save();g.scale(m,1);g.beginPath();g.moveTo(.58,-.19);g.quadraticCurveTo(1.9,-.2,1.73,-1.47*v);g.quadraticCurveTo(1.39,-.55,.56,-.66);g.fillStyle=c;g.fill();g.restore()
+        }
+        ring(0,.75,1.9*v,.37*v,c,.057)
+      }else if(id==='k_nue'){
+        for(const m of [-1,1])for(let j=0;j<3;j++){
+          const X=m*(1.55+R()*.37)*v,Y=-1.56+j*.61;
+          const bolt=[[m*.52,.1],[X*.8,Y*.67],[X*.58,Y*.72],[X,Y]];
+          line(bolt,ink,.135);line(bolt,c,.071);line(bolt,'#fffce5',.024)
+        }
+      }else if(id==='k_dog'){
+        for(const m of [-1,1]){
+          g.save();g.scale(m,1);g.translate(.76+.25*(1-v),0);
+          for(let i=0;i<3;i++){
+            const q=i*.29;
+            poly([[q,-1.12+q],[q+.26,-.92+q],[q-.12,.14+q*.57],[q+.03,-.54+q]],dir===1?'#f9f4dd':ink,c,.036)
+          }
+          g.restore()
+        }
+      }else if(id==='k_elephant'||id==='k_toad'){
+        if(heavy)for(const m of [-1,1]){
+          g.save();g.scale(m,1);g.translate(.12*v,.2);g.scale(1,alpha);
+          g.beginPath();g.moveTo(.34,.68);g.quadraticCurveTo(1.42,.16,1.12,-1.45);
+          g.quadraticCurveTo(1.7,-1.14,1.54,-.48);g.lineTo(1.91,-.91);
+          g.quadraticCurveTo(1.8,.45,.34,.68);g.fillStyle='#2485c8';g.fill();
+          g.strokeStyle='#bfefff';g.lineWidth=.066;g.stroke();g.restore()
+        }
+        for(let j=0;j<3;j++)ring(0,.77,(1.95-j*.34)*v,(.6-j*.11)*v,c,.074-j*.015);
+        for(let j=0;j<14;j++){
+          const X=(j%2?1:-1)*(.71+v*R()),Y=.7-alpha*(.47+R()*(heavy?1.67:.65));
+          ring(X,Y,.035+R()*.071,.098,c,.031)
+        }
+      }else if(id==='k_orochi'){
+        for(let j=0;j<4;j++)ring(0,.73-j*.54*v,1.3-j*.115,.49,c,.1,v*7+j*2,v*7+j*2+4.4)
+      }else{
+        const tiger=id==='k_tiger';g.globalAlpha*=.74;
+        for(let j=-1;j<=1;j++){
+          const X=j*.32,blade=[[X-dir*(.62+v*.66),.95],[X+dir*.41,-.72],[X+dir*1.22,-1.42],[X+dir*.25,-.23]];
+          poly(blade,c,ink,.045)
+        }
+        if(tiger)for(let m of [-1,1])ring(0,0,1.27,1.27,c,.08,m*1.57,m*1.57+1.24)
       }
     },
     conduct(a,b,p,c,z,s) {
