@@ -1,0 +1,42 @@
+{
+  "engine.js": [
+    [
+      "  let p = .68 * Math.max(C, B) + .32 * Math.min(C, B);\n  if (c.art) p += c.art.p ?? { common: .35, strong: .8 }[c.tier] ?? 1;\n  p += .6 * (c.arts?.length || 0) + Math.min(2, sum(c.skills.map(s => s.p)));\n  p += sum(COMBOS.filter(x => x.p && x.if(c)).map(x => typeof x.p === 'function' ? x.p(c) : x.p));\n  return p;",
+      "  const foundation=.68 * Math.max(C, B) + .32 * Math.min(C, B);\n  let p=foundation;\n  if (c.art) p += c.art.p ?? { common: .35, strong: .8 }[c.tier] ?? 1;\n  p += .6 * (c.arts?.length || 0) + Math.min(2, sum(c.skills.map(s => s.p)));\n  p += sum(COMBOS.filter(x => x.p && x.if(c)).map(x => typeof x.p === 'function' ? x.p(c) : x.p));\n  // 模拟器全员自带高级技能，限定这套初始配置对评级的贡献。\n  return c.duelPreset ? Math.min(p,foundation+1.25) : p;"
+    ]
+  ],
+  "story.js": [
+    [
+      "function storyNext(c) {",
+      "function storyNext(c) {\n if(c.st?.ph==='simEnd')return {key:'simEnd',list:[],btn:'再战'};"
+    ]
+  ],
+  "fight.js": [
+    [
+      "function settleFight(c, w) {",
+      "function settleFight(c, w) {\n if(c.st.sim){const f=c.st.fight;pageUp(c,Math.min(f.r,endOf(f)));f.over=1;c.st.ph='simEnd';c.st.won=w>0;return;}"
+    ]
+  ],
+  "ui.js": [
+    [
+      "const keep = () => put(KEY, pack()), keepPast = () => { while (PAST.length > 1 && JSON.stringify(PAST).length > 1.8e6) PAST.pop(); put(KEY + '-past', PAST); };",
+      "const keep = () => pack(), keepPast = () => { while (PAST.length > 1 && JSON.stringify(PAST).length > 1.8e6) PAST.pop(); put(KEY + '-past', PAST); };"
+    ],
+    [
+      "function press() {",
+      "function press() {\n if(!$('simArena').hidden)return;"
+    ],
+    [
+      "function curtain() {",
+      "function curtain() {\n if(now.step?.key==='simEnd')return simResult();"
+    ],
+    [
+      "function show() {",
+      "function show() {\n if(now.step?.key==='simEnd')return simResult();"
+    ],
+    [
+      "showTitleScreen();\naddEventListener('pageshow', e => { if (e.persisted) showTitleScreen(); });\nconst hot = window.claude?.hot;\nhot?.snapshot?.(pack);\nhot?.ready ? hot.ready(start) : start(hot?.data ?? {});",
+      "\nconst hot = window.claude?.hot;\nhot?.snapshot?.(pack);\nopen(null);"
+    ]
+  ]
+}
