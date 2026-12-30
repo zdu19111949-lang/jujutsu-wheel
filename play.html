@@ -57,6 +57,57 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .fight :is(.unit.me,.pal) .face.lf{transform:scaleX(-1)}.fight .unit.foe .face.rf{transform:none}
 #news h3{margin:18px 0 6px;font:900 22px/1.3 var(--big)}#news li{line-height:1.8}
 </style>
+<style>
+/* 战斗指令 · 保留危险、召唤、技能预览和选中状态 */
+#stage.fight #hud>div{background:linear-gradient(110deg,#171718,#08080a);border-top:2px solid #7bbac6}
+#stage.fight #hud>#g-foe{border-top-color:#e33c2e}
+#stage.fight #hud p b{font-family:var(--big);letter-spacing:.045em}
+#stage.fight #hud .hp{background:#3a2223}
+#stage.fight #hud .hp i{background:linear-gradient(90deg,#b9221b,#fd5139)}
+#stage.fight #hud .ce i{background:linear-gradient(90deg,#315ba5,#6de4f3)}
+#stage.fight .mapline{background:#101114ee;border-color:#a39680}
+#stage.fight .map-unit b{color:#171514;background:#ece4d1}
+#stage.fight .map-unit span,#stage.fight .map-hint{color:#f4eedd}
+#stage.fight .mapline strong.warning{color:#ffac9c}
+#stage.fight .mapline button{color:#ebdbbd;border-left-color:#a38d72}
+#stage.fight .placing .map-unit b{background:#7ceeca}
+#stage.fight #turns li{box-shadow:0 1px 5px #0009}
+#stage.fight~#say #pick.moves{--ash:#1c1b1b;--chalk:#f4efdf;--stamp:#c22921;--line:#49413e;gap:7px}
+#pick.moves .reel{gap:4px;background:#0b0b0c}
+#pick.moves .reel button[role=tab]{background:#201e1e;color:#c9c2b6;border-radius:0;border-bottom:2px solid #524845;font-family:var(--big);font-weight:800}
+#pick.moves .reel button[role=tab][aria-selected=true]{background:#f0e9db;color:#171313;border-bottom:3px solid #ec3e2e}
+#pick.moves .apbar{border-block:1px solid #564740;background:linear-gradient(100deg,#231e1c,#101012);padding:7px 6px!important}
+#pick.moves .apbar>strong{color:#f4efdd!important;font:800 14px/1.4 var(--big)}
+#pick.moves .apbar>select,#pick.moves .apbar label select,#pick.moves .unit-order :is(button,select){background:#201e1e!important;color:#efe9db!important;border:1px solid #70665d!important;border-radius:0!important}
+#pick.moves .apbar>button{border-radius:0!important;min-height:37px!important}
+#pick.moves .apbar [data-endturn]{background:#a82620;color:#fff8e9!important;border-color:#e74d3a!important;font-weight:700;white-space:nowrap}
+#pick.moves .apbar [data-inspect]{width:auto;color:#c4f3fa!important;background:#15252b!important;border-color:#518490!important}
+#pick.moves .apbar [data-inspect][aria-pressed=true]{background:#a2e8ec!important;color:#071d21!important}
+#pick.moves .apbar>div:first-of-type{color:#c4bcaf!important}
+#pick.moves .deck button{border-radius:0;min-height:60px;position:relative}
+#pick.moves .deck button:not(.off,.vow,.sure,.peek,.placing-card){border-color:#685f54;background:linear-gradient(115deg,#292726,#191818);box-shadow:inset 0 2px #b9a286;color:#fff6e4}
+#pick.moves .deck button.own:not(.off,.sure,.peek){box-shadow:inset 0 2px var(--z);border-color:var(--own)}
+#pick.moves .deck button.off{background:#141416;border-color:#302f33}
+#pick.moves .deck button.off :is(small,b){color:#a09b96}
+#pick.moves .deck button:not(.off) small{color:#d5cfc4}
+#pick.moves .deck button:not(.off) em{color:#98d9ff}
+#pick.moves .deck button:active{filter:brightness(1.3)}
+#pick.moves .pet-panel{border-radius:0;border:1px solid #635848;border-top:3px solid #d5b987;background:#181715;color:#e3d7c5}
+#pick.moves .pet-panel .pet-title b{font:900 18px var(--big);color:#f6e5c9}
+#pick.moves .pet-panel :is(.pet-title button,.auto-cast,.pet-buttons button){border-radius:0;border-color:#776854;background:#2c2824;color:#efe6d8}
+#pick.moves .pet-panel .auto-cast[aria-pressed=true]{background:#286153}
+#pick.moves .pet-buttons button.pet-act:not(:disabled){background:#272522;border-color:#897054;border-radius:0;box-shadow:inset 3px 0 #d7b277}
+#pick.moves .pet-buttons button.pet-act b{font:800 16px/1.4 var(--big);color:#fff3dc}
+#pick.moves .pet-buttons button.pet-act:disabled{border-radius:0;background:#161617}
+#pick.moves .pet-act .forecast{color:#ffe5b2}
+#pick.moves .pet-act .effect{color:#c8c0b8}
+#pick.moves :is(button,select):focus-visible{outline:2px solid #ffdd89;outline-offset:1px}
+@media(max-width:420px){
+ #pick.moves .apbar{gap:5px!important}
+ #pick.moves .deck button{padding-inline:5px}
+ #pick.moves .apbar [data-endturn]{padding-inline:6px!important}
+}
+</style>
 </head>
 <body>
 <main>
@@ -10447,7 +10498,7 @@ function deck() {
   }
   const left = apLeft(f), max = f.apMax || 6;
   bar.innerHTML = '<strong style="color:#E4D5FF">行动 ' + left + '/' + max + '</strong><span aria-hidden="true" style="display:flex;gap:3px">' +
-    Array.from({length:max}, (_,i) => '<i style="width:7px;height:13px;transform:skew(-12deg);background:' + (i < left ? '#B99CFF' : '#3E374D') + '"></i>').join('') +
+    Array.from({length:max}, (_,i) => '<i style="width:7px;height:13px;transform:skew(-12deg);background:' + (i < left ? '#edd09b' : '#514744') + '"></i>').join('') +
     '</span><select aria-label="追加施法" style="background:#201E2C;color:#E4D5FF;border:1px solid #62567F;border-radius:4px;min-height:34px;font-size:13px">' +
     AP_RITUAL.map((n,i) => '<option value="' + i + '"' + (i === deck.ritual ? ' selected' : '') + '>' + n + (i ? ' +' + i + '点' : '施法') + '</option>').join('') +
     '</select><button type="button" data-endturn style="margin-left:auto;width:auto;padding:6px 9px;min-height:34px;color:#E4D5FF;border-color:#655578">结束 · 留1</button>' +

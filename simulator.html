@@ -57,6 +57,57 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .fight :is(.unit.me,.pal) .face.lf{transform:scaleX(-1)}.fight .unit.foe .face.rf{transform:none}
 #news h3{margin:18px 0 6px;font:900 22px/1.3 var(--big)}#news li{line-height:1.8}
 </style>
+<style>
+/* 战斗指令 · 保留危险、召唤、技能预览和选中状态 */
+#stage.fight #hud>div{background:linear-gradient(110deg,#171718,#08080a);border-top:2px solid #7bbac6}
+#stage.fight #hud>#g-foe{border-top-color:#e33c2e}
+#stage.fight #hud p b{font-family:var(--big);letter-spacing:.045em}
+#stage.fight #hud .hp{background:#3a2223}
+#stage.fight #hud .hp i{background:linear-gradient(90deg,#b9221b,#fd5139)}
+#stage.fight #hud .ce i{background:linear-gradient(90deg,#315ba5,#6de4f3)}
+#stage.fight .mapline{background:#101114ee;border-color:#a39680}
+#stage.fight .map-unit b{color:#171514;background:#ece4d1}
+#stage.fight .map-unit span,#stage.fight .map-hint{color:#f4eedd}
+#stage.fight .mapline strong.warning{color:#ffac9c}
+#stage.fight .mapline button{color:#ebdbbd;border-left-color:#a38d72}
+#stage.fight .placing .map-unit b{background:#7ceeca}
+#stage.fight #turns li{box-shadow:0 1px 5px #0009}
+#stage.fight~#say #pick.moves{--ash:#1c1b1b;--chalk:#f4efdf;--stamp:#c22921;--line:#49413e;gap:7px}
+#pick.moves .reel{gap:4px;background:#0b0b0c}
+#pick.moves .reel button[role=tab]{background:#201e1e;color:#c9c2b6;border-radius:0;border-bottom:2px solid #524845;font-family:var(--big);font-weight:800}
+#pick.moves .reel button[role=tab][aria-selected=true]{background:#f0e9db;color:#171313;border-bottom:3px solid #ec3e2e}
+#pick.moves .apbar{border-block:1px solid #564740;background:linear-gradient(100deg,#231e1c,#101012);padding:7px 6px!important}
+#pick.moves .apbar>strong{color:#f4efdd!important;font:800 14px/1.4 var(--big)}
+#pick.moves .apbar>select,#pick.moves .apbar label select,#pick.moves .unit-order :is(button,select){background:#201e1e!important;color:#efe9db!important;border:1px solid #70665d!important;border-radius:0!important}
+#pick.moves .apbar>button{border-radius:0!important;min-height:37px!important}
+#pick.moves .apbar [data-endturn]{background:#a82620;color:#fff8e9!important;border-color:#e74d3a!important;font-weight:700;white-space:nowrap}
+#pick.moves .apbar [data-inspect]{width:auto;color:#c4f3fa!important;background:#15252b!important;border-color:#518490!important}
+#pick.moves .apbar [data-inspect][aria-pressed=true]{background:#a2e8ec!important;color:#071d21!important}
+#pick.moves .apbar>div:first-of-type{color:#c4bcaf!important}
+#pick.moves .deck button{border-radius:0;min-height:60px;position:relative}
+#pick.moves .deck button:not(.off,.vow,.sure,.peek,.placing-card){border-color:#685f54;background:linear-gradient(115deg,#292726,#191818);box-shadow:inset 0 2px #b9a286;color:#fff6e4}
+#pick.moves .deck button.own:not(.off,.sure,.peek){box-shadow:inset 0 2px var(--z);border-color:var(--own)}
+#pick.moves .deck button.off{background:#141416;border-color:#302f33}
+#pick.moves .deck button.off :is(small,b){color:#a09b96}
+#pick.moves .deck button:not(.off) small{color:#d5cfc4}
+#pick.moves .deck button:not(.off) em{color:#98d9ff}
+#pick.moves .deck button:active{filter:brightness(1.3)}
+#pick.moves .pet-panel{border-radius:0;border:1px solid #635848;border-top:3px solid #d5b987;background:#181715;color:#e3d7c5}
+#pick.moves .pet-panel .pet-title b{font:900 18px var(--big);color:#f6e5c9}
+#pick.moves .pet-panel :is(.pet-title button,.auto-cast,.pet-buttons button){border-radius:0;border-color:#776854;background:#2c2824;color:#efe6d8}
+#pick.moves .pet-panel .auto-cast[aria-pressed=true]{background:#286153}
+#pick.moves .pet-buttons button.pet-act:not(:disabled){background:#272522;border-color:#897054;border-radius:0;box-shadow:inset 3px 0 #d7b277}
+#pick.moves .pet-buttons button.pet-act b{font:800 16px/1.4 var(--big);color:#fff3dc}
+#pick.moves .pet-buttons button.pet-act:disabled{border-radius:0;background:#161617}
+#pick.moves .pet-act .forecast{color:#ffe5b2}
+#pick.moves .pet-act .effect{color:#c8c0b8}
+#pick.moves :is(button,select):focus-visible{outline:2px solid #ffdd89;outline-offset:1px}
+@media(max-width:420px){
+ #pick.moves .apbar{gap:5px!important}
+ #pick.moves .deck button{padding-inline:5px}
+ #pick.moves .apbar [data-endturn]{padding-inline:6px!important}
+}
+</style>
 </head>
 <body><style>
 #simArena{position:fixed;inset:0;z-index:99999;overflow:auto;color:#f7f5ff;background:radial-gradient(ellipse at 20% 0,#292049,transparent 52%),radial-gradient(ellipse at 90% 30%,#391b26,transparent 47%),#0c0c14;font:15px/1.5 system-ui,sans-serif;text-align:left;color-scheme:dark}
@@ -88,9 +139,69 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #simArena[hidden],#simArena [hidden],#b-past,#b-odds,#b-net,#b-face,#b-mode,#ver{display:none!important}
 @media(max-width:720px){#simArena .tiles{grid-template-columns:repeat(5,1fr)}#simArena .panel{padding:10px}#simArena .tiles button{font-size:11px}#simArena button,#simArena select{padding:6px 4px;font-size:12px}#simArena .top{font-size:16px}#simArena .tiles img{max-width:40px}}
 </style>
+<style>/* 自由对战 · 印刷网点与对页 */
+body #simArena{--paper:#f4efdf;--cinnabar:#fa4434;--border:#454343;--display:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;color:var(--paper);background:linear-gradient(115deg,transparent 45%,#080809a1 90%),radial-gradient(#ece0c410 .8px,transparent 1px) 0 0/5px 5px,#101011;scroll-padding-block:16px 90px}
+#simArena .wrap{width:min(1000px,100%);padding:calc(18px + env(safe-area-inset-top)) clamp(12px,3vw,30px) 12px}
+#simArena header{position:relative;display:flex;flex-wrap:nowrap;font:900 clamp(23px,4vw,34px)/1.25 var(--display);letter-spacing:.06em;padding:0 0 13px;border-bottom:2px solid var(--paper)}
+#simArena header .inkTitle{display:flex;align-items:center;gap:10px;white-space:nowrap}
+#simArena header svg{width:1.38em;height:1.38em;transform:rotate(-6deg)}
+#simArena header small{font:700 12px/1.3 system-ui;letter-spacing:.09em;text-align:right;color:#ccc4b6}
+#simArena header small span{display:block;color:var(--cinnabar);font:bold 12px/1.5 monospace;letter-spacing:.16em}
+#simArena .top{position:relative;isolation:isolate;overflow:hidden;padding:17px 0 13px;border-bottom:3px solid var(--paper);background:#15171b}
+#simArena .top::before,#simArena .top::after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none}
+#simArena .top::before{background:repeating-conic-gradient(from 90deg at 52% 55%,#0000 0 1.9deg,#05040770 2deg 2.3deg,#0000 2.4deg 3.3deg),radial-gradient(#08080877 1px,transparent 1.2px) 0 0/5px 5px,linear-gradient(114deg,#233943,#15212b 48%,#731b18 48%,#351313)}
+#simArena .top::after{inset:0 auto 0 50%;width:clamp(42px,7vw,78px);transform:translateX(-50%) skew(-22deg);background:var(--paper);clip-path:polygon(35% 0,85% 0,68% 31%,87% 14%,52% 73%,59% 67%,44% 100%,15% 100%,29% 77%,10% 92%,38% 41%,18% 62%);z-index:-1}
+#simArena .top>div{position:relative;display:grid;justify-items:center;min-width:0;gap:7px}
+#simArena .top img,#simArena .top img#oppPic{width:clamp(78px,13svh,128px);margin:0;outline:1.5px solid #eee3cc;outline-offset:3px;box-shadow:0 0 0 3px #0c0c0d,0 0 0 7px #09090a88;object-fit:contain}
+#simArena .top>div span{position:relative;background:var(--paper);color:#121212;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);padding:2px 19px;font:900 clamp(16px,2vw,21px)/1.5 var(--display);letter-spacing:.09em;transform:rotate(-2deg)}
+#simArena .top>div:last-child span{transform:rotate(2deg)}
+#simArena .top em{font:900 clamp(24px,4vw,39px)/1 var(--display);color:var(--paper);padding:.26em .3em .34em;background:#b4201b;border:2px solid #f8503d;outline:3px solid #0c0b0b;transform:rotate(-9deg);box-shadow:inset 0 0 0 2px #991914,inset 0 0 0 3px #ffafa0;letter-spacing:0}
+#simArena .panel,#simArena .opts{border:none;border-bottom:1px solid var(--border);border-radius:0;background:#131314;padding:14px 10px;margin:0}
+#simArena .opts{background:var(--paper);color:#1e1b18;gap:12px}
+#simArena .opts label{min-width:0;color:#4c433c;font-weight:700}
+#simArena button,#simArena select,#simArena #sceneCards article{border-radius:1px;border-color:#544f49;background:#232222;color:var(--paper);min-width:0}
+#simArena button,#simArena select{min-height:38px;font-weight:650}
+#simArena select{font-size:15px}
+#simArena .opts select{color:#161514;background:#fffdf6;border:1px solid #aca698;border-bottom:2px solid #332d28;color-scheme:light;font-weight:800}
+#simArena select:disabled{opacity:.62}
+#simArena :is(button,select,summary):focus-visible{outline:2px solid #ffd35e;outline-offset:2px}
+#simArena .panel b{font:900 17px/1.5 var(--display);letter-spacing:.045em;color:var(--paper)}
+#simArena .panel b::before{display:inline-block;content:"";width:6px;height:1em;transform:skew(-13deg);margin-right:9px;background:var(--cinnabar);vertical-align:-.13em}
+#simArena .panel :is(label,small),#simArena #tip,#simArena #sceneBook small{color:#bfb9ae;line-height:1.6}
+#simArena #profile output{color:#ead0a3;font:700 13px/1.55 system-ui}
+#simArena #profile #axesGrid label{color:#d4cfc4;font-weight:600}
+#simArena #axesGrid i{background:linear-gradient(90deg,#d8c19d var(--level),#3c3833 var(--level));border-radius:0}
+#simArena #profile #axesGrid select{font-size:14px;background:#1c1c1d}
+#simArena .tiles{gap:6px}
+#simArena .tiles button{position:relative;background:#19191a;color:#c1bdb4;border:1px solid #3e3b38;line-height:1.4;padding:7px 0 5px;font-weight:600;white-space:normal;overflow-wrap:anywhere}
+#simArena .tiles img{opacity:.85;filter:grayscale(.55);width:74%;margin-bottom:5px}
+#simArena .tiles button[aria-pressed=true]{color:#fff7df;background:linear-gradient(120deg,#2c444b,#192326);border-color:#7eb7bd}
+#simArena #enemies button[aria-pressed=true]{border-color:#fc6251;background:linear-gradient(130deg,#74211c,#321615)}
+#simArena .tiles button[aria-pressed=true]::after{content:"";position:absolute;right:0;top:0;background:#9cd9d5;width:13px;height:13px;clip-path:polygon(0 0,100% 0,100% 100%)}
+#simArena #enemies button[aria-pressed=true]::after{background:#ff6351}
+#simArena .tiles button:is([aria-pressed=true],:hover) img{filter:none;opacity:1}
+#simArena input{accent-color:#df392c}
+#simArena :is(#tip,#sceneIntro){display:block;margin:8px 0 0}
+#simArena #sceneBook summary{color:var(--paper)}
+#simArena #score strong{color:var(--paper);font-family:var(--display)}
+#simArena .foot{z-index:4;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#101011 20%)}
+#simArena .launch{position:relative;border:none;border-radius:0;background:linear-gradient(110deg,transparent 80%,#3100001a 80% 83%,transparent 83% 84%,#3100001a 84% 85%,transparent 85%),#ce2c21;color:#fff8ec;font:900 21px/1.3 var(--display);letter-spacing:.2em;min-height:52px;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);box-shadow:inset 0 1px #ff8575,inset 0 -4px #901912}
+#simArena .launch::after{content:"»";position:absolute;right:18px;font:700 26px/1 Georgia}
+@media(max-width:720px){
+ #simArena .wrap{padding-top:calc(12px + env(safe-area-inset-top))}
+ #simArena .panel,#simArena .opts{padding:12px 6px}
+ #simArena .opts{gap:5px;grid-template-columns:1.28fr .95fr 1.15fr}
+ #simArena .opts select{font-size:13px;padding:5px 2px}
+ #simArena .tiles button{font-size:12px}
+ #simArena .panel .row button{font-size:12px;padding:5px 7px}
+ #simArena .top img,#simArena .top img#oppPic{width:clamp(72px,21vw,100px)}
+ #simArena header small{font-size:11px}
+ #simArena .top>div span{padding:2px 12px;letter-spacing:0}
+}
+</style>
 <div id="simArena"><div class="wrap">
-<header>对战模拟器 <small>V1.2　/　自由对战</small></header>
-<div class="top"><div><img id="myPic"><span id="myName"></span></div><em>VS</em><div><img id="oppPic"><span id="oppName"></span></div></div>
+<header><div class="inkTitle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#db3426" d="M2 2L46 1 47 46 1 47Z"/><path d="M4 24Q24 3 44 24Q24 45 4 24Z" fill="#f8eddd"/><path d="M10 9L14 17M24 6V14M38 9L34 17M10 39L14 31M24 42V34M38 39L34 31" stroke="#161311" stroke-width="3"/><circle cx="24" cy="24" r="10" fill="#151313"/><circle cx="24" cy="24" r="5" fill="#d93222"/><circle cx="22" cy="22" r="2" fill="#fff"/></svg>对战模拟器</div><small>自由对战<span>V 1.2</span></small></header>
+<div class="top"><div><img id="myPic"><span id="myName"></span></div><em>战</em><div><img id="oppPic"><span id="oppName"></span></div></div>
 <div id="score" class="panel" hidden></div>
 <div id="config">
 <div class="opts"><label>我的术式<select id="dArt"></select></label><label>自动评级<select id="dLv"></select></label><label>出战队友<select id="dAlly"></select></label></div>
@@ -10522,7 +10633,7 @@ function deck() {
   }
   const left = apLeft(f), max = f.apMax || 6;
   bar.innerHTML = '<strong style="color:#E4D5FF">行动 ' + left + '/' + max + '</strong><span aria-hidden="true" style="display:flex;gap:3px">' +
-    Array.from({length:max}, (_,i) => '<i style="width:7px;height:13px;transform:skew(-12deg);background:' + (i < left ? '#B99CFF' : '#3E374D') + '"></i>').join('') +
+    Array.from({length:max}, (_,i) => '<i style="width:7px;height:13px;transform:skew(-12deg);background:' + (i < left ? '#edd09b' : '#514744') + '"></i>').join('') +
     '</span><select aria-label="追加施法" style="background:#201E2C;color:#E4D5FF;border:1px solid #62567F;border-radius:4px;min-height:34px;font-size:13px">' +
     AP_RITUAL.map((n,i) => '<option value="' + i + '"' + (i === deck.ritual ? ' selected' : '') + '>' + n + (i ? ' +' + i + '点' : '施法') + '</option>').join('') +
     '</select><button type="button" data-endturn style="margin-left:auto;width:auto;padding:6px 9px;min-height:34px;color:#E4D5FF;border-color:#655578">结束 · 留1</button>' +
