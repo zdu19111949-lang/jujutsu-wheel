@@ -10,7 +10,7 @@ keep|=set(re.sub(r'<style.*?</style>|<script.*?</script>|<[^>]+>','',html,flags=
 ui=open('src/ui.js',encoding='utf-8').read()+open('src/engine.js',encoding='utf-8').read()
 keep|=set(subprocess.check_output(['node','tools/names.js'],text=True))
 for m in re.finditer(r"['`]([^'`]*[\u4e00-\u9fff][^'`]*)['`]",ui): keep|=set(m.group(1))
-st=open('src/story.js',encoding='utf-8').read()+open('src/fight.js',encoding='utf-8').read()+open('src/realm.js',encoding='utf-8').read()+open('src/fx.js',encoding='utf-8').read()+open('src/forge.js',encoding='utf-8').read()+''.join(open('src/'+f+'.js',encoding='utf-8').read() for f in('ties','dolls','strolls','lives','hidden','web','cicada','vows'))
+st=open('src/story.js',encoding='utf-8').read()+open('src/fight.js',encoding='utf-8').read()+open('src/realm.js',encoding='utf-8').read()+open('src/fx.js',encoding='utf-8').read()+open('src/artfx.js',encoding='utf-8').read()+open('src/forge.js',encoding='utf-8').read()+''.join(open('src/'+f+'.js',encoding='utf-8').read() for f in('ties','dolls','strolls','lives','hidden','web','cicada','vows'))
 # short names in story：按钮、选项、招式这些短字全收
 for m in re.finditer(r"'([^'\n]{1,16})'",st): keep|=set(m.group(1))
 for m in re.finditer(r'`([^`\n]{1,30})`',st): keep|=set(m.group(1))

@@ -150,7 +150,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #turns{position:absolute;left:8px;right:66px;bottom:0;height:46px;display:none;align-items:center;gap:3px;margin:0;padding:0;list-style:none;overflow:hidden}.fight #turns{display:flex}.fight:not(.bout) #when,.bout #turns{display:none}
 #turns li{flex:none;display:grid;place-items:center;width:22px;height:22px;border:1.5px solid var(--c);border-radius:50%;background:#000;font:900 12px/1 var(--big);color:var(--c)}#turns .on{width:28px;height:28px;background:var(--c);color:#000;font-size:15px}#turns .later{opacity:.42}#turns .cut{width:2px;height:20px;border:0;border-radius:0;background:#555866;margin:0 2px}
 #g-foe,#g-me{pointer-events:auto;cursor:pointer}#g-foe p b::before{content:"‹ ";color:var(--dim)}
-#stage::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 30% 60%,transparent,#000 78%);opacity:0;pointer-events:none;transition:opacity .25s}#stage.dusk::after{opacity:.8}#duo{z-index:1}#moods,#hud,#fx,#blow,#cast,#turns{z-index:2}#b-menu{z-index:3}.unit.tiny .cap{font-size:10px!important}.unit.tiny .cap em,.unit.tiny .fit{display:none!important}.unit.cell.god .eye{width:88%;margin:12% auto 0}#b-art{position:absolute;z-index:3;right:76px;bottom:11px;height:36px;padding:0 14px;border:2px solid #FFD05A;border-radius:18px;background:#FFD05A;color:#1a1206;font-size:15px;font-weight:700;white-space:nowrap}#b-art[aria-pressed=true]{background:rgba(0,0,0,.6);color:#FFD05A}#turns{margin-right:100px;overflow:hidden}
+#stage::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 30% 60%,transparent,#000 78%);opacity:0;pointer-events:none;transition:opacity .25s}#stage.dusk::after{opacity:.8}#duo,#fx{z-index:1}#moods,#hud,#blow,#cast,#turns{z-index:2}#b-menu{z-index:3}.unit.tiny .cap{font-size:10px!important}.unit.tiny .cap em,.unit.tiny .fit{display:none!important}.unit.cell.god .eye{width:88%;margin:12% auto 0}#b-art{position:absolute;z-index:3;right:76px;bottom:11px;height:36px;padding:0 14px;border:2px solid #FFD05A;border-radius:18px;background:#FFD05A;color:#1a1206;font-size:15px;font-weight:700;white-space:nowrap}#b-art[aria-pressed=true]{background:rgba(0,0,0,.6);color:#FFD05A}#turns{margin-right:100px;overflow:hidden}
 .pool{position:absolute;z-index:-1;left:50%;top:52%;width:210%;height:62%;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,#000 62%,#5B4FA8 66%,#000 72%,transparent);animation:pool calc(1.2s*var(--k,1)) both}@keyframes pool{0%{transform:scale(0)}25%{transform:scale(1.08)}70%{transform:scale(1);opacity:1}100%{transform:scale(.2);opacity:0}}
 .in-shadow .eye{animation:emerge calc(.95s*var(--k,1)) cubic-bezier(.2,1.2,.4,1) both}@keyframes emerge{0%,18%{transform:translateY(62%) scale(.7,.04);filter:brightness(0)}48%{transform:translateY(-14%) scale(.92,1.22);filter:brightness(0)}64%{transform:translateY(3%) scale(1.12,.86);filter:brightness(0)}72%{filter:brightness(2.4)}100%{transform:none;filter:none}}
 .in-shadow .cap,.in-drop .cap,.in-dash .cap,.in-foe .cap{animation:late .3s calc(.7s*var(--k,1)) both}@keyframes late{from{opacity:0}}
@@ -206,7 +206,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 @keyframes full{50%{fill:#5CEBFF}}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #blow{position:absolute;left:0;right:0;top:calc(50% + 8px);margin:0;padding:0 10px;text-align:center;font:900 min(50px,calc((100vw - 20px)/var(--n,4)))/1.1 var(--big);-webkit-text-stroke:9px #000;paint-order:stroke fill;white-space:nowrap;pointer-events:none;opacity:0;translate:0 -50%}
-#blow.go{animation:blow .8s cubic-bezier(.1,.8,.2,1) both}
+#blow.go{animation:blow .8s cubic-bezier(.1,.8,.2,1) both}#blow.up{top:max(96px,17%);font-size:min(36px,calc((100vw - 20px)/var(--n,4)))}
 @keyframes blow{0%{transform:scale(2.1) rotate(-3deg);opacity:0}16%{transform:none;opacity:1}76%{opacity:1}100%{transform:scale(.97);opacity:0}}
 </style>
 <section id="stage" aria-label="转盘">
@@ -559,6 +559,7 @@ main{display:grid;grid-template-columns:52vw 1fr}
 <script src="fight.js"></script>
 <script src="realm.js"></script>
 <script src="fx.js"></script>
+<script src="artfx.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

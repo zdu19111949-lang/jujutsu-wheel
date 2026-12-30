@@ -2,7 +2,7 @@
 const Fx = (() => {
   const TAU = Math.PI * 2, $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion:reduce)');
   const out = p => 1 - (1 - Math.min(1, Math.max(0, p))) ** 3, lerp = (a, b, p) => a + (b - a) * p, rng = s => () => (s = s * 16807 % 2147483647) / 2147483647;
-  let W = 0, H = 0, k = 1, g = null, live = [], raf = 0, seed = 7;
+  let W = 0, H = 0, k = 1, g = null, live = [], raf = 0, seed = 7, cur = null, dim = new Map();
   const at = id => { const e = ($(id) || $('e-me')).getBoundingClientRect(), s = $('stage').getBoundingClientRect(); return [e.left - s.left + e.width / 2, e.top - s.top + e.height / 2, e.width / 104]; };
   const poly = (P, fill, line, w) => { g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); if (line) { g.strokeStyle = line; g.lineWidth = w; g.lineJoin = 'round'; g.stroke(); } if (fill) { g.fillStyle = fill; g.fill(); } };
   const star = (x, y, r, n, s, inner = .45) => { const R = rng(s); return Array.from({ length: n * 2 }, (_, i) => { const a = i / (n * 2) * TAU, z = r * (i % 2 ? inner * (.8 + R() * .4) : .72 + R() * .5); return [x + Math.cos(a) * z, y + Math.sin(a) * z]; }); };
@@ -563,17 +563,22 @@ const Fx = (() => {
     tick(a, b, p, c, z, s) { const R = rng(s); if (p < .5) for (let i = 0; i < 22; i++) { const an = R() * TAU, q = Math.min(1, p / .5 + R() * .2), d1 = Math.hypot(W, H) * .6 * (1 - q), d2 = d1 + 60 + R() * 70, w = 1.5 + R() * 3; poly([[b[0] + Math.cos(an) * d1, b[1] + Math.sin(an) * d1], [b[0] + Math.cos(an + w * .006) * d2, b[1] + Math.sin(an + w * .006) * d2], [b[0] + Math.cos(an - w * .006) * d2, b[1] + Math.sin(an - w * .006) * d2]], '#fff'); } boom(b[0], b[1], 60 * z * b[2], (p - .4) / .6, c || '#F6F2E6', s); },
   };
   function frame(now) {
-    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); live = live.filter(o => now - o.t0 < o.ms);
-    for (const o of live) { g.save(); side = o.a[0] > W * .6 ? '#FF3B30' : '#A9BBFF'; DRAW[o.kind](o.a, o.b, Math.max(0, (now - o.t0) / o.ms), o.c, o.z, o.s, o.x); g.restore(); }
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); live = live.filter(o => now - o.t0 < o.ms); const was = dim; dim = new Map();
+    for (const o of live) { cur = o; g.save(); side = o.a[0] > W * .6 ? '#FF3B30' : '#A9BBFF'; try { DRAW[o.kind](o.a, o.b, Math.max(0, (now - o.t0) / o.ms), o.c, o.z, o.s, o.x); } catch (err) { o.ms = 0; console.error(o.kind, err); } g.restore(); } // 某一招画坏了只丢掉那一招，别把后面的一起卡住
+    cur = null; for (const id of was.keys()) if (!dim.has(id) && $(id)) $(id).style.opacity = ''; for (const [id, v] of dim) if ($(id)) $(id).style.opacity = 1 - v;
     raf = live.length ? requestAnimationFrame(frame) : 0; if (!raf) $('fx').hidden = true;
   }
   return {
     size() { const s = $('stage'), cv = $('fx'), w = s.clientWidth, h = s.clientHeight; if (!w || w === W && h === H) return; W = w; H = h; k = Math.min(1.5, devicePixelRatio || 1); cv.width = Math.round(W * k); cv.height = Math.round(H * k); g = cv.getContext('2d'); },
     // kind 是打法，from 和 to 是哪只眼睛打哪只眼睛，c 是颜色，z 是轻重
-    play(kind, from, to, c, z = 1, ms = 620, x) { if (calm.matches || !DRAW[kind]) return; this.size(); if (!W) return; const a = at(from), b = at(to); $('fx').hidden = false; live.push({ kind, a, b, c, z, x, s: seed = seed * 16807 % 2147483647, t0: performance.now(), ms }); if (!raf) raf = requestAnimationFrame(frame); },
+    play(kind, from, to, c, z = 1, ms = 620, x) { if (calm.matches || !DRAW[kind]) return; this.size(); if (!W) return; const a = at(from), b = at(to); $('fx').hidden = false; live.push({ kind, from, to, a, b, c, z, x, s: seed = seed * 16807 % 2147483647, t0: performance.now(), ms }); if (!raf) raf = requestAnimationFrame(frame); },
     stop() { live = []; },
     // 头像从界面那边拿，warm 是提前把图读进来
     set face(fn) { face = fn; }, warm(id) { picOf(id); },
     DRAW,
+    // 各家术式的特效写在 artfx.js 里，用的是同一套画笔。hide 是画的时候先把场上那张头像藏起来，0 是出手的 1 是挨打的
+    tools: { TAU, out, lerp, rng, seg, poly, star, boom, ring, dash, zig, line, fork, jolt, white, spin, beast, tape, slash, splat, rays, puff, crack, pool, night, aim, lunge, picOf, hide(i, v = 1) { if (!cur || v <= 0) return; if (cur.hide) return cur.hide(i, v); const id = i ? cur.to : cur.from; dim.set(id, Math.min(1, Math.max(v, dim.get(id) || 0))); }, get g() { return g; }, get W() { return W; }, get H() { return H; } },
+    // 把某一帧画到别的画布上，做预览图用
+    paint(ctx, w, h, kind, a, b, p, c, z, s, x, hide = () => {}) { const old = [g, W, H, side, cur]; g = ctx; W = w; H = h; cur = { hide }; g.save(); try { DRAW[kind](a, b, p, c, z, s, x); } finally { g.restore(); [g, W, H, side, cur] = old; } },
   };
 })();

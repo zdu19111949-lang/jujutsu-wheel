@@ -1018,12 +1018,23 @@ function chant(done, from = 0) {
 const BYNAME = {}; for (const [k, l] of Object.entries({ bite: '撕咬 追咬 撕裂 猛扑', claw: '扑杀 虎爪 雷爪', tongue: '长舌', coil: '巨口 缠身', hop: '兔群 堆成山', flood: '大水', stomp: '压顶 蹦压', charge: '直撞 甩头 鹿角', dive: '俯冲 带电的翅膀', well: '齐舌 电舌 不知井底', spike: '影中突袭', grasp: '影缚', suck: '苍', ice: '霜凪 直瀑', crush: '重力', red: '赫', purple: '虚式·茈', film: '二十四帧', panel: '冻结一秒 投射咒法', accel: '叠加加速 连环掌', bind: '赤缚', pierce: '穿血', nova: '超新星', arrow: '血箭', sickle: '苅祓', edge: '血刃', say: '不许动 爆炸吧 飞出去 借来的咒言 咒言' })) for (const n of l.split(' ')) BYNAME[n] = k;
 // 演多久，打中的那一下在哪儿
 const SHOWN = { bite: [820, .33], claw: [820, .32], tongue: [900, .5], coil: [1150, .62], hop: [950, .4], flood: [1100, .42], stomp: [950, .28], charge: [900, .32], dive: [900, .3], well: [1250, .46], spike: [820, .25], grasp: [900, .5], suck: [1050, .74], ice: [950, .6], crush: [950, .3], fire: [980, .47], red: [1150, .46], purple: [1700, .6], blue: [850, .38], film: [1000, .5], panel: [1150, .3], accel: [1150, .67], bind: [1050, .56], pierce: [1050, .43], nova: [1200, .51], arrow: [900, .42], sickle: [950, .44], edge: [820, .32], say: [1200, .47], grand: [1250, .44], gore: [850, .33] };
+// 各家术式的招各有各的画面，画法和名字对照都在 artfx.js 里。扩张术式、极之番、术式反转按是哪家的术式换东西
+Object.assign(SHOWN, ArtFx.SHOWN); BYNAME['苍·最大输出'] = BYNAME['苍·牵引'] = 'suck';
+const OWN = { ext: 'newtrick', max: 'utmost', rev: 'inverse' };
 const isPet = id => /^k_/.test(id || ''), actorOf = (f, e) => (e.by === 'pal' ? f.pals : e.by === 'foe' ? f.foes : [])[e.i] || {};
 // 相传术式：谁打的就让谁的头像上去；咒言要说哪句、变成什么样
 const SELFIE = new Set(['film', 'panel', 'accel', 'edge']), SAY = { 不许动: ['不许动', 'stop'], 爆炸吧: ['爆炸吧', 'bomb'], 飞出去: ['飞出去', 'fly'], 借来的咒言: ['不许动', 'stop'], 咒言: ['不许动', 'stop'] };
 const INNATE = new Set(['red', 'purple', 'bind', 'pierce', 'nova', 'arrow', 'sickle']), BLOODY = { max: 'grand', ext: 'grand', rev: 'red' };
 // 对手放出来的式神，照着你自己那几只的样子演
 const RIVAL = { 玉犬: ['bite', 'w'], '玉犬·浑': ['bite', 'h'], 鵺: ['dive'], 大蛇: ['coil'], 虾蟆: ['tongue'], 贯牛: ['charge', 'k_ox'], 满象: ['flood'], 脱兔: ['hop', 3], 颚吐: ['claw', 'k_agito'], 八种式神: ['hop', 3], 潜影: ['spike'] };
+// 这一眼是谁：头像、眼珠颜色、站哪一边
+function whoseEye(f, id) { const m = /^e-([fp])(\d+)$/.exec(id), u = m && (m[1] === 'f' ? f.foes : f.pals)[m[2]]; return { id: id === 'e-me' ? 'me' : id === 'e-w' ? 'mahoraga' : u?.id || '', c: $(id)?.style.color || '', s: m?.[1] === 'f' ? -1 : 1 }; }
+function artShown(f, e, src, dst) {
+  if (e.k === 'dark' || e.k === 'dom' || e.vow || e.fx) return null; const n = e.n0 || e.n, me = e.by === 'me', g = me && /^[tug]\d/.test(e.id || '') && now.c.gear?.[+e.id.slice(1)], own = me && !e.hits?.length && (ArtFx.SELF[e.id] || g && ArtFx.HELD[typeOf(g).id]);
+  if (!me && n === '贴身' && /^gojo/.test(actorOf(f, e).id || '')) return null;
+  const v = own || (e.ar === 'hair' && n === '俯冲' ? 'hairdive' : e.ar === 'mass' && e.id === 'max' ? 'hole' : ArtFx.NAME[n] || g && ArtFx[e.id[0] === 'u' ? 'CRY' : 'GEAR'][typeOf(g).id] || me && !BYNAME[e.n] && OWN[e.id]), [k, o] = Array.isArray(v) ? v : [v];
+  return k ? [k, typeof o === 'string' ? o : { a: whoseEye(f, src), b: whoseEye(f, dst), m: e.ar || now.c.art?.id, o }] : null;
+}
 function kinShown(f, e, H) {
   const k = BYNAME[e.n], me = e.by === 'me', who = me ? 'me' : actorOf(f, e).id || '', to = H[0]?.i !== undefined ? f.foes[H[0].i]?.id : H[0]?.p !== undefined ? f.pals[H[0].p]?.id : 'me';
   if (!H.length) return me ? e.n === '不可侵' ? ['hold'] : (e.n === '解除不可侵' || e.n === '收起无下限') ? ['hold', 'off'] : e.n === '苍·附拳' ? ['wrap'] : e.n === '一起扑上去' ? ['order'] : e.n === '潜影' ? ['sink', who] : null : e.n === '潜影' ? ['sink', who] : null;
@@ -1033,13 +1044,13 @@ function kinShown(f, e, H) {
 }
 // 剪影只给式神用，别人用同名的招只留下牙印和爪痕
 function shownAs(f, e) { const k = BYNAME[e.n], id = actorOf(f, e).id, pet = isPet(id); if (!k) return []; if (k === 'bite') { const nm = e.s.pals?.[e.i]?.nm || ''; return [k, !pet ? 'n' : nm.includes('浑') ? 'h' : nm.includes('白') ? 'w' : 'b']; } if (k === 'claw') return [k, e.n === '雷爪' ? 'k_agito' : pet ? 'k_tiger' : '']; if (k === 'charge') return pet ? [k, e.n === '鹿角' ? 'k_deer' : 'k_ox'] : []; if (k === 'stomp') return pet ? [k, e.n === '蹦压' ? 'k_toad' : 'k_elephant'] : []; if (k === 'hop' && pet) return [k, Math.log2(+(/×(\d+)/.exec(e.s.pals?.[e.i]?.nm || '')?.[1] || 1))]; return pet || ['spike', 'grasp', 'suck', 'ice', 'crush'].includes(k) || e.n === '不知井底' ? [k] : []; }
-const LOOK = { rest: 'ward', tick: 'tick' }, pace = () => [1, .55, 0][S.spd], FULL = new Set(['rain', 'storm', 'wave', 'sonic', 'fire', 'flood', 'stomp', 'well', 'suck', 'bite', 'claw', 'charge', 'dive', 'coil', 'red', 'purple', 'pierce', 'nova', 'say', 'grand', 'accel', 'film']);
+const LOOK = { rest: 'ward', tick: 'tick' }, PLAIN_LOOK = new Set(['hit', 'cut', 'art', 'ward', 'heal', 'fix', 'rise', 'call', 'tick', 'dark', 'dom']), pace = () => [1, .55, 0][S.spd], FULL = new Set(['rain', 'storm', 'wave', 'sonic', 'fire', 'flood', 'stomp', 'well', 'suck', 'bite', 'claw', 'charge', 'dive', 'coil', 'red', 'purple', 'pierce', 'nova', 'say', 'grand', 'accel', 'film']);
 const eyeOf = (by, i) => by === 'me' ? 'e-me' : by === 'wild' ? 'e-w' : (by === 'pal' ? 'e-p' : 'e-f') + i, hitEye = h => h.me ? 'e-me' : h.w ? 'e-w' : h.p !== undefined ? 'e-p' + h.p : 'e-f' + h.i;
 // 把 s 里的血量换成 v 里的，用来先演动作后掉血
 const oldHp = (s, v) => ({ ...s, hp: v.hp, foes: s.foes.map((u, i) => ({ ...u, hp: v.foes[i].hp })), pals: s.pals.map((p, i) => { const w = v.pals[i]; return { ...p, hp: w && !w.off && !p.off ? w.hp : p.hp }; }), wild: s.wild && { ...s.wild, hp: v.wild?.hp ?? s.wild.hp } });
 function scene(e) {
   const c = now.c, f = c.st.fight, H = e.hits || [], me = e.by === 'me', ours = e.by === 'wild' ? H[0]?.i !== undefined : e.by !== 'foe', ids = H.map(hitEye), aside = e.by === 'pal' || e.by === 'foe' && H.length > 0 && !H.some(h => h.me), k = pace() * (aside ? .74 : 1), nm = e.by ? nameOfActor(f, { ...e, mute: 0 }) || '你' : '';
-  const src = eyeOf(e.by, e.i), dst = ids[0] || (ours ? 'e-f' + e.s.at : 'e-me'), on = (id, n) => { const x = $(id); if (!x) return; x.classList.remove('cast', 'hit', 'numb'); x.getBoundingClientRect(); x.classList.add(n); }, hurt = n => ids.forEach((id, i) => { if (H[i].v) on(id, n || 'hit'); }), later = (fn, ms) => setTimeout(() => { if (phase === 'play') fn(); }, ms * k);
+  const src = eyeOf(e.by, e.i), dst = ids[0] || (ours ? 'e-f' + e.s.at : 'e-me'), on = (id, n) => { const x = $(id); if (!x) return; x.classList.remove('cast', 'hit', 'numb'); x.getBoundingClientRect(); x.classList.add(n); }, hurt = n => ids.forEach((id, i) => { if (H[i].v) on(id, n || 'hit'); }), later = (fn, ms) => setTimeout(() => { if (phase === 'play' && now?.c === c) fn(); }, ms * k);
   const show = how => { view = e.s; gauge(how || 1); realm(); }, fx = (kind, col, z, ms, L = ids.length ? ids : [dst], x) => L.forEach((id, j) => Fx.play(j && FULL.has(kind) ? 'hit' : kind, src, id, col, j ? z * .85 : z, ms * k, x));
   if (!e.by) { if (e.line) say([{ t: e.line }], 1, 2); } else if (e.k !== 'tick') say([brief(c, e)], 1, 2);
   // 十影宿傩倒下，换回原身：名字砸下来，眼睛睁开，血条灌满
@@ -1118,32 +1129,35 @@ function scene(e) {
     Fx.play('amber', src, dst, '#5CEBFF', .8 + e.form * .2, 1000 * k); on(src, 'cast'); later(() => { blow(e.n, '#5CEBFF', ''); quake(); }, 160);
     later(() => { show(); on(dst, 'hit'); Fx.play('spark', src, dst, '#5CEBFF', 1, 480 * k); }, 560); return 1200 * k;
   }
-  blow(e.n, e.t, ours ? 'me' : 'foe'); on(src, 'cast'); (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 430));
+  // 有专属画面的招，招名挪到上面去，别压着画面
+  const aim = Math.max(0, H.findIndex(h => me ? h.i === e.at : e.by === 'foe' ? e.to === 'w' ? h.w : typeof e.to === 'number' ? h.p === e.to : h.me : 0)), kin0 = artShown(f, e, src, ids[aim] || dst), art = typeof kin0?.[1] === 'object' && kin0;
+  const self = !ids.length, kin = kin0 || e.k !== 'dark' && e.k !== 'dom' && kinShown(f, e, H), [mine, form2] = kin || (!self && e.k !== 'dark' && e.k !== 'dom' ? shownAs(f, e) : []), kind = e.fx || (e.id === 'rest' ? 'ward' : mine || LOOK[e.k] || e.k), [run, land] = SHOWN[kind] || [700, 0];
+  blow(e.n, e.t, (ours ? 'me' : 'foe') + (PLAIN_LOOK.has(kind) ? '' : ' up')); on(src, 'cast'); (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 430));
   // 停在无下限前面的那些招：打不进去，只亮一圈
   const shut = H.filter(h => h.stop).map(hitEye); if (shut.length) later(() => shut.forEach(id => { const m = H.find(h => hitEye(h) === id); Fx.play(m?.miss || m?.me && !e.s.hold ? 'ward' : 'halt', src, id, '', 1, 720 * k); pop(id, m?.miss || '碰不到', ' shut'); }), 260);
   if (shut.length && shut.length === H.length) { if (e.k !== 'tick') Fx.play('hit', src, dst, '#8FB0FF', .45, 420 * k); later(show, 380); return 860 * k; }
-  const self = !ids.length, kin = e.k !== 'dark' && e.k !== 'dom' && kinShown(f, e, H), [mine, form2] = kin || (!self && e.k !== 'dark' && e.k !== 'dom' ? shownAs(f, e) : []), kind = e.fx || (e.id === 'rest' ? 'ward' : mine || LOOK[e.k] || e.k), [run, land] = SHOWN[kind] || [700, 0]; if (['火山口','火砾虫','熔岩掌'].includes(e.n)&&ids.length) volcanoFX(e.n,src,H.filter(h=>!h.stop).map(hitEye),k); else if (e.aid !== undefined) Fx.play('heal', 'e-p' + e.aid, 'e-p' + e.aid, '', 1, 700 * k); else if (self) Fx.play(kind === 'call' ? 'rise' : kind, src, dst, low, z, (kin ? 1000 : 700) * k, form2); else fx(kind, kind === 'red' && e.n === '赫' ? '' : low, z, run, undefined, form2);
+  if (['火山口','火砾虫','熔岩掌'].includes(e.n)&&ids.length) volcanoFX(e.n,src,H.filter(h=>!h.stop).map(hitEye),k); else if (art) { Fx.play(kind, src, ids[aim] || dst, low, z, run * k, form2); ids.forEach((id, j) => { if (j !== aim && !H[j].stop) later(() => Fx.play('hit', id, id, low, z * .8, 460 * k), run * land - 60); }); } else if (e.aid !== undefined) Fx.play('heal', 'e-p' + e.aid, 'e-p' + e.aid, '', 1, 700 * k); else if (self) Fx.play(kind === 'call' ? 'rise' : kind, src, dst, low, z, (kin ? 1000 : 700) * k, form2); else fx(kind, kind === 'red' && e.n === '赫' ? '' : low, z, run, undefined, form2);
   if (e.k === 'dark') later(kokusen, 60);
   if (e.n === '满象·喷水') fx('wave', '#64D6FF', 1.05, 610);
   for (const h of H) {
     if (h.conduct) later(() => { const eye = hitEye(h); Fx.play('shock',eye,eye,'#6EEBFF',1,400*k); pop(eye,'引雷',' trait'); }, 190);
     if (h.arcFrom) later(() => { const eye = hitEye(h); Fx.play('conduct',hitEye(h.arcFrom),eye,'#70E6FF',1,480*k); pop(eye,'传导',' trait'); }, 265);
   }
-  const chase = H.some(h => h.chase), boom = Math.max(0, ...H.map(h => h.boom || 0)), wait = land && !self ? run * land : v ? 280 : 120;
+  const chase = H.some(h => h.chase), boom = Math.max(0, ...H.map(h => h.boom || 0)), wait = land && (art || !self) ? run * land : v ? 280 : 120;
   later(() => { if (chase) { view = { ...e.s, foes: e.s.foes.map((u, i) => { const d = H.find(h => h.i === i)?.chase; return d ? { ...u, hp: u.hp + d } : u; }) }; gauge(1); realm(); } else show(); hurt(); if (v && (z > 1.25 && e.k !== 'dark' || boom > 2 || kind === 'fire')) quake(); }, wait);
   // 打中之后跟着来的那些：留下的电、追过去的雷、被电麻、碰到你反被电
-  let more = wait > 300 ? 260 : 0; const V = '#5CEBFF', zapped = H.filter(h => h.zap && h.v).map(hitEye), numb = H.filter(h => h.numb).map(hitEye);
+  let more = wait > 300 ? 260 : 0; const lag = more, V = '#5CEBFF', zapped = H.filter(h => h.zap && h.v).map(hitEye), numb = H.filter(h => h.numb).map(hitEye);
   if (zapped.length) later(() => fx('spark', V, 1, 460, zapped), 340 + more);
   if (chase) { later(() => { fx('chase', V, 1, 420, H.filter(h => h.chase).map(hitEye)); hurt(); show('zap'); }, 520 + more); more += 150; }
   if (e.spill) later(() => { Fx.play('tick', src, dst, '#FFE9A8', .9, 480 * k); on(dst, 'hit'); }, 240);
   if (e.back) { later(() => Fx.play('shock', 'e-me', src, V, 1, 380 * k), 430); more += 60; }
-  if (run > 900) more += run - 900;
+  if (run > 900 && !art) more += run - 900;
   // 扑出去的就是场上那张头像，它离场的这会儿原位空着
   if (mine && flashy() && isPet(actorOf(f, e).id) && ['bite', 'claw', 'charge', 'dive', 'stomp', 'coil'].includes(kind) && form2 !== 'n' && !(kind === 'claw' && !form2)) { const u = $(src)?.parentElement; u?.classList.add('off-seat'); later(() => u?.classList.remove('off-seat'), run * .93); }
   // 玉犬散了一只，另一只当场变成浑
   if (e.x?.some(t => t.includes('变成了玉犬·浑'))) { const D = H.filter(h => h.p !== undefined && f.pals[h.p]?.dog).map(h => h.p).find(i => e.s.pals[i].hp <= 0), m = D === undefined ? -1 : f.pals.findIndex((q, i) => i !== D && q.pair === f.pals[D].pair && q.dog); if (m >= 0) { later(() => { Fx.play('hun', 'e-p' + D, 'e-p' + m, '', 1, 1500 * k); }, 700 + more); later(() => { blow('玉犬·浑', 12, ''); quake(); }, 1420 + more); more += 1500; } }
   if (numb.length) { later(() => { fx('shock', V, 1, 640, numb); numb.forEach(id => on(id, 'numb')); blow(e.x.some(t => t.includes('冻在原地')) ? '冻住' : '电麻', '#5CEBFF', ''); }, 560 + more); more += 360; }
-  return ((v ? 900 : 760) + more) * k;
+  return (art ? Math.max(run * .95, wait + 480) + more - lag : (v ? 900 : 760) + more) * k;
 }
 // 式神从影子里钻出来，咒骸从天上掉下来，人从场边冲进来。每种式神落地的时候还带着自己那一手
 function shadowArrival(f,i,k,back=false,second=false){
