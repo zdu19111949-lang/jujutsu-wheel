@@ -177,7 +177,7 @@ function apply(c, up) {
 
 /* ---------- 记事 ---------- */
 const SOBER = [['请你喝了一罐啤酒', '请你喝了一罐汽水'], ['递给你一根烟', '递给你一张名片']];
-function note(c, text, k = '') { if (text) { if (flesh(c) && ageNow(c) < 20) for (const [a, b] of SOBER) text = text.replace(a, b); c.st.ch[c.st.ch.length - 1].p.push({ t: text, k }); c.st.say.push({ t: text, k }); } }
+function note(c, text, k = '') { if (text) { text = lmSwap(c, text); if (flesh(c) && ageNow(c) < 20) for (const [a, b] of SOBER) text = text.replace(a, b); c.st.ch[c.st.ch.length - 1].p.push({ t: text, k }); c.st.say.push({ t: text, k }); } }
 function flag(c, f) { if (!c.st.flags.includes(f)) { c.st.flags.push(f); c.st.ch[c.st.ch.length - 1].flag = f; note(c, `大事记添了一笔，${f}。`, 'flag'); if (FLAG_ID[f]) c.st.tags.add('f:' + FLAG_ID[f]); if (FLAG_ID[f] === 'geto') brainGone(c, 'out'); if (f === KILLED) brainGone(c, 'dead'); } }
 function learn(c, id, free = 1) { const s = SKILLS.find(s => s.id === id) || TOOLS.find(s => s.id === id); if (!owns(c, id)) c.skills.push({ ...s, free }); return s; }
 function bond(c, id, k) { if (aloof(c, id)) return; const r = c.st.rel[id]; if (!r) c.st.rel[id] = { k, lv: 1 }; else if (BOND[r.k].g) { if (hash([c.st.seed, c.st.i, c.st.say.length, id].join()) % 100 < 50) r.lv = Math.min(3, r.lv + 1); } else if (['dislike', 'hunt'].includes(r.k)) r.k = 'rival'; }
@@ -232,6 +232,7 @@ function castOf(c) {
 const pathOf = id => PATH[id] ? [...PATH[id]] : MODERN.slice(Math.max(0, MODERN.indexOf(id === 'shinjuku' ? 'train' : id)));
 function startStory(c) {
   c.st = { path: pathOf(c.era.id), i: -1, ph: 'turn', side: sideOf(c), rel: {}, flags: [], tags: new Set(), ch: [], say: [], ups: {}, seen: {}, fight: null, hurt: 0, wins: 0, loss: 0, used: [], seed: hash(c.log.map(l => l.o.id).join() + (c.web ? c.web : '')), end: null, reborn: 0, ...(c.web ? { web: { r: {} } } : {}) };
+  if (c.web) c.st.w = lmNew(c.st.seed);
 }
 // 开场先交代你是谁、多大了。高专学生按年级找得到同班同学
 const CLASS = {
@@ -265,7 +266,7 @@ function older(c) {
   note(c, t.join('，') + '。'); apply(c, up);
 }
 function enter(c) {
-  const st = c.st; st.i++; const id = st.path[st.i], n = NODES[id]; catchUp(c, id);
+  const st = c.st; st.i++; const id = st.path[st.i], n = NODES[id]; catchUp(c, id); lmEnter(c, id);
   if (bleeds(c)) c.bag = Math.max(bagOf(c), BAG);
   st.ch.push({ id, date: n.date, n: n.n, p: [] }); wokeUp(c, n);
   const yr = +(/\d{4}/.exec(n.date) || [0])[0];
@@ -274,10 +275,10 @@ function enter(c) {
   const x = FORM_OF[c.kind.id];
   if (webOn(c)) netEnter(c, id); st.pupDue = 1;
   let t = typeof n.in === 'string' ? (st.path.indexOf(id) < st.i && n.again) || (x && n['in' + x]) || n.in : (st.reborn && ((x && n.in['R' + x]) || n.in.R)) || n.in[st.side];
-  t = retold(c, id) || t;
+  t = lmIntro(c, id) || retold(c, id) || t;
   if (id === 'yuta' && flagged(c, 'geto') && st.side === 'A') t += '夏油杰也来看他，隔着窗户和五条悟争论里香到底算不算特级。';
-  note(c, t); if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); echoes(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
-  st.fresh = 1; st.month = 0; st.fight = null; st.ev = null; const first = !st.i || st.land; st.land = 0; st.days = !first || n.pact ? 0 : PRE[id] ?? 2; st.next = id === 'train' ? 'month' : 'who';
+  note(c, t); lmSaid(c, id); if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); echoes(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
+  st.fresh = 1; st.month = 0; st.fight = null; st.ev = null; const first = !st.i || st.land; st.land = 0; st.days = !first || n.pact ? 0 : lmNode(c) ? 1 : PRE[id] ?? 2; st.next = id === 'train' ? 'month' : 'who';
   st.ph = n.pact ? 'pact' : st.days ? 'daily' : st.next;
 }
 
@@ -504,7 +505,7 @@ function foeOf(c, id) {
 }
 // 跟着他一起上的有谁：写好的照写好的来，平常的任务看运气。和你有交情的不会站到对面
 function crewOf(c, e, id) {
-  const p = PACK[e?.id], m = MOB[id], sane = l => l.filter(x => !(e.kill !== 0 && FOE[x].who && good(c, FOE[x].who))); if (!e) return [];
+  const p = PACK[e?.id], m = MOB[id], sane = l => l.filter(x => !(e.kill !== 0 && FOE[x].who && good(c, FOE[x].who)) && !lmGone(c, FOE[x].who)); if (!e) return [];
   if (e.gang) return sane(e.gang.filter(x => x !== id)); if (p) return sane(p[id] || []); if (!m || e.kill === 0 || e.big || e.boost) return [];
   const h = hash([e.id, c.st.i, id, c.st.wins, c.st.loss].join('|')) % 100; return sane(m.slice(0, h < 25 ? 1 : h < 50 ? 2 : 0));
 }
@@ -604,7 +605,7 @@ function turn(c) {
   if (st.ev?.job) return spent(c);
   if (st.ev?.then && st.won) { st.then = st.ev.then; st.ev = null; st.fight = null; st.ph = 'more'; return; }
   st.fight = null; if (st.ph === 'over') return; afterCamp(c);
-  if (!st.meddled) {
+  if (lmNode(c)) { if (!lmTurn(c)) return; } else if (!st.meddled) {
     st.meddled = 1; kidAway(c); if (webOn(c)) netPre(c); st.risk = atRisk(c).map(F => F.id); st.tried = []; st.hands = { me: 1, doll: [], pal: 1 }; if (openLives(c).length) { st.ev = null; st.ph = 'meddle'; return; }
     if (webOn(c)) netSettle(c); st.life ||= {}; for (const F of atRisk(c, 1)) st.life[F.id] = 'no'; st.risk = st.tried = st.hands = null;
   }
@@ -617,6 +618,7 @@ function finale(c, n, d, t, dead) {
   const st = c.st; note(c, d);
   // 带着春秋蝉的人死了还能回去
   if (dead && blessed(c, 'cicada') && c.past?.length) { st.died = { n, d, t }; st.ph = 'cicada'; note(c, c.lives ? '你断气的时候，春秋蝉又醒了过来。' : '你断气的时候，春秋蝉醒了过来。第一次催动，必成。', 'up'); return; }
+  for (const x of lmAfter(c)) note(c, x, 'web');
   st.ph = 'over'; st.end = { n, d, t, dead }; delete c.past;
 }
 
@@ -948,7 +950,7 @@ function storyNext(c) {
       return { key: 'who', title: seek ? '认识了谁' : st.twice ? '又遇到了谁' : '这段时间遇到谁', btn: seek ? '看认识了谁' : st.twice ? '还遇到了谁' : '人物关系', ms: .55, chain: seek ? 380 : 0, ask: '', list: L, put: o => {
         if (o.id === '-') { if (seek) { st.visit = 0; note(c, '你在外面转了一天，谁都没有遇到。'); return spent(c, 1); } if (!st.twice) note(c, '这段时间你一直独来独往。'); st.ph = 'ev'; return; }
         st.who = o.id; const w = WHO[o.id];
-        note(c, st.rel[o.id] ? say1(c, AGAIN).replace('{n}', w.n) : w.m); st.ph = 'bond';
+        note(c, st.rel[o.id] || st.ch.some(h => h.p.some(p => p.t === w.m)) ? say1(c, AGAIN).replace('{n}', w.n) : w.m); st.ph = 'bond';
       } };
     }
     case 'bond': {
@@ -970,7 +972,8 @@ function storyNext(c) {
         parted(c);
       } };
     }
-    case 'camp': case 'ev': { if (campDue(c)) return campStep(c); const pick = pickList(c); return { key: 'ev', title: '参与事件', btn: '参与事件', ms: .85, ask: '', pick, askPick: pick && ASK(c), list: eventList(c), more: k => [...evsOf(c), HOST_RISE].find(e => e.id === k), put: o => { if (o.line) st.ph = 'order'; else doEvent(c, o); } }; }
+    case 'lmroll': return lmRoll(c); case 'lmtell': return lmTellStep(c); case 'lmsend': return lmSendStep(c);
+    case 'camp': case 'ev': { if (lmNode(c)) return lmStep(c); if (campDue(c)) return campStep(c); const pick = pickList(c); return { key: 'ev', title: '参与事件', btn: '参与事件', ms: .85, ask: '', pick, askPick: pick && ASK(c), list: eventList(c), more: k => [...evsOf(c), HOST_RISE].find(e => e.id === k), put: o => { if (o.line) st.ph = 'order'; else doEvent(c, o); } }; }
     // 怀玉篇：选了保卫天内理子，先转跟着谁，再转来不来得及反应子弹
     case 'post': return postStep(c);
     case 'shot': return shotStep(c);
@@ -1018,15 +1021,19 @@ function storyNext(c) {
 const byId = (l, o) => o && (l.find(x => x.id === o.id) || o);
 const allArts = [...ARTS.common, ...ARTS.strong, ...ARTS.clan, ...ARTS.special, ...Object.values(ARTS.origin)];
 // 整个角色存成一份普通数据，规则以后再改也不会丢
+// 读过的章节不会再改，存的时候直接共用，每走一步只抄眼下这一章
+const TIDY = new WeakSet();
 function snap(c) {
-  const { combos, st, log, ...x } = c;
-  return JSON.parse(JSON.stringify({ ...x, log: log.map(l => ({ ...l, o: { id: l.o.id, n: l.o.n, t: l.o.t, d: l.o.d, by: l.o.by } })), st: st && { ...st, tags: [...st.tags] } }));
+  const { combos, st, log, ...x } = c, old = st?.ch.length > 1 ? st.ch.slice(0, -1) : null;
+  const j = JSON.parse(JSON.stringify({ ...x, log: log.map(l => ({ ...l, o: { id: l.o.id, n: l.o.n, t: l.o.t, d: l.o.d, by: l.o.by } })), st: st && { ...st, ch: st.ch.slice(-1), tags: [...st.tags] } }));
+  if (old) j.st.ch = [...old, ...j.st.ch]; return j;
 }
 // 名字换成了国内通用的写法，先前存档里写下的旧名字读进来时一起换掉
 const RENAMED = { 崇德院的怨灵: '崇德天皇的怨灵', 熊猫: '胖达', 径庭拳: '迳庭拳', '德鲁夫·拉克达瓦拉': '多鲁布·拉克达瓦拉', 花岗冲击: '冰沙冲击波', 孤雌生殖: '单性繁殖', 炸裂吧: '爆炸吧', 直毘人: '直毗人', 澱月: '淀月', 一卵性双生: '同卵双生', 西姆利亚: '希姆利亚', 玛尔: '玛鲁', 克罗斯: '克洛斯', 贵人的生灵: '贵人的生魂', 别家夫人的生灵: '别家夫人的生魂', 落武者的怨气: '败军武士的怨气', 杉泽第三高中: '杉泽第三高校', 里樱高中: '里樱高校', 新阴流当主: '新阴流当家', 极限输出: '最大输出', 万里之锁: '万里锁' };
 const OLDNAME = new RegExp(Object.keys(RENAMED).join('|') + '|(?:化身)?玉藻前', 'g'), retitle = s => s.replace(OLDNAME, m => RENAMED[m] || '化身玉藻前');
 function revive(j) {
-  const c = JSON.parse(retitle(JSON.stringify(j)));
+  const old = j.st?.ch?.length > 1 ? j.st.ch.slice(0, -1).map(h => { if (TIDY.has(h)) return h; const x = JSON.parse(retitle(JSON.stringify(h))); TIDY.add(x); return x; }) : null;
+  const c = JSON.parse(retitle(JSON.stringify(old ? { ...j, st: { ...j.st, ch: j.st.ch.slice(-1) } } : j))); if (old) c.st.ch = [...old, ...c.st.ch];
   c.era = byId(ERAS, c.era); c.kind = byId(KINDS, c.kind) || null; c.branch = c.kind && c.branch && asIn(c, byId(BRANCH[c.kind.id].list, c.branch)) || null; c.clan = byId(CLANS, c.clan); c.art = byId(allArts, c.art); c.lost = byId(allArts, c.lost);
   c.trait = byId(Object.values(TRAITS).flat(), c.trait); c.heaven = byId(HEAVEN, c.heaven); rebind(c);
   // 天与咒缚的身体是拿去换东西的，反转术式长不回来

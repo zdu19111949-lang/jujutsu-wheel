@@ -218,11 +218,11 @@ const STILL_HERE = new Set(['toji0', 'girls', 'maki2', 'body', 'hakari', 'mole',
 const saved = c => LIVES.filter(F => lifeOk(c, F.id));
 // 眼下这个节点还有谁会出事。认识的人排前面，最多列五个
 function atRisk(c, all) {
-  const st = c.st, at = st.path[st.i], L = LIVES.filter(F => (F.at === at || F.or === at) && !(F.brain && noBrain(c)) && !(F.game && st.calm) && F.s.includes(st.side) && !st.life?.[F.id] && !lifeOk(c, F.id) && !F.not?.some(x => st.seen['won_' + x]) && !F.saw?.some(x => st.seen['ev_' + x]) && (!F.if || F.if(c))).map(F => lifeFor(c, F));
+  const st = c.st, at = st.path[st.i], L = LIVES.filter(F => (F.at === at || F.or === at) && !lmSkip(c, F) && !(F.brain && noBrain(c)) && !(F.game && st.calm) && F.s.includes(st.side) && !st.life?.[F.id] && !lifeOk(c, F.id) && !F.not?.some(x => st.seen['won_' + x]) && !F.saw?.some(x => st.seen['ev_' + x]) && (!F.if || F.if(c))).map(F => lifeFor(c, F));
   if (all || L.length < 6) return L; const pick = some(c, L.map(F => ({ F, w: (F.who && good(c, F.who) ? 6 : 1) * (F.who && c.st.rel[F.who] && !good(c, F.who) ? .5 : 1) * F.t })), 5).map(o => o.F); return L.filter(F => pick.includes(F));
 }
 // 羂索不在了，有几个人的事要换一种说法
-const lifeFor = (c, F) => F.nb && (noBrain(c) || F.id === 'mahito' && webOn(c) && netR(c, 'kbody') === 'ok') ? { ...F, ...F.nb } : F;
+const lifeFor = (c, F) => lmLife(c, F.nb && (noBrain(c) || F.id === 'mahito' && webOn(c) && netR(c, 'kbody') === 'ok') ? { ...F, ...F.nb } : F);
 const sayOf = (c, x) => typeof x === 'function' ? x(c) : x, sceneOf = (c, F) => sayOf(c, F.d);
 
 /* ---------- 派谁去 ---------- */
@@ -298,7 +298,7 @@ function beforeYou(c, e) {
 }
 function neverCame(c, e) {
   const st = c.st, at = SUK_AT[e.id], L = e.id === 's8' ? ['toge', 'girls2', 'jogo'] : at !== undefined && st.path[st.i] === 'shinjuku' && e.id !== 'x10' ? Object.keys(SUK_DIE).filter(id => SUK_DIE[id] > at) : [], R = atRisk(c, 1).map(F => F.id);
-  for (const id of L) { const F = LIFE[id]; if (st.life?.[id] || lifeOk(c, id) || F.saw?.some(x => st.seen['ev_' + x]) || F.if && !F.if(c) || F.game && st.calm) continue; if (webOn(c)) { netLife(c, id, 'ok'); netPut(c, id, 'ok', 'me'); } else (st.life ||= {})[id] = 'ok'; if (R.includes(id)) note(c, NOT_NOW[id]); }
+  for (const id of L) { const F = LIFE[id]; if (st.life?.[id] || lifeOk(c, id) || lmSkip(c, F) || F.saw?.some(x => st.seen['ev_' + x]) || F.if && !F.if(c) || F.game && st.calm) continue; if (webOn(c)) { netLife(c, id, 'ok'); netPut(c, id, 'ok', 'me'); } else (st.life ||= {})[id] = 'ok'; if (R.includes(id)) note(c, NOT_NOW[id]); }
 }
 function settleLives(c) {
   if (c.st.pre) { const st = c.st, e = st.pre; st.life ||= {}; for (const F of riskNow(c)) { st.life[F.id] = 'no'; note(c, (st.seen['sc_' + F.id] ? '' : sceneOf(c, F)) + sayOf(c, F.no)); } st.pre = st.hands = st.tried = st.risk = null; return doEvent(c, e); }
@@ -306,7 +306,7 @@ function settleLives(c) {
 }
 // 走到新的节点，听到那些人的消息
 function echoes(c, id) {
-  const st = c.st, of = F => F.echo?.[id] || id === 'november' && F.echo?.culling; for (const F of saved(c)) if (of(F) && !(webOn(c) && simmed(c, F.id) && ['yaga', 'bros', 'toji0'].includes(F.id)) && !st.seen['echo_' + F.id + id]) { st.seen['echo_' + F.id + id] = 1; note(c, of(F), 'rel'); if (F.id === 'yaga') sewUp(c, 4); if (F.id === 'bros' && !st.rel.choso) bond(c, 'choso', 'debt'); }
+  const st = c.st, of = F => F.echo?.[id] || id === 'november' && F.echo?.culling; for (const F of saved(c).map(F => lmLife(c, F))) if (of(F) && !(webOn(c) && simmed(c, F.id) && ['yaga', 'bros', 'toji0'].includes(F.id)) && !st.seen['echo_' + F.id + id]) { st.seen['echo_' + F.id + id] = 1; note(c, of(F), 'rel'); if (F.id === 'yaga') sewUp(c, 4); if (F.id === 'bros' && !st.rel.choso) bond(c, 'choso', 'debt'); }
 }
 // 津美纪和来栖华都还在，宿傩在新宿就没那么难打
 const soften = c => c.st.path[c.st.i] === 'shinjuku' ? ['tsumiki', 'hana'].filter(x => lifeOk(c, x)).length : 0;

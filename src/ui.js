@@ -32,7 +32,19 @@ const nextWish = { get() { try { return localStorage.getItem('jujutsu-wish') || 
 const redo = () => { newChar.boon = S.on ? null : S.boon; newChar.wish = S.on ? '' : S.wish || ''; return now = replay(S.base, S.picks, S.on); };
 // 记下一步再重放。这一步要是走不通就撤掉，局面留在原处，后面的操作不会跟着堵死
 const advance = id => { S.picks.push(id); try { redo(); } catch (e) { S.picks.pop(); throw e; } };
-const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(k === KEY ? shelve(v) : v)); } catch {} };
+// 读过的章节单独放一处，走到下一章才写一回，往后每点一下只写眼下这一章。放不下就照老样子整份存
+let shelf = '';
+function shelve(v) {
+  const B = v.base, H = B?.st?.ch; if (!H || H.length < 2) return v; const old = H.slice(0, -1), id = [v.id, old.length, hash(old.map(h => h.p.length + (h.p[h.p.length - 1]?.t || '')).join('|'))].join('.');
+  if (id !== shelf) try { localStorage.setItem(KEY + '-ch', JSON.stringify({ id, ch: old })); shelf = id; } catch { shelf = ''; return v; }
+  return { ...v, base: { ...B, st: { ...B.st, ch: H.slice(-1), chx: id } } };
+}
+// 读回来的时候拼上。对不上号的（比如另开了一个窗口）就把前面几章的字空着，别的都不受影响
+function unshelve(v) {
+  const st = v?.base?.st; if (!st?.chx) return v; let X = null; try { X = JSON.parse(localStorage.getItem(KEY + '-ch')); } catch {}
+  const old = X?.id === st.chx ? X.ch : st.path.slice(0, Math.max(0, st.i)).map(id => ({ id, date: NODES[id].date, n: NODES[id].n, p: [] })); if (X?.id === st.chx) shelf = X.id; st.ch = [...old, ...st.ch]; delete st.chx; return v;
+}
 // 记录太大就从最早的丢起，免得浏览器存不下
 // 剧情里每走一步都把整个角色存一份，下一步从这里接着走
 const pack = () => { if (S.on && now.c.st) { S.base = snap(now.c); S.picks = []; } return { ...S, rule: RULE, at: S.on ? null : snap(now.c) }; };
@@ -1705,30 +1717,41 @@ function folkPage() {
 }
 // 同一个人出过好几回事，只看最后那一回
 function lastOf(c) { const st = c.st, m = new Map(); for (const F of LIVES) { const ok = lifeOk(c, F.id); if (ok || st.life?.[F.id]) { const k = F.who || F.n; m.delete(k); m.set(k, { F: lifeFor(c, F), ok }); } } return [...m.values()]; }
-// 因果：每件事是怎么来的，又带出了哪些事。不知道的先空着，故事结束以后全部翻开
-let netSel = '';
+// 因果：每件事是怎么来的，又带出了哪些事。不知道的先空着，故事结束以后全部翻开。点开一件，只画它前后两层
+let netSel = '', netTab = 'me', netOpen = {}, netTop = 0, netBook = null;
+const netChip = e => `<button data-net="${e.known ? e.id : ''}" class="${e.known ? e.st : 'dim'}${e.mine && e.known ? ' mine' : ''}"${e.known ? '' : ' disabled'}>${e.known ? `<small>${esc(e.date)}</small>${esc(e.nm)}` : '还不知道'}</button>`;
 function netPage() {
-  const c = now.c, st = c.st, box = $('net-b'), on = webOn(c), R = on ? st.web.r : {}, ids = NET.filter(e => R[e.id]).map(e => e.id), K = new Set(ids.filter(id => netKnown(c, id)));
-  if (!ids.length) { netSel = ''; box.innerHTML = `<p>${on || !st ? '走完一个时间节点以后，这里会记下发生了什么。' : '这一局用的是原来的剧情，没有演算。'}</p>`; } else {
-    if (!K.has(netSel)) netSel = '';
-    const by = {}; for (const id of ids) (by[R[id].i] ||= []).push(id);
-    const cls = id => !K.has(id) ? 'dim' : R[id].by === 'me' ? 'me' : R[id].r === 'ok' ? 'new' : '', nm = id => R[id].r === 'ok' ? NETS[id].b : NETS[id].a;
-    box.innerHTML = `<p class="key"><i></i>照原著<i class="new"></i>自己变了<i class="me"></i>你插了手</p><div id="web"><svg aria-hidden="true"></svg>${Object.keys(by).map(i => `<h3>${esc(st.ch[i].n)}</h3><div class="ev">${by[i].map(id => K.has(id) ? `<button data-net="${id}" class="${cls(id)}">${esc(nm(id))}</button>` : `<button class="dim" disabled>还不知道</button>`).join('')}</div>`).join('')}</div><div id="web-t" hidden></div>`;
-    netMark(c);
+  const c = now.c, st = c.st, box = $('net-b'), B = netBook = st && webOn(c) ? lmBook(c) : null, H = B ? lmHeld(c) : null, mine = B ? B.L.filter(e => e.mine && e.known) : [], first = !$('net').open;
+  if (first) { netSel = ''; netTop = 0; netTab = mine.length ? 'me' : 'all'; netOpen = {}; if (B?.L.length) netOpen[B.L[B.L.length - 1].sec.key] = 1; }
+  if (!B || !B.L.length) box.innerHTML = `<p>${B || !st ? '走完一个时间节点以后，这里会记下发生了什么。' : '这一局用的是原来的剧情，没有演算。'}</p>`;
+  else if (netSel && B.by[netSel]) netOne(B, B.by[netSel], box);
+  else {
+    const S = [], at = {}; for (const e of netTab === 'me' ? mine : B.L) (at[e.sec.key] || S[S.push(at[e.sec.key] = { ...e.sec, L: [] }) - 1]).L.push(e);
+    const tab = (k, n) => `<button data-tab="${k}" aria-pressed="${netTab === k}">${n}</button>`;
+    box.innerHTML = `<div class="tabs">${tab('me', '你牵出来的')}${tab('all', '全部')}${H.know.length + H.own.length ? tab('know', '你手里的') : ''}</div>` + (netTab === 'know'
+      ? (H.own.length ? `<h3>东西</h3><p>${esc(H.own.join('、'))}</p>` : '') + (H.know.length ? `<h3>消息</h3>${H.know.map(x => `<p class="know">${esc(x.t)}${x.to.length ? `<small>讲给${esc(x.to.slice(0, 4).join('、'))}有用</small>` : ''}</p>`).join('')}` : '')
+      : `<p class="key"><i></i>照原来的走<i class="new"></i>走了别的路<i class="me"></i>你去过</p><div id="web">${S.length ? S.map(s => netTab === 'me' ? `<h3>${esc(s.n)}<small>${esc(s.when)}</small></h3><div class="ev">${s.L.map(netChip).join('')}</div>` : `<details data-sec="${s.key}"${netOpen[s.key] ? ' open' : ''}><summary><b>${esc(s.n)}</b><small>${esc(s.when)}，${s.L.length}件</small></summary><div class="ev">${s.L.map(netChip).join('')}</div></details>`).join('') : '<p>你还没有牵出什么来。</p>'}</div>`);
   }
-  if (!$('net').open) { $('net').showModal(); $('net').scrollTop = 0; netMark(c); }
+  if (first) $('net').showModal(); $('net').scrollTop = netSel ? 0 : netTop; if (netSel) netLines();
 }
-function netMark(c) {
-  const st = c.st, w = $('web'), T = $('web-t'); if (!w || !webOn(c)) return; const R = st.web.r, at = id => w.querySelector(`[data-net="${id}"]`), all = [...w.querySelectorAll('[data-net]')].map(b => b.dataset.net), W = netSel ? R[netSel].why : [], N = netSel ? all.filter(id => R[id].why.includes(netSel)) : [];
-  for (const id of all) { const b = at(id); b.classList.toggle('on', id === netSel); b.classList.toggle('from', W.includes(id)); b.classList.toggle('to', N.includes(id)); }
-  const P = [], link = (a, b, k) => { const x = at(a), y = at(b); if (!x || !y) return; const x1 = x.offsetLeft + x.offsetWidth / 2, y1 = x.offsetTop + x.offsetHeight, x2 = y.offsetLeft + y.offsetWidth / 2, y2 = y.offsetTop, same = y2 <= y1; const m = same ? 0 : (y2 - y1) / 2; P.push(`<path class="${k}" d="${same ? `M${x1} ${y1 - 19}L${x2} ${y2 + 19}` : `M${x1} ${y1}C${x1} ${y1 + m} ${x2} ${y2 - m} ${x2} ${y2}`}"/>`); };
-  for (const id of all) for (const q of R[id].why) if (id !== netSel && q !== netSel && R[id].r === 'ok' && R[q].r === 'ok') link(q, id, '');
-  for (const q of W) link(q, netSel, 'from'); for (const q of N) link(netSel, q, 'to');
-  const s = w.querySelector('svg'); s.setAttribute('viewBox', `0 0 ${w.offsetWidth} ${w.offsetHeight}`); s.innerHTML = P.join('');
-  T.hidden = !netSel; if (!netSel) return; const nm = id => R[id].r === 'ok' ? NETS[id].b : NETS[id].a, B = R[netSel].by, kn = W.filter(q => all.includes(q)), hid = W.length - kn.length, t = netText(c, netSel);
-  T.innerHTML = `<b>${esc(nm(netSel))}</b>${t ? `<p>${esc(t)}</p>` : ''}${B === 'me' ? '<p><span>原因</span>你亲手办成的</p>' : kn.length || hid ? `<p><span>原因</span>${esc([...kn.map(nm), hid ? '还有别的事' : ''].filter(Boolean).join('，'))}</p>` : B === 'try' ? '<p><span>原因</span>你去管了，没有成</p>' : ''}${N.length ? `<p><span>带出</span>${esc(N.map(nm).join('，'))}</p>` : ''}`;
+// 一件事的前因后果：上面两层是怎么来的，下面两层是带出了什么
+function netOne(B, e, box) {
+  const seen = new Set([e.id]), lay = L => { const o = [...new Set(L)].filter(x => !seen.has(x)).map(x => B.by[x]); o.forEach(x => seen.add(x.id)); return o.sort((a, b) => (b.known - a.known) || (b.mine ? 1 : 0) - (a.mine ? 1 : 0)); }, cut = L => ({ L: L.slice(0, 6), more: L.length - 6 });
+  const u1 = cut(lay(e.why)), u2 = cut(lay(u1.L.filter(x => x.known).flatMap(x => x.why))), d1 = cut(lay(B.kids[e.id] || [])), d2 = cut(lay(d1.L.filter(x => x.known).flatMap(x => B.kids[x.id] || [])));
+  const row = (o, k) => o.L.length ? `<div class="lay ${k}">${o.L.map(netChip).join('')}${o.more > 0 ? `<span>还有${o.more}件</span>` : ''}</div>` : '';
+  const say = [...e.q.map(t => `从一开始就是这样：${t}。`), e.by && e.net ? (e.by === 1 ? '你亲手办成的。' : '你去管过，没有成。') : '', e.told ? '你说过的话在里面起了作用。' : ''].filter(Boolean);
+  box.innerHTML = `<button class="plain" data-net="">回到列表</button><div id="web" class="one"><svg aria-hidden="true"></svg>${row(u2, 'far')}${row(u1, 'near')}<div class="hub ${e.st}" data-hub="${e.id}"><small>${esc(e.date)}</small><b>${esc(e.nm)}</b>${e.say ? `<p>${esc(e.say)}</p>` : ''}${e.then ? `<p>${esc(e.then)}</p>` : ''}${say.map(t => `<p class="by">${esc(t)}</p>`).join('')}</div>${row(d1, 'near')}${row(d2, 'far')}</div>`;
 }
-$('net-b').onclick = e => { const b = e.target.closest('[data-net]'); netSel = b && b.dataset.net !== netSel ? b.dataset.net : ''; netMark(now.c); };
+function netLines() {
+  const w = $('web'), s = w?.querySelector('svg'), B = netBook; if (!s) return; const P = [], at = id => w.querySelector(`[data-net="${id}"],[data-hub="${id}"]`), ids = [...w.querySelectorAll('[data-net],[data-hub]')].map(b => b.dataset.net || b.dataset.hub).filter(Boolean);
+  for (const id of ids) for (const q of B.by[id].why) { const x = at(q), y = at(id); if (!x || !y) continue; const x1 = x.offsetLeft + x.offsetWidth / 2, y1 = x.offsetTop + x.offsetHeight, x2 = y.offsetLeft + y.offsetWidth / 2, y2 = y.offsetTop; if (y2 <= y1) continue; const m = (y2 - y1) / 2; P.push(`<path class="${id === netSel ? 'from' : q === netSel ? 'to' : ''}" d="M${x1} ${y1}C${x1} ${y1 + m} ${x2} ${y2 - m} ${x2} ${y2}"/>`); }
+  s.setAttribute('viewBox', `0 0 ${w.offsetWidth} ${w.offsetHeight}`); s.innerHTML = P.join('');
+}
+$('deeds').onclick = e => { if (e.target.closest('[data-cause]')) netPage(); };
+$('net-b').onclick = e => {
+  const t = e.target.closest('[data-tab]'), b = e.target.closest('[data-net]'), d = e.target.closest('details[data-sec]'); if (t) { netTab = t.dataset.tab; netTop = 0; return netPage(); }
+  if (b && !b.disabled) { if (!netSel) netTop = $('net').scrollTop; netSel = b.dataset.net; return netPage(); } if (d && e.target.closest('summary')) netOpen[d.dataset.sec] = d.open ? 0 : 1;
+};
 function gearPage() {
   const c = now.c, T = c.skills.filter(s => isTool(s.id)), G = c.gear || [], can = owns(c, 'smith'), l = craftLv(c), x = c.craft || 0, a = CRAFT_XP[l], b = CRAFT_XP[l + 1];
   const list = L => `<p class="nums">${L.filter(x => x && x[1]).map(([k, v]) => `<span>${k}<b>${v}</b></span>`).join('')}</p>`, D = g => g.d && guardOf(c, g, 0);
@@ -1795,9 +1818,9 @@ function log(c) {
 const kin = c => c.st ? Object.keys(c.st.rel).map(id => ({ id, ...c.st.rel[id], b: BOND[c.st.rel[id].k] })).sort((x, y) => y.b.g - x.b.g || y.b.p * y.lv - x.b.p * x.lv) : [];
 function ties(c) {
   if (phase === 'play') return;
-  const l = kin(c), n = c.st ? lastOf(c).filter(o => o.ok && !(webOn(c) && simmed(c, o.F.id))).length : 0; $('ties').hidden = !l.length && !n && !(webOn(c) && Object.keys(c.st.web.r).length);
+  const l = kin(c), n = c.st ? lastOf(c).filter(o => o.ok && !(webOn(c) && simmed(c, o.F.id))).length : 0; const web = webOn(c) && (Object.keys(c.st.web.r).length || c.st.w?.r.length); $('ties').hidden = !l.length && !n && !web;
   $('ties').children[1].innerHTML = l.map(r => `<li${WHO[r.id].n.length + r.b.n.length > 8 ? ' style="grid-column:1/-1"' : ''}><b>${thumb(r.id)}${esc(WHO[r.id].n)}</b><span style="color:${r.b.c}">${r.b.n}${r.b.g && r.lv > 1 ? `<i>${'●'.repeat(r.lv)}</i>` : ''}</span></li>`).join('');
-  $('b-webs').hidden = !webOn(c) || !Object.keys(c.st.web.r).length;
+  $('b-webs').hidden = !web;
   $('b-folk').textContent = n ? `交情和命运，已经改了${n === 2 ? '两' : cn2(n)}个人的命` : '交情和命运';
 }
 // 时间轴：走过的能展开看，没走到的先列着
@@ -1830,6 +1853,8 @@ function ending(fresh) {
     big('结局', st.end.n, st.end.t, c.grade === c.firstGrade ? `评级${n}` : `从${TIER[c.firstGrade]}到${n}`);
     $('ask').textContent = `走过${st.ch.length}个时间节点，${st.wins}胜${st.loss}负`; word(st.end.n, st.end.t); say([{ t: st.end.d }]);
     $('deeds').innerHTML = st.flags.length ? '<h2>大事记</h2><ul>' + st.flags.map(f => `<li>${esc(f)}</li>`).join('') + '</ul>' : ''; { const L = lastOf(c), F = L.filter(o => o.ok).map(o => o.F), M = L.filter(o => !o.ok && st.seen['sc_' + o.F.id] && !moot(c, o.F.id)).map(o => o.F), N = M.filter(x => !STILL_HERE.has(x.id)).map(x => x.n), H = M.filter(x => STILL_HERE.has(x.id)); $('deeds').innerHTML += (F.length ? `<h2>他们后来</h2><ul class="later">${F.map(x => `<li>${x.later || x.n + x.now + '。'}</li>`).join('')}</ul>` : '') + (N.length ? `<p class="lost">没能救下来的是${listOf(N)}。</p>` : '') + (H.length ? `<p class="lost">${H.map(x => `${x.n}还是${x.was}。`).join('')}</p>` : ''); }
+    // 因为你才走成这样的事，从早到晚挑几件
+    if (webOn(c) && st.w) { const B = lmBook(c).L.filter(e => e.mine && !e.dull && e.st !== 'me'), k = Math.min(6, B.length), P = Array.from({ length: k }, (_, i) => B[k < 2 ? 0 : Math.round(i * (B.length - 1) / (k - 1))]); if (k) $('deeds').innerHTML += `<h2>你牵出来的</h2><ul>${P.map(e => `<li>${esc(e.date)}，${esc(e.nm)}</li>`).join('')}</ul><div class="acts"><button class="plain" data-cause>${B.length > k ? `一共${B.length}件，从头看一遍` : '看看前因后果'}</button></div>`; }
   } else {
     big('综合评定', n, INK[c.grade], '');
     $('ask').textContent = `穿越到${c.era.date}`; word(c.era.n, c.era.t); say([{ t: c.heaven?.id === 'zero' && c.grade >= 9 ? GRADE_ZERO : (GRADE_D[c.grade] || GRADE_OVER)[curse ? 1 : 0] }]); $('deeds').innerHTML = '';
@@ -2866,7 +2891,7 @@ function lift(src, make) {
 function start(d) {
   const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   PAST = read(KEY + '-past') || [];
-  const mine = d?.v === 5 ? d : d?.picks ? null : read(KEY); if (mine) return open(mine);
+  const mine = d?.v === 5 ? d : d?.picks ? null : unshelve(read(KEY)); if (mine) return open(mine);
   const v4 = d?.v === 4 ? d : d?.picks ? null : read(KEY4), past4 = read(KEY4 + '-past') || [];
   if (v4 && (v4.base || v4.picks?.length || past4.length)) return lift('old4.js', () => moveV4(v4, past4));
   const v3 = d?.v === 3 ? d : d?.picks ? null : read(KEY3), past3 = read(KEY3 + '-past') || [];

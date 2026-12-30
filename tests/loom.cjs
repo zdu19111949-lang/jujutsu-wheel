@@ -1,0 +1,41 @@
+// 网状叙事的检查：写法有没有错、没人插手的世界能不能从 737 年推到 2018 年、存档能不能原样推回来、整局能不能走完
+const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path'), assert = require('node:assert/strict');
+const ROOT = path.join(__dirname, '..'), { compile } = require('../tools/loom.cjs'), C = compile();
+assert.deepEqual(C.err.slice(0, 5), []);
+const order = [...fs.readFileSync(path.join(ROOT, 'src/index.html'), 'utf8').matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(f => !['ui.js', 'fx.js'].includes(f));
+const box = vm.createContext({ LOOM_DATA: { rules: C.rules, ...C.text }, navigator: { userAgent: '' }, document: { querySelector: () => null, addEventListener() {}, createElement: () => ({ getContext: () => null, style: {} }) }, matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {}, localStorage: { getItem: () => null, setItem() {} }, console, performance, setTimeout, queueMicrotask, structuredClone }); box.window = box;
+for (const f of order) new vm.Script(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8'), { filename: f }).runInContext(box);
+const G = new vm.Script(`({ newChar, nextStep, finish, startStory, storyNext, snap, revive, hash, seek, lmLoad, lmNew, lmBlank, lmPick, lmDo, lmEnd, lmRec, lmWho, lmReplay, lmGone, lmNet, lmBefore, lmPast, lmNode, netR, FOE, WHO, SKILLS, LIFE, BOND, get LM() { return LM } })`).runInContext(box);
+G.lmLoad(); const M = G.LM;
+
+// 行动里提到的人、对手、技巧都要真的有
+for (const K of M.K) for (const a of K.a || []) {
+  for (const f of [...a.f || [], ...a.gang || []]) assert(G.FOE[f], `${K.id} 没有对手 ${f}`); for (const p of [...a.w || [], ...Object.keys(a.rel || {}), a.t?.[2]].filter(Boolean)) assert(G.WHO[p], `${K.id} 没有人 ${p}`);
+  for (const v of Object.values(a.rel || {})) assert(v === 1 || G.BOND[v], `${K.id} 没有关系 ${v}`); assert(!a.give || G.SKILLS.some(s => s.id === a.give), `${K.id} 没有技巧 ${a.give}`); assert(!a.life || G.LIFE[a.life], `${K.id} 没有命运 ${a.life}`);
+}
+// 从头推一遍。F 指定哪件事走哪一种，别的都照世界自己的来
+function world(seed, F = {}) {
+  const w = G.lmNew(seed), s = G.lmBlank(); for (let i = 0; i < s.q.length; i++) s.q[i] = +w.q[i];
+  while (s.t < M.S.length) { M.K.forEach((K, k) => { if (K.s > s.t || K.e < s.t || s.kn[k] >= 0) return; let i = F[K.id] ? K.w.findIndex(x => x.k === F[K.id]) : -1, who; if (i >= 0) who = G.lmWho(s, K.w[i], K.p) || []; else { const r = G.lmPick(s, k); assert(r, K.id + ' 无路可走'); if (K.w[r.i].z) return; i = r.i; who = r.who; } w.r.push(G.lmRec(s, k, i, 0, -1)); G.lmDo(s, k, i, 0, -1, who); }); G.lmEnd(s); }
+  w.t = '.'; return { w, s };
+}
+const N = 300, n = {}; for (let i = 0; i < N; i++) {
+  const { w, s } = world(i * 7 + 3), H = [], b = G.lmReplay(w, H); for (const k of ['kn', 'hp', 'pl', 'kw', 'g', 'f', 'it']) assert.deepEqual([...b[k]], [...s[k]], '重放对不上 ' + k);
+  const seen = new Set(); for (const h of H) { for (const x of h.why) if (/^[kr]\d/.test(x)) assert(seen.has(x), `${h.id} 的原因排在了它后面 ${x}`); seen.add(h.id); } for (const f of ['signKash', 'signRyu', 'signUro', 'signWan', 'signUra', 'signAng', 'noBox']) if (s.f[M.fi[f]]) n[f] = (n[f] || 0) + 1;
+}
+// 没人插手的时候，牵着现代的几件大事大多照原著
+for (const f of ['signKash', 'signRyu', 'signUro', 'signWan', 'signUra', 'signAng']) assert(n[f] / N > .75, `${f} 只有${n[f] / N}`); assert((n.noBox || 0) / N < .08);
+
+// 整局走一遍，每七步存一次档
+let q = 1; const rnd = () => (q = q * 48271 % 2147483647) / 2147483647, any = L => { const W = L.reduce((a, o) => a + Math.max(0, +o.w || 0), 0); let r = rnd() * W; return L.find(o => (r -= Math.max(0, +o.w || 0)) <= 0) || L.at(-1); };
+function hero(seed, era) { for (let t = 0; t < 400; t++) { q = seed * 7919 + t * 31 + 1; const c = G.newChar(); let s = G.nextStep(c); while (s) { const o = s.key === 'era' ? s.list.find(x => x.id === era) : any(s.list), l = { key: s.key, title: s.title, o, p: 1 }; c.shift = null; c.log.push(l); s.put(o); l.shift = c.shift?.t; s = G.nextStep(c); } G.finish(c); c.first = { ...c.stats }; c.firstGrade = c.grade; c.shift = null; return G.snap(c); } }
+function play(seed, era, w) {
+  let c = G.revive(hero(seed, era)); c.web = seed; G.startStory(c); if (w) c.st.w = w; q = seed * 104729 + 7; let s = G.storyNext(c), k = 0, own = 0;
+  while (s) { assert(k++ < 3000, '走不到头'); const P = s.pick?.filter(x => !x.off), o = s.key === 'act' ? G.seek(s, '!' + s.best()) || any(s.list) : P?.length ? P[Math.floor(rnd() * P.length)] : any(s.list); if (s.key === 'ev' && G.lmNode(c)) own++; c.st.say = []; c.st.ups = {}; c.st.fresh = 0; c.st.seed = c.st.seed * 31 + G.hash(String(o.id)) >>> 0; s.put(o); G.finish(c); if (k % 7 === 0) c = G.revive(JSON.parse(JSON.stringify(G.snap(c)))); s = G.storyNext(c); }
+  for (const h of c.st.ch) for (const p of h.p) assert(!/undefined|NaN|\{\w*\}|\[object/.test(p.t), p.t); return { c, own };
+}
+for (const era of ['nara', 'heian', 'keicho', 'kashimo', 'meiji']) for (let i = 1; i < 4; i++) assert(play(i, era).own > 3, era + ' 没有走进新的流程');
+// 验收：明治年间装胀相的箱子到了渔村，2018 年涩谷就没有他，宿傩也醒不过来
+{ const { w } = world(11, { muqx: 'd', muqmu: 'b' }), { c } = play(5, 'culling', w); assert(G.lmGone(c, 'choso')); assert.equal(G.netR(c, 'awake'), 'ok'); assert.equal(G.netR(c, 'toge'), 'ok'); }
+{ const { w } = world(12, { yuanx: 'b', men1: 'b' }), { c } = play(6, 'shibuya', w); assert.equal(G.netR(c, 'gojo'), 'ok'); }
+console.log('推演检查通过');

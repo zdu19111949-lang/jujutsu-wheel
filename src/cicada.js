@@ -87,6 +87,8 @@ function goBack(c, o) {
   for (const f of Object.keys(c)) delete c[f];
   // 上一世见过谁出事，这一世都还记得
   Object.assign(c, x, { past: k === undefined ? [] : cur.past.slice(0, k), lives: (cur.lives || 0) + 1, known: [...new Set([...(cur.known || []), ...Object.keys(life)])] });
+  // 重活一回，世界还是原来那个世界，只是从头走起
+  if (c.web && !c.st.web) { c.st.web = { r: {} }; const w = lmNew(c.st.seed); if (w) c.st.w = { ...w, q: cur.st.w?.q || w.q }; }
   c.st.woke = at; c.st.say = [{ t: `春秋蝉带着你逆着光阴往回走，一路走回了${NODES[o.node].date}。`, k: 'up' }];
 }
 // 醒过来的第一件事

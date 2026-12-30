@@ -23,12 +23,32 @@ Object.assign(WHO, {
   masamune: { n: '伊达政宗', m: '伊达政宗拿他新研究的菜招待你，你多夸了两句，他又去厨房端了五盘出来。', h: '伊达政宗派来的铁炮队朝对手放了一排枪', p: .8 },
   saitou: { n: '斋藤一', m: '斋藤一现在是警察，他听你把案子说完，第二天就把人抓了回来。', h: '斋藤一一记突刺，从对手的防御中间扎了过去', p: .9 },
   yakumo: { n: '小泉八云', m: '小泉八云是从外国来的记者，追着你问了一晚上鬼的故事。', h: '小泉八云喊出了对手的来历，你马上知道该防什么', p: .2 },
+  // 古代那几章里认得的人
+  cang: { n: '阿仓', m: '阿仓卖了你一张符，说要是不灵，来世找她退钱。', h: '阿仓掀翻了自己的摊子，符纸糊了对手一脸', p: .2 },
+  xuan: { n: '玄昉', m: '玄昉说话很和气，就是天再热也不肯摘头巾。', h: '玄昉念了一段没有人听过的经，对手的脚步晃了一下', p: .8 },
+  guangming: { n: '光明皇后', m: '光明皇后蹲在病坊里给人擦背，抬头看见你，让你递一盆热水过来。', h: '光明皇后身边的女官们端着热水泼了过去', p: .2 },
+  tsuna: { n: '渡边纲', m: '渡边纲见了谁都先问附近有没有鬼，听说没有，脸上有点失望。', h: '渡边纲从侧面一刀砍断了对手的架势', p: 1.1 },
+  michi: { n: '藤原道长', m: '藤原道长请你看他院子里的月亮，说整个京城就数他家的最圆。', h: '藤原道长派来的家臣把对手围在了中间', p: .4 },
+  kamoh: { n: '贺茂光荣', m: '贺茂光荣一边算你的生辰一边叹气，算完又说没什么大事。', h: '贺茂光荣甩出一排符纸，把对手的脚钉在了原地', p: 1.1 },
+  gheir: { n: '五条家的小少爷', m: '五条家的小少爷蒙着眼睛问你袖子里藏了什么，你说没有，他说是半个番薯。', h: '五条家的小少爷撑开一层薄薄的无下限，挡在了你前面', p: 1 },
+  zheir: { n: '禅院家的大小姐', m: '禅院家的大小姐让影子里的狗先闻了闻你，狗打了个喷嚏，她才开口说话。', h: '禅院家的大小姐放出玉犬，咬住了对手的小腿', p: .9 },
+  tenkai: { n: '天海和尚', m: '天海和尚请你喝茶，说活得久没有诀窍，吃饭慢一点就行。', h: '天海和尚念了一句真言，对手的咒力散掉了一半', p: 1.2 },
+  yagyu: { n: '柳生宗矩', m: '柳生宗矩没有抬头，就说出了你这三天去过哪些地方。', h: '柳生宗矩的刀后发先至，逼得对手退了三步', p: 1.1 },
+  kojiro: { n: '佐佐木小次郎', m: '佐佐木小次郎把长刀举到天上比了比，说昨天那只燕子飞得比平时低。', h: '佐佐木小次郎的长刀从下往上一撩，挑开了对手的攻击', p: 1.2 },
+  tsunen: { n: '支仓常长', m: '支仓常长拿你当外国国王，把一篇国书从头背到了尾。', h: '支仓常长带着船工，把一张大渔网撒在了对手头上', p: .5 },
+  shami: { n: '寺里的小和尚', m: '小和尚抱着扫帚，小声问你吃不吃柿子，说完先往正殿那边看了一眼。', h: '小和尚敲响了寺里的大钟，对手分了一下神', p: .1 },
+  yisheng: { n: '外国医生', m: '外国医生给你听了听心跳，又让你站着别动，说要给你照一张相。', h: '外国医生点着了一把镁粉，晃得对手睁不开眼', p: .1 },
+  gojoM: { n: '明治年间的五条家主', m: '五条家主的茶凉了三回都没有喝，他在听你说的每一个字。', h: '五条家主抬起一只手，对手的攻击慢了下来', p: 1.6 },
+  zeninM: { n: '明治年间的禅院家主', m: '禅院家主说话从来不看人，只看你的影子。', h: '禅院家主的影子漫过来，缠住了对手的脚踝', p: 1.4 },
+  zongjian: { n: '头一任总监', m: '头一任总监挑了最硬的一把椅子坐，说坐舒服了容易说废话。', h: '头一任总监带着人赶到，把对手的退路堵死了', p: 1 },
+  kanshou: { n: '忌库的看守', m: '忌库的看守泡的茶浓得发苦，他说不喝这个，夜里听见有人叫哥哥会走神。', h: '忌库的看守把一道封条贴在了对手背上', p: .4 },
   oski: { n: '奥斯基', m: '奥斯基跟你掰手腕，桌子先断了。', h: '奥斯基一拳打在对手肚子上', p: 1 },
 });
 // 他们在哪些节点碰得到
 for (const [id, side, L] of [
   ['nara1', 'ABC', 'kibi'], ['nara2', 'ABC', 'kibi'], ['heian1', 'AC', 'seimei raikou sei'], ['heian1', 'ABC', 'shikibu'], ['heian2', 'AC', 'seimei raikou'], ['heian3', 'AC', 'seimei raikou sei'], ['heian3', 'ABC', 'shikibu'], ['edo1', 'ABC', 'musashi'], ['edo2', 'ABC', 'masamune'], ['edo2', 'AC', 'musashi'], ['edo3', 'AC', 'musashi masamune'],
-  ['meiji1', 'AC', 'saitou'], ['meiji2', 'AC', 'saitou'], ['meiji1', 'B', 'saitou'], ['meiji2', 'ABC', 'yakumo'], ['plasma', 'AC', 'kuroi'], ['yuta', 'A', 'takada'], ['parade', 'A', 'takada'], ['mahito', 'AC', 'nagi nitta'], ['event', 'A', 'arata takada nitta'], ['bridge', 'A', 'nitta arata'], ['bridge', 'B', 'eso kechizu'],
+  ['nara1', 'ABC', 'cang'], ['nara1', 'AC', 'guangming'], ['nara1', 'B', 'xuan'], ['nara2', 'ABC', 'cang'], ['heian1', 'A', 'tsuna kamoh'], ['heian1', 'BC', 'michi'], ['heian2', 'A', 'tsuna'], ['heian2', 'B', 'michi'], ['heian3', 'A', 'tsuna'], ['heian3', 'BC', 'michi'], ['edo1', 'ABC', 'tenkai'], ['edo1', 'AC', 'gheir zheir'], ['edo1', 'A', 'yagyu'], ['edo2', 'ABC', 'tsunen'], ['edo2', 'AB', 'kojiro'], ['edo3', 'ABC', 'tenkai'], ['edo3', 'AC', 'gheir zheir'],
+  ['meiji1', 'ABC', 'shami yisheng'], ['meiji1', 'A', 'gojoM zeninM'], ['meiji2', 'ABC', 'kanshou'], ['meiji2', 'A', 'zongjian gojoM zeninM'], ['meiji1', 'AC', 'saitou'], ['meiji2', 'AC', 'saitou'], ['meiji1', 'B', 'saitou'], ['meiji2', 'ABC', 'yakumo'], ['plasma', 'AC', 'kuroi'], ['yuta', 'A', 'takada'], ['parade', 'A', 'takada'], ['mahito', 'AC', 'nagi nitta'], ['event', 'A', 'arata takada nitta'], ['bridge', 'A', 'nitta arata'], ['bridge', 'B', 'eso kechizu'],
   ['shibuya', 'A', 'nitta arata ranta'], ['culling', 'ABC', 'kogane reggie hazenoki amai charles'], ['culling', 'A', 'arata nitta'], ['train', 'AC', 'kogane amai'], ['modulo1', 'BC', 'oski'], ['modulo2', 'ABC', 'oski'], ['modulo3', 'B', 'oski'],
 ]) for (const s of side) { const l = NODES[id].cast[s]; for (const w of L.split(' ')) if (!l.includes(w)) l.push(w); }
 // 本来只当对手的人，和你有了交情就不会再站到对面
@@ -36,10 +56,13 @@ for (const k of ['eso', 'kechizu', 'amai', 'hazenoki', 'reggie', 'charles', 'ran
 // 上场以后用哪几招，和对手的招一个写法，“你”是挨打的那个
 const PAL_MORE = {
   seimei: ['3五芒封|让五只式神把你围在中间，地上亮起了一个五芒星', '2纸蝶|让一群纸蝴蝶贴满了你的身子'], raikou: ['3斩鬼刀|拔出斩过鬼的刀，一刀劈开了你的防御', '2强弓|拉满一张强弓，一箭射穿了你的袖子'], kibi: ['2八卦阵|踩着唐土的步法，把你困在了阵里', '2符水|一碗符水泼在你身上，烫得你直往后退'],
-  musashi: ['3二刀|两把刀一长一短砍了过来，你挡住一把，另一把已经到了', '2木刀|一木刀敲在了你的手腕上'], masamune: ['3排枪|让铁炮队朝你放了一排枪', '2冲锋|带着马队从你身边冲了过去'], saitou: ['3左手突刺|压低身子一记突刺，刀尖扎进了你的肩膀', '2拔刀|拔出军刀，一刀砍在了你的胳膊上'],
+  musashi: ['3二刀|两把刀一长一短砍了过来，你挡住一把，另一把已经到了', '2木刀|一木刀敲在了你的手腕上'], masamune: ['3排枪|让铁炮队朝你放了一排枪', '2冲锋|带着马队从你身边冲了过去'], tsuna: ['3鬼切|两只手握着刀从头顶劈了下来，刀还没到，你的头发先断了一截', '2快马|骑着马从你身边冲过去，回手就是一刀'], kojiro: ['3燕返|长刀从下往上撩过来，你躲开了，刀又从上面落了下来', '2长刀|隔着三步远就砍到了你的胳膊'], yagyu: ['3无刀取|空着手迎上来，你的兵器已经到了他手里', '2后发先至|等你出手才出刀，刀却先到了'],
+  gheir: ['2推开|你的拳头停在他面前半寸，怎么都碰不着', '2小石子|弹出一颗石子，把你身后的墙打穿了'], zheir: ['3玉犬|黑白两只狗一前一后扑了上来', '2癞蛤蟆|影子里伸出一条长舌头，把你拽了个跟头'], tenkai: ['3真言|念出一句真言，你身上的咒力散掉了一半', '2念珠|念珠一颗一颗打在你的关节上'], kamoh: ['3方位符|八张符纸把你钉在了原地', '2式盘|转动式盘，你迈出去的脚又落回了原处'],
+  gojoM: ['3无下限|抬起一只手，你的攻击越来越慢，最后停在了半空', '2苍|你脚下的地面忽然往一处塌了过去'], zeninM: ['3影缚|影子漫过来缠住了你的脚踝', '2大蛇|一条大蛇从影子里钻出来咬住了你的肩膀'], zongjian: ['2缚令|展开一张盖了红印的纸，你的手脚跟着沉了下去', '2围捕|十几个术师同时从屋顶上跳了下来'], xuan: ['2异国咒文|念了一段没有人听过的经，你的耳朵里全是回声'],
+  saitou: ['3左手突刺|压低身子一记突刺，刀尖扎进了你的肩膀', '2拔刀|拔出军刀，一刀砍在了你的胳膊上'],
 };
 // 这些人不上场，只搭一把手
-const HAND_MORE = { kuroi: { guard: .5 }, nitta: { guard: .5 }, arata: { heal: .3 }, nagi: { weak: .5 }, tsumiki: { guard: .5 }, kogane: { weak: .5 }, takada: { rise: 1.4 }, shikibu: { guard: .5 }, sei: { weak: .5 }, yakumo: { guard: .5 } };
+const HAND_MORE = { cang: { weak: .4 }, guangming: { guard: .5 }, michi: { weak: .5 }, tsunen: { weak: .5 }, shami: { weak: .3 }, yisheng: { weak: .5 }, kanshou: { guard: .5 }, kuroi: { guard: .5 }, nitta: { guard: .5 }, arata: { heal: .3 }, nagi: { weak: .5 }, tsumiki: { guard: .5 }, kogane: { weak: .5 }, takada: { rise: 1.4 }, shikibu: { guard: .5 }, sei: { weak: .5 }, yakumo: { guard: .5 } };
 
 /* ---------- 更多种关系 ---------- */
 // side 是哪一边才有，junior 是要你比他强出一截才会有

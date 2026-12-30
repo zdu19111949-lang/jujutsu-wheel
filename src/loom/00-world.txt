@@ -1,0 +1,189 @@
+; 地方、人、数值、东西、情报。写法见 docs/loom.md
+; 地方：编号 名字 远近。0 就在城里，1 当天赶得到，2 路上要耗掉一个时段，3 要耗掉两个
+%places
+gong 宫里 0
+fang 坊里 0
+ta 佛塔 0
+zhai 长屋王的宅子 0
+bjia 藤原家 0
+nanba 难波 1
+dasi 东大寺 0
+zhicang 正仓院 0
+dazai 太宰府 3
+yamato 大和的山里 2
+dali 大内 0
+luo 罗生门 0
+qiao 一条戾桥 0
+chuan 船冈山 1
+yin 阴阳寮 0
+lu 芦屋的院子 1
+biei 比叡山 1
+dajiang 大江山 2
+gu 飞驒的山谷 2
+huijin 会津 3
+yu 宇治 1
+wai 京城外头 1
+chang 比武的场子 0
+jcheng 江户城 0
+jxia 江户的街上 0
+wbie 五条家的别院 0
+cbie 禅院家的别院 0
+kbie 加茂家的别院 0
+kyo 京都 2
+antu 安土城 2
+guan 关原 2
+scheng 仙台城 0
+sxia 仙台的城下町 0
+kuang 矿山 1
+yue 月浦的船坞 1
+hai 海边的村子 1
+yan 岩流岛 3
+miao 山里的破庙 0
+cun 雷打过的村子 1
+yi 驿站 1
+shang 上野的山 2
+si 宪伦的寺院 1
+kben 加茂本家 0
+kyom 京都的街上 0
+hengbin 横滨 2
+xiong 熊本 3
+tokyo 东京 0
+lu2 铁路上 1
+ku 忌库 0
+jian 总监部 0
+qian 浅草 0
+yucun 渔村 1
+tang 唐土 9
+; 人：编号 名字 住处 活在哪些年。后面写嘴紧的，知道什么都不会跟旁人说；写不跑腿的，托他办事他不会去
+%people
+tengen 天元 fang 600-9999 不跑腿
+kenjaku 羂索 yamato 600-9999 嘴紧 不跑腿
+gyoki 行基 fang 668-750
+kibi 吉备真备 gong 695-775
+xuan 玄昉 gong 690-760
+fusa 藤原房前 bjia 681-760
+muchi 藤原武智麻吕 bjia 680-760
+umakai 藤原宇合 bjia 694-760
+maro 藤原麻吕 bjia 695-760
+guang 藤原广嗣 dazai 715-760
+guangming 光明皇后 gong 701-760
+shomu 圣武天皇 gong 701-756
+moroe 橘诸兄 gong 684-757
+puti 菩提僊那 dasi 704-760
+cang 阿仓 fang 700-790
+dao 阿稻 yamato 735-800
+lan 蓝眼睛的孩子 yamato 744-810
+hoso 疱疮神 ta 737-9999
+nagaya 长屋王的怨灵 zhai 729-9999
+daozhen 菅原道真 gong 845-903
+sukuna 两面宿傩 gu 970-9999 嘴紧 不跑腿
+uraume 里梅 gu 975-9999 嘴紧 不跑腿
+yorozu 万 huijin 972-1020 不跑腿
+uro 乌鹭亨子 dali 965-1020
+ashiya 芦屋贞纲 lu 950-1020
+seimei 安倍晴明 yin 921-1005
+kamoh 贺茂光荣 yin 939-1015
+raikou 源赖光 dali 948-1021
+tsuna 渡边纲 dali 953-1025
+genshin 源信 biei 942-1017
+angel 天使 wai 975-1020
+michi 藤原道长 bjia 966-1027
+michik 藤原道兼 bjia 961-1027
+korech 藤原伊周 bjia 974-1010
+sei 清少纳言 dali 966-1025
+shikibu 紫式部 dali 970-1019
+genin 罗生门下的下人 luo 970-1040
+shuten 酒吞童子 dajiang 960-9999
+ibaraki 茨木童子 luo 965-9999
+gokyo 五虚将 dali 960-1020
+gojoE 五条家主 wbie 1570-1640 不跑腿
+zeninE 禅院家主 cbie 1565-1640 不跑腿
+gheir 五条家的小少爷 kyo 1594-1670 不跑腿
+zheir 禅院家的大小姐 kyo 1595-1670 不跑腿
+kamoE 加茂家主 kbie 1560-1630 不跑腿
+ieyasu 德川家康 jcheng 1543-1616
+tenkai 天海和尚 jcheng 1536-1643
+yagyu 柳生宗矩 jcheng 1571-1646
+musashi 宫本武藏 jxia 1584-1645
+masamune 伊达政宗 scheng 1567-1636 不跑腿
+ryu 石流龙 scheng 1575-1640
+tsunen 支仓常长 yue 1571-1622
+kojiro 佐佐木小次郎 yan 1585-1640
+kashimo 鹿紫云一 miao 1555-1626
+shonen 推荐信上的年轻人 miao 1605-1680
+maou 第六天魔王 antu 1582-9999
+muqin 九相图的母亲 si 1850-1935
+shami 寺里的小和尚 si 1858-1935
+kamoN1 加茂家主 kben 1820-1900 不跑腿
+kyi 宪伦的弟弟 kben 1848-1920
+gojoM 五条家主 kyom 1840-1910 不跑腿
+zeninM 禅院家主 kyom 1835-1905 不跑腿
+saitou 斋藤一 tokyo 1844-1915
+yakumo 小泉八云 hengbin 1850-1904
+yisheng 外国医生 hengbin 1845-1915
+zongjian 头一任总监 jian 1830-1905 不跑腿
+kanshou 忌库看守 ku 1850-1930 不跑腿
+; 数值：编号 名字 开头是多少。一路加减，最低 0，最高 20。后面带 ~ 的，隔上几十年会自己淡下去一半
+%gauges
+yi 疫病 5 ~
+yuan 怨气 4 ~
+chao 朝廷对术师的信任 4 ~
+jiao 天元的信徒 0
+bei 藤原北家的势力 3
+gui 大江山的鬼 3
+chou 五条家和禅院家的仇 4
+mu 幕府的戒心 3
+jia 加茂家的势力 3
+gui2 总监部的规矩 4
+jing 世人对缝合线的提防 0 ~
+yue 羂索手里的契约 0
+tian 天元还像人的地方 8
+%items
+jiu 神便鬼毒酒
+dan 童子切
+silu 天元讲法的寺录
+juan 天元讲法的密卷
+bi 开眼的那支笔
+ni 天逆鉾
+men0 狱门疆
+jar1 装着胀相的箱子
+jar2 装着坏相的箱子
+jar3 装着血涂的箱子
+zhi1 一根宿傩的手指
+; 情报：编号 for:讲给谁有用 短名 | 写给玩家看的整句话
+%intel
+boil for:gyoki,guangming 沟水传病的事 | 坊里的病是顺着东边那条沟里的水传开的。
+gate for:gyoki,kibi,moroe 有人领疫鬼进城的事 | 疫鬼不是自己进城的，那天夜里有人替它们开了罗城门。
+coffin for:gyoki,tengen,kibi 棺材和数数的事 | 疱疮神会落下一口棺材把人扣住，等它数到三，里面的人就没命了。
+seam for:tengen,gyoki,kibi,seimei,genshin,raikou,gojoE,zeninE,saitou,gojoM,zeninM,zongjian 缝合线的事 | 有个人能把脑子搬进别人的身体里接着活，换过的身体额头上都有一道缝合线。
+noage for:kenjaku,cang 天元不会死的事 | 天元不会死，却会一直老下去，老到头就不再是人了。
+star for:gyoki,kibi,guangming 星浆体的事 | 天元要靠和一个姑娘融为一体才能重新变回原样，姑娘自己并不愿意。
+blue for:kenjaku,tengen,seimei 蓝眼睛孩子的事 | 土师家有个孩子天生一双蓝眼睛，看得见咒力怎么走。
+back for:seimei,raikou,michi,genshin 疫病又回来的事 | 这一回的疫病和两百五十年前烧掉平城京的是同一个东西。
+arm for:tsuna,raikou,seimei 鬼要回来讨手臂的事 | 茨木童子会变成渡边纲的姨母上门，把那条手臂讨回去。
+wine for:raikou,seimei,michi,yorozu,uro 鬼毒酒的事 | 神便鬼毒酒放得倒鬼，也放得倒吃过人的人。
+shrine for:uro,ashiya,angel,seimei,gokyo 御厨子怎么躲的事 | 宿傩的斩击只认咒力，把身上的咒力收干净，或者撑开一个小圈子，就能多活一口气。
+scape for:uro,seimei,ashiya,sei 藤原家要找人顶罪的事 | 讨伐一败，藤原家就会把罪名推到乌鹭亨子头上。
+spy for:raikou,uro,gokyo,michi 队伍里有人报信的事 | 讨伐队的路线早就有人画成图，送到了里梅手上。
+body for:genshin,seimei,angel 源信尸身的事 | 羂索在等源信咽气，他要拿那具身体炼成一座活着的结界。
+deal for:uro,yorozu,seimei,genshin,angel 羂索签契约的事 | 羂索到处找快死的强人签契约，把他们做成咒物，等一千年以后再放出来。
+wan for:uraume,uro,michi 万想做什么的事 | 万打算在新尝祭那天当着所有人的面扑到宿傩身上。
+mako for:gojoE,gheir,kamoE 第十种影法的事 | 禅院家主的影子里还藏着第十种式神，谁都没有降伏过，叫出来就是同归于尽。
+plot for:gojoE,zeninE,ieyasu,yagyu 有人挑起比武的事 | 御前比武是有人在两家之间来回递话，一点一点挑起来的。
+tea for:gojoE,zeninE,yagyu 茶里有东西的事 | 比武前那场茶会，有一只碗里的茶不能喝。
+ship for:ieyasu,yagyu,tsunen 大船的事 | 伊达政宗造那艘大船，不光是为了做买卖。
+cargo for:masamune,tsunen,musashi 船上手指的事 | 大船的压舱石底下藏着一根宿傩的手指。
+sweet for:kenjaku,masamune 石流龙想要什么的事 | 石流龙这辈子什么都吃够了，只差一场打到尽兴的架。
+once for:musashi,ryu,shonen 幻兽琥珀的事 | 鹿紫云一真正的术式这辈子只能用一回，用完身体就垮了。
+list for:musashi,shonen,masamune 推荐信的事 | 写在羂索推荐信上的人，一个都没有活着回来。
+hands for:kyi,kamoN1,saitou 宪伦换了手的事 | 加茂宪伦从前是左撇子，去年大病一场以后改用了右手。
+baby for:gojoM,shami,yisheng 罐子里有心跳的事 | 宪伦的罐子里泡着的东西有心跳，隔着玻璃会跟着人转头。
+ledger for:gojoM,zeninM,zongjian,saitou 加茂家出钱的事 | 宪伦的寺院一直是加茂本家在出钱，账本就锁在家主的柜子里。
+route for:saitou,zongjian,kyi 押运路线的事 | 九只箱子的路线被人抄走了一份。
+mole for:zongjian,saitou,gojoM 总监部内鬼的事 | 总监部开张头一天，里头就坐着一个羂索的人。
+; 开头谁和谁处得来 &，谁和谁不对付 ^
+%friends
+tengen&gyoki tengen&kenjaku gyoki&guangming kibi&xuan moroe&kibi moroe&xuan guangming&shomu gyoki&cang fusa&muchi muchi&umakai umakai&maro guang^kibi guang^xuan nagaya^muchi nagaya^fusa nagaya^umakai nagaya^maro
+seimei^kamoh seimei&raikou raikou&tsuna seimei&michi raikou&michi michi^korech michi^michik uro^gokyo ashiya&uro ashiya&seimei sei^shikibu sukuna&uraume uraume^yorozu angel^sukuna shuten&ibaraki tsuna^ibaraki raikou^shuten genshin&seimei
+gojoE^zeninE gheir&zheir kamoE&ieyasu ieyasu&tenkai ieyasu&yagyu masamune&ryu masamune&tsunen musashi^kojiro ryu&tsunen musashi&shonen gheir&gojoE zheir&zeninE
+muqin&shami kamoN1&kyi gojoM^zeninM saitou&zongjian saitou&yakumo yakumo&yisheng kanshou&zongjian kamoN1^gojoM

@@ -7,6 +7,7 @@ const read = name => fs.readFileSync(name,'utf8');
 const names = fs.readdirSync('src').filter(n=>n.endsWith('.js')).sort();
 const pages = ['index.html','play.html','simulator.html'];
 const edits = require('./duel.json');
+const loom = require('./loom.cjs');
 const clean = line => line.replace(/[A-Za-z0-9+/=_-]{150,}/g,'[资源省略]').slice(0,220);
 function lookup(){
   if(!key)throw Error('find 关键词 [模块] 或 show 函数名 [模块] [偏移行数]');
@@ -51,16 +52,22 @@ function render(n,source,sim){
   return s;
 }
 function rebuild(write){
-  const changed=[], order=[];
+  const changed=[], order=[], woven=loom.blocks();
   for(const file of pages){
     const html=read(file),seen=[];
-    const next=html.replace(/(<script>\s*\/\* (\w+\.js) \*\/\n)([\s\S]*?)(<\/script>)/g,(_,start,n,old,end)=>{
+    let next=html.replace(/(<script>\s*\/\* (\w+\.js) \*\/\n)([\s\S]*?)(<\/script>)/g,(_,start,n,old,end)=>{
       if(seen.includes(n))throw Error(file+' 重复模块 '+n);
       seen.push(n);
       const body=render(n,read('src/'+n),file==='simulator.html');
       if(old!==body)console.log(file+' ← '+n);
       return start+body+end;
     });
+    // 推演文本整块换新，模拟器用不着
+    if(file!=='simulator.html'){
+      if(!/<!--loom-->[\s\S]*?<!--\/loom-->/.test(next))throw Error(file+' 缺少推演文本的位置');
+      const was=next;next=next.replace(/<!--loom-->[\s\S]*?<!--\/loom-->/,()=>'<!--loom-->\n'+woven+'\n<!--/loom-->');
+      if(was!==next)console.log(file+' ← 推演文本');
+    }
     if(!seen.length||!seen.includes('fight.js')||!seen.includes('ui.js'))throw Error(file+' 缺少模块');
     if(!order.length)order.push(...seen);
     if(order.join()!==seen.join())throw Error(file+' 模块顺序不一致');

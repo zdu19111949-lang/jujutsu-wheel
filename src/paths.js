@@ -222,7 +222,7 @@ const relicStep = c => { const g = c.ghosts[c.st.gh], w = 'ghost' + c.st.gh; ret
 /* ---------- 大战之前的准备 ---------- */
 function comingFoes(c) {
   const st = c.st, inPre = st.next === 'who' || st.next === 'month', at = st.i + (inPre ? 0 : 1), n = NODES[st.path[at]]; if (!n || n.pact || !n.ev) return null;
-  const T = tags(c), cnt = {}; for (const e of n.ev) if (e.foe && (!e.s || e.s.includes(st.side)) && fits(c, { ...e, lv: null }, T)) for (const f of e.foe) if (!(FOE[f].who && good(c, FOE[f].who))) cnt[f] = (cnt[f] || 0) + (e.big ? 3 : 1);
+  const T = tags(c), cnt = {}; for (const e of n.ev) if (e.foe && (!e.s || e.s.includes(st.side)) && fits(c, { ...e, lv: null }, T)) for (const f of e.foe) if (!(FOE[f].who && (good(c, FOE[f].who) || lmGone(c, FOE[f].who)))) cnt[f] = (cnt[f] || 0) + (e.big ? 3 : 1);
   const L = Object.keys(cnt).sort((a, b) => Math.abs(fpow(FOE[a]) - c.power - 1) - cnt[a] - (Math.abs(fpow(FOE[b]) - c.power - 1) - cnt[b])).slice(0, 5); return L.length ? { at, n, L } : null;
 }
 const prepFriends = c => castOf(c).filter(id => good(c, id) && !HAND[id] && !tiedUp(c, id));

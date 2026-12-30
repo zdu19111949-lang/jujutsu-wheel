@@ -81,15 +81,15 @@ const NET_DID = { dagon: 's4', haruta: 's3', kenjaku24: 'x4', yujiF: 'f2' }, SUK
 // 死灭回游只有古代术师的时候，这些人一直没有觉醒
 const HALF = new Set(['higuruma', 'takaba', 'amai']), HALF_FOE = new Set(['higuruma', 'amai', 'haba', 'hanyu', 'remi', 'takaba']);
 
-const webOn = c => !!c?.st?.web, netRec = (c, id) => c.st.web?.r[id], simmed = (c, id) => netRec(c, id)?.by === 'sim', netHalf = c => netRec(c, 'game')?.r === 'ok', netDead = (c, id) => !!c.st?.web?.dead?.[id];
+const webOn = c => !!c?.st?.web, netRec = (c, id) => c.st.web?.r[id], simmed = (c, id) => netRec(c, id)?.by === 'sim', netHalf = c => netRec(c, 'game')?.r === 'ok', netDead = (c, id) => !!c.st?.web?.dead?.[id] || lmGone(c, id);
 // 这件事眼下算哪一种结果：ok 是变了，no 是照原著
 const netR = (c, id) => netRec(c, id)?.r || (LIFE[id] && lifeOk(c, id) || id === 'gojo' && flagged(c, 'gojofree') ? 'ok' : 'no');
 const netRoll = c => ((c.st.seed = (c.st.seed * 1103515245 + 12345) >>> 0) >>> 8) / 16777216;
-const netOdds = (c, e, x = 0) => { if (!e.p) return 0; let l = Math.log(e.p / (1 - e.p)) + x; for (const k in e.m || {}) if (netR(c, k) === 'ok') l += e.m[k]; return clamp(1 / (1 + Math.exp(-l)), .005, .95); };
+const netOdds = (c, e, x = 0) => { if (!e.p) return 0; let l = Math.log(e.p / (1 - e.p)) + x; for (const k in e.m || {}) if (netR(c, k) === 'ok') l += e.m[k]; l += lmShift(c, e.id); return clamp(1 / (1 + Math.exp(-l)), .005, .95); };
 // 是哪几件事推着它走到这一步的。照原著走的那些，原因也是照原著走的
 function netWhy(c, e, r) {
   const M = e.m || {}, W = (e.w || []).filter(k => r === 'no' || netR(c, k) === 'ok');
-  return [...new Set([...W, ...Object.keys(M).filter(k => netR(c, k) === 'ok' ? (M[k] > 0) === (r === 'ok') : r === 'no' && M[k] > .9)])].filter(k => netRec(c, k));
+  return [...[...new Set([...W, ...Object.keys(M).filter(k => netR(c, k) === 'ok' ? (M[k] > 0) === (r === 'ok') : r === 'no' && M[k] > .9)])].filter(k => netRec(c, k)), ...lmShiftWhy(c, e.id, r === 'ok').map(x => '@' + x)];
 }
 function netPut(c, id, r, by, x = {}) {
   const st = c.st, e = NETS[id]; if (!e || st.web.r[id]) return; const n = st.path[st.i], why = netWhy(c, e, r);
@@ -102,7 +102,7 @@ function netLife(c, id, r) {
   if (F.tag) st.tags.add('f:' + F.tag); if (FLAG_ID[F.flag]) st.tags.add('f:' + FLAG_ID[F.flag]);
   if (F.also && !st.life[F.also]) st.life[F.also] = 'ok';
 }
-const netLive = (c, F) => { const st = c.st; return !(F.brain && noBrain(c)) && !(F.game && st.calm) && !F.not?.some(x => st.seen['won_' + x]) && !F.saw?.some(x => st.seen['ev_' + x]) && (!F.if || F.if(c)); };
+const netLive = (c, F) => { const st = c.st; return !(lmAway(c, F) && !lmNet(c, F.id)) && !(F.brain && noBrain(c)) && !(F.game && st.calm) && !F.not?.some(x => st.seen['won_' + x]) && !F.saw?.some(x => st.seen['ev_' + x]) && (!F.if || F.if(c)); };
 const evWon = (c, id) => !!c.st.seen['won_' + id], evTook = (c, id) => !!c.st.seen['ev_' + id];
 
 // 一个节点的事办完了，没人管的都在这里算。L 是刚才摆在你面前的那几个人，他们的下场当场就知道
@@ -126,6 +126,7 @@ function netSettle(c, L = []) {
 // 算一件事，返回 [结果, 换一种说法, 谁办的]。没有这回事就返回空
 function netCase(c, e, tried) {
   const st = c.st, id = e.id, B = noBrain(c), go = x => netRoll(c) < netOdds(c, e, x) ? 'ok' : 'no';
+  { const z = lmNet(c, id); if (z) return z; }
   if (NET_ALT[id]) { const a = NET_ALT[id](c); if (a) return a; }
   if (id === 'kbody') { if (B) return null; const o = ['geto', 'getoD', 'body'].some(k => netR(c, k) === 'ok') || evWon(c, 'h6'); if (o) st.tags.add('f:getobody'); return [o ? 'ok' : 'no', '']; }
   if (id === 'gojo') { if (evWon(c, 's11')) return ['no']; return [go(evTook(c, 's11') ? .5 : 0)]; }
@@ -163,6 +164,7 @@ function netTold(c, id) {
   return st.side === 'A' ? a + (f ? '五条悟在外面到处找羂索，结界里的事交给了你们。' : w ? '总监部又重新判了虎杖悠仁死刑。' : '') : h ? '羂索发动了死灭回游。日本多出十个结界，进去的都是受肉的古代术师，杀一个五分。' : '';
 }
 const NET_EV = {
+  t2: c => netFree(c) && { d: '涩谷塌了半个区，总监部急着找人顶罪。五条悟先去了一趟总监部，走廊里的惨叫一间一间靠近，最后停在你的门外。' },
   s7: c => netR(c, 'kbody') === 'ok' && { d: '狱门疆已经咬住了五条悟，四根肉柱正往中间合拢。额头有缝合线的男人挡在站台中央，后面是几百个改造人。', win: '狱门疆在合拢之前被你打飞了出去。五条悟活动了一下脖子，抬手把满站台的改造人都压在了地上，额头有缝合线的男人已经退到了隧道口。' },
   c1: c => netHalf(c) && { d: '东京第1结界里，雷吉·史达带着手下到处收点数。你一落地就有人冲了过来。', rel: undefined },
   c9: c => netWanted(c) ? null : 0, c11: c => netHalf(c) ? 0 : null,
@@ -171,11 +173,16 @@ const NET_EV = {
 };
 const netOut = (c, id) => netDead(c, id) || netHalf(c) && HALF.has(id);
 function netEvs(c, L) {
-  return L.flatMap(e => { const x = NET_EV[e.id]?.(c); if (x === 0) return []; const n = { ...e, ...(x || {}) }; if (n.foe) { const k = n.foe.filter(f => !(netHalf(c) && HALF_FOE.has(f)) && !netDead(c, FOE[f].who)); if (!k.length) return []; n.foe = k; } return [netAlly(c, n)]; });
+  return L.flatMap(e => { const x = NET_EV[e.id]?.(c), z = lmEvent(c, e.id); if (x === 0 || z === 0) return []; const n = { ...e, ...(z || {}), ...(x || {}) }; if (n.foe) { const k = n.foe.filter(f => !(netHalf(c) && HALF_FOE.has(f)) && !netDead(c, FOE[f].who)); if (!k.length) return []; n.foe = k; } return [netAlly(c, n)]; });
 }
 const netAlly = (c, e) => e.ally?.some(id => netOut(c, id)) ? { ...e, ally: e.ally.filter(id => !netOut(c, id)) } : e;
 // 日车宽见没有觉醒或者已经死了，排在那个位置上的换成秤金次
-const netQueue = (c, L) => webOn(c) && netOut(c, 'higuruma') ? L.map(q => { const o = q.id === 'x1c' ? { ...q, ...CALM.x1c, e: { ...q.e, ...CALM.x1c.e } } : q; return { ...o, e: netAlly(c, o.e) }; }) : L;
+const netQueue = (c, L) => { if (!webOn(c)) return L; const h = netOut(c, 'higuruma'), k = !c.st.calm && netOut(c, 'kashimo'); return !h && !k ? L : L.map(q => { const X = h && q.id === 'x1c' ? CALM.x1c : k && NO_KASH[q.id], o = X ? { ...q, ...X, e: { ...q.e, ...X.e } } : q; return { ...o, e: netAlly(c, o.e) }; }); };
+// 鹿紫云一四百年前没有签字，排在那个位置上的换成日下部笃也
+const NO_KASH = {
+  x1a: { e: { ally: ['kusakabe'], d: '五条悟倒在了街道中间。日下部笃也正不情不愿地往前走，你先他一步跳了下去。宿傩身上还带着茈留下的伤，少了一条手臂。', win: '日下部笃也把棒棒糖的棍子吐在地上，说早知道这样他就不来了。宿傩从伏黑惠身上一片片剥落下来，化成了黑灰。' } },
+  x1: { n: '接在日下部笃也后面', say: '五条悟和日下部笃也都已经打过了，他刚换回原身。', e: { d: '五条悟倒下之后，日下部笃也叼着棒棒糖走了上去，拿简易领域硬扛了四刀，让人拖了回来。宿傩活动着新长出来的四条手臂，脚下的新宿已经是一片平地，他抬头看向了你。' } },
+};
 
 /* ---------- 给界面用的 ---------- */
 // 你现在知道哪些事：当场看见的，走到后面听说的，故事结束以后全部知道

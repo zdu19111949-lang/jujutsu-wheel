@@ -6,6 +6,7 @@
 - `main`：**给玩家的版本**（GitHub Pages，朋友在玩）。版本 v1.1。
 - `grok-handoff`（本分支）：**作者自己玩的最新版**，比 main 多很多改动，还没发给玩家。
 - `netlify`：很旧的版本，作者没点头不要动。
+- `v1.3-web`：网状叙事，从 `v1.2-battle` 开出来，还没发给玩家。先看 `PROGRESS.md` 和 `docs/loom.md`。
 
 ## 作者定的规矩
 - 改动先只给他自己玩，**他明确说要发给玩家时**才动 main；那时升版本号（`src/ui.js` 里的 `PATCH_NOTES`）并写公告。
