@@ -555,6 +555,14 @@ test('避险只推荐能减少直伤的免费移动，不改动原局',()=>{
  assert(fieldSteps(f).some(m=>m.cell===o.cell&&!m.ap.cost&&m.walk==='me'));
  f.apCharge={};assert.equal(saferStep(K,f,rows),undefined)
 });
+test('同一轮再次熔断还能修脑，按钮状态和实际出手一致',()=>{
+ const {c,f}=duel('nanami','shrine',12);
+ f.ce=f.ceM;f.burn=2;doMove(c,'fix');assert.equal(f.burn,0);
+ const round=f.r;f.burn=2;let K=kit(c);
+ assert.equal(block(K,f,K.on.fix),'');assert.equal(apBlock(K,f,K.on.fix),'');
+ doMove(c,'fix');assert.equal(f.r,round);assert.equal(f.burn,0);assert.equal(f.fix,2);
+ f.burn=2;f.fix=K.fixN;K=kit(c);assert(block(K,f,K.on.fix));
+});
 console.log(count+' checks');
 })();
 };

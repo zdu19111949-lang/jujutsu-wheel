@@ -543,7 +543,8 @@ function apBlock(K, f, o) {
   if (!a.route) return '去路受阻';
   if (a.walk>walkAllowance(f,f)) return '还需靠近'+(a.walk-walkAllowance(f,f))+'格';
   if (a.walk && pinnedHere(f,f)) return '被束缚';
-  if (!a.cost && f.apZero?.[o.id] === f.r) return '本轮已用';
+  // 修脑每次都得先熔断，次数和咒力另有上限，同一轮再熔断可以再修
+  if (!a.cost && o.id !== 'fix' && f.apZero?.[o.id] === f.r) return '本轮已用';
   if (a.charge) return apLeft(f) < 6 ? '需6点起蓄' : '';
   return a.cost > apLeft(f) ? '差' + (a.cost - apLeft(f)) + '点' : '';
 }
@@ -1110,7 +1111,7 @@ function block(K, f, o) {
   if(o.inv && domRival(K,f)<0)return '-';
   const u = aimAt(f); if (o.vow) return vowBlock(K, f, o) || apBlock(K,f,o); if ((o.heal || o.aid) && !o.help && sworn(f, 'heal')) return '立了束缚'; if (o.dom && sworn(f, 'dom')) return '立了束缚';
   if (o.tool !== undefined && (o.bad || f.broke?.includes(o.tool))) return '破损了';
-  if (o.id === 'fix') return !f.burn ? '-' : f.fix >= K.fixN ? '脑子修不动了' : price(f, o) > f.ce ? '咒力不够' : '';
+  if (o.id === 'fix') return !f.burn ? '-' : f.fix >= K.fixN ? '脑子修不动了' : price(f, o) > f.ce ? '咒力不够' : apBlock(K, f, o);
   if (o.aid && aidWho(f) < 0) return '-';
   if (o.holy && !CURSED.has(u.id)) return foesUp(f).some(i => CURSED.has(f.foes[i].id)) ? '只对咒灵有用' : '-';
   if (o.join && (f.fused?.includes(o.join) || SK[o.join]?.fuse?.some(m => f.fused?.includes(m)))) return '嵌合掉了';

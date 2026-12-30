@@ -7197,7 +7197,8 @@ function apBlock(K, f, o) {
   if (!a.route) return '去路受阻';
   if (a.walk>walkAllowance(f,f)) return '还需靠近'+(a.walk-walkAllowance(f,f))+'格';
   if (a.walk && pinnedHere(f,f)) return '被束缚';
-  if (!a.cost && f.apZero?.[o.id] === f.r) return '本轮已用';
+  // 修脑每次都得先熔断，次数和咒力另有上限，同一轮再熔断可以再修
+  if (!a.cost && o.id !== 'fix' && f.apZero?.[o.id] === f.r) return '本轮已用';
   if (a.charge) return apLeft(f) < 6 ? '需6点起蓄' : '';
   return a.cost > apLeft(f) ? '差' + (a.cost - apLeft(f)) + '点' : '';
 }
@@ -7764,7 +7765,7 @@ function block(K, f, o) {
   if(o.inv && domRival(K,f)<0)return '-';
   const u = aimAt(f); if (o.vow) return vowBlock(K, f, o) || apBlock(K,f,o); if ((o.heal || o.aid) && !o.help && sworn(f, 'heal')) return '立了束缚'; if (o.dom && sworn(f, 'dom')) return '立了束缚';
   if (o.tool !== undefined && (o.bad || f.broke?.includes(o.tool))) return '破损了';
-  if (o.id === 'fix') return !f.burn ? '-' : f.fix >= K.fixN ? '脑子修不动了' : price(f, o) > f.ce ? '咒力不够' : '';
+  if (o.id === 'fix') return !f.burn ? '-' : f.fix >= K.fixN ? '脑子修不动了' : price(f, o) > f.ce ? '咒力不够' : apBlock(K, f, o);
   if (o.aid && aidWho(f) < 0) return '-';
   if (o.holy && !CURSED.has(u.id)) return foesUp(f).some(i => CURSED.has(f.foes[i].id)) ? '只对咒灵有用' : '-';
   if (o.join && (f.fused?.includes(o.join) || SK[o.join]?.fuse?.some(m => f.fused?.includes(m)))) return '嵌合掉了';
@@ -10067,6 +10068,8 @@ let now, segs = [], rim = BONE, ang = 0, phase = 'ready', raf = 0, timer = 0, ju
 // 点醒开始界面那只眼睛挑好的术式，只管一局。这一局已经转过术式的话，先记着留给下一局
 const nextWish = { get() { try { return localStorage.getItem('jujutsu-wish') || ''; } catch { return ''; } }, set(v) { try { v ? localStorage.setItem('jujutsu-wish', v) : localStorage.removeItem('jujutsu-wish'); } catch {} }, take() { const v = this.get() || (!S.on && now?.c && now.c.tier === undefined ? S.wish : '') || undefined; this.set(''); return v; } };
 const redo = () => { newChar.boon = S.on ? null : S.boon; newChar.wish = S.on ? '' : S.wish || ''; return now = replay(S.base, S.picks, S.on); };
+// 记下一步再重放。这一步要是走不通就撤掉，局面留在原处，后面的操作不会跟着堵死
+const advance = id => { S.picks.push(id); try { redo(); } catch (e) { S.picks.pop(); throw e; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 // 记录太大就从最早的丢起，免得浏览器存不下
 // 剧情里每走一步都把整个角色存一份，下一步从这里接着走
@@ -10207,7 +10210,7 @@ function land(st, s, o, own) {
   const had = now.c.st?.flags.length || 0, at = now.c.log.length, more = !own && linked(st), t = o.t || 5;
   undo = own ? null : { base: S.base, picks: [...S.picks], luck: { ...S.luck }, title: st.title };
   if (!S.on && st.stat && st.key !== 'over' && S.luck) { if (S.luck.trim > 0) S.luck.trim--; if (S.luck.bias > 0) S.luck.bias--; }
-  S.picks.push(own ? '!' + o.id : o.id); last = st.key; redo(); if (!now.step) undo = null;
+  advance(own ? '!' + o.id : o.id); last = st.key; if (!now.step) undo = null;
   const c = now.c, next = now.step, l = S.on ? null : c.log[at], tail = c.log[c.log.length - 1];
   if (!next) S.on ? sealTale() : sealHero();
   keep(); if (st.key === 'era') place(); set('done'); landed = performance.now(); mark1(s); panel(); paint(c, st); realm(); clearTimeout(land.t); land.t = setTimeout(prep, 90);
@@ -11013,7 +11016,7 @@ function choose(id) {
   deck.placing=null;
   if(now.c.st.fight.chooseRecall&&!now.step.pick.some(o=>o.id===id))return;
   const from = mark(now.c.st.fight); clearTimeout(timer);
-  S.picks.push('!' + id); redo(); last = 'act'; keep(); perform(from, now.c.st.fight.log);
+  advance('!' + id); last = 'act'; keep(); perform(from, now.c.st.fight.log);
 }
 // 打到一半要转盘才有结果的事，领域对抗和退魔之剑。两边的眼睛让开，盘立在中间自己转，转完接着演
 function bout() {
@@ -11022,12 +11025,12 @@ function bout() {
   $('ask').textContent = st.title; word(st.title, 8); say([{ t: st.ask }]); $('go').textContent = '转'; timer = setTimeout(() => spin(), 350 * pace());
 }
 function ruled(st, s, o) {
-  S.picks.push(o.id); last = 'bout'; redo(); keep(); set('done'); landed = performance.now(); mark1(s); $('hub').style.color = iris(o.t);
+  advance(o.id); last = 'bout'; keep(); set('done'); landed = performance.now(); mark1(s); $('hub').style.color = iris(o.t);
   $('ask').textContent = `${st.title}，概率 ${pct(s.size)}`; word(o.n, o.t); $('sr').textContent = o.n; $('go').textContent = o.id === 'slay' ? '接着看' : '接着打';
   timer = setTimeout(() => perform(now.c.st.fight.s0, now.c.st.fight.log), 950 * pace());
 }
 const anyOf = L => { let r = roll() * sum(L.map(o => o.w)); return L.find(o => (r -= o.w) < 0) || L[L.length - 1]; };
-function finishFight() { clearTimeout(timer); for (let i = 0; i < 300 && ['act', 'bout'].includes(now.step?.key); i++) { S.picks.push(now.step.key === 'bout' ? anyOf(now.step.list).id : '!' + now.step.best()); redo(); } last = 'act'; keep(); curtain(); }
+function finishFight() { clearTimeout(timer); for (let i = 0; i < 300 && ['act', 'bout'].includes(now.step?.key); i++) { advance(now.step.key === 'bout' ? anyOf(now.step.list).id : '!' + now.step.best()); } last = 'act'; keep(); curtain(); }
 // 把刚才这一步里发生的事一件一件演出来
 function perform(from, log) {
   jump = false; chained = false; $('cast').className = ''; last = 'act'; view = { ...from }; focus = -1; set('play'); document.documentElement.classList.add('brawl'); panel(); paint(now.c); realm(!log.length); fall();
@@ -11237,7 +11240,7 @@ function begin() {
   const G = pickGhosts(PAST, S.id); S.base = { ...S.hero, ...(G.length ? { ghosts: G } : {}), web: S.net === 0 ? 0 : S.picks.length + 1 }; S.picks = []; S.on = true; last = ''; chained = false; $('hist').open = false; redo(); card(); }
 // 换时间节点：帐整个落下来，写上这一章的名字
 function card() {
-  S.picks.push('go'); last = 'turn'; chained = false; redo(); S.base = snap(now.c); S.picks = []; keep(); landed = performance.now();
+  advance('go'); last = 'turn'; chained = false; S.base = snap(now.c); S.picks = []; keep(); landed = performance.now();
   title(now.c.st.say); if (S.auto) timer = setTimeout(press, pause());
 }
 function title(text) {
@@ -11573,7 +11576,13 @@ function field(c, f, v) {
   if (v.wild) $('e-w').style.color = '#A7A9B8'; $('stage').classList.toggle('third', !!v.wild);
   box.className = `f${k} p${P.length}`; $('stage').classList.toggle('team', P.length > 0); $('stage').classList.toggle('mob', k > 1); document.documentElement.classList.toggle('crowd', k > 1 || P.length > 0);
   A.forEach(i => { $('e-f' + i).style.color = iris(foeGrade(f.foes[i].id), f.foes[i].id); }); P.forEach(i => $('e-p' + i).style.color = iris(gradeOf(f.pals[i].lv), f.pals[i].id));
-  A.forEach(i => dress($('e-f' + i), f.foes[i].id)); P.forEach(i => dress($('e-p' + i), f.pals[i].id === 'k_dog' ? (v.pals[i].nm || f.pals[i].nm).includes('浑') ? faceOf('k_dog_h') ? 'k_dog_h' : 'k_dog_b' : f.pals[i].dog === 'b' ? 'k_dog_b' : 'k_dog' : f.pals[i].id)); if (v.wild) dress($('e-w'), 'mahoraga'); dress($('e-me'), 'me'); form(); requestAnimationFrame(form);
+  A.forEach(i => dress($('e-f' + i), f.foes[i].id)); P.forEach(i => dress($('e-p' + i), f.pals[i].id === 'k_dog' ? (v.pals[i].nm || f.pals[i].nm).includes('浑') ? faceOf('k_dog_h') ? 'k_dog_h' : 'k_dog_b' : f.pals[i].dog === 'b' ? 'k_dog_b' : 'k_dog' : f.pals[i].id)); if (v.wild) dress($('e-w'), 'mahoraga'); dress($('e-me'), 'me'); 
+  // 刚插进来的头像直接落在格子上，不从默认位置滑过去，出场特效才量得到真正的落点
+  const placed = [...box.querySelectorAll('.foe,.pal,.wild')];
+  for (const u of placed) u.style.transition = 'none';
+  form(); box.getBoundingClientRect();
+  for (const u of placed) u.style.transition = '';
+  requestAnimationFrame(form);
 }
 // 没选中的先选中，选中的再点一下就翻开他的面板。队友也点得开
 $('duo').onclick = e => { const u = e.target.closest('.unit'); if (!u || phase !== 'pick') return; const f = now.c.st?.fight; if (!f) return; if (u.dataset.at !== undefined) { const i = +u.dataset.at; if (!(f.foes[i]?.hp > 0)) return; return f.at === i ? unitPage(i) : aimAtFoe(i); } if (u.dataset.pal !== undefined) return unitPage(+u.dataset.pal, 1); if (u.classList.contains('me')) buffPage(); };
