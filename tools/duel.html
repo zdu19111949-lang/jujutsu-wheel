@@ -1,0 +1,131 @@
+<style>
+#simArena{position:fixed;inset:0;z-index:99999;overflow:auto;color:#f7f5ff;background:radial-gradient(ellipse at 20% 0,#292049,transparent 52%),radial-gradient(ellipse at 90% 30%,#391b26,transparent 47%),#0c0c14;font:15px/1.5 system-ui,sans-serif;text-align:left;color-scheme:dark}
+#simArena *{box-sizing:border-box}
+#simArena .wrap{width:min(900px,96%);margin:auto;padding:clamp(12px,3vh,36px) 8px 30px}
+#simArena header,#simArena .row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#simArena header{font-size:24px;font-weight:900;letter-spacing:2px}
+#simArena small,#simArena label{font-size:13px;color:#c5bfd9;letter-spacing:0}
+#simArena .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;padding:12px 0;font-weight:800;font-size:18px}
+#simArena .top img{display:block;width:clamp(76px,13vh,132px);margin:0 auto 6px;border-radius:50%;box-shadow:0 0 35px #9778ff55;outline:2px solid #bbacff}
+#simArena .top img#oppPic{outline-color:#ff8c84;box-shadow:0 0 35px #ff565655}
+#simArena em{font:italic 900 40px Georgia;color:#eee3c1}
+#simArena .panel{padding:14px;border:1px solid #ffffff20;border-radius:15px;background:#1a1926cc;margin:10px 0}
+#simArena button,#simArena select{border:1px solid #ffffff24;border-radius:9px;background:#282635;color:#efebff;cursor:pointer;padding:7px 10px;font:600 13px system-ui;min-height:34px;box-shadow:none;letter-spacing:0}
+#simArena select{display:block;width:100%;font-size:15px;margin-top:4px}
+#simArena .opts{display:grid;grid-template-columns:1.3fr 1fr 1.2fr;gap:8px}
+#simArena .tiles{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:10px}
+#simArena .tiles button{padding:6px 0;font-size:13px;background:#11111b;color:#bebacd;min-width:0;white-space:nowrap}
+#simArena .tiles img{width:78%;max-width:52px;display:block;margin:0 auto 4px;opacity:.65}
+#simArena button[aria-pressed=true]{border-color:#bba4ff;background:#43316d;color:white}
+#simArena #enemies button[aria-pressed=true]{border-color:#ff978c;background:#642d38}
+#simArena button[aria-pressed=true] img,#simArena button:hover img{opacity:1}
+#simArena button:hover{border-color:#e5ddff;filter:brightness(1.15)}
+#simArena input{accent-color:#ae89ff;vertical-align:middle}
+#simArena .launch{width:100%;background:#d6c7ff;color:#1c1039;font-size:18px;padding:13px;letter-spacing:3px}
+#simArena .foot{position:sticky;bottom:0;padding:8px 0;background:linear-gradient(transparent,#0c0c14 75%)}
+#simArena #score{text-align:center;padding:22px;font-size:18px}
+#simArena #score strong{display:block;font-size:38px;color:#e6d3ff}
+#simArena[hidden],#simArena [hidden],#b-past,#b-odds,#b-net,#b-face,#b-mode,#ver{display:none!important}
+@media(max-width:720px){#simArena .tiles{grid-template-columns:repeat(5,1fr)}#simArena .panel{padding:10px}#simArena .tiles button{font-size:11px}#simArena button,#simArena select{padding:6px 4px;font-size:12px}#simArena .top{font-size:16px}#simArena .tiles img{max-width:40px}}
+</style>
+<style>/* 自由对战 · 印刷网点与对页 */
+body #simArena{--paper:#f4efdf;--cinnabar:#fa4434;--border:#454343;--display:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;color:var(--paper);background:linear-gradient(115deg,transparent 45%,#080809a1 90%),radial-gradient(#ece0c410 .8px,transparent 1px) 0 0/5px 5px,#101011;scroll-padding-block:16px 90px}
+#simArena .wrap{width:min(1000px,100%);padding:calc(18px + env(safe-area-inset-top)) clamp(12px,3vw,30px) 12px}
+#simArena header{position:relative;display:flex;flex-wrap:nowrap;font:900 clamp(23px,4vw,34px)/1.25 var(--display);letter-spacing:.06em;padding:0 0 13px;border-bottom:2px solid var(--paper)}
+#simArena header .inkTitle{display:flex;align-items:center;gap:10px;white-space:nowrap}
+#simArena header svg{width:1.38em;height:1.38em;transform:rotate(-6deg)}
+#simArena header small{font:700 12px/1.3 system-ui;letter-spacing:.09em;text-align:right;color:#ccc4b6}
+#simArena header small span{display:block;color:var(--cinnabar);font:bold 12px/1.5 monospace;letter-spacing:.16em}
+#simArena .top{position:relative;isolation:isolate;overflow:hidden;padding:17px 0 13px;border-bottom:3px solid var(--paper);background:#15171b}
+#simArena .top::before,#simArena .top::after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none}
+#simArena .top::before{background:repeating-conic-gradient(from 90deg at 52% 55%,#0000 0 1.9deg,#05040770 2deg 2.3deg,#0000 2.4deg 3.3deg),radial-gradient(#08080877 1px,transparent 1.2px) 0 0/5px 5px,linear-gradient(114deg,#233943,#15212b 48%,#731b18 48%,#351313)}
+#simArena .top::after{inset:0 auto 0 50%;width:clamp(42px,7vw,78px);transform:translateX(-50%) skew(-22deg);background:var(--paper);clip-path:polygon(35% 0,85% 0,68% 31%,87% 14%,52% 73%,59% 67%,44% 100%,15% 100%,29% 77%,10% 92%,38% 41%,18% 62%);z-index:-1}
+#simArena .top>div{position:relative;display:grid;justify-items:center;min-width:0;gap:7px}
+#simArena .top img,#simArena .top img#oppPic{width:clamp(78px,13svh,128px);margin:0;outline:1.5px solid #eee3cc;outline-offset:3px;box-shadow:0 0 0 3px #0c0c0d,0 0 0 7px #09090a88;object-fit:contain}
+#simArena .top>div span{position:relative;background:var(--paper);color:#121212;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);padding:2px 19px;font:900 clamp(16px,2vw,21px)/1.5 var(--display);letter-spacing:.09em;transform:rotate(-2deg)}
+#simArena .top>div:last-child span{transform:rotate(2deg)}
+#simArena .top em{font:900 clamp(24px,4vw,39px)/1 var(--display);color:var(--paper);padding:.26em .3em .34em;background:#b4201b;border:2px solid #f8503d;outline:3px solid #0c0b0b;transform:rotate(-9deg);box-shadow:inset 0 0 0 2px #991914,inset 0 0 0 3px #ffafa0;letter-spacing:0}
+#simArena .panel,#simArena .opts{border:none;border-bottom:1px solid var(--border);border-radius:0;background:#131314;padding:14px 10px;margin:0}
+#simArena .opts{background:var(--paper);color:#1e1b18;gap:12px}
+#simArena .opts label{min-width:0;color:#4c433c;font-weight:700}
+#simArena button,#simArena select,#simArena #sceneCards article{border-radius:1px;border-color:#544f49;background:#232222;color:var(--paper);min-width:0}
+#simArena button,#simArena select{min-height:38px;font-weight:650}
+#simArena select{font-size:15px}
+#simArena .opts select{color:#161514;background:#fffdf6;border:1px solid #aca698;border-bottom:2px solid #332d28;color-scheme:light;font-weight:800}
+#simArena select:disabled{opacity:.62}
+#simArena :is(button,select,summary):focus-visible{outline:2px solid #ffd35e;outline-offset:2px}
+#simArena .panel b{font:900 17px/1.5 var(--display);letter-spacing:.045em;color:var(--paper)}
+#simArena .panel b::before{display:inline-block;content:"";width:6px;height:1em;transform:skew(-13deg);margin-right:9px;background:var(--cinnabar);vertical-align:-.13em}
+#simArena .panel :is(label,small),#simArena #tip,#simArena #sceneBook small{color:#bfb9ae;line-height:1.6}
+#simArena #profile output{color:#ead0a3;font:700 13px/1.55 system-ui}
+#simArena #profile #axesGrid label{color:#d4cfc4;font-weight:600}
+#simArena #axesGrid i{background:linear-gradient(90deg,#d8c19d var(--level),#3c3833 var(--level));border-radius:0}
+#simArena #profile #axesGrid select{font-size:14px;background:#1c1c1d}
+#simArena .tiles{gap:6px}
+#simArena .tiles button{position:relative;background:#19191a;color:#c1bdb4;border:1px solid #3e3b38;line-height:1.4;padding:7px 0 5px;font-weight:600;white-space:normal;overflow-wrap:anywhere}
+#simArena .tiles img{opacity:.85;filter:grayscale(.55);width:74%;margin-bottom:5px}
+#simArena .tiles button[aria-pressed=true]{color:#fff7df;background:linear-gradient(120deg,#2c444b,#192326);border-color:#7eb7bd}
+#simArena #enemies button[aria-pressed=true]{border-color:#fc6251;background:linear-gradient(130deg,#74211c,#321615)}
+#simArena .tiles button[aria-pressed=true]::after{content:"";position:absolute;right:0;top:0;background:#9cd9d5;width:13px;height:13px;clip-path:polygon(0 0,100% 0,100% 100%)}
+#simArena #enemies button[aria-pressed=true]::after{background:#ff6351}
+#simArena .tiles button:is([aria-pressed=true],:hover) img{filter:none;opacity:1}
+#simArena input{accent-color:#df392c}
+#simArena :is(#tip,#sceneIntro){display:block;margin:8px 0 0}
+#simArena #sceneBook summary{color:var(--paper)}
+#simArena #score strong{color:var(--paper);font-family:var(--display)}
+#simArena .foot{z-index:4;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#101011 20%)}
+#simArena .launch{position:relative;border:none;border-radius:0;background:linear-gradient(110deg,transparent 80%,#3100001a 80% 83%,transparent 83% 84%,#3100001a 84% 85%,transparent 85%),#ce2c21;color:#fff8ec;font:900 21px/1.3 var(--display);letter-spacing:.2em;min-height:52px;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);box-shadow:inset 0 1px #ff8575,inset 0 -4px #901912}
+#simArena .launch::after{content:"»";position:absolute;right:18px;font:700 26px/1 Georgia}
+@media(max-width:720px){
+ #simArena .wrap{padding-top:calc(12px + env(safe-area-inset-top))}
+ #simArena .panel,#simArena .opts{padding:12px 6px}
+ #simArena .opts{gap:5px;grid-template-columns:1.28fr .95fr 1.15fr}
+ #simArena .opts select{font-size:13px;padding:5px 2px}
+ #simArena .tiles button{font-size:12px}
+ #simArena .panel .row button{font-size:12px;padding:5px 7px}
+ #simArena .top img,#simArena .top img#oppPic{width:clamp(72px,21vw,100px)}
+ #simArena header small{font-size:11px}
+ #simArena .top>div span{padding:2px 12px;letter-spacing:0}
+}
+</style>
+<div id="simArena"><div class="wrap">
+<header><div class="inkTitle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#db3426" d="M2 2L46 1 47 46 1 47Z"/><path d="M4 24Q24 3 44 24Q24 45 4 24Z" fill="#f8eddd"/><path d="M10 9L14 17M24 6V14M38 9L34 17M10 39L14 31M24 42V34M38 39L34 31" stroke="#161311" stroke-width="3"/><circle cx="24" cy="24" r="10" fill="#151313"/><circle cx="24" cy="24" r="5" fill="#d93222"/><circle cx="22" cy="22" r="2" fill="#fff"/></svg>对战模拟器</div><small>自由对战<span>V 1.2</span></small></header>
+<div class="top"><div><img id="myPic"><span id="myName"></span></div><em>战</em><div><img id="oppPic"><span id="oppName"></span></div></div>
+<div id="score" class="panel" hidden></div>
+<div id="config">
+<div class="opts"><label>我的术式<select id="dArt"></select></label><label>自动评级<select id="dLv"></select></label><label>出战队友<select id="dAlly"></select></label></div>
+<style>
+#simArena #profile .row{flex-wrap:wrap;gap:6px}
+#simArena #profile select{width:auto;max-width:100%;margin:0;font-size:13px}
+#simArena #profile #axesGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:10px 0}
+#simArena #axesGrid label{font-size:12px;color:#cec7eb;display:grid;gap:5px}
+#simArena #profile #axesGrid select{width:100%;padding:4px 2px;min-width:0}
+#axesGrid i{height:3px;background:linear-gradient(90deg,var(--axis) var(--level),#ffffff1a var(--level));border-radius:4px}
+#simArena #profile output{color:#9eeee5;font-weight:700;font-size:13px}
+@media(max-width:740px){#simArena #profile #axesGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<div class="panel" id="profile"><div class="row"><b>六维预设</b><select id="buildChoice" aria-label="六维预设"></select><output id="buildRead"></output></div><div id="axesGrid"></div><small>体质 1–5 走 1 格，6–9 走 2 格，10 起走 3 格。首次免费，第二次移动花 1 行动点。金色格显示费用，「敌」是敌方预计落点，「近」是近战落点。</small></div>
+<div class="panel" id="shPanel"><div class="row"><b id="owned"></b><div><button id="onlyDog">仅玉犬</button> <button id="comboSet">水雷连携</button> <button id="fullSet">全部调伏</button></div></div><button id="ritualPreset" style="width:100%;padding:9px;margin:6px 0;color:#9fe8ec;border:1px solid #446366;background:#122226">标特调伏魔虚罗 · 九种式神</button><div class="tiles" id="spirits"></div></div>
+<div class="panel"><div class="row"><b>选择对手</b><label><input type="checkbox" id="dGang"> 敌方增援两只二级咒灵</label></div><div class="tiles" id="enemies"></div></div>
+<div class="panel"><label for="battleScene"><b>战斗场景</b></label><select id="battleScene"><option value="southGate">奈良 · 东大寺南门（752年）</option><option value="street">现代 · 夜雨路口</option></select><small id="sceneIntro">守大佛　想吃香火的东西从四面八方爬向大佛，南门归你守。</small></div>
+<small id="tip"></small>
+<details id="sceneBook"><summary>时代与场景图鉴　·　16 个开局 / 28 个剧情节点</summary>
+<small>这里展示剧情转盘的原始剪影。战斗场景可在上方切换，领域展开时会覆盖场景。</small>
+<label>查看开局路线 <select id="sceneRoute"><option value="">全部剧情节点</option></select></label>
+<div id="sceneCards"></div></details>
+<style>
+#sceneBook{margin-top:14px;border-top:1px solid #ffffff28;padding-top:10px}
+#sceneBook summary{cursor:pointer;font-size:14px;font-weight:700;color:#e2dcff;line-height:34px}
+#sceneBook label{display:flex;align-items:center;gap:10px;margin:12px 0}
+#sceneBook select{flex:1;min-width:0;width:auto}#sceneCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}
+#sceneCards article{background:#12121c;border:1px solid #ffffff20;border-radius:10px;overflow:hidden}
+#sceneCards article div{display:flex;align-items:end;aspect-ratio:3/1;overflow:hidden}
+#sceneCards svg{width:50%;fill:black;display:block}
+#sceneCards b,#sceneCards small{display:block;padding:0 10px}
+#sceneCards b{font-size:16px;margin-top:10px}
+#sceneCards small{margin:5px 0 11px;font-size:12px;line-height:1.5}
+#sceneCards em{float:right;font-style:normal;color:#9cdace;font-size:12px}
+</style>
+</div>
+<div class="foot"><button class="launch" id="launch">开始对战</button></div>
+</div></div>

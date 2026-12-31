@@ -1,7 +1,7 @@
 // 制作咒具：先定做攻击的还是防御的，再把成败、等级、类型、分量或防御、耐久、特性一样一样地转，还有每件咒具打起来是什么样
 const GRADE = ['', '四级', '三级', '二级', '一级', '特级', '神兵'], GRADE_T = [1, 3, 5, 6, 8, 12, 18], GEAR_MAX = 8;
 // 手艺分六段，做一次涨一点，做成了再多涨一点。到了极巅，转等级的盘上才有神兵
-const CRAFT = ['生手', '熟手', '老手', '名匠', '大师', '极巅'], CRAFT_XP = [0, 2, 4, 7, 10, 13];
+const CRAFT = ['生手', '熟手', '老手', '名匠', '大师', '极巅'];
 const craftLv = c => CRAFT_XP.filter(n => (c.craft || 0) >= n).length - 1, peak = c => craftLv(c) > 4;
 // 两段之间慢慢过渡，咒操和构筑术式也帮得上忙
 const craftAt = c => { const x = c.craft || 0, l = craftLv(c), a = CRAFT_XP[l], b = CRAFT_XP[l + 1]; return clamp(l + (b ? (x - a) / (b - a) : 0) + ((c.stats.ctl || 0) - 8) * .12 + (hasArt(c, 'build') ? .8 : 0), 0, 5); };

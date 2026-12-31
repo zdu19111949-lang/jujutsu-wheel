@@ -342,3 +342,14 @@ function finish(c) {
   c.combos = COMBOS.filter(x => x.if(c));
   return c;
 }
+
+/* ---------- 抽取时也要用到的几样。剧情和战斗的代码网页版是后下的，这几样得跟着抽取先到 ---------- */
+// 锻造熟练度攒到多少升一档
+const CRAFT_XP = [0, 2, 4, 7, 10, 13];
+// 反转术式的等级。打仗时回血、平时精修都会涨熟练度，攒够一档等级就加一
+const SKILLED = [4, 10, 18, 28, 40], rxUp = c => SKILLED.filter(n => (c.rx || 0) >= n).length;
+const rctLv = c => !c.stats.ctl || c.kind.id !== 'curse' && !owns(c, 'rct') ? 0 : clamp(Math.round((c.stats.ctl + (c.stats.eff || 0)) / 2) + (owns(c, 'rctout') ? 1 : 0) + (owns(c, 'repair') ? 1 : 0) + rxUp(c), 1, MAX);
+// 战场一边几格
+const boardSize = 6;
+// 每个术式放出来是什么颜色
+const TINT = { infinity: '#6E7BFF', shrine: '#FF3B30', shadow: '#8E86B8', blood: '#E0142E', frame: '#7FE3C4', amber: '#5CEBFF', volcano: '#FF8A1E', flora: '#7ED957', tide: '#3AA8FF', ice: '#A9E8FF', soul: '#B69CFF', gamble: '#FF4FB0', court: '#E8C46E', copy: '#F2E3B0', mass: '#FFC83D', gravity: '#B07BFF', rot: '#B3478C', flame: '#FF7A1E', bomb: '#FF9A3C', ladder: '#FFF6C9', roach: '#8A9A4A', spirit: '#7C6BD6', speech: '#FFE27A', sky: '#9FD8FF', build: '#C9D6EA', blast: '#8FA5FF', brain: '#D88CFF', pox: '#A3B18A' };

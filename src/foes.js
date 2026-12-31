@@ -1,5 +1,8 @@
 // 对手的招式。开头是分量：1 虚招，2 常规，3 重招，4 压箱底，D 领域。句子接在对手名字后面
 const FMOVE = {
+  miyo: ['3掼|抱住你的腰把你摔了出去', '2掌推|一掌推在你胸口', '1摆架势|蹲下去摆好了架势'], daido: ['3一刀|拔出刀来划了一下，你什么都没有察觉到', '1擦刀|低头擦了擦刀'],
+  oku: ['4砸下来|拿两条全是人脸的胳膊砸了下来', '2喊名字|一亿张嘴一起念出了你的名字'], okuarm: ['3横扫|横着扫了过来'], okubell: ['2钟响|响了一声，震得你两耳发麻'], brain: ['1咬鞋|张嘴咬住了你的鞋'],
+  fear: ['4踩下来|抬起脚踩了下来'], nobu: ['3三排铁炮|一挥手，身后三排铁炮一起响了', '2刀|抽出刀来砍了一下', '1看你一眼|看了你一眼，叫你坐下说话'],
   fly: ['1扑脸|扑到你脸上乱啃', '1钻衣领|钻进你的衣领里咬了一口', '2嗡鸣|在你耳边嗡嗡叫个不停，吵得你什么都听不清'],
   g4: ['1卷舌|伸长舌头卷住了你的脚踝', '2坠落|从天花板上掉下来压住了你', '1怪笑|贴着你的后脑勺笑了一声', '2泥爪|用沾满泥的爪子在你背上抓出了三道口子'],
   g3: ['2腹口|张开长满牙的肚子咬了过来', '1掐脖|从背后掐住了你的脖子', '2吐虫|吐出一大团黑虫，糊住了你的眼睛'],
@@ -28,6 +31,13 @@ const FMOVE = {
   kokun: ['3掀顶|大笑着把天花板整块掀了下来', '2重拳|抡起拳头砸了过来', '1数数|一边打一边数你还能撑几下'],
   bayer: ['2贴身|不声不响地贴到你身后', '2碎柱|一掌拍碎了你面前的水泥柱', '3七连击|一口气打出七拳，每一拳都落在同一个地方'],
   toji: ['3天逆鉾|用天逆鉾破开了你的防御', '2万里锁|甩出万里锁，刀尖从你背后绕了回来', '2无声|贴到你身前，连脚步声都没有，刀已经抵在了你的喉咙上', '3游云|抡起游云，一棍把你连人带墙打飞了出去', '4释魂刀|抽出释魂刀，一刀切在了你的灵魂上'],
+  tojiY: ['2无声|从你背后走过来，你连脚步声都没有听见', '2扫帚柄|拿一根扫帚柄敲在你手腕上，你的刀掉了', '3抡人|抓住你的脚踝，把你抡起来砸在了墙上', '1打哈欠|打了个哈欠，侧身让过了你最重的一下'],
+  tojiO: ['3天逆鉾|用天逆鉾破开了你的防御', '2踩墙|踩着墙绕到你头顶上，刀尖已经落了下来', '3游云|抡起游云，一棍把你连人带墙打飞了出去', '4释魂刀|抽出释魂刀，一刀切在了你的灵魂上', '1看表|看了一眼表，说他还得赶回去接人'],
+  maiK: ['2玉犬|两只手叠成狗头的样子，影子里扑出来两条狗', '3第七发子弹|举着枪瞄准你，枪还没有响，鵺先从你背后撞了过来', '2脱兔|放出一大群兔子，你连她站在哪里都看不见', '1换弹|躲在满象后面，一发一发地往枪里压子弹'],
+  maiZ: ['4长枪|隔着三堵墙开了一枪，墙上留下一个手指粗的洞', '3满屋子的刀|一挥手，半空中多出来几十把刀，全冲着你落了下来', '3连发|一口气打空了十一颗子弹，枪枪冲着关节', '1擦眼镜|拿袖子擦了擦口袋里的那副眼镜'],
+  hmomC: ['3推开|轻轻推了你一下，你穿过了两层楼板', '3碎玻璃|让一整条街的玻璃都朝你飞了过来', '2捂住|伸手捂住了你的眼睛，你四周什么声音都没有了', '1回头|回头看了一眼惠还在不在'],
+  tcrew: ['2落地|一声不吭地从天花板上落下来，刀贴着你的后颈', '2换位|三个人换着位置，你怎么都数不清还剩几个', '3断路|掐断了整条街的电，黑暗里到处都是脚步声'],
+  kenToji: ['3天逆鉾|拿着天逆鉾走过来，走廊里没有一点脚步声', '3反重力机构|抬手压下重力，你整个人陷进了地板', '2门路|从一堵结界里直接穿了出来，出现在你背后', '1闲聊|说这具身体没有咒力，反倒什么门都进得去'],
   tojiS: ['2夺刀|抢过一把咒具，几步就踩着墙冲到了你面前', '3重拳|一拳打断了你的刀', '4磨尖的游云|把游云的两头磨尖，直直捅了过来'],
   gojo06: ['3苍|用苍把你脚下的地面整块卷走', '2贴身|眨眼就到了你面前，拳头裹着苍砸了过来，笑着问你就这点本事', '3赫|指尖亮起红光，打出了人生中第一发赫', '4虚式·茈|额头上还淌着血，笑着把茈推了出来'],
   gojo: ['3赫|抬手就是一发赫', '2苍|用苍绕到你背后，一拳打断了你三根肋骨', '2贴身|下一瞬间已经站在你面前，裹着苍的拳头砸进了你肚子里', '4虚式·茈|把苍和赫捏在一起，茈从你身边擦过去，一路上的东西全没了，地上只剩一道笔直的深沟', 'D无量空处|掀开眼罩，无量空处塞满了你的脑子'],
@@ -213,7 +223,7 @@ const POOL = {
   S: { all: 's3 s2 s1', nara: 'onmyo sohei', heian: 'onmyo kebii fuji1 raiko gokyo jstar', edo: 'kukuru hei ninja guard', meiji: 'kukuru hei kamoG batto warden', now: 'warden', 89: 'guard kukuru hei gaku naobito', '06': 'kukuru nobu jinichi ogi naobito gaku meimei', 17: 'kukuru nobu choju ranta jinichi ogi naoya naobito gaku meimei nanami kusakabe todo ino yuki', late: 'meimei kusakabe ino hazenoki hari charles yuki yuta', Z: 'tsurugi yuka' },
   Z: { edo: 'kukuru hei', meiji: 'kukuru hei', 89: 'kukuru hei naobito', '06': 'kukuru nobu hei jinichi ogi naobito', 17: 'kukuru nobu choju ranta jinichi ogi naoya naobito' },
 };
-const eraKey = c => { const p = c.st.path, id = p[c.st.i] === 'pact' ? p[c.st.i - 1] || 'edo1' : p[c.st.i]; return (/^(nara|heian|edo|meiji)/.exec(id) || [])[1] || (/^modulo/.test(id) ? 'Z' : id === 'birth' ? '89' : ['plasma', 'geto'].includes(id) ? '06' : ['culling', 'november', 'train', 'shinjuku'].includes(id) ? 'late' : '17'); };
+const eraKey = c => { const p = c.st.path, id = p[c.st.i] === 'pact' ? p[c.st.i - 1] || 'edo1' : p[c.st.i]; return (/^(nara|heian|edo|meiji)/.exec(id) || [])[1] || (/^modulo/.test(id) ? 'Z' : ['birth', 'y90'].includes(id) ? '89' : ['plasma', 'geto', 'y00', 'y08'].includes(id) ? '06' : ['culling', 'november', 'train', 'shinjuku'].includes(id) ? 'late' : '17'); };
 function poolOf(c, k) {
   const e = eraKey(c), P = k === 'H' ? POOL.D : POOL[k] || POOL.K, take = x => (P[x] || '').split(' ').filter(Boolean);
   return [...take('all'), ...(/^[a-z]+$/.test(e) && e !== 'late' ? [] : take('now')), ...take(e), ...(k === 'H' ? ['noname'] : []), ...(k === 'C' ? ['fly'] : [])];

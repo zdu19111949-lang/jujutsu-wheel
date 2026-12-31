@@ -6,7 +6,7 @@ function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly}){
   for(const k of Object.keys(c.stats))c.stats[k]=lv;
   c.trait=art==='infinity'?TRAITS.person.find(q=>q.id==='eyes'):null;
   c.era=ERAS.find(q=>q.id==='culling');c.age=17;c.boon=[];c.shiki=art==='shadow'?[...shiki]:[];c.seals=0;c.has=true;c.clan=CLANS.find(q=>q.id==='none');
-  c.skills=SKILLS.filter(s=>['domain','ext','flash','simple','rct','amplify',...(art==='infinity'?['rev']:art==='volcano'?['max']:[])].includes(s.id));c.log=[];
+  c.skills=SKILLS.filter(s=>['domain','ext','flash','simple','rct','amplify',...(art==='infinity'?['rev']:['volcano','spirit'].includes(art)?['max']:[])].includes(s.id));c.log=[];
   c.duelPreset=true;
   const axes=['body','out','cap','fight','ctl','eff'];
   const focus={
@@ -28,21 +28,33 @@ function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly}){
   if(panelOnly)return finish(c);
   finish(c);startStory(c);c.st.i=0;c.st.sim=true;c.st.ch=[{n:'模拟对战',d:'',p:[]}];
   c.st.ev={id:'sim',n:'模拟对战',foe:[foe],gang:group?['g2','g2']:[],ally:ally?[ally]:[],kill:1,full:1};
-  c.st.seed=Math.floor(Math.random()*2147483646)+1;startFight(c,foe);return c;
+  c.st.seed=Math.floor(Math.random()*2147483646)+1;if(art==='spirit')c.jar=jarStock(c);startFight(c,foe);return c;
 }
-const portraits={shadow:'megumi',infinity:'gojo',shrine:'sukuna',blood:'choso',frame:'naoya',volcano:'jogo',ice:'uraume',boogie:'todo'};
+const portraits={shadow:'megumi',infinity:'gojo',shrine:'sukuna',blood:'choso',frame:'naoya',volcano:'jogo',ice:'uraume',boogie:'todo',spirit:'geto'};
 const enemies=['nanami','jogo','hanami','dagon','mahitoC','toji','kashimo','mahoraga','gojo','sukunaT'];
 const spirits=SHIKI.filter(q=>!q.fuse),comboSet=['k_dog','k_nue','k_toad','k_hare','k_elephant'];
 let choice={art:'shadow',lv:9,foe:'jogo',ally:'',group:false,shiki:[...comboSet]};
-const foeName=k=>FOE[k].nm||FOE[k].n, faceUrl=k=>window.NPC_FACES[({mahitoC:'mahito',sukunaT:'sukuna_ten'})[k]||k];
+const foeName=k=>FOE[k].nm||FOE[k].n, faceUrl=k=>window.NPC_FACES[({mahitoC:'mahito',sukunaT:'sukuna_ten'})[k]||k]||window.NPC_FACES[foeFace({id:k},0)]||'';
 function selectList(id,keys,name,val){$(id).replaceChildren(...keys.map(k=>new Option(name(k),k,false,k===val)))}
-selectList('dArt',Object.keys(portraits),k=>artById(k).n,choice.art);
+// 每一种术式都能挑出来试，有头像的排在前面
+selectList('dArt',[...Object.keys(portraits),...Object.keys(MOVES).filter(k=>!portraits[k]&&artById(k)?.n&&k!=='amber'),'amber'],k=>artById(k).n,choice.art);
 selectList('dLv',[6,7,8,9,10,11,12,13],k=>TIER[k],choice.lv);
 function tiles(id,keys,name,click){
  for(const k of keys){const b=document.createElement('button'),im=new Image();im.src=faceUrl(k);im.alt='';b.append(im,name(k));b.dataset.key=k;b.onclick=()=>{click(k);syncDuel()};$(id).append(b)}
 }
 tiles('spirits',spirits.map(q=>q.id),k=>spirits.find(q=>q.id===k).n,k=>{if(k!=='k_dog')choice.shiki=choice.shiki.includes(k)?choice.shiki.filter(j=>j!==k):[...choice.shiki,k]});
 tiles('enemies',enemies,foeName,k=>choice.foe=k);
+// 其余的对手全列在下拉里，按强弱排，名字后面跟着他的特性
+const moreFoes=document.createElement('select'),traitRead=document.createElement('small');
+moreFoes.setAttribute('aria-label','全部对手');moreFoes.style.cssText='width:100%;margin-top:8px';traitRead.style.cssText='display:block;margin-top:6px;line-height:1.6';
+moreFoes.add(new Option('更多对手，后面写着特性',''));
+for(const [name,own] of [['人',id=>!CURSED.has(id)],['咒灵',id=>CURSED.has(id)&&!BROOD[id]],['小咒灵',id=>!!BROOD[id]]]){
+ const box=document.createElement('optgroup');box.label=name;
+ for(const id of Object.keys(FMOVE).filter(id=>FOE[id]&&!id.startsWith('k_')&&!enemies.includes(id)&&own(id)).sort((a,b)=>fpow(FOE[a])-fpow(FOE[b])))box.append(new Option(TIER[foeGrade(id)]+' '+foeName(id)+(quirkTell({id})?' · '+quirkTell({id}).n:''),id));
+ moreFoes.append(box);
+}
+moreFoes.onchange=()=>{if(moreFoes.value){choice.foe=moreFoes.value;syncDuel()}};
+$('enemies').after(moreFoes,traitRead);
 const duelAxes={body:'体质',fight:'体术',out:'咒强',cap:'咒总量',ctl:'咒操',eff:'咒效'};
 const duelBuilds={
  '按评级自动折算':null,
@@ -80,11 +92,12 @@ function syncDuel(){
  if(p.foe===p.ally)p.ally='';
  selectList('dAlly',['','kashimo','todo','yuta','nanami'].filter(k=>k!==p.foe),k=>k?foeName(k):'单人',p.ally);
  $('dGang').disabled=p.foe==='sukunaT';if($('dGang').disabled)p.group=false;$('dGang').checked=p.group;
- $('myPic').src=faceUrl(portraits[p.art]);$('oppPic').src=faceUrl(p.foe);
+ {const face=portraits[p.art];$('myPic').style.visibility=face?'':'hidden';if(face)$('myPic').src=faceUrl(face)}$('oppPic').src=faceUrl(p.foe);
  $('myName').textContent=artById(p.art).n;$('oppName').textContent=foeName(p.foe);
  $('shPanel').hidden=p.art!=='shadow';$('owned').textContent='已调伏 '+p.shiki.length+' / 10';
  for(const b of $('spirits').children)b.setAttribute('aria-pressed',p.shiki.includes(b.dataset.key));
  for(const b of $('enemies').children)b.setAttribute('aria-pressed',p.foe===b.dataset.key);
+ moreFoes.value=enemies.includes(p.foe)?'':p.foe;{const q=quirkTell({id:p.foe});traitRead.textContent=q?q.n+'。'+q.d+'。':''}
  $('tip').textContent=!auto?'试验面板仅用于模拟器。六维可单独修改，评级随术式、技巧和数值重算。':p.art==='shadow'?'十影侧重咒总量和咒操。点召唤牌，再选周围标「召」的格子。':'六维按所选评级折算，包含术式和技巧加成。战斗中可在菜单开启自动出招。';
 }
 $('ritualPreset').onclick=()=>{
@@ -97,7 +110,7 @@ $('comboSet').onclick=()=>{choice.shiki=[...comboSet];syncDuel()};
 $('fullSet').onclick=()=>{choice.shiki=spirits.map(q=>q.id);syncDuel()};
 for(const id of ['dArt','dLv','dAlly','dGang'])$(id).onchange=()=>{Object.assign(choice,{art:$('dArt').value,lv:+$('dLv').value,ally:$('dAlly').value,group:$('dGang').checked});syncDuel()};
 for(const [id,[name]] of Object.entries(naraPlaces)){
- if(id!=='southGate')$('battleScene').add(new Option('奈良 · '+(id==='n11'?'归途夜路':name),id),$('battleScene').options.length-1);
+ if(id!=='southGate')$('battleScene').add(new Option(({n:'奈良',e:'平安',d:'江户',m:'江户',i:'明治',b:'现代',p:'现代'}[id[0]]+' · ')+(id==='n11'?'归途夜路':name),id),$('battleScene').options.length-1);
 }
 $('battleScene').onchange=()=>{
  const place=naraPlaces[$('battleScene').value];

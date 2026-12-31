@@ -155,7 +155,7 @@ zhi1 一根宿傩的手指
 boil for:gyoki,guangming 沟水传病的事 | 坊里的病是顺着东边那条沟里的水传开的。
 gate for:gyoki,kibi,moroe 有人领疫鬼进城的事 | 疫鬼不是自己进城的，那天夜里有人替它们开了罗城门。
 coffin for:gyoki,tengen,kibi 棺材和数数的事 | 疱疮神会落下一口棺材把人扣住，等它数到三，里面的人就没命了。
-seam for:tengen,gyoki,kibi,seimei,genshin,raikou,gojoE,zeninE,saitou,gojoM,zeninM,zongjian 缝合线的事 | 有个人能把脑子搬进别人的身体里接着活，换过的身体额头上都有一道缝合线。
+seam for:tengen,gyoki,kibi,seimei,genshin,raikou,gojoE,zeninE,saitou,gojoM,zeninM,zongjian,yaga,gojo,geto,toji,yisun 缝合线的事 | 有个人能把脑子搬进别人的身体里接着活，换过的身体额头上都有一道缝合线。
 noage for:kenjaku,cang 天元不会死的事 | 天元不会死，却会一直老下去，老到头就不再是人了。
 star for:gyoki,kibi,guangming 星浆体的事 | 天元要靠和一个姑娘融为一体才能重新变回原样，姑娘自己并不愿意。
 blue for:kenjaku,tengen,seimei 蓝眼睛孩子的事 | 土师家有个孩子天生一双蓝眼睛，看得见咒力怎么走。

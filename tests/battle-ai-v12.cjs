@@ -121,7 +121,9 @@ test('直线贯穿不打侧面，扇形有方向，追踪最多三人，领域�
  const zone=n=>castArea(f,f,{n,base:1},u,units);
  assert.deepEqual(zone('穿血').hit.map(q=>q.cell),[14,15,17]);
  assert.deepEqual(zone('大水').hit.map(q=>q.cell),[14,15,20]);
- assert.equal(zone('火砾虫').hit.length,3);
+ // 追几个人看咒操：准一级起三个，弱特起四个
+ f.st={...f.st,ctl:7};assert.equal(zone('火砾虫').hit.length,3);
+ f.st={...f.st,ctl:9};assert.equal(zone('火砾虫').hit.length,4);
  assert.equal(castArea(f,f,{dom:1},u,units).hit.length,5);
  assert(!castArea(f,f,{n:'压顶'},units[1],units).legal);
 });
@@ -529,6 +531,8 @@ test('敌情按行动队列逐招展示，路线绕开占位，预演不消耗�
   f.q=['me','f0','me','f0'];f.hp=f.hpM=999999;
   const before=JSON.stringify(f);K.dice=()=>{throw Error('不应投骰')};
   const rows=forecastRound(K,f);assert.equal(JSON.stringify(f),before);assert.deepEqual(forecastRound(K,f),rows);
+  // 天与咒缚的人出招前看不出苗头，敌情里只有一句看不出来
+  if(foe==='toji'){assert.deepEqual(rows.map(a=>a.n),['看不出来']);continue}
   const g=JSON.parse(before),log=[];g.q=g.q.filter(s=>s!=='me');
   flow({...K,dice:null},g,log);
   assert.deepEqual(rows.map(a=>a.n),log.slice(0,log.findIndex(a=>a.k==='bell')).filter(a=>a.by==='foe'&&a.k!=='tick').map(a=>a.n));

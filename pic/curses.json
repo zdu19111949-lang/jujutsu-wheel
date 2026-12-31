@@ -1,0 +1,899 @@
+[
+  {
+    "id": "fly",
+    "name": "蝇头",
+    "file": "fly.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "g4",
+    "name": "四级咒灵",
+    "file": "g4.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "g3",
+    "name": "三级咒灵",
+    "file": "g3.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "g2",
+    "name": "二级咒灵",
+    "file": "g2.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "g1h",
+    "name": "准一级咒灵",
+    "file": "g1h.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "g1",
+    "name": "一级咒灵",
+    "file": "g1.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "sg",
+    "name": "特级咒灵",
+    "file": "sg.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "tengu",
+    "name": "大天狗",
+    "file": "tengu.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "平安、江户、明治、现代",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "shuten",
+    "name": "酒吞童子",
+    "file": "shuten.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "平安、江户",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "sutoku",
+    "name": "崇德天皇的怨灵",
+    "file": "sutoku.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "江户、明治、现代",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "land",
+    "name": "土地神",
+    "file": "land.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "现代",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "fingerb",
+    "name": "吞下手指的咒灵",
+    "file": "fingerb.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "现代",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "rashomon",
+    "name": "罗生门的鬼",
+    "file": "rashomon.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "平安",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "ikiryo",
+    "name": "贵人的生魂",
+    "file": "ikiryo.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "奈良、平安",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "ekiki",
+    "name": "疫鬼",
+    "file": "ekiki.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "奈良",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "hoso",
+    "name": "疱疮的咒灵",
+    "file": "hoso.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "奈良",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "nagaya",
+    "name": "长屋王的怨灵",
+    "file": "nagaya.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "奈良",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "sekiga",
+    "name": "古战场的亡灵",
+    "file": "sekiga.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "江户、现代",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "saigoG",
+    "name": "西南战争的亡灵",
+    "file": "saigoG.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "明治",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "hanako",
+    "name": "厕所里的花子",
+    "file": "hanako.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "现代",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "kappa",
+    "name": "河童",
+    "file": "kappa.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "奈良、平安、江户、明治",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "teke",
+    "name": "没有下半身的女学生",
+    "file": "teke.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "现代",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "kuchi",
+    "name": "裂口女",
+    "file": "kuchi.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "现代",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "hachi",
+    "name": "八尺大人",
+    "file": "hachi.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "现代",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "mukade",
+    "name": "大蜈蚣",
+    "file": "mukade.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "gyuki",
+    "name": "牛鬼",
+    "file": "gyuki.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "umi",
+    "name": "海坊主",
+    "file": "umi.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "江户、明治、现代",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "tama",
+    "name": "化身玉藻前",
+    "file": "tama.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "江户、明治、现代",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "tsuchi",
+    "name": "土蜘蛛",
+    "file": "tsuchi.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "奈良、平安、江户、现代",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "gasha",
+    "name": "饿者髑髅",
+    "file": "gasha.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "明治、现代",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "orochi8",
+    "name": "八岐大蛇",
+    "file": "orochi8.webp",
+    "pool": "",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "low_01",
+    "name": "管蝇",
+    "file": "low_01.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_02",
+    "name": "齿蛾",
+    "file": "low_02.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_03",
+    "name": "耳蚤",
+    "file": "low_03.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_04",
+    "name": "指翅",
+    "file": "low_04.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_05",
+    "name": "卷舌",
+    "file": "low_05.webp",
+    "pool": "四级",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "low_06",
+    "name": "足笠",
+    "file": "low_06.webp",
+    "pool": "四级",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "low_07",
+    "name": "垂鼻",
+    "file": "low_07.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_08",
+    "name": "斑尾",
+    "file": "low_08.webp",
+    "pool": "蝇头",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "low_09",
+    "name": "笑鳐",
+    "file": "low_09.webp",
+    "pool": "四级",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "low_10",
+    "name": "环口",
+    "file": "low_10.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_11",
+    "name": "掌尾",
+    "file": "low_11.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_12",
+    "name": "龅鱼",
+    "file": "low_12.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_13",
+    "name": "唇虫",
+    "file": "low_13.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_14",
+    "name": "结鼻",
+    "file": "low_14.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_15",
+    "name": "长牙",
+    "file": "low_15.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_16",
+    "name": "扯嘴",
+    "file": "low_16.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_17",
+    "name": "墨羽长喙鱼",
+    "file": "low_17.webp",
+    "pool": "蝇头",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "low_18",
+    "name": "紫斑巨鲶",
+    "file": "low_18.webp",
+    "pool": "三级",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "low_19",
+    "name": "青飞鳐",
+    "file": "low_19.webp",
+    "pool": "蝇头",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "low_20",
+    "name": "斑纹锯鳐",
+    "file": "low_20.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_21",
+    "name": "灯笼甲",
+    "file": "low_21.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_22",
+    "name": "石甲蟾",
+    "file": "low_22.webp",
+    "pool": "三级",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "low_23",
+    "name": "赤节蜈蚣",
+    "file": "low_23.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_24",
+    "name": "黄纹蜂",
+    "file": "low_24.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_25",
+    "name": "暮乌贼",
+    "file": "low_25.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_26",
+    "name": "白珠蛛",
+    "file": "low_26.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_27",
+    "name": "绸带水母",
+    "file": "low_27.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_28",
+    "name": "朱纹螺",
+    "file": "low_28.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_29",
+    "name": "赤脊鳗",
+    "file": "low_29.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_30",
+    "name": "月尾蛾",
+    "file": "low_30.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_31",
+    "name": "水黾",
+    "file": "low_31.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_32",
+    "name": "墨羽鱼群",
+    "file": "low_32.webp",
+    "pool": "三级",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "low_33",
+    "name": "缩首",
+    "file": "low_33.webp",
+    "pool": "四级",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "low_34",
+    "name": "双面",
+    "file": "low_34.webp",
+    "pool": "三级",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "low_35",
+    "name": "雨帽",
+    "file": "low_35.webp",
+    "pool": "四级",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "low_36",
+    "name": "扫发",
+    "file": "low_36.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_37",
+    "name": "曲颈",
+    "file": "low_37.webp",
+    "pool": "三级",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "low_38",
+    "name": "笑结",
+    "file": "low_38.webp",
+    "pool": "三级",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "low_39",
+    "name": "石垛",
+    "file": "low_39.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_40",
+    "name": "漏影",
+    "file": "low_40.webp",
+    "pool": "四级",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "low_41",
+    "name": "折纸",
+    "file": "low_41.webp",
+    "pool": "蝇头",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "low_42",
+    "name": "烟貘",
+    "file": "low_42.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_43",
+    "name": "垂耳犬",
+    "file": "low_43.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_44",
+    "name": "月角羊",
+    "file": "low_44.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_45",
+    "name": "弯月鲽",
+    "file": "low_45.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_46",
+    "name": "菱纹鲀",
+    "file": "low_46.webp",
+    "pool": "",
+    "archiveStatus": "备选",
+    "era": "通用",
+    "status": "备选"
+  },
+  {
+    "id": "low_47",
+    "name": "晴天偶",
+    "file": "low_47.webp",
+    "pool": "蝇头",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "low_48",
+    "name": "三簇火",
+    "file": "low_48.webp",
+    "pool": "蝇头",
+    "archiveStatus": "已接入预览",
+    "era": "通用",
+    "status": "已选变体，待接入"
+  },
+  {
+    "id": "ancient_01",
+    "name": "琵琶法师",
+    "file": "ancient_01.webp",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "古代",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "ancient_02",
+    "name": "奔鼓",
+    "file": "ancient_02.webp",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "古代",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "ancient_03",
+    "name": "琴颚",
+    "file": "ancient_03.webp",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "古代",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "ancient_04",
+    "name": "吹笛鬼",
+    "file": "ancient_04.webp",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "古代",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "ancient_05",
+    "name": "唐伞",
+    "file": "ancient_05.webp",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "古代",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "ancient_06",
+    "name": "铁釜",
+    "file": "ancient_06.webp",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "古代",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "ancient_07",
+    "name": "破提灯",
+    "file": "ancient_07.webp",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "古代",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "ancient_08",
+    "name": "帚鬼",
+    "file": "ancient_08.webp",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "古代",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "ancient_09",
+    "name": "镜影",
+    "file": "ancient_09.webp",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "古代",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "ancient_10",
+    "name": "飞绢",
+    "file": "ancient_10.webp",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "古代",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "ancient_11",
+    "name": "独屐",
+    "file": "ancient_11.webp",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "古代",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "ancient_12",
+    "name": "雾葫芦",
+    "file": "ancient_12.webp",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "古代",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "ancient_13",
+    "name": "赤团",
+    "file": "ancient_13.webp",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "古代",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "ancient_14",
+    "name": "灰潮",
+    "file": "ancient_14.webp",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "古代",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "ancient_15",
+    "name": "担鬼",
+    "file": "ancient_15.webp",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "古代",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "ancient_16",
+    "name": "晓火",
+    "file": "ancient_16.webp",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "古代",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "buke_ghost",
+    "name": "武家贵族的亡魂",
+    "file": "buke_ghost.webp",
+    "firstEra": "meiji",
+    "note": "仅在江户幕府结束后出现，最早于明治时代登场。与织田信长无关。",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "明治起",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "maou",
+    "name": "第六天魔王",
+    "file": "maou.webp",
+    "grade": "特级",
+    "note": "源自世人对织田信长的恐惧。沿用原有出场条件。",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "江户、明治、现代",
+    "status": "按现有敌人编号匹配"
+  },
+  {
+    "id": "ashigaru_ghost",
+    "name": "足轻的亡魂",
+    "file": "ashigaru_ghost.webp",
+    "description": "阵笠底下只剩一团青火。山谷里一响起点兵的回声，它就挪回旧日的队列。",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "战国及以后（建议）",
+    "status": "新增素材，待接入"
+  },
+  {
+    "id": "living_katana",
+    "name": "活着的妖刀",
+    "file": "living_katana.webp",
+    "description": "刀身上只有一只眼。你绕到持刀人的背后，它也跟着转了过来。",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "未限定",
+    "status": "新增素材，待接入"
+  }
+]

@@ -1,0 +1,73 @@
+// 投射咒法
+ArtFx.add('frame', K => {
+  const { TAU, out, lerp, rng, seg, poly, star, boom, ring, line, fork, white, spin, beast, tape, rays, night, aim, lunge, sin, cos, min, max, floor, PI, def, raw, mug, back, hump, big, mid, at, veil, txt, shards, streak, cover, FACE, mo } = K; let g, W, H, WHO, TO; K.live(v => ({ g, W, H, WHO, TO } = v));
+  raw({
+    // 二十四帧：一格一格的胶片从自己铺到对手面前，人就照着格子跳过去
+    film(a, b, p, c, z, s, x) {
+      const M = '#7FE3C4', N = 6, w = b[2], d = aim(a, b)[0], n = Math.min(N, Math.floor(seg(p, .22, .5) * (N + .99))), al = 1 - seg(p, .66, .84), at = i => { const t = i / N; return [lerp(a[0], b[0] - d * 40 * w, t), lerp(a[1], b[1], t) - Math.sin(t * Math.PI) * 34 * w + (i % 2 ? 9 : -9) * w]; };
+      for (let i = 0; i <= N; i++) { const q = out(seg(p, i * .026, .1 + i * .026)); if (q <= 0) continue; const [X, Y] = at(i), h = 31 * w * q, m = 25 * w, on = i === n && p > .22; g.save(); g.globalAlpha = al * (on ? 1 : i < n ? .55 : .9); g.translate(X, Y); g.rotate((i % 2 ? .07 : -.07) * d); poly([[-m - 3, -h - 9 * w], [m + 3, -h - 9 * w], [m + 3, h + 9 * w], [-m - 3, h + 9 * w]], '#07130F', '#000', 5); poly([[-m, -h], [m, -h], [m, h], [-m, h]], on ? 'rgba(127,227,196,.5)' : 'rgba(127,227,196,.16)', M, on ? 4 : 2); g.fillStyle = on ? '#fff' : M; for (const k of [-1, 1]) for (let j = 0; j < 5; j++) g.fillRect((-20 + j * 9.4) * w, k * (h + 4.5 * w) - 2 * w, 5 * w, 4 * w); g.restore(); }
+      g.globalAlpha = 1; if (p > .14 && p < .8) { const [X, Y] = at(p < .22 ? 0 : n); for (let i = 1; i < 3; i++) if (n - i >= 0) beast(x || 'me', ...at(n - i), 40 * w, { d, al: al * .3 / i, ring: M }); beast(x || 'me', X, Y, (n === N ? 58 : 44) * w, { d, al, ring: M }); }
+      const u = seg(p, .5, 1); boom(b[0], b[1], 86 * w * Math.max(.9, z), u, M, s); rays(b[0], b[1], 118 * w, u, '#D9FFF2', s, 12);
+    },
+    // 冻结一秒：一掌拍上去，人被拍进一张薄薄的画格里动不了，过一会儿整块碎掉
+    panel(a, b, p, c, z, s, x) {
+      const M = '#7FE3C4', R = rng(s), w = b[2], d = aim(a, b)[0], q = seg(p, .26, .34), br = seg(p, .74, 1), h = 64 * w, m = 54 * w, sk = .16 * d; if (p < .5) lunge(x || 'me', a, b, p * 1.25, { hit: .32, back: .46, off: 64, ease: 3, r: 42 });
+      if (q > 0 && br <= 0) { const e = out(q), sx = lerp(1.7, 1, e), jit = p < .4 ? Math.sin(p * 200) * 3 : 0; g.save(); g.translate(b[0] + jit, b[1]); g.transform(1, sk * .4, sk, 1, 0, 0); g.scale(sx, sx); g.globalAlpha = e; poly([[-m, -h], [m, -h], [m, h], [-m, h]], 'rgba(127,227,196,.34)', '#000', 13); poly([[-m, -h], [m, -h], [m, h], [-m, h]], '', '#fff', 6); poly([[-m, -h], [m, -h], [m, h], [-m, h]], '', M, 3); g.fillStyle = 'rgba(255,255,255,.42)'; for (const [o, l] of [[-34, 13], [-14, 5]]) poly([[(o - l) * w, h], [(o + l) * w, h], [(o + l + 52) * w, -h], [(o - l + 52) * w, -h]].map(v => [Math.max(-m, Math.min(m, v[0])), v[1]]), 'rgba(255,255,255,.32)'); for (const k of [-1, 1]) for (let j = 0; j < 7; j++) { g.fillStyle = '#000'; g.fillRect((-48 + j * 15) * w - 1, k * (h + 9 * w) - 5 * w, 9 * w, 9 * w); g.fillStyle = M; g.fillRect((-47 + j * 15) * w, k * (h + 9 * w) - 4 * w, 7 * w, 7 * w); } if (p > .58) for (let i = 0; i < 6; i++) { const P = fork([6 * w, -4 * w], spin(6 * w, -4 * w, 76 * w * seg(p, .58, .72), i * 1.05 + .3), s + i * 7, 16, 5); line(P, '#000', 5); line(P, '#fff', 2); } g.restore(); }
+      const u = seg(p, .27, .6); ring(b[0], b[1], 120 * w * out(u), 9 * (1 - u), '#D9FFF2', u > 0 ? 1 - u : 0); if (br > 0) { white(br < .1 ? .4 : 0); for (let i = 0; i < 24; i++) { const X0 = (R() - .5) * 2 * m, Y0 = (R() - .5) * 2 * h, e = out(br), X = b[0] + X0 * (1 + 1.5 * e), Y = b[1] + Y0 * (1 + e) + 90 * br * br, r = (9 + R() * 13) * w * (1 - br), t = R() * 6 + br * 4; poly([spin(X, Y, r * 1.4, t), spin(X, Y, r, t + 2), spin(X, Y, r * .8, t + 4)], i % 3 ? M : '#fff', '#000', 4); } }
+    },
+    // 叠加加速：来回穿过对手，一趟比一趟快，最后一下撞实
+    accel(a, b, p, c, z, s, x) {
+      const M = '#7FE3C4', w = b[2], T = [0, .22, .37, .48, .56, .62, .67], S1 = i => i ? spin(b[0], b[1], (128 - i * 6) * w, i * 2.35 + (s % 3)) : [a[0], a[1]], d0 = aim(a, b)[0];
+      for (let i = 0; i < T.length - 1; i++) { const q = seg(p, T[i], T[i + 1]), f = 1 - seg(p, T[i + 1], T[i + 1] + .16); if (q <= 0 || f <= 0) continue; const A = S1(i), B = i === T.length - 2 ? [b[0], b[1]] : S1(i + 1), e = q ** 1.3, H1 = [lerp(A[0], B[0], e), lerp(A[1], B[1], e)], t = Math.max(0, e - .75) + (1 - f) * .6, K = [lerp(A[0], B[0], Math.min(e, t)), lerp(A[1], B[1], Math.min(e, t))], d = Math.sign(B[0] - A[0]) || d0; g.globalAlpha = f; tape([K, H1], 1, (13 + i * 3) * w, M, '#000', 2); tape([K, H1], .5, 5 * w, '#fff', '', 0); g.globalAlpha = 1; if (q < 1) { for (let k = 3; k; k--) { const m = Math.max(0, e - k * .11); beast(x || 'me', lerp(A[0], B[0], m), lerp(A[1], B[1], m), 38 * w, { d, al: .13 * (4 - k), ring: M }); } beast(x || 'me', ...H1, (40 + i * 2) * w, { d, ring: M, w: 1 + i * .05, h: 1 - i * .03 }); } if (i && q > .4) { const v = seg(p, T[i], T[i] + .2); poly(star(b[0] + Math.cos(i * 2) * 26 * w, b[1] + Math.sin(i * 2) * 26 * w, 34 * w * (1 - v), 8, s + i), '#fff', '#000', 4); } }
+      const u = seg(p, .66, 1); white(u > 0 && u < .08 ? .55 : 0); boom(b[0], b[1], 108 * w * Math.max(.9, z), u, M, s); rays(b[0], b[1], 150 * w, u, '#D9FFF2', s, 18); ring(b[0], b[1], 200 * w * out(u), 13 * (1 - u), M, u > 0 ? 1 - u : 0); if (u > 0 && u < .8) { g.globalAlpha = 1 - u; const e = spin(b[0], b[1], 60 * w * out(u), d0 > 0 ? 0 : Math.PI); beast(x || 'me', b[0] - (e[0] - b[0]) * .7, b[1], 44 * w, { d: d0, al: 1 - seg(u, .4, .8), ring: M }); g.globalAlpha = 1; }
+    },
+  });
+  const M = '#7FE3C4', GOLD = '#FFD75E';
+  // 一张胶片：w 半宽，h 半高，上下带齿孔
+  const card = (x, y, w, h, an, { al = 1, fill = 'rgba(127,227,196,.16)', rim = M, lw = 3 } = {}) => veil(al, () => at(x, y, an, 1, () => { const e = h * .3; poly([[-w - 3, -h - e], [w + 3, -h - e], [w + 3, h + e], [-w - 3, h + e]], '#07130F', '#000', 5); poly([[-w, -h], [w, -h], [w, h], [-w, h]], fill, rim, lw); g.fillStyle = rim; for (const k of [-1, 1]) for (let j = 0; j < 5; j++) g.fillRect(w * (-.86 + j * .4), k * (h + e * .5) - e * .24, w * .2, e * .48); }));
+  // 拍在人身上的那块玻璃，br 是碎到哪儿了
+  const glass = (x, y, w, q, br, s, d, col = M) => {
+    if (q <= 0) return; const e = out(q), m = 50 * w, h = 60 * w;
+    if (br <= 0) at(x, y, 0, 1, () => { g.transform(1, .06 * d, .15 * d, 1, 0, 0); g.scale(lerp(1.7, 1, e), lerp(1.7, 1, e)); g.globalAlpha *= e; poly([[-m, -h], [m, -h], [m, h], [-m, h]], 'rgba(127,227,196,.3)', '#000', 11); poly([[-m, -h], [m, -h], [m, h], [-m, h]], '', '#fff', 5); poly([[-m, -h], [m, -h], [m, h], [-m, h]], '', col, 2.6); for (const [o, l] of [[-30, 11], [-10, 4]]) poly([[(o - l) * w, h], [(o + l) * w, h], [(o + l + 48) * w, -h], [(o - l + 48) * w, -h]].map(v => [max(-m, min(m, v[0])), v[1]]), 'rgba(255,255,255,.34)'); });
+    else { const R = rng(s + 9); for (let i = 0; i < 22; i++) { const X0 = (R() - .5) * 2 * m, Y0 = (R() - .5) * 2 * h, o = out(br), X = x + X0 * (1 + 1.4 * o), Y = y + Y0 * (1 + o) + 80 * br * br * w, r = (9 + R() * 12) * w * (1 - br), t = R() * 6 + br * 4; if (r > .5) poly([spin(X, Y, r * 1.4, t), spin(X, Y, r, t + 2), spin(X, Y, r * .8, t + 4)], i % 3 ? col : '#fff', '#000', 3.4); } }
+  };
+  // 预定的那一套：画面上下压上胶片边，人一格一格地跳，每到一格留下一张，拳头全落在画好的那一帧上
+  def('reel', 1500, .4, (a, b, p, x, s) => {
+    const mid = [lerp(a[0], b[0], .72), lerp(a[1], b[1], .72), a[2]], B = x.beats || [{ k: 'go', i: .12, j: .2, p: a, q: mid, n: 2 }, { k: 'hit', i: .2, j: .34, p: mid, f: b, n: 6 }, { k: 'hit', i: .34, j: .48, p: mid, f: b, n: 6 }, { k: 'palm', i: .48, j: .7, p: mid, f: b, n: 8, z: 1, m: 1 }];
+    const r = FACE * a[2], env = min(1, p * 9) * (1 - seg(p, .92, 1)), n24 = floor(p * 60), bar = max(15, H * .036), last = B.filter(q => p >= q.i).pop(); cover(a); night(.42 * env);
+    for (const [y, m] of [[x.top || 0, -1], [H - bar, 1]]) veil(env, () => { const Y1 = y + m * bar * (1 - env), e = bar * .42; g.fillStyle = '#050B09'; g.fillRect(0, Y1, W, bar); g.fillStyle = '#D6F4E9'; for (let i = -1; i < W / (e * 2.6) + 1; i++) g.fillRect((i + (p * 26) % 1) * e * 2.6, Y1 + bar * .29, e * 1.35, e); });
+    // 走过的每一格都留着一张
+    let k = 0; for (const q of B) { if (q.k !== 'go' || p < q.i) continue; const f = 1 - seg(p, q.j + .04, q.j + .42); if (f > 0) { card(q.p[0], q.p[1], r * .72, r * .86, (k++ % 2 ? .07 : -.07), { al: f }); mug(WHO, q.p[0], q.p[1], r * .8, { al: f * .5, rim: M }); } }
+    // 现在人在哪儿：走的时候按帧跳，打的时候扑上去再弹回来
+    let X = a[0], Y = a[1], an = 0; if (last) { const t = seg(p, last.i, last.j); if (last.k === 'go') { const e = floor(t * 4 + .001) / 4; X = lerp(last.p[0], last.q[0], e); Y = lerp(last.p[1], last.q[1], e) - sin(e * PI) * r * .3; an = (n24 % 2 ? .08 : -.08); } else { const d = B.indexOf(last) % 2 ? 1 : -1, e = last.k === 'palm' ? sin(min(1, t * 1.7) * PI * .5) * (1 - seg(t, .72, 1)) : sin(t * PI) ** .8, dx = last.f[0] - last.p[0], dy = last.f[1] - last.p[1], L = Math.hypot(dx, dy) || 1; X = last.p[0] + dx * .5 * e - dy / L * r * .5 * d * e; Y = last.p[1] + dy * .5 * e + dx / L * r * .5 * d * e; an = d * .3 * e; for (let i = 2; i; i--) mug(WHO, lerp(last.p[0], X, 1 - i * .33), lerp(last.p[1], Y, 1 - i * .33), r * .9, { al: .2 * e / i, rim: M }); } }
+    // 打中的地方
+    for (const [i, q] of B.entries()) { if (q.k === 'go') continue; const l = q.j - q.i, t0 = q.i + l * .42, u = seg(p, t0, t0 + .2), U = big(q.f), ox = cos(i * 2.4 + s) * U * .2, oy = sin(i * 2.4 + s) * U * .16, d = q.f[0] >= q.p[0] ? 1 : -1; if (p < t0) continue;
+      if (q.k === 'palm') glass(q.f[0], q.f[1], q.f[2], seg(p, t0 - .02, t0 + .03), q.z ? seg(p, .9, 1) : seg(p, t0 + .1, t0 + .3), s + i, d); if (u >= 1) continue; const big1 = q.m ? 1.7 : 1, col = q.m ? GOLD : i % 2 ? '#D9FFF2' : M;
+      if (u < .22) { white(q.m ? .5 : .1); card(q.f[0], q.f[1], U * .5, U * .56, d * (i % 2 ? .1 : -.1), { al: 1 - u * 4, fill: 'rgba(255,255,255,.55)', rim: '#fff', lw: 4 }); } streak(q.f[0] + ox, q.f[1] + oy, U * 1.15 * big1, u, col, s + i * 5, q.m ? 22 : 11); boom(q.f[0] + ox, q.f[1] + oy, U * .5 * big1, u, col, s + i * 3); if (q.m) { ring(q.f[0], q.f[1], U * 2.2 * out(u), 9 * (1 - u), GOLD, 1 - u); shards(q.f[0], q.f[1], U * 1.6, u, [M, '#fff', GOLD], s + i, 16); } }
+    mug(WHO, X, Y, r, { an, al: 1 - seg(p, .985, 1), rim: M });
+    // 数到第几帧
+    let c = 0; for (const q of B) c += q.n * seg(p, q.i, q.j); c = floor(c + .001); const full = c >= 24, h = H * .062 * (full ? 1 + .35 * hump(p, last.i, last.j + .1) : 1); txt(String(c), W * .1, H * .245, h, full ? GOLD : '#EFFFF9', { al: env, rim: full ? '#7A5200' : '#1D6B57' }); txt('/24', W * .1 + h * (c > 9 ? .98 : .72), H * .25, h * .5, M, { al: env });
+  });
+  // 定格：他整个人被封在一张胶片里，二十四格一格一格走完才碎
+  def('still', 1050, .3, (a, b, p, x, s) => {
+    const U = big(b), w = b[2], q = seg(p, 0, .12), br = seg(p, .82, 1), n = floor(seg(p, .1, .8) * 24); night(.3 * min(1, p * 8) * (1 - seg(p, .8, 1))); if (br <= 0) mug(TO, b[0] + (p < .16 ? sin(p * 220) * 3 : 0), b[1], FACE * w, { al: .001 });
+    glass(b[0], b[1], w * 1.12, q, br, s, 1); if (p < .84) for (let i = 0; i < 24; i++) { const k = -PI / 2 + i / 24 * TAU, A = spin(b[0], b[1], U * .84, k), Z = spin(b[0], b[1], U * (i % 6 ? .95 : 1.02), k); line([A, Z], '#000', 8 * w * 2.2); line([A, Z], i < n ? M : '#F6F2E6', 4 * w * 2.2); }
+    if (br > 0) { white(br < .12 ? .25 : 0); ring(b[0], b[1], U * 1.5 * out(br), 7 * (1 - br), M, 1 - br); }
+  });
+  // 预定：几张分镜在头顶上一字排开，画着接下来要做的动作，看一眼就收进眼睛里
+  def('book', 1000, .55, (a, b, p, x, s) => {
+    const r = FACE * a[2], L = (x.acts || ['go', 'go', 'hit', 'hit', 'palm']).slice(0, 9), n = L.length, w = min(r * .62, W * .86 / n / 2.3), Y0 = a[1] - r * 2.1 < H * .2 ? a[1] + r * 2.2 : a[1] - r * 2.1, cx = max(w * 1.15 * n + 6, min(W - w * 1.15 * n - 6, a[0])); night(.4 * min(1, p * 6) * (1 - seg(p, .82, 1)));
+    for (let i = 0; i < n; i++) { const q = back(seg(p, i * .035, .16 + i * .035)), f = seg(p, .6 + i * .02, .8 + i * .02), X = lerp(lerp(a[0], cx + (i - (n - 1) / 2) * w * 2.3, q), a[0], f * f), Y = lerp(lerp(a[1], Y0 + (i % 2 ? 5 : -5) * w / 20, q), a[1], f * f), z = q * (1 - f * .85); if (z <= .03) continue; const m = w * z; card(X, Y, m, m * 1.15, (i % 2 ? .06 : -.06) + f * 1.5, { fill: '#F6F2E6', rim: L[i] === 'palm' ? GOLD : M });
+      at(X, Y, (i % 2 ? .06 : -.06) + f * 1.5, m / 30, () => { g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#0B1C17'; g.lineWidth = 5; g.beginPath(); if (L[i] === 'go') { g.moveTo(-15, 8); g.lineTo(13, -6); g.moveTo(3, -12); g.lineTo(14, -7); g.lineTo(8, 4); } else if (L[i] === 'hit') { g.rect(-11, -9, 20, 18); g.moveTo(-3, -9); g.lineTo(-3, 2); g.moveTo(4, -9); g.lineTo(4, 2); } else { g.moveTo(-9, 14); g.lineTo(-9, -4); g.moveTo(-3, 0); g.lineTo(-3, -14); g.moveTo(3, 0); g.lineTo(3, -15); g.moveTo(9, 2); g.lineTo(9, -11); g.moveTo(-9, 14); g.lineTo(9, 14); g.lineTo(9, 0); } g.stroke(); }); }
+    const u = seg(p, .76, 1); ring(a[0], a[1], r * 1.9 * out(u), 6 * (1 - u), M, u > 0 ? 1 - u : 0);
+  });
+  mo('frame', (x, y, z, k, al, c) => veil(al, () => at(x, y, sin(k) * .2, z / 100, () => { for (const [m, f] of [[6, '#000'], [0, c]]) { g.fillStyle = f; g.fillRect(-46 - m, -32 - m, 92 + m * 2, 64 + m * 2); } g.fillStyle = '#10201C'; g.fillRect(-32, -22, 64, 44); g.fillStyle = '#10201C'; for (let i = 0; i < 5; i++) { g.fillRect(-42 + i * 19, -30, 9, 5); g.fillRect(-42 + i * 19, 25, 9, 5); } })));
+});
+// 每秒二十四格的月亮
+Realm.add('moon', ({ TAU, wash, glow, disc }) => ({
+  bg(g, W, H, r) {
+    wash(g, W, H, [0, '#010B0B'], [1, '#0E4A47']); const R = Math.min(W, H) * .44, cx = W / 2, cy = H * .46; glow(g, cx, cy, R * 2, '#4FD0B4', 'rgba(10,60,60,0)'); disc(g, cx, cy, R, '#E9FFF3'); g.save(); g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.clip(); g.strokeStyle = '#6FB7A2'; g.lineWidth = 1.4; const s = R * .17; for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) { const X = cx + (x + (y & 1) * .5) * s * 1.73, Y = cy + y * s * 1.5; g.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + TAU / 12, k = s * (.86 + r() * .1); g.lineTo(X + Math.cos(a) * k, Y + Math.sin(a) * k); } g.closePath(); if (r() < .16) { g.fillStyle = '#A9E3CE'; g.fill(); } g.stroke(); } g.restore();
+    for (const x of [0, W - 26]) { g.fillStyle = '#000'; g.fillRect(x, 0, 26, H); g.fillStyle = '#E9FFF3'; for (let y = 5; y < H; y += 20) g.fillRect(x + 8, y, 10, 11); }
+  },
+  fx(g, W, H, t, q, base) { const n = Math.floor(t * 12); for (let i = 0; i < 4; i++) { const y = H * q(n * 5 + i), h = 6 + q(n * 3 + i + 40) * 26, d = (q(n * 7 + i + 80) - .5) * 40; if (n % 3) g.drawImage(base, 0, y * base.height / H, base.width, h * base.height / H, d, y, W, h); } g.fillStyle = 'rgba(233,255,243,.10)'; if (n % 6 === 0) g.fillRect(0, 0, W, H); },
+}));

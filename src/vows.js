@@ -36,7 +36,7 @@ const FART = {
   hanami: { n: '吸血', do: 'leech', v: .025 }, maou: { n: '夺走', do: 'leech', v: .03 }, naoya: { n: '加速', max: 4, do: 'ramp', v: .06 }, yuki: { n: '质量', max: 4, do: 'ramp', v: .06 }, yuji: { n: '手感', max: 4, do: 'ramp', v: .05 },
   mahito: { n: '改造', max: 5, do: 'cap', v: .025 }, higuruma: { n: '罪证', max: 3, do: 'seal' }, dagon: { n: '呛水', do: 'fry', v: .05 }, kenjaku: { n: '重力', max: 3, do: 'heavy' }, hakari: { n: '连庄', max: 4, do: 'jack', v: .14 }, todo: { n: '换位', do: 'swap' }, uro: { n: '天幕', do: 'swap' },
 };
-const fartOf = id => FART[FOE[id]?.who] || FART[id], fartTell = r => ({ stun: `打中${r.max}下，让人少出一招`, pop: `打中${r.max}下炸一次`, dot: `每打中一下叠一层，每一轮掉固定的血，最多${r.max}层`, leech: '每打中一下给自己回血', ramp: `每打中一下就更重一点，最多${r.max}层`, seal: `打中${r.max}下，封住术式一轮`, cap: `每打中一下，血的上限就少一点，最多${r.max}回`, fry: '每打中一下烧掉一点咒力', heavy: `打中${r.max}下，下一招变轻`, jack: `打中${r.max}下，给自己回一大口血`, swap: '每隔一轮，能让冲着他来的一招落空' })[r.do];
+const fartOf = id => FART[FOE[id]?.who] || FART[id] || FART[FOE[id]?.like], fartTell = r => ({ stun: `打中${r.max}下，你下一轮少2点行动点，换成队友打对手就是少出一招`, pop: `打中${r.max}下炸一次`, dot: `每打中一下叠一层，每一轮掉固定的血，最多${r.max}层`, leech: '每打中一下给自己回血', ramp: `每打中一下就更重一点，最多${r.max}层`, seal: `打中${r.max}下，封住术式一轮`, cap: `每打中一下，血的上限就少一点，最多${r.max}回`, fry: '每打中一下烧掉一点咒力', heavy: `打中${r.max}下，下一招变轻`, jack: `打中${r.max}下，给自己回一大口血`, swap: '每隔一轮，能让冲着他来的一招落空' })[r.do];
 const foeRamp = u => { const r = u.fc ? fartOf(u.id) : 0; return r?.do === 'ramp' ? 1 + r.v * u.fc : 1; };
 // 对手打中你以后
 function foeCore(K, f, i, x, pop) {
@@ -46,7 +46,7 @@ function foeCore(K, f, i, x, pop) {
   if (r.do === 'seal' && !K.art) return; const was = u.fc || 0; u.fc = was + 1;
   if (r.do === 'cap') { if (was >= r.max) { u.fc = r.max; return; } const d = Math.round(f.hpM * r.v); f.hpM -= d; f.hp = Math.min(f.hp, f.hpM); x.push(`你的灵魂被捏变了形，血的上限少了${d}`); return; }
   if (u.fc < r.max) return; if (r.do === 'ramp' || r.do === 'dot') { u.fc = r.max; return; } u.fc = 0; pop.push(['e-me', r.n]);
-  if (r.do === 'stun') { const k = f.q.lastIndexOf('me'); if (k >= 0) f.q.splice(k, 1); else f.slow = 1; x.push(`你${r.say}，少出一招`); }
+  if (r.do === 'stun') { lessAP(f, 2); x.push(`你${r.say}，下一轮少2点行动点`); }
   if (r.do === 'pop') x.push(`你${r.say.replace(/^身上/, '身上')}，又掉了${hurtMe(f, Math.max(1, Math.min(f.hp - 1, Math.round(f.hpM * r.v))))}血`);
   if (r.do === 'seal') { f.burn = Math.max(f.burn, 1); x.push('罪证凑齐了，你的术式被没收了一轮'); }
   if (r.do === 'heavy') { f.fguard = Math.min(f.fguard, .7); x.push('重力压得你抬不起手，下一招轻三成'); }

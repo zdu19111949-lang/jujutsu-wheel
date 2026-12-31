@@ -7,18 +7,42 @@
 | 十影、行动点、移动 | src/fight.js · shadowMoves、apInfo、strideMap、petOrders |
 | 战斗 AI 和预演 | src/fight.js · enemyDecision、advise、forecastRound、saferStep |
 | 伤害与结算 | src/fight.js · petDamage、foeAct、bell、settleFight |
-| 棋盘、提示、场景 | src/ui.js · fieldBoard、intentPanel、deck、nightStreet、naraArt |
-| 动画、领域 | src/fx.js、src/realm.js |
+| 棋盘、提示 | src/ui.js · fieldBoard、intentPanel、deck |
+| 战斗背景 | src/scenes/，一处一个文件。哪一处用哪张在 src/ui.js · naraPlaces、naraPlace、nightStreet |
+| 一家术式的特效和领域 | src/fx/术式编号.js，一家一个文件，编号就是 src/data.js 里的 id。谁都会用的拳脚、兵器、护身在 src/fx/basic-*.js |
+| 特效公用的画笔、招名对照 | src/artfx.js · NAME、also 招名对照，GEAR、CRY 兵器，SELF、HELD 护身。接线在 src/ui.js · artShown、scene、stock |
+| 咒灵操术：收咒灵、放出来打、漩涡 | src/jar.js，平时怎么攒也在里面。咒灵的小像在 src/fx/imps.js |
+| 投射咒法：预定二十四帧 | src/film.js |
+| 挑咒灵的窗口、图鉴、排动作的界面 | src/picker.js |
+| 打斗动画和领域的底子 | src/fx.js、src/realm.js |
+| 头像 | pic/编号.webp，一人一张，256×256。换图直接换文件 |
 | 模拟器预设和开局 | src/sim-extra.js · simChar、syncDuel，仅模拟器 |
 | 评级、流程 | src/engine.js、src/story.js · storyNext |
 | 剧情数据 | src/nodes.js、daily.js、arcs.js、lives.js、web.js |
-| 网状叙事（古代各章和传到现代的部分） | 原文 src/loom/*.txt，引擎 src/loom.js，写法 docs/loom.md，检查 node tools/loom.cjs |
-| 因果页 | src/ui.js · netPage、netOne，数据来自 src/loom.js · lmBook |
 | 敌人、技能、属性 | src/foes.js、moves.js、data.js |
 
 - 查调用点用 `node tools/lean.cjs find 贯牛 fight`，最多 10 行。
 - 查定义用 `node tools/lean.cjs show shadowMoves fight`，最多 32 行、约 2900 字符。续读示例为 `node tools/lean.cjs show shadowMoves fight 20`。长行可另外按需截取。
-- `node tools/lean.cjs build` 更新现有三个 HTML 中带模块名的脚本。页面外壳、样式及嵌入头像原样保留。缺少 HTML 时先从 Git 恢复。修改脚本前先用 check 确认基线干净。
-- `node tools/lean.cjs check` 只检查不同步、语法和适配冲突。适配规则在 tools/duel.json。新增模块须在三个入口预留同名脚本块。src/loom 的文本压进 index.html 和 play.html 里 `<!--loom-->` 那一段，模拟器不带。
-- `node tools/lean.cjs test` 先检查再运行 tests 下的 cjs。可追加测试名片段，如 nara。通过时静默，失败输出精简错误。
+- `node tools/lean.cjs build` 把清单和版本号填进 index.html，再生成 play.html 和 simulator.html。特效文件开头那行画笔名单也由它补齐。改完任何文件都跑一遍，修改前先用 check 确认基线干净。
+- `node tools/lean.cjs check` 只检查不同步、语法和适配冲突。模拟器跟正式版不同的地方在 tools/duel.json 和 tools/duel.html。
+- `node tools/lean.cjs test` 先检查再运行 tests 下的 cjs。可追加测试名片段，如 nara。通过时静默，失败输出精简错误。 artfx 这一项会把每种招式画面从头画到尾，招名写错、数字出错都能查到。
 - 仅用 GitHub 连接器时，先用 tools/locations.tsv 找文件和行号，再用 fetch_file 的 start_line 和 end_line 小段读取。运行 build 时自动刷新索引。索引是定位提示，代码变动后以实际定义为准。
+
+## 文件怎么放
+
+网页版拆成了很多小文件，用到谁才下谁的，别再合回去。
+
+- index.html 是网页版，也是唯一手改的页面外壳，样式都在里面。`<!--名字-->` 圈起来的几段由 build 填，别手改。
+- play.html 和 simulator.html 是离线单文件，整个由 index.html 生成，别手改。给作者手机上试玩发这两个。
+- 代码模块的先后写在 tools/modules.txt。标 1 的是开始界面和抽取要用的，先下；标 2 的是进了剧情才用到的，趁着抽取在后面下。抽取要用到的东西放在标 1 的模块里，tests/waves.cjs 会查。
+- ui.js 里在抽取阶段就会跑到、又要用标 2 模块的地方，先问 `Parts.whole()`，没到齐就等，见 src/parts.js。
+- 只有进了战斗才用得到的大块界面单独放一个标 2 的文件，像 src/picker.js，要用 ui.js 里头的东西就从 `Desk` 拿，缺什么在 ui.js 的 `Desk` 那一行补。
+- 要先挑东西才能出的招，挑完的结果全写进招式编号里，像 `uz:g2*10+g3*5`、`fr:w:14.x0.x0`，存档和重放靠它。前缀在 src/story.js · asked 和 src/fight.js · doMove 里登记。
+- 新加一处战斗背景：在 src/scenes/ 建一个文件，写 `Parts.scene('编号', (g, w, h, left, top, size, lead, id) => { … })`，再到 ui.js 的 naraPlaces、naraPlace 里写上什么时候用它。
+- 新加一招的画面：现成画法够用就在 src/artfx.js 照着加一行 `also('画法', { 花样 }, '招名')`。不够用就到那家术式的文件里写 `def('名字', 毫秒, 命中点, 函数)`。
+- 对手和咒灵的招、特性：人写在 src/foes-men.js，咒灵写在 src/foes-ghost.js，一条 `rite('编号', ['机制', '特性名', '来历'], ['3招名|描述|斩 近 流血 推 画:iai{n:2}', …])`。机制有哪些、各是什么规则，看 src/quirk.js 开头的 `HABIT`。标签：斩 打 术 是哪一类，近 远 群 挡 是范围，状态直接写名字，推 拉 钉 吸 偷 预 是动作，画: 后面是画法。描述里的“你”是挨打的人，不写招名和人名。src/foes.js 里同一个编号的旧招会被盖掉。
+- 每一招怎么改变打法：全在 src/knack.js。末尾按招名配，例如 `knacks({ turf: ['ice', 'plus'] }, '霜凪')`。看站位、看先后、看他要出什么的加成写在 `SWING`，动作和护身写在 `KNACK_SAY` 和 `knackDone`，地上能铺的东西写在 `TURF`。卡片上的话、牌角的短句、自动出招估的分都从这张表来，不用另写。对手的招名对得上就照着用其中几样，看 `knackFoe` 和 `FOE_SAY`。
+- 能力值怎么改变招式：src/knack.js 的 `STAGES`。每个机制写着看哪一维、四档各是多少、怎么说；四档的分界是 `STEPS`（准一级、弱特、超特）。推拉钉吸在 src/school.js 的 `DEED_UP`，范围变大在 src/fight.js 的 `widen`。对手也按自己的六维吃同一套。取值用 `atStep(谁的能力值, 机制, 基础值)`，招式的说明会自动写出再往上变成什么，升档那一刻由 `growNews` 在剧情里报一句。
+- 地面上的东西怎么画：src/ground.js，头像底下单独一层，照每一刻的快照铺。加一种地形要在 `TURF` 写规则，在这里的 `ART` 画一个 60×60 的图。
+- 主角的拳脚按年代分四家，在 src/school.js。招式自带的推、拉、钉这些动作也在里面的 `deeds`。
+- 新出现的汉字：跑 `python3 tools/font.py`，会补进字体并重新切片到 font/，然后再 build。
