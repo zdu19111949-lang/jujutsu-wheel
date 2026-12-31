@@ -1,11 +1,18 @@
 # 新剧情做到哪了（v2-wheel）
 
+写法看 `docs/road.md`，棋盘看 `docs/boards.md`。没有玩家的时候世界照原作自己走，玩家动了哪一处，牵着的人从那天起重新想。
+
 ## 做好的
-- 走法 `src/road.js`，写法 `docs/road.md`，空跑 `node tools/roadrun.cjs 40`。难度、十二格的盘、倒回这一轮、困难没有辅助、结局页、记录卡片、成就的架子都在。
-- 新宿决战七场的棋盘规矩 `src/xmas.js`，写法 `docs/boards.md`。你当宿傩（xm5）难度还在调：血量按出手力气的九倍，最高级别的角色十回赢三四回。
-- v1.2-battle 已经合进来，棋盘的画面、背景、头像归 Astra 和战斗那个聊天，要的单子在 `docs/todo-boards.md`。
+- `src/mind.js` 每个人想什么，`src/road.js` 日子怎么走，`src/ln-root.js` 原作的根，`src/ln-world.js` 世界记着什么。
+- 正文十五份：`ln-geto` 五条悟和夏油杰，`ln-sukuna` 宿傩，`ln-ken` 羂索，`ln-rika` 乙骨和里香，`ln-volcano` 漏瑚他们，`ln-gov` 总监部，`ln-tengen` 天元，`ln-zenin` 禅院家，`ln-folk` 普通人，`ln-nobu` 织田信长，`ln-king` 玩家自己，`ln-day` 平常日子，`ln-loot` 掉东西和买东西，`ln-feats` 成就。
+- 新宿决战的棋盘七场 `src/xmas.js`，护理子一场在 `src/qi.js`。第三轮、第五轮会转一回谁赶来了，来的是这一局救下来的人。
+- 难度：正常有辅助，困难只看得见手势、不能倒回、队友倒下就是死了，地狱锁着。
+
+## 怎么查
+`node tools/canon.cjs` 对原作，`node tools/roadrun.cjs 40` 随便走四十局，`node tools/evshow.cjs` 单走一件小事，`node tools/count.cjs list` 数数目，`node tools/boardshot.cjs xm6 /tmp/a.png 9` 给一场棋拍手机照片。
 
 ## 还没做的
-- 剧情正文，`src/ln-*.js` 都是空的，分工在下面。谈定的东西只放在本地，没有传上来（全是剧透）：`docs/talk/settled.md`，第 38 轮以后定的（每条线、几边的反应、你当宿傩）还没抄进去，看 `docs/talk/talk.txt`；作者的话在 `docs/talk/author.md`，跟别处冲突的以它为准，越靠后的越算数。
-- 甲：ln-geto、ln-time、ln-sukuna、ln-volcano、ln-gov、ln-zenin。乙：ln-day、ln-rika、ln-folk、ln-king、ln-tengen、ln-ken、ln-nobu、ln-feats。先写 ln-geto、ln-time、ln-day、ln-rika，写好就更新试玩页给作者玩。
-- 古代开局、天降、完美路线。
+- 从奈良、平安、战国、江户、明治开局的，还在走老剧情（`web`），没有接到新的走法上。
+- 完美路线、地狱难度、对面那边的帮手。
+- 每一章自己的棋盘和背景，单子在 `docs/todo-boards.md`，归画棋盘的那边。
+- 宿傩穿着虎杖、穿着玩家身子的那两种决战没有自己的棋盘，现在一种是平常打，一种是连转两回盘。

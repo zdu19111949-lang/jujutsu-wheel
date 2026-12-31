@@ -57,3 +57,8 @@ const W0 = {
 const GETO_SNAP = 4;
 // 一开头谁以为什么。羂索早就料到会生出一只专学人心的咒灵，照着它在来盘算
 const LIE0 = { ken: { mahito: 'live' } };
+// 虎杖悠仁在不在高专，五条悟在不在高专。这一局里他们没有来、死了、走了，写到他们的那几句要换个说法：noY('原来的字', ['有他的那一段', '没有他的时候'])，noG 一样，两个能套着用
+const swapIf = ok => (t, ...P) => (W, c) => { const s = typeof t === 'function' ? t(W, c) : t; return ok(W) || typeof s !== 'string' ? s : P.reduce((a, [x, y]) => a.replace(x, y), s); };
+const YJ = W => W.yuji === 'student', noY = swapIf(YJ), GJ = W => W.gojo === 'live', noG = swapIf(GJ);
+// 没有虎杖悠仁的时候，谁站在最前头
+const LEAD = W => YJ(W) ? '虎杖悠仁' : ['school', 'abroad'].includes(W.yuta) ? '乙骨忧太' : '禅院真希';

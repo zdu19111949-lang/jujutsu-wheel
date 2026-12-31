@@ -56,6 +56,7 @@ PLOT.parade = { by: 'geto', n: '百鬼夜行', book: 1, on: '2017-12-24', need: 
 - `fight: { foe: ['id'], ally: [], qi: '棋盘名', qs: {}, say, win, lose }` 开打（死了的、关着的、来不了的队友程序会自己去掉；困难里倒下的队友就是死了），打完接 `won: {...}`、`lost: {...}` 或者 `then: {...}`。棋盘下完的样子会带进后面那张 `pan: 'out'` 和自己写的盘，格子 id 一样的照棋盘定宽窄，id 不一样就写 `as: 'gun'`，说它在棋盘上叫什么。
 - `out: 'free'` 不转盘，这一枝直接就是这个结果。走到头还没有结果，取最大的那一格。
 - `set`、`lie`、`f(W, c)` 改世界，`up: ['fight body', 2, 1]` 从这几项里涨一项、涨几级、名气加几（`'*'` 六项都行），`hurt: 1`、`heal: 1`，`days: 2` 多过几份日子，`tell: 'ken'` 让这个人什么都知道了，`know: { ken: ['geto'] }` 只让他知道一件事的真话，`wake: 1` 这件事完了以后转一张觉醒盘。
+- 拿东西：`tool: 'yuun'` 给原作里有名字的咒具（`src/moves.js` 的 `TOOLS`：yuun splitsoul spear chain dragonbone kamutoke hiten），`gear: 4` 随机给一件第四级（一级）的咒具，`gear: [4, 'blade']` 指定是长刀（种类的 id 在 `src/forge.js`）。打架的时候真的拿得出来。天逆鉾只要写 `set: { spear: 'me' }`，毁了自己会没有。`W.gold` 是赏钱，攒够四份会多一条去买咒具的路（`RD_ANY.shop`，在 `src/ln-loot.js`）。
 没有固定的格式。一件事可以只有一句话，可以连转三回，可以一上来就是棋盘，可以打到一半停下来转盘。同一个样子的事不要连着写。
 
 ## 世界 W
@@ -71,6 +72,7 @@ PLOT.parade = { by: 'geto', n: '百鬼夜行', book: 1, on: '2017-12-24', need: 
 
 ## 怎么试
 `node tools/canon.cjs` 没有玩家跑一遍对原作，后面加日子和改法就能看改了一处会怎样：`node tools/canon.cjs 2017-12-24 '{"geto":"hide"}'`。`node tools/roadrun.cjs 40` 随便走四十局，报哪件事碰到几局、哪种结果没有人反应、哪里缺字、哪张盘加起来不是十二格、写错的人名和棋盘名、平均几下。`node tools/roadrun.cjs 1 show` 打印一局的字。
+`node tools/evshow.cjs 小事名 '{"世界":"值"}' human 8` 只走这一件小事，打印每种走法看得到的字。`node tools/count.cjs list` 数一共有多少条线、多少件事、多少处从一条线拐进另一条。
 
 ## 现在有哪些棋盘能用
 `qi` 能填的：`gate06`（2006 薨星宫参道护理子）、`xm1` 和 `xm1b`（一亿人合成的咒灵外头、里头）、`xm2` 和 `xm2b`（宿傩两段）、`xm3`（羂索和冷藏车）、`xm4`（怕出来的咒灵）、`xm5`（你当宿傩，一个人打到底，`foe` 写头一个，`gang` 写后面几个，`solo: 1`）、`xm6`（五条悟，大盘的格子叫 stop 他把手放下了、name 叫了一声杰、deaf 当没听见、hand 朝你抬起手，`qs: { kind: 0 到 3 }` 是他有多听得进去）。每张要什么 `qs` 看 src/xmas.js。别的棋盘还没画好，先不写 `qi`，照普通打架写 `foe` `gang` `ally`，画好了再补上。

@@ -1,7 +1,7 @@
 // 新剧情怎么一天一天往下走：推线的人各打各的主意（mind.js），排出来的日子到了就出事，中间空着的日子归玩家。写法见 docs/road.md
 // 往里加东西只往单子里放：WISH 谁要什么，PLOT 他们能干的事，WORDS 写给这些事的字，EV 小事和余波，LNS 一条线叫什么
 const LNS = {}, EV = {}, RD_ANY = { sleep: { pan: 'sleep' } }, RD_USUAL = {}, rdOf = c => c.st?.rd, wOf = c => c.st.rd.w;
-const XM_DAY = '2018-12-24', txt = (t, c) => typeof t === 'function' ? t(wOf(c), c) : t, rdSay = (c, t, k) => [txt(t, c)].flat().filter(Boolean).forEach(x => note(c, x, k));
+const XM_DAY = '2018-12-24', txt = (t, c) => typeof t === 'function' ? txt(t(wOf(c), c), c) : Array.isArray(t) ? t.map(x => txt(x, c)) : t, rdSay = (c, t, k) => [txt(t, c)].flat().filter(Boolean).forEach(x => note(c, x, k));
 const tick = (c, ...k) => hash([c.st.seed, rdOf(c).n, ...k].join('|')) % 1000 / 1000;
 // 哪一段日子借旧章节的天色、人物年纪和场景。空着的日子里干一件事过去几天：忙的时候几天，闲的时候一两个月，没有事的年头一过就是几年
 const ROAD_NODE = [['2000-01-01', 'plasma'], ['2007-07-01', 'geto'], ['2016-10-01', 'yuta'], ['2017-12-01', 'parade'], ['2018-05-01', 'finger'], ['2018-08-25', 'mahito'], ['2018-10-12', 'shibuya'], ['2018-11-01', 'culling'], ['2018-12-20', 'shinjuku']];
@@ -54,16 +54,19 @@ function roadStart(c) {
   w.side = k === 'curse' ? 'curse' : k === 'human' ? { window: 'school', broker: 'user', vessel: 'free' }[b] || 'folk' : k === 'corpse' ? 'school' : b === 'curser' ? 'user' : ['student', 'teacher', 'support', 'elder'].includes(b) ? 'school' : clan || 'free'; w.clan = clan; if (b === 'cult') w.cult = 1; if (b === 'elder') w.elder = 1;
   st.rd = { v: 3, w, n: 0, ln: {}, plan: {}, cal: [], day: 0, ph: 'hard', at: [], seen: {}, past: [], q: [], big: '', deal: [] }; st.ph = 'road';
 }
+// 人还活着，可是这一局里他不在这边，叫不来当队友
+const AFAR = { yuji: ['plain'], yuta: ['home'], gojo: ['gone'], tsumiki: ['yorozu'] };
 // 走上某一枝：说场面，记后果，再看接着干什么。big 是大盘刚停下的那一格，它的后果 plotDone 已经记过了
 function rdStep(c, n, big) {
   const R = rdOf(c), W = wOf(c); rdSay(c, n.d); if (!big) { if (n.set) { const s = setOf_(W, n.set); if (Object.keys(s).some(k => k in W0 && W[k] !== s[k])) W.far++; worldSet(W, n.set, R.day); } worldLie(W, n.lie); worldKnow(W, n.know); n.f?.(W, c); } if (n.tell) worldTell(W, n.tell); if (n.days) R.extra += n.days; if (n.up) rdGain(c, n.up); rdLoot(c, n); if (n.hurt) c.st.hurt = 1; if (n.heal) c.st.hurt = 0; if (n.wake === 1 && RD_ANY.wake) R.q.push('~wake');
   if (n.end) return rdEnd(c, n.end);
   if (n.out && typeof n.out === 'string') return rdLand(c, n.out);
-  if (n.fight) { R.ph = 'fought'; const e0 = txt(n.fight, c), e = { ...e0, ally: (e0.ally || []).filter(id => !W.dead[id] && !['dead', 'sealed', 'sukuna', 'down', 'none'].includes(W[id])) }; if (PLOT[R.big]?.last && R.at[0][0] === '@' && !e.solo) {
+  if (n.fight) { R.ph = 'fought'; const e0 = txt(n.fight, c), e = { ...e0, ally: (e0.ally || []).filter(id => id && !W.dead[id] && !['dead', 'sealed', 'sukuna', 'down', 'none'].includes(W[id]) && !AFAR[id]?.includes(W[id])) }; if (PLOT[R.big]?.last && R.at[0][0] === '@' && !e.solo) {
       const foes = (e.foe || []).concat(e.gang || []).map(k => FOE[k]?.who), L = cameTo(c, [...e.ally, ...foes]).slice(0, 5 - Math.min(3, e.ally.length)); e.ally = e.ally.slice(0, 3);
       if (L.length) { e.sky = e.qi ? L : []; e.mates = e.ally.length + L.length; e.ally = [...e.ally, ...L]; if (!e.qi) for (const id of L) rdSay(c, COMING[id]); }
     }
-    rdSay(c, e.say); doEvent(c, { id: 'rd_' + R.at.join('_') + R.stage, n: e.n || PLOT[R.big]?.n || '', kill: 1, road: 1, d: '', ...(R.at[0][0] === '@' ? { big: 1, mates: 3 } : {}), ...e }); if (c.st.fight && R.hp) c.st.fight.hp = Math.max(1, Math.round(c.st.fight.hpM * Math.min(1, R.hp + .25))); return; }
+    // 这几句先换成字再存，存档里放不下函数
+    for (const k of ['n', 'say', 'win', 'lose']) if (k in e) e[k] = txt(e[k], c); rdSay(c, e.say); doEvent(c, { id: 'rd_' + R.at.join('_') + R.stage, n: e.n || PLOT[R.big]?.n || '', kill: 1, road: 1, d: '', ...(R.at[0][0] === '@' ? { big: 1, mates: 3 } : {}), ...e }); if (c.st.fight && R.hp) c.st.fight.hp = Math.max(1, Math.round(c.st.fight.hpM * Math.min(1, R.hp + .25))); return; }
   R.ph = n.pan ? 'pan' : n.pick ? 'ask' : 'next';
 }
 // 大事出了这个结果：先改世界，再说话

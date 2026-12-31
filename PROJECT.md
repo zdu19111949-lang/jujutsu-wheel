@@ -19,6 +19,7 @@
 | 模拟器预设和开局 | src/sim-extra.js · simChar、syncDuel，仅模拟器 |
 | 评级、流程 | src/engine.js、src/story.js · storyNext |
 | 剧情数据 | src/nodes.js、daily.js、arcs.js、lives.js、web.js |
+| 新剧情 | src/mind.js 想，road.js 走，ln-*.js 一条线一份，写法见 docs/road.md，进度见 docs/story-progress.md |
 | 敌人、技能、属性 | src/foes.js、moves.js、data.js |
 
 - 查调用点用 `node tools/lean.cjs find 贯牛 fight`，最多 10 行。
