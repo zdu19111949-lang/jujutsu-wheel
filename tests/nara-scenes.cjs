@@ -1,6 +1,6 @@
-const fs=require('node:fs'),assert=require('node:assert/strict');
-const nara=fs.readFileSync(require('node:path').join(__dirname,'..','simulator.html'),'utf8');
-const part=nara.slice(nara.indexOf('const naraPlaces='),nara.indexOf('function naraArt('));
+// 战斗背景：剧情里走到哪一处就用哪一处的图，每一处都有画好的文件
+const assert=require('node:assert/strict'),stage=require('../tools/stage.cjs');
+const ui=stage.read('ui.js'),part=ui.slice(ui.indexOf('const naraPlaces='),ui.indexOf('function nightStreet('));
 const {naraPlace,naraPlaces}=new Function(part+';return {naraPlace,naraPlaces}')();
 assert.equal(Object.keys(naraPlaces).length,7);
 for(const id of ['n1','n2','n3','n5','n8','n11','n12']){
@@ -11,4 +11,9 @@ for(const id of ['n1','n2','n3','n5','n8','n11','n12']){
 }
 assert.equal(naraPlace({st:{sim:true},battleScene:'street'}),'');
 assert.equal(naraPlace({st:{i:0,path:['nara2'],ev:{id:'ga3'}}}),'');
-console.log('奈良七场剧情、模拟器切换与通用遭遇检查通过');
+const S=stage.open();for(const f of stage.list('scenes'))S.add(f);
+for(const id of Object.keys(naraPlaces)){
+ const draw=S.Parts.scenes[id];assert.ok(draw,id+' 在 src/scenes/ 里没有对应的背景');
+ for(const [w,h,side,lead] of [[402,436,300,62],[1180,800,560,78]]){S.st.depth=0;draw(S.pen,w,h,(w-side)/2,lead+90,side,lead,id);assert.equal(S.st.depth,0,id+' save 和 restore 对不上')}
+}
+console.log('七处背景、剧情切换与模拟器切换检查通过');

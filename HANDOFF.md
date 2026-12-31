@@ -15,12 +15,13 @@
 - 他额度紧张时别做多余的测试。
 
 ## 目录
-- `src/`：源码。改这里。脚本加载顺序见 `src/index.html`。
-- `tools/build.py`：`python3 tools/build.py`，把 `src/` 打成根目录的单文件 `index.html` + `npc.json`。构建时会把存档键 `jujutsu-net-1` 换成 `jujutsu-wheel-5`、去掉“演算测试”标题。`build/` 是中间产物，不要提交。
-- `tools/font.py`：界面新增汉字后重新裁字体（需要 `node`、`pip install fonttools brotli`、Noto Serif CJK Black）。
-- 根目录的 `index.html`、`npc.json`：构建结果。
+- `src/`：源码，网页版直接引用。`src/fx/` 一家术式的特效和领域一个文件，`src/scenes/` 一处战斗背景一个文件。
+- `pic/`：头像，一人一张。`font/`：展示字体切成的小片。
+- `index.html`：网页版，也是唯一手改的页面外壳。`play.html`、`simulator.html`：离线单文件，由 `node tools/lean.cjs build` 生成。
+- `tools/modules.txt`：代码模块的先后，1 先下，2 进了剧情才用到。`tools/font.py`：界面新增汉字后补字、重新切片（需要 `node`、`pip install fonttools brotli`、Noto Serif CJK Black）。
+- 放法和步骤见 PROJECT.md 的「文件怎么放」。
 
-主要文件：`fight.js` 战斗规则，`fx.js` 打斗动画（canvas），`ui.js` 界面，`foes.js` 敌人和式神数据，`story.js` 剧情，`daily.js`/`ties.js` 日常和羁绊，`dolls.js` 咒骸，`npc.json` 头像。`old*.js` 是旧版数据。
+主要文件：`fight.js` 战斗规则，`fx.js` 打斗动画（canvas），`ui.js` 界面，`foes.js` 敌人和式神数据，`story.js` 剧情，`daily.js`/`ties.js` 日常和羁绊，`dolls.js` 咒骸，`parts.js` 管小文件什么时候下。`old*.js` 是旧版数据。
 
 ## 注意
 - 顶层常量共用一个作用域，重名会整页白屏（出过两次）。改完开页面看控制台。
@@ -28,7 +29,7 @@
 - 头像朝向靠 `ui.js` 的 `LOOK_L` / `LOOK_R`。
 - 本地预览：`python3 -m http.server`，打开根目录。要手机尺寸看（约 400px 宽）。
 - 作者自己玩的那份之前放在一个 Claude artifact 上，Grok 更新不了它；需要另找地方给他试玩（不要覆盖 main 的 Pages）。
-- **给作者试玩就发根目录的 `play.html`**：头像已经装在里面，下载下来直接打开就能玩。不要发 `index.html`，它要连着 `npc.json` 走 http 才有头像。每次改完都要跑 `python3 tools/build.py` 重新生成。
+- **给作者试玩就发根目录的 `play.html`**：头像已经装在里面，下载下来直接打开就能玩。不要单发 `index.html`，它要连着旁边那些文件走 http。每次改完都要跑 `node tools/lean.cjs build` 重新生成。
 
 ## 最近做完的（未发给玩家）
 - 玉犬分白黑两只；死一只就合体成玉犬·浑，此后固定召唤浑。
@@ -39,12 +40,12 @@
 - 影缚、潜影两个新招；一批出招特效和合体动画。
 - 普通术士概率下调、邀约和羁绊系统、新开始界面等。
 
-- 五种相传术式（无下限、十影、投射、赤血、咒言）的每一招都有专属特效，对手用同名招也一样。画法在 `src/fx.js` 的 `DRAW`，招名对应在 `src/ui.js` 的 `BYNAME`、`SHOWN`、`kinShown`。 其余术式、对手的招、拳脚兵器和护身招的画面在 `src/artfx.js`，招名对照在同一文件的 `NAME` 和 `also(...)`。
+- 五种相传术式（无下限、十影、投射、赤血、咒言）的每一招都有专属特效，对手用同名招也一样。画法在 `src/fx/` 里各家自己的文件，招名对应在 `src/ui.js` 的 `BYNAME`、`SHOWN`、`kinShown`。其余术式、对手的招、拳脚兵器和护身招的画面也在 `src/fx/`，招名对照在 `src/artfx.js` 的 `NAME` 和 `also(...)`。
 
 - 开始界面的隐藏玩法：连点三下大眼睛，眼睛醒过来（`src/ui.js` 末尾的 `wake()`），挑一个生得术式，只管一局。挑好的存在 `S.wish`，留给下一局的存在 `jujutsu-wish`，抽取时由 `src/engine.js` 的 `wished()` 接管。作者没有让写进公告。
 
 ## 待办
-- 嵌合兽、不知井底、玉犬·浑的头像还没画，作者会让 GPT 画（键名 `k_fuse`、`k_well`、`k_dog_h`，写进 `npc.json`，256×256 WEBP）。
+- 嵌合兽、不知井底、玉犬·浑的头像还没画，作者会让 GPT 画（键名 `k_fuse`、`k_well`、`k_dog_h`，放进 `pic/`，文件名就是键名，256×256 WEBP）。
 - 式神倍率公式是按“咒强+咒效”理解的，作者还没确认是不是要两者的比值。
 
 ## 2026-12-27 下午追加

@@ -18,7 +18,7 @@ const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parse
 const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, hold: 800 }, { n: '瞬间', ms: 0, hold: 60 }];
 const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
 // RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
-const RULE = 61, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
+const RULE = 61, KEY = 'jujutsu-wheel-5', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
 
 // 这几个转盘接在上一个后面自己转，不用再点
 const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield']);
@@ -81,9 +81,12 @@ function slice(st) {
   rim = BONE;
   return L;
 }
+// 字体切成了一小片一小片，用到哪个字才下哪一片。页面上的字浏览器自己管，画在画布上的要先问一声，没到就等到了再画一遍
+const asked = new Set();
+function inked(t, again) { const F = document.fonts, f = '900 20px Stamp'; if (!F?.check || asked.has(t) || F.check(f, t)) return; asked.add(t); F.load(f, t).then(again, () => asked.delete(t)); }
 function draw(cv = $('disc'), segs_ = segs) {
   const D = $('disc').clientWidth, k = Math.min(3, devicePixelRatio || 1), R = D / 2;
-  if (!D) return;
+  if (!D) return; inked(segs_.map(s => (s.o.s || s.o.n) + (s.o.val || s.o.mark || '')).join(''), () => { spare = null; draw(); });
   cv.width = cv.height = Math.round(D * k);
   const g = cv.getContext('2d'); g.scale(k, k); g.translate(R, R); g.rotate(-Math.PI / 2);
   const ring = R * .885, r1 = R * .825, r0 = R * .25, u = R / 190;
@@ -214,7 +217,7 @@ function say(list, more, max = 9) {
 // 抽到术式的时候说一声它擅长打一个还是打一群
 const reachOf = id => { const L = [...(MOVES[id] || []), ...(id === 'amber' ? BEAST : [])], w = L.filter(m => WIDE.has(m[0])).length; return !L.length ? '' : !w ? '招式都是冲着一个人去的。' : w === L.length ? '每一招都打得到一群人。' : w * 2 > L.length ? '打一群人比打一个人更拿手。' : '单打和群攻的招都有。'; };
 // 咒灵抽到幻兽琥珀，规矩和人不一样
-const tellOf = (o, c) => (o.by ? `${o.d}（${o.by}）` : o.d) + (ARTX[o.id]?.t || '') + (o.by && !ARTX[o.id]?.t ? reachOf(o.id) : '') + (o.id === 'amber' && c?.kind?.id === 'curse' ? '不过你是咒灵，身体垮了还能再长回来，想开几次就开几次。' : '');
+const tellOf = (o, c) => (o.by ? `${o.d}（${o.by}）` : o.d) + (Parts.whole() ? ARTX[o.id]?.t || (o.by ? reachOf(o.id) : '') : '') + (o.id === 'amber' && c?.kind?.id === 'curse' ? '不过你是咒灵，身体垮了还能再长回来，想开几次就开几次。' : '');
 // 手点：换盘途中、刚停下的一瞬间不响应，免得把下一抽也点掉
 function tap() { if (phase === 'swap' || (phase === 'done' || phase === 'card') && performance.now() - landed < 260) return; press(); }
 function press() {
@@ -1018,9 +1021,18 @@ function chant(done, from = 0) {
 const BYNAME = {}; for (const [k, l] of Object.entries({ bite: '撕咬 追咬 撕裂 猛扑', claw: '扑杀 虎爪 雷爪', tongue: '长舌', coil: '巨口 缠身', hop: '兔群 堆成山', flood: '大水', stomp: '压顶 蹦压', charge: '直撞 甩头 鹿角', dive: '俯冲 带电的翅膀', well: '齐舌 电舌 不知井底', spike: '影中突袭', grasp: '影缚', suck: '苍', ice: '霜凪 直瀑', crush: '重力', red: '赫', purple: '虚式·茈', film: '二十四帧', panel: '冻结一秒 投射咒法', accel: '叠加加速 连环掌', bind: '赤缚', pierce: '穿血', nova: '超新星', arrow: '血箭', sickle: '苅祓', edge: '血刃', say: '不许动 爆炸吧 飞出去 借来的咒言 咒言' })) for (const n of l.split(' ')) BYNAME[n] = k;
 // 演多久，打中的那一下在哪儿
 const SHOWN = { bite: [820, .33], claw: [820, .32], tongue: [900, .5], coil: [1150, .62], hop: [950, .4], flood: [1100, .42], stomp: [950, .28], charge: [900, .32], dive: [900, .3], well: [1250, .46], spike: [820, .25], grasp: [900, .5], suck: [1050, .74], ice: [950, .6], crush: [950, .3], fire: [980, .47], red: [1150, .46], purple: [1700, .6], blue: [850, .38], film: [1000, .5], panel: [1150, .3], accel: [1150, .67], bind: [1050, .56], pierce: [1050, .43], nova: [1200, .51], arrow: [900, .42], sickle: [950, .44], edge: [820, .32], say: [1200, .47], grand: [1250, .44], gore: [850, .33] };
-// 各家术式的招各有各的画面，画法和名字对照都在 artfx.js 里。扩张术式、极之番、术式反转按是哪家的术式换东西
-Object.assign(SHOWN, ArtFx.SHOWN); BYNAME['苍·最大输出'] = BYNAME['苍·牵引'] = 'suck';
+// 各家术式的招各有各的画面，名字对照在 artfx.js 里，画法在 src/fx/ 里，一家一个文件。扩张术式、极之番、术式反转按是哪家的术式换东西
+BYNAME['苍·最大输出'] = BYNAME['苍·牵引'] = 'suck';
 const OWN = { ext: 'newtrick', max: 'utmost', rev: 'inverse' };
+// 这一场用得着的画面先去下好：两边每个人的招和领域、自己的术式。没下完也照打，那一下先用通用的顶着
+function stock(c, f) {
+  if (!Parts.web) return; Parts.basic(); for (const id of [c.art?.id, ...(c.arts || [])]) Parts.tech(id);
+  for (const o of [...Object.values(kit(c).on), ...f.foes.flatMap(u => foeMoves(c, u)), ...f.pals.flatMap(q => palMoves(c, q))]) {
+    const n = o.n0 || o.n; if (o.dom) Parts.den(Realm.OF[n], n); for (const k of [ArtFx.NAME[n], BYNAME[n], RIVAL[n]]) if (k) Parts.look(Array.isArray(k) ? k[0] : k);
+  }
+}
+// 术式定了、走到有背景的事件了，就先把画面去下，真打起来是现成的
+function ahead(c) { if (!Parts.web || !Parts.whole()) return; if (S.on) Parts.basic(); for (const id of [c.art?.id, ...(c.arts || [])]) if (id) Parts.tech(id); const at = naraPlace(c); if (at && !Parts.scenes[at]) Parts.place(at); }
 const isPet = id => /^k_/.test(id || ''), actorOf = (f, e) => (e.by === 'pal' ? f.pals : e.by === 'foe' ? f.foes : [])[e.i] || {};
 // 相传术式：谁打的就让谁的头像上去；咒言要说哪句、变成什么样
 const SELFIE = new Set(['film', 'panel', 'accel', 'edge']), SAY = { 不许动: ['不许动', 'stop'], 爆炸吧: ['爆炸吧', 'bomb'], 飞出去: ['飞出去', 'fly'], 借来的咒言: ['不许动', 'stop'], 咒言: ['不许动', 'stop'] };
@@ -1130,8 +1142,8 @@ function scene(e) {
     later(() => { show(); on(dst, 'hit'); Fx.play('spark', src, dst, '#5CEBFF', 1, 480 * k); }, 560); return 1200 * k;
   }
   // 有专属画面的招，招名挪到上面去，别压着画面
-  const aim = Math.max(0, H.findIndex(h => me ? h.i === e.at : e.by === 'foe' ? e.to === 'w' ? h.w : typeof e.to === 'number' ? h.p === e.to : h.me : 0)), kin0 = artShown(f, e, src, ids[aim] || dst), art = typeof kin0?.[1] === 'object' && kin0;
-  const self = !ids.length, kin = kin0 || e.k !== 'dark' && e.k !== 'dom' && kinShown(f, e, H), [mine, form2] = kin || (!self && e.k !== 'dark' && e.k !== 'dom' ? shownAs(f, e) : []), kind = e.fx || (e.id === 'rest' ? 'ward' : mine || LOOK[e.k] || e.k), [run, land] = SHOWN[kind] || [700, 0];
+  const aim = Math.max(0, H.findIndex(h => me ? h.i === e.at : e.by === 'foe' ? e.to === 'w' ? h.w : typeof e.to === 'number' ? h.p === e.to : h.me : 0)), got = x => x && Fx.has(x[0]) ? x : null, kin0 = got(artShown(f, e, src, ids[aim] || dst)), art = typeof kin0?.[1] === 'object' && kin0;
+  const self = !ids.length, kin = kin0 || e.k !== 'dark' && e.k !== 'dom' && got(kinShown(f, e, H)), [mine, form2] = kin || !self && e.k !== 'dark' && e.k !== 'dom' && got(shownAs(f, e)) || [], kind = e.fx || (e.id === 'rest' ? 'ward' : mine || LOOK[e.k] || e.k), [run, land] = ArtFx.SHOWN[kind] || SHOWN[kind] || [700, 0];
   blow(e.n, e.t, (ours ? 'me' : 'foe') + (PLAIN_LOOK.has(kind) ? '' : ' up')); on(src, 'cast'); (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 430));
   // 停在无下限前面的那些招：打不进去，只亮一圈
   const shut = H.filter(h => h.stop).map(hitEye); if (shut.length) later(() => shut.forEach(id => { const m = H.find(h => hitEye(h) === id); Fx.play(m?.miss || m?.me && !e.s.hold ? 'ward' : 'halt', src, id, '', 1, 720 * k); pop(id, m?.miss || '碰不到', ' shut'); }), 260);
@@ -1212,6 +1224,9 @@ function curtain() {
 }
 function fresh() { S.wish = nextWish.take(); S.base = S.hero = null; S.picks = []; S.on = false; S.boon = S.luck = undefined; chained = false; redo(); keep(); show(); if (S.auto && phase === 'ready') spin(); }
 function begin() {
+  // 剧情那一半代码还没到齐就先等着，到了自己接着走。等的时候点了重来就不接了
+  const id = S.id, here = () => S.id === id && !S.on && phase === 'end';
+  if (!Parts.whole('go', () => { if (here()) begin(); }, p => { if (here()) { $('go').textContent = p < 0 ? '断了，点这里接着下' : `剧情下载中 ${p}%`; } })) return;
   // 同一个角色重走剧情另记一条，上一次的结局还留着
   if (PAST.some(r => r.id === S.id && (r.b || r.p))) { S.id = Date.now(); PAST = [{ id: S.id, h: S.hero, b: null }, ...PAST].slice(0, 60); keepPast(); }
   const G = pickGhosts(PAST, S.id); S.base = { ...S.hero, ...(G.length ? { ghosts: G } : {}), web: S.net === 0 ? 0 : S.picks.length + 1 }; S.picks = []; S.on = true; last = ''; chained = false; $('hist').open = false; redo(); card(); }
@@ -1239,7 +1254,7 @@ function word(t, tier) { const h = $('hit'); h.textContent = t; h.style.setPrope
 function big(top, text, tier, low) { const [a, b, i] = $('grade').children; a.textContent = top; b.textContent = text; b.style.color = tint(tier); b.style.setProperty('--n', Math.max(3, [...text].length)); i.textContent = low; b.replaceWith(b); }
 // 每个时间节点的天色和天际线
 function place() {
-  const st = now.c.st, id = st && st.i >= 0 ? st.path[st.i] : now.c.era ? pathOf(now.c.era.id)[0] : '', n = NODES[id], g = $('stage');
+  const st = now.c.st, id = st && st.i >= 0 ? st.path[st.i] : now.c.era ? pathOf(now.c.era.id)[0] : '', n = Parts.whole() ? NODES[id] : null, g = $('stage');
   document.documentElement.classList.toggle('story', S.on);
   ['--sky', '--sky2', '--dot'].forEach((k, i) => n ? g.style.setProperty(k, n.sky[i]) : g.style.removeProperty(k));
   const town = id || 'home'; if (g.dataset.town !== town) { g.dataset.town = town; Town.draw($('town'), town); }
@@ -1326,20 +1341,22 @@ const HALO = [...document.querySelectorAll('#e-me .halo')].map(e => e.outerHTML)
 const eyeSvg = (id, line) => `<svg class="eye" id="${id}" viewBox="-52 -52 104 104" aria-hidden="true">${HALO}<g><circle r="48.5" fill="url(#ink) #000" stroke="${line}" stroke-width="3.4"/><path d="${LASH}" fill="none" stroke="${line}" stroke-width="2" stroke-linecap="round"/><g class="lid"><path d="M-36 0C-21-26 21-26 36 0C21 26-21 26-36 0Z" fill="#F6F2E6"/><g clip-path="url(#almond)"><g class="ball"><circle r="16.5" fill="currentColor" stroke="url(#ink) #000" stroke-width="2.5"/><ellipse rx="4.2" ry="12" fill="url(#ink) #000"/><circle cx="7" cy="-7" r="3" fill="#fff"/></g></g></g></g></svg>`;
 const buttonSvg = (id, line) => `<svg class="eye sewn" id="${id}" viewBox="-52 -52 104 104" aria-hidden="true">${HALO}<g><circle r="47" fill="url(#ink) #000" stroke="${line}" stroke-width="3.4" stroke-dasharray="10 6.4"/><g class="lid"><circle r="34" fill="currentColor"/><circle r="26" fill="none" stroke="url(#ink) #000" stroke-opacity=".32" stroke-width="3.5"/><path d="M-10-10L10 10M10-10L-10 10" stroke="#F6F2E6" stroke-width="4.5" stroke-linecap="round"/><g fill="url(#ink) #000"><circle cx="-10" cy="-10" r="4.6"/><circle cx="10" cy="-10" r="4.6"/><circle cx="-10" cy="10" r="4.6"/><circle cx="10" cy="10" r="4.6"/></g></g></g></svg>`;
 /* ---------- 换头像 ---------- */
-// 自己换的存在这台设备上，网页旁边放着 npc.json 的话，里面的图所有人都看得到。键是人物的编号，同一个人不同时期共用一张
+// 自己换的存在这台设备上，自带的一人一张放在 pic/ 里，文件名是人物的编号，同一个人不同时期共用一张。网页版谁露面才下谁的，离线版全装在页面里
 const FKEY = 'jujutsu-faces', okPic = v => typeof v === 'string' && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v), clean = o => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => /^[\w]+$/.test(k) && okPic(v)));
 // 自带的那套图默认不用，大家看到的都是眼珠子，要用在“头像”里自己开
 let FACE = {}, FACE0 = {}, useArt = false; try { useArt = localStorage.getItem('jujutsu-drawn') === '1'; } catch {} try { FACE = clean(JSON.parse(localStorage.getItem(FKEY))); } catch {}
-const SAME = {}; for (const k in WHO) if (!/^ghost/.test(k)) SAME[WHO[k].n] ||= k; for (const k in FOE) { const n = FOE[k].nm || FOE[k].n; if (n && !FOE[k].who && !WHO[k] && !SAME[n]) SAME[n] = k; }
+const SAME = {}, sames = () => { for (const k in SAME) delete SAME[k]; for (const k in WHO) if (!/^ghost/.test(k)) SAME[WHO[k].n] ||= k; for (const k in FOE) { const n = FOE[k].nm || FOE[k].n; if (n && !FOE[k].who && !WHO[k] && !SAME[n]) SAME[n] = k; } }; sames(); Parts.then(() => { sames(); if (now?.c) { ahead(now.c); place(); } });
 // 五条悟按年代换样子：小时候、高专、蒙眼的老师、提前脱困、新宿决战
 const gojoLook = id => { const c = now?.c, t = c?.st ? whenOf(c) : 0; if (id === 'gojo06' || t >= 2004 && t < 2009) return 'gojo_young'; if (t && t < 2004) return 'gojo_child'; if (id === 'gojo24' || t >= WHEN.shinjuku && t < 2020) return 'gojo_shinjuku'; return t && (flagged(c, 'gojofree') || c.st.flags?.includes('五条悟没有被封印')) ? 'gojo_white' : 'gojo'; };
-const faceId = i => { const id = FOE[i]?.who || i; return SAME[WHO[id]?.n || FOE[id]?.nm || FOE[id]?.n] || id; }, faceOf = id => { const k = faceId(id), late = k === SAME['禅院真希'] && now?.c?.st && whenOf(now.c) >= WHEN.shibuya; return FACE[k] || useArt && (late && FACE0.maki_late || id === 'sukunaT' && FACE0.sukuna_ten || k === 'gojo' && FACE0[gojoLook(id)] || (id === 'geto06' || id === 'geto07' || id === 'geto' && now?.c?.st && whenOf(now.c) < WHEN.geto) && FACE0.geto_young || k === SAME['羂索'] && now?.c?.st && Math.floor(whenOf(now.c) / 100) === 18 && FACE0.kamo_meiji || FACE0[k]) || ''; }, thumb = id => { const s = faceOf(id); return s ? `<img class="fc" src="${s}" alt="">` : ''; };
+const faceId = i => { const id = FOE[i]?.who || i; return SAME[WHO[id]?.n || FOE[id]?.nm || FOE[id]?.n] || id; }, faceOf = id => { const k = faceId(id), late = k === SAME['禅院真希'] && now?.c?.st && whenOf(now.c) >= WHEN.shibuya; return FACE[k] || useArt && (late && FACE0.maki_late || id === 'sukunaT' && FACE0.sukuna_ten || k === 'gojo' && FACE0[gojoLook(id)] || (id === 'geto06' || id === 'geto07' || id === 'geto' && now?.c?.st && whenOf(now.c) < WHEN.geto) && FACE0.geto_young || k === SAME['羂索'] && now?.c?.st && Math.floor(whenOf(now.c) / 100) === 18 && FACE0.kamo_meiji || FACE0[k]) || ''; }, thumb = id => { const s = faceOf(id); return s ? `<img class="fc" src="${s}" alt="" loading="lazy" onerror="this.remove()">` : ''; };
+// 图到了没有。没到就去下，先留着眼珠子，下完再把等着它的那几只换上
+const DREW = new Set(), coming = {}, drew = s => { if (s.startsWith('data:') || DREW.has(s)) return true; coming[s] ||= Object.assign(new Image(), { onload() { DREW.add(s); document.querySelectorAll('.eye[data-due]').forEach(e => { if (faceOf(e.dataset.due) === s) dress(e, e.dataset.due); }); }, onerror() { setTimeout(() => { delete coming[s]; }, 5000); }, src: s }); return false; };
 // 自带头像原本朝哪边：打起来我方要朝右看、对面朝左看，反了的就翻过来。正脸的不动
-const LOOK_L = new Set('k_dog k_dog_b k_dog_h k_agito k_elephant k_hare geto toji utahime ijichi naobito mai yaga riko yuki naoya kirara higuruma kashimo hakari kamoN maki_late kusakabe shoko k_tiger k_nue k_orochi k_deer jinichi ogi nobu kenjaku24 geto_young kamo_meiji uraume todo panda86 hanami miwa momo mecha ino nanako haruta juzo larue kong eso yorozu uro yuka amai gojo_child gojo_young gojo_white gojo_shinjuku'.split(' ')), LOOK_R = new Set('sukuna nobara maki mahito meimei'.split(' '));
-Fx.face = id => { const s = id === 'k_dog_h' ? faceOf(id) || faceOf('k_dog_b') : faceOf(id); if (!s) return null; const k = Object.keys(FACE0).find(k => FACE0[k] === s); return { src: s, left: LOOK_L.has(k), right: LOOK_R.has(k) }; };
+const LOOK_L = new Set('k_dog k_dog_b k_dog_h k_agito k_elephant k_hare geto toji utahime ijichi naobito mai yaga riko yuki naoya kirara higuruma kashimo hakari kamoN maki_late kusakabe shoko k_tiger k_nue k_orochi k_deer jinichi ogi nobu kenjaku24 kenjaku kenjakuX kenjakuT geto_young kamo_meiji uraume todo panda86 hanami miwa momo mecha ino nanako haruta juzo larue kong eso yorozu uro yuka amai gojo_child gojo_young gojo_white gojo_shinjuku'.split(' ')), LOOK_R = new Set('sukuna nobara maki mahito meimei'.split(' '));
+Fx.face = id => { const s = id === 'k_dog_h' ? faceOf(id) || faceOf('k_dog_b') : faceOf(id); if (!s || !drew(s)) return null; const k = Object.keys(FACE0).find(k => FACE0[k] === s); return { src: s, left: LOOK_L.has(k), right: LOOK_R.has(k) }; };
 function dress(e, id) {
   e?.parentElement?.classList.toggle('makora',id==='mahoraga');
-  const s = faceOf(id), g = e?.querySelector(':scope > g:last-of-type'); if (!g) return; let f = g.querySelector('.face'); e.classList.toggle('pic', !!s); if (!s) return f?.remove();
+  const s0 = faceOf(id), s = s0 && drew(s0) ? s0 : '', g = e?.querySelector(':scope > g:last-of-type'); if (!g) return; if (s === s0) delete e.dataset.due; else e.dataset.due = id; let f = g.querySelector('.face'); e.classList.toggle('pic', !!s); if (!s) return f?.remove();
   if (!f) { g.insertAdjacentHTML('beforeend', '<image class="face" x="-46.9" y="-46.9" width="93.8" height="93.8" preserveAspectRatio="xMidYMid slice" clip-path="url(#faceclip)"/>'); f = g.querySelector('.face'); } if (f.getAttribute('href') !== s) f.setAttribute('href', s);
   const k = Object.keys(FACE0).find(k => FACE0[k] === s); f.classList.toggle('lf', LOOK_L.has(k)); f.classList.toggle('rf', LOOK_R.has(k));
 }
@@ -1382,13 +1399,13 @@ $('face-n').onchange = async e => {
   for (const f of e.target.files) { const nm = f.name.normalize('NFC').replace(/\.[^.]*$/, ''), hit = N.find(([, v]) => nm.includes(v)); if (!hit) { lost.push(nm); continue; } try { const i = await load(f), w = i.naturalWidth, h = i.naturalHeight; if (setFace(hit[0], shrink(i, w / 2, h > w ? w * .55 : h / 2, 1))) n++; else full = true; } catch { lost.push(nm); } }
   $('faces-m').textContent = `换好了${n}张。` + (full ? '这台设备存满了，剩下的没存上。' : '') + (lost.length ? `没认出来的有${lost.slice(0, 6).join('、')}${lost.length > 6 ? `等${lost.length}张` : ''}，把文件名改成人物的名字再试。` : ''); reopen();
 };
-$('faces-out').onclick = () => { if (!Object.keys(FACE).length) { $('faces-m').textContent = '还没有换过图，没有东西可以打包。'; return; } const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify(FACE)], { type: 'application/json' })); a.href = u; a.download = 'npc.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
+$('faces-out').onclick = () => { if (!Object.keys(FACE).length) { $('faces-m').textContent = '还没有换过图，没有东西可以打包。'; return; } const a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify(FACE)], { type: 'application/json' })); a.href = u; a.download = 'faces.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
 $('faces-in').onclick = () => { $('face-j').value = ''; $('face-j').click(); };
 $('face-j').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const o = clean(JSON.parse(await f.text())), n = Object.keys(o).length, was = FACE; if (!n) throw 0; FACE = { ...FACE, ...o }; if (saveFaces()) $('faces-m').textContent = `导入了${n}张。`; else { FACE = was; $('faces-m').textContent = '这台设备存满了，没有导进来。'; } } catch { $('faces-m').textContent = '这个文件不是头像包。'; } reopen(); };
 $('faces-no').onclick = e => { if (!Object.keys(FACE).length) return; if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = '再点一次全部去掉'; setTimeout(() => { e.target.dataset.sure = ''; e.target.textContent = '全部换回眼睛'; }, 2500); return; } FACE = {}; saveFaces(); e.target.dataset.sure = ''; e.target.textContent = '全部换回眼睛'; reopen(); };
-const fetchFaces = () => window.NPC_FACES || /^http/.test(location.protocol) ? (window.NPC_FACES ? Promise.resolve(window.NPC_FACES) : fetch('npc.json').then(r => r.ok ? r.json() : null)).then(o => { FACE0 = clean(o); if (!Object.keys(FACE0).length) throw 0; reopen(); }) : Promise.reject();
-if (useArt) fetchFaces().catch(() => {});
-const dressAs = v => { useArt = v; queueMicrotask(() => artLabel()); try { localStorage.setItem('jujutsu-drawn', v ? '1' : ''); } catch {} $('faces-m').textContent = ''; reopen(); if (v && !Object.keys(FACE0).length) fetchFaces().catch(() => { $('faces-m').textContent = '头像没有下载下来，过一会儿再试。'; }); };
+const loadFaces = () => { if (!Object.keys(FACE0).length) FACE0 = window.NPC_FACES ? clean(window.NPC_FACES) : Parts.pics(); };
+if (useArt) loadFaces();
+const dressAs = v => { useArt = v; if (v) loadFaces(); queueMicrotask(() => artLabel()); try { localStorage.setItem('jujutsu-drawn', v ? '1' : ''); } catch {} $('faces-m').textContent = ''; reopen(); };
 const artLabel = () => { $('b-art').textContent = useArt ? '用眼珠子' : '换头像'; $('b-art').setAttribute('aria-pressed', useArt); };
 $('b-art').onclick = () => { dressAs(!useArt); artLabel(); }; artLabel();
 $('faces-eye').onclick = () => dressAs(false); $('faces-pic').onclick = () => dressAs(true);
@@ -1546,7 +1563,7 @@ function field(c, f, v) {
   hero.classList.toggle('ink-motion',!!flashy()&&phase==='play');
   for (const id of [...tamedOf(c), 'k_dog_b', 'k_dog_h', 'k_well']) Fx.warm(id);
   const box = $('duo'), A = f.foes.map((u, i) => i).filter(i => !v.foes[i].off), k = A.length, P = v.pals.map((p, i) => i).filter(i => v.pals[i].hp > 0 || !v.pals[i].off && field.pals?.includes(i) && phase === 'play'), key = [S.id, A.map(i => i + f.foes[i].nm + (v.foes[i].fit ? '*' : '')), P.map(i => v.pals[i].nm || f.pals[i].id), f.pals.length, v.wild ? 'w' : ''].join('|');
-  if (field.key === key && box.childElementCount > 1) return form(); field.key = key; field.pals = P;
+  if (field.key === key && box.childElementCount > 1) return form(); field.key = key; field.pals = P; stock(c, f);
   const cap = nm => `<span class="cap"><s><i></i></s><b>${esc(nm)}</b><em></em></span>`;
   [...box.querySelectorAll('.foe,.pal,.wild')].forEach(e => e.remove());
   box.insertAdjacentHTML('beforeend', A.map((i, j) => { const u = f.foes[i], god = v.foes[i].fit; return `<button class="unit foe n${j}${god ? ' god' : ''}" data-at="${i}" tabindex="${k > 1 ? 0 : -1}" aria-label="${esc(u.nm)}">${eyeSvg('e-f' + i, '#FF3B30')}${god ? COG : ''}<small></small>${cap(u.nm)}</button>`; }).join('') + P.map((i, j) => `<div data-pal="${i}" class="unit pal n${j}${f.pals[i].learn ? ' god' : ''}">${(isDoll(f.pals[i]) ? buttonSvg : eyeSvg)('e-p' + i, '#A9BBFF')}${f.pals[i].learn ? COG : ''}<small></small>${cap(v.pals[i].nm || f.pals[i].nm)}</div>`).join('') + (v.wild ? `<div class="unit wild god">${eyeSvg('e-w', '#C9CBD6')}${COG}${cap(f.wild?.nm || '魔虚罗')}</div>` : ''));
@@ -1670,8 +1687,8 @@ function duel(c, id, name) {
   $('hex').insertAdjacentHTML('beforeend', `<rect class="turn" x="-10" y="-8" width="66" height="34" fill="transparent"/><text x="2" y="13" class="turn">${duel.flip ? '看自己' : '看对手'}</text>`);
 }
 // 点左上角换成看对手，点别的地方打开详情
-$('hex').onclick = e => { if (e.target.closest('.turn') && !$('duel').hidden && duel.again) { duel.flip = !duel.flip; return duel.again(); } if (HEX.some(k => now.c.stats[k] !== undefined)) hexPage(); };
-$('hex').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hexPage(); } };
+$('hex').onclick = e => { if (e.target.closest('.turn') && !$('duel').hidden && duel.again) { duel.flip = !duel.flip; return duel.again(); } if (HEX.some(k => now.c.stats[k] !== undefined)) when(hexPage)(); };
+$('hex').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); when(hexPage)(); } };
 const ROW = { sex: 'sex', age: 'age', kind: 'kind', branch: 'kind', clan: 'clan', tier: 'art', art: 'art', has: 'trait', trait: 'trait', heaven: 'trait', gift: 'gift', era: 'era', seals: 'art', xtier: 'art', xart: 'art' };
 const NEWS = new Set(['skill', 'tool']);
 // 转的时候把指针扫过的结果直接写进面板
@@ -1690,7 +1707,7 @@ function live(st, o) {
   else { $('know').classList.add('on'); skills(c, st.key === 'want' ? { n: o.n, t: o.t } : o); }
 }
 // 咒具单独占一栏：自己做的写着等级，坏了的划掉，点开看特性和手艺
-const isTool = id => TOOLS.some(t => t.id === id);
+const isTool = id => Parts.whole() && TOOLS.some(t => t.id === id);
 function wares(c) {
   const L = [...c.skills.filter(s => isTool(s.id)).map(s => ({ n: s.n, t: s.t, m: '特级' })), ...(c.gear || []).map(g => ({ n: g.n, t: GRADE_T[g.g], m: g.bad ? '破损' : GRADE[g.g], bad: g.bad }))], can = owns(c, 'smith');
   $('kit').hidden = arena || !(L.length || can && S.on); $('f-gear').innerHTML = L.map(x => `<span class="${x.bad ? 'bad' : ''}" style="color:${INK[Math.max(3, x.t)]}">${esc(x.n)}<i>${x.m}</i></span>`).join('') || `<span style="color:var(--dim)">还没有做出来</span>`;
@@ -1907,7 +1924,7 @@ const restNow = c => !!c.st?.rest && c.st.rest.at === c.st.i && !c.st.end;
 // 从存档或重开进入：停在下一抽之前
 function show() {
   clearTimeout(timer); halt(); view = null; place(); chained = false; last = ''; $('hist').open = !S.on;
-  const c = now.c, st = now.step; undo = naming = null; $('go').style.visibility = '';
+  const c = now.c, st = now.step; undo = naming = null; $('go').style.visibility = ''; ahead(c);
   if (!S.on && !S.base && !S.picks.length && !S.boon) { if (!S.auto) return boons(); return endow(); }
   if (!st) { segs = slice({ list: eraList(c) }); draw(); mark1(null); ending(); return realm(1); }
   if (st.key === 'act') return arms(); if (st.key === 'bout') return bout();
@@ -1927,235 +1944,7 @@ function boardRect(w,h,foot){
   const side=tile*6+15;
   return {side,left:Math.floor((w-side)/2),top:lead+34+Math.floor((avail-side)/2)};
 }
-// 752 · 东大寺南门外。绘图坐标以棋盘左上角为原点，每格 100 单位。
-function southGate(g,w,h,left,top,size,lead){
-  let seed=752;
-  const r=()=> (seed=seed*16807%2147483647)/2147483647;
-  const rect=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(x,y,a,b)};
-  function path(d,c,n=0){
-    const p=new Path2D(d);
-    if(n){g.strokeStyle=c;g.lineWidth=n;g.stroke(p)}
-    else{g.fillStyle=c;g.fill(p)}
-  }
-  function oval(x,y,a,b,c,t=0){
-    g.beginPath();g.ellipse(x,y,a,b,t,0,Math.PI*2);g.fillStyle=c;g.fill()
-  }
-  function ramp(x,y,X,Y,...colors){
-    const t=g.createLinearGradient(x,y,X,Y);
-    colors.forEach((c,i)=>t.addColorStop(i/(colors.length-1),c));return t
-  }
-  function light(x,y,a,c){
-    const t=g.createRadialGradient(x,y,0,x,y,a);t.addColorStop(0,c);t.addColorStop(1,c.slice(0,7)+'00');
-    rect(x-a,y-a,a*2,a*2,t)
-  }
-  function both(draw){for(const s of [1,-1]){g.save();if(s<0){g.translate(600,0);g.scale(-1,1)}draw();g.restore()}}
-  const scale=size/600,margin=left/scale+8,roof=(top-lead-33)/scale;
-  rect(0,0,w,h,'#141d25');g.save();g.translate(left,top);g.scale(scale,scale);
-  rect(-margin,-roof,600+2*margin,roof+900,'#364536');
-  // 木廊与边沟
-  both(()=>{
-    rect(-margin,-8,margin,800,'#283930');
-    for(let i=0;i<550;i++)oval(-r()*margin,r()*720,2+r()*7,1+r()*4,['#111f24','#68733d','#49523b','#a19453'][i%4]);
-    for(let j=0;j<13;j++){
-      rect(-19,j*53,18,51,'#82816b');rect(-17,j*53+2,16,48,'#505854')
-    }
-    for(let i=0;i<margin/12;i++){
-      const x=-73-i*12;
-      rect(x,0,11,750,ramp(x,0,x+12,0,'#462727','#955337','#653829'));
-      for(let k=0;k<10;k++)rect(x+2+7*r(),700*r(),.7,50*r(),'#26182069');
-    }
-    rect(-71,0,10,750,'#361a1e');rect(-68,0,4,750,'#cd5322');
-    for(let y=12;y<720;y+=118){
-      rect(-83,y,30,32,'#1a191c');rect(-80,y+2,25,24,'#a94723');rect(-77,y+4,19,18,'#e57735')
-    }
-  });
-  // 石板以不同大小交错砌筑，棱边向光，石纹随各自的切面变化。
-  rect(0,0,600,600,'#222e33');
-  for(let j=0;j<15;j++){
-    const y=j*40;
-    for(let x=0;x<600;){
-      let b=57+Math.floor(r()*52);if(600-x-b<36)b=600-x;
-      const a=x+1,z=x+b-1,k=y+39,m=1+r()*4;
-      const c=['#7d8c8d','#767e82','#747e80','#969991','#829093','#919694'][Math.floor(r()*6)];
-      const face=new Path2D('M'+a+' '+(y+m)+'L'+(a+m)+' '+(y+1)+'H'+(z-2)+'L'+z+' '+(y+3)+'V'+(k-2)+'L'+(z-m)+' '+k+'H'+(a+2)+'L'+a+' '+(k-m)+'Z');
-      g.save();g.clip(face);
-      rect(x,y,b,40,ramp(x,y,x+26,y+53,c,c,'#596c74'));
-      for(let n=0;n<42;n++){
-        const X=x+r()*b,Y=y+r()*40;
-        oval(X,Y,2+r()*13,.4+r()*2,n%2?'#26354b14':'#f3e4d017',-.45+r()*.25)
-      }
-      rect(x,y,b,2.4,'#dedbb697');rect(x,y,2,40,'#e8e0c55a');
-      rect(x,k-1,b,2,'#1a253a6b');
-      if(r()<.24){
-        let d='M'+(x+b*r())+' '+y;
-        for(let i=0;i<6;i++)d+='l'+(r()*14-5)+' '+(2+r()*6);
-        g.translate(1,0);path(d,'#fff1c866',1.2);g.translate(-1,0);path(d,'#344049b3',1.2)
-      }
-      g.restore();
-      const moss=x===0||z>580||r()<.18;
-      if(moss)for(let n=0;n<18;n++)oval((z>580?z:a)+(z>580?-1:1)*r()*26,y+r()*5,r()*6,r()*3,n%2?'#41582eaa':'#87974698');
-      x+=b;
-    }
-  }
-  rect(0,0,600,600,ramp(0,0,540,490,'#122338b3','#2c485956','#172a40a6'));
-
-  // 南阶与石扶手
-  for(let j=0;j<14;j++){
-    const y=600+j*15;
-    rect(102,y,396,15,ramp(0,y,0,y+15,'#d7c09b','#93938a','#757e7c','#3a4346','#1e272a'));
-    for(let x=140+j%2*53;x<498;x+=126)rect(x,y,1.5,14,'#3a4545')
-  }
-  both(()=>{
-    rect(0,600,100,180,'#354135');
-    rect(79,600,31,200,'#303635');rect(82,600,22,200,'#7a7d70');rect(86,600,6,200,'#bab290');
-    rect(73,602,40,33,'#333e40');rect(76,599,34,28,'#888a79');rect(79,602,28,18,'#b4ad93');
-    oval(93,609,9,9,'#47493e');oval(91,606,7,6,'#dbbd83')
-  });
-  // 斜阳在越远的石板上越散，门柱与斗拱在地上留出缺口。
-  g.save();g.beginPath();g.rect(0,0,600,600);g.clip();
-  const k=Math.abs(g.getTransform().a);
-  for(let y=0;y<600;y+=2){
-    const spread=8+y*.16,x=188+.46*y,energy=.82*(1-y/720);
-    const sun=g.createLinearGradient(x-spread,0,x+226+spread,0),q=spread/(226+2*spread);
-    for(const [k,v] of [[0,0],[q,.42],[q*1.65,.79],[.52,.63],[1-q,.28],[1,0]])sun.addColorStop(k,'rgba(255,199,111,'+v*energy+')');
-    rect(0,Math.round(y*k)/k,600,(Math.round((y+2)*k)-Math.round(y*k))/k,sun);
-  }
-  path('M0 0H165L229 109H191L180 90H125L160 154H134L72 63H0ZM421 0H600V165H550L498 87H467Z','#09182d45');
-  for(let i=0;i<3900;i++)rect(r()*600,r()*600,1+r()*2,.6+r()*1.4,i%2?'#071d2b30':'#f8e0a433');
-  g.restore();
-
-  // 朱门、斗拱、瓦当与开着的门扇
-  g.save();g.scale(1,Math.max(.25,roof/164));
-  rect(-margin,-180,600+2*margin,180,'#281d24');
-  rect(171,-127,258,111,ramp(0,-120,0,-15,'#331c1d','#ac4921','#f6ab48','#ffe6a6'));
-  // 门内露出第二进回廊的檐口，日光从廊柱之间透过。
-  rect(216,-103,169,53,ramp(0,-103,0,-51,'#f68d3c','#ffe09b'));
-  path('M208 -99Q249 -92 277 -116H326Q350 -93 391 -99L385 -90H213Z','#673325');
-  for(let x=224;x<394;x+=30){
-    rect(x,-94,7,39,'#a94721');rect(x,-94,2,39,'#f58e31');rect(x-3,-91,13,5,'#7b3726')
-  }
-  rect(215,-70,178,3,'#af5127');rect(215,-61,178,5,'#9b3722');
-  light(319,-65,53,'#ffec9cb3');
-
-  for(let y=-56;y<0;y+=10){
-    rect(150,y,300,10,ramp(0,y,0,y+10,'#ffc267','#9a4523','#4b2922'));
-    rect(224,y,152,2,'#ffe89e')
-  }
-  both(()=>{
-    rect(-margin,-111,margin+167,98,'#61291c');
-    for(let x=-margin;x<154;x+=12){rect(x,-109,9,92,'#9a3a20');rect(x,-104,2,84,'#ce632f')}
-    for(let y=-98;y<-10;y+=31){rect(-margin,y,margin+153,9,'#421d1a');rect(-margin,y,margin+153,2,'#dc6933')}
-    path('M184 -123L228 -93V-31L184 -12Z','#761e16');
-    for(let j=0;j<5;j++)rect(187+j*8,-113+j*5,6,93-j*7,'#bc4722');
-    for(let j=0;j<3;j++)path('M184 '+(-97+j*33)+'l44 '+(16-j*13)+'v6l-44 '+(-16+j*13)+'Z','#43211e');
-    for(let x of [40,167]){
-      rect(x-20,-21,40,21,'#343035');rect(x-18,-23,36,13,'#8e8272');rect(x-20,-28,40,6,'#c6aa7e');
-      rect(x-14,-113,28,85,ramp(x-14,0,x+14,0,'#5c1717','#c7391b','#f16f29','#a02a14','#451217'));
-      rect(x-15,-36,30,6,'#462421');rect(x-15,-36,30,2,'#edb650');
-    }
-    for(let x=167;x>-margin;x-=64)for(let j=0;j<3;j++){
-      rect(x-26+6*j,-107+j*9,52-12*j,11,'#541c1b');rect(x-24+6*j,-107+j*9,48-12*j,6,'#d05626')
-    }
-  });
-  rect(-margin,-119,600+margin*2,14,'#2d1419');rect(-margin,-113,600+margin*2,5,'#bf3b1a');
-  // 阴阳瓦：板瓦横向压茬，筒瓦露出一条受光棱。
-  for(let x=300-Math.ceil((300+margin)/17)*17;x<600+margin;x+=17){
-    const y=-124-Math.min(26,Math.max(0,Math.abs(x-300)-163)**2*.0009);
-    for(let j=5;j>=0;j--){
-      const Y=y-12*j;
-      rect(x,Y-13,17.5,14,ramp(x,Y-13,x,Y,'#192230',r()<.5?'#445566':'#384656','#69717a','#192434'));
-      rect(x,Y-1,17,1,'#afaba17d');
-    }
-    rect(x-2,y-70,6,70,ramp(x-2,0,x+4,0,'#111927','#7d8590','#374453','#162334'));
-    for(let i=1;i<5;i++)rect(x-2,y-14*i,6,1.5,'#192130');
-    oval(x+1,y,5.8,6,'#131824');oval(x+1,y-1,4.5,4.5,'#6d716f');oval(x+1,y-1,3.4,3.4,'#263444');oval(x+1,y-1,1.45,1.5,'#aca38b')
-  }
-  for(let j=0;j<320;j++)rect(r()*600,-110+r()*78,.35+r()*.6,r()*9,j%2?'#42141654':'#ffb96e33');
-  for(const x of [40,167,433,560]){
-    for(const y of [-83,-33])for(const i of [-8,0,8])oval(x+i,y,1.9,1.8,'#efb359');
-    rect(x-12,-75,1,37,'#ed945470')
-  }
-
-  rect(281,-125,38,45,'#32191a');rect(284,-123,32,39,'#d79837');rect(286,-121,28,35,'#213441');
-  path('M290 -106Q300 -104 300 -93Q290 -94 290 -106ZM310 -106Q300 -104 300 -93Q310 -94 310 -106ZM296 -104L300 -114L304 -104','#efbf65',2);
-  for(const x of [109,491]){
-    rect(x-1,-110,2,38,'#2c1720');light(x,-60,54,'#ff93349f');
-    rect(x-13,-78,26,32,'#4e281b');rect(x-10,-75,20,26,'#ffda70');rect(x-6,-74,11,24,'#fff3b0');
-    for(let y=-75;y<-45;y+=6)rect(x-10,y,20,1,'#d97927');
-    rect(x-15,-80,30,5,'#30171d');rect(x-14,-49,28,5,'#371b21');rect(x-2,-44,4,13,'#d03819')
-  }
-  g.restore();
-  light(306,0,162,'#ffbb4b73');
-  // 柱脚香炉
-  for(const x of [204,396]){
-    g.save();g.translate(x,-5);
-    oval(0,0,14,3,'#322724ad');rect(-6,-6,12,6,'#473d32');
-    path('M-13 -17H13L9 -7H-9Z','#36423d');rect(-14,-18,28,3,'#caa66b');
-    for(let i=-1;i<=1;i++){rect(i*4,-27,1,9,'#69291d');rect(i*4,-28,1,2,'#ffc15a')}
-    for(let i=0;i<5;i++)path('M0 -29C'+(12+i*2)+' -39 -20 -42 4 -53S19 -68 7 -76','#fff4ce21',1+i*.65);
-    g.restore()
-  }
-  const maple=new Path2D('M0 3L-6 4L-4 1L-10 -2L-5 -3L-7 -9L-2 -5L0 -13L2 -5L7 -9L5 -3L10 -2L4 1L6 4L0 3L0 8Z');
-  function leaf(x,y,a,k,c){
-    g.save();g.translate(x,y);g.rotate(a);g.scale(k,k);
-    g.fillStyle=c;g.fill(maple);rect(-.5,-6,1,13,'#51261977');g.restore()
-  }
-  const autumn=['#631e1e','#96281a','#b63818','#df5516','#f47c1d','#ffb338','#ffd671'];
-  const green=['#132b26','#263b27','#41502a','#697228','#929133','#bfb542','#ebce67'];
-  function crown(y,len,angle,palette){
-    const branches=[];
-    function twig(x,y,t,l,n){
-      const X=x+Math.cos(t)*l,Y=y+Math.sin(t)*l;
-      branches.push([x,y,X,Y,n]);
-      if(n>0){twig(X,Y,t-.36-r()*.44,l*.66,n-1);twig(X,Y,t+.22+r()*.69,l*.69,n-1)}
-    }
-    twig(-74,y,angle,len,4);
-    g.save();g.translate(54,56);
-    for(const [x,y,X,Y,n] of branches){
-      path('M'+x+' '+y+'L'+X+' '+Y,'#0b1e3080',n*1.4+1);
-      if(n<2)for(let i=0;i<9;i++)oval(X+r()*40-20,Y+r()*32-16,4+r()*10,3+r()*5,'#11253930',r()*3)
-    }
-    g.restore();
-    for(const [x,y,X,Y,n] of branches){
-      const d='M'+x+' '+y+'L'+X+' '+Y;
-      path(d,'#261a1c',n*n*.94+1.7);path(d,'#68402d',n*1.5+.5);
-      if(n>1)continue;
-      for(let j=0;j<16;j++){
-        const t=r()*6.28,m=r()*24,h=Math.sin(t)*m;
-        leaf(X+Math.cos(t)*m,Y+h,t+1.57,.48+r()*.68,palette[Math.max(0,Math.min(6,Math.floor(2.5+j/8-h/8+r()-.8)))])
-      }
-    }
-  }
-  crown(144,49,-.87,autumn);crown(346,35,-.36,green);crown(571,45,-.82,green);
-  g.save();g.translate(600,0);g.scale(-1,1);
-  crown(15,44,.7,green);crown(322,38,-1.07,autumn);crown(514,44,.49,autumn);g.restore();
-  for(let j=0;j<84;j++){
-    const x=j<50?(j%2?600:0)+(j%2?-1:1)*r()*74:r()*600,y=r()*600;
-    oval(x+2,y+2,5,2,'#131a2366',.25);
-    leaf(x,y,r()*6,.22+r()*.38,autumn[2+Math.floor(r()*5)])
-  }
-
-  // 两盏石灯笼
-  both(()=>{
-    g.save();g.translate(39,672);g.scale(.8,.8);
-    oval(12,7,36,12,'#15182780');rect(-18,-13,36,15,'#424638');rect(-15,-16,30,8,'#a2a083');
-    rect(-8,-44,16,31,'#50554c');rect(-6,-44,6,29,'#a7a583');rect(-17,-44,34,9,'#888668');
-    rect(-14,-68,28,25,'#38342a');rect(-10,-65,20,19,'#ffd777');rect(-1,-65,2,19,'#ac612d');
-    path('M-25 -68L-11 -76L0 -87L12 -76L25 -68V-65H-25Z','#484942');
-    path('M-26 -69L0 -84L-6 -72L22 -69Z','#a7a991');oval(0,-86,5,6,'#676d5d');
-    light(0,-56,42,'#ffae308c');g.restore()
-  });
-  // 半透明战术网格，保留外围的完整落点。
-  for(let j=0;j<=600;j+=100){
-    rect(j-1,0,2,600,'#19232988');rect(0,j-1,600,2,'#19232988');
-    rect(j,0,1.5,600,'#fff0c69c');rect(0,j,600,1.5,'#fff0c682');
-    for(let i=0;i<=600;i+=100){rect(i-5,j-1,10,2,'#fff2c2');rect(i-1,j-5,2,10,'#fff2c2')}
-  }
-  rect(-margin,610,600+2*margin,200,ramp(0,610,0,710,'#08112200','#0c1019ad'));
-  g.restore()
-}
-
-// 奈良两章 · 共用六格坐标。按事件切图，通用遭遇不继承上一场的画面。
+// 奈良两章 · 按事件切图，通用遭遇不继承上一场的画面。画在 src/scenes/ 里
 const naraPlaces={
  n1:['平城京病坊','驱疫　僧人送来的水还在门边，病榻下传来窸窣声。'],
  n2:['佛塔基座','疱疮之灵　棺木落在塔下，石缝间传来数数声。'],
@@ -2172,393 +1961,6 @@ function naraPlace(c){
  if(chapter==='nara1'&&['n1','n2','n3','n5'].includes(id))return id;
  if(chapter==='nara2')return id==='n8'?'southGate':['n11','n12'].includes(id)?id:'';
  return '';
-}
-function naraArt(g,w,h,left,top,size,lead,id){
- let seed=parseInt(id.slice(1))*7369;
- const r=()=> (seed=seed*16807%2147483647)/2147483647;
- const pick=a=>a[Math.floor(r()*a.length)];
- const B=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
- function P(d,c,n=0){const p=new Path2D(d);if(n){g.lineWidth=n;g.strokeStyle=c;g.stroke(p)}else{g.fillStyle=c;g.fill(p)}}
- function E(x,y,a,b,c,t=0){g.beginPath();g.ellipse(x,y,a,b,t,0,Math.PI*2);g.fillStyle=c;g.fill()}
- function G(x,y,X,Y,...cols){const q=g.createLinearGradient(x,y,X,Y);cols.forEach((c,i)=>q.addColorStop(i/(cols.length-1),c));return q}
- const V=(y,a,...cols)=>G(0,y,0,y+a,...cols);
- function glow(x,y,a,c){const q=g.createRadialGradient(x,y,0,x,y,a);q.addColorStop(0,c);q.addColorStop(1,c.slice(0,7)+'00');B(x-a,y-a,a*2,a*2,q)}
- function at(x,y,angle,fn,s=1){g.save();g.translate(x,y);g.rotate(angle);g.scale(s,s);fn();g.restore()}
- function sides(fn){fn();g.save();g.translate(600,0);g.scale(-1,1);fn();g.restore()}
- const k=size/600,m=left/k+5,H=(top-lead-33)/k,W=600+2*m;
- const ward=id==='n1',tower=id==='n2',estate=id==='n3',market=id==='n5',road=id==='n11',altar=id==='n12';
- B(0,0,w,h,'#10151c');g.save();g.translate(left,top);g.scale(k,k);g.lineJoin='round';
- function grain(x,y,a,b,n,cols,len=4){for(let j=0;j<n;j++)E(x+r()*a,y+r()*b,.5+r()*len,.25+r()*1.15,pick(cols),-.25+r()*.5)}
- function boards(x,y,a,b,pal,dy=26){
-   B(x,y,a,b,'#1c141a');
-   for(let Y=y;Y<y+b;Y+=dy){
-    const ht=Math.min(y+b-Y,dy);
-    B(x,Y,a,ht-1,V(Y,ht,pick(pal),pal[1],pal[0]));B(x,Y,a,1,'#ffda9361');
-    for(let j=0;j<a/9;j++)B(x+r()*(a-55),Y+r()*ht,5+r()*50,.35+r()*.8,j%2?'#160d1840':'#ffe3a81a');
-    for(let X=x+40+80*r();X<x+a;X+=150+r()*80){B(X,Y,1,ht,'#170e166e');for(const s of [-4,4])E(X+s,Y+4,1,1,'#170e16a1')}
-   }
- }
- function post(x,y,a,b,c='#bc4329'){
-   B(x-a/2,y,a,b,G(x-a/2,0,x+a/2,0,'#24151c',c,c,'#40181a','#190f18'));
-   B(x-a*.27,y,1.5,b,'#ffd18d73');
-   for(const Y of [y+5,y+b-12]){B(x-a*.57,Y,a*1.14,7,'#271922');B(x-a*.57,Y+1,a*1.14,1.6,'#c79553');E(x,Y+4,1.8,1.8,'#dfae59')}
- }
- function roof(x,y,a,dy){
-   for(let i=0;i<a;i+=13){
-    const Y=y-Math.max(0,Math.abs(i/a-.5)-.31)**2*520;
-    B(x+i,Y-dy,14,dy,V(Y-dy,dy,'#111827','#465467','#1d2a35'));
-    for(let j=0;j<dy;j+=11)B(x+i,Y-j-3,13,1.4,'#111423');
-    B(x+i,Y-dy,5,dy,G(x+i,0,x+i+5,0,'#1c2634','#82919b','#2b394c'));
-    E(x+i+2,Y,4.4,4.6,'#121724');E(x+i+2,Y,3,3,'#68717b');E(x+i+2,Y,1.9,2,'#253040')
-   }
- }
- function tree(x,y,a,colors){
-   at(x,y,0,()=>{
-    for(let n=0;n<10;n++){
-     let t=r()*6.28,X=Math.cos(t)*a*.68,Y=Math.sin(t)*a*.63;
-     P('M0 0Q'+X*.5+' '+Y*.8+' '+X+' '+Y,'#211b22',3+r()*5);
-     for(let j=0;j<45;j++){
-       const dx=(r()-.5)*a*.72,dy=(r()-.5)*a*.7;
-       E(X+dx,Y+dy,a*(.035+r()*.09),a*.034,pick(colors.slice(dy<0?1:0,dy<0?4:3)),r()*3)
-     }
-    }
-   })
- }
- function stone(x,y,a){
-   at(x,y,0,()=>{
-    E(0,4,32,17,'#07101e66');
-    P('M-29 1L-15 -19L4 -23L23 -13L31 3L18 14L-12 15Z','#202936');
-    P('M-29 1L-15 -19L4 -23L23 -13L5 -4L-16 8Z','#627377');
-    P('M-15 -19L4 -23L23 -13L3 -14L-13 -9Z','#96a59a');
-    P('M5 -4L23 -13L31 3L15 11Z','#374651');
-    grain(-17,-14,26,9,12,['#34474577','#fff0ba55'],2)
-   },a)
- }
- function lamp(x,y,s=1,red=false){
-  at(x,y,0,()=>{
-   B(-1,-86,2,86,'#1a1318');B(-13,-18,26,38,'#23161c');
-   E(0,0,17,22,G(-17,0,17,0,red?'#832022':'#a44b1b',red?'#ff7140':'#ffdb63','#fff7b0',red?'#f44324':'#ffc339','#9e351a'));
-   for(let i=-15;i<=15;i+=5)B(-15,i,30,1,'#863219a1');
-   for(const j of [-25,20])B(-11,j,22,5,'#312128');
-   B(-1,25,2,9,'#d4873f');B(-3,34,6,10,'#b33c21');glow(0,0,66,red?'#ff4a2070':'#ffad2870')
-  },s)
- }
- function paper(x,y,t,s=1){
-   at(x,y,t,()=>{B(-8,-18,19,42,'#180f1866');B(-10,-20,18,41,'#f0cb76');B(-8,-18,14,1,'#b33826');
-   P('M-6 -11H4L-4 -7L3 -3L-6 2M0 -15L0 12L4 8M-6 5L4 3','#82252a',1.6);B(-5,13,8,5,'#b52d24')},s)
- }
- function flame(x,y,s){
-  at(x,y,0,()=>{E(0,2,9,3,'#271720');B(-5,-13,10,14,'#d9b076');B(0,-18,1,6,'#332026');P('M0 -14Q-10 -15 2 -32Q1 -26 4 -22Q7 -16 0 -14','#ffb62d');E(0,-19,2,5,'#fffcc5');glow(0,-20,39,'#ffaf298f')},s)
- }
- function steps(y,a,n,warm=false){
-  for(let j=0;j<n;j++){
-   const w=a+j*11,Y=y+j*13;
-   B(300-w/2,Y,w,13,V(Y,13,...(warm?['#ddaa67','#a36d45','#4d2b2a','#1a121d']:['#92a4a8','#5d6e78','#313948','#151926'])));
-   B(300-w/2,Y,w,1.5,'#fff1cc81');for(let x=300-w/2+35+17*(j%2);x<300+w/2;x+=90)B(x,Y,1,11,'#16141a75')
-  }
- }
- const green=['#0b2726','#214634','#5b742e','#acb240'],blue=['#091525','#112738','#214354','#427278'];
- const wood=['#382025','#824628','#b67139'];
- // 地面材质与庭院的投影
- B(-m,-H,W,H+950,road?'#0c1927':market?'#986338':'#29242b');
- if(ward||altar){
-   boards(-m,0,W,850,ward?['#382c28','#776048','#917557']:['#402429','#69352b','#94442c'],ward?30:39);
-   if(ward){
-    for(const x of [6,303])for(const y of [9,210,411]){
-      B(x,y,288,191,'#392e22');B(x+2,y+3,284,184,V(y,186,'#ada06b','#827547','#948456'));
-      for(let i=5;i<187;i+=3)B(x+2,y+i,284,.72,'#30251385');
-      for(let i=8;i<280;i+=9)B(x+i,y+3,1,184,'#d5b57650');
-      for(const z of [x+3,x+278]){B(z,y,8,189,'#344338');for(let j=0;j<186;j+=9)E(z+4,y+j,2,3,'#a8925f')}
-    }
-    B(-m,0,W,605,G(0,120,540,360,'#19232b99','#24302f51','#25152399'));
-    for(let j=0;j<5;j++)P('M'+(150+j*43)+' 0l-132 370h32l132 -370Z','#ffe9ae2c');
-   }else{
-    B(121,0,358,824,G(121,0,479,0,'#441723','#88242b','#741c2b','#401221'));
-    for(const x of [125,465]){
-     B(x,0,10,830,'#b57434');B(x+3,0,4,830,'#63232a');
-     for(let i=0;i<818;i+=17)E(x+5,i,4,6,'#ffce7577')
-    }
-    for(let y=50;y<750;y+=100)for(let x=200;x<=400;x+=100)for(let i=0;i<8;i++){
-      const t=i*Math.PI/4;E(x+Math.sin(t)*19,y+Math.cos(t)*19,5,13,'#e6a3401f',-t)}
-    B(-m,0,W,750,V(0,650,'#f794401f','#180f2755','#030b1bad'));
-   }
- }else if(tower){
-   for(let y=0;y<780;y+=48)for(let x=-m-111+(y%96?45:0);x<600+m;x+=104){
-    const c=pick(['#79848a','#8a8c81','#7a807b','#707d87']);
-    B(x,y,102,46,V(y,46,c,'#444b55'));B(x+1,y+1,100,1.5,'#cec4a4');
-    grain(x,y,98,43,22,['#ffffff1f','#1b172948'],9)
-   }
-   for(let j=0;j<16;j++){
-     let a=r()*6.28,x=301,y=60,d='M301 60';
-     for(let i=0;i<8;i++){x+=Math.cos(a)*35+r()*32-16;y+=Math.sin(a)*35+r()*32-16;d+='L'+x+' '+y}
-     P(d,'#232438aa',1+r()*3)
-   }
-   B(-m,0,W,750,G(0,0,490,600,'#0f142577','#39213b4f','#10172aa1'));
- }else{
-   B(-m,0,W,850,market?G(0,0,530,550,'#ab6c3f','#d7ab6a','#9d6942'):estate?V(0,760,'#657787','#41566c','#213043'):V(0,660,'#567383','#344a5e','#162338'));
-   grain(-m,0,W,730,3000,['#08192328','#ffffe029'],7);
-   if(market){
-     for(const a of [167,354])for(let j=0;j<3;j++)P('M'+(a+j*6)+' 0q-60 309 26 719','#71351e36',2+r()*4);
-     B(-m,0,W,720,G(0,0,600,0,'#27151eaa','#42301c2a','#34151629','#1611228c'))
-   }else if(estate){
-     for(let i=0;i<60;i++)P('M0 '+i*11+'q180 -35 340 0t350 -14','#9ad0dc28',2);
-     for(let j=0;j<8;j++)at(298+Math.sin(j*1.6)*41,31+j*83,(r()-.5)*.64,()=>{
-       let d='';
-       for(let i=0;i<10;i++){const t=i*.6283;d+=(i?'L':'M')+(Math.cos(t)*(47+r()*20))+' '+(Math.sin(t)*(26+r()*12))}
-       d+='Z';g.translate(0,6);P(d,'#192639a1');g.translate(0,-6);P(d,V(-31,65,'#7994a6b0','#3444599c'));P(d,'#9abbcb69',1.45);
-       grain(-36,-18,70,37,30,['#1f354750','#b2ced83d'])
-     })
-     for(let j=0;j<9;j++){const x=140+j*37;P('M'+x+' 0l-149 500h29l152 -500Z','#a5d7ff19')}
-   }else{
-     for(let j=0;j<54;j++){
-      const y=r()*650;P('M-70 '+y+'L'+(60+r()*490)+' '+(y+50)+'L-40 '+(y+34)+'Z','#0a172933')
-     }
-     for(let i=0;i<330;i++)E(295+(r()-.5)*160,640*r(),r()*12,1+r()*2,'#ffd48027');
-   }
- }
- B(-m,0,W,130,V(0,130,'#0e0c1aab','#10162a00'));
- // 北侧立面按实际留白调整高度。
- g.save();g.scale(1,Math.max(.55,H/180));
- B(-m,-185,W,185,'#191725');
- if(road){
-   B(-m,-185,W,185,V(-180,180,'#101730','#39728b','#9ac6b6','#334f56'));
-   E(394,-145,21,21,'#fff6d2');glow(394,-145,70,'#d1ffe099');
-   for(let j=0;j<3;j++){
-     let d='M'+(-m)+' 0';
-     for(let x=-m;x<630+m;x+=22)d+='L'+x+' '+(-90+j*24+Math.sin(x/60+j)*18-r()*21);
-     P(d+'V0Z',['#37536a','#203b51','#132939'][j])
-   }
-   P('M110 0L300 -64L320 -64L483 0Z',V(-64,64,'#152e42','#567383'));
-   for(let j=0;j<17;j++)E(300,-63+j*4,5+j*5,1,'#e4d1a649');
-   sides(()=>{
-     for(let j=0;j<21;j++){
-      const x=228-j*12+r()*14,y=-51+j*2.7+r()*10,a=1+j*.42;
-      B(x-a,y-190,a*2,190,G(x-a,0,x+a,0,'#070e1d','#28414a'));
-      P('M'+x+' '+y+'l-13 8h27Z','#111e28');
-      for(let i=0;i<5;i++){
-        const X=x+45*r()-20,Y=y-55-140*r(),d=12+r()*34;
-        P('M'+x+' '+(Y+32)+'L'+X+' '+Y,'#0d1b29',4);
-        for(let l=0;l<17;l++)E(X+(r()-.5)*d,Y+(r()-.5)*26,d*r()*.67,2+r()*7,pick(blue.slice(0,3)),-.4+r()*.7)
-      }
-     }
-   });
-   for(let j=0;j<6;j++)B(-m,-108+19*j,W,30,V(-108+19*j,30,'#97d5ea00','#539caa30','#6bbecd00'));
-   for(let j=0;j<2;j++){
-    const x=j?368:237,y=j?-15:-26;
-    stone(x,y,.58);B(x-4,y-29,8,26,'#364c54');B(x-9,y-28,18,4,'#132034');
-    B(x-7,y-40,14,12,'#213b45');P('M'+(x-12)+' '+(y-40)+'l12 -9 12 9Z','#172231')
-   }
-   glow(302,-44,85,'#ffb64970');lamp(302,-61,.73,true);
- }else if(market){
-   B(-m,-184,W,185,'#46201b');
-   for(let x=-m;x<610+m;x+=15){B(x,-182,13,165,G(x,0,x+14,0,'#50241e','#96562a','#723a24'));B(x+2,-170,1,128,'#df98565c')}
-   for(let x=0;x<660;x+=120){B(x+8,-123,105,73,'#251722');for(let i=0;i<10;i++)B(x+10+i*10,-119,3,68,'#623324')}
-   for(const x of [13,207,393,589])post(x,-170,13,168,'#9c542d');
-   boards(-m,-32,W,32,wood,14);
-   function shade(x,a,c,d){
-     P('M'+x+' -182h'+a+'l12 61h-'+(a+24)+'Z',c);
-     for(let i=0;i<6;i++){
-       let X=x-12+i*(a+24)/6,b=(a+24)/6;
-       P('M'+X+' -132l'+(10-4*i)+' -50h'+(b-4)+'L'+(X+b)+' -132Z',i%2?d:c);
-       P('M'+X+' -134h'+b+'v24q-'+b/2+' 12 -'+b+' 0Z',i%2?d:c);
-       B(X,-134,b,3,'#ffe0a566');B(X+2,-131,b-4,16,'#25132538')
-     }
-   }
-   shade(-20,210,'#22616c','#356c72');shade(211,178,'#c93f27','#ab2f20');shade(410,210,'#d69335','#f2bd58');
-   for(let i=0;i<8;i++)paper(229+i*20,-87,(r()-.5)*.26,.8);
-   for(const x of [162,437])lamp(x,-78,.93,true);
-   for(let i=0;i<9;i++){const x=[20,60,100,146,194,418,489,533,578][i],y=-41+r()*4;basket(x,y,.93,i%4)}
-   boards(225,-50,150,43,wood,19);
-   for(let j=0;j<3;j++)paper(249+46*j,-44,-.9,.83);
-   for(const x of [37,555])for(let i=0;i<3;i++)E(x+i*11,-80,6,17,i%2?'#c34c26':'#e49a2b',.2);
- }else if(ward||estate){
-   for(let x=-m;x<600+m;x+=82){
-    B(x,-185,81,169,ward?'#542e23':'#141d32');
-    B(x+6,-149,69,103,ward?V(-150,115,'#845038','#f5c675','#cf8655'):V(-150,115,'#1b263f','#638197','#a4ccd1'));
-    for(let i=0;i<6;i++)B(x+4+i*14,-150,3,106,'#251b24');
-    for(let j=0;j<5;j++)B(x+4,-149+j*22,72,3,'#321e21')
-   }
-   boards(-m,-42,W,42,ward?wood:['#131b30','#313348','#565060'],14);
-   if(ward){
-     boards(215,-161,170,156,wood,26);
-     for(let j=0;j<2;j++)at(301,-80,j?.43:-.43,()=>{B(-92,-7,184,16,'#2b1619');B(-91,-9,182,13,'#a76c40');B(-91,-8,182,2,'#e2a460');for(let x of [-79,79])E(x,-2,2,2,'#2b1618')});
-     paper(300,-83,.09,1.28);
-     for(const x of [19,207,394,579])post(x,-189,14,180,'#80422d');
-     for(const x of [18,405]){
-      B(x,-51,181,46,'#2b1d1b');B(x+2,-62,178,42,'#ceae7d');B(x+5,-60,170,37,'#908063');
-      B(x+7,-55,35,27,'#d9c694');
-      for(let i=0;i<9;i++){let y=-56+i*4;B(x+49+r()*5,y,112+r()*13,4,i%2?'#635040':'#796852')}
-      B(x+49,-57,7,35,'#bbb18c');
-      for(let j=0;j<4;j++)E(x+18+j*42,-13,2,2,'#26171d');
-      P('M'+(x-1)+' -180h64l-24 91 -16 46 -28 6Z','#fbedd367');
-      P('M'+(x+170)+' -180h-54l29 136 30 8Z','#fbedd378')
-     }
-     lamp(159,-101,.79);flame(374,-10,1.4);
-   }else{
-     B(219,-175,162,137,V(-180,153,'#080e20','#142032','#2f5061'));
-     E(312,-112,37,37,'#d8f5ed');glow(311,-112,87,'#a9f6ff69');
-     P('M215 -67L244 -98L271 -83L320 -100L356 -128L394 -80V-30H214Z','#182b3f');
-     for(let j=0;j<5;j++)B(228,-58+j*4,141,1,'#75a3ad72');
-     for(const x of [23,207,392,578])post(x,-180,17,170,'#514054');
-     for(const x of [57,415]){
-      for(let j=0;j<25;j++)B(x,-168+j*4,140-j*.78,3,j%3?'#886a439e':'#e5b9698c');
-      for(let j=0;j<5;j++)B(x+10+j*24,-161,2,106+r()*31,'#382e32');
-      for(let j=0;j<5;j++)at(x+63,-64+j*4,-.25,()=>B(-54,0,104,2,'#916741'))
-     }
-     steps(-39,172,3);
-     roof(-m,-154,W,55);
-   }
- }else if(tower){
-   B(-m,-185,W,185,V(-180,180,'#181323','#b65534','#413b40'));
-   for(let x=0;x<=600;x+=38){
-    B(x,-128,34,93,'#6f2825');for(let i=0;i<6;i++)B(x+5*i,-115,3,69,'#351921');
-    B(x,-123,33,3,'#d18e51')
-   }
-   for(let x=0;x<=600;x+=100){post(x,-135,25,102);B(x-26,-43,52,10,'#ada48b');B(x-22,-34,44,13,'#534c49')}
-   B(-m,-154,W,31,'#37151c');B(-m,-133,W,6,'#eb8238');
-   for(let x=0;x<600;x+=23){B(x,-156,13,17,'#c44e2a');B(x,-141,13,3,'#ffa447')}
-   roof(-m,-147,W,60);steps(-36,248,3);
-   for(let x of [130,472])lamp(x,-85,.72,true);
-   B(237,-172,126,129,'#1b101c');B(246,-170,108,127,V(-165,128,'#100f17','#4c1323','#b03227'));
-   for(let i=0;i<15;i++)B(249+i*7,-166,3,123,'#1b101c');
-   glow(300,-52,88,'#df262671')
- }else{
-   B(-m,-185,W,185,V(-180,180,'#161418','#6b241d','#301621'));
-   const gold=V(-180,145,'#704020','#d48d36','#f5c96c','#915029','#50241a');
-   for(let x=6;x<600;x+=30){B(x,-162,7,123,'#280f1a');B(x+4,-157,1,121,'#e39242')}
-   for(const x of [32,102,498,568])post(x,-190,28,162,'#972615');
-   // 只露出盘坐的衣褶与莲座
-   E(300,-159,173,56,gold);
-   for(let n=0;n<8;n++)P('M145 '+(-182+n*7)+'Q267 '+(-104+n*7)+' 439 '+(-182+n*6),'#6d361c',3.5);
-   B(131,-129,338,67,'#6c321c');
-   const petal=(x,y,a)=>at(x,y,a,()=>{
-     P('M0 0Q-36 -26 0 -56Q36 -26 0 0Z','#57291d');P('M0 -2Q-32 -27 0 -53Q30 -27 0 -2Z',V(-54,52,'#ffe29a','#de9338','#79431d'));
-     P('M0 -5L0 -48Q-11 -23 0 -5','#ffe489');P('M4 -8Q20 -32 1 -51','#a2541e',2)
-   });
-   for(let j=-6;j<=6;j++)petal(300+j*26,-80-Math.abs(j)*2,j*.102);
-   for(let j=-5;j<=5;j++)petal(300+j*29,-62-Math.abs(j)*2,j*.1);
-   steps(-60,335,5,true);
-   for(const x of [68,531]){lamp(x,-108,1.05);for(let i=-2;i<=2;i++)flame(x+i*13,-34,1+r())}
-   glow(299,-133,168,'#ffcb472f')
- }
- g.restore();
- function basket(x,y,s,z){
-  at(x,y,0,()=>{
-   E(1,17,26,11,'#170e1c83');B(-21,0,42,18,G(-21,0,21,0,'#6c331b','#df9648','#68341c'));
-   for(let j=0;j<6;j++)B(-21,j*3,42,1,'#603219');
-   E(0,0,24,12,'#eeb563');E(0,0,20,10,'#4c251c');
-   for(let j=0;j<47;j++){
-    const t=r()*6.28,d=Math.sqrt(r());
-    E(17*d*Math.cos(t),d*7*Math.sin(t)-3,z?3.6:2,z?3.9:1.1,pick([['#fff9c9','#f8dda4'],['#9eb645','#63752d'],['#ae3525','#eb6033'],['#e7912f','#f7bb3e']][z]),t)
-   }
-  },s)
- }
- if(tower){
-  for(let j=0;j<13;j++){
-   let x=40+r()*530,y=50+r()*510;
-   E(x,y,8,4,'#1f172669');P('M'+x+' '+y+'l-6 -4 8 -3 5 6Z','#89818797')
-  }
-  E(300,43,145,46,'#150d23b0');
-  at(300,27,-.095,()=>{
-   B(-108,-29,216,71,'#1b1019');boards(-105,-27,210,52,['#32171e','#612725','#7b3a2b'],17);
-   B(-105,26,210,9,'#47201e');
-   for(const x of [-91,78]){B(x,-29,12,69,'#1b161d');B(x+4,-28,2,53,'#a17046');E(x+6,30,3,2,'#cc924b')}
-   paper(0,-2,1.57,1.7)
-  });
-  for(let i=0;i<30;i++){const x=r()*400+100;stone(x,64+r()*32,.07+r()*.3)}
- }else if(altar){
-  E(300,48,85,17,'#110e1695');
-  for(const x of [263,337])B(x-5,25,10,24,'#a47835');
-  E(300,19,62,32,G(237,0,363,0,'#2b2020','#aa763b','#efbe60','#6c5027','#29202a'));
-  E(300,1,65,16,'#fac771');E(300,1,58,12,'#322121');
-  for(let i=0;i<7;i++){let x=278+i*7;B(x,-32,2,36,'#d33f24');E(x+1,-33,1.8,2,'#fff08a');
-   P('M'+x+' -33q-'+(10+r()*32)+' -22 4 -43t'+(r()*45-23)+' -47','#e6f1e855',1+r()*4)}
-  for(let i=0;i<100;i++)E(r()*600,r()*320-112,1,1.5,'#ffdc7899')
- }
- sides(()=>{
-   if(market){
-     for(let i=0;i<3;i++){
-      const y=68+i*209;
-      at(-4,y,Math.PI/2,()=>{
-       boards(-62,-25,139,55,wood,12);
-       for(let j=0;j<3;j++)basket(-37+46*j,-7,.77,(i+j)%4);
-       B(-67,8,153,48,['#99302b','#173e51','#9c6424'][i]);
-       for(let j=0;j<7;j++)B(-67+j*22,8,11,48,'#f5d99d55');
-       B(-67,7,153,3,'#f9d387');B(-70,4,6,55,'#58231b');B(80,4,6,55,'#58231b')
-      });
-      for(let j=0;j<16;j++)E(8+r()*64,y+r()*105,2,1,'#f2ba62',r()*4)
-     }
-   }else if(ward){
-     for(let y=100;y<610;y+=242){
-      at(-9,y,0,()=>{B(-23,-66,46,144,'#2a1a1c');B(-20,-65,40,137,'#b7a77d');B(-20,-49,40,112,'#746452');B(-20,-42,40,5,'#918471');
-       E(10,91,25,21,'#271f1c');E(10,89,23,18,'#915b36');E(10,88,18,14,'#264256');E(10,83,14,4,'#92a9a767');P('M-8 87q16 -40 36 0','#291b16',3)})
-     }
-     flame(22,561,1.35);
-   }else if(altar){
-    boards(-m,0,m+4,720,wood);
-    for(let j=0;j<4;j++){let y=96+151*j;E(-6,y,42,18,'#251620');post(-9,y-98,49,99,'#a7371d');flame(29,y+3,1.65)}
-   }else{
-    for(let j=0;j<210;j++)E(-m*r(),r()*760,8,6,pick(road||estate?blue:green));
-    for(let j=0;j<14;j++)stone(-8+r()*26,j*48,.4+r()*.9);
-    if(!tower)for(let j=0;j<5;j++){
-      const y=90+j*133;
-      B(-19,y-153,24,162,G(-19,0,6,0,'#090e19','#37303a','#171624'));
-      tree(-2,y-74,47+r()*30,road?blue:pick([blue,['#211d35','#4d3454','#835977','#d49db0']]))
-    }
-    else for(let y=123;y<610;y+=177)at(5,y,-.18,()=>{
-      B(-25,-24,48,71,'#20202c');P('M-21 34V-38L-2 -50L20 -33V34Z','#706875');
-      P('M-18 32V-34L-2 -44L13 -30V32Z','#474350');paper(0,-4,.12,.9);
-      for(let i=0;i<12;i++)E(r()*44-18,37+r()*13,3,6,pick(['#b51d34','#ff5943']),r()*5)
-    })
-   }
- });
- if(market){
-  sides(()=>{
-    for(let i=0;i<3;i++){
-     const y=1+i*209;
-     P('M17 '+y+'l64 27v136l-65 -24Z','#2d1b2a3a');
-     B(18,y+5,3,111,'#eed79b87')
-    }
-  });
-  for(let i=0;i<74;i++){let t=r()*6.28,d=r()*74;E(123+d*Math.cos(t),587+d*Math.sin(t),2.4,1,'#ffdfaa96',t)}
-  for(const x of [171,457]){
-   B(x-1,605,3,148,'#3d2119');
-   for(let i=0;i<7;i++){let a=x-57+i*17;B(a,616,16,79,i%2?'#953823':'#bd5338');B(a,618,2,65,'#f5a956')}
-   B(x-58,616,120,3,'#edc07c')
-  }
-  paper(56,104,.34,.88);paper(479,516,-.78,.74);paper(511,540,-.34,.7);basket(118,619,1.4,0);basket(511,626,1.5,3)}
- if(estate){
-  for(let i=0;i<127;i++){let x=r()*600;E(x,r()*615,2+r()*3,1.7,pick(['#f5cfc4cc','#a8627ec2','#ebacba8a']),r()*4)}
-  at(120,504,.32,()=>{B(-29,-19,64,42,'#b5b2a0');for(let j=0;j<8;j++)for(let i=0;i<7;i++)B(-20+i*7,-13+j*4,1+r()*3,2,'#313341')});
-  glow(295,32,227,'#9eebff45')
- }
- if(road){
-   for(let i=0;i<110;i++){
-    const x=r()*600,y=r()*640;E(x,y,1.4,1.6,'#ffe47e');glow(x,y,4+r()*9,'#a9f9674a')
-   }
-   for(let j=0;j<5;j++)B(-m,j*149-26,W,76,V(j*149-26,76,'#a0dada00','#9ccadc2c','#a0dada00'));
-   glow(300,0,185,'#ffa73846')
- }
- if(tower||estate||altar)steps(602,366,9,altar);
- if(ward){
-  boards(-m,603,W,150,wood);
-  for(let i=0;i<17;i++){let t=r()*6.28;E(435+r()*95,586+r()*21,6,2,pick(['#536439','#999249','#776739']),t)}
-  for(const x of [29,478])at(x,633,-.07,()=>{
-    B(-12,-16,118,42,'#2e1818');B(-12,-19,118,40,'#aa7244');
-    for(let n=0;n<3;n++){E(9+34*n,3,15,12,'#3a2726');E(9+34*n,-1,15,12,'#d9cc9b');E(9+34*n,-1,13,10,'#69351d')}
-  });
- }
- B(-m,597,W,164,V(597,132,'#0d0f1c00','#0d0f1ccf'));
- for(let j=0;j<=600;j+=100){
-  B(j-1,0,2,600,'#11172491');B(0,j-1,600,2,'#11172491');
-  B(j,0,1.5,600,'#fff2c894');B(0,j,600,1.5,'#fff2c894');
-  for(let i=0;i<=600;i+=100){B(i-5,j-1,10,2,'#fff5cf');B(i-1,j-5,2,10,'#fff5cf')}
- }
- g.restore()
-}
-function isSouthGate(c){
-  const st=c?.st;
-  return st?.sim?c.battleScene==='southGate':st?.path?.[st.i]==='nara2'&&st.ev?.id==='n8';
 }
 function nightStreet(){
   const stage=$('stage');
@@ -2604,23 +2006,23 @@ function nightStreet(){
     document.head.append(style);
     road=document.createElement('canvas');road.id='night-street';road.setAttribute('aria-hidden','true');stage.prepend(road);
   }
-  const scene=naraPlace(now?.c),gate=!!scene;
+  // 每处背景一个文件，在 src/scenes/ 里。没下完先画夜雨路口，到了马上换
+  const scene=naraPlace(now?.c),gate=!!scene,draw=Parts.scenes[scene];
+  if(gate&&!draw)Parts.place(scene)?.then(ok=>{if(ok&&arena)nightStreet()});
   stage.classList.toggle('south-gate',gate);
   const w=stage.clientWidth,h=stage.clientHeight,d=Math.min(2,devicePixelRatio||1);
   const foot=innerWidth>=920?60:46;
-  if(!w||h<160||road.dataset.size===[w,h,d,foot,scene].join())return;
+  const key=[w,h,d,foot,scene,!!draw].join();
+  if(!w||h<160||road.dataset.size===key)return;
   const extra=gate?Math.min(108,Math.max(40,Math.floor((h-330)*.30))):0;
   const {side,left,top:baseTop}=boardRect(w,h-extra,foot),top=baseTop+extra;
   stage.style.setProperty('--board-left',left+'px');
   stage.style.setProperty('--board-top',top+'px');
   stage.style.setProperty('--board-size',side+'px');
-  road.dataset.size=[w,h,d,foot,scene].join();road.width=Math.round(w*d);road.height=Math.round(h*d);
+  road.dataset.size=key;road.width=Math.round(w*d);road.height=Math.round(h*d);
   const g=road.getContext('2d'),sx=(side+3)/6,sy=sx;
   g.scale(d,d);
-  if(gate){
-    const draw=scene==='southGate'?southGate:naraArt;
-    draw(g,w,h,left-1.5,top+21.5,side+3,foot===60?78:62,scene);return
-  }
+  if(draw){draw(g,w,h,left-1.5,top+21.5,side+3,foot===60?78:62,scene);return}
   g.fillStyle='#101b25';g.fillRect(0,0,w,h);
   g.save();g.translate(left-1.5,top+21.5);g.scale(sx,sy);
   let seed=371;
@@ -2821,11 +2223,13 @@ $('b-reset').onclick = () => {
 function anew() {
   shut(); park(); busy(); S.wish = nextWish.take(); $('b-reset').textContent = '重来'; $('wheel').classList.remove('swap'); S.auto = false; label(); S.base = S.hero = null; S.picks = []; S.on = false; S.boon = S.luck = undefined; redo(); keep(); show();
 }
+// 有些页面要用到后下的那一半代码，没到齐就等到了再开。等的时候要是已经往下走了，就不再跳出来
+const when = fn => (...a) => { const at = now, ph = phase; if (Parts.whole('page', () => { if (now === at && phase === ph) fn(...a); })) return fn(...a); say([{ t: '这一页还在下载，好了自己会打开。' }]); };
 const shut = () => { $('menu').hidden = true; $('b-menu').setAttribute('aria-expanded', false); };
-$('b-odds').onclick = () => { shut(); odds(); }; $('b-past').onclick = () => { shut(); past(); }; $('b-rct').onclick = () => { shut(); mendPage(); }; $('b-net').onclick = () => { shut(); netPage(); }; $('b-webs').onclick = netPage; $('b-face').onclick = () => { shut(); facesOpen(); };
+for (const [b, page] of [['b-odds', odds], ['b-past', past], ['b-rct', mendPage], ['b-net', netPage], ['b-face', facesOpen]]) $(b).onclick = () => { shut(); when(page)(); }; $('b-webs').onclick = netPage;
 $('b-mode').onclick = () => { S.net = S.net === 0 ? 1 : 0; keep(); label(); if (S.on) { $('b-mode').textContent = '下一局生效'; setTimeout(label, 1400); } };
-$('toys').onclick = dollPage; $('toys').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dollPage(); } }; $('b-folk').onclick = folkPage; $('kit').onclick = gearPage; $('kit').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); gearPage(); } };
-for (const id of ['r-rct', 'd-rct']) { $(id).onclick = mendPage; $(id).onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mendPage(); } }; }
+for (const [id, page] of [['toys', dollPage], ['kit', gearPage]]) { $(id).onclick = when(page); $(id).onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); when(page)(); } }; } $('b-folk').onclick = folkPage;
+for (const id of ['r-rct', 'd-rct']) { $(id).onclick = when(mendPage); $(id).onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); when(mendPage)(); } }; }
 $('b-menu').onclick = () => { if (S.auto) return $('b-auto').onclick(); $('menu').hidden = false; $('b-menu').setAttribute('aria-expanded', true); };
 document.addEventListener('pointerdown', e => { if (!$('menu').hidden && !e.target.closest('#menu,#b-menu')) shut(); });
 document.querySelectorAll('dialog:not(#start)').forEach(d => d.onclick = e => { const b = d.getBoundingClientRect(); if (e.target.closest('[data-close]') || e.target === d && (e.clientX < b.left || e.clientX > b.right)) d.close(); });
@@ -2834,7 +2238,7 @@ async function copy(b, t) {
   try { await navigator.clipboard.writeText(t); b.textContent = '已复制'; }
   catch { const p = $('paper'); p.hidden = false; p.value = t; p.focus(); p.select(); b.textContent = '请手动复制'; }
 }
-$('b-copy').onclick = e => copy(e.target, sheet(now.c));
+$('b-copy').onclick = when(e => copy(e.target, sheet(now.c)));
 $('b-tale').onclick = e => copy(e.target, tale(now.c));
 $('b-again').onclick = () => { if (phase !== 'end') return; busy(); scrollTo({ top: 0 }); if (S.on) begin(); else fresh(); };
 let held = 0, hold = 0;
@@ -2865,12 +2269,17 @@ function label() { $('b-mode').textContent = S.net === 0 ? '剧情 原来' : '�
 let wide = 0;
 const ro = new ResizeObserver(() => { const w = $('stage').clientWidth * 1e4 + $('stage').clientHeight; if (w === wide || !now) return; wide = w; scenery(); if(arena)form(); Realm.size(); Fx.size(); fall(); spare = null; draw(); });
 
+// 开始按钮：能玩了就写开始，剧情还在下就写下到哪了，断在半路就让人点一下接着下
+const ready = () => { const b = $('start-go'); b.textContent = now.c.log?.length ? '继续游戏' : '开始游戏'; b.disabled = false; b.onclick = () => $('start').close(); };
+const waiting = p => { const b = $('start-go'); b.disabled = p >= 0; b.textContent = p < 0 ? '没下载完，点这里接着下' : `正在加载剧情 ${p}%`; b.style.setProperty('--p', p + '%'); b.onclick = () => Parts.resume(); };
 function open(s) {
+  // 存档停在剧情里的，等代码到齐了才能接着算
+  const later = () => !Parts.whole('go', () => open(s), waiting); if (s && (s.on || ![59, 60, RULE].includes(s.rule)) && later()) return;
   if (s) { const { at, rule, ...x } = s; S = { ...S, ...x, auto: false }; const j = at ? at.log?.length && at : S.on ? S.base : null; if (j && ![59,60,RULE].includes(rule)) { S.base = renew(j, 0); S.picks = []; } }
-  redo(); S.picks = S.picks.slice(0, now.used);
-  scenery(); label(); show(); ro.observe($('stage'));
-  document.fonts?.load('20px Zhouci', '布').catch(() => {});
-  document.fonts?.load('900 20px Stamp', '咒').then(() => { spare = null; draw(); }, () => {});
+  try { redo(); S.picks = S.picks.slice(0, now.used); scenery(); label(); show(); } catch (e) { if (e instanceof ReferenceError && later()) return; throw e; }
+  ro.observe($('stage')); ready();
+  // 开头忙完了，把剩下的字也一片片下好，后面就不会先出一下别的字体
+  setTimeout(async () => { if (!navigator.connection?.saveData) for (const f of [...document.fonts || []]) if (f.status === 'unloaded') await f.load().catch(() => {}); }, 3000);
 }
 // 旧存档：先用当时那一版的规则原样重放，再换算成现在的档位
 function lift(src, make) {
@@ -2893,7 +2302,9 @@ function start(d) {
 // 演到一半出了错不停在那里。每一步的结果都已经存好，从眼下这一步接着走；同一步错两回就不再试
 const HOME = (document.currentScript?.src || '').replace(/[^/]*$/, ''); let fell = '';
 addEventListener('error', e => {
-  if (!e.error || !now || HOME && !(e.filename || '').startsWith(HOME)) return; const at = [S.id, S.on, S.picks.length, now.c?.st?.i].join(); if (at === fell) return;
+  if (!e.error || !now || HOME && !(e.filename || '').startsWith(HOME)) return;
+  // 后一半代码还没到就用上了：等到齐了，从这一步重来
+  if (e.error instanceof ReferenceError && !Parts.whole('go', () => { redo(); show(); }, p => { $('go').textContent = p < 0 ? '断了，点这里接着下' : `还在下载 ${p}%`; })) return; const at = [S.id, S.on, S.picks.length, now.c?.st?.i].join(); if (at === fell) return;
   fell = at; $('chant').hidden = true; $('chant').innerHTML = ''; Fx.stop(); $('blow').className = $('cast').className = ''; jump = false; show(); if (S.auto) timer = setTimeout(press, 600);
 });
 // 先显示标题页，避免存档初始化时露出天赋选择页。
@@ -2916,9 +2327,7 @@ const PATCH_NOTES = [{ v: '1.1', d: '2026.12.27', l: ['优化网状叙事🧐'] 
   $('ver').textContent = `版本 ${VER} · ${PATCH_NOTES[0].d}`; $('start-ver').textContent = 'v' + VER;
   $('news-b').innerHTML = PATCH_NOTES.map(n => `<h3>v${n.v}</h3><ul>${n.l.map(t => `<li>${t}</li>`).join('')}</ul>`).join('');
   $('start-news').querySelector('i').hidden = seen() === VER;
-  if (now?.c?.log?.length) $('start-go').textContent = '继续游戏';
   $('start-news').onclick = () => { $('news').showModal(); $('start-news').querySelector('i').hidden = true; try { localStorage.setItem('jujutsu-news', VER); } catch {} };
-  $('start-go').onclick = () => $('start').close();
 
 }
 /* ---------- 点三下大眼睛：眼睛醒过来，挑一局的生得术式 ---------- */

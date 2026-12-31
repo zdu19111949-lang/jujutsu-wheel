@@ -56,8 +56,6 @@ const FCOST = { 1: 0, 2: 6, 3: 12, 4: 20, D: 40 };
 // 等级看咒操和咒效，学会反转外放和术式修复再各加一级。咒灵用不了正能量，但是身体本来就是咒力捏的，再生也按这套等级来
 const MEND = [0, .15, .17, .2, .22, .25, .28, .3, .32, .35, .38, .42, .46, .5], WANE = .75;
 const mendOf = l => MEND[Math.min(l, 13)], fixOf = l => l >= 11 ? 99 : Math.max(0, l - 5), canOut = l => l >= 5;
-// 打仗时回血、平时精修都会涨熟练度，攒够一档等级就加一
-const SKILLED = [4, 10, 18, 28, 40], rxUp = c => SKILLED.filter(n => (c.rx || 0) >= n).length;
 // 每升几级就多一样本事，k 是咒灵那边的叫法
 const RCT_STEP = [
   { l: 3, n: '止血', k: '自愈', d: '每一轮结束自己回一点血，等级越高回得越多' }, { l: 5, n: '外放', k: '', d: '治好场上的队友，倒下的也能拉起来，打在咒灵身上就是重伤' },
@@ -76,7 +74,6 @@ const playerMend = lv => mendOf(lv)*.8;
 const regenOf = (l, t) => Math.max(l < 3 ? 0 : l < 6 ? .01 : l < 9 ? .02 : l < 12 ? .03 : .04, t === 'auto' ? .01 : 0) * (t === 'auto' ? 2 : 1);
 // 熟练度涨了，返回新升到的等级
 function train(c, n) { const a = rctLv(c); c.rx = (c.rx || 0) + n; const b = rctLv(c); return b > a ? b : 0; }
-const rctLv = c => !c.stats.ctl || c.kind.id !== 'curse' && !owns(c, 'rct') ? 0 : clamp(Math.round((c.stats.ctl + (c.stats.eff || 0)) / 2) + (owns(c, 'rctout') ? 1 : 0) + (owns(c, 'repair') ? 1 : 0) + rxUp(c), 1, MAX);
 
 /* ---------- 招式附带的效果 ---------- */
 const TWIST = {}; const twist = (x, names) => names.split(' ').forEach(n => TWIST[n] = { ...TWIST[n], ...x });
@@ -196,8 +193,6 @@ const VOLT = 5, HEAVEN_N = '零一二三';
 // 附魔：开了幻兽琥珀，每一招后面都跟着一道雷，叠到几重就按哪一档加
 const BOLT = [0, .3, .5, .75];
 const domName = c => c.art?.dom || '';
-// 每个术式放出来是什么颜色
-const TINT = { infinity: '#6E7BFF', shrine: '#FF3B30', shadow: '#8E86B8', blood: '#E0142E', frame: '#7FE3C4', amber: '#5CEBFF', volcano: '#FF8A1E', flora: '#7ED957', tide: '#3AA8FF', ice: '#A9E8FF', soul: '#B69CFF', gamble: '#FF4FB0', court: '#E8C46E', copy: '#F2E3B0', mass: '#FFC83D', gravity: '#B07BFF', rot: '#B3478C', flame: '#FF7A1E', bomb: '#FF9A3C', ladder: '#FFF6C9', roach: '#8A9A4A', spirit: '#7C6BD6', speech: '#FFE27A', sky: '#9FD8FF', build: '#C9D6EA', blast: '#8FA5FF', brain: '#D88CFF', pox: '#A3B18A' };
 // 御厨子：解和捌都砍中过的人才算调理好了，这时候才能对他咏唱开
 const SHRINE = { 解: { k: 'cut', slit: 1 }, 捌: { k: 'cut', slit: 2 }, 开: { k: 'fire', fire: 1, sear: .1, c: '#FF7A1E' }, 斩断世界的斩击: { k: 'cut' } };
 const DULL = .4 ** .72;
@@ -675,7 +670,6 @@ function apSpecial(K, f, o, log, a) {
 }
 
 // 战场。位置随战斗快照保存，预演与实战使用同一份距离和寻路规则。
-const boardSize=6;
 const battleTiles = Array.from({length:boardSize*boardSize},(_,i)=>i);
 const cellGap = (a,b) => Math.max(Math.abs(a%boardSize-b%boardSize), Math.abs(Math.floor(a/boardSize)-Math.floor(b/boardSize)));
 const cellName = i => 'ABCDEF'[i%boardSize]+(1+Math.floor(i/boardSize));

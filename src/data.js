@@ -565,3 +565,10 @@ const COMBOS = [
   { if: c => c.branch?.id === 'student' && c.power >= CUT[8], n: '特级学生', d: '还在上学就到了特级，和当年的五条悟、夏油杰一样。' },
   { if: c => c.branch?.id === 'curser' && c.clan && ['gojo', 'zenin', 'kamo'].includes(c.clan.id), n: '出走的御三家', d: '御三家出身却当了诅咒师，家里悬赏你的人和想请你回去的人一样多。' },
 ];
+
+// 走完一个时代之后接到哪里
+const MODERN = ['birth', 'plasma', 'geto', 'yuta', 'parade', 'finger', 'mahito', 'event', 'bridge', 'shibuya', 'culling', 'train', 'shinjuku'];
+const PATH = {
+  nara: ['nara1', 'nara2', 'pact'], heian: ['heian1', 'heian2', 'heian3', 'pact'], keicho: ['edo1', 'edo2', 'pact'], kashimo: ['edo2', 'edo3', 'pact'], meiji: ['meiji1', 'meiji2', 'pact'],
+  modulo: ['modulo1', 'modulo2', 'modulo3'],
+};

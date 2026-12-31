@@ -7,9 +7,12 @@
 | 十影、行动点、移动 | src/fight.js · shadowMoves、apInfo、strideMap、petOrders |
 | 战斗 AI 和预演 | src/fight.js · enemyDecision、advise、forecastRound、saferStep |
 | 伤害与结算 | src/fight.js · petDamage、foeAct、bell、settleFight |
-| 棋盘、提示、场景 | src/ui.js · fieldBoard、intentPanel、deck、nightStreet、naraArt |
-| 动画、领域 | src/fx.js、src/realm.js。没有正式名字的领域在 src/artfx.js · den |
-| 招式特效 | src/artfx.js · def 画法，NAME、also 招名对照，GEAR、CRY 兵器，SELF、HELD 护身。接线在 src/ui.js · artShown、scene |
+| 棋盘、提示 | src/ui.js · fieldBoard、intentPanel、deck |
+| 战斗背景 | src/scenes/，一处一个文件。哪一处用哪张在 src/ui.js · naraPlaces、naraPlace、nightStreet |
+| 一家术式的特效和领域 | src/fx/术式编号.js，一家一个文件，编号就是 src/data.js 里的 id。谁都会用的拳脚、兵器、护身在 src/fx/basic-*.js |
+| 特效公用的画笔、招名对照 | src/artfx.js · NAME、also 招名对照，GEAR、CRY 兵器，SELF、HELD 护身。接线在 src/ui.js · artShown、scene、stock |
+| 打斗动画和领域的底子 | src/fx.js、src/realm.js |
+| 头像 | pic/编号.webp，一人一张，256×256。换图直接换文件 |
 | 模拟器预设和开局 | src/sim-extra.js · simChar、syncDuel，仅模拟器 |
 | 评级、流程 | src/engine.js、src/story.js · storyNext |
 | 剧情数据 | src/nodes.js、daily.js、arcs.js、lives.js、web.js |
@@ -17,7 +20,19 @@
 
 - 查调用点用 `node tools/lean.cjs find 贯牛 fight`，最多 10 行。
 - 查定义用 `node tools/lean.cjs show shadowMoves fight`，最多 32 行、约 2900 字符。续读示例为 `node tools/lean.cjs show shadowMoves fight 20`。长行可另外按需截取。
-- `node tools/lean.cjs build` 更新现有三个 HTML 中带模块名的脚本。页面外壳、样式及嵌入头像原样保留。缺少 HTML 时先从 Git 恢复。修改脚本前先用 check 确认基线干净。
-- `node tools/lean.cjs check` 只检查不同步、语法和适配冲突。适配规则在 tools/duel.json。新增模块须在三个入口预留同名脚本块。
+- `node tools/lean.cjs build` 把清单和版本号填进 index.html，再生成 play.html 和 simulator.html。特效文件开头那行画笔名单也由它补齐。改完任何文件都跑一遍，修改前先用 check 确认基线干净。
+- `node tools/lean.cjs check` 只检查不同步、语法和适配冲突。模拟器跟正式版不同的地方在 tools/duel.json 和 tools/duel.html。
 - `node tools/lean.cjs test` 先检查再运行 tests 下的 cjs。可追加测试名片段，如 nara。通过时静默，失败输出精简错误。 artfx 这一项会把每种招式画面从头画到尾，招名写错、数字出错都能查到。
 - 仅用 GitHub 连接器时，先用 tools/locations.tsv 找文件和行号，再用 fetch_file 的 start_line 和 end_line 小段读取。运行 build 时自动刷新索引。索引是定位提示，代码变动后以实际定义为准。
+
+## 文件怎么放
+
+网页版拆成了很多小文件，用到谁才下谁的，别再合回去。
+
+- index.html 是网页版，也是唯一手改的页面外壳，样式都在里面。`<!--名字-->` 圈起来的几段由 build 填，别手改。
+- play.html 和 simulator.html 是离线单文件，整个由 index.html 生成，别手改。给作者手机上试玩发这两个。
+- 代码模块的先后写在 tools/modules.txt。标 1 的是开始界面和抽取要用的，先下；标 2 的是进了剧情才用到的，趁着抽取在后面下。抽取要用到的东西放在标 1 的模块里，tests/waves.cjs 会查。
+- ui.js 里在抽取阶段就会跑到、又要用标 2 模块的地方，先问 `Parts.whole()`，没到齐就等，见 src/parts.js。
+- 新加一处战斗背景：在 src/scenes/ 建一个文件，写 `Parts.scene('编号', (g, w, h, left, top, size, lead, id) => { … })`，再到 ui.js 的 naraPlaces、naraPlace 里写上什么时候用它。
+- 新加一招的画面：现成画法够用就在 src/artfx.js 照着加一行 `also('画法', { 花样 }, '招名')`。不够用就到那家术式的文件里写 `def('名字', 毫秒, 命中点, 函数)`。
+- 新出现的汉字：跑 `python3 tools/font.py`，会补进字体并重新切片到 font/，然后再 build。
