@@ -151,6 +151,7 @@ function dollMoves(c, d) {
 const isDoll = q => q.doll !== undefined;
 // 倒了下去。带着“倒下就炸”的会炸到所有对手
 function fallen(f, q, x) {
+  if (quirkGone(f, q, x)) return;
   x.push(downOf(q)); if (q.jar && f.jar) f.jar = { ...f.jar, [q.jar]: Math.max(0, (f.jar[q.jar] || 0) - 1) };
   // 玉犬散了一只，力量归到另一只身上，变成浑
   const mate = q.dog && !q.hun && f.pals.find(p => p !== q && p.pair === q.pair && p.dog && p.hp > 0);

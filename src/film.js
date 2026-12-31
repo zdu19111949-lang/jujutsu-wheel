@@ -48,7 +48,7 @@ function filmRun(K, f, P, log, i = -1) {
     }
     const u = f.foes[a.i]; if (!u || u.hp <= 0 || u.off) continue; if (cellGap(f.cell, u.cell) > 1) { bad = `${u.nm}不在画好的位置上`; break; }
     const palm = a.t === 'palm', m = palm ? F.m1 : F.m0, o = { ...m, id: 'film', base: Math.round(m.base * (palm ? FILM.slap : FILM.k) * (full && j === last ? FILM.full : 1)) }, stop = stuck(f, o, u), v = stop ? 0 : hurtFoe(u, power1(K, f, o, u), o), q = { i: a.i, v, ...(palm ? { p: 1 } : 0), ...(stop ? { s: 1 } : 0), ...(full && j === last && !stop ? { m: 1 } : 0) };
-    const h = sums[a.i] ||= { i: a.i, v: 0, stop: 1 }; h.v += v; reel.push(q); if (stop) { bad = `${u.nm}面前像隔着一堵墙，这一下打不进去`; break; } delete h.stop; land++; f.rise = 1; f.fguard = 1; if (r) stackUp(f, null, r, 1);
+    const h = sums[a.i] ||= { i: a.i, v: 0, stop: 1 }; h.v += v; reel.push(q); if (stop) { bad = `${u.nm}面前像隔着一堵墙，这一下打不进去`; break; } delete h.stop; land++; quirkHurt(K, f, u, f, v, null, x, pop, 1); f.rise = 1; f.fguard = 1; if (r) stackUp(f, null, r, 1);
     // 快到两层以后拍中的那一掌，会把他定在画格里
     if (palm && u.hp > 0 && !(f.cd[m.id] > 0) && (!r || layers(f, null, r) >= 2)) {
       q.z = 1; h.numb = 1; f.cd[m.id] = m.cd || 3; if (a.i === i) froze = i; else { let k = -1; f.q.forEach((s, n) => { if (s.startsWith('f' + a.i)) k = n; }); if (k >= 0) f.q.splice(k, 1); else u.numb = 1; }

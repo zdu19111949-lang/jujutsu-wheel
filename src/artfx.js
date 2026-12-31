@@ -214,11 +214,10 @@ const ArtFx = (() => {
   also('punch', { big: .8 }, '肘击 铁拳');
   also('punch', { big: 1, tint: '#4A4A52' }, '捶胸重拳');
   also('punch', { n: 5 }, '近身缠斗 蒙头');
-  also('punch', { n: 4 }, '磨拳 连打');
+  also('punch', { n: 4 }, '磨拳'); also('punch', { n: 2, big: .6 }, '当身'); also('kick', { n: 3 }, '蹴肋'); also('kick', 0, '踏折腰 足扫 足络'); also('kick', { spin: 1 }, '旋状踢 卍踢');
   also('punch', { n: 3 }, '老手');
-  also('punch', { n: 6, big: .5 }, '近身压制');
   also('punch', { n: 9 }, '乱打一气');
-  also('punch', { c: '#7FB2FF', big: .7 }, '咒力灌注');
+  also('chain', { m: 'rope', n: 4 }, '早绳');
   also('punch', { n: 7, big: .6 }, '七连击');
   also('punch', { big: 1, c: '#FFE27A' }, '加班');
   also('punch', { big: 1.2, tint: '#3A3A44', late: '#FFD23C' }, '激震掌');
@@ -265,7 +264,7 @@ const ArtFx = (() => {
   also('grabs', { water: 1, n: 5, tint: '#9FB8C4' }, '拽脚');
   also('grabs', { n: 13, tint: '#9AA88A' }, '尸群');
   also('toss', 0, '拎人');
-  also('toss', { h: 2.4 }, '摔投 怪力 过肩摔 相扑摔');
+  also('toss', { h: 2.4 }, '摔投 怪力 相扑摔 抱腰掷 小手返'); also('toss', { h: 4.4 }, '山岚'); also('toss', { h: 3.6 }, '巴投');
   also('toss', { h: 4.4 }, '扔下 高空抛人 利爪');
   // 刀剑
   also('iai', 0, '劈砍 抢步 削发 撩刀 长柄刀 拦腰砍 随身咒具');
@@ -571,5 +570,11 @@ const ArtFx = (() => {
     note, wavefront, IRIS, orb, KNUCK, DOWN, katana, fireArc, fireball, ROPE, rope, coil, lunge2, CS, spr, MO, mo, den, frac, sky, lamp, mesh, ridge, land,
     lanes, orb0, lay, fall, float, pulse
   };
+  // 写招的时候顺手标好的画面：画法{花样}
+  for (const [n, t] of typeof LOOKS === 'undefined' ? [] : LOOKS) {
+    const m = /^([a-z]+)(\{.*\})?$/.exec(t); if (!m) continue; let o = 0;
+    if (m[2]) try { o = JSON.parse(m[2].replace(/([{,]\s*)(\w+)\s*:/g, '$1"$2":').replace(/'/g, '"').replace(/([:\[,]\s*-?)\.(\d)/g, '$10.$2')); } catch { o = 0; }
+    NAME[n] = o ? [m[1], o] : m[1];
+  }
   return { SHOWN, NAME, GEAR, CRY, SELF, HELD, DEN, scene, CS, MO, add(id, fn) { fn(K); } };
 })();

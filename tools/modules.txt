@@ -19,6 +19,8 @@ cicada.js 2
 cores.js 2
 vows.js 2
 buffs.js 2
+quirk.js 2
+school.js 2
 paths.js 2
 pupils.js 2
 arcs.js 2
