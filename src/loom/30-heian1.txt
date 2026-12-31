@@ -223,7 +223,7 @@
 # gongw 八月 dali 宫里的女人们
 = a 4 清少纳言把听来的事全写了下来 >sei~arm
   清少纳言把宫里听来的事一条一条写在纸上，谁家的墙倒了，谁的猫跑了，谁半夜从谁的屋里出来，一样都没有漏。
-= b 1 紫式部写下了一个额头有缝的男人 +5:jing>2 +4:genClose >shikibu~seam >jing+1 >record
+= b 1 紫式部写下了一个额头有缝的男人 +5:taleSeam +5:jing>2 +4:genClose >shikibu~seam >jing+1 >record
   紫式部写了个新故事，里面有个男人换过好几张脸，只有额头上一道缝换不掉。姐妹们都说吓人，她说这是听来的。
 > 去跟清少纳言换消息 k:!curse sure rel:sei in:arm up:gift1
   清少纳言念了一段自己写的日记给你听，里面把上个月来借书的人骂了一顿。

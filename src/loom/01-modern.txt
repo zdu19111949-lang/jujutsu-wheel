@@ -1,0 +1,43 @@
+; 现代这一段添的地方、人和情报。写法见 docs/loom.md，整条线怎么排见 docs/loom-2018.md
+%places
+zh 禅院家 1
+wh 五条家 1
+gz 高专 0
+hs 黑市 0
+ma 赛马场 0
+gy 公寓 0
+yy 县里的医院 1
+xl 乡下 1
+xiao 学校 0
+lou 写字楼 0
+qiuc 球场 1
+xd 仙台 1
+xing 薨星宫 0
+pan 盘星教 0
+sb 涩谷 0
+xj 新宿 0
+%people
+toji 甚尔 zh 1974-9999
+jinichi 甚一 zh 1970-9999 不跑腿
+naobito 禅院直毗人 zh 1947-9999 不跑腿
+ogi 禅院扇 zh 1950-9999 不跑腿
+naoya 直哉 zh 1991-9999 不跑腿
+maki 真希 zh 2002-9999 不跑腿
+mai 真依 zh 2002-9999 不跑腿
+gojo 五条悟 wh 1989-9999 不跑腿
+geto 夏油杰 gz 1990-9999
+shoko 家入硝子 gz 1989-9999 不跑腿
+yaga 夜蛾正道 gz 1968-9999
+kong 孔时雨 hs 1965-9999 嘴紧
+hmom 惠的母亲 gy 1976-9999 不跑腿
+megumi 惠 gy 2002-9999 不跑腿
+tsumiki 津美纪 gy 2001-9999 不跑腿
+yisun 县医院的老大夫 yy 1935-9999 不跑腿
+xishi 阿汐 yucun 1994-9999 不跑腿
+%intel
+nojr for:gojo,geto,yaga 没有咒力的杀手的事 | 黑市上有个杀手身上一点咒力都没有，结界拦不住他，六眼也看不见他。
+sick for:toji,yisun 那根刺的事 | 惠的母亲不是生病，是后背上扎着一根看不见的刺。
+son for:gojo,yaga,naobito 甚尔有个儿子的事 | 甚尔有个儿子，跟姐姐两个人住在一间公寓里，影子里的东西快要出来了。
+xieye for:yaga 海边那双蓝眼睛的事 | 五条家那双眼睛闭上以后，海边的渔村里又睁开了一双。
+%friends
+naobito&naoya maki&mai gojo&geto gojo&shoko geto&shoko yaga&gojo yaga&geto toji^ogi toji^jinichi kong&toji hmom&megumi megumi&tsumiki

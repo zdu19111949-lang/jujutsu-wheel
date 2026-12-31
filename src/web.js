@@ -95,7 +95,7 @@ function netPut(c, id, r, by, x = {}) {
   const st = c.st, e = NETS[id]; if (!e || st.web.r[id]) return; const n = st.path[st.i], why = netWhy(c, e, r);
   const k = e.sec ? e.sec : x.k ? n : LIFE[id] && !LIFE[id].s.includes(st.side) ? '+' : n;
   const did = by === 'sim' && st.path[st.i] === 'shibuya' ? [...new Set((st.night?.why[id] || []).filter(q => (q[1] > 0) === (r === 'ok')).map(q => q[0]))] : [];
-  st.web.r[id] = { r, by, at: n, i: st.i, why, k, ...(x.t ? { t: x.t } : {}), ...(did.length ? { did } : {}) };
+  st.web.r[id] = { r, by, at: n, i: st.i, why, k, ...(x.t ? { t: x.t } : {}), ...(did.length ? { did } : {}) }; lmFact(c, id);
 }
 // 结果落到人身上，后面的剧情就照着变
 function netLife(c, id, r) {
@@ -127,7 +127,7 @@ function netSettle(c, L = [], only = null) {
 // 算一件事，返回 [结果, 换一种说法, 谁办的]。没有这回事就返回空
 function netCase(c, e, tried) {
   const st = c.st, id = e.id, B = noBrain(c), go = x => netRoll(c) < netOdds(c, e, x) ? 'ok' : 'no';
-  { const z = lmNet(c, id); if (z) return z; }
+  { const z = lmNet(c, id); if (z) return z[0] === 'skip' ? null : z; }
   if (NET_ALT[id]) { const a = NET_ALT[id](c); if (a) return a; }
   if (id === 'kbody') { if (B) return null; const o = ['geto', 'getoD', 'body'].some(k => netR(c, k) === 'ok') || evWon(c, 'h6'); if (o) st.tags.add('f:getobody'); return [o ? 'ok' : 'no', '']; }
   if (id === 'gojo') { if (evWon(c, 's11')) return ['no']; return [go(evTook(c, 's11') ? .5 : 0)]; }

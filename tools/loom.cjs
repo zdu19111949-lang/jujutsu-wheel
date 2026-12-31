@@ -4,7 +4,9 @@ const fs = require('node:fs'), path = require('node:path');
 const DIR = path.join(__dirname, '..', 'src', 'loom');
 
 function compile() {
-  const W = { PL: [], P: [], G: [], IT: [], IN: [], Q: [], F: [], S: [], K: [], N: {}, FR: [], C: { shift: {}, gone: {}, in: {}, net: {}, ev: {}, life: {}, swap: [], say: {} } }, T = {}, err = [];
+  const W = { PL: [], P: [], G: [], IT: [], IN: [], Q: [], F: [], S: [], K: [], N: {}, FR: [], X: [], C: { shift: {}, gone: {}, in: {}, net: {}, ev: {}, life: {}, swap: [], say: {}, add: {}, fate: {} } }, T = {}, err = [], late = [];
+  // 现代那几十件大事的编号，推演里拿 @编号=ok 当条件
+  const NETS = new Set([...fs.readFileSync(path.join(DIR, '..', 'web.js'), 'utf8').matchAll(/^\s*\{ id: '(\w+)', at: '/gm)].map(m => m[1])); let carry = false;
   const ix = { PL: {}, P: {}, G: {}, IT: {}, IN: {}, Q: {}, F: {}, K: {} }, setF = new Set(), askF = new Map();
   let at = ''; const bad = m => err.push(at + ' ' + m);
   const files = fs.readdirSync(DIR).filter(f => f.endsWith('.txt')).sort().map(f => [f, fs.readFileSync(path.join(DIR, f), 'utf8').split('\n')]);
@@ -24,20 +26,23 @@ function compile() {
       if (sec === 'gauges') { const [id, n, v, z] = l.split(/\s+/); return add('G', id, z ? [id, n, +v, 1] : [id, n, +v]); }
       if (sec === 'items') { const [id, n] = l.split(/\s+/); return add('IT', id, [id, n]); }
       if (sec === 'intel') { const m = l.match(/^(\w+)\s+for:(\S*)\s+([^|]+?)\s*\|\s*(.+)$/); if (!m) return bad('情报写法不对'); return add('IN', m[1], [m[1], m[3], m[4], m[2]]); }
-      if (l[0] === '@') { sec = ''; const [, id, y, nm] = l.match(/^@(\w+)\s+(\d+)\s*(.*)$/); node = id; W.N[id] = { a: W.S.length, b: 0, y: +y, g: [], ...(nm ? { nm } : {}) }; T[id] = { q: [], in: [], s: {}, x: {} }; return; }
+      if (l[0] === '@') { sec = ''; const more = l.match(/^@\+(\w+)/); if (more) { node = more[1]; if (!W.N[node]) bad('没有这个节点 ' + node); return; } const [, id, y, bg, nm] = l.match(/^@(\w+)\s+(\d+)\s*(\*?)\s*(.*)$/); node = id; W.N[id] = { a: W.S.length, b: 0, y: +y, g: [], ...(bg ? { bg: 1 } : {}), ...(nm ? { nm } : {}) }; T[id] = { q: [], in: [], s: {}, x: {} }; return; }
       if (!node) return;
       if (l[0] === '/') { const [s, q] = l.slice(1).split('|'), a = W.S.length; for (const x of s.trim().split(/\s+/)) { const [n, y] = x.split(':'); if (y) W.N[node].y = +y; W.S.push([n, node, W.N[node].y]); } W.N[node].g.push([a, W.S.length - 1]); W.N[node].b = W.S.length - 1; T[node].q.push((q || '').trim()); return; }
-      if (l[0] === '?') { const m = l.match(/^\?\s*(\w+)\s+([\d.]+)\s+(.+)$/); if (!m) return bad('开局差别写法不对'); add('Q', m[1], [m[1], +m[2], node]); T[node].x[m[1]] = m[3]; return; }
+      if (l[0] === '?') { const m = l.match(/^\?(\+?)\s*(\w+)\s+([\d.]+)\s+(.+)$/); if (!m) return bad('开局差别写法不对'); if (m[1]) late.push([m[2], +m[3], node]); else add('Q', m[2], [m[2], +m[3], node]); T[node].x[m[2]] = m[4]; return; }
       if (l[0] === '#') { const m = l.match(/^#\s*(\w+)\s+(\S+)\s+(\w+)\s+(\S+)(.*)$/); if (!m) return bad('事件头写法不对'); K = { id: m[1], n: node, sl: m[2], pl: m[3], t: m[4], o: m[5].trim(), w: [], a: [] }; add('K', m[1], K); return; }
       if (l[0] === '=' && K) { const m = l.match(/^=\s*(\w)\s+(-?[\d.]+)\s+(\S+)(.*)$/); if (!m) return bad('走法写法不对'); if (K.w.some(x => x.k === m[1])) bad('走法重名 ' + m[1]); K.w.push({ k: m[1], v: +m[2], nm: m[3], o: m[4].trim(), f, i }); }
     });
   }
+  // 后来补的差别排在最后，旧存档里那一串 0 和 1 才对得上
+  for (const q of late) add('Q', q[0], q);
   for (const p of W.P) p[2] = p[0] === 'me' ? 0 : get('PL', p[2]);
   for (const p of W.IN) p[3] = p[3] ? p[3].split(',').map(x => get('P', x)) : [];
 
   // 条件和后果
   const one = s => {
-    let n = 0, m; if ((m = s.match(/^@(\w+)(?:=(\w+))?$/))) return ['@', m[1], m[2] || '']; if (s[0] === '!') { n = 32; s = s.slice(1); }
+    let n = 0, m; if (carry && (m = s.match(/^@(\w+)(?:=(\w+))?$/))) { if (m[2] && m[1] !== 'side' && !NETS.has(m[1])) bad('没有这件大事 ' + m[1]); return ['@', m[1], m[2] || '']; } if (s[0] === '!') { n = 32; s = s.slice(1); }
+    if ((m = s.match(/^@(\w+)=(ok|no)$/))) { if (!NETS.has(m[1])) bad('没有这件大事 ' + m[1]); let i = W.X.indexOf(m[1]); if (i < 0) i = W.X.push(m[1]) - 1; return [14 + n, i, m[2] === 'ok' ? 1 : 2]; }
     if ((m = s.match(/^(\w+)=(\w+)$/))) { const k = get('K', m[1]); let b = 0; for (const ch of m[2]) { const i = W.K[k].w.findIndex(x => x.k === ch); if (i < 0) bad(`${m[1]} 没有走法 ${ch}`); b |= 1 << i; } return [1 + n, k, b]; }
     if ((m = s.match(/^(\w+)~(\w+)$/))) return [6 + n, get('P', m[1]), get('IN', m[2])];
     if ((m = s.match(/^(\w+)@(\w+)$/))) return [5 + n, get('P', m[1]), get('PL', m[2])];
@@ -61,6 +66,9 @@ function compile() {
     if ((m = s.match(/^(\w+)([&^])(\w+)$/))) return [6, get('P', m[1]), get('P', m[3]), m[2] === '&' ? 1 : -1];
     if (!/^\w+$/.test(s)) { bad('看不懂的后果 ' + s); return [0, 0, 1]; } if (ix.P[s] !== undefined || ix.G[s] !== undefined) bad('后果写漏了什么 ' + s); setF.add(s); return [0, flagOf(s), 1];
   };
+  // 现代事件的字段：数字、名单、交情各有各的写法
+  const val = (k, v) => k === 'rel' ? (v ? ties(v) : null) : ['ally', 'foe', 'tag', 'no', 'gang'].includes(k) ? (v ? v.split(',') : null) : k === 'up' || k === 'winup' ? (v ? ups(v) : null) : k === 'lv' ? v.split('-').map((x, i) => +(x || [0, 99][i])) : ['w', 't', 'kill', 'big', 'own', 'hid', 'cut', 'full', 'line'].includes(k) ? +v : v;
+  const put = (F, o = {}) => { for (const x of F) { const q = x.match(/^\s*(\w+):\s*(.*?)\s*$/); if (!q) { bad('改写法不对 ' + x); continue; } o[q[1]] = val(q[1], q[2]); } return o; };
   const ups = s => Object.fromEntries(s.split(',').map(x => { const m = x.match(/^(body|out|ctl|cap|eff|fight|gift)(-?\d+)$/); if (!m) bad('属性写法不对 ' + x); return m ? [m[1], +m[2]] : ['ctl', 0]; }));
   const ties = s => Object.fromEntries(s.split(',').map(x => { const [id, k] = x.split('='); return [id, k || 1]; }));
 
@@ -69,15 +77,17 @@ function compile() {
     let sec = '', node = '', K = null, Q = null, on = '';
     L.forEach((l, i) => {
       at = f + ':' + (i + 1); if (!l.trim() || l[0] === ';') return;
-      if (l[0] === '%') { sec = l.slice(1).trim(); return; }
+      if (l[0] === '%') { sec = l.slice(1).trim(); carry = true; return; } if (l[0] === '@') carry = false;
       if (sec === 'friends') { for (const x of l.trim().split(/\s+/)) { const m = x.match(/^(\w+)([&^])(\w+)$/); if (!m) { bad('交情写法不对 ' + x); continue; } W.FR.push([get('P', m[1]), get('P', m[3]), m[2] === '&' ? 1 : -1]); } return; }
       if (sec === 'shift') { const m = l.match(/^(\w+)\s+([+-][\d.]+)\s+(\S+)$/); if (!m) return bad('推动写法不对'); (W.C.shift[m[1]] ||= []).push([+m[2], all(m[3])]); return; }
       if (sec === 'gone') { const [id, c] = l.trim().split(/\s+/); (W.C.gone[id] ||= []).push([all(c)]); return; }
       if (sec === 'swap') { const [c, a, b] = l.trim().split(/\s+/); if (!b) return bad('换名字写法不对'); W.C.swap.push([all(c), a, b]); return; }
       if (sec === 'in' || sec === 'say') { const m = l.match(/^([\w:]+?)(?:\/(\w+))?\s+(\S+)\s+(.+)$/); if (!m) return bad('现代旁白写法不对'); (W.C[sec][m[1]] ||= []).push([all(m[3]), m[4], ...(m[2] ? [m[2]] : [])]); return; }
-      if (sec === 'net') { const m = l.match(/^(\w+)\s+(\S+)\s+(ok|no)\s*(.*)$/); if (!m) return bad('定下来的事写法不对'); (W.C.net[m[1]] ||= []).push([all(m[2]), m[3], m[4]]); return; }
-      if (sec === 'ev' || sec === 'life') { const [h, ...F] = l.split(' | '), m = h.trim().match(/^(\w+)\s+(\S+)(\s+drop)?$/); if (!m || !m[3] && !F.length) return bad('改写法不对'); const o = m[3] ? 0 : {}; for (const x of F) { const q = x.match(/^\s*(\w+):\s*(.*?)\s*$/); if (!q) { bad('改写法不对 ' + x); continue; } o[q[1]] = q[1] === 'rel' ? (q[2] ? ties(q[2]) : null) : q[1] === 'ally' || q[1] === 'foe' ? (q[2] ? q[2].split(',') : null) : q[2]; } (W.C[sec][m[1]] ||= []).push([all(m[2]), o]); return; }
-      if (l[0] === '@') { sec = ''; node = l.match(/^@(\w+)/)[1]; K = null; return; }
+      if (sec === 'net') { const m = l.match(/^(\w+)\s+(\S+)\s+(ok|no|skip)\s*(.*)$/); if (!m || !NETS.has(m[1])) return bad('定下来的事写法不对'); (W.C.net[m[1]] ||= []).push([all(m[2]), m[3], m[4]]); return; }
+      if (sec === 'ev' || sec === 'life') { const [h, ...F] = l.split(' | '), m = h.trim().match(/^(\w+)\s+(\S+)(\s+drop)?$/); if (!m || !m[3] && !F.length) return bad('改写法不对'); (W.C[sec][m[1]] ||= []).push([all(m[2]), m[3] ? 0 : put(F)]); return; }
+      if (sec === 'add') { const [h, ...F] = l.split(' | '), m = h.trim().match(/^(\w+)\s+(\w+)\s+(\S+)$/); if (!m || !F.length) return bad('新事件写法不对'); const o = put(F, { id: m[2] }); for (const k of ['n', 's', 'w', 't', 'd']) if (o[k] === undefined) bad('新事件少了 ' + k); (W.C.add[m[1]] ||= []).push([all(m[3]), o]); return; }
+      if (sec === 'fate') { const m = l.match(/^(\w+)\s+(\S+)\s+(.+)$/); if (!m) return bad('后来的话写法不对'); (W.C.fate[m[1]] ||= []).push([all(m[2]), m[3]]); return; }
+      if (l[0] === '@') { sec = ''; node = l.match(/^@\+?(\w+)/)[1]; K = null; return; }
       if (!node || l[0] === '/' || l[0] === '?') return;
       if (l[0] === '~') { const m = l.match(/^~\s*(?:if:(\S+)\s+)?(.+)$/); if (!m) return bad('开头的话写法不对'); T[node].in.push([m[1] ? all(m[1]) : [], m[2]]); return; }
       if (l[0] === '#') {
@@ -123,7 +133,7 @@ function compile() {
   for (const [k, w] of askF) if (!setF.has(k)) err.push(`${w} 没有任何事会留下 ${k}`);
   // 去掉只给人看的字段，把零散的空字段省掉
   const K = W.K.map(k => ({ id: k.id, s: k.s, e: k.e, p: k.p, ...(k.h ? { h: 1 } : {}), ...(k.r ? { r: k.r } : {}), ...(k.i !== undefined ? { i: k.i } : {}), w: k.w.map(w => ({ k: w.k, v: w.v, ...(w.m?.length ? { m: w.m } : {}), ...(w.n?.length ? { n: w.n } : {}), ...(w.b?.length ? { b: w.b } : {}), ...(w.e?.length ? { e: w.e } : {}), ...(w.h ? { h: 1 } : {}), ...(w.z ? { z: 1 } : {}), ...(w.v <= 0 && !w.m?.length && !w.n?.length && !w.b?.length && !w.e?.length ? { x: 1 } : {}) })), a: k.a.map(a => Object.fromEntries(Object.entries(a).filter(([, v]) => !(Array.isArray(v) && !v.length)))) }));
-  const rules = { v: 1, P: W.P, PL: W.PL, G: W.G, IT: W.IT, IN: W.IN.map(x => [x[0], x[1], x[2], x[3]]), Q: W.Q, F: W.F, S: W.S, N: W.N, FR: W.FR, C: W.C, K };
+  const rules = { v: 1, P: W.P, PL: W.PL, G: W.G, IT: W.IT, IN: W.IN.map(x => [x[0], x[1], x[2], x[3]]), Q: W.Q, F: W.F, S: W.S, N: W.N, FR: W.FR, X: W.X, C: W.C, K };
   return { rules, text: T, err };
 }
 // 放进网页的那几块。浏览器不会执行它们，读到哪个年代才解开哪一块
@@ -139,7 +149,7 @@ if (require.main === module) {
   // 展示字体要收的字：事件名、走法名、行动名、时段名、人名
   if (process.argv[2] === 'glyphs') {
     const g = new Set(); for (const n in T) for (const id in T[n].s) { const X = T[n].s[id]; for (const s of [X[0], ...Object.values(X[1]).map(w => w[0]), ...X[2].map(x => x[0])]) for (const ch of s) g.add(ch); }
-    for (const s of [...R.S.map(x => x[0]), ...R.P.map(x => x[1]), ...Object.values(R.N).map(x => x.nm || '')]) for (const ch of s) g.add(ch); process.stdout.write([...g].join(''));
+    for (const s of [...R.S.map(x => x[0]), ...R.P.map(x => x[1]), ...Object.values(R.N).map(x => x.nm || ''), ...Object.values(R.C.add).flat().map(x => x[1].n), ...Object.values(R.C.ev).flat().map(x => x[1]?.n || '')]) for (const ch of s) g.add(ch); process.stdout.write([...g].join(''));
   } else if (process.argv[2] === 'why') {
     const id = process.argv[3], k = R.K.findIndex(x => x.id === id), hit = L => L?.some(c => (c[0] & 31) === 1 && c[1] === k), F = new Set(R.K[k].w.flatMap(w => (w.e || []).filter(e => !e[0]).map(e => e[1])));
     console.log('会影响到：', R.K.filter(x => x.w.some(w => w.m?.some(m => hit(m[1]) || m[1].some(c => (c[0] & 31) === 12 && F.has(c[1]))) || hit(w.n) || w.n?.some(c => (c[0] & 31) === 12 && F.has(c[1])))).map(x => x.id).join(' '));

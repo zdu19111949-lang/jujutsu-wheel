@@ -13,13 +13,13 @@ const orderOf = id => MODERN.indexOf(id === 'november' ? 'culling' : id);
 const inGeto = c => !flagged(c, 'geto') && !flagged(c, 'getobody') && orderOf(c.st.path[c.st.i]) > MODERN.indexOf('parade');
 // 羂索没有戏了。还没走到死灭回游的话，那个节点换成另外一个十一月，五条悟也不会被封印
 function brainGone(c, how) {
-  const st = c.st; if (st.brain || how === 'out' && webOn(c)) return; st.brain = how; if (how === 'dead') delete st.rel.kenjaku;
+  const st = c.st; if (st.brain || how === 'out' && webOn(c)) return; st.brain = how; if (how === 'dead') { delete st.rel.kenjaku; lmDead(c, 'kenjaku'); }
   const i = st.path.indexOf('culling', st.i + 1); if (i < 0) return;
   st.calm = 1; st.path = st.path.map((id, j) => j === i ? 'november' : id); st.tags.add('f:gojofree');
 }
 
 /* ---------- 换掉和补上的事 ---------- */
-const evAt = (id, k) => NODES[id].ev.find(e => e.id === k), saveG = c => flagged(c, 'geto');
+const evAt = (id, k) => NODES[id].ev.find(e => e.id === k), evNow = (c, id, k) => ({ ...evAt(id, k), ...(lmEvent(c, k) || {}) }), evOwn = (c, k) => lmAdd(c, 'plasma').find(e => e[k]), saveG = c => flagged(c, 'geto');
 NODES.plasma.ev.push(
   { id: 'p13', own: 1, hid: 1, n: '和五条悟拦住甚尔', s: 'ABC', w: 1, t: 12, foe: ['toji'], big: 1, kill: 2, ally: ['gojo'], saves: 'riko kuroi', costs: 'riko', owed: 'toji0',
     d: '回到高专的结界里，夏油杰先送天内理子去薨星宫，你和五条悟留在后面。五条悟刚把撑了三天的无下限收起来，伏黑甚尔的刀就从背后捅穿了他。',
@@ -83,7 +83,7 @@ const GONE_G = new Set(['h3', 'h4', 'h5', 'h6', 'g2', 'g5', 'g7', 'g9', 'y5', 'y
 // 这个节点眼下有哪些事
 function evsOf(c) {
   const st = c.st, star = here(c) === NODES.plasma && st.camp;
-  const L = here(c).ev.filter(e => (!e.if || e.if(c)) && !(star && ['p10', 'p11'].includes(e.id))).map(({ if: _, ...e }) => noBrain(c) && RETOLD[e.id] ? { ...e, ...RETOLD[e.id] } : e);
+  const L = [...here(c).ev, ...lmAdd(c, st.path[st.i])].filter(e => (!e.if || e.if(c)) && !(star && ['p10', 'p11'].includes(e.id))).map(({ if: _, ...e }) => noBrain(c) && RETOLD[e.id] ? { ...e, ...RETOLD[e.id] } : e);
   return webOn(c) ? netEvs(c, L) : L;
 }
 // 节点开头的话
@@ -117,20 +117,20 @@ const campDue = c => here(c) === NODES.plasma && !c.st.camp && c.kind.id !== 'cu
 function campStep(c) {
   const st = c.st, B = st.side === 'B', star = c.trait?.id === 'plasma', own = id => { const e = evAt('plasma', id); return lazy({ ...e, go: GO[id], s: '' }, () => hint(c, e)); };
   const L = [
-    lazy({ id: 'guard', n: '保卫天内理子', s: '保卫理子', t: 12, w: B ? 12 : 56, go: '保卫天内理子', ev: evAt('plasma', 'p13') }, () => '跟五条悟和夏油杰一起护送她' + (B ? '，转投术师' : '')),
-    !star && lazy({ id: 'hunt', n: '接下悬赏', t: 8, w: B ? 48 : 8, go: '接下三千万的悬赏', ev: evAt('plasma', 'p5') }, () => '跟伏黑甚尔站在一边' + (B ? '' : '，转投诅咒师')),
+    lazy({ id: 'guard', n: '保卫天内理子', s: '保卫理子', t: 12, w: B ? 12 : 56, go: '保卫天内理子', ev: evOwn(c, 'guard') || evAt('plasma', 'p13') }, () => (lmGone(c, 'gojo') ? '跟夏油杰一起护送她' : '跟五条悟和夏油杰一起护送她') + (B ? '，转投术师' : '')),
+    !star && lazy({ id: 'hunt', n: '接下悬赏', t: 8, w: B ? 48 : 8, go: '接下三千万的悬赏', ev: evNow(c, 'plasma', 'p5') }, () => (lmFlag(c, 'noHit') ? '跟别的杀手抢这一单' : '跟伏黑甚尔站在一边') + (B ? '' : '，转投诅咒师')),
     star && own('p10'), star && st.side === 'A' && own('p11'),
     { id: 'aside', n: '哪边都不站', t: 5, w: 36, go: '哪边都不站', h: '不去护送，也不接悬赏' },
   ].filter(Boolean);
   return { key: 'camp', head: '选择阵营', title: '选择阵营', btn: '选择阵营', ms: .8, ask: '', askPick: '天内理子的命悬赏三千万，你站在哪一边？', list: L, pick: L, put: o => {
     if (o.id === 'aside') { st.camp = 'aside'; return; }
     if (o.id === 'guard') {
-      st.camp = 'guard'; if (B) { st.side = 'A'; note(c, '你收下孔时雨的定金，转头就去找了五条悟。他问你图什么，你说这笔钱烫手。'); }
-      note(c, evAt('plasma', 'p1').d); meet(c, { riko: 1, gojo: 1, geto: 1 }); st.ph = 'post'; return;
+      st.camp = 'guard'; if (B) { st.side = 'A'; note(c, `你收下孔时雨的定金，转头就去找了${lmGone(c, 'gojo') ? '夏油杰' : '五条悟'}。他问你图什么，你说这笔钱烫手。`); }
+      const own = evOwn(c, 'guard'); note(c, evNow(c, 'plasma', 'p1').d); meet(c, evNow(c, 'plasma', 'p1').rel); if (own) return doEvent(c, own); st.ph = 'post'; return;
     }
     if (o.id === 'hunt') {
       st.camp = 'hunt'; if (!B) { note(c, '你找到孔时雨，把名字写在了悬赏单上。' + (st.side === 'A' ? '消息当天就传回了高专，五条悟打来电话，你没有接。' : '')); st.side = 'B'; }
-      return doEvent(c, { ...evAt('plasma', 'p5') });
+      return doEvent(c, evNow(c, 'plasma', 'p5'));
     }
     st.camp = 'star'; doEvent(c, { ...o });
   } };
@@ -141,7 +141,7 @@ const postStep = c => ({ key: 'post', title: '你跟着谁', btn: '看你跟着�
   note(c, e.d); c.st.ph = 'shot';
 } });
 // 和甚尔打的时候身边站着五条悟或者夏油杰，你越弱他们扛得越多。你自己够强了，他们就只是搭把手
-const tojiEv = (c, id) => { const e = evAt('plasma', id), x = c.power - 8, k = id === 'p13' ? [.48, 2.7] : [.36, 3.2]; return { ...e, peer: 7, soft: [clamp((13.2 - c.power) * .84, 0, 6.5), clamp(k[0] + .07 * x, k[0], 1)], full: clamp(k[1] - .15 * x, 1.8, k[1]) }; };
+const tojiEv = (c, id) => { const e = evNow(c, 'plasma', id), x = c.power - 8, k = id === 'p13' ? [.48, 2.7] : [.36, 3.2]; return { ...e, peer: 7, soft: [clamp((13.2 - c.power) * .84, 0, 6.5), clamp(k[0] + .07 * x, k[0], 1)], full: clamp(k[1] - .15 * x, 1.8, k[1]) }; };
 // 甚尔开枪的那一下来不来得及反应，看体质和体术
 const shotRate = c => clamp(1 / (1 + Math.exp((6 - ((c.stats.body || 0) + (c.stats.fight || 0)) / 2) / 1.6)), .05, .97);
 const shotStep = c => { const p = shotRate(c) * 100; return { key: 'shot', title: '来不来得及反应', btn: '子弹打过来了', ms: .8, ask: '体质和体术越高，越来得及反应。', list: [{ id: 'yes', n: '反应过来了', t: 12, w: p }, { id: 'no', n: '没反应过来', t: 2, w: 100 - p }], put: o => {
@@ -159,10 +159,10 @@ function afterCamp(c) { const st = c.st; if (st.camp !== 'hunt' || here(c) !== N
 // 天内理子活没活着占大头，甚尔打没打赢其次，和你的交情再添一点
 const beatToji = c => ['p3', 'p10', 'p12', 'p13', 'p14'].some(x => c.st.seen['won_' + x]);
 const stayRate = c => clamp((lifeOk(c, 'riko') ? beatToji(c) ? .85 : .6 : beatToji(c) ? .3 : .1) + (good(c, 'geto') ? .04 * c.st.rel.geto.lv : 0), .05, .95);
-const fallDue = c => here(c) === NODES.geto && !c.st.visit && !c.st.twice && !c.st.seen.fall && !lifeOk(c, 'geto');
+const fallDue = c => here(c) === NODES.geto && !c.st.visit && !c.st.twice && !c.st.seen.fall && !lifeOk(c, 'geto') && !lmNet(c, 'geto');
 function fallStep(c) {
   const st = c.st, a = lifeOk(c, 'riko'), p = stayRate(c) * 100, was = st.path.indexOf('plasma') >= 0 && st.path.indexOf('plasma') < st.i;
-  return { key: 'fall', title: '夏油杰会不会黑化', btn: '看夏油杰', ms: .9, ask: was ? `天内理子${a ? '还活着' : '死了'}，伏黑甚尔${beatToji(c) ? '被你打赢了' : '没有输给你'}。` : '天内理子死在了一年前。', list: [{ id: 'stay', n: '没有黑化', t: 12, w: p }, { id: 'dark', n: '黑化了', t: 2, w: 100 - p }], put: o => {
+  return { key: 'fall', title: '夏油杰会不会黑化', btn: '看夏油杰', ms: .9, ask: was ? `天内理子${a ? '还活着' : '死了'}` + (lmFlag(c, 'noHit') ? '。' : `，伏黑甚尔${beatToji(c) ? '被你打赢了' : '没有输给你'}。`) : '天内理子死在了一年前。', list: [{ id: 'stay', n: '没有黑化', t: 12, w: p }, { id: 'dark', n: '黑化了', t: 2, w: 100 - p }], put: o => {
     st.seen.fall = 1;
     if (o.id === 'dark') return note(c, (a ? '夏油杰还是一天比一天不爱说话。' : '夏油杰一闭上眼就听见盘星教里的掌声，整晚整晚睡不着。') + '九月里他接了一个很远的任务，一个人进了深山，五天没有回音。');
     note(c, a ? '九月里夏油杰去深山的村子出任务，看见两个小女孩被关在木笼里。他撬开锁，带着她们下了山，回到高专以后请了一个月的假。' : '九月里夏油杰去深山的村子出任务，看见两个小女孩被关在木笼里，村民还说她们是妖怪。他抬起了手，过了一会儿又放下来，撬开锁带着她们下了山。');
@@ -202,4 +202,4 @@ const LINE_CALM = ['五条悟', '九十九由基', '秤金次', '乙骨忧太', 
   x1: { n: '接在九十九由基后面', say: '五条悟和九十九由基都已经打过了，他刚换回原身。', e: { ally: ['yuji', 'yuta', 'maki', 'todo'], d: '五条悟倒下之后，九十九由基召来凰轮冲了上去，也被他打了下来。宿傩活动着新长出来的四条手臂，脚下的新宿已经是一片平地，他抬头看向了你。' } },
   x1c: { n: '接在秤金次后面', say: '他陪秤金次耗掉了不少咒力，出手比刚才轻。', e: { d: '秤金次连中三次大奖，拖着宿傩打了十二分钟，最后被人抬了下去。宿傩刚躲开虎杖悠仁的拳头，你就从侧面冲了上去。' } },
 };
-const queueOf = c => netQueue(c, c.st?.calm ? LINEUP.map(q => CALM[q.id] ? { ...q, ...CALM[q.id], e: { ...q.e, ...CALM[q.id].e } } : q) : LINEUP), lineNames = c => c.st?.calm ? LINE_CALM : webOn(c) ? LINE.map(n => n === '日车宽见' && netOut(c, 'higuruma') ? '秤金次' : n === '鹿紫云一' && netOut(c, 'kashimo') ? '日下部笃也' : n) : LINE;
+const queueOf = c => lmQueue(c, netQueue(c, c.st?.calm ? LINEUP.map(q => CALM[q.id] ? { ...q, ...CALM[q.id], e: { ...q.e, ...CALM[q.id].e } } : q) : LINEUP)), lineNames = c => lmEvent(c, 'line')?.names?.split(',') || (c.st?.calm ? LINE_CALM : webOn(c) ? LINE.map(n => n === '日车宽见' && netOut(c, 'higuruma') ? '秤金次' : n === '鹿紫云一' && netOut(c, 'kashimo') ? '日下部笃也' : n) : LINE);

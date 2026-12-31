@@ -158,6 +158,22 @@ const NODES = {
       { id: 'b8', n: '河堤上的脚步', s: 'C', w: 9, t: 4, d: '你每天晚上绕着河堤跑步，跑得越来越快，因为身后总有另一个脚步声跟着。', up: { body: 1 } },
     ],
   },
+  // 这三个年代没有写死的主线，事情都在 src/loom 里
+  y90: {
+    date: '1991年', n: '泡沫之后', sky: ['#1E2A4A', '#C9764A', '#F4D6A4'],
+    in: { A: '1991年，泡沫破了，写字楼里的灯一层一层地灭。五条家的院墙里有个蓝眼睛的孩子刚学会走路，全国的咒灵都比他出生以前凶。', B: '1991年，泡沫破了，欠了钱的人满街都是，黑市的生意反倒好得很。', C: '1991年，泡沫破了，你认识的人里有一半丢了工作，剩下的一半天天加班到半夜。' },
+    cast: { A: ['yaga', 'gakuganji', 'naobito', 'toji', 'tengen'], B: ['toji', 'kong', 'kenjaku'], C: ['toji', 'kong', 'yaga'] }, ev: [],
+  },
+  y00: {
+    date: '2000年', n: '千禧年', sky: ['#0E2A3A', '#3F8FA8', '#D6F1EA'],
+    in: { A: '2000年，全世界都在倒数，等着看电脑会不会一起死机。总监部的任务单也头一回改用传真发。', B: '2000年，黑市也有了手机，接单子不用再去酒馆里等人。', C: '2000年，人人口袋里都多了一只手机，半夜收到的短信里有一半不知道是谁发来的。' },
+    cast: { A: ['yaga', 'gakuganji', 'naobito', 'toji', 'yuki', 'tengen'], B: ['toji', 'kong', 'kenjaku'], C: ['toji', 'kong', 'yuki'] }, ev: [],
+  },
+  y08: {
+    date: '2008年', n: '放学路上', sky: ['#2B3A67', '#E08E79', '#FBE3C8'],
+    in: { A: '2008年，当年的一年级都当上了正式的术师，活下来的那几个已经开始带学生了。', B: '2008年，道上的人换了一茬，盘星教的大门天天开着。', C: '2008年，街上的孩子越来越少，放学路上走着走着就只剩下一个人。' },
+    cast: { A: ['gojo', 'shoko', 'nanami', 'ijichi', 'yaga', 'meimei', 'utahime', 'kusakabe', 'naobito', 'yuki'], B: ['geto', 'nanako', 'miguel', 'larue', 'kong', 'kenjaku'], C: ['megumi', 'tsumiki', 'ijichi', 'kong'] }, ev: [],
+  },
   plasma: {
     date: '2006年', n: '怀玉篇', sky: ['#1278D8', '#6CCBFF', '#D4F3FF'],
     in: { A: '五条悟和夏油杰接下了护卫星浆体天内理子的任务。黑市给她的命开了三千万，诅咒师和盘星教都在往东京赶。', B: '盘星教出三千万买星浆体天内理子的命，时限只有几天，道上的人全都动了起来。', C: '2006年的夏天热得反常，街上多了很多不像是来旅游的人。' },
@@ -415,7 +431,7 @@ const NODES = {
   },
 };
 // 走完一个时代之后接到哪里
-const MODERN = ['birth', 'plasma', 'geto', 'yuta', 'parade', 'finger', 'mahito', 'event', 'bridge', 'shibuya', 'culling', 'train', 'shinjuku'];
+const MODERN = ['birth', 'y90', 'y00', 'plasma', 'geto', 'y08', 'yuta', 'parade', 'finger', 'mahito', 'event', 'bridge', 'shibuya', 'culling', 'train', 'shinjuku'];
 const PATH = {
   nara: ['nara1', 'nara2', 'pact'], heian: ['heian1', 'heian2', 'heian3', 'pact'], keicho: ['edo1', 'edo2', 'pact'], kashimo: ['edo2', 'edo3', 'pact'], meiji: ['meiji1', 'meiji2', 'pact'],
   modulo: ['modulo1', 'modulo2', 'modulo3'],
