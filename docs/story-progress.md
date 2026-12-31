@@ -9,13 +9,14 @@
 - 羂索在古代会盯上玩家：平安到明治，名气或者本事大了就来，八种主意跟现代同一个脑子暗中定（`ln-old` 里 `ok_` 开头），办成了的到现代还（`oe_` 开头）。
 - 三张古代棋盘：`bigbuddha` 大佛殿、`bonno` 本能寺、`thunder` 破庙，在 `src/boards.js`。新决战 `xm_ice`：宿傩从冰里走出来，用自己一千年前那副身子。
 - 新宿决战的棋盘七场 `src/xmas.js`，护理子一场在 `src/qi.js`。第三轮、第五轮会转一回谁赶来了，来的是这一局救下来的人。
+- 战斗那边的东西接进来了（`ln-fights` 接活、切磋、手艺、背景，`ln-spar` 五十五个能切磋的人和十六件拦路的事，`ln-cull` 十八个泳者和五条规矩，`places` 十七张背景）。一局从五六场仗变成十来场，见过的对手从七十来个变成一百六十来个。
 - 难度：正常有辅助，困难只看得见手势、不能倒回、队友倒下就是死了，地狱锁着。
 
 ## 怎么查
-`node tools/canon.cjs` 对原作，`node tools/roadrun.cjs 40` 随便走四十局（后头加 nara heian sengoku keicho kashimo meiji 从古代开局），`node tools/evshow.cjs` 单走一件小事，`node tools/count.cjs list` 数数目，`node tools/boardshot.cjs xm6 /tmp/a.png 9` 给一场棋拍手机照片。
+`node tools/canon.cjs` 对原作，`node tools/roadrun.cjs 40` 随便走四十局（后头加 nara heian sengoku keicho kashimo meiji 从古代开局），`node tools/evshow.cjs` 单走一件小事，`node tools/count.cjs list` 数数目，`python3 tools/clash.py` 查重名（`ui.js` 里的 function 会把别处同名的盖掉），`node tools/boardshot.cjs xm6 /tmp/a.png 9` 给一场棋拍手机照片。
 
 ## 还没做的
-- 有八十二种结果后头只跟着一件余波，定好的是两件，大半在羂索的别的路上。
+- 还有四十五种结果后头只跟着一件余波，定好的是两件。
 - 信长、大家怕的那一只、谁都没有来这三场很少当得上主场，条件要不要放宽看作者。
 - 古代的史实是凭记性写的，没有逐条查过。原作没讲、自己补的还留着一处：魔虚罗看不见没有咒力的人。作者叫删的两处已经删了（禅院家死过几个祖宗，虎杖香织给孩子想好的名字），别再写回来。
 - 完美路线、地狱难度、对面那边的帮手。

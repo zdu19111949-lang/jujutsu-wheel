@@ -92,3 +92,22 @@ PLOT.parade = { by: 'geto', n: '百鬼夜行', book: 1, on: '2017-12-24', need: 
 - 到了现代，`W.old` 是哪辈子，`W.via` 是怎么来的。回响写成平常的 `EV`，用 `if: W => W.old === 'nara' && W.naga === 'me'` 拦住。
 - 古代平常盘的字在 `RD_OLD`，睡觉和买咒具在 `RD_ANY.old_sleep`、`RD_ANY.old_shop`。
 - 试：`node tools/roadrun.cjs 6 nara`，年代写开局盘的 id（nara heian sengoku keicho kashimo meiji）。
+
+## 仗从哪儿来
+剧情里能写的仗分六路，都接在 `src/ln-fights.js` 上，每局平均十来场。
+
+- **大盘和小事里的 `fight`**。`foe`、`gang` 里除了 `FOE` 的 id，还能写 `'@K'`：到场的时候按玩家现在的本事从怪堆里挑一只。`@K` 咒灵，`@D` 诅咒师，`@S` 术师，`@Z` 禅院家，后头加 `+` 挑强一档的，加 `-` 挑弱一档的。古代自动换成那个年代的堆。
+- **接活 `~hunt`**。`rdJob` 从旧版那一百来张单子里挑一张没见过的，先转「碰上什么」，再问亲手打还是转一盘了事。盘上有看不见的那几格（`white`、`odd`）的时候走 `~hunt0`，只转盘。
+- **切磋 `~spar`**，写在 `src/ln-spar.js` 的 `SPARS`，键是人的 id：`{ n, old, side, win: [从哪天, 到哪天], if, foe, d, won, lost }`。`foe` 不写就按这个人那一年的样子找。本事离玩家越近，盘上占的格子越大。切磋死不了人，输了也不受伤，一个人一局只切磋一回。
+- **进结界 `~cull`**，写在 `src/ln-cull.js` 的 `SWIM`：`{ n, side, if, foe, gang, say, win, lose, pts, d, pick, won, lost }`，死灭回游开着的时候才有。赢了 `pts` 归玩家，满一百点走 `~rule` 添一条规矩，记在 `W.ring`，从前添过的挪到 `W.ring0`，`W.ringby = 'pts'`。
+- **拦路的**，`EV.fi_*`，在 `src/ln-spar.js`，跟别的小事一样发。
+- **涩谷**，`ln-ken.js` 的 `SHIB_FOES`，一夜里先一场，往回跑的路上可能再来一场。
+
+决战那天要是没有自己的棋盘（`qi`），`finalLift` 照玩家的本事和身边的人数把对面抬到差不多：正常高出 0.8 分，困难高出 1.8 分。一个人打到底的（`solo`）和有棋盘的不抬。
+
+## 空闲日子的手艺
+`~own` 摆的是旧版自由行动里那几样：调伏影子、锻造、制作咒骸、收徒弟、收咒灵。走的是 `story.js` 原来那几步，做完了 `spent` 看见 `st.rd` 就回到这边（`ownDone`）。练功、出门、看人这些新剧情自己有，`ownSide` 里挡掉了。
+
+## 打起来的背景
+`groundOf(c)` 从最近六句话里找地名，挨着后头的算数，对应写在 `SPOTS`（左边古代，右边现代）。正文里写清楚人在哪儿就行，不用另填。非要指定就在 `fight` 里写 `at`。画好的背景在 `src/scene.js` 和 `src/places.js`。
+
