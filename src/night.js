@@ -2,7 +2,7 @@
 // 演算剧情里，涩谷不再只挑一件事。一晚上分成七段，每段自己去一个地方，还能托一个人去别处，没人管的地方照样往下走
 // 一段结束就把这一段该定下来的事算掉（NIGHT_NET），后面能去哪里、谁还在，都看前面怎么算的
 const NIGHT_T = ['晚上七点', '八点半', '晚上九点', '晚上十点', '十一点', '十一点半', '快到零点'], NIGHT_S = ['7点', '8点半', '9点', '10点', '11点', '11点半', '0点'];
-const NIGHT_NET = [[], ['hanami'], ['gojo', 'ino'], ['dagon', 'naobito', 'awake'], ['jogo', 'toge', 'girls2', 'haruta'], ['nanami', 'nobara'], ['todo', 'miwa', 'mahito', 'touch', 'hunt']];
+const NIGHT_NET = [[], ['hanami'], ['gojo', 'geto18', 'ino'], ['dagon', 'naobito', 'awake'], ['jogo', 'toge', 'girls2', 'haruta'], ['nanami', 'nobara'], ['todo', 'miwa', 'mahito', 'touch', 'hunt']];
 const NIGHT_AT = { up: '地面', mj: '神宫前站', b1: '车站浅层', b5: '地下五层', sq: '涩谷站前', tn: '隧道' };
 // 从几点到几点、在哪里、办成了会推着哪些事走（正数是往不照原著的方向推）、写在选项上的话
 const NIGHT_EV = {

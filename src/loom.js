@@ -299,7 +299,7 @@ const lmTell = (c, L) => { if (L.length) c.st.missed = L.sort((a, b) => b.v - a.
 const lmDone = c => c.st.w.t === '.' || lmOpen(c).t > LM.mod;
 const lmIntro = (c, id) => { if (!lmOn(c)) return ''; const s = lmOpen(c); if (LM.N[id] && !LM.N[id].bg) { for (const [L, t] of lmText(id).in) if (lmAll(s, L)) return t; return ''; } return lmRule(c, 'in', id + ':' + c.st.side)?.[1] || lmRule(c, 'in', id)?.[1] || ''; };
 // 现代的条件写成 @gojo=no，别的条件看古代留下来的样子
-const lmHas = (c, s, L) => L.every(C => C[0] !== '@' ? lmIs(s, C) : C[1] === 'reborn' ? !!c.st.reborn : C[1] === 'side' ? c.st.side === C[2] : netR(c, C[1]) === C[2]);
+const lmHas = (c, s, L) => L.every(C => C[0] !== '@' ? lmIs(s, C) : C[1] === 'till' ? (WHEN[c.st.path[c.st.i]] || 0) < +C[2] : C[1] === 'reborn' ? !!c.st.reborn : C[1] === 'side' ? c.st.side === C[2] : netR(c, C[1]) === C[2]);
 const lmRule = (c, k, id) => { if (!lmOn(c) || !lmDone(c) || !LM.C[k][id]) return; const s = lmOpen(c); return LM.C[k][id].find(x => lmHas(c, s, x[0])); };
 // 古代那些事传到现代：谁再也不会出现，哪件事更容易变，哪件事已经定死了
 const lmGone = (c, id) => { if (!id || !lmOn(c)) return false; const p = LM.pi[id], s = lmOpen(c); if (lmDone(c)) return !!lmRule(c, 'gone', id) || p !== undefined && !!c.st.w.v && LM.P[p][4] > 1989 && (s.hp[p] >= 4 || LM.P[p][3] > lmYear(s.t) || LM.PL[s.pl[p]][2] > 8); if (p === undefined) return false; return s.hp[p] >= 4 || !!lmNode(c) && LM.PL[s.pl[p]][2] > 8; };
@@ -317,9 +317,9 @@ function lmBefore(c, id, L) {
   const st = c.st, W = st.web, was = st.path.slice(0, st.i); if (!webOn(c) || W.pre === 1 || (W.pre ||= {})[id] || was.includes(id) || id === 'culling' && was.includes('november')) return; W.pre[id] = 1; st.life ||= {}; const M = lmMine(lmPast(c));
   for (const e of NET) {
     const F = LIFE[e.id]; if (e.at !== id || W.r[e.id] || st.life[e.id] || F && !netLive(c, F)) continue;
-    const alt = lmNet(c, e.id) || NET_ALT[e.id]?.(c); let r, t; if (alt?.[0] === 'skip') continue; if (alt) [r, t] = alt; else if (e.p) { const q = netRoll(c); r = q >= e.p && q < netOdds(c, e) ? 'ok' : 'no'; } else if (['kbody', 'touch'].includes(e.id)) [r, t] = netCase(c, e, new Set()) || ['no', '']; if (r !== 'ok') continue;
+    const alt = lmNet(c, e.id) || NET_ALT[e.id]?.(c); let r, t; if (alt?.[0] === 'skip') continue; if (alt) [r, t] = alt; else if (e.p) { const q = netRoll(c); r = q >= e.p && q < netOdds(c, e) ? 'ok' : 'no'; } else if (['kbody', 'touch'].includes(e.id)) [r, t] = netCase(c, e, new Set()) || ['no', '']; if (r !== 'ok' && !t) continue;
     if (F) netLife(c, e.id, r); const why = netWhy(c, e, r); W.r[e.id] = { r, by: 'sim', at: e.at, i: st.i, why, k: st.path[st.i], ...(t ? { t } : {}) }; lmFact(c, e.id);
-    const T = F && lifeFor(c, F), say = t || (F ? sayOf(c, T.ok) : NET_SAY[e.id]?.[1]) || ''; if (e.id === 'hunt') brainGone(c, 'dead'); if (say) L.push({ t: say, at: (LM.N[id]?.b ?? orderOf(id)) + .5, v: (e.big ? 3 : 0) + (why.some(x => x[0] === '@') ? 2 : 0) + hash([st.seed, e.id].join()) % 100 / 100, me: why.some(x => x[0] === '@' && lmHer(M, x.slice(1))) });
+    const T = F && lifeFor(c, F), say = t || (F ? sayOf(c, T.ok) : lmNetSay(c, e.id, 1)) || ''; if (e.id === 'hunt') brainGone(c, 'dead'); if (say) L.push({ t: say, at: (LM.N[id]?.b ?? orderOf(id)) + .5, v: (e.big ? 3 : 0) + (why.some(x => x[0] === '@') ? 2 : 0) + hash([st.seed, e.id].join()) % 100 / 100, me: why.some(x => x[0] === '@' && lmHer(M, x.slice(1))) });
   }
 }
 // 现代那几件大事的结果也记进推演，后面的事看得见。加号是说跟你有关
@@ -330,6 +330,10 @@ function lmFact(c, id) {
 }
 // 剧情里死掉的人，推演里也不能再出来
 function lmDead(c, id) { const p = lmOn(c) && c.st.w.v ? LM.pi[id] : undefined; if (p === undefined) return; const w = c.st.w, s = lmOpen(c); if (s.hp[p] === 4) return; w.r.push('#' + id); lmEff(s, [1, p, 4], -2); lmHold(w, s); }
+// 换了人在场，同一件大事换一种叫法、换一种说法
+const lmLabel = (c, id, ok) => { const x = lmRule(c, 'label', id); return x ? x[ok ? 2 : 1] : ''; };
+const lmNetSay = (c, id, ok) => lmEvent(c, 'say_' + id)?.[ok ? 'ok' : 'no'] ?? NET_SAY[id]?.[ok ? 1 : 0] ?? '';
+const lmHear = (c, id) => { const z = lmEvent(c, 'hear_' + id); return z ? [z.no || '', z.ok || ''] : NIGHT_HEAR[id]; };
 // 新宿的出场顺序也跟着换
 const lmFlag = (c, f) => lmOn(c) && !!c.st.w.v && !!lmOpen(c).f[LM.fi[f]];
 const lmQueue = (c, L) => L.flatMap(q => { const z = lmEvent(c, q.id); if (z === 0) return []; if (!z) return [q]; const { n, s, say, ...e } = z; return [{ ...q, ...(n ? { n } : {}), ...(s ? { s } : {}), ...(say === undefined ? {} : { say }), e: { ...q.e, ...e } }]; });
@@ -343,7 +347,7 @@ function lmSaid(c, id) {
   for (const x of L.sort((a, b) => b.v - a.v).slice(0, 2)) note(c, x.t, x.me ? 'web' : '');
 }
 // 有的名字在这个世界里从来没有出现过，说到的时候换成占了那个位置的
-const lmSwap = (c, t) => { if (!t || !c.st?.w || !lmOn(c) || !lmDone(c)) return t; for (const [L, a, b] of LM.C.swap) if (t.includes(a) && lmAll(lmOpen(c), L)) t = t.split(a).join(b); return t; };
+const lmSwap = (c, t) => { if (!t || !c.st?.w || !lmOn(c) || !lmDone(c)) return t; for (const [L, a, b] of LM.C.swap) if (t.includes(a) && lmHas(c, lmOpen(c), L)) t = t.split(a).join(b); return t; };
 // 故事停在了古代，后来的一千年照样往前走。把你牵出来的那些事讲给你听
 function lmAfter(c) {
   if (!lmOn(c) || !c.st.w.v) return []; const was = c.st.w, from = lmOpen(c).t, w = { q: was.q, r: [...was.r], t: was.t, v: 1 }; if (from >= LM.S.length) return []; const s = lmReplay(w); while (s.t < LM.S.length) { lmSlice(w, s); lmEnd(s); } w.t = '.';
@@ -363,12 +367,12 @@ function lmBook(c) {
       const s = LM.S[h.t], K = h.run ? null : LM.K[h.k], w = K?.w[h.i], n = LM.N[s[1]], me = h.by > 0 && h.by < 4;
       if (!Y[s[1]]) { let b = n.b; Y[s[1]] = { key: s[1], n: n.nm || NODES[s[1]]?.n || s[1], when: LM.S[n.a][2] === LM.S[b][2] ? `${LM.S[b][2]}年` : `${LM.S[n.a][2]}到${LM.S[b][2]}年` }; }
       const Q = [], why = [], T = me ? lmText(s[1]).s[K.id][2][h.ap] : null; for (const x of h.why) if (x[0] === 'q' && x !== 'q') { const q = LM.Q[+x.slice(1)]; Q.push(lmText(q[2]).x[q[0]]); } else if (x !== 'me' && x !== 'try') why.push(lmWid(x));
-      put({ id: h.id, sec: Y[s[1]], date: `${s[2]}年${n.nm ? '' : '，' + s[0]}`, nm: T ? T[0] + (h.by === 2 ? '，没有成' : '') : lmNm(h), say: h.sub ? `你${WHO[h.sub] ? '托' + WHO[h.sub].n : '派咒骸'}去办的${h.by === 2 ? '，没有办成' : ''}。` : T ? T[1] + T[h.by === 2 ? 3 : 2] : lmSay(h), then: T ? lmSay(h) : '', st: me ? 'me' : h.run ? '' : h.i ? 'new' : '', by: h.by, told: h.why.includes('me') && h.by !== 1, by3: h.by === 3 ? 'a' + h.k : '', mine: M.has(h.id), known: end || me || M.has(h.id) || !(h.run || K.h || w.h), dull: !!w?.x, why, q: Q });
+      put({ id: h.id, sec: Y[s[1]], date: `${s[2]}年${n.nm ? '' : '，' + s[0]}`, nm: T ? T[0] + (h.by === 2 ? '，没有成' : '') : lmNm(h), say: h.sub ? `你${WHO[h.sub] ? '托' + WHO[h.sub].n : '派咒骸'}去办的${h.by === 2 ? '，没有办成' : ''}。` : T ? T[1] + T[h.by === 2 ? 3 : 2] : lmSay(h), then: T ? lmSay(h) : '', st: me ? 'me' : h.run ? '' : h.i ? 'new' : '', by: h.by, told: h.why.includes('me') && h.by !== 1, by3: h.by === 3 ? 'a' + h.k : '', mine: M.has(h.id), known: end || me || !(n.bg && (K.h || w.h) && s[1] === (st.path[st.i] === 'november' ? 'culling' : st.path[st.i])) && (M.has(h.id) || !(h.run || K.h || w.h)), dull: !!w?.x, why, q: Q });
     }
   }
   if (webOn(c)) for (const e of NET) {
     const r = st.web.r[e.id]; if (!r) continue; const id = NODES[r.at] ? r.at : '', ch = NODES[id];
-    put({ id: 'n:' + e.id, sec: Y[id] ||= { key: id, n: ch?.n || '', when: ch?.date || '' }, date: ch?.date || '', nm: r.r === 'ok' ? e.b : e.a, say: lmSwap(c, netText(c, e.id)), st: r.by === 'me' ? 'me' : r.r === 'ok' || r.t && r.why.some(x => x[0] === '@') ? 'new' : '', by: r.by === 'me' ? 1 : r.by === 'try' ? 2 : 0, known: netKnown(c, e.id), why: r.why.map(x => x[0] === '@' ? lmWid(x.slice(1)) : 'n:' + x).filter(x => x[0] !== 'q' || x[1] === ':'), q: [], net: 1, did: r.did });
+    put({ id: 'n:' + e.id, sec: Y[id] ||= { key: id, n: ch?.n || '', when: ch?.date || '' }, date: ch?.date || '', nm: lmLabel(c, e.id, r.r === 'ok') || (r.r === 'ok' ? e.b : e.a), say: lmSwap(c, netText(c, e.id)), st: r.by === 'me' ? 'me' : r.r === 'ok' || r.t && r.why.some(x => x[0] === '@') ? 'new' : '', by: r.by === 'me' ? 1 : r.by === 'try' ? 2 : 0, known: netKnown(c, e.id), why: r.why.map(x => x[0] === '@' ? lmWid(x.slice(1)) : 'n:' + x).filter(x => x[0] !== 'q' || x[1] === ':'), q: [], net: 1, did: r.did });
   }
   const kids = {}, own = new Set(L.flatMap(e => e.why.filter(x => x[0] === 'a'))); for (const e of L) if (e.by3 && own.has(e.by3)) e.mine = true; for (const e of L) { e.why = [...new Set(e.why.map(x => x[0] === 'a' ? 'k' + x.slice(1) : x))].filter(x => by[x]); for (const x of e.why) (kids[x] ||= []).push(e.id); if (e.net) e.mine = e.by === 1 || !!e.did || e.why.some(x => by[x].mine); }
   return { L, by, kids };
@@ -377,4 +381,4 @@ function lmBook(c) {
 const lmHeld = c => { if (!lmOn(c)) return { know: [], own: [] }; const s = lmOpen(c); return { know: LM.IN.filter((x, j) => s.kw[j]).map(x => ({ t: x[2], to: x[3].filter(p => lmThere(p, s.t) && s.hp[p] < 4 && (lmNode(c) || !lmDone(c))).map(p => LM.P[p][1]) })), own: LM.IT.filter((x, i) => s.it[i] === 1).map(x => x[1]) }; };
 
 { const next = storyNext, KEYS = ['n', 's', 'go', 'h', 'head', 'title', 'btn', 'ask', 'askPick', 'd'], fix = (c, o) => { for (const k of KEYS) if (typeof o[k] === 'string') { const t = lmSwap(c, o[k]); if (t !== o[k]) o[k] = t; } };
-  storyNext = c => { const s = next(c); if (s && c.st?.w && lmOn(c) && lmDone(c) && LM.C.swap.some(([L]) => lmAll(lmOpen(c), L))) { fix(c, s); for (const L of [s.list, s.pick]) if (Array.isArray(L)) for (const o of L) if (!Object.isFrozen(o)) fix(c, o); } return s; }; }
+  storyNext = c => { const s = next(c); if (s && c.st?.w && lmOn(c) && lmDone(c) && LM.C.swap.some(([L]) => lmHas(c, lmOpen(c), L))) { fix(c, s); for (const L of [s.list, s.pick]) if (Array.isArray(L)) for (const o of L) if (!Object.isFrozen(o)) fix(c, o); } return s; }; }

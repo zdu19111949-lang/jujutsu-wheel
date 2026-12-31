@@ -23,6 +23,7 @@ const NET = [
   { id: 'mecha', at: 'bridge', p: .12, m: { mole: 1.6 }, a: '与幸吉死了', b: '与幸吉活着' },
   { id: 'bros', at: 'bridge', p: .12, a: '坏相和血涂死了', b: '坏相和血涂活着' },
   { id: 'gojo', at: 'shibuya', p: .07, m: { kbody: 1.9, mole: .8, mecha: .7, geto: .5 }, big: 1, a: '五条悟被封印', b: '五条悟没有被封印' },
+  { id: 'geto18', at: 'shibuya', p: .1, big: 1, a: '夏油杰死在了涩谷', b: '夏油杰活着走出了涩谷' },
   { id: 'awake', at: 'shibuya', p: .05, m: { gojo: 2.8, mecha: .4 }, big: 1, a: '宿傩在涩谷醒来', b: '宿傩没有醒' },
   { id: 'jogo', at: 'shibuya', p: .04, w: ['awake', 'gojo'], a: '漏瑚死了', b: '漏瑚活着' },
   { id: 'hanami', at: 'shibuya', p: .05, a: '花御死了', b: '花御活着' },
@@ -96,6 +97,8 @@ function netPut(c, id, r, by, x = {}) {
   const k = e.sec ? e.sec : x.k ? n : LIFE[id] && !LIFE[id].s.includes(st.side) ? '+' : n;
   const did = by === 'sim' && st.path[st.i] === 'shibuya' ? [...new Set((st.night?.why[id] || []).filter(q => (q[1] > 0) === (r === 'ok')).map(q => q[0]))] : [];
   st.web.r[id] = { r, by, at: n, i: st.i, why, k, ...(x.t ? { t: x.t } : {}), ...(did.length ? { did } : {}) }; lmFact(c, id);
+  // 夏油杰死在涩谷，羂索从这天起穿上了他的身体
+  if (id === 'geto18' && r === 'no') { (st.web.dead ||= {}).geto = 1; st.tags.delete('f:getobody'); }
 }
 // 结果落到人身上，后面的剧情就照着变
 function netLife(c, id, r) {
@@ -120,7 +123,7 @@ function netSettle(c, L = [], only = null) {
     }
     const s = netCase(c, e, tried); if (!s) continue; const [r, alt] = s, by = s[2] || 'sim';
     if (F) netLife(c, F.id, r); netPut(c, e.id, r, by, { k: told.has(e.id), t: alt || '' });
-    const T = F && lifeFor(c, F), t = alt !== undefined ? alt : F ? only && NIGHT_HEAR[e.id] ? told.has(e.id) ? NIGHT_HEAR[e.id][r === 'ok' ? 1 : 0] : '' : told.has(e.id) || e.big ? sayOf(c, T[r]) : '' : e.big || e.id === 'ino' && r === 'ok' ? NET_SAY[e.id][r === 'ok' ? 1 : 0] : '';
+    const T = F && lifeFor(c, F), t = alt !== undefined ? alt : F ? only && NIGHT_HEAR[e.id] ? told.has(e.id) ? lmHear(c, e.id)[r === 'ok' ? 1 : 0] : '' : told.has(e.id) || e.big ? sayOf(c, T[r]) : '' : e.big || e.id === 'ino' && r === 'ok' ? lmNetSay(c, e.id, r === 'ok') : '';
     if (t) note(c, t); if (e.id === 'hunt' && r === 'ok') brainGone(c, 'dead'); if (r === 'ok' && (e.id === 'ino' || e.id === 'higu')) (st.web.dead ||= {})[{ ino: 'ino', higu: 'higuruma' }[e.id]] = 1;
   }
 }
@@ -130,7 +133,7 @@ function netCase(c, e, tried) {
   { const z = lmNet(c, id); if (z) return z[0] === 'skip' ? null : z; }
   if (NET_ALT[id]) { const a = NET_ALT[id](c); if (a) return a; }
   if (id === 'kbody') { if (B) return null; const o = ['geto', 'getoD', 'body'].some(k => netR(c, k) === 'ok') || evWon(c, 'h6'); if (o) st.tags.add('f:getobody'); return [o ? 'ok' : 'no', '']; }
-  if (id === 'gojo') { if (evWon(c, 's11')) return ['no']; return [go(evTook(c, 's11') ? .5 : 0)]; }
+  if (id === 'gojo' || id === 'geto18') { if (evWon(c, 's11')) return ['no']; return [go(evTook(c, 's11') ? .5 : 0)]; }
   if (id === 'awake') { if (flagged(c, 'host')) return null; if (evTook(c, 's8') || evTook(c, 's14') || ['toge', 'girls2', 'jogo', 'haruta'].some(k => tried.has(k))) return ['no', '']; return [go()]; }
   if (id === 'ino') return evTook(c, 's1') || lifeOk(c, 'toji') ? null : [go()];
   if (id === 'touch') { if (B) return null; const run = netR(c, 'mahito') === 'ok'; return [netR(c, 'kbody') === 'no' && !run ? 'no' : run && netRoll(c) < .45 ? 'no' : 'ok', '']; }
@@ -146,7 +149,7 @@ function netCase(c, e, tried) {
   return [go(id === 'geto' && st.seen.fall ? -1.6 : 0)];
 }
 // 新宿的头一场在你伸手之前就打完了
-function netPre(c) { const st = c.st; if (st.path[st.i] !== 'shinjuku' || st.web.r.duel) return; const s = netCase(c, NETS.duel, new Set()); if (!s) return; netPut(c, 'duel', s[0], 'sim'); if (s[0] === 'ok') { note(c, NET_SAY.duel[1]); for (const k of ['gojo24', 'kashimo24', 'choso24']) if (!st.life?.[k] && netLive(c, LIFE[k])) { netLife(c, k, 'ok'); netPut(c, k, 'ok', 'sim'); } } }
+function netPre(c) { const st = c.st; if (st.path[st.i] !== 'shinjuku' || st.web.r.duel) return; const s = netCase(c, NETS.duel, new Set()); if (!s) return; netPut(c, 'duel', s[0], 'sim'); if (s[0] === 'ok') { note(c, lmNetSay(c, 'duel', 1)); for (const k of ['gojo24', 'kashimo24', 'choso24']) if (!st.life?.[k] && netLive(c, LIFE[k])) { netLife(c, k, 'ok'); netPut(c, k, 'ok', 'sim'); } } }
 // 走进死灭回游的时候，看羂索手里有没有无为转变
 function netEnter(c, id) { if (id === 'culling' && !c.st.web.r.game) netPut(c, 'game', netR(c, 'touch') === 'ok' ? 'ok' : 'no', 'sim'); }
 const netLost = c => { const r = netRec(c, 'fin'); return !!r && r.r === 'ok' && r.by === 'sim'; };
@@ -190,4 +193,4 @@ const NO_KASH = {
 /* ---------- 给界面用的 ---------- */
 // 你现在知道哪些事：当场看见的，走到后面听说的，故事结束以后全部知道
 function netKnown(c, id) { const st = c.st, r = st.web.r[id]; if (!r) return false; if (st.end) return true; if (r.k === '+') return st.i > r.i; return r.k === r.at || orderOf(st.path[st.i]) >= orderOf(r.k); }
-const netText = (c, id) => { const r = c.st.web.r[id], F = LIFE[id], ok = r.r === 'ok'; if (r.t) return r.t; if (!F) return NET_SAY[id][ok ? 1 : 0]; return NET_ALT[id]?.(c) ? '' : sayOf(c, lifeFor(c, F)[r.r]); };
+const netText = (c, id) => { const r = c.st.web.r[id], F = LIFE[id], ok = r.r === 'ok'; if (r.t) return r.t; if (!F) return lmNetSay(c, id, ok); return NET_ALT[id]?.(c) ? '' : sayOf(c, lifeFor(c, F)[r.r]); };

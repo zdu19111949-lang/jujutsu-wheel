@@ -247,9 +247,9 @@ function firstLine(c, id, n) {
   if (c.kind.id === 'corpse') return note(c, c.age < .3 ? '你刚刚被做出来，身上的棉花还是新的。' : `你被做出来已经${ageText(c)}了。`);
   if (c.branch.id === 'vessel') return note(c, `住在你身体里的那个人，已经死了${longFor(c.age)}。`);
   if (c.branch.id !== 'student' || n.old || n.ship) return note(c, `这一年你${a}岁${role ? '，是' + role : ''}。`);
-  const [g, L] = (CLASS[id] || CLASS[/2018/.test(n.date) ? 2018 : 0])?.[a] || [{ 15: '一', 16: '二', 17: '三' }[a] || '四', ''], W = (id === 'finger' && a === 15 ? ['megumi'] : L.split(' ')).filter(w => n.cast.A.includes(w));
+  const [g, L] = (CLASS[id] || CLASS[/2018/.test(n.date) ? 2018 : 0])?.[a] || [{ 15: '一', 16: '二', 17: '三' }[a] || '四', ''], lone = id === 'finger' && a === 15 && (lmGone(c, 'megumi') || lmFlag(c, 'mgPlain')), W = (id === 'finger' && a === 15 ? ['megumi'] : L.split(' ')).filter(w => n.cast.A.includes(w) && !lmGone(c, w) && !lone);
   W.forEach(w => bond(c, w, 'pal'));
-  note(c, `这一年你${a}岁，在高专读${g}年级` + (id === 'finger' && a === 15 ? '，和伏黑惠同班，整个年级暂时只有你们两个人。' : W.length ? `，和${W.map(w => WHO[w].n).join('、')}是同班同学。` : '。'));
+  note(c, `这一年你${a}岁，在高专读${g}年级` + (lone ? '，整个年级暂时只有你一个人。' : id === 'finger' && a === 15 ? '，和伏黑惠同班，整个年级暂时只有你们两个人。' : W.length ? `，和${W.map(w => WHO[w].n).join('、')}是同班同学。` : '。'));
 }
 // 一晃好几年过去，年纪也跟着长：少年会长开，上了岁数身子骨往下走，手上的活更省力
 function older(c) {
@@ -279,6 +279,8 @@ function enter(c) {
   if (id === 'yuta' && flagged(c, 'geto') && st.side === 'A' && !lmIntro(c, id)) t += '夏油杰也来看他，隔着窗户和五条悟争论里香到底算不算特级。';
   note(c, t); lmSaid(c, id); if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); echoes(c, id); nightEcho(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
   st.fresh = 1; st.month = 0; st.fight = null; st.ev = null; const first = !st.i || st.land; st.land = 0; st.days = !first || n.pact ? 0 : lmNode(c) ? 1 : PRE[id] ?? 2; st.next = id === 'train' ? 'month' : 'who';
+  // 中间那三个年代只挑往哪边去，不再另外安排日子
+  if (!first && QUICK.has(id)) st.next = 'ev';
   st.ph = n.pact ? 'pact' : st.days ? 'daily' : st.next;
 }
 
@@ -294,8 +296,9 @@ function dailyList(c) {
 // 前面的事改变之后，有些事不会再发生
 const gone = (c, e, T) => flagged(c, 'geto') && GONE_G.has(e.id) || noBrain(c) && GONE_B.has(e.id) || e.id === 's8' && flagged(c, 'host') || e.id === 'f1' && T.has('trait:vessel');
 // 两件大事之间隔得越久，能安排的事越多
-const SPAN = { geto: 1, mahito: 1, event: 1, bridge: 1, shibuya: 1, culling: 1, november: 1, train: 1, shinjuku: 1, pact: 1 };
+const SPAN = { y90: 1, y00: 0, plasma: 1, y08: 0, yuta: 1, geto: 1, mahito: 1, event: 1, bridge: 1, shibuya: 1, culling: 1, november: 1, train: 1, shinjuku: 1, pact: 1 };
 // 刚穿越过来的那个节点，动手之前有多少空闲。有的一睁眼就是大事当天
+const QUICK = new Set(['y90', 'y00', 'y08']);
 const PRE = { birth: 0, parade: 0, shibuya: 0, train: 0, culling: 1 };
 const DRILL = {
   phys: [
@@ -613,7 +616,7 @@ function turn(c) {
   if (morgueDue(c)) { st.seen.k1 = 1; st.then = 'K1'; st.ev = null; st.ph = 'more'; return; }
   if (st.rest && !st.path[st.i + 1]) { st.ev = null; st.ph = 'rest'; return; }
   if (!st.path[st.i + 1]) { if (webOn(c) && netLost(c)) { if (restLeft(c) < 1) return netFinale(c); st.lostW = 1; note(c, '两面宿傩占下了东京，没有人赶得走他。你离开了那里，在别处住了下来。'); } return toEnd(c); }
-  st.ev = null; st.days = SPAN[st.path[st.i + 1]] ?? 2; st.next = 'turn'; st.ph = 'daily';
+  st.ev = null; st.days = SPAN[st.path[st.i + 1]] ?? 2; st.next = 'turn'; st.ph = st.days ? 'daily' : 'turn';
 }
 function finale(c, n, d, t, dead) {
   const st = c.st; note(c, d);
@@ -1081,7 +1084,7 @@ function renew(j, grant = 1) {
   if (st.i >= 0 && grant) {
     const id = st.path[st.i], nx = st.path[st.i + 1];
     if (['daily', 'month', 'who', 'ev'].includes(st.ph)) { st.next = st.ph === 'daily' ? (id === 'train' ? 'month' : 'who') : st.ph; st.days = 3; st.ph = 'daily'; }
-    else if (st.ph === 'turn' && nx) { st.next = 'turn'; st.days = SPAN[nx] ?? 2; st.ph = 'daily'; }
+    else if (st.ph === 'turn' && nx) { st.days = SPAN[nx] ?? 2; if (st.days) { st.next = 'turn'; st.ph = 'daily'; } }
   }
   if (half) { const t = '你身上剩下的那点咒力散得干干净净，力气全转进了肉体，从现在起你就是零咒力的人了。'; st.say = [...(st.say || []), { t, k: 'up' }]; st.ch?.[st.ch.length - 1]?.p.push({ t, k: 'up' }); }
   return j;
