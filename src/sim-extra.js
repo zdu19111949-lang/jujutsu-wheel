@@ -36,7 +36,8 @@ const spirits=SHIKI.filter(q=>!q.fuse),comboSet=['k_dog','k_nue','k_toad','k_har
 let choice={art:'shadow',lv:9,foe:'jogo',ally:'',group:false,shiki:[...comboSet]};
 const foeName=k=>FOE[k].nm||FOE[k].n, faceUrl=k=>window.NPC_FACES[({mahitoC:'mahito',sukunaT:'sukuna_ten'})[k]||k]||window.NPC_FACES[foeFace({id:k},0)]||'';
 function selectList(id,keys,name,val){$(id).replaceChildren(...keys.map(k=>new Option(name(k),k,false,k===val)))}
-selectList('dArt',Object.keys(portraits),k=>artById(k).n,choice.art);
+// 每一种术式都能挑出来试，有头像的排在前面
+selectList('dArt',[...Object.keys(portraits),...Object.keys(MOVES).filter(k=>!portraits[k]&&artById(k)?.n&&k!=='amber'),'amber'],k=>artById(k).n,choice.art);
 selectList('dLv',[6,7,8,9,10,11,12,13],k=>TIER[k],choice.lv);
 function tiles(id,keys,name,click){
  for(const k of keys){const b=document.createElement('button'),im=new Image();im.src=faceUrl(k);im.alt='';b.append(im,name(k));b.dataset.key=k;b.onclick=()=>{click(k);syncDuel()};$(id).append(b)}
@@ -91,7 +92,7 @@ function syncDuel(){
  if(p.foe===p.ally)p.ally='';
  selectList('dAlly',['','kashimo','todo','yuta','nanami'].filter(k=>k!==p.foe),k=>k?foeName(k):'单人',p.ally);
  $('dGang').disabled=p.foe==='sukunaT';if($('dGang').disabled)p.group=false;$('dGang').checked=p.group;
- $('myPic').src=faceUrl(portraits[p.art]);$('oppPic').src=faceUrl(p.foe);
+ {const face=portraits[p.art];$('myPic').style.visibility=face?'':'hidden';if(face)$('myPic').src=faceUrl(face)}$('oppPic').src=faceUrl(p.foe);
  $('myName').textContent=artById(p.art).n;$('oppName').textContent=foeName(p.foe);
  $('shPanel').hidden=p.art!=='shadow';$('owned').textContent='已调伏 '+p.shiki.length+' / 10';
  for(const b of $('spirits').children)b.setAttribute('aria-pressed',p.shiki.includes(b.dataset.key));

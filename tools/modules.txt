@@ -23,6 +23,7 @@ quirk.js 2
 school.js 2
 foes-ghost.js 2
 foes-men.js 2
+knack.js 2
 paths.js 2
 pupils.js 2
 arcs.js 2
@@ -33,5 +34,6 @@ fight.js 2
 realm.js 1
 fx.js 1
 artfx.js 2
+ground.js 2
 picker.js 2
 ui.js 1

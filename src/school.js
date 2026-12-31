@@ -44,12 +44,12 @@ Object.assign(DEED_TIP, { 快: '下轮多1行动点' });
 const pinDown = (f, t, x) => { if ((t.pinAt ?? -9) > f.r - 3) return false; t.pinAt = f.r; t.pinUntil = Math.max(t.pinUntil || 0, f.r + 1); x.push(`${t === f ? '你' : t.nm}被钉在了原地，下一轮走不了路`); return true; };
 // 从头顶蹬过去：落在你身后跟他对着的那一格，占着就算了
 function tossOver(f, u, x) {
-  const n = boardSize, X = 2 * (f.cell % n) - u.cell % n, Y = 2 * Math.floor(f.cell / n) - Math.floor(u.cell / n), to = Y * n + X; if (cellGap(f.cell, u.cell) > 1 || X < 0 || Y < 0 || X >= n || Y >= n || fieldUnits(f).some(a => a.u.cell === to)) return;
+  const n = boardSize, X = 2 * (f.cell % n) - u.cell % n, Y = 2 * Math.floor(f.cell / n) - Math.floor(u.cell / n), to = Y * n + X; if (cellGap(f.cell, u.cell) > 1 || X < 0 || Y < 0 || X >= n || Y >= n || busyCells(f).has(to)) return;
   u.cell = to; u.shovedAt = f.r; x.push(`${u.nm}被扔到了你身后`);
 }
 // 绕到他身后跟你对着的那一格
 function slipBehind(f, u, x) {
-  const n = boardSize, X = 2 * (u.cell % n) - f.cell % n, Y = 2 * Math.floor(u.cell / n) - Math.floor(f.cell / n), to = Y * n + X; if (cellGap(f.cell, u.cell) > 1 || X < 0 || Y < 0 || X >= n || Y >= n || fieldUnits(f).some(a => a.u.cell === to)) return;
+  const n = boardSize, X = 2 * (u.cell % n) - f.cell % n, Y = 2 * Math.floor(u.cell / n) - Math.floor(f.cell / n), to = Y * n + X; if (cellGap(f.cell, u.cell) > 1 || X < 0 || Y < 0 || X >= n || Y >= n || busyCells(f).has(to)) return;
   f.cell = to; x.push('你已经站在了他身后');
 }
 // 你打中以后

@@ -103,7 +103,7 @@ function quirkHurt(K, f, t, s, v, o, x, pop, still) {
   if (o?.dom) return; if (q.hide && fresh) x.push(`${n}挡掉了一半`);
   if (q.mirror && fresh && s.hp > 1) { let e = Math.min(s.hp - 1, Math.round(s.hpM * .12), Math.max(1, Math.round(v * .3))); if (hero) e = hurtMe(f, e); else s.hp -= e; if (e) { x.push(`${n}把${e}血还给了${hero ? '你' : s.nm}`); pop?.push([quirkEye(f, s), n]); } }
   if (q.blink && fresh && !still && t.hp > 0 && !pinnedHere(f, t)) {
-    const busy = new Set(fieldUnits(f).map(a => a.u.cell)), c = battleTiles.filter(j => !busy.has(j) && cellGap(j, s.cell) > 2).sort((a, b) => cellGap(a, t.cell) - cellGap(b, t.cell) || a - b)[0];
+    const busy = busyCells(f), c = battleTiles.filter(j => !busy.has(j) && cellGap(j, s.cell) > 2).sort((a, b) => cellGap(a, t.cell) - cellGap(b, t.cell) || a - b)[0];
     if (c !== undefined) { t.cell = c; x.push(`${t.nm}一晃就不在原地了`); pop?.push([quirkEye(f, t), n]); }
   }
 }
@@ -113,7 +113,7 @@ function quirkDone(f, s, o, x) { const q = qk(s); if (!o.base || s.hp <= 0) retu
 const quirkAsk = (f, o, T, x) => f.foes.forEach((u, i) => { if (!(u.hp > 0) || !(f.r % 2) || u.qa === f.r || !qk(u).ask) return; u.qa = f.r; if (o.base && T.includes(i)) { u.qz = f.r; x.push(`${u.nm}的话你没有接，这一轮出手更狠`); } else x.push(`你先接了${u.nm}的话`); });
 // 走路：踩到撒在地上的东西，或者走到会先动手的人身边。放出去的咒灵走路不用管
 function quirkWalk(K, f, u, from, n, x) {
-  const hero = u === f; if (!hero && !f.foes.includes(u)) return; const nm = hero ? '你' : u.nm;
+  const hero = u === f; if (!hero && !f.foes.includes(u)) return; const nm = hero ? '你' : u.nm; tread(f, u, trail(f, u, from, u.cell), x); if (u.hp <= 0) return;
   for (const [s, i] of hero ? foesUp(f).map(i => [f.foes[i], i]) : palsUp(f).map(i => [f.pals[i], i])) {
     const q = qk(s), k = quirkOf(s)?.[1], hurt = (v, t) => { v = Math.min(u.hp - 1, Math.max(1, Math.round(v))); if (v > 0 && (v = hero ? hurtMe(f, v) : hurtFoe(u, v))) x.push(t + v + '血'); };
     if (q.spike && n > 0) hurt(dotOf(hero ? s.F : s.lv) * .5 * n, `${nm}踩到${k}，掉了`);

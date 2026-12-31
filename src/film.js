@@ -9,7 +9,7 @@ const filmLen = L => sum(L.map(a => FILM[a.t])), filmAp = L => Math.ceil(filmLen
 // 他的招落下来以前来得及做几个动作
 const filmDue = L => { let t = 0; const n = L.findIndex(a => (t += FILM[a.t]) > FILM.land); return n < 0 ? L.length : n; };
 // 谁站在哪一格。等他出手的时候要看的是他走过来以后的位置
-const filmSeats = f => ({ me: f.cell, foes: f.foes.map(u => u.hp > 0 && !u.off ? u.cell : -1), busy: fieldUnits(f).filter(a => a.u !== f).map(a => a.u.cell) });
+const filmSeats = f => ({ me: f.cell, foes: f.foes.map(u => u.hp > 0 && !u.off ? u.cell : -1), busy: [...fieldUnits(f).filter(a => a.u !== f).map(a => a.u.cell), ...wallCells(f)] });
 // 照着走一遍：停在哪一格，打得到几下，哪一步对不上
 function filmWalk(L, S) {
   let at = S.me, hits = 0;
@@ -43,7 +43,7 @@ function filmRun(K, f, P, log, i = -1) {
   const L = P.L, j0 = P.j || 0, k0 = P.k ?? L.length, F = K.film, r = K.cores.find(r => r.id === 'frame'), x = [], pop = [], sums = {}, reel = [], from = f.cell, seats = mark(f).cells, last = L.map(a => a.t !== 'go').lastIndexOf(true), full = filmLen(L) === FILM.max; let bad = '', froze = -1, land = 0;
   for (let j = j0; j < k0; j++) {
     const a = L[j]; if (a.t === 'go') {
-      if (pinnedHere(f, f)) { bad = '你被束缚在原地'; break; } if (cellGap(f.cell, a.c) !== 1 || fieldUnits(f).some(q => q.u !== f && q.u.cell === a.c)) { bad = '画好的那一格已经有人了'; break; }
+      if (pinnedHere(f, f)) { bad = '你被束缚在原地'; break; } if (cellGap(f.cell, a.c) !== 1 || (fieldUnits(f).some(q => q.u !== f && q.u.cell === a.c) || wallCells(f).includes(a.c))) { bad = '画好的那一格已经有人了'; break; }
       f.cell = a.c; reel.push({ c: a.c }); continue;
     }
     const u = f.foes[a.i]; if (!u || u.hp <= 0 || u.off) continue; if (cellGap(f.cell, u.cell) > 1) { bad = `${u.nm}不在画好的位置上`; break; }
