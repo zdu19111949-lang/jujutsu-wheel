@@ -978,7 +978,8 @@ deeds	school.js	34
 DEED_SAY	school.js	41
 pinDown	school.js	44
 tossOver	school.js	46
-deedMine	school.js	51
+slipBehind	school.js	51
+deedMine	school.js	56
 simChar	sim-extra.js	1
 portraits	sim-extra.js	33
 enemies	sim-extra.js	34
@@ -1575,6 +1576,10 @@ boogie	fx/boogie.js	31
 oldbody	fx/brain.js	7
 insight	fx/brain.js	11
 roots	fx/brain.js	17
+manji	fx/budo.js	7
+backbreak	fx/budo.js	16
+yamaarashi	fx/budo.js	24
+tomoe	fx/budo.js	33
 bullet7	fx/build.js	7
 liquid	fx/build.js	16
 bug	fx/build.js	22
@@ -1680,6 +1685,14 @@ knives	fx/receipt.js	9
 truck	fx/receipt.js	13
 inn	fx/receipt.js	17
 receipt	fx/receipt.js	22
+sasumata	fx/relics.js	10
+mikoshiram	fx/relics.js	16
+pentagram	fx/relics.js	23
+overcut	fx/relics.js	29
+camelliafall	fx/relics.js	36
+caltrops	fx/relics.js	44
+stitch	fx/relics.js	50
+candles	fx/relics.js	56
 tank	fx/reverse.js	7
 trade	fx/reverse.js	11
 reverse	fx/reverse.js	16
@@ -1741,6 +1754,16 @@ lava	fx/volcano.js	7
 blinkback	fx/warp.js	8
 drop	fx/warp.js	13
 warp	fx/warp.js	19
+pluck	fx/yokai.js	10
+boneking	fx/yokai.js	19
+flyhead	fx/yokai.js	27
+ladles	fx/yokai.js	33
+killstone	fx/yokai.js	39
+firewheel	fx/yokai.js	47
+mirrorbreak	fx/yokai.js	54
+umbrellafall	fx/yokai.js	61
+sakefall	fx/yokai.js	68
+lantern	fx/yokai.js	75
 e1 e2 e4 e7 e8 e9 e12 e15 e16 e19 d1 d3 d4 d5 d6 mw1 d8 d9 d10 d11 d13 d14 d17 d18 i1 i3 i5 i7 i8 i11 b1 b4 b6 b7 p2 p3 p12 p9	scenes/eras.js	2
 stonePaving	scenes/eras.js	3
 n1 n2 n3 n5 n11 n12	scenes/nara.js	2

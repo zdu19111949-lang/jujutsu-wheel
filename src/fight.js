@@ -365,9 +365,9 @@ function myMoves(c) {
     add('evade', '闪身', '重心一沉，盯住对面的肩膀，等着他出手', 0, { k: 'ward', quick: 256, guard: 0, cd: 0, evade: 1, t: 8 });
     add('counter', '反击', '把手架在胸前，等着对面贴上来', 0, { k: 'ward', quick: 256, counter: 1, t: 10 });
     add('fly', '飞掠', '一脚蹬裂了地面，贴着地冲了出去', 0, { k: 'ward', quick: 256, fly: 1, t: 11 });
-    add('flank', '绕背', '一蹬地到了对面背后，照着后颈劈下去', 1.45, { pierce: 1, cd: 1 });
+    add('flank', '绕背', '一蹬地到了对面背后，照着后颈劈下去', 1.45, { pierce: 1, cd: 1, behind: 1 });
     add('sever', '卸臂', '扣住手腕反向一拧，对面的胳膊当场脱了臼', 1.2, { weak: .55, cd: 2 });
-    add('chase', '追击', '对面刚被打离地面，你已经等在他要落下的地方', 2.5, { pierce: 1, cd: 3 });
+    add('chase', '追击', '对面刚被打离地面，你已经等在他要落下的地方', 2.1, { pierce: 1, cd: 3, feed: 'air' });
   }
   const tr = c.trait?.id;
   if (tr === 'vessel') {
@@ -849,7 +849,7 @@ function shiftCell(f,a,b,push,x) {
   const i=adjacentTiles(b.cell).filter(v=>!busy.has(v)&&cellGap(v,a.cell)===gap+(push?1:-1))
     .sort((v,w)=>manhattan6(v,b.cell)-manhattan6(w,b.cell))[0];
   if(i===undefined)return;
-  b.cell=i; x.push((b===f?'你':b.nm)+(push?'被击退':'被拉近'));
+  b.cell=i; b.shovedAt=f.r; x.push((b===f?'你':b.nm)+(push?'被击退':'被拉近'));
 }
 // 按实际招式判定近身，远投型兵器仍可隔格命中。
 const rangedTools=new Set('万里锁 课桌 投枪 飞石 飞钉 投矛'.split(' ').concat(...FAR_BY));
@@ -2402,7 +2402,7 @@ function menu(c, K, f) {
     if(contactMove(o))tip.push(ap.walk?'近身攻击，自动接近'+ap.walk+'格'+(ap.moveFee?'，已含再移动1点':''):'近身攻击');
     if(o.pull||o.n0==='苍')tip.push('向自己拉近一格，近身或受阻时不移动');
     if(o.n0==='赫')tip.push('击退一格，边缘或受阻时不移动');
-    if(DEED[o.n0||o.n])tip.push(DEED_SAY[DEED[o.n0||o.n]]);if(o.slam)tip.push('没有地方退就多砸三成');if(o.over)tip.push('把贴身的人扔到你身后那一格');if(o.feed)tip.push('对手'+feeds[o.feed][0]+'的时候重三成半');if(o.quirk0)tip.push(o.quirk0);
+    if(DEED[o.n0||o.n])tip.push(DEED_SAY[DEED[o.n0||o.n]]);if(o.slam)tip.push('没有地方退就多砸三成');if(o.over)tip.push('把贴身的人扔到你身后那一格');if(o.behind)tip.push('打完落在对手身后那一格');if(o.feed)tip.push('对手'+feeds[o.feed][0]+'的时候重三成半');if(o.quirk0)tip.push(o.quirk0);
     if (ap.charge) tip.push('本轮蓄力，下轮补足点数再点同一招。受到单次25%最大生命伤害或改用其他耗点招式会中断');
     if(SK[o.join])tip.push('每轮维持'+(inDen(f,'shadow')?0:shadowFee(K,{id:o.join,hun:o.join==='k_dog'&&(K.hun||f.hun)})*summonCount(K,f,o))+'咒力，嵌合暗翳庭内免费');
     if (o.recall) tip.push('每轮可收回一种式神，再次召唤仍需支付咒力和行动点');

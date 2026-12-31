@@ -26,7 +26,7 @@ const SCHOOL = {
 };
 const schoolOf = c => SCHOOL[dynasty(c)] || SCHOOL.modern;
 buffs('crack', '蹴肋'); buffs('weak', '当身');
-const feeds = { crack: ['破防', (f, u) => bf(u, 'crack')], weak: ['虚弱或者站不稳', (f, u) => bf(u, 'weak') || u.weak < 1], pin: ['被钉住', (f, u) => pinnedHere(f, u)] };
+const feeds = { crack: ['破防', (f, u) => bf(u, 'crack')], weak: ['虚弱或者站不稳', (f, u) => bf(u, 'weak') || u.weak < 1], pin: ['被钉住', (f, u) => pinnedHere(f, u)], air: ['这一轮刚被顶开或者摔出去', (f, u) => u.shovedAt === f.r] };
 const fedBy = (f, o, u) => o.feed && feeds[o.feed][1](f, u) ? 1.35 : 1;
 
 /* ---------- 招式自带的动作 ---------- */
@@ -34,7 +34,7 @@ const fedBy = (f, o, u) => o.feed && feeds[o.feed][1](f, u) ? 1.35 : 1;
 const deeds = (d, l) => { for (const n of l.split(' ')) DEED[n] ??= d; };
 deeds('推', '抱腰掷 扫帚俯冲 全力放出 卡车 飞出去 大浪 正拳 推进器重拳 扫弦 反重力 带到半空 碎空 凰轮 冰沙冲击波 宇守罗弹 海水 熊掌 激震掌 铁拳 放出恐惧 一脚 飞踢 天狗倒 大水');
 deeds('拉', '收绳 合掌 相邻的星 黑洞 绞杀 万里锁 吊绳 巨手');
-deeds('钉', '早绳 足络 抓踝 缠手 毒触手 赤缚 树根 瞪视 不许动 重压 标星 棺木 霜凪 列车门');
+deeds('钉', '早绳 足络 式神牵制 落帐 抓踝 缠手 毒触手 赤缚 树根 瞪视 不许动 重压 标星 棺木 霜凪 列车门');
 deeds('吸', '咒之种子 供花 虫潮 撕咬 噬魂');
 deeds('快', '加快节奏 闪身 叠加加速 急转');
 deeds('预', '数三声');
@@ -45,14 +45,19 @@ const pinDown = (f, t, x) => { if ((t.pinAt ?? -9) > f.r - 3) return false; t.pi
 // 从头顶蹬过去：落在你身后跟他对着的那一格，占着就算了
 function tossOver(f, u, x) {
   const n = boardSize, X = 2 * (f.cell % n) - u.cell % n, Y = 2 * Math.floor(f.cell / n) - Math.floor(u.cell / n), to = Y * n + X; if (cellGap(f.cell, u.cell) > 1 || X < 0 || Y < 0 || X >= n || Y >= n || fieldUnits(f).some(a => a.u.cell === to)) return;
-  u.cell = to; x.push(`${u.nm}被扔到了你身后`);
+  u.cell = to; u.shovedAt = f.r; x.push(`${u.nm}被扔到了你身后`);
+}
+// 绕到他身后跟你对着的那一格
+function slipBehind(f, u, x) {
+  const n = boardSize, X = 2 * (u.cell % n) - f.cell % n, Y = 2 * Math.floor(u.cell / n) - Math.floor(f.cell / n), to = Y * n + X; if (cellGap(f.cell, u.cell) > 1 || X < 0 || Y < 0 || X >= n || Y >= n || fieldUnits(f).some(a => a.u.cell === to)) return;
+  f.cell = to; x.push('你已经站在了他身后');
 }
 // 你打中以后
 function deedMine(K, f, o, H, x) {
   const d = DEED[o.n0 || o.n]; let got = 0; if (d === '快') { if (f.robR !== f.r) { f.robR = f.r; lessAP(f, -1); x.push('脚下快了起来，下一轮多1点行动点'); } }
   for (const h of H) {
     const u = f.foes[h.i]; if (!h.v || h.stop || !u || u.hp <= 0) continue; const at = u.cell;
-    if (d === '推' || d === '拉') shiftCell(f, f, u, d === '推', x); if (o.over) tossOver(f, u, x); if (d === '钉') pinDown(f, u, x); if (d === '吸') got += h.v * .2;
+    if (d === '推' || d === '拉') shiftCell(f, f, u, d === '推', x); if (o.over) tossOver(f, u, x); if (o.behind) slipBehind(f, u, x); if (d === '钉') pinDown(f, u, x); if (d === '吸') got += h.v * .2;
     if (o.slam && u.cell === at) { const e = hurtFoe(u, Math.round(h.v * .3)); if (e) { h.chase = (h.chase || 0) + e; x.push(`没有地方退，${u.nm}砸在了硬处，又掉了${e}血`); } }
   }
   if (got) { const h = Math.min(f.hpM - f.hp, Math.round(got * cureBuff(f))); if (h > 0) { f.hp += h; x.push(`你补回来${h}血`); } }

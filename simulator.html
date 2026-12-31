@@ -5456,7 +5456,7 @@ const SCHOOL = {
 };
 const schoolOf = c => SCHOOL[dynasty(c)] || SCHOOL.modern;
 buffs('crack', '蹴肋'); buffs('weak', '当身');
-const feeds = { crack: ['破防', (f, u) => bf(u, 'crack')], weak: ['虚弱或者站不稳', (f, u) => bf(u, 'weak') || u.weak < 1], pin: ['被钉住', (f, u) => pinnedHere(f, u)] };
+const feeds = { crack: ['破防', (f, u) => bf(u, 'crack')], weak: ['虚弱或者站不稳', (f, u) => bf(u, 'weak') || u.weak < 1], pin: ['被钉住', (f, u) => pinnedHere(f, u)], air: ['这一轮刚被顶开或者摔出去', (f, u) => u.shovedAt === f.r] };
 const fedBy = (f, o, u) => o.feed && feeds[o.feed][1](f, u) ? 1.35 : 1;
 
 /* ---------- 招式自带的动作 ---------- */
@@ -5464,7 +5464,7 @@ const fedBy = (f, o, u) => o.feed && feeds[o.feed][1](f, u) ? 1.35 : 1;
 const deeds = (d, l) => { for (const n of l.split(' ')) DEED[n] ??= d; };
 deeds('推', '抱腰掷 扫帚俯冲 全力放出 卡车 飞出去 大浪 正拳 推进器重拳 扫弦 反重力 带到半空 碎空 凰轮 冰沙冲击波 宇守罗弹 海水 熊掌 激震掌 铁拳 放出恐惧 一脚 飞踢 天狗倒 大水');
 deeds('拉', '收绳 合掌 相邻的星 黑洞 绞杀 万里锁 吊绳 巨手');
-deeds('钉', '早绳 足络 抓踝 缠手 毒触手 赤缚 树根 瞪视 不许动 重压 标星 棺木 霜凪 列车门');
+deeds('钉', '早绳 足络 式神牵制 落帐 抓踝 缠手 毒触手 赤缚 树根 瞪视 不许动 重压 标星 棺木 霜凪 列车门');
 deeds('吸', '咒之种子 供花 虫潮 撕咬 噬魂');
 deeds('快', '加快节奏 闪身 叠加加速 急转');
 deeds('预', '数三声');
@@ -5475,14 +5475,19 @@ const pinDown = (f, t, x) => { if ((t.pinAt ?? -9) > f.r - 3) return false; t.pi
 // 从头顶蹬过去：落在你身后跟他对着的那一格，占着就算了
 function tossOver(f, u, x) {
   const n = boardSize, X = 2 * (f.cell % n) - u.cell % n, Y = 2 * Math.floor(f.cell / n) - Math.floor(u.cell / n), to = Y * n + X; if (cellGap(f.cell, u.cell) > 1 || X < 0 || Y < 0 || X >= n || Y >= n || fieldUnits(f).some(a => a.u.cell === to)) return;
-  u.cell = to; x.push(`${u.nm}被扔到了你身后`);
+  u.cell = to; u.shovedAt = f.r; x.push(`${u.nm}被扔到了你身后`);
+}
+// 绕到他身后跟你对着的那一格
+function slipBehind(f, u, x) {
+  const n = boardSize, X = 2 * (u.cell % n) - f.cell % n, Y = 2 * Math.floor(u.cell / n) - Math.floor(f.cell / n), to = Y * n + X; if (cellGap(f.cell, u.cell) > 1 || X < 0 || Y < 0 || X >= n || Y >= n || fieldUnits(f).some(a => a.u.cell === to)) return;
+  f.cell = to; x.push('你已经站在了他身后');
 }
 // 你打中以后
 function deedMine(K, f, o, H, x) {
   const d = DEED[o.n0 || o.n]; let got = 0; if (d === '快') { if (f.robR !== f.r) { f.robR = f.r; lessAP(f, -1); x.push('脚下快了起来，下一轮多1点行动点'); } }
   for (const h of H) {
     const u = f.foes[h.i]; if (!h.v || h.stop || !u || u.hp <= 0) continue; const at = u.cell;
-    if (d === '推' || d === '拉') shiftCell(f, f, u, d === '推', x); if (o.over) tossOver(f, u, x); if (d === '钉') pinDown(f, u, x); if (d === '吸') got += h.v * .2;
+    if (d === '推' || d === '拉') shiftCell(f, f, u, d === '推', x); if (o.over) tossOver(f, u, x); if (o.behind) slipBehind(f, u, x); if (d === '钉') pinDown(f, u, x); if (d === '吸') got += h.v * .2;
     if (o.slam && u.cell === at) { const e = hurtFoe(u, Math.round(h.v * .3)); if (e) { h.chase = (h.chase || 0) + e; x.push(`没有地方退，${u.nm}砸在了硬处，又掉了${e}血`); } }
   }
   if (got) { const h = Math.min(f.hpM - f.hp, Math.round(got * cureBuff(f))); if (h > 0) { f.hp += h; x.push(`你补回来${h}血`); } }
@@ -7897,9 +7902,9 @@ function myMoves(c) {
     add('evade', '闪身', '重心一沉，盯住对面的肩膀，等着他出手', 0, { k: 'ward', quick: 256, guard: 0, cd: 0, evade: 1, t: 8 });
     add('counter', '反击', '把手架在胸前，等着对面贴上来', 0, { k: 'ward', quick: 256, counter: 1, t: 10 });
     add('fly', '飞掠', '一脚蹬裂了地面，贴着地冲了出去', 0, { k: 'ward', quick: 256, fly: 1, t: 11 });
-    add('flank', '绕背', '一蹬地到了对面背后，照着后颈劈下去', 1.45, { pierce: 1, cd: 1 });
+    add('flank', '绕背', '一蹬地到了对面背后，照着后颈劈下去', 1.45, { pierce: 1, cd: 1, behind: 1 });
     add('sever', '卸臂', '扣住手腕反向一拧，对面的胳膊当场脱了臼', 1.2, { weak: .55, cd: 2 });
-    add('chase', '追击', '对面刚被打离地面，你已经等在他要落下的地方', 2.5, { pierce: 1, cd: 3 });
+    add('chase', '追击', '对面刚被打离地面，你已经等在他要落下的地方', 2.1, { pierce: 1, cd: 3, feed: 'air' });
   }
   const tr = c.trait?.id;
   if (tr === 'vessel') {
@@ -8381,7 +8386,7 @@ function shiftCell(f,a,b,push,x) {
   const i=adjacentTiles(b.cell).filter(v=>!busy.has(v)&&cellGap(v,a.cell)===gap+(push?1:-1))
     .sort((v,w)=>manhattan6(v,b.cell)-manhattan6(w,b.cell))[0];
   if(i===undefined)return;
-  b.cell=i; x.push((b===f?'你':b.nm)+(push?'被击退':'被拉近'));
+  b.cell=i; b.shovedAt=f.r; x.push((b===f?'你':b.nm)+(push?'被击退':'被拉近'));
 }
 // 按实际招式判定近身，远投型兵器仍可隔格命中。
 const rangedTools=new Set('万里锁 课桌 投枪 飞石 飞钉 投矛'.split(' ').concat(...FAR_BY));
@@ -9934,7 +9939,7 @@ function menu(c, K, f) {
     if(contactMove(o))tip.push(ap.walk?'近身攻击，自动接近'+ap.walk+'格'+(ap.moveFee?'，已含再移动1点':''):'近身攻击');
     if(o.pull||o.n0==='苍')tip.push('向自己拉近一格，近身或受阻时不移动');
     if(o.n0==='赫')tip.push('击退一格，边缘或受阻时不移动');
-    if(DEED[o.n0||o.n])tip.push(DEED_SAY[DEED[o.n0||o.n]]);if(o.slam)tip.push('没有地方退就多砸三成');if(o.over)tip.push('把贴身的人扔到你身后那一格');if(o.feed)tip.push('对手'+feeds[o.feed][0]+'的时候重三成半');if(o.quirk0)tip.push(o.quirk0);
+    if(DEED[o.n0||o.n])tip.push(DEED_SAY[DEED[o.n0||o.n]]);if(o.slam)tip.push('没有地方退就多砸三成');if(o.over)tip.push('把贴身的人扔到你身后那一格');if(o.behind)tip.push('打完落在对手身后那一格');if(o.feed)tip.push('对手'+feeds[o.feed][0]+'的时候重三成半');if(o.quirk0)tip.push(o.quirk0);
     if (ap.charge) tip.push('本轮蓄力，下轮补足点数再点同一招。受到单次25%最大生命伤害或改用其他耗点招式会中断');
     if(SK[o.join])tip.push('每轮维持'+(inDen(f,'shadow')?0:shadowFee(K,{id:o.join,hun:o.join==='k_dog'&&(K.hun||f.hun)})*summonCount(K,f,o))+'咒力，嵌合暗翳庭内免费');
     if (o.recall) tip.push('每轮可收回一种式神，再次召唤仍需支付咒力和行动点');
@@ -10539,7 +10544,7 @@ const ArtFx = (() => {
   also('punch', { big: .8 }, '肘击 铁拳');
   also('punch', { big: 1, tint: '#4A4A52' }, '捶胸重拳');
   also('punch', { n: 5 }, '近身缠斗 蒙头');
-  also('punch', { n: 4 }, '磨拳'); also('punch', { n: 2, big: .6 }, '当身'); also('kick', { n: 3 }, '蹴肋'); also('kick', 0, '踏折腰 足扫 足络'); also('kick', { spin: 1 }, '旋状踢 卍踢');
+  also('punch', { n: 4 }, '磨拳'); also('punch', { n: 2, big: .6 }, '当身'); also('kick', { n: 3 }, '蹴肋'); also('kick', 0, '足扫 足络'); also('kick', { spin: 1 }, '旋状踢'); also('manji', 0, '卍踢'); also('backbreak', 0, '踏折腰'); also('yamaarashi', 0, '山岚'); also('tomoe', 0, '巴投');
   also('punch', { n: 3 }, '老手');
   also('punch', { n: 9 }, '乱打一气');
   also('chain', { m: 'rope', n: 4 }, '早绳');
@@ -10589,7 +10594,7 @@ const ArtFx = (() => {
   also('grabs', { water: 1, n: 5, tint: '#9FB8C4' }, '拽脚');
   also('grabs', { n: 13, tint: '#9AA88A' }, '尸群');
   also('toss', 0, '拎人');
-  also('toss', { h: 2.4 }, '摔投 怪力 相扑摔 抱腰掷 小手返'); also('toss', { h: 4.4 }, '山岚'); also('toss', { h: 3.6 }, '巴投');
+  also('toss', { h: 2.4 }, '摔投 怪力 相扑摔 抱腰掷 小手返'); 
   also('toss', { h: 4.4 }, '扔下 高空抛人 利爪');
   // 刀剑
   also('iai', 0, '劈砍 抢步 削发 撩刀 长柄刀 拦腰砍 随身咒具');
@@ -11474,6 +11479,49 @@ Realm.add('roots', ({ TAU, frac, wash }) => ({
   },
   fx(g, W, H, t, q) { for (let i = 0; i < 54; i++) { const p = frac(q(i) + t * (.5 + q(i + 70) * .7)), y = p * p * H * 1.3 - H * .2, l = 14 + p * 60; g.globalAlpha = .2 + p * .5; g.fillStyle = i % 4 ? '#FFD9A0' : '#fff'; g.fillRect(W * q(i + 140), y, 1.4, l); } g.globalAlpha = 1; },
 }));
+</script>
+<script>
+/* fx/budo.js */
+// 拳脚的四家：捔力踏腰、讲道馆山岚和巴投、躰道卍踢
+ArtFx.add('budo', K => {
+  const { TAU, out, lerp, rng, seg, ring, line, white, spin, night, sin, min, max, abs, hypot, PI, def, mug, io, back, hump, big, dirOf, angOf, mix, bz, veil, oval, arc, cord, txt, rocks, dust, fissure, smack, put, cover, FACE, lunge2, ridge, lay } = K; let W, H, WHO, TO; K.live(v => ({ W, H, WHO, TO } = v));
+  // 一条腿带一只靴子：o 胯在哪，k 往哪边，l 多长，z 多粗
+  const leg = (o, k, l, z, d, al = 1) => { if (al <= 0) return; const T = spin(o[0], o[1], l, k); veil(al, () => cord([o, spin(o[0], o[1], l * .8, k)], '#2A2F40', z * .26, 2.6)); put('boot', T[0], T[1], z, { an: k - PI / 2 * d, flip: d < 0, al }); return T; };
+  // 卍踢：身子横着倒下去，脚从头顶后面兜过来
+  def('manji', 1080, .45, (a, b, p, x, s) => {
+    const U = big(b), V = big(a), an = angOf(a, b), d = dirOf(a, b), c = '#8FE0FF', [P, q] = lunge2(a, b, p, .03, .2, .78, .96, 1.28), tw = seg(p, .2, .46), dn = io(seg(p, .16, .34)) * (1 - io(seg(p, .64, .8))), al = 1 - seg(p, .66, .76), O = [P[0], P[1] + V * .22 * dn];
+    night(.38 * min(1, p * 7) * (1 - seg(p, .76, 1))); for (let i = 0; i < 4; i++) { const k = i * TAU / 4 - d * p * 9, r = V * (1.15 + .5 * out(seg(p, .1, .4))), w = .9 * seg(p, .1, .3); veil(.7 * al, () => { arc(P[0], P[1], r, k, k + w, '#000', V * .24); arc(P[0], P[1], r, k, k + w, i % 2 ? '#fff' : c, V * .15); }); }
+    const r = hypot(b[0] - O[0], b[1] - O[1]) - U * .12, kOf = t => an - d * lerp(3.5, .06, io(min(1, max(0, t)))); if (p > .16 && p < .72) for (let i = 4; i >= 0; i--) { const t = tw - i * .11; if (t > 0) leg(O, kOf(t), r * lerp(.72, 1, t), U * 1.02, d, i ? .2 * al * (1 - i * .16) : al); }
+    if (tw > 0 && p < .62) veil(.85 * (1 - seg(p, .48, .62)), () => arc(O[0], O[1], r * 1.08, min(kOf(tw), kOf(tw - .5)), max(kOf(tw), kOf(tw - .5)), '#fff', U * .15));
+    if (p > .02 && p < .97) { cover(a); if (q > 0 && q < 1) for (let i = 1; i < 4; i++) { const e = max(0, q - i * .13); mug(WHO, lerp(a[0], P[0], e), lerp(a[1], P[1], e), FACE * a[2], { al: .16 }); } mug(WHO, P[0] - d * V * .12 * dn, P[1] + V * .62 * dn, FACE * a[2], { an: -d * 1.5 * dn }); if (dn > .3) dust(P[0], P[1] + V, V * .9, seg(p, .3, .62), '#CDBFA6', s, 6); }
+    if (p > .44 && p < .84) { cover(b); const w = seg(p, .45, .8); mug(TO, b[0] + d * U * .55 * sin(w * PI), b[1] + U * .16 * sin(w * PI), FACE * b[2], { an: d * .75 * sin(w * PI) }); } smack(b[0] - d * U * .18, b[1] - U * .34, U, seg(p, .45, .9), c, s, 1.25); white(p > .45 && p < .475 ? .3 : 0);
+  });
+  // 踏折腰：抬脚踏下去，人被踩弯
+  def('backbreak', 1000, .42, (a, b, p, x, s) => {
+    const U = big(b), V = big(a), d = dirOf(a, b), S = [b[0] - d * U * .7, b[1] - U * 1.5], q = io(seg(p, .04, .24)), bk = io(seg(p, .76, .95)), P = mix(mix(a, S, q), a, bk), dn = seg(p, .34, .42) ** 3, al = 1 - seg(p, .68, .78);
+    night(.4 * min(1, p * 7) * (1 - seg(p, .75, 1))); if (p > .02 && p < .97) { cover(a); mug(WHO, P[0], P[1] - sin(q * PI) * U * .5 + dn * U * .25 * (1 - bk), FACE * a[2], { an: d * .2 * dn * (1 - bk) }); }
+    const w = seg(p, .42, .48) * (1 - seg(p, .74, .92)); if (p > .4 && p < .95) { cover(b); mug(TO, b[0], b[1] + U * .2 * w, FACE * b[2], { w: 1 + .3 * w, h: 1 - .42 * w, an: sin(p * 110) * .05 * w }); }
+    if (p > .14 && al > 0) { const O = [b[0] - d * U * .5, b[1] - U * lerp(2.1, 1.35, dn)], T = [b[0] + d * U * .05, b[1] - U * lerp(1.5, .42, dn)]; veil(al * seg(p, .14, .22), () => cord([O, T], '#2A2F40', U * .3, 2.8)); put('boot', T[0], T[1], U * 1.25, { an: -PI / 2 * d + (d < 0 ? PI : 0), flip: d < 0, al: al * seg(p, .14, .22) }); }
+    const u = seg(p, .42, 1); if (u > 0) { white(u < .05 ? .35 : 0); fissure(b[0], b[1] + U * .5, U * 1.9, u, '#FFB45A', s, 8); rocks(b[0], b[1] + U * .4, U * 1.3, u, s, 9); ring(b[0], b[1] + U * .3, U * 1.7 * out(u), 6 * (1 - u), '#fff', 1 - u); txt('咔嚓', b[0] + d * U * 1.15, b[1] - U * 1.25, U * .8 * back(seg(u, 0, .16)), '#fff', { rim: '#B4823A', al: 1 - seg(u, .55, .9), an: d * .14 }); }
+  });
+  // 山岚：背后起了一道山影，风卷着松针，人在风里翻过去头朝下栽进地里
+  def('yamaarashi', 1450, .66, (a, b, p, x, s) => {
+    const U = big(b), V = big(a), d = dirOf(a, b), R = rng(s), n = min(1, p * 6) * (1 - seg(p, .82, 1)); night(.55 * n); veil(.75 * n, () => { ridge(H * .5, H * .3, 7, rng(s + 3), '#16303A'); ridge(H * .6, H * .22, 9, rng(s + 5), '#0E2028'); });
+    for (let i = 0; i < 26; i++) { const t = (p * (1.5 + R() * 1.4) + R()) % 1, X = d > 0 ? lerp(-60, W + 60, t) : lerp(W + 60, -60, t), Y = b[1] - U * 2.6 + R() * U * 4 + sin(t * 9 + i) * 14, l = U * (.25 + R() * .4); veil(.8 * n * (1 - abs(t - .5)), () => line([[X, Y], [X - d * l, Y + sin(t * 9 + i) * 7]], i % 3 ? '#BFE8DC' : '#4F9A6A', 2.6)); }
+    txt('嵐', b[0], b[1] - U * .4, U * 3.4 * back(seg(p, .06, .26)), '#0B1B20', { rim: '#8FD8C0', al: .75 * (1 - seg(p, .6, .72)), an: -.1 * d });
+    const [P] = lunge2(a, b, p, .03, .2, .76, .95, .86), fly = seg(p, .3, .66), k = io(fly), h = sin(k * PI) * U * 2.5, X = lerp(b[0], b[0] - d * U * .1, k); if (p > .02 && p < .97) { cover(a); const bow = hump(p, .28, .72); mug(WHO, P[0], P[1] + V * .28 * bow, FACE * a[2], { an: d * .85 * bow }); }
+    if (p > .26 && p < .98) { cover(b); const w = seg(p, .66, .84); if (fly > 0 && fly < 1) for (let i = 1; i < 5; i++) { const e = max(0, k - i * .07); mug(TO, b[0], b[1] - sin(e * PI) * U * 2.5, FACE * b[2], { al: .15, an: e * PI * 3 * d }); } mug(TO, X, b[1] - h + U * .2 * sin(w * PI), FACE * b[2], { an: (k * 3 - (p > .84 ? 3 * io(seg(p, .84, .97)) : 0)) * PI * d, w: 1 + .3 * sin(w * PI), h: 1 - .36 * sin(w * PI) }); }
+    const u = seg(p, .66, 1); if (u > 0) { white(u < .06 ? .4 : 0); fissure(b[0], b[1] + U * .5, U * 2.3, u, '#8FD8C0', s, 9); rocks(b[0], b[1] + U * .4, U * 1.6, u, s, 12); dust(b[0], b[1] + U * .6, U * 1.7, u, '#A9C4B4', s, 9); for (let i = 0; i < 2; i++) ring(b[0], b[1] + U * .3, U * (1.5 + i * .8) * out(u), 7 * (1 - u), '#fff', 1 - u); }
+  });
+  // 巴投：往后一躺，脚抵着肚子把人从头顶蹬过去
+  def('tomoe', 1300, .62, (a, b, p, x, s) => {
+    const U = big(b), V = big(a), an = angOf(a, b), d = dirOf(a, b), c = '#FFD98A', [P] = lunge2(a, b, p, .03, .2, .78, .96, .9), lay = io(seg(p, .2, .34)) * (1 - io(seg(p, .7, .86))), fly = io(seg(p, .32, .62)), E = [P[0] - (b[0] - P[0]) * 1.15, P[1] - (b[1] - P[1]) * 1.15], M = [P[0], min(P[1], b[1]) - U * 3.4], Q = bz(b, M, E, fly), home = io(seg(p, .8, .97));
+    night(.42 * min(1, p * 7) * (1 - seg(p, .78, 1))); veil(.7 * hump(p, .14, .72), () => { for (let i = 0; i < 2; i++) { const k = p * 7 * d + i * PI, r = U * 1.7, o = spin(P[0], P[1] - V * .2, r * .42, k); oval(o[0], o[1], r * .4, r * .4, i ? '#fff' : c); arc(P[0], P[1] - V * .2, r * .78, k + .3, k + 2.6, i ? '#fff' : c, r * .16); } });
+    if (p > .02 && p < .98) { cover(a); mug(WHO, P[0] - d * V * .1 * lay, P[1] + V * .55 * lay, FACE * a[2], { an: -d * 1.45 * lay }); } if (p > .24 && p < .66) { const t = seg(p, .3, .5), T = mix([P[0] + d * U * .35, P[1]], [P[0], P[1] - U * 1.05], t); veil(1 - seg(p, .56, .66), () => cord([[P[0], P[1] + V * .4], T], '#2A2F40', U * .26, 2.6)); put('boot', T[0], T[1], U * .95, { an: -PI / 2 - d * (1 - t) * .9 + (d < 0 ? PI : 0), flip: d < 0, al: 1 - seg(p, .56, .66) }); }
+    if (p > .24 && p < .99) { cover(b); const at0 = mix(Q, b, home), w = seg(p, .62, .78); if (fly > .05 && fly < .98) for (let i = 1; i < 5; i++) { const B = bz(b, M, E, max(0, fly - i * .06)); mug(TO, B[0], B[1], FACE * b[2], { al: .15, an: -d * fly * 5 }); } mug(TO, at0[0], at0[1] + U * .16 * sin(w * PI), FACE * b[2], { an: -d * (fly * TAU * (1 - home)), w: 1 + .26 * sin(w * PI), h: 1 - .32 * sin(w * PI) }); }
+    const u = seg(p, .62, 1); if (u > 0) { white(u < .05 ? .3 : 0); dust(E[0], E[1] + U * .55, U * 1.4, u, '#CDBFA6', s, 8); rocks(E[0], E[1] + U * .4, U * 1.2, u, s, 8); ring(E[0], E[1] + U * .3, U * 1.7 * out(u), 6 * (1 - u), c, 1 - u); }
+  });
+});
 </script>
 <script>
 /* fx/build.js */
@@ -12414,6 +12462,69 @@ ArtFx.add('receipt', K => {
 });
 </script>
 <script>
+/* fx/relics.js */
+// 人的家伙：神舆、刺股、五芒星、头顶一刀、落椿、撒菱、缝线、吹蜡烛
+ArtFx.add('relics', K => {
+  const { TAU, out, lerp, rng, seg, poly, boom, ring, line, white, spin, rays, night, sin, cos, min, max, abs, floor, PI, def, mug, io, back, hump, big, cell, dirOf, angOf, mix, bz, mid, at, veil, oval, disc, cord, txt, blade, blood, spray, zone, dust, fissure, smack, sprite, put, cover, FACE, sliced, charm, twink, katana } = K; let g, W, H, WHO, TO; K.live(v => ({ g, W, H, WHO, TO } = v));
+  sprite('mikoshi', [['M-50 24H50V32H-50Z', '#7A3A22'], ['M-26-4H26V24H-26Z', '#C8302C'], ['M-20 2H-6V20H-20ZM6 2H20V20H6Z', '#F6E9C8'], ['M-44-6C-26-10-16-24-10-30H10C16-24 26-10 44-6L38 2H-38Z', '#F0C24B'], ['M-10-30C-6-36 6-36 10-30Z', '#C9922B'], ['M-3-36C-10-46 4-52 6-46C14-48 14-40 8-40C6-36 2-36-3-36Z', '#FFD23C'], ['M-34 2V14M34 2V14M-26 2V10M26 2V10', 0, '#7C3FA0', 5], ['M-26 12H26', 0, '#F0C24B', 3]]);
+  sprite('caltrop', [['M0-46 8-6 44 26 4 10-4 10-44 26-8-6Z', '#8A93A6'], ['M0-46 3 0 0 10-6-4Z', '#DCE4EE'], ['M-44 26-4 2 4 10ZM44 26 4 2-2 10Z', '#5A6272']]);
+  sprite('camellia', [['M0-44C22-46 34-28 30-14C48-10 48 18 30 22C28 42 4 48-6 36C-24 46-44 30-36 12C-52 2-44-24-26-24C-26-40-12-46 0-44Z', '#D21F33'], ['M0-26C14-28 22-14 16-6C28 2 20 18 8 16C0 26-16 20-14 8C-26 2-20-16-8-14C-10-22-6-26 0-26Z', '#A3101F'], ['M0-12a12 12 0 1 1 0 24a12 12 0 1 1 0-24Z', '#FFD23C'], ['M-4-6V6M2-8V4M7-3V7', 0, '#fff', 3]]);
+  // 一根长柄的家伙：t 是 fork 刺股、push 突棒、hook 袖搦
+  const pole = (o, k, l, t, al = 1) => veil(al, () => at(o[0], o[1], k, 1, () => { cord([[-l * 1.6, 0], [-l * .16, 0]], '#8C5A34', l * .075, 2.8); const S = '#C9D2DC'; if (t === 'fork') { for (const [w, c] of [[l * .13, '#000'], [l * .075, S]]) { g.beginPath(); g.arc(l * .08, 0, l * .26, PI * .52, PI * 1.48); g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.stroke(); } } else if (t === 'push') { cord([[-l * .1, -l * .26], [-l * .1, l * .26]], S, l * .08, 2.6); for (let i = -2; i <= 2; i++) poly([[-l * .07, i * l * .12 - l * .04], [l * .06, i * l * .12], [-l * .07, i * l * .12 + l * .04]], S, '#000', 3); } else { cord([[-l * .2, 0], [l * .06, 0]], S, l * .08, 2.6); for (let i = 0; i < 4; i++) for (const m of [-1, 1]) cord([[-l * .16 + i * l * .06, 0], [-l * .2 + i * l * .06, m * l * .15]], S, l * .035, 2); } for (let i = 0; i < 3; i++) line([[-l * (.3 + i * .08), -l * .05], [-l * (.34 + i * .08), l * .05]], '#C8102E', 3); }));
+  // 三道具：三根长柄从三面叉过来，把人钉在中间
+  def('sasumata', 1250, .42, (a, b, p, x, s) => {
+    const U = big(b), d = dirOf(a, b), al = 1 - seg(p, .82, .94), c = '#FFD98A', A = [[angOf(a, b), 'fork', .1], [angOf(a, b) + 2.2, 'push', .17], [angOf(a, b) - 2.2, 'hook', .24]]; night(.4 * min(1, p * 7) * (1 - seg(p, .8, 1)));
+    if (p > .3 && p < .94) { cover(b); const w = seg(p, .4, .46) * (1 - seg(p, .8, .93)), j = p < .8 ? sin(p * 90) * U * .06 * w : 0; mug(TO, b[0] + j, b[1], FACE * b[2], { w: 1 - .1 * w, h: 1 - .06 * w }); } A.forEach(([k, t, t0], i) => { const q = io(seg(p, t0, t0 + .18)), bk = io(seg(p, .84, .96)), D = U * lerp(3.6, .62, q) + U * 2 * bk, o = spin(b[0], b[1], D, k + PI); pole([o[0] + (p > .44 && p < .82 ? sin(p * 90 + i * 2) * U * .04 : 0), o[1]], k, U * 1.5, t, al * seg(p, t0, t0 + .05)); const u = seg(p, t0 + .16, t0 + .36); if (u > 0 && u < 1) boom(...spin(b[0], b[1], U * .55, k + PI), U * .5, u, i ? '#fff' : c, s + i); });
+    ring(b[0], b[1], U * 1.6 * out(seg(p, .42, .66)), 6 * (1 - seg(p, .42, .66)), c, 1 - seg(p, .42, .66)); if (p > .42) txt('拿下', b[0], b[1] - U * 1.7, U * .78 * back(seg(p, .42, .52)), '#fff', { rim: '#B4622A', al: 1 - seg(p, .72, .86) });
+  });
+  // 神舆：一群僧兵抬着金灿灿的神舆横冲过来
+  def('mikoshiram', 1450, .5, (a, b, p, x, s) => {
+    const U = big(b), d = dirOf(a, b), C = cell(b), q = seg(p, .04, .94), X = lerp(d > 0 ? -U * 2.6 : W + U * 2.6, d > 0 ? W + U * 2.6 : -U * 2.6, q), hop = abs(sin(p * 34)) * U * .16, Y = b[1] - U * .5 - hop, R = rng(s); night(.45 * min(1, p * 6) * (1 - seg(p, .84, 1))); zone(b, hump(p, .06, .9), '#FFD23C');
+    veil(.55, () => rays(X, Y, U * 1.2, U * 3, 12, p * 2, '#FFE9A0')); if (p > .46 && p < .93) { cover(b); const w = seg(p, .5, .72); mug(TO, b[0] + d * U * .7 * sin(w * PI), b[1] - U * .5 * sin(w * PI), FACE * b[2], { an: d * TAU * w }); }
+    for (let i = 0; i < 6; i++) { const px = X + (i - 2.5) * U * .5, py = b[1] + U * (.5 + (i % 2) * .14) - abs(sin(p * 34 + i)) * U * .12; disc(px, py, U * .22, '#F2D2B0', 2.6); poly([[px - U * .24, py - U * .02], [px, py - U * .3], [px + U * .24, py - U * .02]], '#fff', '#000', 3); poly([[px - U * .26, py + U * .5], [px - U * .16, py + U * .18], [px + U * .16, py + U * .18], [px + U * .26, py + U * .5]], '#4A3A6E', '#000', 3); } put('mikoshi', X, Y, U * 2.5, { an: sin(p * 34) * .06 });
+    if (p < .46) txt('神罚', X, Y - U * 1.7, U * .8, '#FFE9A0', { rim: '#A3201F', al: seg(p, .08, .16), an: sin(p * 30) * .06 }); const u = seg(p, .5, .95); if (u > 0) { white(u < .05 ? .4 : 0); smack(b[0], b[1], U, u, '#FFD23C', s, 1.4); dust(b[0], b[1] + U * .6, C * 1.1, u, '#D8C49A', s, 9); for (let i = 0; i < 8; i++) { const k = R() * TAU, r = U * (1 + R() * 1.6) * out(u); twink(b[0] + cos(k) * r, b[1] + sin(k) * r * .8 + u * u * U, U * .16 * (1 - u), k, '#FFD23C'); } }
+  });
+  // 五芒星：脚下亮起五角星，五张符各占一角，一起合上
+  def('pentagram', 1500, .56, (a, b, p, x, s) => {
+    const o = x.o || {}, U = big(b), C = cell(b), c = o.c || '#7FD8FF', r = C * 1.15, dr = seg(p, .06, .34), cl = io(seg(p, .46, .56)), al = 1 - seg(p, .82, .95), T = [...(o.t || '木火土金水')], flat = .62, V5 = i => { const k = -PI / 2 + i * TAU / 5; return [b[0] + cos(k) * r * (1 - cl * .72), b[1] + U * .3 + sin(k) * r * flat * (1 - cl * .72)]; }, V = [0, 1, 2, 3, 4].map(V5); night(.62 * min(1, p * 6) * (1 - seg(p, .8, 1)));
+    if (p > .5 && p < .95) { cover(b); const w = seg(p, .54, .6) * (1 - seg(p, .84, .95)); mug(TO, b[0] + sin(p * 150) * U * .04 * w, b[1], FACE * b[2], { w: 1 - .16 * w }); } veil(al, () => { for (const [w, f] of [[10, '#000'], [5.5, c], [2, '#fff']]) { g.beginPath(); for (let i = 0; i < 5; i++) { const q = seg(dr * 5, i, i + 1); if (q <= 0) continue; const A = V[i * 2 % 5], B = V[(i + 1) * 2 % 5]; g.moveTo(...A); g.lineTo(...mix(A, B, q)); } g.strokeStyle = f; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.stroke(); } oval(b[0], b[1] + U * .3, r * 1.02 * (1 - cl * .72), r * flat * 1.02 * (1 - cl * .72), '', c, 4); });
+    V.forEach((v, i) => { const t0 = .12 + i * .05, q = back(seg(p, t0, t0 + .1)); if (q > 0) charm(T[i % T.length], v[0], v[1] - U * .45 * q - (1 - q) * U, U * .62, sin(p * 14 + i) * .1, al * min(1, q)); }); const u = seg(p, .56, .95); if (u > 0) { white(u < .06 ? .4 : 0); veil(1 - u, () => { g.fillStyle = c; g.fillRect(b[0] - U * .7 * (1 - u), 0, U * 1.4 * (1 - u), b[1] + U * .5); g.fillStyle = '#fff'; g.fillRect(b[0] - U * .3 * (1 - u), 0, U * .6 * (1 - u), b[1] + U * .5); }); smack(b[0], b[1], U, u, c, s, 1.2); } if (o.w) txt(o.w, b[0], b[1] - U * 2.4, U * .7 * back(seg(p, .3, .4)), '#fff', { rim: c, al: 1 - seg(p, .7, .84) });
+  });
+  // 头顶一刀：从头顶直直劈到脚底，喊一声，天地裂成两半
+  def('overcut', 1200, .42, (a, b, p, x, s) => {
+    const o = x.o || {}, U = big(b), V = big(a), d = dirOf(a, b), c = o.c || '#FF6A4A', S = [b[0] - d * U * .85, b[1] - U * .4], q = io(seg(p, .22, .38)), bk = io(seg(p, .78, .96)), P = mix(mix(a, S, q), a, bk), up = io(seg(p, .06, .24)), dn = seg(p, .38, .43) ** 2, al = 1 - seg(p, .7, .8); night((o.dark ?? .62) * min(1, p * 6) * (1 - seg(p, .78, 1)));
+    if (p < .42) txt(o.w || '切', a[0], a[1] - V * 1.9, V * 1.2 * back(seg(p, .04, .14)), '#fff', { rim: c, al: 1 - seg(p, .34, .42), an: sin(p * 90) * .05 }); if (p > .02 && p < .97) { cover(a); if (q > 0 && q < 1) for (let i = 1; i < 4; i++) { const e = max(0, q - i * .14); mug(WHO, lerp(a[0], S[0], e), lerp(a[1], S[1], e), FACE * a[2], { al: .16 }); } mug(WHO, P[0], P[1] - hump(p, .22, .4) * U * .7, FACE * a[2], { an: d * .25 * dn * (1 - bk) }); }
+    const k = lerp(-PI / 2, -PI / 2 + d * 2.45, dn), h = [P[0] + d * V * .3, P[1] - V * .35 - hump(p, .22, .4) * U * .7]; katana(h, k + (1 - up) * -d * .5, U * 1.7, al * seg(p, .05, .12)); if (p > .4 && p < .95) { const w = seg(p, .43, .54) * (1 - seg(p, .8, .94)); cover(b); sliced(TO, b[0], b[1], FACE * b[2], PI / 2, 2, i => (i ? 1 : -1) * U * .22 * w); }
+    const u = seg(p, .41, .82); if (u > 0) { white(u < .05 ? .55 : 0); veil(1 - u ** 2, () => { const w = U * .34 * (1 - out(u) * .86); poly([[b[0] - w * .2, 0], [b[0] + w * .2, 0], [b[0] + w, b[1]], [b[0] + w * .3, H], [b[0] - w * .3, H], [b[0] - w, b[1]]], '#000'); poly([[b[0] - w * .1, 0], [b[0] + w * .1, 0], [b[0] + w * .66, b[1]], [b[0] + w * .1, H], [b[0] - w * .1, H], [b[0] - w * .66, b[1]]], c); poly([[b[0], 0], [b[0] + w * .3, b[1]], [b[0], H], [b[0] - w * .3, b[1]]], '#fff'); }); fissure(b[0], b[1] + U * .5, U * 2, seg(p, .42, .95), c, s, 7); for (const m of [-1, 1]) spray(b[0], b[1], m < 0 ? PI : 0, U * 1.9, u, s + m, '#C8102E', 14, .5); }
+  });
+  // 落椿：只听见归鞘的声音，一朵红椿花掉在地上，然后血才出来
+  def('camelliafall', 1550, .62, (a, b, p, x, s) => {
+    const o = x.o || {}, U = big(b), V = big(a), d = dirOf(a, b), an = angOf(a, b), E = [b[0] + d * U * 1.5, b[1]], q = seg(p, .16, .2), bk = io(seg(p, .82, .97)), P = mix(mix(a, E, q), a, bk), f = seg(p, .26, .62), R = rng(s); night(.78 * min(1, p * 7) * (1 - seg(p, .84, 1)));
+    if (p > .02 && p < .98) { cover(a); mug(WHO, P[0], P[1], FACE * a[2], {}); } if (p > .15 && p < .3) { const t = 1 - seg(p, .2, .3); veil(t, () => { line([[a[0], a[1]], [E[0], E[1]]], '#000', 9); line([[a[0], a[1]], [E[0], E[1]]], '#fff', 4); }); } if (p > .3 && p < .5) txt('嚓', E[0], E[1] - U * 1.3, U * .6 * back(seg(p, .3, .36)), '#fff', { rim: '#5C6A8C', al: 1 - seg(p, .42, .5) });
+    // 花一边转一边往下掉
+    const Y = lerp(b[1] - U * 2.8, b[1] + U * .55, f ** 1.7), X = b[0] - d * U * .1 + sin(f * 7) * U * .22 * (1 - f); if (p > .22) put('camellia', X, Y, U * .86, { an: f * 4.2 * d, al: 1 - seg(p, .86, .96) }); for (let i = 0; i < 6; i++) { const u = seg(p, .3 + i * .05, .8 + i * .03); if (u > 0 && u < 1) veil(1 - u, () => at(b[0] + (R() - .5) * U * 2.4 + sin(u * 8 + i) * U * .2, b[1] - U * 2.4 + u * U * 3.2, u * 6 + i, 1, () => oval(0, 0, U * .12, U * .07, '#D21F33', '#000', 2.4))); }
+    const w = seg(p, .62, .7) * (1 - seg(p, .84, .95)); if (p > .6 && p < .96) { cover(b); sliced(TO, b[0], b[1], FACE * b[2], an + .12, 2, i => (i ? 1 : -1) * U * .3 * w); } const u = seg(p, .62, .95); if (u > 0) { white(u < .06 ? .35 : 0); blade(b[0], b[1], an + .12, U * 1.7, min(1, u * 4), seg(u, .3, .9), '#C8102E', .1); spray(b[0], b[1], an, U * 2.4, u, s, '#C8102E', 24, .8); blood(b[0], b[1], U * 1.6, u, '#C8102E', s, 14); }
+  });
+  // 撒菱：一把铁蒺藜撒了一地，踩上去就扎穿脚底
+  def('caltrops', 1150, .46, (a, b, p, x, s) => {
+    const o = x.o || {}, U = big(b), C = cell(b), R = rng(s), al = 1 - seg(p, .84, .96), it = o.s || 'caltrop'; night(.35 * min(1, p * 7) * (1 - seg(p, .8, 1))); zone(b, hump(p, .06, .9), o.c || '#C9D2DC'); const L = Array.from({ length: 15 }, (_, i) => { const k = R() * TAU, r = C * 1.35 * R() ** .6; return [b[0] + cos(k) * r, b[1] + U * .3 + sin(k) * r * .8, R(), i]; }).sort((m, n) => m[1] - n[1]);
+    if (p > .44 && p < .95) { cover(b); const w = seg(p, .46, .6), h = abs(sin(w * PI * 2)) * U * .42 * (1 - w); mug(TO, b[0], b[1] - h, FACE * b[2], { an: sin(p * 60) * .16 * (1 - w) }); } for (const [X, Y, r, i] of L) { const t0 = .04 + r * .16, q = seg(p, t0, t0 + .22), P = bz(a, mid(a, [X, Y], U * (2 + r)), [X, Y], q), bo = q >= 1 ? abs(sin(seg(p, t0 + .22, t0 + .34) * PI)) * U * .16 : 0; if (q > 0) put(it, P[0], P[1] - bo, U * (.42 + r * .16), { an: q < 1 ? p * 22 + i : (r - .5) * .7, al, o: 2.4 }); }
+    for (let i = 0; i < 3; i++) { const u = seg(p, .46 + i * .09, .64 + i * .09); if (u > 0 && u < 1) { boom(b[0] + (i - 1) * U * .4, b[1] + U * .5, U * .5, u, i % 2 ? '#fff' : '#FF5A4A', s + i); blood(b[0] + (i - 1) * U * .4, b[1] + U * .5, U * .9, u, '#C8102E', s + i, 7); } }
+  });
+  // 缝线：一根长针带着线在身上来回穿，最后一抽，全勒紧
+  def('stitch', 1350, .62, (a, b, p, x, s) => {
+    const o = x.o || {}, U = big(b), d = dirOf(a, b), c = o.c || '#E8433F', n = 9, q = seg(p, .1, .56) * n, tug = seg(p, .6, .66), al = 1 - seg(p, .84, .95), Z = i => [b[0] - d * U * .62 + d * U * 1.24 * i / n, b[1] + (i % 2 ? 1 : -1) * U * lerp(.36, .13, tug) + sin(i) * U * .06]; night(.5 * min(1, p * 7) * (1 - seg(p, .8, 1)));
+    if (p > .08 && p < .95) { cover(b); const w = tug * (1 - seg(p, .84, .94)); mug(TO, b[0] + (p > .6 ? sin(p * 170) * U * .04 * w : 0), b[1], FACE * b[2], { w: 1 - .12 * w, h: 1 - .24 * w }); } const N = floor(q), F = q - N, T = N < n ? mix(Z(N), Z(N + 1), io(F)) : [Z(n)[0] + d * U * (1.4 * back(tug)), Z(n)[1] - U * .7 * tug]; veil(al, () => { const P = [[a[0], a[1]], [lerp(a[0], b[0], .6), min(a[1], b[1]) - U * .7 * (1 - tug)], ...Array.from({ length: min(N, n) + 1 }, (_, i) => Z(i)), T]; cord(P.slice(0, 3), c, U * .06, 1.8); cord(P.slice(2), c, U * .075, 2.2); for (let i = 0; i <= min(N, n); i++) disc(...Z(i), U * .05, '#1A0F14', 1.6); at(T[0], T[1], N < n ? angOf(Z(N), Z(N + 1)) : -d * .5 + (d < 0 ? PI : 0), 1, () => { poly([[-U * .2, -U * .045], [U * .42, 0], [-U * .2, U * .045]], '#DCE4EE', '#000', 4); oval(-U * .12, 0, U * .05, U * .02, '#1A0F14'); }); });
+    if (p > .6) { smack(b[0], b[1], U, seg(p, .6, .9), c, s, .9); txt('咯吱', b[0] + d * U * 1.1, b[1] - U * 1.15, U * .72 * back(seg(p, .6, .68)), '#fff', { rim: c, al: 1 - seg(p, .76, .88), an: .1 * d }); }
+  });
+  // 吹蜡烛：四周点着一圈蜡烛，一根一根灭掉，最后一根灭了，黑里伸出来一只手
+  def('candles', 1750, .66, (a, b, p, x, s) => {
+    const o = x.o || {}, U = big(b), C = cell(b), n = 10, al = 1 - seg(p, .84, .96), R = rng(s), dark = seg(p, .12, .58); night(lerp(.25, .93, dark) * min(1, p * 7) * (1 - seg(p, .8, .97))); for (let i = 0; i < n; i++) { const k = -PI / 2 + i / n * TAU, X = b[0] + cos(k) * C * 1.15, Y = b[1] + U * .2 + sin(k) * C * .8, t = .14 + i * .044, lit = p < t; veil(al, () => { if (lit) { const r = U * (.9 + .08 * sin(p * 50 + i)), l = g.createRadialGradient(X, Y - U * .3, 0, X, Y - U * .3, r); l.addColorStop(0, o.c === 'blue' ? 'rgba(110,170,255,.55)' : 'rgba(255,190,90,.55)'); l.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = l; g.fillRect(X - r, Y - r - U * .3, r * 2, r * 2); } g.fillStyle = '#000'; g.fillRect(X - U * .1, Y - U * .22, U * .2, U * .5); g.fillStyle = lit ? '#F4EFE0' : '#8A8578'; g.fillRect(X - U * .07, Y - U * .19, U * .14, U * .44); if (lit) { const f = sin(p * 44 + i * 2) * U * .03; for (const [m, c] of [[1.25, '#000'], [1, o.c === 'blue' ? '#5C8CFF' : '#FF9A3C'], [.55, '#FFF6D8']]) oval(X + f, Y - U * .34, U * .075 * m, U * .14 * m, c); } else { const u = seg(p, t, t + .2); for (let j = 0; j < 3; j++) oval(X + sin(u * 7 + j) * U * .06, Y - U * (.3 + u * .7 + j * .12), U * .05, U * .05, `rgba(200,205,215,${.5 * (1 - u)})`); } }); }
+    if (p > .5) { const q = back(seg(p, .6, .68)), h = [b[0], b[1] - U * lerp(3.2, .5, q)]; veil(al, () => { cord([[b[0], -20], [h[0], h[1] - U * .5]], '#D9CFE0', U * .34, 3); put('hand', h[0], h[1], U * 1.5, { an: PI, tint: '#D9CFE0' }); }); } if (p > .64 && p < .95) { cover(b); const w = seg(p, .66, .72) * (1 - seg(p, .82, .94)); mug(TO, b[0], b[1] - U * .25 * w, FACE * b[2], { w: 1 - .14 * w, h: 1 + .08 * w }); } smack(b[0], b[1], U, seg(p, .66, .92), '#C9B6E8', s, 1); if (o.w) txt(o.w, b[0], b[1] - U * 1.9, U * .7, '#fff', { rim: '#4A3A6E', al: hump(p, .1, .5) });
+  });
+});
+</script>
+<script>
 /* fx/reverse.js */
 // 颠倒：硬吃重击、贴身换拳
 ArtFx.add('reverse', K => {
@@ -13241,6 +13352,89 @@ ArtFx.add('warp', K => {
   mo('warp', (x, y, z, k, al, c) => veil(al, () => { g.setLineDash([z * .16, z * .1]); g.lineDashOffset = k * 10; for (const [l, f] of [[9, '#000'], [4.6, c]]) oval(x, y, z * .4, z * .4, '', f, l); g.setLineDash([]); disc(x, y, z * .13, '#fff', 2.4); }));
   // 一道门套着一道门，不知道哪一扇通到哪里
   den('warp', R => { sky([0, '#0C0620'], [.5, '#3A1E78'], [1, '#0C0620']); mesh('rgba(12,6,32,.5)', (x, y) => 5 * hypot(x - .5, y - .42)); for (let i = 0; i < 26; i++) { const x = R() * W, y = R() * H, z = 6 + R() * 16; g.strokeStyle = `rgba(190,150,255,${.15 + R() * .3})`; g.lineWidth = 1.6; g.strokeRect(x, y, z, z); } }, (t, q) => { for (let i = 9; i >= 0; i--) { const u = frac(i / 10 + t * .09), r = W * .95 * u ** 1.7; if (r < 5) continue; g.save(); g.translate(W / 2, H * .42); g.rotate(i * .5 + t * .16); g.setLineDash([r * .3, r * .14]); oval(0, 0, r, r, '', '#000', 3 + 11 * u); oval(0, 0, r, r, '', i % 2 ? '#C9A2FF' : '#7FE0FF', 1 + 7 * u); g.setLineDash([]); g.restore(); } for (let i = 0; i < 9; i++) { const u = frac(t * .45 + q(i)), a = [W * q(i + 20), H * (.1 + q(i + 40) * .85)], b = [W * q(i + 60), H * (.1 + q(i + 80) * .85)], P = u < .5 ? a : b, v = u < .5 ? 1 - u * 2 : u * 2 - 1; oval(P[0], P[1], 15 * v, 15 * v, '', '#fff', 3); line([[P[0], P[1] - 24 * (1 - v)], [P[0], P[1] + 24 * (1 - v)]], '#E4D2FF', 2.4); } });
+});
+</script>
+<script>
+/* fx/yokai.js */
+// 妖怪的看家本事：掏尻子玉、白骨巨人、飞头、柄杓灌水、杀生石、火车轮、镜子、破伞、酒盏、提灯
+ArtFx.add('yokai', K => {
+  const { TAU, out, lerp, rng, seg, poly, ring, line, white, spin, rays, crack, night, sin, cos, min, max, abs, floor, PI, def, mug, io, back, hump, big, cell, dirOf, angOf, mix, bz, mid, at, veil, oval, disc, arc, cord, path, txt, blood, shards, rocks, sparks, zone, dust, fissure, smack, sprite, put, blaze, cover, FACE, comet, twink, rope } = K; let g, W, TO; K.live(v => ({ g, W, TO } = v));
+  sprite('ladle', [['M-50-3H14V4H-50Z', '#A9783F'], ['M12-14H46V10C46 20 38 24 29 24S12 20 12 10Z', '#C99A55'], ['M12-14C12-20 46-20 46-14C46-9 12-9 12-14Z', '#6FA8DC'], ['M14 2H44', 0, '#7A5426', 3]]);
+  sprite('onihead', [['M-40-6C-60-34-34-60-20-40C-14-58 14-58 20-40C34-60 60-34 40-6C52 16 38 30 30 26C24 44-24 44-30 26C-38 30-52 16-40-6Z', '#1C1220'], ['M-20-30C-30-46-26-56-34-62C-14-60-6-46-6-34ZM20-30C30-46 26-56 34-62C14-60 6-46 6-34Z', '#F4E3B0'], ['M0-34C24-34 34-16 32 2C30 26 14 36 0 36S-30 26-32 2C-34-16-24-34 0-34Z', 1], ['M-24-10-6-3-22 5ZM24-10 6-3 22 5Z', '#FFE27A'], ['M-22 12H22C20 30-20 30-22 12Z', '#3A0A18'], ['M-19 12-14 24-9 12ZM19 12 14 24 9 12ZM-7 12-4 18-1 12ZM7 12 4 18 1 12Z', '#fff'], ['M-28-17-8-10M28-17 8-10', 0, '#000', 5]]);
+  sprite('sakazuki', [['M-50-14H50C46 12 24 20 14 20V30H-14V20C-24 20-46 12-50-14Z', '#B3202C'], ['M-50-14C-50-24 50-24 50-14C50-4-50-4-50-14Z', '#E8433F'], ['M-40-14C-40-20 40-20 40-14C40-8-40-8-40-14Z', '#F6E9C8'], ['M-12 26H12', 0, '#E8C46E', 4]]);
+  sprite('koban', [['M0-40C24-40 26-20 26 0S24 40 0 40-26 20-26 0-24-40 0-40Z', '#FFC928'], ['M-16-24H16M-16-10H16M-16 4H16M-16 18H16', 0, '#B26A00', 4], ['M-8-32H8M-8 32H8', 0, '#B26A00', 5]]);
+  sprite('chochin', [['M-20-44H20V-34H-20ZM-18 34H18V44H-18Z', '#22262E'], ['M-20-34C-46-24-46 24-20 34H20C46 24 46-24 20-34Z', 1], ['M-34-18H34M-40-2H40M-36 14H36', 0, 'rgba(120,40,10,.55)', 3], ['M-14-16a6 8 0 1 0 .1 0ZM14-16a6 8 0 1 0 .1 0Z', '#1A0F14'], ['M-26 8C-10 20 10 20 26 8C22 30-22 30-26 8Z', '#3A0A18']]);
+  // 掏：手从下面伸进身子里，攥着一颗发光的东西拽出来。s 掏的是什么，c 光的颜色，water 从水里伸
+  def('pluck', 1350, .5, (a, b, p, x, s) => {
+    const o = x.o || {}, U = big(b), d = dirOf(a, b), c = o.c || '#8FE0B0', in1 = io(seg(p, .14, .36)), pull = back(seg(p, .48, .64)), al = 1 - seg(p, .84, .95), Y0 = b[1] + U * 1.9, hy = lerp(lerp(Y0, b[1] + U * .3, in1), Y0 - U * .75, pull), hx = b[0] - d * U * (.12 + .8 * pull); night(.45 * min(1, p * 7) * (1 - seg(p, .8, 1)));
+    if (o.water) { veil(al, () => { for (let i = 0; i < 3; i++) oval(b[0], b[1] + U * 1.05, U * (.7 + i * .45) * out(seg(p, .02 + i * .06, .3 + i * .06)), U * (.2 + i * .12), i ? '' : '#1E5C6E', '#9FE6F2', 3.5 - i); }); }
+    if (p > .34 && p < .96) { cover(b); const w = seg(p, .5, .62), sag = w * (1 - seg(p, .84, .96)), jig = p < .5 ? sin(p * 160) * U * .05 : 0; mug(TO, b[0] + jig, b[1] + U * .16 * sag, FACE * b[2], { w: 1 - .12 * sag, h: 1 - .2 * sag, an: d * .3 * sag, al: 1 - .25 * sag }); }
+    veil(al * seg(p, .12, .18), () => { cord([[hx - d * U * .1, b[1] + U * 2], [hx, hy + U * .4]], o.tint || '#5E8A6A', U * .3, 2.8); put('hand', hx, hy, U * 1.05, { tint: o.tint || '#5E8A6A', flip: d > 0, sy: 1 }); });
+    if (p > .48 && al > 0) { const t = seg(p, .5, .66), Q = [hx, hy - U * .5], r = U * .34 * back(seg(p, .48, .6)); veil(al, () => { rays(Q[0], Q[1], r * 1.2, r * 3.4, 10, p * 3, c); if (o.s) put(o.s, Q[0], Q[1], r * 2.6, { tint: c }); else { disc(Q[0], Q[1], r, c, 3); oval(Q[0] - r * .3, Q[1] - r * .35, r * .3, r * .22, '#fff'); } for (let i = 0; i < 5; i++) { const k = p * 6 + i * TAU / 5; twink(Q[0] + cos(k) * r * 2, Q[1] + sin(k) * r * 1.5, r * .3 * t, k, '#fff'); } }); line([[b[0], b[1] + U * .2], Q], 'rgba(255,255,255,.5)', 2.4 * (1 - t)); }
+    ring(b[0], b[1], U * 1.6 * out(seg(p, .5, .8)), 6 * (1 - seg(p, .5, .8)), c, 1 - seg(p, .5, .8)); if (p > .5) txt(o.w || '咕', b[0] + d * U * 1.05, b[1] - U * 1.1, U * .8 * back(seg(p, .5, .58)), '#fff', { rim: c, al: 1 - seg(p, .74, .88), an: .14 * d });
+  });
+  // 白骨巨人：从地底下撑起半个身子，骷髅头高过山，骨头手掌拍下来
+  def('boneking', 1750, .56, (a, b, p, x, s) => {
+    const o = x.o || {}, U = big(b), V = big(a), C = cell(b), d = dirOf(a, b), up = back(seg(p, .06, .34)), dn = seg(p, .46, .56) ** 2.4, al = 1 - seg(p, .84, .95), BX = lerp(a[0], b[0], .32), BY = a[1] + V * .9, z = U * 3.3, jaw = abs(sin(seg(p, .2, .46) * PI * 4)) * z * .06, B = '#F1EAD2', L = 'rgba(120,104,70,.75)'; night(.72 * min(1, p * 5) * (1 - seg(p, .8, 1))); zone(b, hump(p, .06, .9), '#E8DDBA');
+    veil(al, () => { const y = BY - z * .95 * up; for (let i = 0; i < 4; i++) { const ry = y + z * (.55 + i * .2), rw = z * (.52 - i * .05); if (ry > BY + z * .1) continue; for (const m of [-1, 1]) { g.beginPath(); g.moveTo(BX, ry); g.quadraticCurveTo(BX + m * rw * 1.15, ry - z * .04, BX + m * rw * .72, ry + z * .17); for (const [f, w] of [['#000', z * .1], [B, z * .062]]) { g.strokeStyle = f; g.lineWidth = w; g.lineCap = 'round'; g.stroke(); } } } cord([[BX, y + z * .3], [BX, BY]], B, z * .1, 3); put('skull', BX, y, z * .92, { an: .04 * sin(p * 18) }); if (jaw) oval(BX, y + z * .36, z * .2, jaw, '#1A0F14'); for (const m of [-1, 1]) oval(BX + m * z * .15, y - z * .04, z * .055, z * .06, '#FF6A3C'); });
+    // 手掌
+    const S = [BX + d * z * .5, BY - z * .5 * up], T0 = [lerp(S[0], b[0], .75), b[1] - U * 3.4], T = mix(T0, [b[0], b[1] - U * .1], dn), h = U * 2.1; if (p > .3) veil(al * seg(p, .3, .36), () => { const E = [lerp(S[0], T[0], .55) + d * U * .5, min(S[1], T[1]) - U * .5]; cord([S, E], B, U * .3, 3); cord([E, T], B, U * .26, 3); for (let i = 0; i < 5; i++) { const k = PI / 2 + (i - 2) * .42, k2 = k - d * .1, l = h * (i === 0 || i === 4 ? .42 : .56), P1 = spin(T[0], T[1], l * .52, k), P2 = spin(P1[0], P1[1], l * .5, k2 + (i - 2) * -.18); cord([T, P1], B, U * .19, 2.8); cord([P1, P2], B, U * .15, 2.8); disc(P1[0], P1[1], U * .12, B, 2.6); poly([spin(P2[0], P2[1], U * .09, k2 + PI / 2), spin(P2[0], P2[1], U * .28, k2), spin(P2[0], P2[1], U * .09, k2 - PI / 2)], '#D8CDA8', '#000', 3); } disc(T[0], T[1], U * .24, B, 3); });
+    if (p > .54 && p < .92) { cover(b); const w = seg(p, .55, .6) * (1 - seg(p, .82, .92)); mug(TO, b[0], b[1] + U * .16 * w, FACE * b[2], { w: 1 + .34 * w, h: 1 - .5 * w }); } const u = seg(p, .56, 1); if (u > 0) { white(u < .05 ? .45 : 0); fissure(b[0], b[1] + U * .3, C * 1.5, u, '#FF8A3C', s, 10); rocks(b[0], b[1] + U * .4, C * 1.2, u, s, 14); shards(b[0], b[1], C * 1.1, u, ['#F1EAD2', '#CFC49E'], s, 12); dust(b[0], b[1] + U * .6, C * 1.2, u, '#B8AE92', s, 10); for (let i = 0; i < 2; i++) ring(b[0], b[1], C * (1.1 + i * .5) * out(u), 8 * (1 - u), '#fff', 1 - u); }
+  });
+  // 飞头：砍下来的鬼头自己飞过来一口咬住不放
+  def('flyhead', 1300, .46, (a, b, p, x, s) => {
+    const o = x.o || {}, U = big(b), V = big(a), d = dirOf(a, b), c = o.c || '#C8342E', M = mid(a, b, U * 3.6), q = seg(p, .16, .46) ** 1.6, P = bz(a, M, [b[0] - d * U * .1, b[1] - U * .2], q), hold = seg(p, .46, .5), al = 1 - seg(p, .84, .95), z = U * lerp(1.1, 2.15, q), jig = p > .48 && p < .82 ? sin(p * 150) * U * .06 : 0; night(.55 * min(1, p * 6) * (1 - seg(p, .8, 1)));
+    if (p < .3) { blood(a[0], a[1] - V * .3, V * 1.4, seg(p, .04, .3), '#C8102E', s, 12); txt('斩', a[0], a[1] - V * 1.4, V * .8 * back(seg(p, .02, .1)), '#fff', { rim: '#C8102E', al: 1 - seg(p, .18, .28), an: -.15 }); } if (q > 0 && q < 1) for (let i = 1; i < 5; i++) { const e = max(0, q - i * .06), Q = bz(a, M, b, e); put('onihead', Q[0], Q[1], z * .9, { tint: c, al: .16, flip: d < 0 }); } if (q > 0 && q < 1) comet(t => bz(a, M, b, t), q, .3, U * .3, [['#000', 1.3], ['#7A0E1C', 1], ['#E8433F', .5]]);
+    if (p > .45 && p < .95) { cover(b); mug(TO, b[0] + jig, b[1], FACE * b[2], { an: jig * .02, w: .92, h: 1.06 }); } if (p > .12) put('onihead', P[0] + jig, P[1] - U * .1 * sin(hold * PI), z, { tint: c, al, an: (1 - q) * d * 5 + (p > .46 ? sin(p * 60) * .1 : 0), flip: d < 0 }); if (p > .46 && p < .84) for (let i = 0; i < 2; i++) blood(b[0], b[1] + U * .2, U * 1.3, seg(p, .46 + i * .14, .72 + i * .14), '#C8102E', s + i, 9); smack(b[0], b[1], U, seg(p, .46, .72), c, s, .9); if (p > .46) txt('咔', b[0] + d * U * 1.2, b[1] - U * 1.2, U * .85 * back(seg(p, .46, .54)), '#fff', { rim: c, al: 1 - seg(p, .72, .86), an: .12 * d });
+  });
+  // 柄杓：海里伸出来一圈勺子，一勺一勺往身上舀水，水漫过头顶
+  def('ladles', 1600, .5, (a, b, p, x, s) => {
+    const o = x.o || {}, U = big(b), C = cell(b), n = 8, rise = io(seg(p, .16, .62)), al = 1 - seg(p, .84, .97), Y = b[1] + U * lerp(1.5, -.75, rise), R = rng(s); night(.5 * min(1, p * 6) * (1 - seg(p, .8, 1))); zone(b, hump(p, .05, .9), '#5CB8E0');
+    if (p > .3 && p < .96) { cover(b); const f = rise * (1 - seg(p, .84, .96)); mug(TO, b[0] + sin(p * 22) * U * .08 * f, b[1] + sin(p * 15) * U * .08 * f, FACE * b[2], { an: sin(p * 12) * .25 * f }); } for (let i = 0; i < n; i++) { const m = i % 2 ? 1 : -1, k = (i / n - .5), X = b[0] + m * U * (1.05 + (i % 4) * .22), Z = b[1] - U * (1.25 + (i % 3) * .35), t0 = .06 + i * .045, in1 = back(seg(p, t0, t0 + .12)), tip = io(seg(p, t0 + .14, t0 + .24)), out2 = seg(p, .74 + i * .012, .86 + i * .012); if (in1 <= 0 || out2 >= 1) continue; const Qx = X + m * U * 1.2 * (1 - in1) + m * U * out2, Qy = Z + U * 1.6 * (1 - in1) + U * 1.6 * out2; if (tip > .2 && out2 <= 0 && p < .72) { const L = path(t => [Qx - m * U * (.42 + t * .5), lerp(Qy, b[1] - U * .1, t ** 1.6)], 0, min(1, (tip - .2) * 2), 8); cord(L, '#5CB8E0', U * .22, 2.8); cord(L, '#CFF3FF', U * .08, 0); } put('ladle', Qx, Qy, U * 1.15, { flip: m > 0, an: -m * tip * .95, o: 2.6 }); }
+    if (rise > 0) veil(.86 * al, () => { const w = C * 1.5; g.beginPath(); g.moveTo(b[0] - w, b[1] + C * 1.5); for (let i = 0; i <= 16; i++) { const t = i / 16; g.lineTo(b[0] - w + w * 2 * t, Y + sin(t * 13 + p * 16) * U * .1); } g.lineTo(b[0] + w, b[1] + C * 1.5); g.closePath(); g.fillStyle = 'rgba(20,86,120,.62)'; g.fill(); g.beginPath(); for (let i = 0; i <= 16; i++) { const t = i / 16; g[i ? 'lineTo' : 'moveTo'](b[0] - w + w * 2 * t, Y + sin(t * 13 + p * 16) * U * .1); } g.strokeStyle = '#CFF3FF'; g.lineWidth = 5; g.stroke(); }); for (let i = 0; i < 12; i++) { const t = (p * 1.7 + R()) % 1, X = b[0] + (R() - .5) * U * 2.2; if (rise > .3) oval(X, lerp(b[1] + U * .9, Y, t), U * .07, U * .07, '', '#DDF6FF', 2.4); } txt('柄杓给我', b[0], b[1] - U * 2.5, U * .56 * back(seg(p, .1, .2)), '#CFF3FF', { rim: '#1E5C7E', al: 1 - seg(p, .6, .75) });
+  });
+  // 杀生石：地里拱出来一块缠着注连绳的石头，吐着紫烟，飞过的鸟一只只掉下来
+  def('killstone', 1600, .5, (a, b, p, x, s) => {
+    const o = x.o || {}, U = big(b), C = cell(b), c = o.c || '#A45BD0', up = back(seg(p, .08, .3)), al = 1 - seg(p, .84, .96), R = rng(s), S = [b[0], b[1] - U * 1.55], z = U * 2.2; night(.6 * min(1, p * 6) * (1 - seg(p, .8, 1))); zone(b, hump(p, .05, .9), c);
+    veil(al, () => { at(S[0], S[1] + z * .55, 0, [1, max(.01, up)], () => { const P = [[-z * .42, 0], [-z * .46, -z * .42], [-z * .2, -z * .92], [z * .14, -z], [z * .42, -z * .56], [z * .44, 0]]; poly(P, '#2B2433', '#000', 7); poly([P[0], P[1], P[2], [-z * .08, -z * .5]], '#443A52'); poly([P[3], P[4], P[5], [z * .08, -z * .44]], '#1D1826'); for (let i = 0; i < 3; i++) line([[-z * .1 + i * z * .16, -z * .8 + i * z * .2], [-z * .02 + i * z * .16, -z * .5 + i * z * .2]], c, 4); rope(path(t => [lerp(-z * .47, z * .45, t), -z * .42 + sin(t * PI) * z * .12], 0, 1, 14), z * .085); for (const t of [.25, .5, .75]) { const X = lerp(-z * .47, z * .45, t), Y = -z * .42 + sin(t * PI) * z * .12; poly([[X - z * .03, Y], [X + z * .05, Y + z * .09], [X - z * .02, Y + z * .11], [X + z * .06, Y + z * .22], [X, Y + z * .2], [X + z * .01, Y + z * .12], [X - z * .06, Y + z * .1]], '#fff', '#000', 3); } }); });
+    for (let i = 0; i < 9; i++) { const t0 = .22 + i * .03, q = seg(p, t0, t0 + .5), k = PI / 2 + (R() - .5) * 2.6, r = C * 1.35 * out(q); if (q > 0 && q < 1) veil(.62 * sin(q * PI), () => { const X = S[0] + cos(k) * r, Y = S[1] + U * .8 + sin(k) * r * .75; oval(X, Y, U * (.45 + .6 * q), U * (.32 + .4 * q), '#1E0F2A'); oval(X, Y, U * (.38 + .54 * q), U * (.26 + .34 * q), c); }); }
+    for (let i = 0; i < 4; i++) { const t = seg(p, .16 + i * .09, .56 + i * .09), X = b[0] + (i - 1.5) * U * .9 + sin(i * 5) * U * .2, die = seg(t, .4, 1); if (t <= 0 || t >= 1) continue; veil(1 - seg(t, .92, 1), () => at(lerp(X - U * 1.4, X, min(1, t * 2.4)), b[1] - U * 2.9 + die ** 2 * U * 3.4, die * 7, U / 60, () => { g.lineCap = 'round'; g.strokeStyle = '#000'; g.lineWidth = 8; const f = die ? .2 : sin(t * 50); g.beginPath(); g.moveTo(-22, -8 * f); g.quadraticCurveTo(-8, -14, 0, 0); g.quadraticCurveTo(8, -14, 22, -8 * f); g.stroke(); g.strokeStyle = '#5A5470'; g.lineWidth = 4; g.stroke(); })); }
+    if (p > .48 && p < .94) { cover(b); const w = seg(p, .5, .6) * (1 - seg(p, .84, .94)); mug(TO, b[0], b[1] + U * .12 * w, FACE * b[2], { an: .35 * w * sin(p * 9), al: 1 - .2 * w }); veil(.4 * w, () => oval(b[0], b[1], FACE * b[2], FACE * b[2], c)); } smack(b[0], b[1], U, seg(p, .5, .86), c, s, 1.1); txt('杀', b[0], S[1] - z * .1, U * .8 * back(seg(p, .3, .4)), c, { rim: '#fff', al: al * .95 });
+  });
+  // 火车轮：着火的大车轮滚过来从身上碾过去。face 轮子中间有一张脸
+  def('firewheel', 1350, .48, (a, b, p, x, s) => {
+    const o = x.o || {}, U = big(b), d = dirOf(a, b), C = o.c === 'blue' ? [['#1E4FA8', 1], ['#5C8CFF', .76], ['#BFE0FF', .5], ['#fff', .26]] : undefined, q = seg(p, .06, .92), X = lerp(d > 0 ? min(a[0], b[0]) - U * 2.4 : max(a[0], b[0]) + U * 2.4, d > 0 ? W + U * 2 : -U * 2, q < .5 ? q * q * 2 * .92 : lerp(.46, 1, (q - .5) * 2)), r = U * 1.25, Y = b[1] - U * .25 - abs(sin(p * 26)) * U * .08, k = X / r * 1; night(.5 * min(1, p * 6) * (1 - seg(p, .82, 1)));
+    for (let i = 1; i < 7; i++) blaze(X - d * U * i * .62, b[1] + U * .85, U * .4, U * (1.15 - i * .13), s + i, p * 9 + i, { n: 4, C, al: 1 - i * .13 }); if (p > .46 && p < .92) { cover(b); const w = seg(p, .47, .52) * (1 - seg(p, .8, .92)); mug(TO, b[0], b[1] + U * .3 * w, FACE * b[2], { w: 1 + .3 * w, h: 1 - .5 * w }); }
+    blaze(X, Y + r * .5, r * 1.1, r * 2.3, s, p * 9, { n: 9, C, lean: -d * .4 }); at(X, Y, k, 1, () => { for (const [w, f] of [[r * .3, '#000'], [r * .22, '#6B3F22']]) { g.beginPath(); g.arc(0, 0, r * .86, 0, TAU); g.strokeStyle = f; g.lineWidth = w; g.stroke(); } for (let i = 0; i < 8; i++) { const e = i * TAU / 8; cord([[0, 0], [cos(e) * r * .8, sin(e) * r * .8]], '#8C5A34', r * .1, 2.6); } disc(0, 0, r * .26, '#3A2214', 3); }); if (o.face) put('onihead', X, Y, r * 1.15, { tint: '#E8B08A', flip: d < 0 });
+    const u = seg(p, .48, .95); smack(b[0], b[1], U, u, '#FF7A1E', s, 1.15); sparks(b[0], b[1], U * 1.8, u, ['#FFD23C', '#FF7A1E'], s, 16); if (u > 0) blaze(b[0], b[1] + U * .5, U * .6, U * 1.3 * (1 - u), s + 9, p * 9, { n: 5, C }); txt('轰隆', b[0] + d * U * .9, b[1] - U * 1.6, U * .8 * back(seg(u, 0, .16)), '#fff', { rim: '#E8432E', al: 1 - seg(u, .5, .85), an: d * .12 });
+  });
+  // 镜子：照出对面的样子，裂开，碎片全飞回他身上
+  def('mirrorbreak', 1450, .56, (a, b, p, x, s) => {
+    const o = x.o || {}, U = big(b), V = big(a), an = angOf(a, b), M = mix(a, b, .34), z = V * 1.7 * back(seg(p, .06, .24)), br = seg(p, .4, .46), al = 1 - seg(p, .46, .5), c = '#BFD8E8', R = rng(s); night(.5 * min(1, p * 6) * (1 - seg(p, .8, 1)));
+    if (al > 0 && z > 2) veil(al, () => { oval(M[0], M[1] - V * .5, z * .66, z * .78, '#000'); oval(M[0], M[1] - V * .5, z * .62, z * .74, '#8C6A3A'); oval(M[0], M[1] - V * .5, z * .52, z * .64, '#DCEBF4'); g.save(); g.beginPath(); g.ellipse(M[0], M[1] - V * .5, z * .52, z * .64, 0, 0, TAU); g.clip(); mug(TO, M[0], M[1] - V * .5, z * .42, { al: .92 * seg(p, .16, .28), rim: c }); veil(.35, () => poly([[M[0] - z * .5, M[1] - V * .5], [M[0] - z * .1, M[1] - V * .5 - z * .7], [M[0] + z * .12, M[1] - V * .5 - z * .7], [M[0] - z * .3, M[1] - V * .5 + z * .4]], '#fff')); g.restore(); if (p > .34) crack(M[0], M[1] - V * .5, z * .62, seg(p, .34, .42), '#1A2430', s); });
+    for (let i = 0; i < 16; i++) { const t0 = .42 + R() * .05, q = seg(p, t0, t0 + .15) ** 1.4, S = [M[0] + (R() - .5) * z, M[1] - V * .5 + (R() - .5) * z * 1.2], E = [b[0] + (R() - .5) * U * .9, b[1] + (R() - .5) * U * .9], P = bz(S, [lerp(S[0], E[0], .2), S[1] - U * (R() - .3)], E, q), m = U * (.16 + R() * .2), k = p * 14 + i; if (p < t0 - .02 || p > .92) continue; const st = seg(p, .8, .92); poly([spin(P[0], P[1], m, k * (1 - floor(q))), spin(P[0], P[1], m * .7, k * (1 - floor(q)) + 2.2), spin(P[0], P[1], m * .8, k * (1 - floor(q)) + 4)], st ? `rgba(220,235,244,${1 - st})` : i % 3 ? '#DCEBF4' : '#9FC4DA', st ? '' : '#000', 3); }
+    if (p > .55 && p < .94) { cover(b); const w = seg(p, .56, .8); mug(TO, b[0] + cos(an) * U * .25 * sin(w * PI), b[1], FACE * b[2], { an: sin(w * PI) * .2 }); } smack(b[0], b[1], U, seg(p, .56, .9), c, s, 1); blood(b[0], b[1], U * 1.3, seg(p, .56, .94), '#C8102E', s, 12); if (p > .4) txt('哗啦', M[0], M[1] - V * 1.9, V * .8 * back(seg(p, .42, .5)), '#fff', { rim: '#6FA0BE', al: 1 - seg(p, .62, .76) });
+  });
+  // 破伞：一把大破伞从头顶罩下来，合拢，拧着转
+  def('umbrellafall', 1350, .46, (a, b, p, x, s) => {
+    const o = x.o || {}, U = big(b), d = dirOf(a, b), c = o.c || '#8E5BB0', dn = io(seg(p, .1, .34)), shut = io(seg(p, .36, .46)), tw = seg(p, .46, .8), al = 1 - seg(p, .84, .95), z = U * 2.3, Y = lerp(b[1] - U * 4.4, b[1] - U * .9, dn); night(.42 * min(1, p * 7) * (1 - seg(p, .8, 1)));
+    if (p > .34 && p < .95) { cover(b); const sq = shut * (1 - seg(p, .82, .94)); mug(TO, b[0] + sin(p * 130) * U * .04 * sq, b[1], FACE * b[2], { w: 1 - .34 * sq, h: 1 + .14 * sq, an: tw * TAU * 2 * d * (p < .8 ? 1 : 0) }); }
+    veil(al, () => at(b[0], Y, sin(p * 14) * .1 * (1 - shut), 1, () => { const n = 8, w = lerp(z * .62, z * .2, shut), h = lerp(z * .42, z * .95, shut), P = t => (((t + tw * 3 * d) % 1 + 1) % 1) * 2 - 1; cord([[0, -h * .35], [0, z * .95]], '#7A5426', U * .1, 2.6); g.beginPath(); g.moveTo(0, -h * .36); g.quadraticCurveTo(-w * 1.05, -h * .16, -w, h * .62); for (let i = 0; i < n; i++) { const X0 = -w + w * 2 * i / n, X1 = X0 + w * 2 / n; g.quadraticCurveTo((X0 + X1) / 2, h * .46, X1, h * .62); } g.quadraticCurveTo(w * 1.05, -h * .16, 0, -h * .36); g.closePath(); g.strokeStyle = '#000'; g.lineWidth = 7; g.stroke(); g.fillStyle = c; g.fill(); g.save(); g.clip(); for (let i = 0; i < n; i++) { const X = P(i / n) * w; line([[0, -h * .36], [X, h * .66]], 'rgba(0,0,0,.45)', 3); } poly([[-w * .7, h * .1], [-w * .45, h * .02], [-w * .5, h * .34]], '#1A0F1F'); poly([[w * .4, h * .3], [w * .62, h * .2], [w * .6, h * .48]], '#1A0F1F'); g.restore(); oval(0, h * .16, w * .3, h * .15, '#fff', '#000', 4); oval(sin(p * 20) * w * .08, h * .16, w * .1, h * .11, '#C8102E'); oval(sin(p * 20) * w * .08, h * .16, w * .045, h * .055, '#000'); }));
+    if (p > .46) { smack(b[0], b[1], U, seg(p, .46, .74), c, s, .9); for (let i = 0; i < 3; i++) { const u = seg(p, .48 + i * .1, .66 + i * .1); if (u > 0 && u < 1) arc(b[0], b[1], U * (.9 + i * .2), p * 20 * d, p * 20 * d + 2.6, `rgba(255,255,255,${1 - u})`, 6 * (1 - u), U * .3); } }
+  });
+  // 酒盏：头顶一只大红酒盏翻过来，酒浇了一身，人醉得直转
+  def('sakefall', 1450, .46, (a, b, p, x, s) => {
+    const o = x.o || {}, U = big(b), d = dirOf(a, b), c = o.c || '#F0D9A0', C = cell(b), tip = io(seg(p, .26, .42)), al = 1 - seg(p, .8, .92), P = [b[0] - d * U * .5, b[1] - U * lerp(3.6, 2.2, back(seg(p, .06, .22)))]; night(.42 * min(1, p * 7) * (1 - seg(p, .8, 1))); if (o.area) zone(b, hump(p, .05, .9), c);
+    if (tip > .3 && p < .8) { const f = seg(p, .34, .46), e = seg(p, .68, .8), L = path(t => [lerp(P[0] + d * U * .9, b[0], t ** .5), lerp(P[1] + U * .2, b[1] + U * .3, t ** 1.4)], e, max(e + .01, f), 10); cord(L, c, U * .5, 3.4); cord(L, '#FFF8E0', U * .18, 0); } put('sakazuki', P[0], P[1], U * 2.3, { an: d * tip * 1.5, al });
+    if (p > .44 && p < .97) { cover(b); const w = seg(p, .46, .54) * (1 - seg(p, .9, .97)); mug(TO, b[0] + sin(p * 17) * U * .22 * w, b[1], FACE * b[2], { an: sin(p * 13) * .45 * w }); veil(.32 * w, () => oval(b[0] + sin(p * 17) * U * .22 * w, b[1], FACE * b[2], FACE * b[2], '#E8433F')); for (let i = 0; i < 4; i++) { const k = p * 9 + i * PI / 2; twink(b[0] + cos(k) * U * .8, b[1] - U * .78 + sin(k) * U * .2, U * .14 * w, k); } }
+    const u = seg(p, .46, .9); if (u > 0) { veil(1 - seg(p, .84, .96), () => { oval(b[0], b[1] + U * .55, U * 1.5 * out(u) + 3, U * .42 * out(u) + 3, '#000'); oval(b[0], b[1] + U * .55, U * 1.5 * out(u), U * .42 * out(u), c); }); ring(b[0], b[1] + U * .4, (o.area ? C * 1.4 : U * 1.7) * out(u), 6 * (1 - u), '#fff', 1 - u); } txt(o.w || '嗝', b[0] + d * U * 1.1, b[1] - U * 1.1, U * .75 * back(seg(p, .56, .64)), '#fff', { rim: '#C8602A', al: 1 - seg(p, .8, .9), an: .12 * d });
+  });
+  // 提灯：破提灯张开嘴，吐出一条火舌头
+  def('lantern', 1250, .44, (a, b, p, x, s) => {
+    const o = x.o || {}, U = big(b), V = big(a), d = dirOf(a, b), an = angOf(a, b), c = o.c || '#FFB45A', L = [a[0] + d * V * .7, a[1] - V * 1.05 + sin(p * 12) * V * .08], z = V * 1.5 * back(seg(p, .04, .18)), op = seg(p, .24, .34) * (1 - seg(p, .74, .86)), q = seg(p, .3, .44), al = 1 - seg(p, .84, .95), E = [lerp(L[0], b[0], q), lerp(L[1] + z * .2, b[1], q)]; night(.58 * min(1, p * 6) * (1 - seg(p, .8, 1)));
+    veil(.5 * al * (.7 + .3 * sin(p * 40)), () => { const l = g.createRadialGradient(L[0], L[1], 0, L[0], L[1], z * 1.8); l.addColorStop(0, c); l.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = l; g.fillRect(L[0] - z * 2, L[1] - z * 2, z * 4, z * 4); }); if (q > 0 && op > 0) { const P = path(t => [lerp(L[0], E[0], t), lerp(L[1] + z * .2, E[1], t) - sin(t * PI) * U * .5 + sin(t * 9 + p * 26) * U * .1 * t], 0, 1, 14); cord(P, '#E8281A', U * .46, 3); cord(P, '#FF9A3C', U * .28, 0); cord(P, '#FFF1B8', U * .1, 0); blaze(E[0], E[1] + U * .4, U * .6, U * 1.5 * op, s, p * 9, { n: 6 }); }
+    put('chochin', L[0], L[1], z, { tint: c, al, an: sin(p * 10) * .12 }); if (op > 0) veil(al, () => oval(L[0], L[1] + z * .2, z * .24, z * .16 * op, '#5A0E14', '#000', 4)); if (p > .43 && p < .9) { cover(b); const w = seg(p, .44, .5) * (1 - seg(p, .78, .9)); mug(TO, b[0] + sin(p * 140) * U * .05 * w, b[1], FACE * b[2]); veil(.35 * w, () => oval(b[0], b[1], FACE * b[2], FACE * b[2], '#FF7A1E')); } smack(b[0], b[1], U, seg(p, .44, .78), c, s, .95);
+  });
 });
 </script>
 <script>
