@@ -39,7 +39,7 @@ function bless(c, id) {
 
 // 身处哪个大时段，1989年以后都算现代
 const ageOf = c => AGE[c.era?.id] || 'now', oldAge = c => ageOf(c) !== 'now';
-const asIn = (c, o) => { const x = oldAge(c) && BRANCH_OLD[c.kind?.id]?.[o.id]; if (!x) return o; const { nara, heian, edo, meiji, ...y } = x; let { f, ...z } = x[ageOf(c)] || y; if (f && c.sex === 'f') z = f; return { ...o, ...(z.n ? { s: undefined } : {}), ...z }; };
+const asIn = (c, o) => { const x = oldAge(c) && BRANCH_OLD[c.kind?.id]?.[o.id]; if (!x) return o; const { nara, heian, sengoku, edo, meiji, ...y } = x; let { f, ...z } = x[ageOf(c)] || ageOf(c) === 'sengoku' && x.edo || y; if (f && c.sex === 'f') z = f; return { ...o, ...(z.n ? { s: undefined } : {}), ...z }; };
 const kindList = c => KINDS.map(o => o.id === 'human' && SWARM[c.era?.id] ? { ...o, w: o.w * 1.6 } : o);
 // 觉醒和受肉都是羂索在2018年弄出来的，别的年代没有这两种人
 const branchList = c => BRANCH[c.kind.id].list.filter(o => o.id === 'awake' ? c.era.y > 2018.85 && c.era.y < 2020 : o.id === 'vessel' ? c.era.y > 2018.6 : true).map(o => asIn(c, { ...o, w: o.w * (SWARM[c.era.id]?.[o.id] || 1) }));

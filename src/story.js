@@ -242,7 +242,7 @@ const CLASS = {
   2018: { 15: ['一', 'yuji megumi nobara'], 16: ['二', 'maki toge panda'], 17: ['二', 'maki toge panda'], 18: ['三', 'hakari kirara'] },
 };
 function firstLine(c, id, n) {
-  const st = c.st, r = n.old && ROLE[c.branch.id], key = id.replace(/\d/, ''), role = r ? c.sex === 'f' && r.f?.[key] || r.any || r[key] || '四处云游的术师' : '', a = Math.floor(c.age); st.aged = a;
+  const st = c.st, r = n.old && ROLE[c.branch.id], key = c.era?.id === 'sengoku' ? 'sengoku' : id.replace(/\d/, ''), role = r ? c.sex === 'f' && r.f?.[key] || r.any || r[key] || '四处云游的术师' : '', a = Math.floor(c.age); st.aged = a;
   if (c.age === undefined) { st.aged = undefined; return role && note(c, `你是${role}。`); }
   if (c.kind.id === 'curse') return note(c, a < 1 && c.age < .3 ? '你刚刚诞生，连自己叫什么都不知道。' : `你已经在这世上待了${ageText(c)}。`);
   if (c.kind.id === 'corpse') return note(c, c.age < .3 ? '你刚刚被做出来，身上的棉花还是新的。' : `你被做出来已经${ageText(c)}了。`);

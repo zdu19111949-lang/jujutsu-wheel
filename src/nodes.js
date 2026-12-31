@@ -435,7 +435,7 @@ const REBORN = ['culling', 'train', 'shinjuku'];
 // 换了年代，身份也跟着换
 const ROLE = {
   student: { any: '拜在名师门下的年轻术师' }, teacher: { any: '带着三个徒弟的术师' }, support: { any: '跟在术师身后布帐记账的随从' },
-  elder: { nara: '朝廷里掌管祭祀的官员', heian: '藤原北家的座上宾', edo: '幕府请来的术师', meiji: '总监部里最早的那批人', f: { nara: '在宫里跳神乐的巫女', heian: '在后宫当差的女官', edo: '住在大奥里的术师' } },
+  elder: { nara: '朝廷里掌管祭祀的官员', heian: '藤原北家的座上宾', sengoku: '大名花大价钱养着的术师', edo: '幕府请来的术师', meiji: '总监部里最早的那批人', f: { nara: '在宫里跳神乐的巫女', heian: '在后宫当差的女官', sengoku: '住在城里最高那一层的女术师', edo: '住在大奥里的术师' } },
   window: { any: '天生看得见鬼的平民' }, broker: { any: '替人牵线搭桥的商人' }, free: { any: '四处云游的术师' }, curser: { any: '收钱咒人的术师' }, none: { any: '一个普通百姓' }, cult: { any: '供奉天元的信徒' },
   plain: { any: '会自己走路的人偶' }, puppet: { any: '被人牵着线的人偶' }, memory: { any: '装着死者记忆的人偶' }, mutant: { any: '有自己想法的人偶' },
 };
