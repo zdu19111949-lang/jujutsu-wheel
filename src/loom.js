@@ -302,7 +302,7 @@ const lmIntro = (c, id) => { if (!lmOn(c)) return ''; const s = lmOpen(c); if (L
 const lmHas = (c, s, L) => L.every(C => C[0] !== '@' ? lmIs(s, C) : C[1] === 'till' ? (WHEN[c.st.path[c.st.i]] || 0) < +C[2] : C[1] === 'reborn' ? !!c.st.reborn : C[1] === 'side' ? c.st.side === C[2] : netR(c, C[1]) === C[2]);
 const lmRule = (c, k, id) => { if (!lmOn(c) || !lmDone(c) || !LM.C[k][id]) return; const s = lmOpen(c); return LM.C[k][id].find(x => lmHas(c, s, x[0])); };
 // 古代那些事传到现代：谁再也不会出现，哪件事更容易变，哪件事已经定死了
-const lmGone = (c, id) => { if (!id || !lmOn(c)) return false; const p = LM.pi[id], s = lmOpen(c); if (lmDone(c)) return !!lmRule(c, 'gone', id) || p !== undefined && !!c.st.w.v && LM.P[p][4] > 1989 && (s.hp[p] >= 4 || LM.P[p][3] > lmYear(s.t) || LM.PL[s.pl[p]][2] > 8); if (p === undefined) return false; return s.hp[p] >= 4 || !!lmNode(c) && LM.PL[s.pl[p]][2] > 8; };
+const lmGone = (c, id) => { if (!id || !lmOn(c)) return false; const p = LM.pi[id], s = lmOpen(c); if (lmDone(c)) return !!lmRule(c, 'gone', id) || p !== undefined && !!c.st.w.v && LM.P[p][4] > 1989 && (s.hp[p] === 4 || LM.P[p][3] > lmYear(s.t) || LM.PL[s.pl[p]][2] > 8); if (p === undefined) return false; return s.hp[p] >= 4 || !!lmNode(c) && LM.PL[s.pl[p]][2] > 8; };
 const lmShifts = (c, id) => { if (!lmOn(c) || !lmDone(c) || !LM.C.shift[id]) return []; const s = lmOpen(c); return LM.C.shift[id].filter(x => lmHas(c, s, x[1])); };
 const lmShift = (c, id) => sum(lmShifts(c, id).map(x => x[0]));
 const lmShiftWhy = (c, id, up) => { const n = lmRule(c, 'net', id), L = n ? n[0] : lmShifts(c, id).filter(([v]) => v > 0 === up).flatMap(x => x[1]); if (!L.length) return []; const s = lmOpen(c); return [...new Set(L.filter(C => C[0] !== '@').map(C => lmRef(s, C)).filter(Boolean))]; };
