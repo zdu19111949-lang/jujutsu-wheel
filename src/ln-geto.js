@@ -88,7 +88,7 @@ PLOT.gt_calm = { by: 'sky', of: 'geto', n: '没有人来抢', on: '2006-06-16', 
     { id: 'in', n: '她走了进去', k: (W, me) => me ? 4 + (W.nudge === 'in' ? 3 : 0) : 2, set: { riko: 'in', tengen: 'new', load: '+2' }, f: W => { W.shell = 1; }, d: ['天内理子把兜里的贝壳塞给你，叫你先替她拿着，回头冲五条悟和夏油杰摆了摆手，推开门走了进去。夏油杰在门口站着，一直站到五条悟过来拉他的袖子。', '过了一顿饭的工夫门开了，出来的人长着天内理子的脸，看你像头一回见，她问你，你手里拿的是什么。'] },
     { id: 'cry', n: '她站在门口哭', k: (W, me) => me ? 3 : 1, set: { riko: 'held', tengen: 'odd', load: '+2' }, d: '天内理子站在门前面一直哭，哭到太阳下山，过了该进去的时辰，门自己合上了。总监部的人从上头走下来，说人先由他们看管。夏油杰伸手拦了一下，领头的把一张盖了章的纸举到他鼻子跟前。' } ] };
 Object.assign(EV, {
-  gt_spear: { of: 'geto', n: '天逆鉾', wake: 'star', after: [1, 4], side: 'school free user zenin gojo kamo folk', if: W => W.spear === 'gone' && W.met && GJ(W), w: 2,
+  gt_spear: { of: 'geto', n: '天逆鉾', wake: 'star', after: [14, 40], side: 'school free user zenin gojo kamo folk', if: W => W.spear === 'gone' && W.met && GJ(W), w: 2,
     d: '五条悟拎着一把短矛来敲你的门，说他拿石头砸了一下午，石头碎了一地，矛上连一道印子都没有。这东西叫天逆鉾，捅得穿他的无限，不能留着，他问你认不认识开船的，想把它扔进海里。',
     pick: [
       { id: 'sea', go: '说我认识，东西放我这儿吧', pan: { t: '五条悟走没走', L: [

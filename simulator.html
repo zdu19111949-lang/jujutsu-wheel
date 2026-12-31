@@ -13443,10 +13443,10 @@ Object.assign(RD_USUAL, {
 // 睡一觉。做梦能梦见这一局里死掉的人
 const deadName = (W, c) => { const L = Object.keys(W.dead || {}).filter(k => WHO[k] && !['jogo', 'hanami', 'dagon', 'mahito'].includes(k)); return L.length ? WHO[L[Math.floor(tick(c, 'ghost') * L.length)]].n : ''; };
 RD_ANY.sleep = { pan: 'sleep', on: {
-  well: { heal: 1, d: inTurn('well', ['你一觉睡到中午，被子让太阳晒得发烫，身上的伤不怎么疼了。', '你睡了一整天，醒过来喝了一大碗粥，伤口已经结了痂。', '外头下了一夜雨，你一次都没有醒，早上起来胳膊抬得起来了。']) },
-  wake: { d: inTurn('wake', ['你翻来覆去到天亮，数清楚了天花板上有十七道缝。', '隔壁的狗叫了一夜。你早上去问，隔壁说他家没有养狗。', '一闭上眼睛就是白天那一下，你坐起来喝了三杯水，天就亮了。']) },
-  dream: { d: (W, c) => { const n = deadName(W, c); return n && tick(c, 'dead') < .7 ? inTurn('dreamd', [`你梦见${n}坐在床边剥橘子，剥完分了你一半。醒过来的时候，你手上真有橘子味。`, `你梦见${n}在前头走，你怎么喊都不回头。走到路口的时候，${n}站住了，伸手替你拦了一下车。`])(W, c) : inTurn('dream', ['你梦见自己还在上学，考卷发下来一个字都不认识，醒过来松了一口气。', '你梦见小时候住的那条街，每一家的门都开着，桌上的饭都还冒着热气，一个人也没有。'])(W, c); } },
-  knock: { d: inTurn('knock', ['半夜有人敲门，你问是谁，外头说送错了。脚步声一级一级往下走，走到二楼就没有了。', '半夜有人敲门，是隔壁的小孩，说他家停电了，想借一根蜡烛。你给了他两根。', '半夜楼下的大婶来敲门，说你家的水漏到她家了。你去看，水龙头关得好好的，地上有一串湿脚印，从窗户一直走到你床边。']) },
+  well: { heal: 1, d: inTurn('well', ['你一觉睡到中午，被子让太阳晒得发烫，身上的伤不怎么疼了。', '你睡了一整天，醒过来喝了一大碗粥，伤口已经结了痂。', '外头下了一夜雨，你一次都没有醒，早上起来胳膊抬得起来了。', '你泡了一个多钟头的热水，泡到手指头都皱了，上床以后一动没有动，醒过来是第二天晚上。', '楼下大婶端来一锅萝卜汤，说你的脸跟墙一个颜色。你喝完倒头就睡，醒过来疼的地方只剩下痒。', '你在诊所的长椅上睡着了，护士没有叫你，给你盖了件白大褂。醒过来的时候口子已经缝好了。', '你本来只想躺五分钟，再睁眼天又黑了，胳膊能举过头顶了。', '那天夜里停电，整条街一点声音都没有，你睡得像块石头，醒过来腰也不疼了。', '电视里在讲怎么种白菜，你听着听着睡了过去，睡了十一个钟头，绷带自己掉在了地上。', '你把闹钟摁掉，又睡了一觉，梦里还在数伤口，数到最后一个也没有数着。']) },
+  wake: { d: inTurn('wake', ['你翻来覆去到天亮，数清楚了天花板上有十七道缝。', '隔壁的狗叫了一夜。你早上去问，隔壁说他家没有养狗。', '一闭上眼睛就是白天那一下，你坐起来喝了三杯水，天就亮了。', '楼上那户人家走来走去走了一夜。天快亮的时候你才想起来，你住的就是顶层。', '枕头怎么翻都是热的，你干脆坐起来刷鞋，刷到第三双，送报纸的来了。', '你数羊，数到第四百只，那只羊回过头来看了你一眼，后头的你不敢数了。', '伤口跟着墙上的钟一下一下地跳，你把钟摘下来塞进了冰箱，它在里头接着走。', '你闻见厨房里有人在煮粥，等了半天没有人叫你吃，起来一看，灶台是凉的。', '你把白天那几句话想了一夜，总算想出来一句更好的，可惜人已经走了。', '手机亮了一下，没有来电，也没有短信，你盯着它等到了天亮。']) },
+  dream: { d: (W, c) => { const n = deadName(W, c); return n && tick(c, 'dead') < .7 ? inTurn('dreamd', [`你梦见${n}坐在床边剥橘子，剥完分了你一半。醒过来的时候，你手上真有橘子味。`, `你梦见${n}在前头走，你怎么喊都不回头。走到路口的时候，${n}站住了，伸手替你拦了一下车。`])(W, c) : inTurn('dream', ['你梦见自己还在上学，考卷发下来一个字都不认识，醒过来松了一口气。', '你梦见小时候住的那条街，每一家的门都开着，桌上的饭都还冒着热气，一个人也没有。', '你梦见自己在飞，飞得很低，脚尖一直擦着电线，怎么使劲都上不去，醒过来脚趾头都是麻的。', '你梦见有人把月亮从窗户递了进来，沉得要命，你抱了一夜，醒过来两条胳膊抬不起来。', '你梦见牙全掉在了手心里，一颗一颗都会说话，都说不关我的事。', '你梦见一座很长的桥，桥那头有人喊你快点，你走了一夜，一步都没有近。', '你梦见自己在吃一碗面，怎么吃都吃不完，吃到后来，碗底有只眼睛在看你。'])(W, c); } },
+  knock: { d: inTurn('knock', ['半夜有人敲门，你问是谁，外头说送错了。脚步声一级一级往下走，走到二楼就没有了。', '半夜有人敲门，是隔壁的小孩，说他家停电了，想借一根蜡烛。你给了他两根。', '半夜楼下的大婶来敲门，说你家的水漏到她家了。你去看，水龙头关得好好的，地上有一串湿脚印，从窗户一直走到你床边。', '半夜有人敲窗户，你住在六楼。你拉开窗帘，玻璃外头有个小孩的手印，五根手指头都朝下。', '半夜有人敲门，说是送外卖的，你没有点过。打开一看是一碗热汤面，单子上写着你的名字，钱已经付过了。', '半夜有人敲门，敲的是你小时候跟隔壁小孩约好的暗号。你开了门，楼道里的灯一盏一盏亮了下去，一个人都没有。']) },
 } };
 // 觉醒盘，赢了大的才转，没有坏格子
 const highOf = (c, id) => highList(c).find(s => s.id === id), wakeUp = id => (W, c) => { const s = highOf(c, id); if (s) { learn(c, id); note(c, `你学会了${s.n}。`, 'up'); } };
@@ -13871,7 +13871,7 @@ PLOT.gt_calm = { by: 'sky', of: 'geto', n: '没有人来抢', on: '2006-06-16', 
     { id: 'in', n: '她走了进去', k: (W, me) => me ? 4 + (W.nudge === 'in' ? 3 : 0) : 2, set: { riko: 'in', tengen: 'new', load: '+2' }, f: W => { W.shell = 1; }, d: ['天内理子把兜里的贝壳塞给你，叫你先替她拿着，回头冲五条悟和夏油杰摆了摆手，推开门走了进去。夏油杰在门口站着，一直站到五条悟过来拉他的袖子。', '过了一顿饭的工夫门开了，出来的人长着天内理子的脸，看你像头一回见，她问你，你手里拿的是什么。'] },
     { id: 'cry', n: '她站在门口哭', k: (W, me) => me ? 3 : 1, set: { riko: 'held', tengen: 'odd', load: '+2' }, d: '天内理子站在门前面一直哭，哭到太阳下山，过了该进去的时辰，门自己合上了。总监部的人从上头走下来，说人先由他们看管。夏油杰伸手拦了一下，领头的把一张盖了章的纸举到他鼻子跟前。' } ] };
 Object.assign(EV, {
-  gt_spear: { of: 'geto', n: '天逆鉾', wake: 'star', after: [1, 4], side: 'school free user zenin gojo kamo folk', if: W => W.spear === 'gone' && W.met && GJ(W), w: 2,
+  gt_spear: { of: 'geto', n: '天逆鉾', wake: 'star', after: [14, 40], side: 'school free user zenin gojo kamo folk', if: W => W.spear === 'gone' && W.met && GJ(W), w: 2,
     d: '五条悟拎着一把短矛来敲你的门，说他拿石头砸了一下午，石头碎了一地，矛上连一道印子都没有。这东西叫天逆鉾，捅得穿他的无限，不能留着，他问你认不认识开船的，想把它扔进海里。',
     pick: [
       { id: 'sea', go: '说我认识，东西放我这儿吧', pan: { t: '五条悟走没走', L: [
@@ -24124,7 +24124,7 @@ function choose(id) {
 function bout() {
   clearTimeout(timer); const st = now.step, f = now.c.st.fight; last = 'act'; chained = false; focus = -1; view = (f.log || []).filter(e => e.pend).pop()?.s || null;
   $('blow').className = $('cast').className = ''; segs = slice(st); set('ready'); panel(); paint(now.c); realm(1); draw(); mark1(null); fall(); $('hub').style.color = '';
-  $('ask').textContent = st.title; word(st.title, 8); say([{ t: st.ask }]); $('go').textContent = '转'; timer = setTimeout(() => spin(), 350 * pace());
+  $('ask').textContent = st.title; word(st.title, 8); say([{ t: st.ask }]); $('go').style.visibility = ''; $('go').textContent = '转'; timer = setTimeout(() => spin(), 350 * pace());
 }
 function ruled(st, s, o) {
   advance(o.id); last = 'bout'; keep(); set('done'); landed = performance.now(); mark1(s); $('hub').style.color = iris(o.t);
@@ -24136,7 +24136,8 @@ function finishFight() { clearTimeout(timer); for (let i = 0; i < 300 && ['act',
 // 把刚才这一步里发生的事一件一件演出来
 function perform(from, log) {
   jump = false; chained = false; $('cast').className = ''; last = 'act'; view = { ...from }; focus = -1; set('play'); document.documentElement.classList.add('brawl'); panel(); paint(now.c); realm(!log.length); fall();
-  $('go').textContent = '跳过'; $('tell').textContent = '';
+  // 困难里轮到你出招的时候这个按钮是藏起来的，演起来和打完了都要放回来
+  $('go').style.visibility = ''; $('go').textContent = '跳过'; $('tell').textContent = '';
   const step = (i, sung) => { if (phase !== 'play') return; if (jump || i >= log.length || !flashy()) return curtain(); if (!sung && callsIt(log[i])) return chant(() => step(i, 1), callsIt(log[i]) > 1 ? 2 : 0); timer = setTimeout(() => step(i + 1), scene(log[i])); };
   step(0);
 }
@@ -24372,7 +24373,7 @@ function curtain() {
   clearTimeout(timer); $('chant').hidden = true; view = null; focus = -1; Fx.stop(); $('blow').className = $('cast').className = ''; landed = performance.now();
   const c = now.c, st = now.step, f = c.st.fight;
   if (st?.key === 'act') return arms(); if (st?.key === 'bout') return bout();
-  if (!st) sealTale();
+  if (!st) sealTale(); $('go').style.visibility = '';
   set('done'); panel(); paint(c); realm(); fall(); $('ask').textContent = `打了${Math.min(endOf(f), f.r)}轮`; word(c.st.won ? '赢了' : '输了', c.st.won ? 8 : 10); say(c.st.say.slice(f.log.filter(e => e.line).length).slice(-4)); $('go').textContent = st ? st.btn : '看结局';
   if (c.st.won && flashy()) burst(c.st.ch[c.st.ch.length - 1].flag ? 12 : 8);
   if (S.auto) timer = setTimeout(press, pause());

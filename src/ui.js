@@ -1113,7 +1113,7 @@ function choose(id) {
 function bout() {
   clearTimeout(timer); const st = now.step, f = now.c.st.fight; last = 'act'; chained = false; focus = -1; view = (f.log || []).filter(e => e.pend).pop()?.s || null;
   $('blow').className = $('cast').className = ''; segs = slice(st); set('ready'); panel(); paint(now.c); realm(1); draw(); mark1(null); fall(); $('hub').style.color = '';
-  $('ask').textContent = st.title; word(st.title, 8); say([{ t: st.ask }]); $('go').textContent = '转'; timer = setTimeout(() => spin(), 350 * pace());
+  $('ask').textContent = st.title; word(st.title, 8); say([{ t: st.ask }]); $('go').style.visibility = ''; $('go').textContent = '转'; timer = setTimeout(() => spin(), 350 * pace());
 }
 function ruled(st, s, o) {
   advance(o.id); last = 'bout'; keep(); set('done'); landed = performance.now(); mark1(s); $('hub').style.color = iris(o.t);
@@ -1125,7 +1125,8 @@ function finishFight() { clearTimeout(timer); for (let i = 0; i < 300 && ['act',
 // 把刚才这一步里发生的事一件一件演出来
 function perform(from, log) {
   jump = false; chained = false; $('cast').className = ''; last = 'act'; view = { ...from }; focus = -1; set('play'); document.documentElement.classList.add('brawl'); panel(); paint(now.c); realm(!log.length); fall();
-  $('go').textContent = '跳过'; $('tell').textContent = '';
+  // 困难里轮到你出招的时候这个按钮是藏起来的，演起来和打完了都要放回来
+  $('go').style.visibility = ''; $('go').textContent = '跳过'; $('tell').textContent = '';
   const step = (i, sung) => { if (phase !== 'play') return; if (jump || i >= log.length || !flashy()) return curtain(); if (!sung && callsIt(log[i])) return chant(() => step(i, 1), callsIt(log[i]) > 1 ? 2 : 0); timer = setTimeout(() => step(i + 1), scene(log[i])); };
   step(0);
 }
@@ -1360,7 +1361,7 @@ function curtain() {
   clearTimeout(timer); $('chant').hidden = true; view = null; focus = -1; Fx.stop(); $('blow').className = $('cast').className = ''; landed = performance.now();
   const c = now.c, st = now.step, f = c.st.fight;
   if (st?.key === 'act') return arms(); if (st?.key === 'bout') return bout();
-  if (!st) sealTale();
+  if (!st) sealTale(); $('go').style.visibility = '';
   set('done'); panel(); paint(c); realm(); fall(); $('ask').textContent = `打了${Math.min(endOf(f), f.r)}轮`; word(c.st.won ? '赢了' : '输了', c.st.won ? 8 : 10); say(c.st.say.slice(f.log.filter(e => e.line).length).slice(-4)); $('go').textContent = st ? st.btn : '看结局';
   if (c.st.won && flashy()) burst(c.st.ch[c.st.ch.length - 1].flag ? 12 : 8);
   if (S.auto) timer = setTimeout(press, pause());
