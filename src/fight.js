@@ -929,7 +929,7 @@ function kit(c) {
   c.st.fight.bodyTier=c.stats.body; c.st.fight.st={body:c.stats.body,fight:c.stats.fight,out:c.stats.out,cap:c.stats.cap,ctl:c.stats.ctl,eff:c.stats.eff}; if (hasJar(c)) c.st.fight.jar ||= { ...c.jar };
   settleCells(c.st.fight);
   const f = c.st.fight, mine = myMoves(c), lv = rctLv(c), pk = {};
-  return { c, mine, jar: hasJar(c) ? { g: c.grade, late: jarLate(c), max: jarMax(c.stats.ctl || 1), sim: !!c.st.sim } : null, film: (m => m[0] && m[1] ? { m0: m[0], m1: m[1] } : null)(['二十四帧', '冻结一秒'].map(n => mine.find(o => o.ar === 'frame' && o.n0 === n))), shadowRate:SWELL(c.stats.out||1)*thrift(c), stock: hasArt(c, 'shadow') ? fuseStock(c) : [], practice: c.apPractice || {}, on: { ...Object.fromEntries(fieldSteps(f).map(o=>[o.id,o])), ...Object.fromEntries(mine.map(o => [o.id, o])), ...Object.fromEntries(qiActs(c, f).map(o => [o.id, o])), apEnd: { id:'apEnd', pass:1, n:'结束行动' } }, fire: mine.find(o => o.fire)?.base || 0, boost: c.st.ev?.boost || 1, curse: c.kind.id === 'curse', zero: noCE(c), tune: tuneOf(c), cores: coresOf(c), sp: Math.max(value(c, 'rush', 1), c.art && !noCE(c) ? value(c, 'm0', 1) : 0), tr: c.trait?.id, volts: c.trait?.id === 'thunder' ? 1 : 0, bolt: c.trait?.id === 'thunder' ? Math.round(value(c, 'haunt', 5.5) * favorOf(c, 'ce')) : 0, revive: { soulbody: .4, spare: .5 }[c.trait?.id] || 0, ceGen: ({ bound: .3, core: .15 }[c.trait?.id] || 0) + tuneOf(c).ce, hpGen: c.trait?.id === 'fairy' ? .1 : 0, rika: c.trait?.id === 'haunt' ? value(c, 'haunt', 2.4) : 0, favor: favorMap(c), nimble: noCE(c) ? DODGE * frame(c) : 0, fixN: fixOf(lv), rt: lv ? c.rt : '', regen: lv ? regenOf(lv, c.rt) : 0, amber: hasArt(c, 'amber'), last: hasArt(c, 'amber') && !endless(c), blood: bleeds(c), makeCost: Math.round(9 * SWELL(blendOf(c).C) * thrift(c)), pow: c.power, dot: dotOf(c.power),
+  return { c, mine, jar: hasJar(c) ? { g: c.grade, late: jarLate(c), max: jarMax(c.stats.ctl || 1), sim: !!c.st.sim } : null, film: filmKit(c, ['二十四帧', '冻结一秒'].map(n => mine.find(o => o.ar === 'frame' && !o.film && o.n0 === n))), shadowRate:SWELL(c.stats.out||1)*thrift(c), stock: hasArt(c, 'shadow') ? fuseStock(c) : [], practice: c.apPractice || {}, on: { ...Object.fromEntries(fieldSteps(f).map(o=>[o.id,o])), ...Object.fromEntries(mine.map(o => [o.id, o])), ...Object.fromEntries(qiActs(c, f).map(o => [o.id, o])), apEnd: { id:'apEnd', pass:1, n:'结束行动' } }, fire: mine.find(o => o.fire)?.base || 0, boost: c.st.ev?.boost || 1, curse: c.kind.id === 'curse', zero: noCE(c), tune: tuneOf(c), cores: coresOf(c), sp: Math.max(value(c, 'rush', 1), c.art && !noCE(c) ? value(c, 'm0', 1) : 0), tr: c.trait?.id, volts: c.trait?.id === 'thunder' ? 1 : 0, bolt: c.trait?.id === 'thunder' ? Math.round(value(c, 'haunt', 5.5) * favorOf(c, 'ce')) : 0, revive: { soulbody: .4, spare: .5 }[c.trait?.id] || 0, ceGen: ({ bound: .3, core: .15 }[c.trait?.id] || 0) + tuneOf(c).ce, hpGen: c.trait?.id === 'fairy' ? .1 : 0, rika: c.trait?.id === 'haunt' ? value(c, 'haunt', 2.4) : 0, favor: favorMap(c), nimble: noCE(c) ? DODGE * frame(c) : 0, fixN: fixOf(lv), rt: lv ? c.rt : '', regen: lv ? regenOf(lv, c.rt) : 0, amber: hasArt(c, 'amber'), last: hasArt(c, 'amber') && !endless(c), blood: bleeds(c), makeCost: Math.round(9 * SWELL(blendOf(c).C) * thrift(c)), pow: c.power, dot: dotOf(c.power),
     hold: holdCost(c), guards: guardsOf(c), punch: value(c, 'rush', 1), ghost: (g => g && { n: g.n, v: gearHit(c, g) * halfOf(g) * favorOf(c, 'body'), thru: g.q.some(q => q === 'tangle' || q === 'seal') })(relicOf(c, 'ghost')), casts: castsFor(c), flash: flashRate(c), domS: c.art ? gripOf(c.stats.out || 0, c.stats.eff || 0, owns(c, 'barrier'), owns(c, 'open')) : 0, tick: value(c, 'domain', 1) * favorOf(c, 'ce'), art: !!c.art,
     foes: f.foes.map((u, i) => {
       const v = FOE[u.id].v, his = foeMoves(c, u);
@@ -1156,7 +1156,7 @@ function block(K, f, o) {
   if (o.gulp) { if (!foesUp(f).some(i => CURSED.has(f.foes[i].id))) return '-'; const why = gulpWhy(K, f, u); if (why) return why; }
   if (o.jarOut) { if (!jarCount(jarFree(f))) return '肚子里是空的'; if (jarOn(f).length >= K.jar.max) return `咒操只管得住${CN[K.jar.max].replace('二', '两')}只`; if (o.jar && !jarFree(f)[o.jar]) return '没有了'; if (f.burn) return '术式熔断'; if (!summonSlots(f).length) return '周围无空位'; }
   if (o.uzu && !jarCount(jarFree(f))) return '肚子里是空的'; if (K.jar && o.n0 === '咒灵群' && jarCount(jarFree(f)) < 10) return '要有十只';
-  if (o.film) { const why = filmWhy(K, f, o); if (why) return why; }
+  if (o.film) { const why = filmWhy(K, f, o); if (why) return why; } else if (o.ar === 'frame' && K.film && FILM_IN.has(o.n0)) return '-';
   if (o.holy && !CURSED.has(u.id)) return foesUp(f).some(i => CURSED.has(f.foes[i].id)) ? '只对咒灵有用' : '-';
   if (o.join && (f.fused?.includes(o.join) || SK[o.join]?.fuse?.some(m => f.fused?.includes(m)))) return '嵌合掉了';
   if(o.returnIndex!==undefined&&f.burn)return '术式熔断';
@@ -1919,7 +1919,7 @@ function foeAct(K, f, i, to, log, fall) {
   // 你预定了一套动作的话，他这一招刚出手你就动了
   const cue=!fall&&filmCue(K,f,i,o,to,log);
   if(cue&&u.hp<=0){u.last=o.id;return}
-  if(cue?.froze){u.last=o.id;if(e)Object.assign(e,{n:'定格',d:'举到一半的手僵在了画格里，'+o.n+'没有放出来',k:'ward',t:8,x:[],hits:[],frozen:1});return done()}
+  if(cue?.froze){u.last=o.id;if(e)Object.assign(e,{n:'被定住',d:'手举到一半被定住了，'+o.n+'没有放出来',k:'ward',t:8,x:[],hits:[],frozen:1});return done()}
   if(!fall){
   if(isMeteor(o)||isVent(u,o)){
     const meteorWeight=weigh(K,f,i,o);
@@ -2158,7 +2158,7 @@ function flow(K, f, log) {
     const traceStart=log?.length, stood=f.film&&{at:f.cell,hp:f.hp};
     f.q.shift(); if (s === 'x') maulAct(K, f, log); else if (s === 'w') wildAct(K, f, log); else if (s[0] === 'p') palAct(K, f, +s.slice(1), log); else { const [a, b] = s.slice(1).split('>'); foeAct(K, f, +a, b, log); }
     if(wildTrace&&log.length>traceStart)log[traceStart].trace=wildTrace;
-    if(stood)filmNext(K,f,stood,log);
+    if(stood)filmAfter(K,f,stood,log);
     f.fate = '';
   }
   return -1;
@@ -2369,7 +2369,7 @@ function advise(K, f) {
     if(after>=gap||!K.mine.some(m=>contactMove(m)&&!m.cost)||K.mine.some(m=>m.base&&!contactMove(m)&&!block(K,f,m)))continue;
     consider(o.id,cloneF(f),.04);
   }
-  if (K.film && !f.burn && f.filmR !== f.r && apLeft(f) > 2 && !filmLater(K, f)) { const L = filmBest(K, f, 'n', filmSeats(f), apLeft(f) * FILM.per); if (L) { const key = 'fr:n:' + filmWrite(L); filmOn(K, key); if (K.on[key] && !block(K, f, K.on[key])) consider(key, cloneF(f)); } }
+  if (K.film && !f.burn && !f.film && !filmLater(K, f)) { const L = filmBest(K, f, 'n', filmSeats(f, K), apLeft(f) * FILM.per); if (L) { const key = filmId(L, filmQuick(K, f)); filmOn(K, key); if (K.on[key] && !block(K, f, K.on[key])) consider(key, cloneF(f)); } }
   for (const o of K.mine) for (const i of A.length > 1 && o.base && !reachAll(K, f, o) || o.zap || o.all ? A : [f.at]) {
     // 保留手动掩护。自动召唤只在至少一个敌人还会受伤时花点数。
     if(['k_hare','k_dog'].includes(o.join)&&A.every(j=>!adapted(f.foes[j],o.join==='k_hare'?'shadow:兔群':'shadow:犬牙')))continue;
@@ -2457,7 +2457,7 @@ function menu(c, K, f) {
     if(contactMove(o))tip.push(ap.walk&&area.kind!=='pulse'?'近身攻击，自动接近'+ap.walk+'格'+(ap.moveFee?'，已含再移动1点':''):'近身攻击');
     if(o.pull||o.n0==='苍')tip.push('向自己拉近一格，近身或受阻时不移动');
     if(o.n0==='赫')tip.push('击退一格，边缘或受阻时不移动');
-    const trick=[],next=[];if(DEED[o.n0||o.n]){const [a,b]=deedSay(DEED[o.n0||o.n],f.st,o.way);trick.push(a);if(b)next.push(b)}if(o.slam)trick.push('没有地方退就多砸三成');if(o.over)trick.push('把贴身的人扔到你身后那一格');if(o.behind)trick.push('打完落在对手身后那一格');if(o.feed)trick.push('对手'+feeds[o.feed][0]+'的时候重三成半');if(o.quirk0)tip.push(o.quirk0);trick.push(...knackSay(o, f.st));if(knackOf(o))next.push(...growNext(f.st,knackOf(o)));if(o.base&&!o.dom)next.push(...spanNext(f,o));
+    const trick=[],next=[];if(DEED[o.n0||o.n]){const [a,b]=deedSay(DEED[o.n0||o.n],f.st,o.way);trick.push(a);if(b)next.push(b)}if(o.slam)trick.push('没有地方退就多砸三成');if(o.over)trick.push('把贴身的人扔到你身后那一格');if(o.behind)trick.push('打完落在对手身后那一格');if(o.feed)trick.push('对手'+feeds[o.feed][0]+'的时候重三成半');if(o.quirk0)tip.push(o.quirk0);trick.push(...knackSay(o, f.st));if(knackOf(o))next.push(...growNext(f.st,knackOf(o)));if(o.film&&K.film){trick.push('先把接下来一秒里要做的动作一个一个排在胶片上，排好以后一口气做完。一秒有二十四帧，每用八帧花一点行动点，行动点够的话一轮可以排好几次');const q=filmMore(f.st);if(q)next.push(q);tip.push('现在'+filmNow(K.film))}if(o.base&&!o.dom)next.push(...spanNext(f,o));
     if (ap.charge) tip.push('本轮蓄力，下轮补足点数再点同一招。受到单次25%最大生命伤害或改用其他耗点招式会中断');
     if(SK[o.join])tip.push('每轮维持'+(inDen(f,'shadow')?0:shadowFee(K,{id:o.join,hun:o.join==='k_dog'&&(K.hun||f.hun)})*summonCount(K,f,o))+'咒力，嵌合暗翳庭内免费');
     if (o.recall) tip.push('每轮可收回一种式神，再次召唤仍需支付咒力和行动点');

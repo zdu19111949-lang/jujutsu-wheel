@@ -46,7 +46,7 @@ ArtFx.add('frame', K => {
       if (u < .22) { white(q.m ? .5 : .1); card(q.f[0], q.f[1], U * .5, U * .56, d * (i % 2 ? .1 : -.1), { al: 1 - u * 4, fill: 'rgba(255,255,255,.55)', rim: '#fff', lw: 4 }); } streak(q.f[0] + ox, q.f[1] + oy, U * 1.15 * big1, u, col, s + i * 5, q.m ? 22 : 11); boom(q.f[0] + ox, q.f[1] + oy, U * .5 * big1, u, col, s + i * 3); if (q.m) { ring(q.f[0], q.f[1], U * 2.2 * out(u), 9 * (1 - u), GOLD, 1 - u); shards(q.f[0], q.f[1], U * 1.6, u, [M, '#fff', GOLD], s + i, 16); } }
     mug(WHO, X, Y, r, { an, al: 1 - seg(p, .985, 1), rim: M });
     // 数到第几帧
-    let c = 0; for (const q of B) c += q.n * seg(p, q.i, q.j); c = floor(c + .001); const full = c >= 24, h = H * .062 * (full ? 1 + .35 * hump(p, last.i, last.j + .1) : 1); txt(String(c), W * .1, H * .245, h, full ? GOLD : '#EFFFF9', { al: env, rim: full ? '#7A5200' : '#1D6B57' }); txt('/24', W * .1 + h * (c > 9 ? .98 : .72), H * .25, h * .5, M, { al: env });
+    let c = 0; for (const q of B) c += q.n * seg(p, q.i, q.j); c = floor(c + .001); const full = c >= 24, h = H * .062 * (full ? 1 + .35 * hump(p, last.i, last.j + .1) : 1); const cx = W * .5 - h * .4, cy = H - bar - H * .05; txt(String(c), cx, cy, h, full ? GOLD : '#EFFFF9', { al: env, rim: full ? '#7A5200' : '#1D6B57' }); txt('/24', cx + h * (c > 9 ? .98 : .72), cy + H * .005, h * .5, M, { al: env });
   });
   // 定格：他整个人被封在一张胶片里，二十四格一格一格走完才碎
   def('still', 1050, .3, (a, b, p, x, s) => {

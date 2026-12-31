@@ -12,7 +12,7 @@
 | 一家术式的特效和领域 | src/fx/术式编号.js，一家一个文件，编号就是 src/data.js 里的 id。谁都会用的拳脚、兵器、护身在 src/fx/basic-*.js |
 | 特效公用的画笔、招名对照 | src/artfx.js · NAME、also 招名对照，GEAR、CRY 兵器，SELF、HELD 护身。接线在 src/ui.js · artShown、scene、stock |
 | 咒灵操术：收咒灵、放出来打、漩涡 | src/jar.js，平时怎么攒也在里面。咒灵的小像在 src/fx/imps.js |
-| 投射咒法：预定二十四帧 | src/film.js |
+| 投射咒法：排二十四帧 | src/film.js |
 | 挑咒灵的窗口、图鉴、排动作的界面 | src/picker.js |
 | 打斗动画和领域的底子 | src/fx.js、src/realm.js |
 | 头像 | pic/编号.webp，一人一张，256×256。换图直接换文件 |
