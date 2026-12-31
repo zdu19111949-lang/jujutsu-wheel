@@ -768,7 +768,7 @@ const restOf = c => c.st.rest && c.st.rest.at === c.st.i ? c.st.rest.y : 0;
 const yearOf = c => { for (let i = c.st.i; i >= 0; i--) if (YEAR[c.st.path[i]]) return YEAR[c.st.path[i]] + restOf(c); return 2086 + restOf(c); };
 // 每个节点具体是哪一年，用来算年纪。羂索的契约写的是许多年以后，算多过了十二年
 const WHEN = { nara1: 737, nara2: 752, heian1: 994, heian2: 997, heian3: 1000, edo1: 1605, edo2: 1612, edo3: 1625, meiji1: 1870, meiji2: 1890, birth: 1989.93, y90: 1991.3, y00: 2000.1, plasma: 2006.5, geto: 2007.7, y08: 2008.3, yuta: 2017.3, parade: 2017.98, finger: 2018.45, november: 2018.87, mahito: 2018.7, event: 2018.72, bridge: 2018.8, shibuya: 2018.83, culling: 2018.87, train: 2018.93, shinjuku: 2018.98, modulo1: 2086.3, modulo2: 2086.55, modulo3: 2086.8 };
-const whenOf = c => { const p = c.st.path; for (let i = c.st.i, more = 0; i >= 0; i--) { if (WHEN[p[i]]) return WHEN[p[i]] + more + restOf(c); more = 12; } return WHEN[p[0]]; };
+const whenOf = c => { if (c.st.rd?.day) return yearAt(c.st.rd.day); const p = c.st.path; for (let i = c.st.i, more = 0; i >= 0; i--) { if (WHEN[p[i]]) return WHEN[p[i]] + more + restOf(c); more = 12; } return WHEN[p[0]]; };
 const spanOf = c => { const p = c.st ? c.st.path : pathOf(c.era.id), L = p.filter(id => WHEN[id]); return Math.max(...L.map(id => WHEN[id])) - WHEN[L[0]] + (p.includes('pact') ? 12 : 0); };
 const laterEras = c => ERAS.filter(e => e.y > yearOf(c) + 1);
 // 宿傩赢了的世界没有后来的年代
@@ -851,7 +851,7 @@ function storyNext(c) {
   const own = pathStep(c); if (own) return own;
   const n = here(c), f = st.fight;
   switch (st.ph) {
-    case 'turn': return { key: 'turn', card: 1, title: '', ask: '', btn: st.woke ? '睁开眼睛' : st.i < 0 ? '开始剧情' : '下个节点', list: [{ id: 'go', n: '', w: 1, t: 5 }], put: () => { remember(c); enter(c); } };
+    case 'turn': return { key: 'turn', card: 1, title: '', ask: '', btn: st.woke ? '睁开眼睛' : st.i < 0 ? '开始剧情' : st.rd ? '往下走' : '下个节点', list: [{ id: 'go', n: '', w: 1, t: 5 }], put: () => { remember(c); enter(c); } };
     case 'cicada': return cicadaStep(c);
     case 'haggle': return { key: 'ev', title: '讨价还价', btn: '谈得怎么样', ms: .85, ask: '你提了三个条件，他正在考虑。', list: [
       { ...pactList(c).find(o => o.id === 'deal'), n: '谈成了', w: 52, t: 10 }, { ...pactList(c).find(o => o.id === 'sign'), n: '各退一步', w: 28, t: 6 }, { id: 'pass', n: '谈崩了', w: 20, t: 2, d: '他听完你的第三个条件，把契约折起来塞回袖子里，说还有别人排着队，转身就走了。' }], put: o => pact(c, o) };

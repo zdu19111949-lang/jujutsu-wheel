@@ -1,6 +1,6 @@
 // 平安夜六场空跑：站着不动、乱点、替我出招，看有没有错、几轮、盘长什么样
 const L=require('./load.cjs');const S=require('./simhero.cjs');
-const g=L(`({newFight,startFight,kit,menu,advise,doMove,qiActs,qiPan,qiAims,qiOver,fieldSteps,fieldUnits,QI,LAND,cellGap,rowOf,colOf,apLeft,revive,snap,startStory,storyNext,goOn,clamp,finish,seek,FOE,WHO,RTIME:TIME,mark})`);
+const g=L(`({newFight,startFight,kit,menu,advise,doMove,qiActs,qiPan,qiAims,qiOver,fieldSteps,fieldUnits,QI,LAND,cellGap,rowOf,colOf,apLeft,revive,snap,startStory,storyNext,goOn,clamp,finish,seek,FOE,WHO,mark})`);
 const EV={
  xm1:{foe:['oku'],gang:['okuarm','okuarm'],ally:['yuji','maki','nanami'],qs:{}},
  xm1b:{foe:['okubell'],ally:['yuji','maki','nanami'],qs:{at:'mid',ghosts:[{id:'haibara',nm:'灰原雄'}]}},
@@ -13,9 +13,9 @@ const EV={
  xm6:{foe:['gojo'],ally:['shoko','nanami','yuta'],qs:{}},
 };
 function open(seed,qi,o={}){
-  const h=S.hero(seed,o.era||'plasma',o.kind||'sorcerer'),c=g.revive(JSON.parse(JSON.stringify(h)));c.road=1;delete c.web;g.startStory(c);if(!g.RTIME.some(t=>t.id==='xmt'))g.RTIME.push({id:'xmt',node:'shinjuku',when:'2018 年 12 月 24 日',n:'新宿决战',y:2018});
+  const h=S.hero(seed,o.era||'plasma',o.kind||'sorcerer'),c=g.revive(JSON.parse(JSON.stringify(h)));c.road=1;delete c.web;g.startStory(c);
   if(o.lv!==undefined)for(const k of ['body','out','ctl','cap','eff','fight'])if(c.stats[k]!==0||o.lv)c.stats[k]=o.lv;g.finish(c);
-  const st=c.st;st.rd.ch='xmt';st.path=['shinjuku'];st.i=0;st.ch=[{id:'shinjuku',date:'',n:'平安夜',p:[]}];st.hard=o.hard||0;st.ev={id:'x_'+qi,kill:1,big:1,road:1,mates:3,n:'',...JSON.parse(JSON.stringify(EV[qi])),qi:EV[qi].of||qi};g.startFight(c,EV[qi].foe[0]);return c;
+  const st=c.st;st.rd.day=qi==='gate06'?13315:17889;st.rd.at=['~board'];st.rd.big='';st.path=['shinjuku'];st.i=0;st.ch=[{id:'shinjuku',date:'',n:'新宿决战',p:[]}];st.hard=o.hard||0;st.ev={id:'x_'+qi,kill:1,big:1,road:1,mates:3,n:'',...JSON.parse(JSON.stringify(EV[qi])),qi:EV[qi].of||qi};g.startFight(c,EV[qi].foe[0]);return c;
 }
 module.exports={g,open,EV,S};
 function run(c,mode,seed){const f=()=>c.st.fight;let n=0,r=seed*7919%2147483647;const R=()=>(r=r*16807%2147483647)/2147483647;const err=[];

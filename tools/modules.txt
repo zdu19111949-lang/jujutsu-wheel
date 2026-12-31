@@ -37,8 +37,10 @@ qi.js 2
 xmas.js 2
 boards.js 2
 fight.js 2
+mind.js 2
+ln-world.js 2
+ln-root.js 2
 road.js 2
-ln-time.js 2
 ln-day.js 2
 ln-geto.js 2
 ln-sukuna.js 2

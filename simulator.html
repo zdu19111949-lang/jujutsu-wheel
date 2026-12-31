@@ -8811,7 +8811,7 @@ const restOf = c => c.st.rest && c.st.rest.at === c.st.i ? c.st.rest.y : 0;
 const yearOf = c => { for (let i = c.st.i; i >= 0; i--) if (YEAR[c.st.path[i]]) return YEAR[c.st.path[i]] + restOf(c); return 2086 + restOf(c); };
 // 每个节点具体是哪一年，用来算年纪。羂索的契约写的是许多年以后，算多过了十二年
 const WHEN = { nara1: 737, nara2: 752, heian1: 994, heian2: 997, heian3: 1000, edo1: 1605, edo2: 1612, edo3: 1625, meiji1: 1870, meiji2: 1890, birth: 1989.93, y90: 1991.3, y00: 2000.1, plasma: 2006.5, geto: 2007.7, y08: 2008.3, yuta: 2017.3, parade: 2017.98, finger: 2018.45, november: 2018.87, mahito: 2018.7, event: 2018.72, bridge: 2018.8, shibuya: 2018.83, culling: 2018.87, train: 2018.93, shinjuku: 2018.98, modulo1: 2086.3, modulo2: 2086.55, modulo3: 2086.8 };
-const whenOf = c => { const p = c.st.path; for (let i = c.st.i, more = 0; i >= 0; i--) { if (WHEN[p[i]]) return WHEN[p[i]] + more + restOf(c); more = 12; } return WHEN[p[0]]; };
+const whenOf = c => { if (c.st.rd?.day) return yearAt(c.st.rd.day); const p = c.st.path; for (let i = c.st.i, more = 0; i >= 0; i--) { if (WHEN[p[i]]) return WHEN[p[i]] + more + restOf(c); more = 12; } return WHEN[p[0]]; };
 const spanOf = c => { const p = c.st ? c.st.path : pathOf(c.era.id), L = p.filter(id => WHEN[id]); return Math.max(...L.map(id => WHEN[id])) - WHEN[L[0]] + (p.includes('pact') ? 12 : 0); };
 const laterEras = c => ERAS.filter(e => e.y > yearOf(c) + 1);
 // 宿傩赢了的世界没有后来的年代
@@ -8895,7 +8895,7 @@ function storyNext(c) {
   const own = pathStep(c); if (own) return own;
   const n = here(c), f = st.fight;
   switch (st.ph) {
-    case 'turn': return { key: 'turn', card: 1, title: '', ask: '', btn: st.woke ? '睁开眼睛' : st.i < 0 ? '开始剧情' : '下个节点', list: [{ id: 'go', n: '', w: 1, t: 5 }], put: () => { remember(c); enter(c); } };
+    case 'turn': return { key: 'turn', card: 1, title: '', ask: '', btn: st.woke ? '睁开眼睛' : st.i < 0 ? '开始剧情' : st.rd ? '往下走' : '下个节点', list: [{ id: 'go', n: '', w: 1, t: 5 }], put: () => { remember(c); enter(c); } };
     case 'cicada': return cicadaStep(c);
     case 'haggle': return { key: 'ev', title: '讨价还价', btn: '谈得怎么样', ms: .85, ask: '你提了三个条件，他正在考虑。', list: [
       { ...pactList(c).find(o => o.id === 'deal'), n: '谈成了', w: 52, t: 10 }, { ...pactList(c).find(o => o.id === 'sign'), n: '各退一步', w: 28, t: 6 }, { id: 'pass', n: '谈崩了', w: 20, t: 2, d: '他听完你的第三个条件，把契约折起来塞回袖子里，说还有别人排着队，转身就走了。' }], put: o => pact(c, o) };
@@ -9750,7 +9750,7 @@ const QI = {}, qiOf = f => f?.qi ? QI[f.qi] : null, cellAt = (x, y) => y * 6 + x
 const landCells = (f, k) => Object.keys(f.land || {}).filter(i => f.land[i] === k).map(Number), wardOf = (f, id) => f.kids?.find(k => k.id === id && !k.gone);
 // 开打以前把图铺好。手数和血量还用原来那一套
 function qiLay(c, f, e) {
-  const Q = QI[e.qi]; if (!Q) return f; Object.assign(f, { qi: e.qi, rows: Q.rows || 6, qs: { ...(e.qs || {}) }, hard: c.st.hard || 0, back: 3 }); layBoard(f);
+  const Q = QI[e.qi]; if (!Q) { if (c.st.rd && c.st.hard) { f.hard = 1; for (const u of f.foes) { u.hpM = Math.round(u.hpM * 1.3); u.hp = u.hpM; u.F += .8; } } return f; } Object.assign(f, { qi: e.qi, rows: Q.rows || 6, qs: { ...(e.qs || {}) }, hard: c.st.hard || 0, back: 3 }); layBoard(f);
   f.land = { ...(typeof Q.land === 'function' ? Q.land(f, c) : Q.land) }; f.kids = (typeof Q.kids === 'function' ? Q.kids(f, c) : Q.kids || []).map(k => ({ hp: 1, hpM: 1, nm: WHO[k.id]?.n || k.nm, ...k }));
   f.mine = c.power; if (Q.foe) f.foes.forEach(u => u.m = 1); f.cell = Q.me; f.foes.forEach((u, i) => { u.cell = Q.stand?.[i] ?? u.cell; }); f.pals.forEach((u, i) => { u.cell = Q.pal?.[i] ?? u.cell; }); Q.open?.(f, c); settleCells(f); return f;
 }
@@ -10099,7 +10099,7 @@ QI.xm5 = { ...XM, n: '新宿大十字路口', short: '他在等你动手', scene
   land: () => ({}),
   open(f, c) {
     f.lost = { dom: 0, hand: 0, heal: 0 }; f.known = Object.entries(c.apPractice || {}).filter(([k]) => /^[mbw]?\w+$/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]); Object.assign(f.qs, { beat: 0, bolt: 0, sat: 0, fooled: 0 });
-    f.foes.forEach((u, i) => { u.hpM = Math.round(value(c, 'rush', 1) * 9); u.hp = u.hpM; u.F = Math.max(u.F, f.mine - 1); if (i) xmHide(u); });
+    f.foes.forEach((u, i) => { u.hpM = Math.round(value(c, 'rush', 1) * (f.hard ? 18 : 13)); u.hp = u.hpM; u.F = Math.max(u.F, f.mine - 1); if (i) xmHide(u); });
   },
   left: f => f.foes.filter(u => !u.done).length,
   aim(f, i) { const u = f.foes[i], P = XM_KING[u.id]; return P ? P.aim(f, u, QI.xm5.left(f) < 2) : null; },
@@ -10127,13 +10127,13 @@ function xmTook(f, u, got, log) { u.done = 1; if (got === 'hand') f.lost.hand++;
 
 /* ---------- 五条悟 ---------- */
 // 打不过，也走不近。五轮之内把一句话送到他跟前。苍会把一整列拽过去，弱的人正好借他的手
-QI.xm6 = { ...XM, n: '下着雪的空街', short: '他挡在灵车前头', scene: 'snow', turns: 5, goal: '五轮之内走到他跟前，把那句话说出来', me: cellAt(2, 7), pal: [cellAt(1, 6), cellAt(4, 6), cellAt(3, 7)], stand: [cellAt(2, 2)],
-  land: () => ({ [cellAt(2, 0)]: 'E', [cellAt(3, 0)]: 'E', [cellAt(0, 4)]: 'P', [cellAt(5, 4)]: 'P' }), open: f => { Object.assign(f.qs, { said: 0, hit: 0 }); f.foes[0].wall = 1; },
+QI.xm6 = { ...XM, n: '下着雪的空街', short: '他要从这条街走过去', scene: 'snow', turns: 5, goal: '五轮之内走到他跟前，把那句话说出来', me: cellAt(2, 7), pal: [cellAt(1, 6), cellAt(4, 6), cellAt(3, 7)], stand: [cellAt(2, 2)],
+  land: () => ({ [cellAt(0, 4)]: 'P', [cellAt(5, 4)]: 'P' }), open: f => { Object.assign(f.qs, { said: 0, hit: 0 }); f.foes[0].wall = 1; },
   // 两格以里自己走不进去，得一步一步往前挤。家入硝子不受拦
   deny: (f, u) => u.id === 'shoko' || f.qs.open === f.r || !(u === f || f.pals.includes(u)) ? [] : ringCells(f.foes[0].cell, 2).filter(i => i !== u.cell),
   palTurn(K, f, i, log) { const p = f.pals[i]; if (p.hp <= 0 || p.off) return true; p.movedRound = undefined; return true; },
   aim(f) {
-    const u = f.foes[0], Q = f.qs; if (Q.guard === f.r) return { sign: 'idle', n: '护着灵车', d: '伸手按在灵车上，把你那一下挡了回去，这一轮没有顾上别人', cells: [], k: 'ward', t: 9 };
+    const u = f.foes[0], Q = f.qs; if (Q.guard === f.r) return { sign: 'idle', n: '看着你', d: '偏过头看着你，你那一下停在他身前一寸的地方，这一轮他没有顾上别人', cells: [], k: 'ward', t: 9 };
     if (f.r > 4) return { sign: 'pray', n: '无量空处', d: '合上了手掌，雪停在了半空', cells: battleTiles.slice(), k: 'dom', t: 13, end: 1 };
     const C = [0, 1, 2, 3, 4, 5].map(x => colCells(x, 2, 7)), A = packed(f, C)[0];
     if (f.r % 3 === 1) return { sign: 'open', n: '苍', d: '张开五指往回一收，那一整列的人连着地上的雪一起飞了过去', cells: A.C, v: .07, thru: 1, k: 'pull', t: 12, after(K, f, E) { for (const t of oursOf(f).filter(q => colOf(q.u.cell) === colOf(A.C[0])).sort((a, b) => rowOf(a.u.cell) - rowOf(b.u.cell))) { const n = shove(f, t.u, 0, -1, 3); if (n) E.x.push((t.me ? '你' : t.u.nm) + `被拽过去${'零一两三'[n]}格`); } } };
@@ -10143,13 +10143,13 @@ QI.xm6 = { ...XM, n: '下着雪的空街', short: '他挡在灵车前头', scene
   foe(K, f, i, log) { const A = QI.xm6.aim(f); strike(K, f, 0, A, log); if (A?.end) f.qs.end = 1; return true; },
   acts(f) {
     const u = f.foes[0], g = cellGap(f.cell, u.cell), near = adjacentTiles(f.cell), L = [], sh = f.pals.find(p => p.id === 'shoko' && p.hp > 0 && cellGap(p.cell, u.cell) < 2), go = g > 1 && g < 4 ? near.filter(i => cellGap(i, u.cell) === g - 1 && !taken(f).has(i)) : [];
-    if (g < 2 || sh) L.push({ id: 'say', n: '把那句话说出来', d: '那天你蹲下来跟夏油杰说了一句话，你问问车里那个人答不答得上来', fee: 2, k: 'ward', t: 13, run(K, f) { f.qs.said = 1; return (sh && g > 1 ? '家入硝子站在他面前，替你把话说了。' : '') + '他的手停住了。他回过头，看着车窗里那张脸，问，杰，那天我跟你说了什么'; } });
+    if (g < 2 || sh) L.push({ id: 'say', n: '把那句话说出来', d: '夏油杰临死前跟你说的那句话，你一直没有机会告诉他', fee: 2, k: 'ward', t: 13, run(K, f) { f.qs.said = 1; return (sh && g > 1 ? '家入硝子走到他面前，把那句话替你说了。' : '你把那句话说了。') + '他抬起来的手停在半空，雪一片一片落在他手背上，没有再滑开'; } });
     if (go.length) L.push({ id: 'press', n: '往前挤一步', d: '越靠近他走得越慢', fee: g > 2 ? 2 : 4, cells: go, k: 'ward', t: 9, run(K, f, cell) { f.cell = cell; return g > 2 ? '你顶着看不见的东西往前挤了一步，鞋底在雪地上打滑' : '你把整个人都压了上去，一寸一寸往前蹭，鼻尖快要碰到他了'; } });
-    if (rowOf(f.cell) < 6 && f.mine > 6 || near.some(i => f.land[i] === 'E')) L.push({ id: 'car', n: '打灵车', d: '他得伸手去护着车，这一轮顾不上你们，不过他会更认真', fee: 3, k: 'hit', t: 11, run(K, f) { f.qs.guard = f.r; f.qs.hit++; return '你朝灵车打了过去'; } });
+    if (rowOf(f.cell) < 6 && f.mine > 6) L.push({ id: 'draw', n: '朝他动手', d: '他得分心接你这一下，这一轮顾不上别人，不过他会更认真', fee: 3, k: 'hit', t: 11, run(K, f) { f.qs.guard = f.r; f.qs.hit++; return '你抬手朝他打了过去，那一下在他身前一寸停住了'; } });
     return [...L, ...leadAct(f, near)];
   },
   over: f => f.hp <= 0 || f.qs.end ? -1 : f.qs.said ? 1 : f.r > 5 ? -1 : 0,
-  pan: f => slots([{ id: 'door', n: '回手按住车门', k: 3 + (f.qs.lie ? 3 : 0) + (f.qs.said ? 2 : 0), t: 13 }, { id: 'name', n: '叫了一声杰', k: 3, t: 11 }, { id: 'deaf', n: '当没听见', k: 3, t: 4, rest: 1 }, { id: 'hand', n: '朝你抬起手', k: 3 + f.qs.hit - (f.qs.said ? 1 : 0), t: 1, bad: 1 }]),
+  pan: f => slots([{ id: 'stop', n: '他把手放下了', k: 3 + (f.qs.kind || 0) + (f.qs.said ? 2 : 0), t: 13 }, { id: 'name', n: '叫了一声杰', k: 3, t: 11 }, { id: 'deaf', n: '当没听见', k: 3, t: 4, rest: 1 }, { id: 'hand', n: '朝你抬起手', k: 3 + f.qs.hit - (f.qs.said ? 1 : 0), t: 1, bad: 1 }]),
   lean: f => f.qs.said ? 1 : -.16 * Math.min(cellGap(f.cell, f.foes[0].cell), ...f.pals.filter(p => p.id === 'shoko' && p.hp > 0).map(p => cellGap(p.cell, f.foes[0].cell) + .5)),
 };
 </script>
@@ -12802,14 +12802,200 @@ const boutList = c => { const f = c.st.fight, a = f.ask; if (a.k === 'qi') retur
 const boutAsk = c => { const f = c.st.fight, a = f.ask; return a.k === 'qi' ? a.say || '' : a.k === 'maul' ? '这一掌，你能扛住吗？' : a.k === 'bane' ? `退魔之剑砍在${a.on}身上，要看这一刀能灌进去多少正能量。` : `你和${f.foes[a.i].nm}的领域撞在了一起，转盘停在谁那边就算谁赢。`; };
 </script>
 <script>
+/* mind.js */
+// 推线的人怎么想。WISH 他要什么，世界 W 里写着他手里有什么，W.lie 写着他信了什么假话。下一步干什么是拿这三样现找的，没有单子
+// PLOT 是他们能干的事，WORDS 是写给这些事的字。写法见 docs/road.md
+const WISH = {}, PLOT = {}, WORDS = {};
+const dayNo = s => Math.round(Date.UTC(+s.slice(0, 4), s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5), dayStr = n => new Date(n * 864e5).toISOString().slice(0, 10), yearAt = n => 1970 + n / 365.2425;
+const dayCN = (n, y) => { const [a, b, d] = dayStr(n).split('-').map(Number); return `${y ? a + ' 年 ' : ''}${b} 月 ${d} 日`; };
+// 条件：值要一样，数组是哪个都行，'!x' 是只要不是它，{ min, max } 比大小，函数自己说
+const meets = (V, q) => typeof q === 'function' ? !!q(V) : Object.entries(q || {}).every(([k, v]) => { const x = V[k]; return Array.isArray(v) ? v.includes(x) : typeof v === 'string' && v[0] === '!' ? x !== v.slice(1) : v && typeof v === 'object' ? (v.min === undefined || x >= v.min) && (v.max === undefined || x <= v.max) : x === v; });
+// 改世界：'+3' '-1' 是加减，别的直接换成新的
+const setOf_ = (V, set) => { const o = {}; for (const k in set || {}) { const v = set[k]; o[k] = typeof v === 'string' && /^[+-]\d+$/.test(v) ? (V[k] || 0) + +v : v; } return o; };
+const viewOf = (W, who) => W.lie?.[who] ? { ...W, ...W.lie[who] } : W;
+// 这件事最早哪天办得成
+const plotDay = (p, now) => { if (p.on) { const d = dayNo(p.on); return d >= now ? d : null; } const [a, b] = p.win || ['2006-01-01', '2018-12-23'], d = Math.max(now + (p.lead ?? 5), dayNo(a)); return d <= dayNo(b) ? d : null; };
+const outOf = (p, W, me) => { let b = null, m = -1; for (const o of p.out) { const k = (o.if && !o.if(W, me)) ? 0 : typeof o.k === 'function' ? o.k(W, me) : o.k ?? 1; if (k > m) { m = k; b = o; } } return b; };
+// 为了他最看重的那样东西，找一串加起来最省力的事。头一样怎么都办不成，才去想第二样
+function planOf(W, who, now, salt) {
+  const M = WISH[who], V0 = viewOf(W, who); if (M.live && !M.live(V0)) return null;
+  const A = Object.values(PLOT).filter(p => p.by === who && !W.done[p.id] && !W.tried[p.id]), want = typeof M.want === 'function' ? M.want(V0) : M.want;
+  const cost = (p, V) => (typeof p.cost === 'function' ? p.cost(V) : p.cost ?? 1) * (salt ? 1 + .3 * (hash(salt + p.id) % 100) / 100 : 1);
+  for (const g of want) {
+    if (g.ok(V0)) continue; let best = null, n = 0;
+    (function go(V, day, left, sum, path) {
+      if (best && sum >= best.sum || ++n > 6000) return; if (g.ok(V)) { best = { sum, path: path.slice(), n: g.n }; return; } if (path.length > 7) return;
+      for (const p of left) { const d = plotDay(p, day); if (d === null || !meets(V, p.need)) continue; path.push({ id: p.id, on: d }); go({ ...V, ...setOf_(V, p.aim || p.out[0].set) }, d, left.filter(q => q !== p), sum + cost(p, V), path); path.pop(); }
+    })(V0, now, A, 0, []);
+    if (best) return best;
+  }
+  return null;
+}
+// 眼下每个人打定的主意。主意没有变，日子也不变
+function mindAll(W, now, old = {}) {
+  const N = {}, keep = (k, id, on) => { N[k] = { id, on: old[k]?.id === id && old[k].on >= now ? old[k].on : on }; }, salt = W.far ? (W.seed || 1) + '|' : '';
+  for (const who in WISH) { const p = planOf(W, who, now, salt); if (p) { keep(who, p.path[0].id, p.path[0].on); N[who].path = p.path.map(x => x.id); } }
+  for (const p of Object.values(PLOT)) if (p.by === 'sky' && !p.last && !W.done[p.id] && !W.tried[p.id] && meets(W, p.need)) { const d = plotDay(p, now); if (d !== null || old['sky:' + p.id]?.on >= now) keep('sky:' + p.id, p.id, d ?? old['sky:' + p.id].on); }
+  return N;
+}
+const mindNext = (N, end) => Object.entries(N).map(([k, x]) => ({ ...x, by: k })).filter(x => x.on < end && !PLOT[x.id].last).sort((a, b) => a.on - b.on || PLOT[a.id].at0 - PLOT[b.id].at0)[0] || null;
+function worldSet(W, set, day) { const o = setOf_(W, set); for (const k in o) { if (o[k] === 'dead' && W[k] !== 'dead') W.dead[k] = Math.floor(yearAt(day)); W[k] = o[k]; } }
+const worldLie = (W, lie) => { for (const w in lie || {}) W.lie[w] = { ...W.lie[w], ...lie[w] }; }, worldTell = (W, who) => { for (const w of [who].flat()) delete W.lie[w]; }, worldKnow = (W, know) => { for (const w in know || {}) for (const k of know[w]) if (W.lie[w]) delete W.lie[w][k]; };
+// 一件事出了结果
+function plotDone(W, p, id, day, me) {
+  const o = p.out.find(x => x.id === id) || p.out[0]; W.done[p.id] = o.id; worldSet(W, o.set, day); worldLie(W, o.lie); worldKnow(W, o.know); o.f?.(W, me); if (o.id !== p.out[0].id || !p.book) W.far++;
+  const of = p.of || WISH[p.by]?.of; return { o, of };
+}
+// 到了日子，条件其实对不上：他信的是假话。这件事办不成，他知道真的了
+function plotMiss(W, p, day, me) { W.tried[p.id] = 1; const L = W.lie[p.by]; if (L) for (const k of Object.keys(typeof p.need === 'object' ? p.need : L)) delete L[k]; if (p.miss) { worldSet(W, p.miss.set, day); p.miss.f?.(W, me); } W.far++; }
+// 单子里不用自己写 id。WORDS 里的字并进 PLOT，out 按 id 并，WORDS.x.far 就是头一条的 far
+function mindInit() {
+  if (mindInit.did) return; mindInit.did = 1; for (const X of [WISH, PLOT, EV]) for (const k in X) X[k].id = k; let n = 0; for (const k in PLOT) PLOT[k].at0 = n++;
+  for (const k in WORDS) { const p = PLOT[k], w = WORDS[k]; if (!p) continue; for (const f in w) if (f === 'far') p.out[0].far ||= w.far; else if (f !== 'out') p[f] = w[f]; const O = Array.isArray(w.out) ? Object.fromEntries(w.out.map(o => [o.id, o])) : w.out || {}; for (const id in O) { const o = p.out.find(x => x.id === id); if (o) Object.assign(o, O[id]); else p.out.push({ id, ...O[id] }); } }
+}
+const newWorld = seed => ({ ...JSON.parse(JSON.stringify(W0)), fame: 0, far: 0, seed, dead: {}, done: {}, tried: {}, lie: JSON.parse(JSON.stringify(LIE0)) });
+// 没有玩家，从 a 空跑到 b。古代和前面没赶上的年头都这么过
+function worldRun(W, a, b, plan = {}, tell) {
+  mindInit(); let day = a; for (let n = 0; n < 200; n++) { plan = mindAll(W, day, plan); const x = mindNext(plan, b); if (!x) break; day = x.on; const p = PLOT[x.id]; if (!meets(W, p.need)) { plotMiss(W, p, day, null); tell?.(day, p, null); continue; } const { o } = plotDone(W, p, outOf(p, W, null).id, day, null); tell?.(day, p, o); }
+  return plan;
+}
+</script>
+<script>
+/* ln-world.js */
+// 2006 年 6 月 1 日的世界。每个名字是一件事实，后面写着能有哪几种值。要加名字先加在这里
+const W0 = {
+  // 人还在不在，在哪儿。写成 'dead' 就是死了
+  riko: 'live',      // 天内理子：live 还没换身子，free 活着没走进去，in 走进去跟天元合了，dead
+  toji: 'live',      // 伏黑甚尔：live，dead
+  gojo: 'live',      // 五条悟：live 在高专，gone 离开高专被通缉，sealed 关在狱门疆里，dead
+  geto: 'school',    // 夏油杰：school 高专学生，stay 没有走、留在高专，out 走了当诅咒师，hide 让人放走了藏着，dead
+  haibara: 'live',   // 灰原雄：live，dead
+  twins: 'cage',     // 枷场姐妹：cage 关在村里，geto 跟着夏油杰，safe 让别人带走了，dead
+  shoko: 'live', yaga: 'live', nanami: 'live', utahime: 'live', meimei: 'live',
+  yuki: 'live',      // 九十九由基
+  yuta: 'home',      // 乙骨忧太：home 还在普通学校，school 高专，abroad 出国，dead
+  maki: 'live', mai: 'live', toge: 'live', // 狗卷棘还能是 hurt 少了一只手
+  panda: 'live',
+  naobito: 'live', naoya: 'live', ogi: 'live', // naoya 还能是 curse 变成了咒灵
+  megumi: 'live',    // 伏黑惠：live，dead，sukuna 身子让宿傩占了
+  tsumiki: 'sleep',  // 伏黑津美纪：sleep 叫不醒，awake 醒了，dead
+  yuji: 'plain',     // 虎杖悠仁：plain 普通学生，vessel 吞了手指，student 进了高专，dead
+  nobara: 'live',    // 钉崎野蔷薇：live，down 涩谷以后一直没有醒，dead
+  mecha: 'live', junpei: 'live',
+  higuruma: 'live', hakari: 'live', takaba: 'live', kurusu: 'live', kashimo: 'none', // none 还没有醒过来
+  jogo: 'live', hanami: 'live', dagon: 'live', // 漏瑚、花御、陀艮：live，dead
+  mahito: 'none',    // 真人：none 还没有生出来，live，dead，ken 让羂索收走了
+  choso: 'jar',      // 胀相：jar 还在瓶子里，live，dead
+
+  // 东西和身子在谁手里
+  tengen: 'due',     // 天元：due 该换身子了，new 换成了，odd 没有换成变了样，ken 让羂索拿走了，sukuna 归宿傩了
+  body_geto: '',     // 夏油杰的尸首：'' 没有，left 没人处理，ash 烧了，shoko 交给硝子，grave 埋了，ken 羂索穿着
+  body_ken: 'kaori', // 羂索身上穿的是谁：kaori 虎杖香织，geto 夏油杰，riko 天内理子，yuki 九十九由基，别的写人名
+  seal: 'ken',       // 狱门疆在谁手里：ken，school，lost
+  spear: 'toji',     // 天逆鉾：toji，gojo，gone 毁了，me 在玩家手里
+  rika: 'yuta',      // 里香：yuta 跟着乙骨，gone 走了，geto 让夏油杰抢走了
+  womb: 'school',    // 九相图：school 高专忌库，ken 羂索
+  loose: 14,         // 散在外头的宿傩手指，六根在高专
+  inside: 0,         // 宿傩已经吃回去几根
+  gang: '',          // 漏瑚他们跟谁搭伙：'' 自己过，ken 羂索
+
+  // 人心里
+  load: 1,           // 夏油杰心里压着多少，到 8 就撑不住了
+  pact: 0,           // 虎杖跟宿傩立没立那个束缚
+  known: 0,          // 普通人知道咒灵的事知道多少：0 都市传说，1 有人信，2 半个日本亲眼看见，3 全知道了
+  gov: 'whole',      // 总监部：whole，gone 高层死光了
+  zenin: 'whole',    // 禅院家：whole，gone
+  gojo_house: 'whole',
+
+  // 大事
+  rikad: 0,          // 里香作没作过祟
+  shibuya: '',       // 涩谷：'' 没有打，done 打过了
+  cull: '',          // 死灭回游：'' 没有开，on 开了，off 停了
+  date24: 0,         // 五条悟跟宿傩约没约 12 月 24 日
+  merge: 0,          // 羂索的事成没成
+  war: 0,            // 夏油杰宣没宣战
+  tested: 0,         // 漏瑚试没试过五条悟
+  told: 0,           // 天元跟高专的人讲没讲羂索要干什么
+};
+// 一开头谁以为什么。羂索早就料到会生出一只专学人心的咒灵，照着它在来盘算
+const LIE0 = { ken: { mahito: 'live' } };
+</script>
+<script>
+/* ln-root.js */
+// 原作的根。没有人动过的时候，这些人从 2006 年 6 月自己跑到 2018 年 12 月 24 日，跑出来就是原作（node tools/canon.cjs 对答案）
+// 这里只有谁要什么、每件事靠什么条件、结果改什么世界。字写在各条线的 WORDS 里
+Object.assign(WISH, {
+  toji: { n: '伏黑甚尔', of: 'geto', live: V => V.toji === 'live', want: [{ n: '三千万', ok: V => V.riko === 'dead' }] },
+  geto: { n: '夏油杰', of: 'geto', live: V => V.geto !== 'dead', want: V => V.geto === 'out' ? [{ n: '只剩术师的世界，先要里香', ok: v => v.rika === 'geto' }] : [] },
+  gojo: { n: '五条悟', of: 'geto', live: V => V.gojo === 'live', want: V => [{ n: '领乙骨进高专', ok: v => v.yuta !== 'home' }, { n: '保下虎杖', ok: v => v.yuji !== 'vessel' }, ...(V.megumi === 'sukuna' ? [{ n: '跟宿傩打一场', ok: v => v.date24 === 1 }] : []), ...(V.yaga === 'dead' ? [{ n: '把上头那些老头杀干净', ok: v => v.gov === 'gone' }] : [])] },
+  ken: { n: '羂索', of: 'ken', want: [{ n: '一亿人跟天元合到一起', ok: V => V.merge === 1 }] },
+  jogo: { n: '漏瑚', of: 'volcano', live: V => V.jogo === 'live', want: [{ n: '试试五条悟有多厉害', ok: V => V.tested === 1 }] },
+  mahito: { n: '真人', of: 'volcano', live: V => V.mahito === 'live', want: [{ n: '弄明白人的魂', ok: V => V.junpei === 'dead' }] },
+  sukuna: { n: '宿傩', of: 'sukuna', live: V => V.inside > 0 && V.yuji !== 'dead', want: [{ n: '一副合心意的身子', ok: V => V.megumi === 'sukuna' }] },
+  uraume: { n: '里梅', of: 'sukuna', want: V => V.megumi === 'sukuna' ? [{ n: '把宿傩养回全盛', ok: v => v.inside >= 19 }] : [] },
+  gov: { n: '总监部', of: 'gov', live: V => V.gov === 'whole', want: V => V.gojo === 'sealed' ? [{ n: '除掉夜蛾', ok: v => v.yaga === 'dead' }, { n: '杀了虎杖', ok: v => v.yuji === 'dead' }] : [] },
+  ogi: { n: '禅院扇', of: 'zenin', live: V => V.ogi === 'live' && V.zenin === 'whole', want: V => V.naobito === 'dead' ? [{ n: '拿两个女儿换自己的位子', ok: v => v.mai === 'dead' }] : [] },
+  tengen: { n: '天元', of: 'tengen', live: V => V.tengen === 'odd', want: V => V.cull === 'on' ? [{ n: '找人守着自己', ok: v => v.told === 1 }] : [] },
+  side: { n: '高专剩下的人', of: 'rika', want: V => V.gojo === 'sealed' ? [{ n: '把五条悟放出来', ok: v => v.gojo !== 'sealed' }] : [] },
+});
+const book = (set, k = 8) => [{ id: 'book', k, set }];
+Object.assign(PLOT, {
+  // 2006 年
+  star: { by: 'toji', book: 1, n: '三千万', on: '2006-06-16', need: { riko: 'live', toji: 'live', tengen: 'due' }, out: book({ riko: 'dead', toji: 'dead', spear: 'gone', tengen: 'odd', load: '+3' }) },
+  clap: { by: 'sky', of: 'geto', book: 1, n: '一百个鼓掌的人', on: '2006-06-16', need: { riko: 'dead', geto: 'school', gojo: 'live' }, out: book({ load: '+1' }) },
+  // 2007 年
+  yuki07: { by: 'sky', of: 'geto', book: 1, n: '九十九由基来串门', on: '2007-08-05', need: { geto: 'school', yuki: 'live', riko: 'dead' }, out: book({ load: '+1' }) },
+  haibara: { by: 'sky', of: 'geto', book: 1, n: '灰原雄没有回来', on: '2007-08-12', need: { haibara: 'live' }, out: book({ haibara: 'dead', load: '+2' }) },
+  village: { by: 'sky', of: 'geto', book: 1, n: '村子', on: '2007-09-10', need: { geto: 'school', twins: 'cage' }, out: [{ id: 'book', k: W => W.load >= 7 ? 9 : 2, set: { geto: 'out', twins: 'geto' } }, { id: 'hold', n: '他忍住了', k: W => W.load >= 7 ? 1 : 8, set: { twins: 'safe', load: '+1' } }] },
+  street: { by: 'sky', of: 'geto', book: 1, n: '新宿街头', on: '2007-09-20', need: { geto: 'out', gojo: 'live' }, out: book({}) },
+  // 2016 到 2017 年
+  rikad: { by: 'sky', of: 'rika', book: 1, n: '柜子里的四个人', on: '2016-11-20', need: { yuta: 'home', rika: 'yuta' }, out: book({ rikad: 1 }) },
+  yuta_in: { by: 'gojo', of: 'rika', book: 1, n: '转学生', on: '2017-04-03', need: { gojo: 'live', yuta: 'home', rikad: 1 }, out: book({ yuta: 'school' }) },
+  declare: { by: 'geto', book: 1, n: '他回来宣战', on: '2017-12-08', need: { geto: 'out', yuta: 'school', rika: 'yuta' }, out: book({ war: 1 }) },
+  parade: { by: 'geto', book: 1, n: '百鬼夜行', on: '2017-12-24', need: { geto: 'out', war: 1, rika: 'yuta', yuta: 'school' }, aim: { rika: 'geto' }, out: book({ geto: 'dead', body_geto: 'left', rika: 'gone', yuta: 'abroad' }) },
+  body: { by: 'ken', book: 1, n: '有人来收尸', win: ['2017-12-24', '2018-09-01'], lead: 0, need: { body_geto: 'left' }, out: book({ body_geto: 'ken', body_ken: 'geto' }) },
+  // 2018 年
+  born: { by: 'sky', of: 'volcano', book: 1, n: '真人生出来了', on: '2018-03-25', need: { mahito: 'none' }, out: [{ id: 'book', k: 8, set: { mahito: 'live' }, know: { ken: ['mahito'] } }] },
+  gang: { by: 'ken', book: 1, n: '搭伙', win: ['2018-04-01', '2018-09-10'], need: { body_ken: 'geto', jogo: 'live', gang: '' }, out: book({ gang: 'ken' }) },
+  finger: { by: 'sky', of: 'sukuna', book: 1, n: '他把手指吞了', on: '2018-06-05', need: { yuji: 'plain', megumi: 'live', loose: { min: 1 } }, out: book({ yuji: 'vessel', inside: 2, loose: '-1' }) },
+  sentence: { by: 'gojo', of: 'gov', book: 1, n: '死刑，缓着', on: '2018-06-07', need: { gojo: 'live', yuji: 'vessel' }, out: book({ yuji: 'student' }) },
+  detention: { by: 'sky', of: 'sukuna', book: 1, n: '少年院', on: '2018-07-14', need: { yuji: 'student', inside: { min: 1 } }, out: book({ pact: 1, inside: '+1' }) },
+  jogo_test: { by: 'jogo', book: 1, n: '漏瑚去试五条悟', on: '2018-07-28', need: { jogo: 'live', gojo: 'live' }, out: book({ tested: 1 }) },
+  kawasaki: { by: 'mahito', book: 1, n: '电影院里的三个人', on: '2018-09-05', need: { mahito: 'live', junpei: 'live' }, out: book({ junpei: 'dead' }) },
+  exchange: { by: 'ken', of: 'volcano', book: 1, n: '交流会', on: '2018-09-14', need: { gang: 'ken', hanami: 'live', womb: 'school' }, out: book({ womb: 'ken', loose: '+6' }) },
+  bridge: { by: 'sky', of: 'sukuna', book: 1, n: '八十八桥', on: '2018-09-30', need: { yuji: 'student', womb: 'ken' }, out: book({ inside: '+1', choso: 'live' }) },
+  mecha: { by: 'sky', of: 'ken', book: 1, n: '机械丸的十七年', on: '2018-10-19', need: { mecha: 'live', gang: 'ken', mahito: 'live' }, out: book({ mecha: 'dead' }) },
+  shibuya: { by: 'ken', book: 1, n: '涩谷', on: '2018-10-31', need: { gang: 'ken', body_ken: ['geto', 'riko'], seal: 'ken', gojo: 'live', womb: 'ken', mahito: 'live' }, out: book({ shibuya: 'done', gojo: 'sealed', mahito: 'ken', jogo: 'dead', hanami: 'dead', dagon: 'dead', nanami: 'dead', nobara: 'down', toge: 'hurt', naobito: 'dead', inside: '+11', known: 2 }) },
+  cull: { by: 'ken', book: 1, n: '死灭回游', on: '2018-11-01', need: { gojo: ['sealed', 'gone', 'dead'], mahito: 'ken' }, out: book({ cull: 'on', kashimo: 'live', tsumiki: 'awake' }) },
+  yaga: { by: 'gov', book: 1, n: '夜蛾正道的死刑', on: '2018-11-04', need: { gojo: 'sealed', yaga: 'live' }, out: book({ yaga: 'dead' }) },
+  hunt_yuji: { by: 'gov', of: 'rika', book: 1, n: '乙骨忧太来杀虎杖', on: '2018-11-07', need: { gojo: 'sealed', yuji: 'student' }, aim: { yuji: 'dead' }, out: [{ id: 'book', k: 8, set: { yuta: 'school' }, lie: { gov: { yuji: 'dead' } } }] },
+  talk: { by: 'tengen', book: 1, n: '天元讲的话', on: '2018-11-09', need: { tengen: 'odd', cull: 'on' }, out: book({ told: 1 }) },
+  zenin: { by: 'ogi', book: 1, n: '禅院家的一夜', on: '2018-11-10', need: { naobito: 'dead', gojo: 'sealed', maki: 'live', mai: 'live' }, out: book({ mai: 'dead', ogi: 'dead', zenin: 'gone', naoya: 'curse' }) },
+  megumi: { by: 'sukuna', book: 1, n: '他换了一副身子', on: '2018-11-16', need: { yuji: 'student', pact: 1, megumi: 'live', inside: { min: 15 } }, out: book({ megumi: 'sukuna' }) },
+  take_ten: { by: 'ken', of: 'tengen', book: 1, n: '薨星宫的门开了', on: '2018-11-16', need: { cull: 'on', body_ken: 'geto', tengen: 'odd' }, out: book({ tengen: 'ken', yuki: 'dead' }) },
+  bath: { by: 'uraume', book: 1, n: '里梅烧的那一池水', on: '2018-11-17', need: { megumi: 'sukuna' }, out: book({ inside: 19, tsumiki: 'dead' }) },
+  unseal: { by: 'side', of: 'geto', book: 1, n: '他回来了', on: '2018-11-19', need: { gojo: 'sealed', cull: 'on', kurusu: 'live' }, out: book({ gojo: 'live' }) },
+  date24: { by: 'gojo', of: 'sukuna', book: 1, n: '约在 12 月 24 日', on: '2018-11-20', need: { gojo: 'live', megumi: 'sukuna' }, out: book({ date24: 1 }) },
+  clean: { by: 'gojo', of: 'gov', book: 1, n: '纸门后头没有人了', win: ['2018-11-22', '2018-12-15'], need: { gojo: 'live', yaga: 'dead' }, out: book({ gov: 'gone' }) },
+  // 新宿决战
+  xm_sukuna: { by: 'sukuna', book: 1, last: 1, n: '宿傩', on: '2018-12-24', need: V => V.megumi === 'sukuna' || V.date24 === 1, w: () => 12, out: book({}) },
+  xm_ken: { by: 'ken', book: 1, last: 1, n: '羂索', on: '2018-12-24', need: { tengen: 'ken' }, w: () => 8, out: book({ merge: 1 }) },
+});
+</script>
+<script>
 /* road.js */
-// 新剧情怎么一章一章往下走：开场，挑三件事做，下一盘棋，转这一章的大盘，夜里睡一觉。写法见 docs/road.md
-// 往里加东西只往这几张单子里放：TIME 一章是什么时候，LNS 一条线是谁在推，EV 小事，BIG 大事（一盘棋加一张大盘）
-const TIME = [], LNS = {}, EV = {}, BIG = {}, rdOf = c => c.st?.rd, wOf = c => c.st.rd.w, nowT = c => { if (!rdNames.did) { rdNames.did = 1; rdNames(); } return TIME.find(t => t.id === rdOf(c).ch); };
-// 眼下在哪一年哪一处。还没选难度的时候哪儿都不在
-const NOWHERE = { date: '', n: '', ev: [], cast: { A: [], B: [], C: [] } }, rdHere = c => { const C = nowT(c); return !C || c.st.i < 0 ? NOWHERE : C.here ||= { ...NODES[C.node], date: C.when, n: C.n, ev: [], old: C.old || 0, ...(C.cast ? { cast: C.cast } : {}) }; };
-const txt = (t, c) => typeof t === 'function' ? t(wOf(c), c) : t, rdSay = (c, t, k) => [txt(t, c)].flat().filter(Boolean).forEach(x => note(c, x, k));
-const tick = (c, ...k) => hash([c.st.seed, rdOf(c).ch, ...k].join('|')) % 1000 / 1000;
+// 新剧情怎么一天一天往下走：推线的人各打各的主意（mind.js），排出来的日子到了就出事，中间空着的日子归玩家。写法见 docs/road.md
+// 往里加东西只往单子里放：WISH 谁要什么，PLOT 他们能干的事，WORDS 写给这些事的字，EV 小事和余波，LNS 一条线叫什么
+const LNS = {}, EV = {}, RD_ANY = { sleep: { pan: 'sleep' } }, RD_USUAL = {}, rdOf = c => c.st?.rd, wOf = c => c.st.rd.w;
+const XM_DAY = '2018-12-24', txt = (t, c) => typeof t === 'function' ? t(wOf(c), c) : t, rdSay = (c, t, k) => [txt(t, c)].flat().filter(Boolean).forEach(x => note(c, x, k));
+const tick = (c, ...k) => hash([c.st.seed, rdOf(c).n, ...k].join('|')) % 1000 / 1000;
+// 哪一段日子借旧章节的天色、人物年纪和场景。空着的日子里干一件事过去几天：忙的时候几天，闲的时候一两个月，没有事的年头一过就是几年
+const ROAD_NODE = [['2000-01-01', 'plasma'], ['2007-07-01', 'geto'], ['2016-10-01', 'yuta'], ['2017-12-01', 'parade'], ['2018-05-01', 'finger'], ['2018-08-25', 'mahito'], ['2018-10-12', 'shibuya'], ['2018-11-01', 'culling'], ['2018-12-20', 'shinjuku']];
+const PACE = [['2000-01-01', 5], ['2006-06-17', 130], ['2007-07-20', 10], ['2007-10-01', 1100], ['2016-11-01', 60], ['2017-12-01', 7], ['2017-12-25', 45], ['2018-04-10', 18], ['2018-08-25', 7], ['2018-10-01', 6], ['2018-11-01', 4], ['2018-11-20', 9]];
+const since = (T, day) => { let v = T[0][1]; for (const [a, x] of T) if (dayNo(a) <= day) v = x; return v; };
+// 眼下在哪一天哪一处。还没选难度的时候哪儿都不在
+const NOWHERE = { date: '', n: '', ev: [], cast: { A: [], B: [], C: [] } }; let HERE_C = null;
+const rdHere = c => { mindInit(); const R = rdOf(c); if (c.st.i < 0 || !R.day) return NOWHERE; const id = since(ROAD_NODE, R.day), k = [id, R.day, R.t].join('|'); if (HERE_C?.k !== k) HERE_C = { k, v: { ...NODES[id], date: dayCN(R.day, 1), n: R.t || '', ev: [], old: 0 } }; return HERE_C.v; };
 // 六张平常盘，加一张小架盘。次序、大小、颜色从头到尾不变，谁动过手脚才看得出来。m 是玩家自己的本事挪动的格子，边上会写原因
 const PANS = {
   train: { t: '练得怎么样', L: [['up', '长进', 5, 8], ['flat', '没长进', 4, 3], ['hurt', '练伤', 2, 2], ['new', '悟出一招', 1, 12]] },
@@ -12827,97 +13013,133 @@ const PAN_MOD = {
   hunt: (W, c) => [c.power > 8 && ['clean', 1, '本事比它高'], c.st.hurt && ['cut', 2, '带着伤']], ask: W => [W.friend && ['news', 2, '有熟人'], W.fame > 5 && ['spy', 2, '名气大']], see: () => [], sleep: (W, c) => [c.st.hurt && ['wake', 2, '伤口疼']],
   brawl: (W, c) => [c.power > 8 && ['win', 1, '本事比他高'], c.st.hurt && ['down', 1, '带着伤']],
 };
-// 把盘摆好：平常盘加上这件事自己的说法，再让玩家的本事、走在前头的几条线各过一遍手。加出来的格子从最大的那几格里拿
+// 把盘摆好：平常盘加上这件事自己的说法，再让玩家的本事、别人正在打的主意各过一遍手。加出来的格子从最大的那几格里拿
 function panOf(c, p) {
-  const W = wOf(c), R = rdOf(c), base = typeof p.pan === 'string' ? PANS[p.pan] : null, src = base ? base.L.map(([id, n, k, t]) => ({ id, n, k, t, ...(p.on?.[id] || {}) })) : p.L.filter(o => !o.if || o.if(W, c)).map(o => ({ ...o, k: typeof o.k === 'function' ? o.k(W, c) : o.k ?? 1 })); let L = src.filter(o => o.k > 0);
+  const W = wOf(c), R = rdOf(c), base = typeof p.pan === 'string' ? PANS[p.pan] : null, src = base ? base.L.map(([id, n, k, t]) => ({ id, n, k, t, ...(p.on?.[id] || {}) })) : p.L.filter(o => !o.if || o.if(W, c)).map(o => ({ ...o, k: (typeof o.k === 'function' ? o.k(W, c) : o.k ?? 1) + (R.pan ? 0 : o.plus?.(W, c) || 0) })); let L = src.filter(o => o.k > 0);
   const push = (id, n, why, x) => { let o = L.find(q => q.id === id); if (!o) { if (!x) return; o = { id, k: 0, t: 7, ...x }; L.push(o); } const was = o.k; for (; n > 0; n--) { const from = L.filter(q => q !== o && q.k > 1).sort((a, b) => b.k - a.k)[0]; if (!from) return; from.k--; o.k++; } for (; n < 0 && o.k > 0; n++) { const to = L.filter(q => q !== o).sort((a, b) => b.k - a.k)[0]; o.k--; to.k++; } if (why && o.k !== was) o.note = `${why}，${o.n}${o.k > was ? '多' : '少'}${CN[Math.abs(o.k - was)] === '二' ? '两' : CN[Math.abs(o.k - was)]}格`; };
   if (base) for (const m of PAN_MOD[p.pan](W, c)) if (m) push(...m); for (const m of p.mod?.(W, c) || []) if (m) push(...m);
-  if (base) for (const id of rdFront(c)) { const f = LNS[id].mark?.[p.pan]; if (f) for (const m of f(W, c, R.ln[id]) || []) if (m) push(m[0], m[1], '', m[2]); }
-  if (base && R.ken?.plan && rdFront(c).includes('ken')) L = kenDial(R.ken, p.pan, L); return { t: txt(p.t, c) || base.t, L: L.filter(o => o.k > 0) };
+  // 谁打定了主意还没动手，平常盘上就有他的痕迹。一张盘上最多两个人的
+  if (base) { let n = 0; for (const x of Object.values(R.plan || {}).sort((a, b) => a.on - b.on)) { const f = n < 2 && x.on - R.day < 200 && PLOT[x.id]?.mark?.[p.pan], M = f && f(W, c); if (M?.length) { n++; for (const m of M) if (m) push(m[0], m[1], '', m[2]); } } }
+  if (base && W.ken_on && R.ken?.plan) L = kenDial(R.ken, p.pan, L); return { t: txt(p.t, c) || base.t, L: L.filter(o => o.k > 0) };
 }
+// 大盘每一格多宽：棋盘上有这一格的照棋盘最后的样子，没有的照这一格自己写的，加起来十二格
+const rdSize = (c, L) => { const R = rdOf(c), W = wOf(c), K = R.pan && Object.fromEntries(R.pan.map(o => [o.id, o.k])); return slots(L.filter(o => !o.if || o.if(W, c)).map(o => ({ ...o, n: o.n || '照原样', k: (K && (o.as || o.id) in K ? K[o.as || o.id] : typeof o.k === 'function' ? o.k(W, c) : o.k ?? 1) + (o.plus?.(W, c) || 0) }))); };
 
-/* ---------- 一条条线 ---------- */
-// 每条线从零走到五步。走得最远的两条在平常盘上留痕迹；到最后走得最远的那条定决战对面是谁，第二远的打到一半撞进来
-const rdFront = (c, n = 2) => Object.keys(LNS).filter(id => rdOf(c).ln[id] > 0).sort((a, b) => rdOf(c).ln[b] - rdOf(c).ln[a] || LNS[b].w - LNS[a].w || (a < b ? -1 : 1)).slice(0, n);
-function lnMove(c, id, n) { const R = rdOf(c); if (!LNS[id] || !n) return; if (R.ln[id] === undefined) R.ln[id] = 0; R.ln[id] = clamp(R.ln[id] + n, 0, 5); }
-// 这一章发到手里的事：走得最远的两条线各一件，再随便冒头一条，剩下是平常事
-function rdDeal(c) {
-  const R = rdOf(c), W = wOf(c), T = R.ch, fit = e => !R.seen[e.id] && (!e.wake || R.past?.some(x => e.wake.split(' ').includes(x))) && (!e.at || e.at.split(' ').includes(T)) && (!e.if || e.if(W, c)) && (!e.of || !LNS[e.of]?.off?.(W, c)), all = Object.values(EV).filter(fit), out = [], put = e => e && !out.includes(e.id) && out.push(e.id), best = L => L.sort((a, b) => (b.w || 1) * (.4 + tick(c, b.id)) - (a.w || 1) * (.4 + tick(c, a.id)))[0];
-  // 上一件大事的余波排在最前面
-  const back = all.filter(e => e.wake && R.last && e.wake.split(' ').includes(R.last)); put(best(back));
-  const front = rdFront(c); for (const id of front) if (!out.some(q => EV[q].of === id)) put(best(all.filter(e => e.of === id && !e.wake || e.of === id && back.includes(e))));
-  const rest = all.filter(e => e.of && !front.includes(e.of)); for (let i = out.length; i < 3; i++) put(best(rest.filter(e => !out.includes(e.id) && !out.some(q => EV[q].of === e.of)).map(e => ({ ...e, w: (e.w || 1) * LNS[e.of].w })))); put(best(all.filter(e => !e.of))); R.deal = out; R.left = 3; for (const id of out) if (EV[id].of) R.up[id] = 1;
-}
-// 平常事总摆着两件，轮着来；身上有伤就多一件睡觉
-const DAILY6 = [['~hunt', '接一单祓除咒灵的活'], ['~train', '找个地方练功'], ['~ask', '找人打听'], ['~road', '出门走一趟'], ['~see', '去看一个熟人']];
-const rdRoot = (c, id) => id === 'big' ? BIG[rdOf(c).big].big : id === 'mid' ? BIG[rdOf(c).big].mid : id[0] === '~' ? RD_ANY[id.slice(1)] || { pan: id.slice(1) } : EV[id] || {};
-const RD_ANY = {}, KEN_EV = {};
-const kids = (c, n) => n.pick ? n.pick : typeof n.pan === 'string' ? [...PANS[n.pan].L.map(([id]) => ({ id, ...(n.on?.[id] || {}) })), ...Object.entries(n.on || {}).filter(([id]) => !PANS[n.pan].L.some(x => x[0] === id)).map(([id, o]) => ({ id, ...o }))] : n.pan?.L || [];
+/* ---------- 树 ---------- */
+// 最多的线走得最远。结局页和记录上画成横条
+const rdFront = (c, n = 2) => Object.keys(LNS).filter(id => rdOf(c).ln[id] > 0).sort((a, b) => rdOf(c).ln[b] - rdOf(c).ln[a] || (a < b ? -1 : 1)).slice(0, n);
+// '@parade' 是他们办的事，'^xm_ken' 是打到一半撞进来的，'~hunt' 是平常事，别的是 EV
+const rdRoot = (c, id) => id[0] === '@' ? (p => ({ ...p, d: p.open, ...(p.pick || p.pan || p.fight ? {} : { pan: 'out' }) }))(PLOT[id.slice(1)]) : id[0] === '^' ? PLOT[id.slice(1)].hit || {} : id[0] === '~' ? RD_ANY[id.slice(1)] || { pan: id.slice(1) } : EV[id] || {};
+const kids = (c, n) => [...(n.pick || []), ...(typeof n.pan === 'string' && n.pan !== 'out' ? [...PANS[n.pan].L.map(([id]) => ({ id, ...(n.on?.[id] || {}) })), ...Object.entries(n.on || {}).filter(([id]) => !PANS[n.pan].L.some(x => x[0] === id)).map(([id, o]) => ({ id, ...o }))] : n.pan?.L || []), ...['won', 'lost', 'then'].filter(k => n[k]).map(k => ({ ...n[k], id: k }))];
 // 顺着存下来的那一串找回眼下这一枝
-function rdNode(c) { let n = rdRoot(c, rdOf(c).at[0]); for (const id of rdOf(c).at.slice(1)) n = kids(c, n).find(o => o.id === id) || {}; return n; }
-
-/* ---------- 走 ---------- */
-// 单子里不用自己写 id，名字就是
-const rdNames = () => { for (const X of [LNS, EV, BIG]) for (const k in X) X[k].id = k; };
-function roadStart(c) { const st = c.st; st.path = []; st.i = -1; st.rd = { v: 2, w: { fame: 0, dead: {}, done: {} }, ln: {}, ch: '', ph: 'hard', at: [], deal: [], seen: {}, up: {}, left: 0, day: 0, log: [] }; st.ph = 'road'; }
-// 走上某一枝：说场面，记后果，再看接着干什么
-function rdStep(c, n) {
-  const R = rdOf(c), W = wOf(c), top = rdRoot(c, R.at[0]); rdSay(c, n.d); if (n.set) Object.assign(W, n.set); n.f?.(W, c); if (n.ln) { if (typeof n.ln === 'number') lnMove(c, top.of || BIG[R.big]?.of, n.ln); else for (const k in n.ln) lnMove(c, k, n.ln[k]); } if (n.up) rdGain(c, n.up); if (n.hurt) c.st.hurt = 1; if (n.heal) c.st.hurt = 0;
+function rdNode(c) { const A = rdOf(c).at; let n = rdRoot(c, A[0]); for (const id of A.slice(1)) n = (id[0] === '!' ? { ...PLOT[A[0].slice(1)].out.find(o => o.id === id.slice(1)), out: null } : kids(c, n).find(o => o.id === id)) || {}; return n; }
+// 新的一页：哪一天，什么事。牌面只在大事和一晃好多天的时候才翻
+function rdPage(c, t) { const st = c.st, R = rdOf(c), id = since(ROAD_NODE, R.day); st.path.push(id); st.i++; R.t = t || ''; HERE_C = null; st.ch.push({ id, date: dayCN(R.day, 1), n: R.t, p: [] }); Object.assign(R, { stage: 0, pan: null, win: 0, extra: 0 }); st.fight = null; st.ev = null; }
+function roadStart(c) {
+  mindInit(); const st = c.st; st.path = []; st.i = -1; const w = newWorld(st.seed), b = c.branch?.id, k = c.kind?.id, clan = { zenin: 1, gojo: 1, kamo: 1 }[c.clan?.id] ? c.clan.id : '';
+  w.side = k === 'curse' ? 'curse' : k === 'human' ? { window: 'school', broker: 'user', vessel: 'free' }[b] || 'folk' : k === 'corpse' ? 'school' : b === 'curser' ? 'user' : ['student', 'teacher', 'support', 'elder'].includes(b) ? 'school' : clan || 'free'; w.clan = clan; if (b === 'cult') w.cult = 1; if (b === 'elder') w.elder = 1;
+  st.rd = { v: 3, w, n: 0, ln: {}, plan: {}, cal: [], day: 0, ph: 'hard', at: [], seen: {}, past: [], q: [], big: '', deal: [] }; st.ph = 'road';
+}
+// 走上某一枝：说场面，记后果，再看接着干什么。big 是大盘刚停下的那一格，它的后果 plotDone 已经记过了
+function rdStep(c, n, big) {
+  const R = rdOf(c), W = wOf(c); rdSay(c, n.d); if (!big) { if (n.set) { const s = setOf_(W, n.set); if (Object.keys(s).some(k => k in W0 && W[k] !== s[k])) W.far++; worldSet(W, n.set, R.day); } worldLie(W, n.lie); worldKnow(W, n.know); n.f?.(W, c); } if (n.tell) worldTell(W, n.tell); if (n.days) R.extra += n.days; if (n.up) rdGain(c, n.up); if (n.hurt) c.st.hurt = 1; if (n.heal) c.st.hurt = 0; if (n.wake && RD_ANY.wake) R.q.push('~wake');
   if (n.end) return rdEnd(c, n.end);
-  if (n.fight) { R.ph = 'back'; const e = txt(n.fight, c); return doEvent(c, { id: 'rd_' + R.at.join('_'), n: e.n || '', kill: 1, road: 1, d: '', ...e }); }
+  if (n.out && typeof n.out === 'string') return rdLand(c, n.out);
+  if (n.fight) { R.ph = 'fought'; const e0 = txt(n.fight, c), e = { ...e0, ally: (e0.ally || []).filter(id => !W.dead[id] && !['dead', 'sealed', 'sukuna', 'down', 'none'].includes(W[id])) }; rdSay(c, e.say); doEvent(c, { id: 'rd_' + R.at.join('_') + R.stage, n: e.n || PLOT[R.big]?.n || '', kill: 1, road: 1, d: '', ...(R.at[0][0] === '@' ? { big: 1, mates: 3 } : {}), ...e }); if (c.st.fight && R.hp) c.st.fight.hp = Math.max(1, Math.round(c.st.fight.hpM * Math.min(1, R.hp + .25))); return; }
   R.ph = n.pan ? 'pan' : n.pick ? 'ask' : 'next';
+}
+// 大事出了这个结果：先改世界，再说话
+function rdLand(c, id) { const R = rdOf(c), W = wOf(c), p = PLOT[R.big], { o, of } = plotDone(W, p, id, R.day, c); R.oc = o.id; rdAfter(c, p, o, of); R.at = ['@' + p.id, '!' + o.id]; return rdStep(c, { ...o, out: null }, 1); }
+// 出过事以后：这条线往前一步，余波排到日历上
+function rdAfter(c, p, o, of) {
+  const R = rdOf(c); if (of) R.ln[of] = Math.min(5, (R.ln[of] || 0) + 1); const key = p.id + '.' + o.id; R.past.push(key);
+  const L = Object.values(EV).filter(e => e.wake && sideOk(c, e) && !R.seen[e.id] && !R.cal.some(x => x.ev === e.id) && e.wake.split(' ').some(k => k === key || k === p.id)).sort((a, b) => (b.w || 1) * (.5 + tick(c, b.id)) - (a.w || 1) * (.5 + tick(c, a.id))).slice(0, 3);
+  for (const e of L) { const [a, b] = e.after || [5, 30]; R.cal.push({ ev: e.id, on: R.day + Math.round(a + (b - a) * tick(c, 'after', e.id)) }); }
 }
 // 本事怎么涨：没人知道的事涨一级，有人说出去的涨两到三级，名气跟着涨
 function rdGain(c, [stats, n, loud]) { const W = wOf(c), L = (stats === '*' ? ['body', 'out', 'ctl', 'cap', 'eff', 'fight'] : stats.split(' ')).filter(k => canUp(c, k)); if (L.length) apply(c, { [L[Math.floor(tick(c, 'up', R0(c)) * L.length)]]: n }); if (loud) { W.fame += loud; note(c, loud > 1 ? '这件事很多人都在传，你的名气大了不少。' : '这件事传了出去，你的名气大了一点。', 'up'); } }
 const R0 = c => rdOf(c).at.join() + c.st.ch[c.st.ch.length - 1].p.length;
-function roadEnter(c) {
-  const st = c.st, R = rdOf(c), W = wOf(c), C = nowT(c); st.path.push(C.node); st.i++; st.ch.push({ id: C.node, date: C.when, n: C.n, p: [] }); Object.assign(R, { ph: 'pick', at: [], big: '', stage: 0, pan: null, win: 0, up: {} }); st.fresh = 1; st.ph = 'road'; st.fight = null; st.ev = null;
-  if (!st.i) firstLine(c, C.node, NODES[C.node]); C.start?.(W, c); rdSay(c, C.open);
-  if (C.last) { const F = rdFront(c, 9).filter(id => LNS[id].end), a = F[0] || C.none?.(W, c) || Object.keys(LNS).find(id => LNS[id].end); R.big = LNS[a].end; R.hit = F[1] || ''; R.left = 0; R.deal = []; rdSay(c, BIG[R.big].open); return; }
-  if (R.ken) { kenHear(R.ken, { y: C.y, ...(W.fame > 1 ? { pow: c.power } : {}), fame: clamp(W.fame / 10, 0, 1), hurt: st.hurt ? 1 : 0 }); kenTurn(R.ken, st.seed + st.i); }
-  rdDeal(c);
+
+/* ---------- 日历 ---------- */
+// 接下来是哪一天的哪件事。玩家够不着的就在别处发生，传得到他耳朵里的说一句，接着往下找
+function rdGo(c) {
+  const R = rdOf(c), W = wOf(c), st = c.st, END = dayNo(XM_DAY);
+  for (let guard = 0; guard < 120; guard++) {
+    if (R.q.length) { R.at = [R.q.shift()]; R.big = ''; return rdStep(c, rdRoot(c, R.at[0])); }
+    const was = R.plan.ken?.path?.join(); R.plan = mindAll(W, R.day, R.plan); R.n++;
+    // 羂索的主意让人搅乱了，过一个月他就晓得是谁
+    if (was && W.far && !W.ken_on && !(R.plan.ken?.path || []).every(x => was.includes(x))) W.ken_on = R.day + 30;
+    if (W.ken_on && R.day >= W.ken_on && R.day - (R.kenDay || 0) > 30) { R.kenDay = R.day; R.ken ||= kenNew(null, st.hard); kenHear(R.ken, { y: yearAt(R.day), ...(W.fame > 1 ? { pow: c.power } : {}), fame: clamp(W.fame / 10, 0, 1), hurt: st.hurt ? 1 : 0 }); kenTurn(R.ken, st.seed + R.n); }
+    const pl = mindNext(R.plan, END), ev = R.cal.filter(x => x.on < END).sort((a, b) => a.on - b.on)[0], nx = ev && (!pl || ev.on <= pl.on) ? ev : pl, T = nx ? nx.on : END, pace = since(PACE, R.day);
+    if (T - R.day >= pace && !(R.skip && R.skip > R.day)) { rdOffer(c, T - R.day); if (R.ph !== 'go') return; }
+    if (T > R.day) R.day = T; if (!nx) return rdFinal(c);
+    if (nx.ev) { R.cal = R.cal.filter(x => x !== nx); const e = EV[nx.ev]; if (e.if && !e.if(W, c) || !sideOk(c, e)) continue; return rdBegin(c, e); }
+    const p = PLOT[nx.id]; if (!meets(W, p.need)) { plotMiss(W, p, R.day, c); if (p.miss?.far) rdNews(c, p.miss.far); continue; }
+    const near = p.near ? p.near(W, c) : p.open ? 1 : 0; R.big = p.id; R.oc = '';
+    if (near === 1 && p.door) { rdPage(c, ''); rdSay(c, p.door.d); R.ph = 'door'; return; }
+    if (near) { R.due = 1; R.t = p.n; st.ph = 'turn'; return; }
+    rdAway(c, p);
+  }
 }
-// 这一章的大事是哪一件：条件够的里头，挑走得最远的那条线的
-function rdPickBig(c) { const R = rdOf(c), W = wOf(c), L = Object.values(BIG).filter(b => !b.last && b.at.split(' ').includes(R.ch) && !W.done[b.id] && (!b.if || b.if(W, c)) && (!b.of || !LNS[b.of]?.off?.(W, c))).map(b => ({ b, v: (b.w || 1) + 1.6 * (R.ln[b.of] || 0) + 1.5 * tick(c, 'big', b.id) })).sort((a, b) => b.v - a.v); return L[0]?.b.id || ''; }
-// 没去管的那几条线，自己掷一回暗骰
-function rdDrift(c) { const R = rdOf(c); for (const id in R.up) if (R.up[id] && EV[id]?.of && tick(c, 'drift', id) < .55) lnMove(c, EV[id].of, 1); }
-function roadOn(c) {
-  const R = rdOf(c), W = wOf(c); rdDrift(c); let j = TIME.findIndex(t => t.id === R.ch) + 1; for (; j < TIME.length; j++) { const T = TIME[j]; if (!T.if || T.if(W, c)) { R.ch = T.id; c.st.ph = 'turn'; return; } const s = txt(T.skip, c); if (s) note(c, s); }
-  return rdEnd(c, {});
+const rdNews = (c, t) => { if (c.st.ch.length) for (const x of [txt(t, c)].flat().filter(Boolean)) note(c, `${dayCN(rdOf(c).day)}，${x}`); };
+function rdAway(c, p) { const R = rdOf(c), W = wOf(c), { o, of } = plotDone(W, p, outOf(p, W, null).id, R.day, null); if (o.far) rdNews(c, o.far); rdAfter(c, p, o, of); }
+const sideOk = (c, e) => !e.side || e.side.split(' ').includes(wOf(c).side);
+// 空着的日子里有几件能干的就摆几件。找上门的不摆，直接来
+const evFits = (c, e) => { const R = rdOf(c), W = wOf(c); return !R.seen[e.id] && !e.wake && (!e.win || dayNo(e.win[0]) <= R.day && R.day <= dayNo(e.win[1])) && sideOk(c, e) && (!e.if || e.if(W, c)); };
+const DAILY6 = [['~hunt', '接一单祓除咒灵的活'], ['~train', '找个地方练功'], ['~ask', '找人打听'], ['~road', '出门走一趟'], ['~see', '去看一个熟人']];
+function rdOffer(c, gap) {
+  const R = rdOf(c), W = wOf(c), st = c.st, all = Object.values(EV).filter(e => evFits(c, e)), v = e => (e.w || 1) * (.4 + tick(c, e.id)), call = all.filter(e => e.call).sort((a, b) => v(b) - v(a))[0];
+  if (call && R.called !== R.n - 1 && tick(c, 'call') < .5) { R.called = R.n; return rdBegin(c, call); }
+  const L = [], lines = new Set, top = 1 + Math.floor(tick(c, 'many') * 3); for (const e of all.filter(e => !e.call).sort((a, b) => v(b) - v(a))) { if (L.length >= top) break; if (e.of && lines.has(e.of)) continue; if (e.of) lines.add(e.of); L.push(e.id); }
+  const d = Math.floor(tick(c, 'daily') * 5); if (st.hurt) L.push('~sleep'); L.push(DAILY6[d][0]); if (L.length < 3) L.push(DAILY6[(d + 2) % 5][0]);
+  R.deal = L.slice(0, 5); R.big = ''; R.ph = 'pick';
+}
+function rdBegin(c, e) { const R = rdOf(c); R.seen[e.id] = 1; R.big = ''; rdPage(c, e.n); R.at = [e.id]; rdStep(c, e); }
+// 12 月 24 日。条件够的里头最大的当主场，第二大的打到一半撞进来
+function rdFinal(c) {
+  const R = rdOf(c), W = wOf(c), F = Object.values(PLOT).filter(p => p.last && meets(W, p.need)).map(p => ({ p, w: p.w?.(W, c) ?? 1 })).sort((a, b) => b.w - a.w), a = F[0]?.p;
+  if (!a) return rdEnd(c, { n: '什么都没有来', d: '12 月 24 日的新宿下着雪，路口的大屏幕在放圣诞歌。你在那儿站到半夜，谁都没有来。', t: 9 });
+  R.big = a.id; R.hit = F[1]?.p.hit ? F[1].p.id : ''; R.oc = ''; R.due = 1; R.t = '新宿决战'; c.st.ph = 'turn';
+}
+// 翻过牌面以后
+function roadEnter(c) {
+  const st = c.st, R = rdOf(c); R.due = 0; rdPage(c, R.t); st.fresh = 1; st.ph = 'road'; if (!R.opened) { R.opened = 1; firstLine(c, st.path[st.i], NODES[st.path[st.i]]); } else older(c);
+  if (c.branch?.id === 'student' && R.day - R.from > 1300) { c.branch = { id: 'alum', n: '高专术师', t: 7, d: '从高专毕业之后留下来接任务的正式术师。' }; note(c, '这些年里你从高专毕业，留下来当了正式的术师。'); }
+  if (!R.big) { R.ph = 'go'; return; } R.at = ['@' + R.big]; rdStep(c, rdRoot(c, R.at[0]));
 }
 // 收场：名字、说法、颜色，都由决战那张大盘的格子给
-function rdEnd(c, E) { const R = rdOf(c); R.ended = 1; c.st.ph = 'road'; finale(c, txt(E.n, c) || '天亮了', txt(E.d, c) || '', E.t ?? 8, E.dead ? 1 : 0); }
+function rdEnd(c, E) { const R = rdOf(c); R.ended = 1; c.st.ph = 'road'; if (!c.st.ch.length) rdPage(c, '新宿决战'); finale(c, txt(E.n, c) || '天亮了', txt(E.d, c) || '', txt(E.t, c) ?? 8, E.dead ? 1 : 0); }
 const RD_HARD = [{ id: 'n', n: '正常', go: '正常', h: '有辅助：对手下一步画出来，能替你出招，一盘棋能倒回三次', t: 6, w: 1 }, { id: 'h', n: '困难', go: '困难', h: '没有辅助：只看得见对手的手势，走错了不能倒回，队友倒下就是死了', t: 11, w: 1 }, { id: 'x', n: '地狱', go: '地狱', h: '还没有做好', off: '还没有做好', t: 13, w: 0 }];
 function roadNext(c) {
-  const st = c.st, R = rdOf(c), W = wOf(c), C = nowT(c), B = BIG[R.big];
-  const spin = (p, go, x = {}) => { const { t, L } = panOf(c, p); return { key: 'rd', fix: 1, title: t, btn: x.btn || '转', ms: .95, ask: L.map(o => o.note).filter(Boolean).join('，') + (L.some(o => o.note) ? '。' : ''), ...(x.chain ? { chain: 420 } : {}), list: L.map(o => ({ id: o.id, n: o.n, s: o.s || o.n, t: o.t ?? 7, w: o.k, k: o.k, white: o.white || o.odd || 0, bad: o.bad || 0 })), put: o => go(o.id, L) }; };
-  switch (R.ph) {
-    case 'hard': return { key: 'ev', must: 1, head: '难度', title: '选难度', btn: '选难度', ms: .7, ask: '', askPick: '难度差在打架上。选哪一档？', list: RD_HARD.filter(o => !o.off), pick: RD_HARD, put: o => { st.hard = o.id === 'h' ? 1 : 0; R.ken = kenNew(null, st.hard); const y = WHEN[pathOf(c.era.id)[0]] ?? 2006, k = Math.max(0, TIME.findIndex(t => t.y >= y - .6)); R.ch = TIME[k].id; for (const id in LNS) if (LNS[id].from?.(W, c)) R.ln[id] = 1; st.ph = 'turn'; } };
-    case 'pick': {
-      if (R.left < 1) { R.ph = C.last ? 'chess' : 'big0'; return roadNext(c); }
-      const L = R.deal.filter(id => !R.seen[id]).map(id => EV[id]), D = st.hurt ? [['~sleep', '躺下来养伤'], DAILY6[(st.i + R.day) % 5]] : [DAILY6[(st.i + R.day) % 5], DAILY6[(st.i + R.day + 2) % 5]], P = [...L.map(e => ({ id: e.id, n: e.n, s: e.n, go: txt(e.go, c), h: txt(e.h, c) || '' })), ...D.map(([id, go]) => ({ id, n: PANS[id.slice(1)].n || { hunt: '祓咒灵', train: '练功', ask: '打听', road: '出门', see: '看人', sleep: '养伤' }[id.slice(1)], go, h: '' }))].slice(0, 5).map((o, i) => ({ ...o, s: o.n, t: [6, 11, 8, 5, 9][i], w: 1 }));
-      return { key: 'ev', head: C.when, title: '先干什么', btn: '先干什么', ms: .8, ask: '', askPick: (txt(C.q, c) || '这阵子你想干什么？') + (R.left > 1 ? `还能做${CN[R.left] === '二' ? '两' : CN[R.left]}件。` : '只够再做一件。'), list: P, pick: P, put: o => { R.left--; R.at = [o.id]; if (EV[o.id]) { R.seen[o.id] = 1; R.up[o.id] = 0; } else R.day++; rdStep(c, rdRoot(c, o.id)); } };
+  mindInit(); const st = c.st, R = rdOf(c), W = wOf(c);
+  const spin = (t, L, go, x = {}) => ({ key: 'rd', fix: 1, title: t, btn: x.btn || '转', ms: .95, ask: L.map(o => o.note).filter(Boolean).join('，') + (L.some(o => o.note) ? '。' : ''), ...(x.chain ? { chain: 420 } : {}), list: L.map(o => ({ id: o.id, n: o.n, s: o.s || o.n, t: o.t ?? 7, w: o.k, k: o.k, white: o.white || o.odd || 0, bad: o.bad || 0 })), put: o => go(o.id) });
+  const choose = (q, P, go) => ({ key: 'ev', head: '', title: '怎么办', btn: '怎么办', ms: .7, ask: '', askPick: q, list: P, pick: P, put: go }), dress = (o, i) => { const s = o.n || txt(o.go, c).slice(0, 7); return { ...o, n: s, s, go: txt(o.go, c), h: txt(o.h, c) || '', t: o.t || [6, 11, 8, 5, 9][i % 5], w: 1 }; };
+  for (let guard = 0; guard < 60; guard++) switch (R.ph) {
+    case 'hard': return { key: 'ev', must: 1, head: '难度', title: '选难度', btn: '选难度', ms: .7, ask: '', askPick: '难度差在打架上。选哪一档？', list: RD_HARD.filter(o => !o.off), pick: RD_HARD, put: o => {
+      st.hard = o.id === 'h' ? 1 : 0; const a = dayNo('2006-06-01'), y = WHEN[pathOf(c.era.id)[0]] ?? 2006.5, from = y < 2006.6 ? a : y < 2008 ? dayNo('2007-07-25') : y < 2018 ? dayNo(y < 2017.9 ? '2017-03-20' : '2017-12-12') : dayNo(y < 2018.65 ? '2018-05-28' : y < 2018.75 ? '2018-08-28' : y < 2018.84 ? '2018-10-14' : '2018-11-02'); if (from > a) R.plan = worldRun(W, a, from); R.day = R.from = from; R.big = ''; R.t = ''; st.ph = 'turn'; R.ph = 'go'; } };
+    case 'go': rdGo(c); if (st.end) return null; if (st.ph !== 'road') return storyNext(c); break;
+    case 'door': { const p = PLOT[R.big], P = [{ id: 'go', go: p.door.go || '过去看看', n: '过去' }, { id: 'no', go: p.door.no || '不去', n: '不去' }].map(dress); return choose(txt(p.door.q, c) || '你去不去？', P, o => { if (o.id === 'go') { R.t = p.n; st.ph = 'turn'; } else { rdAway(c, p); R.big = ''; R.ph = 'go'; } }); }
+    case 'pick': { const P = R.deal.map(id => EV[id] ? { id, n: EV[id].n, go: EV[id].go, h: EV[id].h } : { id, n: { hunt: '祓咒灵', train: '练功', ask: '打听', road: '出门', see: '看人', sleep: '养伤' }[id.slice(1)], go: id === '~sleep' ? '躺下来养伤' : DAILY6.find(x => x[0] === id)[1] }).map(dress); return { ...choose('你想干什么？', P, o => { const e = EV[o.id], x = Math.max(1, Math.round((e?.days ?? 1) * since(PACE, R.day) * (.8 + .4 * tick(c, 'days', o.id)))); if (e) rdBegin(c, e); else { R.at = [o.id]; R.big = ''; rdPage(c, o.n); rdStep(c, rdRoot(c, o.id)); } R.pass = x; }), title: '先干什么', btn: '先干什么', head: '这阵子' }; }
+    case 'pan': { const n = rdNode(c), p = PLOT[R.big]; if (n.pan === 'out') return spin(txt(p.t, c) || p.n, rdSize(c, p.out), id => rdLand(c, id), { btn: '转大盘' }); const own = typeof n.pan === 'string' ? n : { ...n.pan, mod: n.mod || n.pan.mod }, x = panOf(c, own); if (n.pan.L) x.L = R.pan ? rdSize(c, x.L) : slots(x.L); return spin(x.t, x.L, id => { R.at.push(id); rdStep(c, rdNode(c)); if (R.ph === 'next' && typeof n.pan === 'string') rdUsual(c, n.pan, id, n); }, { chain: !st.say.length }); }
+    case 'ask': { const n = rdNode(c), L = n.pick.filter(o => !o.if || o.if(W, c)).map(dress); return choose(txt(n.q, c) || '你怎么办？', L, o => { if (R.ken && o.way) kenHabit(R.ken, o.way); R.at.push(o.id); rdStep(c, rdNode(c)); }); }
+    // 打完一场。决战打完头一场，第二大的那条线撞进来，办完再接着走
+    case 'fought': { R.stage++; const n = rdNode(c), k = R.win && n.won ? 'won' : !R.win && n.lost ? 'lost' : n.then ? 'then' : ''; if (R.hit && R.at[0][0] === '@') { R.back = [...R.at, ...(k ? [k] : [])]; R.at = ['^' + R.hit]; R.hit = ''; rdStep(c, rdRoot(c, R.at[0])); } else if (k) { R.at.push(k); rdStep(c, rdNode(c)); } else R.ph = 'next'; if (st.ph !== 'road') return storyNext(c); break; }
+    case 'next': {
+      if (R.at[0]?.[0] === '^') { R.at = R.back; const n = rdNode(c), last = R.at[R.at.length - 1]; if (['won', 'lost', 'then'].includes(last)) { rdStep(c, n); if (st.ph !== 'road') return storyNext(c); } else R.at = R.back, R.ph = 'done'; break; }
+      R.ph = 'done'; break;
     }
-    case 'pan': { const n = rdNode(c), p = typeof n.pan === 'string' ? n : { ...n.pan, mod: n.mod || n.pan.mod }; return spin(p, id => { R.at.push(id); rdStep(c, rdNode(c)); if (R.ph === 'next' && typeof n.pan === 'string') rdUsual(c, n.pan, id, n); }, { chain: !st.say.length }); }
-    case 'ask': { const n = rdNode(c), L = n.pick.filter(o => !o.if || o.if(W, c)).map((o, i) => ({ ...o, n: o.n || txt(o.go, c).slice(0, 7), s: o.n || txt(o.go, c).slice(0, 7), go: txt(o.go, c), h: txt(o.h, c) || '', t: o.t || [6, 11, 8, 5, 9][i % 5], w: 1 })); return { key: 'ev', head: '', title: '怎么办', btn: '怎么办', ms: .7, ask: '', askPick: txt(n.q, c) || '你怎么办？', list: L, pick: L, put: o => { if (R.ken && o.way) kenHabit(R.ken, o.way); R.at.push(o.id); rdStep(c, rdNode(c)); } }; }
-    case 'next': case 'back': R.ph = R.at[0] === 'big' ? 'after' : R.at[0] === 'mid' ? 'chess' : R.at[0] === '~wake' ? 'night' : R.at[0] === '~sleep' && R.bed ? 'on' : 'pick'; return roadNext(c);
-    case 'big0': R.big = rdPickBig(c); R.ph = R.big ? 'chess' : 'night'; if (R.big) rdSay(c, BIG[R.big].open); return roadNext(c);
-    // 一件大事能有好几盘棋，中间能插一张盘。chess(W, c, 第几盘) 给不出来了就去转大盘
-    case 'chess': { const e = B.chess?.(W, c, R.stage); if (!e) { R.ph = 'big'; return roadNext(c); } rdSay(c, e.say); R.ph = 'fought'; doEvent(c, { id: 'rd_' + R.big + R.stage, n: B.n || C.n, kill: 1, big: 1, road: 1, mates: 3, d: '', ...e }); if (st.fight && R.hp) st.fight.hp = Math.max(1, Math.round(st.fight.hpM * Math.min(1, R.hp + .25))); return storyNext(c); }
-    case 'fought': R.stage++; if (B.mid && R.stage === 1 && R.pan) { R.at = ['mid']; const L = R.pan; R.ph = 'mid'; return roadNext(c); } R.ph = 'chess'; return roadNext(c);
-    case 'mid': return spin({ t: B.mid.t, L: rdSize(c, B.mid.L) }, id => { R.at.push(id); R.mid = id; rdStep(c, B.mid.L.find(o => o.id === id)); });
-    case 'big': { if (!B.big) { R.ph = 'after'; return roadNext(c); } R.at = ['big']; return spin({ t: B.big.pan.t, L: rdSize(c, B.big.pan.L) }, id => { W.done[B.id] = id; R.last = B.id + '.' + id; (R.past ||= []).push(R.last); R.at.push(id); rdStep(c, B.big.pan.L.find(o => o.id === id)); }, { btn: '转大盘' }); }
-    case 'after': W.done[B.id] ||= 'ok'; if (st.end) return null; if (R.win && B.boss && !R.woke) { R.woke = 1; B.boss.f?.(W, c); rdSay(c, B.boss.d, 'up'); R.at = ['~wake']; R.ph = 'pan'; return roadNext(c); } R.ph = 'night'; return roadNext(c);
-    case 'night': R.woke = 0; R.hp = 0; if (C.last) return roadOn(c), storyNext(c); R.at = ['~sleep']; R.bed = 1; R.ph = 'pan'; return roadNext(c);
-    case 'on': R.bed = 0; roadOn(c); return storyNext(c);
+    case 'done': {
+      const p = R.at[0]?.[0] === '@' ? PLOT[R.at[0].slice(1)] : null; if (p && !R.oc) { rdLand(c, outOf(p, W, c).id); if (R.ph !== 'next') break; }
+      if (p?.last) { rdEnd(c, p.out.find(o => o.id === R.oc)?.end || {}); return null; } if (p && st.hurt && !R.q.includes('~sleep')) R.q.push('~sleep');
+      const T = Math.min(...[mindNext(R.plan, dayNo(XM_DAY))?.on, ...R.cal.map(x => x.on), dayNo(XM_DAY)].filter(x => x >= R.day)); R.day = Math.min(T, R.day + (R.pass || 0) + Math.round((R.extra || 0) * since(PACE, R.day))); R.pass = 0; R.extra = 0; R.hp = 0; R.big = ''; R.ph = 'go'; break;
+    }
+    default: return null;
   }
   return null;
 }
-// 大盘每一格多宽：棋盘上有这一格的照棋盘最后的样子，没有的照这一格自己写的
-const rdSize = (c, L) => { const R = rdOf(c), W = wOf(c), K = R.pan && Object.fromEntries(R.pan.map(o => [o.id, o.k])); let O = L.filter(o => !o.if || o.if(W, c)).map(o => ({ ...o, k: K && o.id in K ? K[o.id] : typeof o.k === 'function' ? o.k(W, c) : o.k ?? 1 })); return slots(O); };
 // 平常盘转完，这件事自己没写后果的，照平常来
 function rdUsual(c, pan, id, n) {
-  const st = c.st, W = wOf(c), own = n.on?.[id]; if (own?.d || own?.f || own?.up || own?.pick || own?.pan) return; const say = t => note(c, t), X = RD_USUAL[pan + '.' + id]; if (X) { rdSay(c, X); return; }
+  const st = c.st, W = wOf(c), own = n.on?.[id]; if (own?.d || own?.f || own?.up || own?.pick || own?.pan) return; const Z = RD_USUAL[pan + '.' + id], X = Array.isArray(Z) ? Z[Math.floor(tick(c, 'usual', pan, id) * Z.length)] : Z, say = t => note(c, X ? txt(X, c) : t); if (X && !PANS[pan].L.some(o => o[0] === id)) { rdSay(c, X); return; }
   if (pan === 'train') { if (id === 'up') rdGain(c, ['*', 1]); else if (id === 'flat') say('你练了一整天，什么都没有长进。'); else if (id === 'hurt') { st.hurt = 1; say('你练得太狠，伤着了筋骨。'); } else { const q = highList(c)[0]; if (q) { learn(c, q.id); note(c, `你自己悟出了一招，学会了${q.n}。`, 'up'); } else rdGain(c, ['ctl fight', 2]); } }
   if (pan === 'hunt') { if (id === 'clean') { say('你干干净净地把它祓除了，拿到了赏钱。'); W.gold = (W.gold || 0) + 1; rdGain(c, ['fight out body', 1]); } else if (id === 'cut') { st.hurt = 1; W.gold = (W.gold || 0) + 1; say('你祓除了它，自己也挨了一下，见了血。'); } else if (id === 'flee') say('它钻进下水道跑了，你追了两条街没有追上。'); else { say('后面还藏着一只更大的，你一起收拾了，赏钱翻倍。'); W.gold = (W.gold || 0) + 2; rdGain(c, ['fight out body', 2, 1]); } }
   if (pan === 'road') { if (id === 'calm') say('一路上什么事都没有，你到得比约好的早。'); else if (id === 'beast') { say('半路上窜出来一只咒灵，你顺手把它打散了。'); rdGain(c, ['fight body', 1]); } else if (id === 'man') say('你在路上碰见一个问路的老人，陪他走了一段。'); else say('你走岔了路，天黑了才绕回来。'); }
@@ -12927,26 +13149,8 @@ function rdUsual(c, pan, id, n) {
 // 下完一盘棋回来：把棋盘最后的样子记给大盘
 function roadFought(c, w) {
   const st = c.st, R = rdOf(c), f = st.fight, e = st.ev; f.over = 1; const P = qiPan(f); if (P) R.pan = P.map(o => ({ id: o.id, k: o.k })); R.win = w > 0 ? 1 : 0; R.hp = f.hp / f.hpM; R.qs = f.qs || {}; st.wins += w > 0 ? 1 : 0; st.loss += w > 0 ? 0 : 1; st.won = w > 0 ? 1 : 0;
-  rdSay(c, w > 0 ? e.win : e.lose); if (w < 0) st.hurt = 1; e.done?.(wOf(c), c, w, f.qs || {}); st.ev = null; st.ph = 'road';
+  rdSay(c, w > 0 ? e.win : e.lose); if (w < 0) st.hurt = 1; if (st.hard) for (const u of f.pals || []) if (u.hp <= 0 && !u.off && !wOf(c).dead[u.id]) { if (u.id in W0) worldSet(wOf(c), { [u.id]: 'dead' }, R.day); else wOf(c).dead[u.id] = Math.floor(yearAt(R.day)); wOf(c).far++; note(c, `${u.nm}没有再站起来。`, 'down'); } e.done?.(wOf(c), c, w, f.qs || {}); st.ev = null; st.ph = 'road';
 }
-// 几条线往平常盘上添的格子，转到了说什么。写法 RD_USUAL['hunt.wet'] = 字
-const RD_USUAL = {};
-</script>
-<script>
-/* ln-time.js */
-// 每一章是什么时候。古代开局的那辈子写在 ln-old.js，插在最前面
-TIME.push(
-  { id: 't06', y: 2006.5, when: '2006 年 6 月', node: 'plasma', n: '那年夏天', open: '' },
-  { id: 't07', y: 2007.7, when: '2007 年 8 月', node: 'geto', n: '第二年夏天', open: '' },
-  { id: 't17', y: 2017.2, when: '2017 年 3 月', node: 'yuta', n: '转学生', open: '' },
-  { id: 't17x', y: 2017.98, when: '2017 年 12 月 24 日', node: 'parade', n: '去年的今天', open: '' },
-  { id: 't18a', y: 2018.5, when: '2018 年 6 月', node: 'finger', n: '下雨的六月', open: '' },
-  { id: 't18b', y: 2018.7, when: '2018 年 9 月', node: 'mahito', n: '开学以后', open: '' },
-  { id: 't18c', y: 2018.8, when: '2018 年 10 月', node: 'shibuya', n: '万圣节前后', open: '' },
-  { id: 't18d', y: 2018.9, when: '2018 年 11 月', node: 'culling', n: '天黑得很早', open: '' },
-  { id: 'xm', y: 2018.98, when: '2018 年 12 月 24 日', node: 'shinjuku', n: '新宿决战', open: '', last: 1 },
-);
-RD_ANY.sleep = { pan: 'sleep' };
 </script>
 <script>
 /* ln-day.js */
@@ -13005,7 +13209,7 @@ const featList = () => { try { return JSON.parse(localStorage.getItem(FEAT_KEY))
 // 刚打完的这一局新拿到哪几个
 function featNew(c) { const got = featList(), R = c.st.rd, out = []; for (const f of FEATS) if (!got[f.id] && (!f.hard || c.st.hard) && f.ok(R.w, R, c, c.st.end)) { got[f.id] = new Date().toISOString().slice(0, 10); out.push(f); } if (out.length) try { localStorage.setItem(FEAT_KEY, JSON.stringify(got)); } catch {} return out; }
 // 能不能从新剧情开局：有内容，而且是 2018 年以前的现代
-const roadReady = c => { if (!Object.values(BIG).some(b => b.last)) return 0; const y = WHEN[pathOf(c.era.id)[0]]; return y >= 1990 && y < 2018.9 ? 1 : 0; };
+const roadReady = c => { mindInit(); if (!Object.values(PLOT).some(b => b.last && b.out.some(o => o.end))) return 0; const y = WHEN[pathOf(c.era.id)[0]]; return y >= 1990 && y < 2018.9 ? 1 : 0; };
 </script>
 <script>
 /* ln-feats.js */
@@ -18825,6 +19029,7 @@ function land(st, s, o, own) {
   $('ask').textContent = own ? '你选了' : (x === o ? st.title : `抽中${o.n}`) + (S.on ? '' : `，概率 ${pct(s.size)}`); word(x.go || tag(x), st.stat ? INK[x.t || t] : x.t || t); $('sr').textContent = tag(x);
   const text = S.on ? c.st.say : [{ t: tellOf(x, c) }, ...(l.shift ? [{ t: l.shift, k: 'up' }] : [])];
   if (text.length || own || st.key === 'meet') say(text, more);
+  if (own && roadPick(next)) return offer();
   // 对手定下来就开打
   const link = next && (next.key === 'act' ? 1100 : next.chain ?? CHAIN[next.key]), flag = S.on && c.st.flags.length > had; chained = !!link;
   $('go').textContent = link ? '跳过' : next ? (S.on ? next.btn : '下一抽') : S.on ? '看结局' : '看评定';
@@ -18883,11 +19088,12 @@ function press() {
   phase = 'swap'; $('luck').hidden = true; $('wheel').classList.add('swap'); timer = setTimeout(go, chained ? 90 : 150);
 }
 // 关键节点停下来让你自己挑，不想挑就交给转盘
+const roadPick = st => S.on && now.c.st?.rd && st?.key === 'ev' && st.pick && !S.auto;
 function offer() {
   const st = now.step, box = $('pick');
   if (st.key === 'act') return arms();
   const was = arena; set('pick'); panel(); if (was && !arena) paint(now.c); fall(); chained = false; $('cast').className = ''; $('hub').style.color = '';
-  $('ask').textContent = '你来选'; word(st.head || (S.on ? here(now.c).n : st.title), 8); say([{ t: st.askPick }]); $('go').textContent = '交给转盘'; if (st.must) $('go').style.visibility = 'hidden';
+  $('ask').textContent = '你来选'; word(st.head || (S.on ? here(now.c).n || (now.c.st.rd ? st.title : '') : st.title), 8); if (S.on && now.c.st.rd && st.key === 'ev') { $('ask').textContent = here(now.c).date || '开局'; say([...now.c.st.say, { t: st.askPick, k: 'asking' }]); } else say([{ t: st.askPick }]); $('go').textContent = '交给转盘'; if (st.must) $('go').style.visibility = 'hidden';
   if (st.key === 'order') return queue();
   box.className = st.dense ? 'dense' : '';
   const c = now.c, em = t => `<em class="em" style="color:${INK[t]}">${TIER[t]}</em>`;
@@ -20004,8 +20210,8 @@ function card() {
 function title(text) {
   const c = now.c, st = c.st, n = here(c);
   place(); set('card'); panel(); fall(); paint(c);
-  big(st.rd ? `第${CN[st.i + 1] || st.i + 1}章` : `时间节点 ${st.i + 1} / ${st.path.length}`, n.n, 8, '');
-  $('ask').textContent = '时间来到'; word(n.date, 8); say(text); $('sr').textContent = `${n.date}，${n.n}`; $('go').textContent = now.step.btn; $('hub').style.color = '';
+  big(st.rd ? n.date.slice(0, 6) : `时间节点 ${st.i + 1} / ${st.path.length}`, n.n || n.date.slice(7), 8, '');
+  $('ask').textContent = '时间来到'; word(st.rd ? n.n ? n.date.slice(7) : c.branch?.n || '' : n.date, 8); say(text); $('sr').textContent = `${n.date}，${n.n}`; $('go').textContent = now.step.btn; $('hub').style.color = '';
 }
 function burst(t) { const r = $('rays'); r.style.setProperty('--burst', FILL[t]); r.setAttribute('class', ''); r.getBoundingClientRect(); r.setAttribute('class', 'go'); }
 const quake = () => { const g = $('stage'); g.classList.remove('jolt'); g.getBoundingClientRect(); g.classList.add('jolt'); };
@@ -20846,9 +21052,11 @@ function show() {
   if (st.key === 'act') return arms(); if (st.key === 'bout') return bout();
   segs = slice(st); draw(); mark1(null);
   if (S.on && c.st.fresh) { title(c.st.say); return realm(1); }
+  // 新剧情里要挑的直接摆出来，不用先点一下
+  if (roadPick(st)) { offer(); return realm(1); }
   set('ready'); panel(); fall(); paint(c); realm(1); $('hub').style.color = '';
   if (!S.on && st.pick && !S.auto) return offer();
-  if (S.on) { const n = here(c); $('ask').textContent = st.card && !n ? '' : st.card ? n.date : restNow(c) ? `余生，${Math.round(trueAge(c))}岁` : `${n.date}，${n.n}`; word(st.card ? n?.n || '开始剧情' : st.title); say(c.st.say); $('go').textContent = st.btn; return charms(); }
+  if (S.on) { const n = here(c); $('ask').textContent = st.card && !n ? '' : st.card ? n.date : restNow(c) ? `余生，${Math.round(trueAge(c))}岁` : n.n ? `${n.date}，${n.n}` : n.date; word(st.card ? n?.n || '开始剧情' : st.title); say(c.st.say); $('go').textContent = st.btn; return charms(); }
   $('ask').textContent = `第 ${c.log.length + 1} 抽`; word(st.title); say([{ t: st.ask }]); $('go').textContent = '抽取'; charms();
 }
 
@@ -21170,7 +21378,7 @@ function past() {
     let c; try { c = revive(r.p || r.b || r.h); } catch { return ''; }
     const st = c.st, R = st?.rd, me = r.id === S.id && S.on && !now.c.st?.end, end = st?.end, g = st ? grown(c, r.h) : '';
     const name = !st ? '还没开始剧情' : end ? end.n : me ? '正在打的这一局' : '还没打完', tone = end ? INK[end.t] || '#fff' : '#9aa0ae';
-    const steps = R ? (R.past || []).map(x => { const [k, o] = x.split('.'), B = BIG[k]; return B ? [B.n, B.big?.pan.L.find(q => q.id === o)?.n || ''] : null; }).filter(Boolean) : st ? st.ch.map(h => [h.n, h.win === 1 ? '赢' : h.win === 0 ? '输' : '']) : [];
+    const steps = R ? (R.past || []).map(x => { const [k, o] = x.split('.'), B = PLOT[k]; return B && B.open ? [B.n, B.out.find(q => q.id === o)?.n || ''] : null; }).filter(Boolean) : st ? st.ch.map(h => [h.n, h.win === 1 ? '赢' : h.win === 0 ? '输' : '']) : [];
     const lines = R ? rdFront(c, 4) : [];
     return `<article class="run${end ? '' : ' open'}" data-id="${r.id}"><div class="top"><b style="color:${tone}">${esc(name)}</b>${R ? `<em class="${st.hard ? 'hard' : ''}">${st.hard ? '困难' : '正常'}</em>` : ''}<time>${DAY(r.id)}</time></div>
       <p>${esc([who(c), c.sex && c.sex !== 'o' ? sexText(c) : '', ageText(c), c.era.n].filter(Boolean).join('，'))}</p><p class="dim">${esc([artOf(c), c.trait ? traitOf(c) : ''].filter(Boolean).join('，'))}　<i style="color:${INK[c.grade]}">${st && c.firstGrade !== c.grade ? TIER[c.firstGrade] + '到' : ''}${TIER[c.grade]}</i>${st ? `　${st.wins}胜${st.loss}负` : ''}</p>

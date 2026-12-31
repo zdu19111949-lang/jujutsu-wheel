@@ -11,7 +11,7 @@ function compile() {
   let at = ''; const bad = m => err.push(at + ' ' + m);
   const files = fs.readdirSync(DIR).filter(f => f.endsWith('.txt')).sort().map(f => [f, fs.readFileSync(path.join(DIR, f), 'utf8').split('\n')]);
   // 换说法那一块要对得上原文，换出来的话里不能多出原文没有的人
-  const JS = fs.readdirSync(path.join(DIR, '..')).filter(f => /\.js$/.test(f) && !/^old/.test(f)).map(f => fs.readFileSync(path.join(DIR, '..', f), 'utf8')), SRC = JS.join('\n') + files.filter(([f]) => !/vary/.test(f)).map(([, L]) => L.join('\n')).join('\n');
+  const JS = fs.readdirSync(path.join(DIR, '..')).filter(f => /\.js$/.test(f) && !/^(old|ln-|mind|road)/.test(f)).map(f => fs.readFileSync(path.join(DIR, '..', f), 'utf8')), SRC = JS.join('\n') + files.filter(([f]) => !/vary/.test(f)).map(([, L]) => L.join('\n')).join('\n');
   const NAMES = [...new Set(JS.flatMap(s => [...s.matchAll(/^\s+\w+: \{ n: '([\u4e00-\u9fff]{2,})'/gm)].map(m => m[1])))].filter(n => !['改造', '吸血', '钉子'].includes(n)), hash = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h; }; let vkey = '';
   const add = (t, id, row) => { if (ix[t][id] !== undefined) bad('重名 ' + id); ix[t][id] = W[t].length; W[t].push(row); };
   const get = (t, id) => { if (ix[t][id] === undefined) { bad(`不认识 ${id}（${{ PL: '地方', P: '人', G: '数值', IT: '东西', IN: '情报', K: '事件', Q: '开局差别' }[t]}）`); return 0; } return ix[t][id]; };

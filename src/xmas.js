@@ -206,7 +206,7 @@ QI.xm5 = { ...XM, n: '新宿大十字路口', short: '他在等你动手', scene
   land: () => ({}),
   open(f, c) {
     f.lost = { dom: 0, hand: 0, heal: 0 }; f.known = Object.entries(c.apPractice || {}).filter(([k]) => /^[mbw]?\w+$/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]); Object.assign(f.qs, { beat: 0, bolt: 0, sat: 0, fooled: 0 });
-    f.foes.forEach((u, i) => { u.hpM = Math.round(value(c, 'rush', 1) * 9); u.hp = u.hpM; u.F = Math.max(u.F, f.mine - 1); if (i) xmHide(u); });
+    f.foes.forEach((u, i) => { u.hpM = Math.round(value(c, 'rush', 1) * (f.hard ? 18 : 13)); u.hp = u.hpM; u.F = Math.max(u.F, f.mine - 1); if (i) xmHide(u); });
   },
   left: f => f.foes.filter(u => !u.done).length,
   aim(f, i) { const u = f.foes[i], P = XM_KING[u.id]; return P ? P.aim(f, u, QI.xm5.left(f) < 2) : null; },
@@ -234,13 +234,13 @@ function xmTook(f, u, got, log) { u.done = 1; if (got === 'hand') f.lost.hand++;
 
 /* ---------- 五条悟 ---------- */
 // 打不过，也走不近。五轮之内把一句话送到他跟前。苍会把一整列拽过去，弱的人正好借他的手
-QI.xm6 = { ...XM, n: '下着雪的空街', short: '他挡在灵车前头', scene: 'snow', turns: 5, goal: '五轮之内走到他跟前，把那句话说出来', me: cellAt(2, 7), pal: [cellAt(1, 6), cellAt(4, 6), cellAt(3, 7)], stand: [cellAt(2, 2)],
-  land: () => ({ [cellAt(2, 0)]: 'E', [cellAt(3, 0)]: 'E', [cellAt(0, 4)]: 'P', [cellAt(5, 4)]: 'P' }), open: f => { Object.assign(f.qs, { said: 0, hit: 0 }); f.foes[0].wall = 1; },
+QI.xm6 = { ...XM, n: '下着雪的空街', short: '他要从这条街走过去', scene: 'snow', turns: 5, goal: '五轮之内走到他跟前，把那句话说出来', me: cellAt(2, 7), pal: [cellAt(1, 6), cellAt(4, 6), cellAt(3, 7)], stand: [cellAt(2, 2)],
+  land: () => ({ [cellAt(0, 4)]: 'P', [cellAt(5, 4)]: 'P' }), open: f => { Object.assign(f.qs, { said: 0, hit: 0 }); f.foes[0].wall = 1; },
   // 两格以里自己走不进去，得一步一步往前挤。家入硝子不受拦
   deny: (f, u) => u.id === 'shoko' || f.qs.open === f.r || !(u === f || f.pals.includes(u)) ? [] : ringCells(f.foes[0].cell, 2).filter(i => i !== u.cell),
   palTurn(K, f, i, log) { const p = f.pals[i]; if (p.hp <= 0 || p.off) return true; p.movedRound = undefined; return true; },
   aim(f) {
-    const u = f.foes[0], Q = f.qs; if (Q.guard === f.r) return { sign: 'idle', n: '护着灵车', d: '伸手按在灵车上，把你那一下挡了回去，这一轮没有顾上别人', cells: [], k: 'ward', t: 9 };
+    const u = f.foes[0], Q = f.qs; if (Q.guard === f.r) return { sign: 'idle', n: '看着你', d: '偏过头看着你，你那一下停在他身前一寸的地方，这一轮他没有顾上别人', cells: [], k: 'ward', t: 9 };
     if (f.r > 4) return { sign: 'pray', n: '无量空处', d: '合上了手掌，雪停在了半空', cells: battleTiles.slice(), k: 'dom', t: 13, end: 1 };
     const C = [0, 1, 2, 3, 4, 5].map(x => colCells(x, 2, 7)), A = packed(f, C)[0];
     if (f.r % 3 === 1) return { sign: 'open', n: '苍', d: '张开五指往回一收，那一整列的人连着地上的雪一起飞了过去', cells: A.C, v: .07, thru: 1, k: 'pull', t: 12, after(K, f, E) { for (const t of oursOf(f).filter(q => colOf(q.u.cell) === colOf(A.C[0])).sort((a, b) => rowOf(a.u.cell) - rowOf(b.u.cell))) { const n = shove(f, t.u, 0, -1, 3); if (n) E.x.push((t.me ? '你' : t.u.nm) + `被拽过去${'零一两三'[n]}格`); } } };
@@ -250,12 +250,12 @@ QI.xm6 = { ...XM, n: '下着雪的空街', short: '他挡在灵车前头', scene
   foe(K, f, i, log) { const A = QI.xm6.aim(f); strike(K, f, 0, A, log); if (A?.end) f.qs.end = 1; return true; },
   acts(f) {
     const u = f.foes[0], g = cellGap(f.cell, u.cell), near = adjacentTiles(f.cell), L = [], sh = f.pals.find(p => p.id === 'shoko' && p.hp > 0 && cellGap(p.cell, u.cell) < 2), go = g > 1 && g < 4 ? near.filter(i => cellGap(i, u.cell) === g - 1 && !taken(f).has(i)) : [];
-    if (g < 2 || sh) L.push({ id: 'say', n: '把那句话说出来', d: '那天你蹲下来跟夏油杰说了一句话，你问问车里那个人答不答得上来', fee: 2, k: 'ward', t: 13, run(K, f) { f.qs.said = 1; return (sh && g > 1 ? '家入硝子站在他面前，替你把话说了。' : '') + '他的手停住了。他回过头，看着车窗里那张脸，问，杰，那天我跟你说了什么'; } });
+    if (g < 2 || sh) L.push({ id: 'say', n: '把那句话说出来', d: '夏油杰临死前跟你说的那句话，你一直没有机会告诉他', fee: 2, k: 'ward', t: 13, run(K, f) { f.qs.said = 1; return (sh && g > 1 ? '家入硝子走到他面前，把那句话替你说了。' : '你把那句话说了。') + '他抬起来的手停在半空，雪一片一片落在他手背上，没有再滑开'; } });
     if (go.length) L.push({ id: 'press', n: '往前挤一步', d: '越靠近他走得越慢', fee: g > 2 ? 2 : 4, cells: go, k: 'ward', t: 9, run(K, f, cell) { f.cell = cell; return g > 2 ? '你顶着看不见的东西往前挤了一步，鞋底在雪地上打滑' : '你把整个人都压了上去，一寸一寸往前蹭，鼻尖快要碰到他了'; } });
-    if (rowOf(f.cell) < 6 && f.mine > 6 || near.some(i => f.land[i] === 'E')) L.push({ id: 'car', n: '打灵车', d: '他得伸手去护着车，这一轮顾不上你们，不过他会更认真', fee: 3, k: 'hit', t: 11, run(K, f) { f.qs.guard = f.r; f.qs.hit++; return '你朝灵车打了过去'; } });
+    if (rowOf(f.cell) < 6 && f.mine > 6) L.push({ id: 'draw', n: '朝他动手', d: '他得分心接你这一下，这一轮顾不上别人，不过他会更认真', fee: 3, k: 'hit', t: 11, run(K, f) { f.qs.guard = f.r; f.qs.hit++; return '你抬手朝他打了过去，那一下在他身前一寸停住了'; } });
     return [...L, ...leadAct(f, near)];
   },
   over: f => f.hp <= 0 || f.qs.end ? -1 : f.qs.said ? 1 : f.r > 5 ? -1 : 0,
-  pan: f => slots([{ id: 'door', n: '回手按住车门', k: 3 + (f.qs.lie ? 3 : 0) + (f.qs.said ? 2 : 0), t: 13 }, { id: 'name', n: '叫了一声杰', k: 3, t: 11 }, { id: 'deaf', n: '当没听见', k: 3, t: 4, rest: 1 }, { id: 'hand', n: '朝你抬起手', k: 3 + f.qs.hit - (f.qs.said ? 1 : 0), t: 1, bad: 1 }]),
+  pan: f => slots([{ id: 'stop', n: '他把手放下了', k: 3 + (f.qs.kind || 0) + (f.qs.said ? 2 : 0), t: 13 }, { id: 'name', n: '叫了一声杰', k: 3, t: 11 }, { id: 'deaf', n: '当没听见', k: 3, t: 4, rest: 1 }, { id: 'hand', n: '朝你抬起手', k: 3 + f.qs.hit - (f.qs.said ? 1 : 0), t: 1, bad: 1 }]),
   lean: f => f.qs.said ? 1 : -.16 * Math.min(cellGap(f.cell, f.foes[0].cell), ...f.pals.filter(p => p.id === 'shoko' && p.hp > 0).map(p => cellGap(p.cell, f.foes[0].cell) + .5)),
 };
