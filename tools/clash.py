@@ -29,7 +29,24 @@ for f in order:
                 m2=re.match(r'\s*([A-Za-z_$][\w$]*)\s*(=|$)',p_)
                 if m2: names.add(m2.group(1))
     for n in names: seen.setdefault(n,[]).append(f)
-# ui.js 整个包在一对大括号里，里面的 const、let 不会漏出来，function 会漏出来把别处同名的盖掉
-ui=open(b+'ui.js').read()
+# ui.js、fx.js 这些整个包在一对大括号里，里面的 const、let 不会漏出来，function 会漏出来，把别处同名的 function 盖掉。缩进了的也一样会漏，除非外头还有一层 function
+def leaks(src):
+    out,stack=set(),[]
+    for line in src.split('\n'):
+        t=re.sub(r'\\.','',line); t=re.sub(r"'[^']*'|\"[^\"]*\"|`[^`]*`|//.*$",'',t)
+        m=re.match(r'\s*(?:async )?function\*? +([A-Za-z_$][\w$]*)',line)
+        if m and 'f' not in stack: out.add(m.group(1))
+        for x in re.finditer(r'[{}]',t):
+            if x.group()=='{': stack.append('f' if re.search(r'(=>|\bfunction\b[^{}]*\))\s*$',t[:x.start()]) else 'b')
+            elif stack: stack.pop()
+    return out
+bad=0
+for f in order:
+    s=open(b+f).read()
+    if not re.search(r'^\{$',s,re.M): continue
+    for n in sorted(leaks(s)):
+        for g in seen.get(n,[]):
+            if g!=f and re.search(r'^(?:async )?function\*? +'+re.escape(n)+r'\b',open(b+g).read(),re.M): bad+=1; print(n,f,'里的会盖掉',g,'里的，改名')
 for n,l in seen.items():
-    if len(l)>1: print(n,l,'会盖掉别处的，改名' if 'ui.js' in l and re.search(r'^(?:async )?function '+re.escape(n)+r'\b',ui,re.M) else '')
+    if len(l)>1: print(n,l,'各管各的，不要紧')
+print('会互相盖掉的',bad,'个')
