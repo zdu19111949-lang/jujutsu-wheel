@@ -276,7 +276,7 @@ function enter(c) {
   let t = typeof n.in === 'string' ? (st.path.indexOf(id) < st.i && n.again) || (x && n['in' + x]) || n.in : (st.reborn && ((x && n.in['R' + x]) || n.in.R)) || n.in[st.side];
   t = retold(c, id) || t;
   if (id === 'yuta' && flagged(c, 'geto') && st.side === 'A') t += '夏油杰也来看他，隔着窗户和五条悟争论里香到底算不算特级。';
-  note(c, t); if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); echoes(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
+  if (st.i) jarPass(c, id); note(c, t); if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); echoes(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
   st.fresh = 1; st.month = 0; st.fight = null; st.ev = null; const first = !st.i || st.land; st.land = 0; st.days = !first || n.pact ? 0 : PRE[id] ?? 2; st.next = id === 'train' ? 'month' : 'who';
   st.ph = n.pact ? 'pact' : st.days ? 'daily' : st.next;
 }
@@ -434,7 +434,7 @@ function lifeList(c) {
   if (nextShiki(c)) l.push({ id: 'tame', n: '调伏' + nextShiki(c).n, w: W * .3, t: 11, via: 'job', ev: riteEv(c), d: '' });
   if (owns(c, 'smith')) l.push({ id: 'forge', n: '制作咒具', w: W * .2, t: 9, via: 'forge', d: '' });
   if (canSew(c) && ((c.dolls?.length || 0) < DOLL_MAX || wrecks(c).length)) l.push({ id: 'sew', n: '制作咒骸', w: W * .12, t: 8, via: 'sew', d: '' });
-  for (const o of jarPlans(c)) l.push({ ...o, s: o.id === 'haul' ? '收咒灵' : o.n.slice(0, 6), w: W * (o.id === 'haul' ? .2 : .14), d: '' });
+  for (const o of jarPlans(c)) l.push({ ...o, s: o.id === 'haul' ? '收咒灵' : o.n.slice(2, 7), w: W * (o.id === 'haul' ? .2 : .14), d: '' });
   if (visitList(c).length) l.push({ id: 'visit', n: '去找人', w: W * .1, t: 6, via: 'visit', d: '' }); if (sceneList(c).length) l.push({ id: 'stroll', n: '出门走走', w: W * .1, t: 6, via: 'stroll', d: '' });
   if (sealLuck(c)) l.push({ id: 'sealed', n: '身体不对劲', s: '不对劲', w: W * (sealLuck(c) + ODD * (c.st.odd || 0)), t: 13, via: 'sealed', d: '' });
   return [...l, { id: 'job', n: { A: '出任务', B: '接一单活', K: '出去觅食', C: '撞见怪事' }[k], w: W * .34, t: 7, via: 'job', ev: jobEv(c), d: '' }, s.length > 1 && { id: 'study', n: bodyOnly(c) ? '寻访咒具' : '钻研新招', w: W * .12, t: 8, via: 'study', d: '' }].filter(Boolean);

@@ -13,11 +13,11 @@ function open(){
   const box=vm.createContext({console,Math,Map,Set,Object,Array,performance,document:{getElementById:()=>el,createElement:()=>({getContext:()=>pen})},matchMedia:()=>({matches:false}),Path2D:class{addPath(){}},Image:class{},requestAnimationFrame(){},cancelAnimationFrame(){},setTimeout(){},devicePixelRatio:1});
   vm.runInContext(CORE.map(read).join('\n')+'\nglobalThis.__={Fx,ArtFx,Realm,Parts}',box,{filename:'特效核心'});
   const S={...box.__,box,pen,pen0,st};
-  // 登记过的东西：画法写名字，@ 按术式画的领域，~ 有名字的领域，# 背景
-  S.names=()=>[...Object.keys(S.Fx.DRAW),...Object.keys(S.ArtFx.DEN).map(k=>'@'+k),...Object.keys(S.Realm.ART).map(k=>'~'+k),...Object.keys(S.Parts.scenes).map(k=>'#'+k)];
+  // 登记过的东西：画法写名字，@ 按术式画的领域，~ 有名字的领域，# 背景，* 咒灵的小像
+  S.names=()=>[...Object.keys(S.Fx.DRAW),...Object.keys(S.ArtFx.DEN).map(k=>'@'+k),...Object.keys(S.Realm.ART).map(k=>'~'+k),...Object.keys(S.Parts.scenes).map(k=>'#'+k),...(S.ArtFx.imps?['*imps']:[])];
   // 装一个小文件，告诉你里面多了什么
   S.add=f=>{const was=new Map(S.names().map(k=>[k,S.at(k)]));vm.runInContext(read(f),box,{filename:f});const now=S.names();for(const [k,v] of was)if(S.at(k)!==v)throw Error(f+' 把别处的 '+k+' 盖掉了，换个名字');return now.filter(k=>!was.has(k));};
-  S.at=k=>k[0]==='@'?S.ArtFx.DEN[k.slice(1)]:k[0]==='~'?S.Realm.ART[k.slice(1)]:k[0]==='#'?S.Parts.scenes[k.slice(1)]:S.Fx.DRAW[k];
+  S.at=k=>k[0]==='*'?S.ArtFx[k.slice(1)]:k[0]==='@'?S.ArtFx.DEN[k.slice(1)]:k[0]==='~'?S.Realm.ART[k.slice(1)]:k[0]==='#'?S.Parts.scenes[k.slice(1)]:S.Fx.DRAW[k];
   return S;
 }
 module.exports={open,pieces,read,list,SRC};

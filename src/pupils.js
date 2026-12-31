@@ -30,7 +30,7 @@ const pupilPool = c => Object.keys(PUPIL).filter(id => !!PUPIL[id].old === !!her
 const canTake = c => c.kind.id !== 'curse' && c.power >= 6 && pupilsOf(c).length < PUPIL_MAX && pupilPool(c).length > 0;
 function gainPupil(c, id, g = 0) { const st = c.st; (st.pup ||= {})[id] = { g, y: whenOf(c) }; st.rel[id] = { k: 'pupil', lv: 1 }; st.taught = (st.taught || 0) + 1; note(c, WHO[id].m); note(c, `你收下了${WHO[id].n}，往后就是师徒了。`, 'rel'); }
 // 收徒弟：来了几个人，挑一个
-function takeStep(c) {
+function takePupil(c) {
   const L = some(c, pupilPool(c).map(id => ({ id, w: 1 })), 3).map(o => ({ id: o.id, n: PUPIL[o.id].n, t: 8, w: 10, go: PUPIL[o.id].n, h: PUPIL[o.id].m }));
   return { key: 'take', head: '收徒弟', title: '收徒弟', btn: '收谁', ms: .7, ask: '', askPick: '想跟着你学的人有好几个，你收谁？', list: L, pick: L, put: o => { gainPupil(c, o.id); spent(c); } };
 }
@@ -68,5 +68,5 @@ function pupilsEnter(c) {
   const st = c.st, p = st.path, i = st.i; if (!i) { if (c.branch?.id === 'teacher' && c.kind.id !== 'curse') for (const o of some(c, pupilPool(c).map(id => ({ id, w: 1 })), here(c).old ? 3 : 2)) { (st.pup ||= {})[o.id] = { g: 1, y: whenOf(c) }; st.rel[o.id] = { k: 'pupil', lv: 1 }; st.taught = (st.taught || 0) + 1; } if (pupilsOf(c).length) note(c, `${pupNames(c)}跟着你学本事。`, 'rel'); return; }
   pupilsAge(c, 0); for (const id of pupilsOf(c)) st.pup[id].g += .25; heirCome(c);
 }
-Object.assign(ROADS, { take: takeStep, pupil: pupilPick, pupilup: pupilTeach });
+Object.assign(ROADS, { take: takePupil, pupil: pupilPick, pupilup: pupilTeach });
 const pupilPlans = c => [pupilsOf(c).length && { id: 'pup', n: '教徒弟', t: 9, via: 'pupil', go: '教徒弟', h: `${pupNames(c)}，教得越久交情越深，打起来能叫来帮忙` }, canTake(c) && { id: 'take', n: '收徒弟', t: 9, via: 'take', go: '收徒弟', h: `有人想跟着你学，最多带${CN[PUPIL_MAX]}个` }].filter(Boolean);

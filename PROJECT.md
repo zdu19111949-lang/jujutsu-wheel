@@ -11,6 +11,9 @@
 | 战斗背景 | src/scenes/，一处一个文件。哪一处用哪张在 src/ui.js · naraPlaces、naraPlace、nightStreet |
 | 一家术式的特效和领域 | src/fx/术式编号.js，一家一个文件，编号就是 src/data.js 里的 id。谁都会用的拳脚、兵器、护身在 src/fx/basic-*.js |
 | 特效公用的画笔、招名对照 | src/artfx.js · NAME、also 招名对照，GEAR、CRY 兵器，SELF、HELD 护身。接线在 src/ui.js · artShown、scene、stock |
+| 咒灵操术：收咒灵、放出来打、漩涡 | src/jar.js，平时怎么攒也在里面。咒灵的小像在 src/fx/imps.js |
+| 投射咒法：预定二十四帧 | src/film.js |
+| 挑咒灵的窗口、图鉴、排动作的界面 | src/picker.js |
 | 打斗动画和领域的底子 | src/fx.js、src/realm.js |
 | 头像 | pic/编号.webp，一人一张，256×256。换图直接换文件 |
 | 模拟器预设和开局 | src/sim-extra.js · simChar、syncDuel，仅模拟器 |
@@ -33,6 +36,8 @@
 - play.html 和 simulator.html 是离线单文件，整个由 index.html 生成，别手改。给作者手机上试玩发这两个。
 - 代码模块的先后写在 tools/modules.txt。标 1 的是开始界面和抽取要用的，先下；标 2 的是进了剧情才用到的，趁着抽取在后面下。抽取要用到的东西放在标 1 的模块里，tests/waves.cjs 会查。
 - ui.js 里在抽取阶段就会跑到、又要用标 2 模块的地方，先问 `Parts.whole()`，没到齐就等，见 src/parts.js。
+- 只有进了战斗才用得到的大块界面单独放一个标 2 的文件，像 src/picker.js，要用 ui.js 里头的东西就从 `Desk` 拿，缺什么在 ui.js 的 `Desk` 那一行补。
+- 要先挑东西才能出的招，挑完的结果全写进招式编号里，像 `uz:g2*10+g3*5`、`fr:w:14.x0.x0`，存档和重放靠它。前缀在 src/story.js · asked 和 src/fight.js · doMove 里登记。
 - 新加一处战斗背景：在 src/scenes/ 建一个文件，写 `Parts.scene('编号', (g, w, h, left, top, size, lead, id) => { … })`，再到 ui.js 的 naraPlaces、naraPlace 里写上什么时候用它。
 - 新加一招的画面：现成画法够用就在 src/artfx.js 照着加一行 `also('画法', { 花样 }, '招名')`。不够用就到那家术式的文件里写 `def('名字', 毫秒, 命中点, 函数)`。
 - 新出现的汉字：跑 `python3 tools/font.py`，会补进字体并重新切片到 font/，然后再 build。

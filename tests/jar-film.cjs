@@ -51,6 +51,16 @@ test('场上放得出几只看咒操，重复点名没有的放不出来', () =>
 test('打完写回角色身上，存货数对得上', () => {
   const x = duel('spirit', 'jogo'); x.c.jar = { g2: 5 }; x.f.jar = { g2: 4, jogo: 1 }; x.f.eaten = ['jogo']; jarHome(x.c, x.f); assert.deepEqual(x.c.jar, { g2: 4, jogo: 1 }); assert.deepEqual(x.f.fresh, ['jogo']); assert.equal(jarCount(x.c.jar), 5);
 });
+test('切磋的时候收不了，收过的有名咒灵后来被祓除了也不会再冒出来', () => {
+  const x = duel('spirit', 'g2'); x.f.kill = 0; assert.equal(gulpWhy(x.K, x.f, x.u), '切磋不能收'); assert(jarHas({ jogo: 0 }, 'jogo')); assert(!jarHas({ g2: 3 }, 'jogo'));
+});
+test('攒够五百只悟出漩涡，半路得到这个术式的人只多这一招', () => {
+  const x = duel('spirit', 'g2'); x.c.st.say = []; x.c.skills = x.c.skills.filter(s => s.id !== 'max'); x.c.jar = { fly: 499 }; jarWake(x.c); assert(!canUzu(x.c)); x.c.jar.fly = 500; jarWake(x.c); assert(owns(x.c, 'max'));
+  const y = duel('shrine', 'g2'); y.c.st.say = []; y.c.arts = ['spirit']; y.c.jar = { fly: 600 }; jarWake(y.c); assert(!owns(y.c, 'max')); assert(canUzu(y.c)); y.f.jar = { ...y.c.jar }; assert(y.again().mine.some(o => o.uzu)); assert(y.c.st.say.length);
+});
+test('空闲日子能专门去收，低级的多，太强的收不来', () => {
+  const x = duel('spirit', 'g2', 9); x.c.jar = {}; const B = jarBatch(x.c, 1000, 'k'); assert(B.fly > B.g2 && B.g2 > B.g1); assert(!B.sg); assert(Math.abs(jarCount(B) - 1000) < 160); assert.deepEqual(jarBatch(x.c, 1000, 'k'), B); assert(jarPlans(x.c).some(o => o.via === 'haul')); assert.equal(jarPlans(duel('frame', 'g2').c).length, 0);
+});
 test('最省的挑法刚好够，不会多用', () => {
   const { f } = duel('spirit', 'jogo'); f.jar = { fly: 50, g4: 50, g3: 50, g2: 50 }; for (const need of [1, 50, 333, 900, 1500]) { const E = jarFor(f, need); assert(jarHit(E) >= need, need + ' ' + jarHit(E)); assert(jarHit(E) - need <= 14); } assert.equal(jarFor(f, 9e9), null);
 });

@@ -2,7 +2,7 @@
 // 网页版在 index.html 里写着清单 PARTS，用到谁才去下谁的。离线版没有清单，东西全装在页面里，这里就什么都不用做
 const Parts = (() => {
   const { fx = {}, scenes = {}, pic = {} } = globalThis.PARTS || {}, AT = {}, GOT = {}, SCENE = {};
-  // 每个文件写着 [版本, 里面有什么]。画法直接写名字，@ 是按术式画的领域，~ 是有名字的领域，# 是背景
+  // 每个文件写着 [版本, 里面有什么]。画法直接写名字，@ 是按术式画的领域，~ 是有名字的领域，# 是背景，* 是咒灵的小像
   for (const [d, L] of [['fx/', fx], ['scenes/', scenes]]) for (const f in L) for (const k of L[f][1].split(' ')) AT[k] = [d + f, L[f][0]];
   // 没下下来就隔一会儿再试，四回都不行先算了，下次用到从头再来
   const load = ([f, v]) => GOT[f] ||= new Promise(ok => {
@@ -26,7 +26,7 @@ const Parts = (() => {
     resume() { rest()?.stuck?.(); },
     then(fn) { const R = rest(); R ? R.go.push(fn) : fn(); },
     // 某个画法、某家术式、某个领域、某处背景
-    look: of, tech(id) { file(id); if (id === 'shadow') file('shadow-pets'); }, den: (key, id) => of('~' + key) || of('@' + id), place: id => of('#' + id),
+    look: of, tech(id) { file(id); if (id === 'shadow') file('shadow-pets'); if (id === 'spirit') file('imps'); }, den: (key, id) => of('~' + key) || of('@' + id), place: id => of('#' + id),
     // 拳脚兵器这些谁都会用，头一回开打一起下
     basic() { for (const f in fx) if (f.startsWith('basic-')) file(f); },
     scene(ids, fn) { for (const id of ids.split(' ')) SCENE[id] = fn; }, scenes: SCENE,
