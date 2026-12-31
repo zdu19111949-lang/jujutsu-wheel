@@ -1391,16 +1391,18 @@ function kokusen() { const r = $('rays'), g = $('stage'); r.setAttribute('class'
 // 打起来的时候，舞台顶上是两边的血量和咒力，转盘往下让一让
 function set(p) {
   if(p==='play' && phase!=='play' && arena && innerWidth<920 && $('stage').getBoundingClientRect().top < -30) $('stage').scrollIntoView({block:'start',behavior:'instant'});
-  phase = p; $('luck').hidden = true; const bout = now.step?.key === 'bout' && ['ready', 'spin', 'done'].includes(p) || p === 'done' && last === 'bout'; const crowd = ['team', 'mob', 'third'].filter(k => $('stage').classList.contains(k)); $('stage').className = [p, ...(arena ? ['fight', ...crowd] : [])].join(' ') + (deep ? ' inside' : '') + (naming ? ' naming' : '') + (bout ? ' bout' : ''); $('pick').hidden = p !== 'pick' && !((p === 'play' || bout) && $('pick').className === 'moves'); const h = document.documentElement.classList; h.toggle('choosing', p === 'pick'); if (p !== 'pick' && p !== 'play' && !bout) h.remove('brawl'); }
+  phase = p; $('luck').hidden = true; const bout = now.step?.key === 'bout' && ['ready', 'spin', 'done'].includes(p) || p === 'done' && last === 'bout'; const crowd = ['team', 'mob', 'third'].filter(k => $('stage').classList.contains(k)); $('stage').className = [p, ...(arena ? ['fight', ...crowd] : [])].join(' ') + (deep ? ' inside' : '') + (naming ? ' naming' : '') + (bout ? ' bout' : ''); $('pick').hidden = p !== 'pick' && !((p === 'play' || bout) && $('pick').className === 'moves'); const h = document.documentElement.classList; h.toggle('choosing', p === 'pick'); h.toggle('road', !!(S.on && now.c?.st?.rd && !arena)); roadDay(); if (p !== 'pick' && p !== 'play' && !bout) h.remove('brawl'); }
 function word(t, tier) { const h = $('hit'); h.textContent = t; h.style.setProperty('--n', Math.max(4, [...t].reduce((n, x) => n + (x < '\u2000' ? .58 : 1), .15))); h.style.color = tier === undefined ? '' : tint(tier); }
 function big(top, text, tier, low) { const [a, b, i] = $('grade').children; a.textContent = top; b.textContent = text; b.style.color = tint(tier); b.style.setProperty('--n', Math.max(3, [...text].length)); i.textContent = low; b.replaceWith(b); }
+// 新剧情里盘底下写的是今天几号
+function roadDay() { const D = S.on && now.c?.st?.rd?.day; if (!D) return; const [d, b] = $('when').children, t = dayCN(D, 1); d.textContent = t.slice(0, 6); b.textContent = t.slice(7); }
 // 每个时间节点的天色和天际线
 function place() {
   const st = now.c.st, id = st && st.i >= 0 ? st.path[st.i] : now.c.era ? pathOf(now.c.era.id)[0] : '', n = Parts.whole() ? NODES[id] : null, g = $('stage');
   document.documentElement.classList.toggle('story', S.on);
   ['--sky', '--sky2', '--dot'].forEach((k, i) => n ? g.style.setProperty(k, n.sky[i]) : g.style.removeProperty(k));
   const town = id || 'home'; if (g.dataset.town !== town) { g.dataset.town = town; Town.draw($('town'), town); }
-  const [d, b] = $('when').children; d.textContent = n ? restNow(now.c) ? '大事之后' : n.date : ''; b.textContent = n ? restNow(now.c) ? '余生' : n.n : '';
+  const [d, b] = $('when').children; d.textContent = n ? restNow(now.c) ? '大事之后' : n.date : ''; b.textContent = n ? restNow(now.c) ? '余生' : n.n : ''; roadDay();
 }
 function fall() {
   const c = now.c, H = $('stage').clientHeight;
