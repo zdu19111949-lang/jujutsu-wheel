@@ -1045,7 +1045,7 @@ const INNATE = new Set(['red', 'purple', 'bind', 'pierce', 'nova', 'arrow', 'sic
 // 对手放出来的式神，照着你自己那几只的样子演
 const RIVAL = { 玉犬: ['bite', 'w'], '玉犬·浑': ['bite', 'h'], 鵺: ['dive'], 大蛇: ['coil'], 虾蟆: ['tongue'], 贯牛: ['charge', 'k_ox'], 满象: ['flood'], 脱兔: ['hop', 3], 颚吐: ['claw', 'k_agito'], 八种式神: ['hop', 3], 潜影: ['spike'] };
 // 这一眼是谁：头像、眼珠颜色、站哪一边
-function whoseEye(f, id) { const m = /^e-([fp])(\d+)$/.exec(id), u = m && (m[1] === 'f' ? f.foes : f.pals)[m[2]]; return { id: id === 'e-me' || id === 'e-gap' ? 'me' : id === 'e-w' ? 'mahoraga' : u ? petFace(u) : '', c: $(id)?.style.color || '', s: m?.[1] === 'f' ? -1 : 1, gone: id === 'e-gap' }; }
+function whoseEye(f, id) { const m = /^e-([fp])(\d+)$/.exec(id), u = m && (m[1] === 'f' ? f.foes : f.pals)[m[2]]; return { id: id === 'e-me' || id === 'e-gap' ? 'me' : id === 'e-w' ? 'mahoraga' : !u ? '' : m[1] === 'f' ? foeFace(u, +m[2]) : petFace(u), c: $(id)?.style.color || '', s: m?.[1] === 'f' ? -1 : 1, gone: id === 'e-gap' }; }
 function artShown(f, e, src, dst) {
   if (e.k === 'dark' || e.k === 'dom' || e.vow || e.fx) return null; const n = e.n0 || e.n, me = e.by === 'me', g = me && /^[tug]\d/.test(e.id || '') && now.c.gear?.[+e.id.slice(1)], own = me && !e.hits?.length && (ArtFx.SELF[e.id] || g && ArtFx.HELD[typeOf(g).id]);
   if (!me && n === '贴身' && /^gojo/.test(actorOf(f, e).id || '')) return null;
@@ -1384,22 +1384,126 @@ function sewn(k) {
   const more = M.slice(2), r = more.length > 1 ? 36 : 44; more.forEach((m, i) => { const x = 128 + (i - (more.length - 1) / 2) * r * 2.1, y = 240 - r; g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip(); g.drawImage(m, x - r, y - r, r * 2, r * 2); g.restore(); g.beginPath(); g.arc(x, y, r, 0, 7); g.lineWidth = 9; g.strokeStyle = '#000'; g.stroke(); g.lineWidth = 3.5; g.strokeStyle = '#EFE8D8'; g.stroke(); });
   try { return SEWN[key] = c.toDataURL('image/webp', .9); } catch { return ''; }
 }
-const faceId = i => { i = i.replace(/^j_/, ''); const id = FOE[i]?.who || i; return SAME[WHO[id]?.n || FOE[id]?.nm || FOE[id]?.n] || id; }, faceOf = id => { const k = faceId(id), late = k === SAME['禅院真希'] && now?.c?.st && whenOf(now.c) >= WHEN.shibuya; return FACE[k] || useArt && (late && FACE0.maki_late || id === 'sukunaT' && FACE0.sukuna_ten || k === 'gojo' && FACE0[gojoLook(id)] || (id === 'geto06' || id === 'geto07' || id === 'geto' && now?.c?.st && whenOf(now.c) < WHEN.geto) && FACE0.geto_young || k === SAME['羂索'] && now?.c?.st && Math.floor(whenOf(now.c) / 100) === 18 && FACE0.kamo_meiji || FACE0[k] || impOf(k)) || sewn(k); }, thumb = id => { const s = faceOf(id); return s ? `<img class="fc" src="${s}" alt="" loading="lazy" onerror="this.remove()">` : ''; };
+// 没有名字的对手从画好的头像里挑人来演。哪个年代都碰得到的按年代换人，同一场站了好几个就一人一张
+const CAST = {
+  kaizo: 'np_crack', kaizoB: 'np_crack', oni: 'np_rot', dollman: 'np_hood', priest: 'np_bun', dealer: 'np_glass', overseas: 'np_back', noname: 'np_blind', warden: 'pu_modern_m_10', kidold: 'pu_modern_m_05',
+  fuji1: 'pu_heian_m_05', onmyo: 'pu_heian_m_04', gokyo: 'pu_old_m_03', jstar: 'pu_heian_f_07', kebii: 'pu_heian_m_08', raiko: 'pu_heian_m_09 pu_heian_m_06', sohei: 'pu_edo_m_07', gojoE: 'np_silver', zeninE: 'pu_edo_m_09', dojo: 'pu_old_m_07', tsujigiri: 'pu_edo_m_10', ninja: 'pu_old_m_08', samurai: 'pu_edo_m_06',
+  batto: 'pu_old_m_09 pu_meiji_m_07', kamoG: 'pu_meiji_m_06 pu_meiji_m_09', kukuru: 'pu_meiji_m_04', hei: 'pu_meiji_m_05', guard: 'pu_meiji_m_09',
+}, TROUPE = {
+  nara: { fuji1: 'pu_nara_m_05', s1: 'pu_nara_m_09 pu_nara_f_04', s2: 'pu_old_m_01 pu_nara_f_05 pu_nara_m_03', s3: 'pu_nara_m_08 pu_nara_f_06 pu_nara_m_04', thug: 'pu_nara_m_04 pu_nara_m_08', curser1: 'pu_nara_f_03', curserS: 'pu_old_f_01' },
+  heian: { s1: 'pu_old_m_05 pu_old_f_02', s2: 'pu_old_m_02 pu_heian_f_04', s3: 'pu_heian_f_08 pu_heian_m_06', thug: 'pu_heian_m_06', curser1: 'pu_heian_f_06 pu_heian_f_10', curserS: 'pu_old_f_03 np_long' },
+  edo: { s1: 'pu_old_f_07 pu_edo_m_04', s2: 'pu_edo_m_04 pu_edo_f_07', s3: 'pu_edo_f_05 pu_edo_f_10', thug: 'pu_edo_m_06', curser1: 'pu_edo_f_06', curserS: 'pu_old_f_06 pu_edo_f_04', guard: 'pu_edo_m_04' },
+  meiji: { s1: 'pu_meiji_m_03 pu_old_f_10', s2: 'pu_meiji_m_07 pu_meiji_f_05', s3: 'pu_meiji_m_04 pu_meiji_f_03', thug: 'pu_meiji_m_05', curser1: 'pu_meiji_f_04 pu_old_m_10', curserS: 'pu_old_f_09 pu_meiji_f_10' },
+  modern: { s1: 'pu_modern_m_01 pu_modern_f_07', s2: 'pu_modern_m_05 pu_modern_f_01', s3: 'np_bow pu_modern_m_04', thug: 'pu_modern_m_06 pu_modern_f_05', curser1: 'np_fur pu_modern_m_08', curserS: 'np_red pu_modern_f_10' },
+}, foeFace = (u, i) => CAST[u.id] || TROUPE.modern[u.id] ? u.id + '#' + i : u.id, castOf = id => { const [k, i = 0] = id.split('#'), L = ((now?.c ? TROUPE[dynasty(now.c)] : TROUPE.modern)?.[k] || CAST[k])?.split(' '); return L && FACE0[L[i % L.length]] || ''; };
+const faceId = i => { i = i.replace(/^j_|#\d+$/g, ''); const id = FOE[i]?.who || i; return SAME[WHO[id]?.n || FOE[id]?.nm || FOE[id]?.n] || id; }, faceOf = id => { const k = faceId(id), late = k === SAME['禅院真希'] && now?.c?.st && whenOf(now.c) >= WHEN.shibuya; return FACE[k] || useArt && (late && FACE0.maki_late || id === 'sukunaT' && FACE0.sukuna_ten || k === 'gojo' && FACE0[gojoLook(id)] || (id === 'geto06' || id === 'geto07' || id === 'geto' && now?.c?.st && whenOf(now.c) < WHEN.geto) && FACE0.geto_young || k === SAME['羂索'] && now?.c?.st && Math.floor(whenOf(now.c) / 100) === 18 && FACE0.kamo_meiji || FACE0[k] || impOf(k) || castOf(id)) || sewn(k); }, thumb = id => { const s = faceOf(id); return s ? `<img class="fc" src="${s}" alt="" loading="lazy" onerror="this.remove()">` : ''; };
 // 图到了没有。没到就去下，先留着眼珠子，下完再把等着它的那几只换上
 const DREW = new Set(), coming = {}, drew = s => { if (s.startsWith('data:') || DREW.has(s)) return true; coming[s] ||= Object.assign(new Image(), { onload() { DREW.add(s); document.querySelectorAll('.eye[data-due]').forEach(e => { if (faceOf(e.dataset.due) === s) dress(e, e.dataset.due); }); }, onerror() { setTimeout(() => { delete coming[s]; }, 5000); }, src: s }); return false; };
 // 自带头像原本朝哪边：打起来我方要朝右看、对面朝左看，反了的就翻过来。正脸的不动
-const LOOK_L = new Set('k_dog k_dog_b k_dog_h k_agito k_elephant k_hare geto toji utahime ijichi naobito mai yaga riko yuki naoya kirara higuruma kashimo hakari kamoN maki_late kusakabe shoko k_tiger k_nue k_orochi k_deer jinichi ogi nobu kenjaku24 kenjaku kenjakuX kenjakuT geto_young kamo_meiji uraume todo panda86 hanami miwa momo mecha ino nanako haruta juzo larue kong eso yorozu uro yuka amai gojo_child gojo_young gojo_white gojo_shinjuku fuji1 kaizo kaizoB oni tsujigiri dealer dollman priest gojoE s3 curser1 curserS'.split(' ')), LOOK_R = new Set('sukuna nobara maki mahito meimei'.split(' '));
-Fx.face = id => { const s = id === 'k_dog_h' ? faceOf(id) || faceOf('k_dog_b') : faceOf(id); if (!s || !drew(s)) return null; const k = Object.keys(FACE0).find(k => FACE0[k] === s); return { src: s, left: LOOK_L.has(k), right: LOOK_R.has(k) }; };
+const LOOK_L = new Set('k_dog k_dog_b k_dog_h k_agito k_elephant k_hare geto toji utahime ijichi naobito mai yaga riko yuki naoya kirara higuruma kashimo hakari kamoN maki_late kusakabe shoko k_tiger k_nue k_orochi k_deer jinichi ogi nobu kenjaku24 kenjaku kenjakuX kenjakuT geto_young kamo_meiji uraume todo panda86 hanami miwa momo mecha ino nanako haruta juzo larue kong eso yorozu uro yuka amai gojo_child gojo_young gojo_white gojo_shinjuku'.split(' ')), LOOK_R = new Set('sukuna nobara maki mahito meimei'.split(' ')), looksL = k => LOOK_L.has(k) || /^(pu|np)_(?!back)/.test(k);
+Fx.face = id => { const s = id === 'k_dog_h' ? faceOf(id) || faceOf('k_dog_b') : faceOf(id); if (!s || !drew(s)) return null; const k = Object.keys(FACE0).find(k => FACE0[k] === s); return { src: s, left: looksL(k), right: LOOK_R.has(k) }; };
 function dress(e, id) {
   e?.parentElement?.classList.toggle('makora',id==='mahoraga');
   const s0 = faceOf(id), s = s0 && drew(s0) ? s0 : '', g = e?.querySelector(':scope > g:last-of-type'); if (!g) return; if (s === s0 && (s || !id.startsWith('k_fuse:'))) delete e.dataset.due; else e.dataset.due = id; let f = g.querySelector('.face'); e.classList.toggle('pic', !!s); if (!s) return f?.remove();
   if (!f) { g.insertAdjacentHTML('beforeend', '<image class="face" x="-46.9" y="-46.9" width="93.8" height="93.8" preserveAspectRatio="xMidYMid slice" clip-path="url(#faceclip)"/>'); f = g.querySelector('.face'); } if (f.getAttribute('href') !== s) f.setAttribute('href', s);
-  const k = Object.keys(FACE0).find(k => FACE0[k] === s); f.classList.toggle('lf', LOOK_L.has(k)); f.classList.toggle('rf', LOOK_R.has(k));
+  const k = Object.keys(FACE0).find(k => FACE0[k] === s); f.classList.toggle('lf', looksL(k)); f.classList.toggle('rf', LOOK_R.has(k));
 }
 function refaced() { field.key = ''; if (now) { dress($('e-me'), 'me'); if (arena) gauge(); ties(now.c); } }
 const saveFaces = () => { try { localStorage.setItem(FKEY, JSON.stringify(FACE)); return true; } catch { return false; } };
 // 能换图的都在这里：人物、咒灵、式神
-const roster = () => { const N = { me: '你自己' }, put = (k, n) => { if (n && !N[k]) N[k] = n; }; for (const k in WHO) if (!/^ghost/.test(k)) put(faceId(k), WHO[k].n); for (const k in FOE) if (!/^ghost/.test(k)) put(faceId(k), WHO[faceId(k)]?.n || FOE[k].nm || FOE[k].n); for (const q of SHIKI) put(q.id, q.n); put('k_dog_b', '玉犬·黑'); put('k_dog_h', '玉犬·浑'); put('k_well', '不知井底'); put('k_fuse', '嵌合兽'); return N; };
+const pupilPortraits = {
+  "pu_old_m_01": "奈良·男弟子·道圆",
+  "pu_nara_m_03": "奈良·男弟子·阿古",
+  "pu_nara_m_04": "奈良·男弟子·速人",
+  "pu_nara_m_05": "奈良·男弟子·葛城真守",
+  "pu_nara_m_06": "奈良·男弟子·淡海广足",
+  "pu_nara_m_07": "奈良·男弟子·石上武人",
+  "pu_nara_m_08": "奈良·男弟子·赤麻吕",
+  "pu_nara_m_09": "奈良·男弟子·山背清人",
+  "pu_nara_m_10": "奈良·男弟子·吉野小鹿",
+  "pu_old_f_01": "奈良·女弟子·玉依",
+  "pu_nara_f_03": "奈良·女弟子·小萩",
+  "pu_nara_f_04": "奈良·女弟子·春日花枝",
+  "pu_nara_f_05": "奈良·女弟子·葛叶",
+  "pu_nara_f_06": "奈良·女弟子·朱实",
+  "pu_nara_f_08": "奈良·女弟子·飞鸟乙女",
+  "pu_nara_f_09": "奈良·女弟子·穗波",
+  "pu_old_m_02": "平安·男弟子·橘赖季",
+  "pu_old_m_03": "平安·男弟子·源清纲",
+  "pu_old_m_05": "平安·男弟子·贺茂重明",
+  "pu_heian_m_04": "平安·男弟子·安倍季衡",
+  "pu_heian_m_05": "平安·男弟子·藤原兼房",
+  "pu_heian_m_06": "平安·男弟子·小野成章",
+  "pu_heian_m_07": "平安·男弟子·行岳",
+  "pu_heian_m_08": "平安·男弟子·纪有信",
+  "pu_heian_m_09": "平安·男弟子·渡边雪近",
+  "pu_heian_m_10": "平安·男弟子·良澄",
+  "pu_old_f_02": "平安·女弟子·藤原彰子",
+  "pu_old_f_03": "平安·女弟子·椿姬",
+  "pu_old_f_04": "平安·女弟子·白川千鹤",
+  "pu_heian_f_04": "平安·女弟子·源绫乃",
+  "pu_heian_f_05": "平安·女弟子·宇治绯子",
+  "pu_heian_f_06": "平安·女弟子·深雪",
+  "pu_heian_f_07": "平安·女弟子·藤乃",
+  "pu_heian_f_08": "平安·女弟子·伊势小春",
+  "pu_heian_f_09": "平安·女弟子·桐壶纱夜",
+  "pu_heian_f_10": "平安·女弟子·小野枫",
+  "pu_old_m_07": "江户·男弟子·榊原宗次郎",
+  "pu_old_m_08": "江户·男弟子·信浓弥吉",
+  "pu_edo_m_04": "江户·男弟子·泽村新八",
+  "pu_edo_m_05": "江户·男弟子·辰五郎",
+  "pu_edo_m_06": "江户·男弟子·长谷川朔",
+  "pu_edo_m_07": "江户·男弟子·圆海",
+  "pu_edo_m_08": "江户·男弟子·三桥宗庵",
+  "pu_edo_m_09": "江户·男弟子·藤堂兵马",
+  "pu_edo_m_10": "江户·男弟子·雨宫胧",
+  "pu_old_f_06": "江户·女弟子·阿锦",
+  "pu_old_f_07": "江户·女弟子·远山千景",
+  "pu_old_f_08": "江户·女弟子·小糸",
+  "pu_edo_f_04": "江户·女弟子·阿银",
+  "pu_edo_f_05": "江户·女弟子·阿绢",
+  "pu_edo_f_06": "江户·女弟子·鹿乃",
+  "pu_edo_f_07": "江户·女弟子·阿凛",
+  "pu_edo_f_08": "江户·女弟子·柳生千代",
+  "pu_edo_f_09": "江户·女弟子·阿铃",
+  "pu_edo_f_10": "江户·女弟子·澪",
+  "pu_old_m_09": "明治·男弟子·神田直人",
+  "pu_old_m_10": "明治·男弟子·森川修一",
+  "pu_meiji_m_03": "明治·男弟子·久世巡",
+  "pu_meiji_m_04": "明治·男弟子·相马清十郎",
+  "pu_meiji_m_05": "明治·男弟子·秋山宗介",
+  "pu_meiji_m_06": "明治·男弟子·有马文彦",
+  "pu_meiji_m_07": "明治·男弟子·岛田隼",
+  "pu_meiji_m_08": "明治·男弟子·三浦吉平",
+  "pu_meiji_m_09": "明治·男弟子·高杉凛太郎",
+  "pu_meiji_m_10": "明治·男弟子·北里拓真",
+  "pu_old_f_09": "明治·女弟子·花房琴音",
+  "pu_old_f_10": "明治·女弟子·清水百合",
+  "pu_meiji_f_03": "明治·女弟子·樱庭文",
+  "pu_meiji_f_04": "明治·女弟子·长谷澄江",
+  "pu_meiji_f_05": "明治·女弟子·矢岛绫",
+  "pu_meiji_f_06": "明治·女弟子·西园寺堇",
+  "pu_meiji_f_07": "明治·女弟子·千叶静",
+  "pu_meiji_f_08": "明治·女弟子·原田初音",
+  "pu_meiji_f_09": "明治·女弟子·水野珠绪",
+  "pu_meiji_f_10": "明治·女弟子·三宅咲",
+  "pu_modern_m_01": "现代·男弟子·岸本勇太",
+  "pu_modern_m_02": "现代·男弟子·川岛隼人",
+  "pu_modern_m_04": "现代·男弟子·堀田大地",
+  "pu_modern_m_05": "现代·男弟子·青木诚",
+  "pu_modern_m_06": "现代·男弟子·赤井航平",
+  "pu_modern_m_07": "现代·男弟子·月岛奏",
+  "pu_modern_m_08": "现代·男弟子·浅野遥",
+  "pu_modern_m_10": "现代·男弟子·白石冬真",
+  "pu_modern_f_01": "现代·女弟子·藤森茜",
+  "pu_modern_f_02": "现代·女弟子·坂井千寻",
+  "pu_modern_f_05": "现代·女弟子·成濑灯",
+  "pu_modern_f_06": "现代·女弟子·木下叶月",
+  "pu_modern_f_07": "现代·女弟子·秋山琴里",
+  "pu_modern_f_09": "现代·女弟子·雨宫凪",
+  "pu_modern_f_10": "现代·女弟子·雪村唯"
+};
+const roster = () => { const N = { me: '你自己' }, put = (k, n) => { if (n && !N[k]) N[k] = n; }; for (const k in WHO) if (!/^ghost/.test(k)) put(faceId(k), WHO[k].n); for (const k in FOE) if (!/^ghost/.test(k)) put(faceId(k), WHO[faceId(k)]?.n || FOE[k].nm || FOE[k].n); for (const q of SHIKI) put(q.id, q.n); put('k_dog_b', '玉犬·黑'); put('k_dog_h', '玉犬·浑'); put('k_well', '不知井底'); put('k_fuse', '嵌合兽'); for(const [key,label] of Object.entries(pupilPortraits))put(key,label); return N; };
 let hunting = '';
 function facesPage() {
   $('faces-eye').setAttribute('aria-pressed', !useArt); $('faces-pic').setAttribute('aria-pressed', useArt);
@@ -1606,7 +1710,7 @@ function field(c, f, v) {
   if (v.wild) $('e-w').style.color = '#A7A9B8'; $('stage').classList.toggle('third', !!v.wild);
   box.className = `f${k} p${P.length}`; $('stage').classList.toggle('team', P.length > 0); $('stage').classList.toggle('mob', k > 1); document.documentElement.classList.toggle('crowd', k > 1 || P.length > 0);
   A.forEach(i => { $('e-f' + i).style.color = iris(foeGrade(f.foes[i].id), f.foes[i].id); }); P.forEach(i => $('e-p' + i).style.color = iris(gradeOf(f.pals[i].lv), f.pals[i].id));
-  A.forEach(i => dress($('e-f' + i), f.foes[i].id)); P.forEach(i => dress($('e-p' + i), f.pals[i].id === 'k_dog' ? (v.pals[i].nm || f.pals[i].nm).includes('浑') ? faceOf('k_dog_h') ? 'k_dog_h' : 'k_dog_b' : f.pals[i].dog === 'b' ? 'k_dog_b' : 'k_dog' : petFace(f.pals[i]))); if (v.wild) dress($('e-w'), 'mahoraga'); dress($('e-me'), 'me'); 
+  A.forEach(i => dress($('e-f' + i), foeFace(f.foes[i], i))); P.forEach(i => dress($('e-p' + i), f.pals[i].id === 'k_dog' ? (v.pals[i].nm || f.pals[i].nm).includes('浑') ? faceOf('k_dog_h') ? 'k_dog_h' : 'k_dog_b' : f.pals[i].dog === 'b' ? 'k_dog_b' : 'k_dog' : petFace(f.pals[i]))); if (v.wild) dress($('e-w'), 'mahoraga'); dress($('e-me'), 'me'); 
   // 刚插进来的头像直接落在格子上，不从默认位置滑过去，出场特效才量得到真正的落点
   const placed = [...box.querySelectorAll('.foe,.pal,.wild')];
   for (const u of placed) u.style.transition = 'none';
@@ -1640,7 +1744,7 @@ function unitPage(i, pal) {
   if (!pal) buffShow(u.bf).forEach(o => B.push([o.n, `还剩${o.r}轮，${o.d}`])); const r = pal ? FART[u.id] : fartOf(u.id); if (r) B.push([r.n, fartTell(r) + (u.fc ? `，现在${u.fc}层` : '')]);
   const his = pal ? K.pal(u) : K.foes[i].his.filter(o => !(o.spare || o.ten && !f.ten || o.call && !makoWaits(f)));
   for (const o of his) { const wait = u.cd?.[o.id] > 0 ? `再缓${u.cd[o.id]}招` : !pal && (o.tech || o.dom) && u.burn ? '术式熔断' : o.fire && f.slit !== 3 ? '要先用解和捌' : ''; L.push(`<li class="${wait ? 'off' : ''}"><b style="color:${tint(Math.max(5, o.t))}">${esc(o.n)}${buffOf(o) ? `<i style="font-size:13px;margin-left:8px;color:${AIL[buffOf(o)].c}">${AIL[buffOf(o)].n}</i>` : ''}</b><em>${o.heal ? '回血' : o.call ? '召唤' : o.base}</em><p>${o.base?castArea(f,u,o,pal?aimAt(f):f,[]).label+' · ':''}${esc(!pal&&isVent(u,o)?'锁定地格，下轮末喷发。走出红框即可躲开':pal ? o.d.replace(/你/g, '对手') : o.d)}</p>${wait ? `<small>${wait}</small>` : ''}</li>`); }
-  $('unit-h').textContent = u.nm; $('unit-b').innerHTML = faceRow(u.id) + `<div class="top"><div><p class="lv" style="color:${INK[t]}">${TIER[t]}</p>${bar('hpb', Math.max(0, u.hp), u.hpM)}${u.ceM ? bar('ceb', u.ce, u.ceM) : pal ? '' : '<p>没有咒力</p>'}${P ? `<p class="next">${P.soon ? '接下来' : '下一轮'}${P.moving?'':('要'+(P.to && P.to !== '你' ? '对' + esc(P.to) : '')+'放')}<b>${esc(P.n)}</b>${P.val ? P.val : ''}</p>` : ''}</div>${pal ? '' : '<svg id="uh" class="hx" viewBox="0 0 168 198" aria-hidden="true"></svg>'}</div>` + (B.length ? `<h2>本事</h2>${B.map(([n, d]) => `<p class="tr"><b>${esc(n)}</b>${esc(d)}。</p>`).join('')}` : '') + `<h2>招式</h2><ul class="mv">${L.join('')}</ul>`;
+  $('unit-h').textContent = u.nm; $('unit-b').innerHTML = faceRow(pal ? petFace(u) : foeFace(u, i)) + `<div class="top"><div><p class="lv" style="color:${INK[t]}">${TIER[t]}</p>${bar('hpb', Math.max(0, u.hp), u.hpM)}${u.ceM ? bar('ceb', u.ce, u.ceM) : pal ? '' : '<p>没有咒力</p>'}${P ? `<p class="next">${P.soon ? '接下来' : '下一轮'}${P.moving?'':('要'+(P.to && P.to !== '你' ? '对' + esc(P.to) : '')+'放')}<b>${esc(P.n)}</b>${P.val ? P.val : ''}</p>` : ''}</div>${pal ? '' : '<svg id="uh" class="hx" viewBox="0 0 168 198" aria-hidden="true"></svg>'}</div>` + (B.length ? `<h2>本事</h2>${B.map(([n, d]) => `<p class="tr"><b>${esc(n)}</b>${esc(d)}。</p>`).join('')}` : '') + `<h2>招式</h2><ul class="mv">${L.join('')}</ul>`;
   if (!pal) { const his6 = foeHex(fo); hexagon({ stats: Object.fromEntries(HEX.map((k, j) => [k, his6.v[j]])), st: { ups: {} } }, null, null, { v: HEX.map(k => c.stats[k] ?? 0), c: '#5F86FF' }, 'uh'); }
   clearTimeout(timer); $('unit').showModal(); $('unit').scrollTop = 0;
 }
@@ -1985,7 +2089,7 @@ function boardRect(w,h,foot){
   const side=tile*6+15;
   return {side,left:Math.floor((w-side)/2),top:lead+34+Math.floor((avail-side)/2)};
 }
-// 奈良两章 · 按事件切图，通用遭遇不继承上一场的画面。画在 src/scenes/ 里
+// 五个时代 · 按事件切图，通用遭遇不继承上一场的画面。画在 src/scenes/ 里
 const naraPlaces={
  n1:['平城京病坊','驱疫　僧人送来的水还在门边，病榻下传来窸窣声。'],
  n2:['佛塔基座','疱疮之灵　棺木落在塔下，石缝间传来数数声。'],
@@ -1993,15 +2097,72 @@ const naraPlaces={
  n5:['平城京东市','卖符　一张符换一斗米。有人顺着咒力找上了门。'],
  southGate:['东大寺南门（752年）','守大佛　想吃香火的东西从四面八方爬向大佛，南门归你守。'],
  n11:['奈良归途','夜路　走了半夜，那盏灯始终在十步之外。'],
- n12:['大佛脚下','偷吃香火　香烟散开，守南门的术师已经看见了你。']
+ n12:['大佛脚下','偷吃香火　香烟散开，守南门的术师已经看见了你。'],
+ e1:['罗生门二楼','罗生门　楼板下是平安京的长街。今晚，拔发的鬼看上了活人。'],
+ e2:['藤原家考校','藤原北家　院里打一场，站着的人留下。'],
+ e4:['贵人宅邸','贵人的生魂　守到丑时，屏风后忽然响起了脚步声。'],
+ e7:['鸟边野','送葬归途　回来的路上，空推车越来越重。'],
+ e8:['飞驒山谷 · 进山','随军进山　前队突然跪倒，里梅从高处走了下来。'],
+ e9:['飞驒山谷 · 决战','迎战宿傩　宿傩放下碗站了起来。两侧山壁开始崩落。'],
+ e12:['飞驒山谷 · 战后','山谷里的兵器　两支队伍的兵器散了一山谷。有人也盯上了你挑中的那几件。'],
+ e15:['新尝祭 · 殿门','守殿门　宴席没散之前，谁也不许进出。'],
+ e16:['新尝祭 · 宴席','敬酒　宿傩接过酒杯，抬起一根手指。殿柱齐齐断成两截。'],
+ e19:['新尝祭 · 宫门外','宫门外的粥　排了两个时辰的队，身后忽然没了声音。'],
+ d1:['御前比武场','跳进赛场　第三刀落下，半边看台塌进了坑里。'],
+ d3:['禅院家练武场','替禅院家试招　在家主手下撑过一炷香，赏银百两。'],
+ d4:['月下别院','暗杀家主　你趁着月色翻进了五条家主的别院。'],
+ d5:['江户城外','辻斩　那人不要钱，只试刀。你故意一个人上了桥。'],
+ d6:['关原古战场','关原的雾　仗打完好几年了，雾里还能听见喊杀声。'],
+ mw1:['安土城遗址','安土城的火　城烧掉二十多年了，山上每到夜里还亮着火光。'],
+ d8:['仙台城墙','挑战石流龙　石流龙叼着烟杆坐在城墙上，见你来了，问你能不能让他吃到饱。'],
+ d9:['坍塌矿山','塌掉的矿山　矿口的怨气浓得让人站不住脚，下面还埋着几百个人。'],
+ d10:['城下道场 · 昼','踢馆　从街头打到街尾，第七家道场的馆主已经等在门口。'],
+ d11:['仙台码头','走私咒具　船刚靠岸，藩里的术师也到了。'],
+ d13:['海上渔船','夜里的渔船　收网时，网里的东西开口说话了。'],
+ d14:['雨中荒野','羂索的推荐　鹿紫云一扛着长棍站在雨里，问你怕不怕打雷。'],
+ d17:['雷后荒村','雷后的荒村　鹿紫云一走后，咒灵搬进了空屋。'],
+ d18:['城下道场 · 暮','下一个对手　羂索让你先试试这人的斤两，再决定要不要送到鹿紫云一面前。'],
+ i1:['加茂寺院','寺院里的灯　灯亮了九个月，每个月都传出一次哭声。'],
+ i3:['熊本城外','熊本的亡灵　西南战争刚打完，田里夜夜有人操练。'],
+ i5:['明治街道','关灯以后　灯一灭就有人失踪。你打着灯笼，走在队尾。'],
+ i7:['第三驿站 · 夜','押送九相图　九个箱子还在，抬箱子的人却一个都没醒过来。'],
+ i8:['驿站外 · 晨','劫箱子　守了三天，押送的队伍终于来了。'],
+ i11:['铁路隧道','修铁路的山　工人说隧道里有人在哭。'],
+ b1:['五条家雪庭','守护摇篮　后半夜，院墙上多了一行脚印。'],
+ b4:['五条家回廊','天价悬赏　你接下了六眼的悬赏，护卫已在廊下等你。'],
+ b6:['城郊仓库','全城搜捕　术师们搜遍整条街，把你堵在仓库里。'],
+ b7:['公寓楼道','停电的楼道　楼道尽头，有东西贴着天花板往这边爬。'],
+ p2:['酒店楼梯口','诅咒师集团Q　你守在楼梯口，先撞上了闯进酒店的诅咒师。'],
+ p3:['高专结界内','伏击　回到结界里，五条悟刚刚收起无下限。'],
+ p12:['薨星宫入口','薨星宫　沿着石阶往下走，穿过古树下的入口。'],
+ p9:['冲绳海水浴场','海里的影子　救生员说，水底下有手。']
 };
 function naraPlace(c){
  const st=c?.st,id=st?.ev?.id;
  if(st?.sim)return Object.hasOwn(naraPlaces,c.battleScene)?c.battleScene:'';
  const chapter=st?.path?.[st.i];
+ if(chapter==='edo2'&&['d8','d9','d10','d11','d13'].includes(id))return id;
+ if(chapter==='edo3'&&['d14','d17','d18'].includes(id))return id;
+ if(chapter==='birth'&&['b1','b4','b6','b7'].includes(id))return id;
+ if(chapter==='plasma'&&['p2','p3','p9','p12','p13','p14'].includes(id))return id==='p13'?'p3':id==='p14'?'p12':id;
+ if(chapter==='meiji1'&&['i1','i2','i3','i5'].includes(id))return id==='i2'?'i1':id;
+ if(chapter==='meiji2'&&['i7','i8','i11'].includes(id))return id;
+ if(chapter==='edo1'&&['d1','d3','d4','d5','d6','mw1'].includes(id))return id;
+ if(chapter==='heian2'&&['e8','e9','e12'].includes(id))return id;
+ if(chapter==='heian3'&&['e15','e16','e19'].includes(id))return id;
+ if(chapter==='heian1'&&['e1','e2','e4','e5','e7'].includes(id))return id==='e5'?'e4':id;
  if(chapter==='nara1'&&['n1','n2','n3','n5'].includes(id))return id;
- if(chapter==='nara2')return id==='n8'?'southGate':['n11','n12'].includes(id)?id:'';
- return '';
+ if(chapter==='nara2'&&['n8','n11','n12'].includes(id))return id==='n8'?'southGate':id;
+ return commonPlace(st,chapter,id);
+}
+// 没有专门画过的遭遇，从同一个年代的景里挑一处。咒灵和人各有常去的地方，现代多半还是夜里的路口
+const COMMON={nara:['n11 n2','n5 southGate'],heian:['e7 e1','e19 e4'],edo:['d17 d6 d14','d5 d18'],meiji:['i11 i5','i5 i3'],now:['','']};
+function commonPlace(st,chapter='',id){
+ const foe=st?.fight?.foes?.[0]?.id||[].concat(st?.ev?.foe||[])[0];if(!id||!foe)return '';
+ const age=/^(nara|heian|edo|meiji)\d/.exec(chapter)?.[1]||'now';
+ if(foe==='umi')return age==='now'?'p9':'d13';if(foe==='dojo')return 'd10';
+ const L=COMMON[age][typeof isFiend==='function'&&!isFiend(foe)?1:0].split(' ');let h=7;for(const q of chapter+id+(st.days??''))h=(h*31+q.charCodeAt(0))>>>0;
+ return L[h%L.length];
 }
 function nightStreet(){
   const stage=$('stage');

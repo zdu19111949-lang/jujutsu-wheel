@@ -757,6 +757,8 @@ const restOf = c => c.st.rest && c.st.rest.at === c.st.i ? c.st.rest.y : 0;
 const yearOf = c => { for (let i = c.st.i; i >= 0; i--) if (YEAR[c.st.path[i]]) return YEAR[c.st.path[i]] + restOf(c); return 2086 + restOf(c); };
 // 每个节点具体是哪一年，用来算年纪。羂索的契约写的是许多年以后，算多过了十二年
 const WHEN = { nara1: 737, nara2: 752, heian1: 994, heian2: 997, heian3: 1000, edo1: 1605, edo2: 1612, edo3: 1625, meiji1: 1870, meiji2: 1890, birth: 1989.93, plasma: 2006.5, geto: 2007.7, yuta: 2017.3, parade: 2017.98, finger: 2018.45, november: 2018.87, mahito: 2018.7, event: 2018.72, bridge: 2018.8, shibuya: 2018.83, culling: 2018.87, train: 2018.93, shinjuku: 2018.98, modulo1: 2086.3, modulo2: 2086.55, modulo3: 2086.8 };
+// 哪一个年代：奈良、平安、江户、明治、现代
+const dynasty = c => { const y = c.st?.path?.length ? whenOf(c) : 0; return !y ? 'modern' : y < 794 ? 'nara' : y < 1200 ? 'heian' : y < 1868 ? 'edo' : y < 1926 ? 'meiji' : 'modern'; };
 const whenOf = c => { const p = c.st.path; for (let i = c.st.i, more = 0; i >= 0; i--) { if (WHEN[p[i]]) return WHEN[p[i]] + more + restOf(c); more = 12; } return WHEN[p[0]]; };
 const spanOf = c => { const p = c.st ? c.st.path : pathOf(c.era.id), L = p.filter(id => WHEN[id]); return Math.max(...L.map(id => WHEN[id])) - WHEN[L[0]] + (p.includes('pact') ? 12 : 0); };
 const laterEras = c => ERAS.filter(e => e.y > yearOf(c) + 1);

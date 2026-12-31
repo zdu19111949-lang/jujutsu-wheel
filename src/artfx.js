@@ -328,6 +328,28 @@ const ArtFx = (() => {
   also('volley', { s: 'soul', n: 3, z: .9, tint: '#B9A0C9', c: '#C9A2FF' }, '改造人');
   also('volley', { s: 'cleaver', n: 1, z: 1.5, arc: 60 }, '剑柄上的手');
   also('volley', { s: 'ghost', n: 3, z: 1.2, tint: '#CFE6EE', c: '#CFE6EE', gone: 1 }, '降灵术');
+  // 徒弟们的招
+  also('ram', { c: '#C9A27A' }, '盔撞 鹿撞 鱼跃');
+  also('iai', 0, '横刀 镰刀 柳叶刀 撩斩');
+  also('iai', { c: '#FF5A4F' }, '红绳');
+  also('iai', { n: 5, c: '#FFFDF2' }, '号外');
+  also('squeeze', { from: 'back', tint: '#2A2430', z: 1.9 }, '发绳 手套');
+  also('squeeze', { z: 1.8, tint: '#EFE8D8' }, '收线 抽丝 缠丝');
+  also('grabs', { n: 9, tint: '#C9B45A' }, '疯稻');
+  also('grabs', { n: 9, tint: '#6E9A4A' }, '疯藤');
+  also('grabs', { n: 5, tint: '#8FA86A' }, '培养皿');
+  also('smash', { s: 'rod', z: 2.6, w: '咚' }, '船桨 竹刀 木鱼 刀柄');
+  also('smash', { s: 'axe', z: 2.3, w: '咚' }, '药锄 鸢口');
+  also('smash', { s: 'fan', z: 1.7, w: '啪' }, '扇打');
+  also('backstab', { s: 'knife', smoke: '#B9A9D8' }, '影舞');
+  also('backstab', { s: 'none', blunt: 1, w: '好香', smoke: '#D9C9E8' }, '熏香 花粉');
+  also('backstab', { s: 'nail', tint: '#D9EAF4', smoke: '#DDF4FF' }, '针管');
+  also('volley', { s: 'nail', n: 6, z: .7 }, '飞针');
+  also('volley', { s: 'coin', n: 6, z: .8, spin: 1, c: '#A9713A' }, '念珠 飞盘子');
+  also('volley', { s: 'ghost', n: 6, z: .8, tint: '#F4EAD0', c: '#F4EAD0' }, '织鸟');
+  also('volley', { s: 'desk', n: 4, z: .9, spin: 1, w: '还你' }, '失物');
+  also('kick', { spin: 1 }, '走绳');
+  also('thrust', { s: 'nail', L: 1.6, pole: '#6B3F7A', c: '#D9C2E8' }, '阳伞');
   also('volley', { s: 'nail', sky: 1, area: 1, n: 20 }, '针雨');
   also('volley', { s: 'ball', n: 1, z: .6, boom: 2, tint: '#fff', c: '#FFD23C' }, '眼球');
   also('volley', { s: 'truck knife bed can cone chair pan umbrella', sky: 1, area: 1, n: 16, z: 1.1 }, '再契象');

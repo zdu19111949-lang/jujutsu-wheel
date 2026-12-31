@@ -51,7 +51,8 @@
 
 ## 待办
 - 嵌合兽现在拿两只材料的头像拼成一张（`src/ui.js` · `sewn`），配哪两只就是哪两只的脸，不用另外画。想换成专门画的，放一张 `pic/k_fuse.webp`（256×256）就会盖过去。不知井底 `k_well`、玉犬·浑 `k_dog_h` 已经有了，别重画。
-- 没有名字的对手配了十二张先前画了没用上的头：`fuji1` 藤原家的术师、`overseas` 特级诅咒师、`kaizo` 改造人、`oni` 吃过术师的诅咒师、`tsujigiri` 辻斩、`dealer` 卖咒物的贩子、`dollman` 操纵尸体的诅咒师、`priest` 自称教主的诅咒师、`gojoE` 庆长年间的五条家主、`s3` 三级术师、`curser1` 老练的诅咒师、`curserS` 一级诅咒师。
+- 弟子头像（`pic/pu_*`，名单在 `pic/pupils.json`）已经配好：每个年代挑五个做成真能收的徒弟（`src/pupils.js`，带 `era`），其余的演没有名字的对手，固定的写在 `src/ui.js` 的 `CAST`，按年代换人的写在 `TROUPE`。`pic/np_*` 是先前画了没用上的十二张。想多收几个徒弟，照着 `PUPIL` 里的样子加一条就行。
+- 没有专门画过背景的遭遇，会从同一个年代的景里挑一处（`src/ui.js` 的 `COMMON`）。
 - 原著里有名字、还没有头像的：`rika` 里香、`reggie` 雷吉·史达、`charles` 夏尔·贝尔纳、`hazenoki` 黄栌折、`awasaka` 粟坂二良、`ogami` 尾神婆、`hopper` 蝗GUY、`haba` 羽场、`hanyu` 羽生、`remi` 丽美、`hari` 针千钧、`dhruv` 多鲁布、`ashiya` 芦屋贞纲、`ranta` 禅院兰太、`kokun` 克昆、`bayer` 拜尔、`tsurugi` 乙骨真剑、`oski` 奥斯基、`cross` 克洛斯、`maru` 玛鲁。
 - 普通咒灵还没有画好的头像，选了「用画好的头像」时场上先用 `src/fx/imps.js` 里的矢量小像顶着。画好的放进 `pic/`，文件名用编号，会自动换上：fly 蝇头、g4 四级、g3 三级、g2 二级、g1h 准一级、g1 一级、sg 特级、fingerb 吞下手指的、hanako 花子、kuchi 裂口女、teke 没有下半身的女学生、hachi 八尺大人、kappa 河童、mukade 大蜈蚣、gyuki 牛鬼、umi 海坊主、tengu 大天狗、tama 玉藻前、tsuchi 土蜘蛛、shuten 酒吞童子、gasha 饿者髑髅、sutoku 崇德天皇、maou 第六天魔王、orochi8 八岐大蛇、kurourushi 黑沐死、hoso 疱疮、ekiki 疫鬼、rashomon 罗生门的鬼、ikiryo 贵人的生魂、sekiga 古战场的亡灵、saigoG 西南战争的亡灵、land 土地神、nagaya 长屋王。不着急，有空再画。
 - 式神倍率公式是按“咒强+咒效”理解的，作者还没确认是不是要两者的比值。
