@@ -55,7 +55,7 @@
 - 模拟器的术式和对手现在全能选，对手在“更多对手”那个下拉里，名字后面跟着特性。
 
 ## 待办
-- 嵌合兽现在拿两只材料的头像拼成一张（`src/ui.js` · `sewn`），配哪两只就是哪两只的脸，不用另外画。想换成专门画的，放一张 `pic/k_fuse.webp`（256×256）就会盖过去。不知井底 `k_well`、玉犬·浑 `k_dog_h` 已经有了，别重画。
+- 嵌合兽现在拿两只材料的头像拼成一张（`src/ui.js` · `stitchFace`），配哪两只就是哪两只的脸，不用另外画。想换成专门画的，放一张 `pic/k_fuse.webp`（256×256）就会盖过去。不知井底 `k_well`、玉犬·浑 `k_dog_h` 已经有了，别重画。
 - 弟子头像（`pic/pu_*`，名单在 `pic/pupils.json`）已经配好：每个年代挑五个做成真能收的徒弟（`src/pupils.js`，带 `era`），其余的演没有名字的对手，固定的写在 `src/ui.js` 的 `CAST`，按年代换人的写在 `TROUPE`。`pic/np_*` 是先前画了没用上的十二张。想多收几个徒弟，照着 `PUPIL` 里的样子加一条就行。
 - 没有专门画过背景的遭遇，会从同一个年代的景里挑一处（`src/ui.js` 的 `COMMON`）。
 - 原著里有名字、还没有头像的：`rika` 里香、`reggie` 雷吉·史达、`charles` 夏尔·贝尔纳、`hazenoki` 黄栌折、`awasaka` 粟坂二良、`ogami` 尾神婆、`hopper` 蝗GUY、`haba` 羽场、`hanyu` 羽生、`remi` 丽美、`hari` 针千钓、`dhruv` 多鲁布、`ashiya` 芦屋贞纲、`ranta` 禅院兰太、`kokun` 克昆、`bayer` 拜尔、`tsurugi` 乙骨真剑、`oski` 奥斯基、`cross` 克洛斯、`maru` 玛鲁。
