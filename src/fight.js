@@ -616,7 +616,7 @@ function petOrders(K,f){
       const ox=m.n==='直撞',zone=off?[]:[...new Set([setup,...line,...area.cells].filter(x=>x!=null))];
       const projected={...p,run:line.length},notes=[];
       const damage=off||palStop(f,p,m,t)?0:Math.min(topOf(t),petDamage(K,f,projected,m,cloneU(t),notes,false,p.last));
-      choices.push({id:'pet_'+i+'_'+m.id,pet:i,move:m.id,n:m.n,d:m.d,off,wide:area.area,zone,
+      choices.push({id:'pet_'+i+'_'+m.id,pet:i,move:m.id,n:m.n,d:m.d,off,wide:area.area,zone,span:m.base?area.span:null,on:m.base?'':'pal',from:line.at(-1)??setup??p.cell,hits:off?[]:area.cells,
         range:ox?'直冲'+line.length+'格 · 增伤'+(oxBonus(line.length))+'%':area.label,count:area.hit.length,
         push:!off&&(has(p,'k_ox')&&(ox||m.n==='甩头')||p.id==='mahoraga'&&m.n==='重拳')?oxPush(f,p,t,line.at(-1)??setup??p.cell,m.n).length:null,
         base:m.base,damage,link:notes.join('，'),cd:m.cd||0,near:contactMove(m),step:line.at(-1)??setup,setup,nSteps:n,line,ap:{cost:fee},w:1});
@@ -1081,33 +1081,37 @@ function spanNext(f,o){
   for(const w of ['out','ctl'])for(let n=stepOf(f.st?.[w]);n<3;n++){const g={...f,st:{...f.st,[w]:STEPS[n]}},t=spanSay(castSpec(g,g,o));if(t!==now){L.push(WHICH[w]+'到'+TIER[STEPS[n]]+'打'+t);break}}
   return L;
 }
-function castArea(f,u,o,target,units,origin=u.cell){
-  const [kind,r,b]=castSpec(f,u,o),center=target.cell,gap=cellGap(origin,center);
-  const label=spanSay([kind,r,b]);
-  const clear=!f.land||!['single','ray'].includes(kind)||sightLine(f,origin,center),legal=(kind==='melee'&&u.id!=='mahoraga'||gap<=r)&&clear;
-  let cells=[];
-  if(legal){
-    if(kind==='global')cells=battleTiles;
-    else if(kind==='burst'||kind==='meteor'||kind==='late')cells=battleTiles.filter(j=>cellGap(center,j)<=b);
-    else if(kind==='pulse')cells=battleTiles.filter(j=>(!o.sweep||j!==origin)&&cellGap(origin,j)<=r);
-    else if(kind==='seek')cells=[center,...units.filter(q=>q!==target&&cellGap(origin,q.cell)<=r).map(q=>q.cell)
-      .sort((a,b)=>cellGap(center,a)-cellGap(center,b)||a-b).slice(0,b-1)];
-    else if(kind==='fan'||kind==='ray'){
-      const x=origin%6,y=Math.floor(origin/6),dx=center%6-x,dy=Math.floor(center/6)-y;
-      if(kind==='ray'){
-        for(let j=1;j<=r&&gap;j++){
-          const a=x+Math.round(j*dx/gap),d=y+Math.round(j*dy/gap);
-          if(a<0||d<0||a>=6||d>=boardRows||lineAt(f,a+6*d))break;
-          cells.push(a+6*d);
-        }
-      }else cells=battleTiles.filter(j=>{
-        const a=j%6-x,d=Math.floor(j/6)-y,dot=dx*a+dy*d;
-        return dot>0&&cellGap(origin,j)<=r&&Math.abs(dx*d-dy*a)<=dot;
-      });
-    }else if(o.n==='直撞'&&gap>1){const d=Math.sign(center%6-origin%6)+6*Math.sign(Math.floor(center/6)-Math.floor(origin/6));cells=Array.from({length:gap},(_,i)=>origin+(i+1)*d)}else cells=[center];
+// 按范围的样子列出格子，不管够不够得着。出招和界面上的范围小图用的是同一份
+function spanCells(f,[kind,r,b],origin,center,o={},target=null,units=[]){
+  if(kind==='global')return battleTiles;
+  if(kind==='burst'||kind==='meteor'||kind==='late')return battleTiles.filter(j=>cellGap(center,j)<=b);
+  if(kind==='pulse')return battleTiles.filter(j=>(!o.sweep||j!==origin)&&cellGap(origin,j)<=r);
+  if(kind==='seek')return [center,...units.filter(q=>q!==target&&cellGap(origin,q.cell)<=r).map(q=>q.cell)
+    .sort((a,b)=>cellGap(center,a)-cellGap(center,b)||a-b).slice(0,b-1)];
+  const gap=cellGap(origin,center);
+  if(kind==='fan'||kind==='ray'){
+    const x=origin%6,y=Math.floor(origin/6),dx=center%6-x,dy=Math.floor(center/6)-y,cells=[];
+    if(kind==='fan')return battleTiles.filter(j=>{
+      const a=j%6-x,d=Math.floor(j/6)-y,dot=dx*a+dy*d;
+      return dot>0&&cellGap(origin,j)<=r&&Math.abs(dx*d-dy*a)<=dot;
+    });
+    for(let j=1;j<=r&&gap;j++){
+      const a=x+Math.round(j*dx/gap),d=y+Math.round(j*dy/gap);
+      if(a<0||d<0||a>=6||d>=boardRows||lineAt(f,a+6*d))break;
+      cells.push(a+6*d);
+    }
+    return cells;
   }
+  if(o.n==='直撞'&&gap>1){const d=Math.sign(center%6-origin%6)+6*Math.sign(Math.floor(center/6)-Math.floor(origin/6));return Array.from({length:gap},(_,i)=>origin+(i+1)*d)}
+  return [center];
+}
+function castArea(f,u,o,target,units,origin=u.cell){
+  const span=castSpec(f,u,o),[kind,r]=span,center=target.cell,gap=cellGap(origin,center);
+  const label=spanSay(span);
+  const clear=!f.land||!['single','ray'].includes(kind)||sightLine(f,origin,center),legal=(kind==='melee'&&u.id!=='mahoraga'||gap<=r)&&clear;
+  const cells=legal?spanCells(f,span,origin,center,o,target,units):[];
   const hit=units.filter(q=>cells.includes(q.cell));
-  return {kind,label,legal,cells,hit,area:!['single','melee'].includes(kind),reason:legal?'':!clear?'让东西挡住了':'超出射程 '+(gap-r)+'格'};
+  return {kind,span,label,legal,cells,hit,area:!['single','melee'].includes(kind),reason:legal?'':!clear?'让东西挡住了':'超出射程 '+(gap-r)+'格'};
 }
 function friendlyArea(f,u,o,origin=u.cell){
   return castArea(f,u,o,aimAt(f),foesUp(f).map(i=>f.foes[i]),origin);
@@ -2450,7 +2454,7 @@ function menu(c, K, f) {
     if (o.seal && !o.quirk && !o.glove) tip.push('封对手术式两轮'); if (o.drain && !o.quirk && !o.glove) tip.push('吸咒力'); if (o.fill) tip.push('咒力回满'); if (o.soul && !o.quirk && !o.glove && K.foes[f.at].his.some(q => q.heal)) tip.push('对手回血减半'); if (o.life) tip.push('一辈子一次'); else if (o.once && !o.help) tip.push('一场一次');
     const ap = apInfo(K, f, o);
     tip.unshift('行动点 ' + ap.cost + (ap.rank ? ' · ' + ap.rank + '（使用3次熟练，8次精通）' : ''));
-    if(contactMove(o))tip.push(ap.walk?'近身攻击，自动接近'+ap.walk+'格'+(ap.moveFee?'，已含再移动1点':''):'近身攻击');
+    if(contactMove(o))tip.push(ap.walk&&area.kind!=='pulse'?'近身攻击，自动接近'+ap.walk+'格'+(ap.moveFee?'，已含再移动1点':''):'近身攻击');
     if(o.pull||o.n0==='苍')tip.push('向自己拉近一格，近身或受阻时不移动');
     if(o.n0==='赫')tip.push('击退一格，边缘或受阻时不移动');
     const trick=[],next=[];if(DEED[o.n0||o.n]){const [a,b]=deedSay(DEED[o.n0||o.n],f.st,o.way);trick.push(a);if(b)next.push(b)}if(o.slam)trick.push('没有地方退就多砸三成');if(o.over)trick.push('把贴身的人扔到你身后那一格');if(o.behind)trick.push('打完落在对手身后那一格');if(o.feed)trick.push('对手'+feeds[o.feed][0]+'的时候重三成半');if(o.quirk0)tip.push(o.quirk0);trick.push(...knackSay(o, f.st));if(knackOf(o))next.push(...growNext(f.st,knackOf(o)));if(o.base&&!o.dom)next.push(...spanNext(f,o));
@@ -2461,7 +2465,7 @@ function menu(c, K, f) {
       const hit = i ? power1(K, f, { ...o, base: Math.round(o.base * m) }, u, n) : raw;
       return Math.min(hit, top) + Math.min(boltOf(K, f, o, Math.min(hit, top)), topOf(u));
     });
-    L.push({ ap, knack: knackTag(K, f, o, u), trick: trick.join('，'), next: next.join('，'), zone:o.base?area.cells:[],range:o.base?area.label:"",count:n,summon:summonCount(K,f,o), chantBlue:o.n0==='苍', risk: o.wild && !wallUp(f) ? 1 : 0, fuseAsk: o.fuseAsk, ask: o.uzu ? 'uzu' : o.jarOut ? 'out' : o.film ? 'film' : '', id: o.id, way: wayNow(f, o), n: o.n, t: o.t, w: 1, val: Math.min(raw, top) + Math.min(boltOf(K, f, o, Math.min(raw, top)), topOf(u)), cost, off, tip: tip.join('，'), up, k: o.k, held: o.hold && f.hold ? 1 : 0, tie: !off && tied(f, o) ? 1 : 0, lvl: o.lvl, domainPower: o.dom ? (o.inv === 1.2 ? 1.5 : o.inv ? 2 : 1) : 0, s: nick(o.n), g: groupOf(o), all, one: !!o.base && !all, pay: off || !q ? '' : q.life ? '命' : q.make ? '造血' : '袋', tag: off ? '' : tagOf(K, f, o, ch), volt: ch && u.volt < VOLT ? `电荷+${Math.min(ch, VOLT - u.volt)}${full ? '，电麻' : ''}` : '' });
+    L.push({ ap, knack: knackTag(K, f, o, u), trick: trick.join('，'), next: next.join('，'), zone:o.base?area.cells:[],range:o.base?area.label:"",span:o.base||o.dom?area.span:null,on:o.base||o.dom?"":o.join||o.jarOut?"spawn":o.aid?"pal":o.pack?"pack":"me",count:n,summon:summonCount(K,f,o), chantBlue:o.n0==='苍', risk: o.wild && !wallUp(f) ? 1 : 0, fuseAsk: o.fuseAsk, ask: o.uzu ? 'uzu' : o.jarOut ? 'out' : o.film ? 'film' : '', id: o.id, way: wayNow(f, o), n: o.n, t: o.t, w: 1, val: Math.min(raw, top) + Math.min(boltOf(K, f, o, Math.min(raw, top)), topOf(u)), cost, off, tip: tip.join('，'), up, k: o.k, held: o.hold && f.hold ? 1 : 0, tie: !off && tied(f, o) ? 1 : 0, lvl: o.lvl, domainPower: o.dom ? (o.inv === 1.2 ? 1.5 : o.inv ? 2 : 1) : 0, s: nick(o.n), g: groupOf(o), all, one: !!o.base && !all, pay: off || !q ? '' : q.life ? '命' : q.make ? '造血' : '袋', tag: off ? '' : tagOf(K, f, o, ch), volt: ch && u.volt < VOLT ? `电荷+${Math.min(ch, VOLT - u.volt)}${full ? '，电麻' : ''}` : '' });
   }
   L.push(...fieldSteps(f));
   L.push(...petOrders(K,f));

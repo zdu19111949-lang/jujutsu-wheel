@@ -560,12 +560,28 @@ function showCastZone(o){
   if(note)note.style.color=preview?'#7fffe8':'#ffac9e';
 }
 function bindCastZone(button,o){
-  if(!o?.zone?.length||o.off)return;
-  button.onpointerenter=e=>{if(e.pointerType==='mouse'&&!deck.inspect)showCastZone(o)};
-  button.onpointerleave=()=>{if(!deck.inspect)showCastZone()};
-  button.onfocus=()=>{if(!deck.inspect)showCastZone(o)};
-  button.onblur=()=>{if(!deck.inspect)showCastZone()};
-  button.onpointerdown=()=>showCastZone(o);
+  if(!o)return;
+  const zone=o.zone?.length&&!o.off,G=globalThis.Glance,f=now.c.st.fight;
+  const look=()=>{if(zone&&!deck.inspect)showCastZone(o);G?.hover(button,{...o,ink:tint(Math.max(5,o.t||5))},f)};
+  const leave=()=>{if(!deck.inspect)showCastZone(G?.item);G?.leave()};
+  button.onpointerenter=e=>{if(e.pointerType==='mouse')look()};
+  button.onpointerleave=leave;
+  button.onfocus=()=>{if(button.matches(':focus-visible'))look()};
+  button.onblur=leave;
+  if(zone)button.onpointerdown=()=>showCastZone(o);
+}
+// 手指点的那一下先看介绍，再点同一张才真出招。鼠标和键盘不用，移上去就看得到
+let touched='mouse';
+const firstTap=(e,id)=>!!globalThis.Glance&&touched!=='mouse'&&e.detail>0&&Glance.armed!==id;
+function lookAt(button,o){
+  const f=now.c.st.fight;
+  Glance.arm(button,{...o,ink:tint(Math.max(5,o.t||5))},f,()=>showCastZone());
+  showCastZone(o.off?null:o);
+}
+// 选了追加施法的时候，卡上的数、点数和说明都跟着变
+function asCast(o){
+  const extra=o.ap?.boost?deck.ritual||0:0;
+  return extra?{...o,n:o.chantBlue&&extra>=2?'苍·最大输出':o.n,val:o.ap.values[extra],points:o.ap.cost+extra,off:o.off||(o.ap.cost+extra>apLeft(now.c.st.fight)?'差'+(o.ap.cost+extra-apLeft(now.c.st.fight))+'点':'')}:o;
 }
 function fieldBoard(f) {
   const box=$('stage');
@@ -799,10 +815,10 @@ function fieldBoard(f) {
   #pick.moves .pet-panel p{font:12px/1.55 system-ui;margin:6px 0;white-space:normal}
   #pick.moves .pet-buttons{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr))}
   #pick.moves .pet-buttons button{display:block;height:auto;min-height:76px;padding:8px;border:1px solid #49927d;background:#183835;touch-action:manipulation;border-radius:7px}
-  #pick.moves .pet-buttons button:disabled{opacity:1;background:#192126;border-color:#35494e}
+  #pick.moves .pet-buttons button[aria-disabled]{opacity:1;background:#192126;border-color:#35494e}
   #pick.moves .pet-buttons button b{font:600 15px/22px system-ui;white-space:normal}
   #pick.moves .pet-buttons button small{font:12px/18px system-ui;color:#a2e0d2;white-space:normal}
-  #pick.moves .pet-buttons button:disabled small{color:#f6b89d}
+  #pick.moves .pet-buttons button[aria-disabled] small{color:#f6b89d}
 
   #pick.moves .deck button[aria-pressed=true].placing-card{outline:2px solid #74fcd1;outline-offset:-2px}
   </style>
@@ -889,7 +905,7 @@ function fieldBoard(f) {
 }
 
 function deck() {
-  globalThis.Handy?.loose(); queueMicrotask(() => globalThis.Handy?.tidy(deck));
+  globalThis.Glance?.shut(); globalThis.Handy?.loose(); queueMicrotask(() => globalThis.Handy?.tidy(deck));
   delete deck.intent;
   deck.sure = '';
   if(now.c.st.fight.chooseRecall){
@@ -1019,7 +1035,8 @@ function deck() {
           const push=o.push?'击退'+o.push+'格':'背后受阻';
           const detail=[move,ox?(charge?'冲'+charge+'格 '+oxFactor(charge):'贴身'):'',push].filter(Boolean).join(' · ');
           const state=o.off||(!o.damage&&o.link?o.link:detail);
-          return '<button type="button" class="pet-act" data-command="'+esc(o.id)+'" '+(o.off?'disabled':'')+'><b>'+esc(o.n)+(o.ap.cost&&!o.off?' · 1点':'')+'</b>'+
+          o.tip=[o.link,detail].filter(Boolean).join('，');o.val=o.damage;
+          return '<button type="button" class="pet-act" data-command="'+esc(o.id)+'" '+(o.off?'aria-disabled="true"':'')+'><b>'+esc(o.n)+(o.ap.cost&&!o.off?' · 1点':'')+'</b>'+
             (o.off?'':'<span class="forecast">'+o.damage+' 伤害</span>')+'<small>'+esc(state)+'</small></button>';
         }
         const route=ox?(o.nSteps?'自动走'+o.nSteps+'格到「起」 → ':'')+(charge?'直冲'+charge+'格，增伤'+oxBonus(charge)+'%':'贴身撞击，无助跑加成'):
@@ -1031,8 +1048,9 @@ function deck() {
           p.id==='k_toad'&&/舌/.test(o.n)?'拉近并束缚，保护本体':
           p.id==='k_orochi'?'束缚到下轮末，期间走不动，下一击只打大蛇':p.id==='k_hare'?'每只1血1攻 · 轮末数量翻倍':
           p.id==='k_deer'?'治疗周围2格内的本体和一名队友':p.id==='k_tiger'?'目标血量越低，伤害越高':'';
+        o.tip=[o.link||effect,route].filter(Boolean).join('，');o.val=o.damage;o.all=o.wide;
         const fee=o.off?'':o.ap.cost?'再移 −1点':o.nSteps?'移动免费':'0点';
-        return '<button type="button" class="pet-act" data-command="'+esc(o.id)+'" '+(o.off?'disabled':'')+'><b><span class="fee '+(o.ap.cost?'paid':'')+'">'+fee+'</span>'+esc(o.n)+'</b>'+
+        return '<button type="button" class="pet-act" data-command="'+esc(o.id)+'" '+(o.off?'aria-disabled="true"':'')+'><b><span class="fee '+(o.ap.cost?'paid':'')+'">'+fee+'</span>'+esc(o.n)+'</b>'+
           (o.off?'<small>'+esc(o.off)+'</small>':'<span class="forecast">预计伤害 '+o.damage+'</span><small>'+esc(route)+(o.push!=null?(o.push?' · 击退'+o.push+'格':' · 后方受阻'):'')+'</small>')+
           '<span class="effect">'+esc(o.link||effect)+'</span></button>';
       }).join('')+'</div>'+(deck.inspect?'<p>预览中，退出后可出招</p>':p.id==='k_ox'&&count?'<p>金色格显示移位后的直撞倍率</p>':'')+
@@ -1044,8 +1062,10 @@ function deck() {
     for(const button of d.querySelectorAll('[data-command]'))bindCastZone(button,commands.find(o=>o.id===button.dataset.command));
     for(const button of d.querySelectorAll('[data-command]'))button.onclick=e=>{
       e.stopPropagation();
-      if(phase!=='pick'||button.disabled)return;
-      const id=button.dataset.command;
+      if(phase!=='pick')return;
+      const id=button.dataset.command,cmd=commands.find(o=>o.id===id);
+      if(firstTap(e,id))return lookAt(button,cmd);
+      if(cmd.off)return;
       if(deck.inspect)return showCastZone(commands.find(o=>o.id===id));
       if(now.step.pick.some(o=>o.id===id&&!o.off))choose(id+'@'+f.at);
     };
@@ -1055,7 +1075,7 @@ function deck() {
   const page=many?G[arms.tab]:L,tall=page.some(o=>o.knack);
   d.innerHTML=page.map(card).join('');
   if(!page.length)d.innerHTML='<p style="grid-column:1/-1;color:#b4bbcd;padding:12px 0">当前没有符合条件的招式</p>';
-  else if(page.every(o=>o.off))d.insertAdjacentHTML('afterbegin','<div role="status" style="grid-column:1/-1;color:#b4bbcd;font-size:12px">本页暂无可用招式，长按可查看详情</div>');
+  else if(page.every(o=>o.off))d.insertAdjacentHTML('afterbegin','<div role="status" style="grid-column:1/-1;color:#b4bbcd;font-size:12px">本页的招这会儿都用不了，点一下看是为什么</div>');
   for (const b of d.querySelectorAll('[data-i]')) {
     const item = L.find(o => o.i === +b.dataset.i);
     bindCastZone(b,item);
@@ -1063,7 +1083,7 @@ function deck() {
     const tag = document.createElement('div');
     tag.style.cssText = 'color:#CEB6FF;font-size:12px;line-height:16px;white-space:nowrap';
     tag.textContent = item.ap.charge ? (item.off ? '共需'+item.ap.full+'点' : '蓄力 '+left+' → '+(item.ap.full-left)+'点') :
-      (item.ap.ready ? '释放 ' : '') + item.points + '点' + (isMeteor(item)?' · 下轮末5×5':item.ap.walk ? (item.ap.moveFee?' 含再移1点':' 接近'+item.ap.walk+'格') : item.extra ? ' · ' + AP_RITUAL[item.extra] : item.ap.rank ? ' · ' + item.ap.rank : '');
+      (item.ap.ready ? '释放 ' : '') + item.points + '点' + (isMeteor(item)?' · 下轮末5×5':item.ap.walk&&item.span?.[0]!=='pulse' ? (item.ap.moveFee?' 含再移1点':' 接近'+item.ap.walk+'格') : item.extra ? ' · ' + AP_RITUAL[item.extra] : item.ap.rank ? ' · ' + item.ap.rank : '');
     if(item.all&&!item.off&&!item.ap.charge&&!item.extra)tag.textContent=item.points+'点 · '+item.range;
     if(item.ask&&!item.off&&!item.ap.charge)tag.textContent={film:'每8帧1点',out:'1到3点'}[item.ask]||tag.textContent;
     tag.style.fontSize='min(12px, 12cqi)';
@@ -1105,6 +1125,7 @@ function fuseOpen() { mixing = []; fuseDraw(); $('fuse').showModal(); }
 $('fuse-g').onclick = e => { const b = e.target.closest('[data-mix]'); if (!b) return; const id = b.dataset.mix; mixing = mixing.includes(id) ? mixing.filter(x => x !== id) : [...mixing, id]; fuseDraw(); };
 $('fuse-ok').onclick = () => { $('fuse').close(); chooseSpawn('fz:' + tamedOf(now.c).filter(id => mixing.includes(id)).join('+'),'嵌合兽',1); };
 function choose(id) {
+  globalThis.Glance?.shut();
   deck.placing=null;Picker.leave();
   if(now.c.st.fight.chooseRecall&&!now.step.pick.some(o=>o.id===id))return;
   const from = mark(now.c.st.fight); clearTimeout(timer);
@@ -1393,6 +1414,7 @@ function kokusen() { const r = $('rays'), g = $('stage'); r.setAttribute('class'
 // 打起来的时候，舞台顶上是两边的血量和咒力，转盘往下让一让
 function set(p) {
   if(p==='play' && phase!=='play' && arena && innerWidth<920 && $('stage').getBoundingClientRect().top < -30) $('stage').scrollIntoView({block:'start',behavior:'instant'});
+  if(p!=='pick')globalThis.Glance?.shut();
   phase = p; $('luck').hidden = true; const bout = now.step?.key === 'bout' && ['ready', 'spin', 'done'].includes(p) || p === 'done' && last === 'bout'; const crowd = ['team', 'mob', 'third'].filter(k => $('stage').classList.contains(k)); $('stage').className = [p, ...(arena ? ['fight', ...crowd] : [])].join(' ') + (deep ? ' inside' : '') + (naming ? ' naming' : '') + (bout ? ' bout' : ''); $('pick').hidden = p !== 'pick' && !((p === 'play' || bout) && $('pick').className === 'moves'); const h = document.documentElement.classList; h.toggle('choosing', p === 'pick'); if (p !== 'pick' && p !== 'play' && !bout) h.remove('brawl'); globalThis.Handy?.stance(arena, now?.c?.st?.fight?.rows); }
 function word(t, tier) { const h = $('hit'); h.textContent = t; h.style.setProperty('--n', Math.max(4, [...t].reduce((n, x) => n + (x < '\u2000' ? .58 : 1), .15))); h.style.color = tier === undefined ? '' : tint(tier); }
 function big(top, text, tier, low) { const [a, b, i] = $('grade').children; a.textContent = top; b.textContent = text; b.style.color = tint(tier); b.style.setProperty('--n', Math.max(3, [...text].length)); i.textContent = low; b.replaceWith(b); }
@@ -2615,7 +2637,7 @@ $('pick').onclick = e => {
   if (tab) return toTab(+tab.dataset.tab);
   const to = e.target.closest('[data-to]'); if (to) return to.disabled ? 0 : queue(+to.dataset.to);
   const b = e.target.closest('[data-i]'); if (!b) return; clearTimeout(timer); const st = now.step, o = st.pick[b.dataset.i];
-  if (st.key === 'act') { if (o.off) return; if(deck.inspect)return showCastZone(o); if (o.risk && deck.sure !== o.id) { deck.sure = o.id; b.classList.add('sure'); b.querySelector('small').textContent = '再点一次'; return say([{ t: o.tip + '。真要叫它就再点一次。', k: 'foe' }]); } if (o.fuseAsk) return fuseOpen(); if (o.ask) return Picker.ask(o);
+  if (st.key === 'act') { if (firstTap(e, o.id)) { lookAt(b, asCast(o)); if (o.risk) deck.sure = o.id; return; } if (o.off) return; if(deck.inspect)return showCastZone(o); if (o.risk && deck.sure !== o.id) { deck.sure = o.id; b.classList.add('sure'); b.querySelector('small').textContent = '再点一次'; return say([{ t: o.tip + '。真要叫它就再点一次。', k: 'foe' }]); } if (o.fuseAsk) return fuseOpen(); if (o.ask) return Picker.ask(o);
     const extra = o.ap.boost ? deck.ritual || 0 : 0, f = now.c.st.fight;
     if (extra && o.ap.cost + extra > apLeft(f)) return;
     if(o.qi && o.cells){ if(o.cells.length<2)return choose(o.id+'@'+now.c.st.fight.at+'@0@'+o.cells[0]); clearTimeout(timer); deck.placing={id:o.id,name:o.n,count:1,spots:[],cells:o.cells}; deck.fold=false; deck.mover='me'; deck(); return $('stage').scrollIntoView({block:'start',behavior:'instant'}); }
@@ -2623,11 +2645,10 @@ $('pick').onclick = e => {
     return choose(o.id + (extra ? '@' + f.at + '@' + extra : '')); } const s = !o.via && segs.find(s => s.o.id === o.id); if (s) spin(s, o); else land(st, null, o, true);
 };
 $('pick').onpointerdown = e => {
-  held = 0; clearTimeout(hold); const b = e.target.closest('.deck [data-i]'); if (!b || phase !== 'pick') return;
-  hold = setTimeout(() => { const raw = now.step.pick[b.dataset.i], extra = raw.ap?.boost ? deck.ritual||0 : 0;
-    const o = extra ? {...raw,n:raw.chantBlue&&extra>=2?'苍·最大输出':raw.n,val:raw.ap.values[extra],tip:raw.tip.replace(/^行动点 \d+/, '行动点 '+(raw.ap.cost+extra)+' · '+AP_RITUAL[extra])} : raw; held = 1; b.classList.add('peek'); say([{ t: o.n + (o.val ? `，数值${o.val}` : '') + (o.cost ? `，要${o.cost}咒力` : '') + (o.off ? `，现在${o.off}` : '') + '。' }, o.trick && { t: o.trick + '。', k: 'up' }, o.next && { t: '往上练，' + o.next + '。', k: 'flag' }, { t: [o.volt, o.tip].filter(Boolean).join('。') + '。' }].filter(Boolean)); globalThis.Handy?.peek(); }, 320);
+  touched = e.pointerType || 'mouse'; held = 0; clearTimeout(hold); const b = e.target.closest('.deck [data-i]'); if (!b || phase !== 'pick' || touched === 'mouse' || now.step?.key !== 'act') return;
+  hold = setTimeout(() => { held = 1; lookAt(b, asCast(now.step.pick[b.dataset.i])); }, 320);
 };
-$('pick').onpointerup = $('pick').onpointercancel = $('pick').onpointerleave = () => { clearTimeout(hold); $('pick').querySelector('.peek')?.classList.remove('peek'); };
+$('pick').onpointerup = $('pick').onpointercancel = $('pick').onpointerleave = () => clearTimeout(hold);
 $('pick').oncontextmenu = e => { if (e.target.closest('.deck')) e.preventDefault(); };
 function label() { $('b-mode').textContent = S.net === 0 ? '剧情 原来' : '剧情 演算'; $('b-menu').textContent = S.auto ? '停下' : '菜单'; $('b-menu').classList.toggle('run', S.auto); $('b-auto').textContent = S.auto ? '自动 开' : '自动 关'; $('b-auto').setAttribute('aria-pressed', S.auto); $('b-spd').textContent = '速度 ' + SPEED[S.spd].n; }
 
@@ -2699,6 +2720,7 @@ const PATCH_NOTES = [
     '投射咒法能把一秒里的动作先排好，再一口气演完',
     '两个新的开局天赋，骨骼惊奇和不落俗套，更容易抽到好术式',
     '新画了四十多处战场，两百来张头像',
+    '点招式会浮出介绍和范围图，手机上再点一下才出招',
     '手机上打仗一屏看全，横过来也能打',
   ] },
   { v: '1.1', d: '2026.12.27', l: ['优化网状叙事🧐'] },
