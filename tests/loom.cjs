@@ -21,7 +21,7 @@ for (const k of ['net', 'label', 'shift']) for (const id of Object.keys(M.C[k]))
 // 只有改过的世界才有的事：编号不能撞，人和对手要真的有，年代要对
 { const mine = new Set(); for (const [at, L] of Object.entries(M.C.add)) { assert(G.NODES[at], '%add 里没有这一章 ' + at); for (const [cond, e] of L) {
   assert(cond.length, e.id + ' 没有条件'); assert(!named.has(e.id) && !mine.has(e.id), '编号撞上了 ' + e.id); mine.add(e.id); assert(e.hid || (e.go || e.n).length <= 16, e.id + ' 的选项太长');
-  for (const x of [...e.foe || [], ...e.gang || []]) assert(G.FOE[x], `${e.id} 没有对手 ${x}`); for (const p of [...e.ally || [], ...Object.keys(e.rel || {})]) assert(G.WHO[p], `${e.id} 没有人 ${p}`); for (const v of Object.values(e.rel || {})) assert(v === 1 || G.BOND[v], `${e.id} 没有关系 ${v}`); assert(e.foe || e.up, e.id + ' 做完什么都不会留下');
+  for (const x of [...e.foe || [], ...e.gang || []]) assert(G.FOE[x], `${e.id} 没有对手 ${x}`); for (const p of [...e.ally || [], ...Object.keys(e.rel || {})]) assert(G.WHO[p], `${e.id} 没有人 ${p}`); for (const v of Object.values(e.rel || {})) assert(v === 1 || G.BOND[v], `${e.id} 没有关系 ${v}`); assert(e.foe || e.up || e.fx, e.id + ' 做完什么都不会留下');
 } } }
 // 从头推一遍。F 指定哪件事走哪一种，别的都照世界自己的来
 function world(seed, F = {}) {
