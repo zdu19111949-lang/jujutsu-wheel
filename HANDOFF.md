@@ -54,7 +54,8 @@
 - 弟子头像（`pic/pu_*`，名单在 `pic/pupils.json`）已经配好：每个年代挑五个做成真能收的徒弟（`src/pupils.js`，带 `era`），其余的演没有名字的对手，固定的写在 `src/ui.js` 的 `CAST`，按年代换人的写在 `TROUPE`。`pic/np_*` 是先前画了没用上的十二张。想多收几个徒弟，照着 `PUPIL` 里的样子加一条就行。
 - 没有专门画过背景的遭遇，会从同一个年代的景里挑一处（`src/ui.js` 的 `COMMON`）。
 - 原著里有名字、还没有头像的：`rika` 里香、`reggie` 雷吉·史达、`charles` 夏尔·贝尔纳、`hazenoki` 黄栌折、`awasaka` 粟坂二良、`ogami` 尾神婆、`hopper` 蝗GUY、`haba` 羽场、`hanyu` 羽生、`remi` 丽美、`hari` 针千钧、`dhruv` 多鲁布、`ashiya` 芦屋贞纲、`ranta` 禅院兰太、`kokun` 克昆、`bayer` 拜尔、`tsurugi` 乙骨真剑、`oski` 奥斯基、`cross` 克洛斯、`maru` 玛鲁。
-- 普通咒灵还没有画好的头像，选了「用画好的头像」时场上先用 `src/fx/imps.js` 里的矢量小像顶着。画好的放进 `pic/`，文件名用编号，会自动换上：fly 蝇头、g4 四级、g3 三级、g2 二级、g1h 准一级、g1 一级、sg 特级、fingerb 吞下手指的、hanako 花子、kuchi 裂口女、teke 没有下半身的女学生、hachi 八尺大人、kappa 河童、mukade 大蜈蚣、gyuki 牛鬼、umi 海坊主、tengu 大天狗、tama 玉藻前、tsuchi 土蜘蛛、shuten 酒吞童子、gasha 饿者髑髅、sutoku 崇德天皇、maou 第六天魔王、orochi8 八岐大蛇、kurourushi 黑沐死、hoso 疱疮、ekiki 疫鬼、rashomon 罗生门的鬼、ikiryo 贵人的生魂、sekiga 古战场的亡灵、saigoG 西南战争的亡灵、land 土地神、nagaya 长屋王。不着急，有空再画。
+- 咒灵头像（名单在 `pic/curses.json`）全部配好：编号对得上的直接换上；多出来的 67 张在 `src/brood.js` 里各做成一只有名字、有招、有来历的小咒灵，本事照同级的普通咒灵。普通咒灵上场时换成它们（`broodCast`），`BROOD_AT` 里按剧情写的样子指定谁来演。咒灵操术收得到，图鉴里一只一格。再添新的，照 `BROOD` 里的样子加一条，图放 `pic/编号.webp`。
+- 只差 `kurourushi` 黑沐死一张，现在用 `src/fx/imps.js` 里画的顶着。
 - 式神倍率公式是按“咒强+咒效”理解的，作者还没确认是不是要两者的比值。
 
 ## 2026-12-27 下午追加

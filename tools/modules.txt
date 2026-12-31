@@ -6,6 +6,7 @@ people.js 1
 moves.js 2
 forge.js 1
 foes.js 2
+brood.js 2
 nodes.js 2
 daily.js 2
 ties.js 2

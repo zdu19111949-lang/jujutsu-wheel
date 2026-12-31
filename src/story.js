@@ -138,7 +138,7 @@ function say1(c, arr) {
 const fpow = f => { const [b, o, t, a, e, g] = f.v, C = .34 * o + .26 * t + .22 * a + .18 * e, B = (b + g) / 2; return .68 * Math.max(C, B) + .32 * Math.min(C, B) + f.b; };
 const gradeOf = p => 1 + CUT.filter(x => p >= x).length;
 // 名字里写明了级别的咒灵，评级照名字来
-const foeGrade = id => ({ g4: 2, g3: 3, g2: 5 })[id] || gradeOf(fpow(FOE[id]));
+const foeGrade = id => ({ g4: 2, g3: 3, g2: 5 })[FOE[id].like || id] || gradeOf(fpow(FOE[id]));
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const good = (c, id) => { const r = c.st.rel[id]; return r && BOND[r.k].g; };
 const owns = (c, id) => c.skills.some(s => s.id === id);

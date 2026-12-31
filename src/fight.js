@@ -25,7 +25,7 @@ const artLift = p => 1.04 + .23 * Math.max(0, Math.min(1, 1.5 - p));
 // 同样分量的招式也不会一模一样，各差一点
 const grain = n => 1 + (hash(n) % 61 - 30) / 750;
 // 咒灵只怕咒力：身上没有咒力的人空着手，打在咒灵身上只剩四成。会反转外放的人反过来，正能量专烧咒灵
-const CURSED = new Set(['fly', 'g4', 'g3', 'g2', 'g1h', 'g1', 'sg', 'tengu', 'shuten', 'sutoku', 'land', 'fingerb', 'rashomon', 'ikiryo', 'ekiki', 'hoso', 'nagaya', 'sekiga', 'saigoG', 'mahitoA', 'mahitoB', 'mahitoC', 'jogo', 'hanami', 'dagon', 'naoyaC', 'kurourushi', 'rika', 'hanako', 'kappa', 'teke', 'kuchi', 'hachi', 'mukade', 'gyuki', 'umi', 'tama', 'tsuchi', 'gasha', 'orochi8', 'maou']);
+const CURSED = new Set(['fly', 'g4', 'g3', 'g2', 'g1h', 'g1', 'sg', 'tengu', 'shuten', 'sutoku', 'land', 'fingerb', 'rashomon', 'ikiryo', 'ekiki', 'hoso', 'nagaya', 'sekiga', 'saigoG', 'mahitoA', 'mahitoB', 'mahitoC', 'jogo', 'hanami', 'dagon', 'naoyaC', 'kurourushi', 'rika', 'hanako', 'kappa', 'teke', 'kuchi', 'hachi', 'mukade', 'gyuki', 'umi', 'tama', 'tsuchi', 'gasha', 'orochi8', 'maou', ...Object.keys(BROOD)]);
 const BARE = new Set(['捏刀', '飞踢', '重拳']), FIST = new Set(['rush', 'throw', 'wall']), NO_HURT = '，可惜没有咒力的拳头伤不了咒灵多少';
 // 咒灵的身体垮了还能再长，幻兽琥珀想开几次就开几次
 const endless = c => hasArt(c, 'amber') && c.kind.id === 'curse';
@@ -2532,7 +2532,7 @@ function settleFight(c, w) {
   f.dom = 0; f.foes.forEach(u => u.dom = 0); f.over = 1; if (bleeds(c)) c.bag = f.bag || 0; if (w > 0) won(c); else lost(c); if (!st.end) dollsBack(c, w, f);
 }
 function startFight(c, id) {
-  const st = c.st, e = st.ev, crew = crewOf(c, e, id);
+  const st = c.st, e = st.ev, [lead, ...crew] = broodCast(c, e, [id, ...crewOf(c, e, id)]); id = lead;
   const f = st.fight = newFight(c, id, e, crew), B = e.kill === 0 ? '' : st.buff;
   brawl(c, f); for (const r of coresOf(c)) if (r.start && r.on === 'me') stackUp(f, null, r, r.start); if (B) { st.buff = ''; if (B === 'hp') { f.hpM = Math.round(f.hpM * 1.12); f.hp = Math.round(f.hp * 1.12); } if (B === 'ce') f.ce = f.ceM = Math.round(f.ceM * 1.15); if (B === 'atk') f.rise = 1.4; } f.s0 = mark(f);
   if (!e.rite) note(c, say1(c, new Set(e.foe).size > 1 ? [...TALK.meet, ...TALK.first] : TALK.meet).replace('{f}', gangName(c, [id, ...crew])) + (f.pals.length ? `${listOf(f.pals.map(p => p.nm))}站在你身边。` : ''));

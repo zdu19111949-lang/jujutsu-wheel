@@ -21,9 +21,14 @@ const jarRate = c => 6 * 1.42 ** ((c.grade || 1) - 2);
 const jarDice = (c, k) => { const r = dicer((hash([c.st?.seed || 0, c.st?.i, k].join('|')) ^ 0x2545f491) >>> 0); r(); return r; };
 function jarBatch(c, n, k) {
   const top = Math.max(1, c.grade - 2), L = Object.keys(JAR_W).filter(id => foeGrade(id) <= top), W = sum(L.map(id => JAR_W[id])), r = jarDice(c, k), out = {};
-  for (const id of L) { const m = n * JAR_W[id] / W * (.8 + .4 * r()), i = Math.floor(m) + (r() < m % 1 ? 1 : 0); if (i) out[id] = i; }
+  for (const id of L) { const m = n * JAR_W[id] / W * (.8 + .4 * r()), i = Math.floor(m) + (r() < m % 1 ? 1 : 0); if (!i) continue; out[id] = i;
+    // 里头总混着几只有自己样子的
+    if (i > 3) for (const x of broodSome(c, id, r, 2 + Math.floor(r() * 2))) { const k = Math.min(out[id] - 1, Math.max(1, Math.round(i * (.03 + .07 * r())))); if (k > 0) { out[x] = k; out[id] -= k; } }
+  }
   return out;
 }
+// 从同一级、自己年代碰得到的里头挑几种
+function broodSome(c, like, r, n) { const L = (BROOD_OF[like] || []).filter(x => broodWhen(x, dynasty(c))), out = []; while (out.length < n && L.length) out.push(L.splice(Math.floor(r() * L.length), 1)[0]); return out; }
 // 收进肚子里，返回头一次见到的那几种
 function jarPut(c, B) { const J = c.jar ||= {}, fresh = Object.keys(B).filter(id => B[id] > 0 && !(id in J)); for (const id in B) J[id] = (J[id] || 0) + B[id]; return fresh; }
 // 从小就会这个术式的人，开场的时候肚子里已经有存货。半路得到的从零开始收
@@ -56,7 +61,7 @@ const HAUL = {
 const jarPool = c => [...new Set(poolOf(c, 'K'))].filter(id => jarAll().includes(id) && !(id in JAR_W) && !FOE[id].who && !(c.jar?.[id] > 0));
 function haul(c) {
   const st = c.st, k = st.jarN = (st.jarN || 0) + 1, B = jarBatch(c, jarRate(c) * 1.7, 'haul' + k), r = jarDice(c, 'find' + k), L = jarPool(c).filter(id => foeGrade(id) <= c.grade - 2), x = r() < .5 && L[Math.floor(r() * L.length)];
-  if (x) B[x] = 1; note(c, say1(c, HAUL[here(c).old ? 'old' : 'now']).replace('{n}', jarCount(B)) + (x ? `里头有一只${jarName(x)}。` : '')); jarPut(c, B); note(c, `肚子里现在有${jarCount(c.jar)}只咒灵。`, 'up'); jarWake(c); spent(c);
+  if (x) B[x] = 1; const fresh = Object.keys(B).filter(id => !(id in JAR_W) && !(id in (c.jar || {}))).map(jarName); note(c, say1(c, HAUL[here(c).old ? 'old' : 'now']).replace('{n}', jarCount(B)) + (fresh.length > 1 ? `里头有${CN[fresh.length]?.replace('二', '两') || fresh.length}种先前没见过的，${fresh.length > 5 ? fresh.slice(0, 5).join('、') + '这些都是头一回收' : listOf(fresh)}。` : fresh.length ? `里头有一只先前没见过的${fresh[0]}。` : '')); jarPut(c, B); note(c, `肚子里现在有${jarCount(c.jar)}只咒灵。`, 'up'); jarWake(c); spent(c);
 }
 const JAR_AT = { hanako: '一所小学的厕所', teke: '郊外的道口', kuchi: '放学路上的巷子', hachi: '乡下的一户老宅', kappa: '村口的水塘', mukade: '采石场后面的山', gyuki: '海边的悬崖', umi: '渔港外头的海', tama: '深山里的石头', tsuchi: '塌了的古墓', gasha: '荒掉的战场', orochi8: '大水退下去的河口', tengu: '没有人敢砍树的山', shuten: '大江山', sutoku: '赞岐的旧陵', rashomon: '废掉的城门楼', maou: '烧塌了的寺' };
 // 挑一只跟你差不多强、还没收过的，去打一场。打散了就没了，得留着一口气收

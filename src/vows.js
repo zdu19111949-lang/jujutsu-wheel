@@ -36,7 +36,7 @@ const FART = {
   hanami: { n: '吸血', do: 'leech', v: .025 }, maou: { n: '夺走', do: 'leech', v: .03 }, naoya: { n: '加速', max: 4, do: 'ramp', v: .06 }, yuki: { n: '质量', max: 4, do: 'ramp', v: .06 }, yuji: { n: '手感', max: 4, do: 'ramp', v: .05 },
   mahito: { n: '改造', max: 5, do: 'cap', v: .025 }, higuruma: { n: '罪证', max: 3, do: 'seal' }, dagon: { n: '呛水', do: 'fry', v: .05 }, kenjaku: { n: '重力', max: 3, do: 'heavy' }, hakari: { n: '连庄', max: 4, do: 'jack', v: .14 }, todo: { n: '换位', do: 'swap' }, uro: { n: '天幕', do: 'swap' },
 };
-const fartOf = id => FART[FOE[id]?.who] || FART[id], fartTell = r => ({ stun: `打中${r.max}下，让人少出一招`, pop: `打中${r.max}下炸一次`, dot: `每打中一下叠一层，每一轮掉固定的血，最多${r.max}层`, leech: '每打中一下给自己回血', ramp: `每打中一下就更重一点，最多${r.max}层`, seal: `打中${r.max}下，封住术式一轮`, cap: `每打中一下，血的上限就少一点，最多${r.max}回`, fry: '每打中一下烧掉一点咒力', heavy: `打中${r.max}下，下一招变轻`, jack: `打中${r.max}下，给自己回一大口血`, swap: '每隔一轮，能让冲着他来的一招落空' })[r.do];
+const fartOf = id => FART[FOE[id]?.who] || FART[id] || FART[FOE[id]?.like], fartTell = r => ({ stun: `打中${r.max}下，让人少出一招`, pop: `打中${r.max}下炸一次`, dot: `每打中一下叠一层，每一轮掉固定的血，最多${r.max}层`, leech: '每打中一下给自己回血', ramp: `每打中一下就更重一点，最多${r.max}层`, seal: `打中${r.max}下，封住术式一轮`, cap: `每打中一下，血的上限就少一点，最多${r.max}回`, fry: '每打中一下烧掉一点咒力', heavy: `打中${r.max}下，下一招变轻`, jack: `打中${r.max}下，给自己回一大口血`, swap: '每隔一轮，能让冲着他来的一招落空' })[r.do];
 const foeRamp = u => { const r = u.fc ? fartOf(u.id) : 0; return r?.do === 'ramp' ? 1 + r.v * u.fc : 1; };
 // 对手打中你以后
 function foeCore(K, f, i, x, pop) {
