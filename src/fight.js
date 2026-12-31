@@ -2589,7 +2589,7 @@ function pageUp(c, r) {
 }
 function settleFight(c, w) {
   const st = c.st, f = st.fight; pageUp(c, Math.min(f.r, endOf(f)));
-  if (f.r > endOf(f)) note(c, f.foes.some(u=>u.regrow)?'仪式结束，魔虚罗仍在场上，调伏失败。':'打到这里，两边都已经站不稳了，谁身上的伤轻一点，谁就赢了。');
+  if (f.r > endOf(f)) note(c, f.foes.some(u=>u.regrow)?c.art?.id==='shadow'?'仪式结束，魔虚罗仍在场上，调伏失败。':'轮子转了十五格，你们身上全是伤，它身上一道口子都没有留下。':'打到这里，两边都已经站不稳了，谁身上的伤轻一点，谁就赢了。');
   if (f.hun && !c.hun) { c.hun = 1; note(c, '玉犬散了一只，剩下的那只接过了它的力量。从今往后，你从影子里叫出来的都是玉犬·浑。'); }
   jarHome(c, f); f.film = null;
   f.dom = 0; f.foes.forEach(u => u.dom = 0); f.over = 1; if (bleeds(c)) c.bag = f.bag || 0; if (c.st.rd && c.st.ev?.road) { roadFought(c, w); return; } if (w > 0) won(c); else lost(c); if (!st.end) dollsBack(c, w, f);
@@ -2602,7 +2602,7 @@ function startFight(c, id) {
   if (nightOn(c)) { const t = 1 - nightTire(st.night); f.hp = Math.max(1, Math.round(f.hp * t)); f.ce = Math.round(f.ce * t); st.night.f++; }
   f.s0 = mark(f);
   if (!e.rite) note(c, say1(c, new Set(e.foe).size > 1 ? [...TALK.meet, ...TALK.first] : TALK.meet).replace('{f}', gangName(c, [id, ...crew])) + (f.pals.length ? `${listOf(f.pals.map(p => p.nm))}站在你身边。` : ''));
-  if(f.foes.some(u=>u.regrow))note(c,'魔虚罗轮末回60%最大生命，压到40%以下只回25%。它追最近的目标，同距先追脱兔。让脱兔贴边，引它进入贯牛的冲锋线，引到之前别束缚它。须在15轮内击倒。');
+  if(f.foes.some(u=>u.regrow))note(c,!e.rite&&c.art?.id!=='shadow'?'魔虚罗每一轮打完会长回来60%的血，把它压到40%以下就只长25%。它专追离它最近的那个人。15轮之内要把它打倒。':'魔虚罗轮末回60%最大生命，压到40%以下只回25%。它追最近的目标，同距先追脱兔。让脱兔贴边，引它进入贯牛的冲锋线，引到之前别束缚它。须在15轮内击倒。');
   const wall = f.foes.find(u => u.wall), wheel = f.foes.find(u => u.learn && !u.off);
   if (wall) note(c, `${wall.nm}的无下限一直撑着。可以等他熔断，或用领域必中、展延近战及破术攻击。`); if (wheel) note(c, '魔虚罗会适应。式神同类攻击第二击减伤60%，第三击起免疫，分身也算。' + (c.kind.id === 'curse' ? '它的退魔之剑专克咒灵，砍中你要转一次盘。' : ''));
   if (f.two) note(c, f.ten ? '宿傩头上悬着法阵，挨过的招再打就没那么疼。魔虚罗活着的话，他换回原身以后还能接着用十种影法术。' + (c.kind.id === 'curse' ? '退魔之剑专克咒灵，砍中你要转一次盘。' : '') : '魔虚罗已经被五条悟的茈打碎了，别的式神他还叫得出来。他还会换回原身再打一场。');

@@ -90,7 +90,7 @@ function rdLoot(c, n) {
 }
 // 够分量的长进转一张盘定：涨哪一样，多涨一级还是差一口气，还是当场悟出一招。名气不转，当场就记。零碎的一级直接涨
 const FAME_UP = (c, loud) => { if (!loud) return; wOf(c).fame += loud; note(c, loud > 1 ? '这件事很多人都在传，你的名气大了不少。' : '这件事传了出去，你的名气大了一点。', 'up'); };
-function rdWin(c, [stats, n, loud]) { if (n < 2 && !loud) return rdGain(c, [stats, n]); (rdOf(c).gain ||= []).push([stats, n, loud ? 1 : 0]); FAME_UP(c, loud); }
+function rdWin(c, up) { const U = typeof up === 'function' ? up(wOf(c), c) : up; if (!U) return; const [stats, n, loud] = U; if (n < 2 && !loud) return rdGain(c, [stats, n]); (rdOf(c).gain ||= []).push([stats, n, loud ? 1 : 0]); FAME_UP(c, loud); }
 const ALL6 = ['body', 'out', 'ctl', 'cap', 'eff', 'fight'], winOf = (c, stats) => { const L = (stats === '*' ? ALL6 : stats.split(' ')).filter(k => canUp(c, k)); return L.length ? L : ['body', 'fight'].filter(k => canUp(c, k)); };
 // 有人看见的事盘上没有白忙的那一格；天赋高的开窍那一格宽一格
 function gainList(c, [stats, n, loud]) {
@@ -120,7 +120,7 @@ const COMING = {
   mai: '身后响了一枪，禅院真依趴在天桥上换子弹，冲你喊，看什么看，打你的。',
   yuki: '九十九由基骑着摩托从台阶上飞下来，车还没有停稳人就下来了，她把头盔往后一扔，问对面喜欢什么样的女人。',
 };
-const cameTo = (c, no) => { const W = wOf(c); return Object.keys(COMING).filter(id => !no.includes(id) && !W.dead[id] && (id === 'geto' ? ['stay', 'hide'] : ['live']).includes(W[id])).sort((a, b) => tick(c, 'come', b) - tick(c, 'come', a)); };
+const cameTo = (c, no) => { const W = wOf(c); return Object.keys(COMING).filter(id => !no.includes(id) && !W.dead[id] && (id === 'geto' ? ['stay', 'hide'] : id === 'toji' ? ['live', 'home'] : ['live']).includes(W[id])).sort((a, b) => tick(c, 'come', b) - tick(c, 'come', a)); };
 
 /* ---------- 日历 ---------- */
 // 接下来是哪一天的哪件事。玩家够不着的就在别处发生，传得到他耳朵里的说一句，接着往下找
