@@ -269,13 +269,13 @@ function lmTurn(c) {
   // 头一个节点中间歇一回，往后的节点一段接着一段
   st.seg = g + 1; if (st.seg >= N.g.length) return true; st.ev = null; const rest = !st.i && !g && c.kind.id !== 'curse' ? 1 : 0; st.days = rest; st.next = 'ev'; st.ph = rest ? 'daily' : 'ev'; return false;
 }
-// 你没有管的那些事后来怎么样了。跟你有关的先说，最多三件
+// 你没有管的那些事后来怎么样了。跟你有关的先说，最多三件。你去过而且照旧的小事不用再说一遍，过了时的秘密也没有人再提
 function lmNews(c, a, b, from) {
-  const H = lmPast(c), M = lmMine(H), kin = p => !!c.st.rel[LM.P[p][0]], L = H.filter(h => h.t >= a && h.t <= b).map(h => ({ h, K: h.run ? { i: -1 } : LM.K[h.k], me: h.by === 2 || h.by === 3 || !!h.sub })).filter(x => x.h.run ? M.has(x.h.id) || kin(x.h.p) || kin(x.h.to) : (x.h.by !== 1 || x.h.sub) && (x.me || !x.K.h && !x.K.w[x.h.i].h && !x.K.w[x.h.i].x));
+  const H = lmPast(c), M = lmMine(H), kin = p => !!c.st.rel[LM.P[p][0]], L = H.filter(h => h.t >= a && h.t <= b).map(h => ({ h, K: h.run ? { i: -1 } : LM.K[h.k], me: h.by === 2 || h.by === 3 || !!h.sub })).filter(x => x.h.run ? M.has(x.h.id) || kin(x.h.p) || kin(x.h.to) : (x.h.by !== 1 || x.h.sub) && !(x.h.by === 3 && !x.h.i && !x.h.sub && (x.K.i ?? 1) < 2) && (x.me || !x.K.h && !x.K.w[x.h.i].h && !x.K.w[x.h.i].x));
   for (const x of L) x.v = (x.me ? 20 : 0) + (x.h.i ? 1.5 : 0) + (M.has(x.h.id) ? 3 : 0) + (x.h.who.some(kin) ? 1.5 : 0) + (x.K.i ?? 1); L.sort((x, y) => y.v - x.v);
   for (const x of L.slice(0, 3).sort((x, y) => x.h.t - y.h.t || (x.h.run ? 1 : 0) - (y.h.run ? 1 : 0))) note(c, lmSay(x.h), M.has(x.h.id) ? 'web' : '');
   // 处得来的人待在你旁边，会把他知道的告诉你
-  const s = lmOpen(c), I = LM.IN.length; for (const p of LM.live[Math.min(b, LM.S.length - 1)]) { const id = LM.P[p][0]; if (!c.st.rel[id] || !good(c, id) || s.hp[p] > 3) continue; for (let j = 0; j < I; j++) if (s.kw[p * I + j] && !s.kw[j]) { lmEff(s, [3, 0, j], -2); c.st.w.r.push(`~me.${LM.IN[j][0]}@${lmMark(s.t)}`); lmHold(c.st.w, s); return note(c, `${LM.P[p][1]}悄悄告诉你一件事，${LM.IN[j][2]}`, 'web'); } }
+  const s = lmOpen(c), I = LM.IN.length; for (const p of LM.live[Math.min(b, LM.S.length - 1)]) { const id = LM.P[p][0]; if (!c.st.rel[id] || !good(c, id) || s.hp[p] > 3) continue; for (let j = 0; j < I; j++) if (s.kw[p * I + j] && !s.kw[j] && [0, ...LM.IN[j][3]].some(q => lmUse(s, q, j))) { lmEff(s, [3, 0, j], -2); c.st.w.r.push(`~me.${LM.IN[j][0]}@${lmMark(s.t)}`); lmHold(c.st.w, s); return note(c, `${LM.P[p][1]}悄悄告诉你一件事，${LM.IN[j][2]}`, 'web'); } }
 }
 
 /* ---------- 接到剧情上 ---------- */
