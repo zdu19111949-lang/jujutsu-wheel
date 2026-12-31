@@ -131,7 +131,9 @@ function rdGo(c) {
     const was = R.plan.ken?.path?.join(); R.plan = mindAll(W, R.day, R.plan); R.n++;
     // 羂索的主意让人搅乱了，过一个月他就晓得是谁
     if (!W.era && was && W.far && !W.ken_on && !(R.plan.ken?.path || []).every(x => was.includes(x))) W.ken_on = R.day + 30;
-    if (!W.era && W.ken_on && R.day >= W.ken_on && R.day - (R.kenDay || 0) > 30) { R.kenDay = R.day; R.ken ||= kenNew(null, st.hard); kenHear(R.ken, { y: yearAt(R.day), ...(W.fame > 1 ? { pow: c.power } : {}), fame: clamp(W.fame / 10, 0, 1), hurt: st.hurt ? 1 : 0 }); kenTurn(R.ken, st.seed + R.n); }
+    // 古代名气大了，或者本事大得藏不住，他就听说有你这么一个人了
+    if (W.era && W.era !== 'nara' && !W.ken_on && W.ken !== 'dead' && (W.fame > 4 || c.power > 8)) W.ken_on = R.day + OLD[W.era].pace;
+    if (W.ken_on && W.ken !== 'dead' && R.day >= W.ken_on && R.day - (R.kenDay ?? -1e9) > (W.era ? OLD[W.era].pace * 1.2 : 30)) { R.kenDay = R.day; R.ken ||= kenNew(null, st.hard); kenHear(R.ken, { y: yearAt(R.day), ...(W.fame > 1 ? { pow: c.power } : {}), ...(W.era ? { near: W.friend ? .6 : .1, wish: .5, val: clamp(c.power / 12, .2, 1) } : {}), fame: clamp(W.fame / 10, 0, 1), hurt: st.hurt ? 1 : 0 }); kenTurn(R.ken, st.seed + R.n); }
     const pl = mindNext(R.plan, END), ev = R.cal.filter(x => x.on < END).sort((a, b) => a.on - b.on)[0], nx = ev && (!pl || ev.on <= pl.on) ? ev : pl, T = nx ? nx.on : END, pace = dayPace(c);
     if (T - R.day >= pace && !(R.skip && R.skip > R.day)) { rdOffer(c, T - R.day); if (R.ph !== 'go') return; }
     if (T > R.day) R.day = T; if (!nx) return W.era ? oldEnd(c) : rdFinal(c);
@@ -156,6 +158,9 @@ const DAILY6 = [['~hunt', '接一单祓除咒灵的活'], ['~train', '找个地�
 const DAILY_AS = { folk: { '~hunt': 0, '~train': '去练练身体' }, curse: { '~hunt': '去抢别的咒灵的地盘', '~train': '找个没人的地方长长本事', '~see': '去找一只认得的咒灵' } }, dailyGo = (c, id) => id === '~sleep' ? '躺下来养伤' : id === '~shop' ? '拿攒下的赏钱去买件咒具' : DAILY_AS[wOf(c).side]?.[id] ?? DAILY6.find(x => x[0] === id)[1];
 function rdOffer(c, gap) {
   const R = rdOf(c), W = wOf(c), st = c.st, all = Object.values(EV).filter(e => evFits(c, e)), v = e => (e.w || 1) * (.4 + tick(c, e.id)), call = all.filter(e => e.call).sort((a, b) => v(b) - v(a))[0];
+  // 刚从古代过来的头一个月，上辈子动过的人和东西先找上门，最多三件
+  const back = W.old && R.day - R.from < 40 && (R.backs || 0) < 3 && all.filter(e => e.call && /\.(old|skin|tricks)\b/.test(String(e.if))).sort((a, b) => v(b) - v(a))[0];
+  if (back) { R.backs = (R.backs || 0) + 1; return rdBegin(c, back); }
   if (call && R.called !== R.n - 1 && tick(c, 'call') < .5) { R.called = R.n; return rdBegin(c, call); }
   const L = [], lines = new Set, top = 1 + Math.floor(tick(c, 'many') * 3); for (const e of all.filter(e => !e.call).sort((a, b) => v(b) - v(a))) { if (L.length >= top) break; if (e.of && lines.has(e.of)) continue; if (e.of) lines.add(e.of); L.push(e.id); }
   const D = DAILY6.map(x => x[0]).filter(id => dailyGo(c, id)), d = Math.floor(tick(c, 'daily') * D.length); if (st.hurt) L.push('~sleep'); if ((W.gold || 0) > 3 && W.side !== 'curse' && L.length < 4) L.push('~shop'); L.push(D[d]); if (L.length < 3) L.push(D[(d + 2) % D.length]);

@@ -82,3 +82,13 @@ PLOT.parade = { by: 'geto', n: '百鬼夜行', book: 1, on: '2017-12-24', need: 
 `qi` 能填的：`gate06`（2006 薨星宫参道护理子）、`xm1` 和 `xm1b`（一亿人合成的咒灵外头、里头）、`xm2` 和 `xm2b`（宿傩两段）、`xm3`（羂索和冷藏车）、`xm4`（怕出来的咒灵）、`xm5`（你当宿傩，一个人打到底，`foe` 写头一个，`gang` 写后面几个，`solo: 1`）、`xm6`（五条悟，大盘的格子叫 stop 他把手放下了、name 叫了一声杰、deaf 当没听见、hand 朝你抬起手，`qs: { kind: 0 到 3 }` 是他有多听得进去）。每张要什么 `qs` 看 src/xmas.js。别的棋盘还没画好，先不写 `qi`，照普通打架写 `foe` `gang` `ally`，画好了再补上。
 对手和队友的 id 在 src/people.js 的 `FOE` `WHO`，用以前 grep 一下名字。
 觉醒盘写在 `RD_ANY.wake = { pan: { t, L } }`，赢了大的才转。
+
+## 古代那辈子
+程序在 `src/ln-old.js`，内容一个年代一份 `src/ln-nara.js` 这样。开局抽到古代，就在古代按日子过一辈子，最后一天是死的那天，然后跳到现代：
+- `OLD.nara = { n, home, from, to, pace, die, open }`：从哪天到哪天，空着的日子一份多少天，死的那天是哪一件小事，开头那一页的字。
+- 大事小事跟现代一样写在 `PLOT`、`EV`，多写一个 `old: 'nara'`。大事 `by: 'sky'`，不写 `book`。不写 `old` 的只在现代出，写了的只在那个年代出。
+- 死的那天 `EV.na_die = { old: 'nara', wake: 'die', ... }`，走到头写 `hop: 'pact'`（签了约，2018 年 11 月 2 日在死灭回游里醒）、`hop: 'heir'`（2006 年 6 月 1 日接着玩后人，后人在哪儿转一张盘）、`hop: 'live'`（咒灵一直活着）。大事里提前死了也能写 `hop: 'heir'`。
+- 古代改的就是同一个世界 `W`，现代的人等玩家到了 2006 年才动，所以直接 `set` 现代的名字，后面自己跟着变。要钉死一样东西写 `f: W => nail(W, { womb: 'none' })`。
+- 到了现代，`W.old` 是哪辈子，`W.via` 是怎么来的。回响写成平常的 `EV`，用 `if: W => W.old === 'nara' && W.naga === 'me'` 拦住。
+- 古代平常盘的字在 `RD_OLD`，睡觉和买咒具在 `RD_ANY.old_sleep`、`RD_ANY.old_shop`。
+- 试：`node tools/roadrun.cjs 6 nara`，年代写开局盘的 id（nara heian sengoku keicho kashimo meiji）。

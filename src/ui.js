@@ -1399,6 +1399,8 @@ function set(p) {
 function word(t, tier) { const h = $('hit'); h.textContent = t; h.style.setProperty('--n', Math.max(4, [...t].reduce((n, x) => n + (x < '\u2000' ? .58 : 1), .15))); h.style.color = tier === undefined ? '' : tint(tier); }
 function big(top, text, tier, low) { const [a, b, i] = $('grade').children; a.textContent = top; b.textContent = text; b.style.color = tint(tier); b.style.setProperty('--n', Math.max(3, [...text].length)); i.textContent = low; b.replaceWith(b); }
 // 新剧情里盘底下写的是今天几号
+// 从古代来的：上辈子在哪儿，怎么过来的
+const eraWord = c => { const W = c.st?.rd?.w; return W?.old && OLD[W.old] ? OLD[W.old].n + { pact: '睡到2018年', heir: '，后人', live: '活到现在' }[W.via] : c.era.n; };
 // 年一半，几月几日一半。古代的年头只有三位数
 const dayHalf = t => { const i = t.indexOf('年') + 1; return [t.slice(0, i), t.slice(i).trim()]; };
 function roadDay() { const D = S.on && now.c?.st?.rd?.day; if (!D) return; const [d, b] = $('when').children, [y, m] = dayHalf(dayCN(D, 1)); d.textContent = y; b.textContent = m; }
@@ -2559,7 +2561,7 @@ function past() {
     const steps = R ? (R.past || []).map(x => { const [k, o] = x.split('.'), B = PLOT[k]; return B && B.open ? [B.n, B.out.find(q => q.id === o)?.n || ''] : null; }).filter(Boolean) : st ? st.ch.map(h => [h.n, h.win === 1 ? '赢' : h.win === 0 ? '输' : '']) : [];
     const lines = R ? rdFront(c, 5).filter(id => id !== 'day') : [];
     return `<article class="run${end ? '' : ' open'}" data-id="${r.id}"><div class="top"><b style="color:${tone}">${esc(name)}</b>${R ? `<em class="${st.hard ? 'hard' : ''}">${st.hard ? '困难' : '正常'}</em>` : ''}<time>${DAY(r.id)}</time></div>
-      <p>${esc([who(c), c.sex && c.sex !== 'o' ? sexText(c) : '', ageText(c), c.era.n].filter(Boolean).join('，'))}</p><p class="dim">${esc([artOf(c), c.trait ? traitOf(c) : ''].filter(Boolean).join('，'))}　<i style="color:${INK[c.grade]}">${st && c.firstGrade !== c.grade ? TIER[c.firstGrade] + '到' : ''}${TIER[c.grade]}</i>${st ? `　${st.wins}胜${st.loss}负` : ''}</p>
+      <p>${esc([who(c), c.sex && c.sex !== 'o' ? sexText(c) : '', ageText(c), eraWord(c)].filter(Boolean).join('，'))}</p><p class="dim">${esc([artOf(c), c.trait ? traitOf(c) : ''].filter(Boolean).join('，'))}　<i style="color:${INK[c.grade]}">${st && c.firstGrade !== c.grade ? TIER[c.firstGrade] + '到' : ''}${TIER[c.grade]}</i>${st ? `　${st.wins}胜${st.loss}负` : ''}</p>
       ${steps.length ? `<ol class="steps">${steps.map(([a, o]) => `<li><span class="a">${esc(a)}</span>${o ? `<span class="o">${esc(o)}</span>` : ''}</li>`).join('')}</ol>` : ''}
       ${lines.length ? `<ul class="lines">${lines.map(id => `<li><span>${esc(LNS[id].n)}</span><s><i style="width:${R.ln[id] * 20}%"></i></s></li>`).join('')}</ul>` : ''}
       ${end ? `<p class="how">${esc(end.d)}</p>` : ''}${g ? `<p class="grew">${esc(g)}。</p>` : ''}<footer><button class="plain" data-open>${end ? '看全程' : st ? '接着打' : '开始剧情'}</button><button class="plain" data-del>删掉</button></footer></article>`;
@@ -2570,7 +2572,7 @@ function past() {
 }
 function sheet(c) {
   const t = id => lvn(id, c.stats[id]);
-  return ['【咒术回战转盘】', `时代：${c.era.date}，${c.era.n}`, `身份：${c.kind.n}，${c.branch.n}`, c.sex && `性别：${sexText(c)}`, c.age !== undefined && `年龄：${ageText(c)}`, c.clan && `家族：${c.clan.n}`, `生得术式：${artOf(c)}${c.lost ? `（原本是${c.lost.n}，被天与咒缚夺走）` : ''}`, `特殊体质：${traitOf(c)}`,
+  return ['【咒术回战转盘】', `时代：${c.st?.rd?.w?.old ? eraWord(c) : c.era.date + '，' + c.era.n}`, `身份：${c.kind.n}，${c.branch.n}`, c.sex && `性别：${sexText(c)}`, c.age !== undefined && `年龄：${ageText(c)}`, c.clan && `家族：${c.clan.n}`, `生得术式：${artOf(c)}${c.lost ? `（原本是${c.lost.n}，被天与咒缚夺走）` : ''}`, `特殊体质：${traitOf(c)}`,
     `体质 ${t('body')}，体术 ${t('fight')}`, `咒强 ${t('out')}，咒操 ${t('ctl')}，咒总量 ${t('cap')}，咒效 ${t('eff')}`, `天赋：${t('gift')}`, `技巧：${c.skills.filter(s => !isTool(s.id)).map(s => skillName(c, s)).join('、') || '无'}`, (c.gear?.length || c.skills.some(s => isTool(s.id))) && `咒具：${[...c.skills.filter(s => isTool(s.id)).map(s => s.n), ...(c.gear || []).map(g => `${g.n}（${GRADE[g.g]}${g.q.length ? '，' + g.q.map(q => QK[q].n).join('、') : ''}）`)].join('、')}`,
     c.dolls?.length && `咒骸：${c.dolls.map(d => `${d.n}（${SHAPE[d.shape].n}，${TIER[d.grade]}）`).join('、')}`, `综合评定：${TIER[c.grade]}`, c.combos.length && `联动：${c.combos.map(x => x.n).join('、')}`].filter(Boolean).join('\n');
 }

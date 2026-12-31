@@ -61,6 +61,9 @@ const W0 = {
   suku: 'finger',    // 宿傩：finger 切成了二十根手指，ice 冻在飞驒山里，gone 什么都没有留下来
   hono: '',          // 本能寺以后的信长：'' 只剩一座烧过的山，sword 只剩一把刀，ship 跟着弥助坐船走了，wild 第六天魔王没人看着
   duel: 'both',      // 御前比武：both 两个家主都死了，gojo 五条家主活着，zenin 禅院家主活着，peace 都活着，两家和好了
+  skin: '',          // 玩家在古代的那副身子：'' 埋了，fed 羂索喂过药，ken 羂索收走了，back 抢回来了
+  tricks: '',        // 玩家的招式：told 羂索全听去了，一条一条记着破绽
+  signed: 0,         // 在羂索那张纸上画过押
   ring: '',          // 羂索画圈那天玩家添的规矩：'' 没有添，name 先报名字，stay 谁都不许走，dawn 天亮就停手
 };
 // 夏油杰心里压到这么多就撑不住了。原作走到村子那天是 8，要减到 3 才留得住他：救下灰原雄减 2，陪他吃一顿饭减 1
@@ -75,4 +78,4 @@ const LEAD = W => YJ(W) ? '虎杖悠仁' : ['school', 'abroad'].includes(W.yuta)
 // 古代钉死的事：现代的人怎么折腾都改不动它
 const nail = (W, o) => { Object.assign(W, o); W.fix = { ...W.fix, ...Object.fromEntries(Object.keys(o).map(k => [k, 1])) }; };
 // 这件事是不是眼下这个年代的
-const inEra = (W, x) => W.era ? x.old === W.era : !x.old;
+const inEra = (W, x) => W.era ? !!x.old && x.old.split(' ').includes(W.era) : !x.old;
