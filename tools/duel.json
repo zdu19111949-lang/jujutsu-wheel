@@ -19,8 +19,8 @@
   ],
   "ui.js": [
     [
-      "const keep = () => put(KEY, pack()), keepPast = () => { while (PAST.length > 1 && JSON.stringify(PAST).length > 1.8e6) PAST.pop(); put(KEY + '-past', PAST); };",
-      "const keep = () => pack(), keepPast = () => { while (PAST.length > 1 && JSON.stringify(PAST).length > 1.8e6) PAST.pop(); put(KEY + '-past', PAST); };"
+      "const keep = () => put(KEY, pack());",
+      "const keep = () => pack();"
     ],
     [
       "function press() {",

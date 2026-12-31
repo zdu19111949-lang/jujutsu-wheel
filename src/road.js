@@ -56,6 +56,15 @@ function roadStart(c) {
   w.side = k === 'curse' ? 'curse' : k === 'human' ? { window: 'school', broker: 'user', vessel: 'free' }[b] || 'folk' : k === 'corpse' ? 'school' : b === 'curser' ? 'user' : ['student', 'teacher', 'support', 'elder'].includes(b) ? 'school' : clan || 'free'; w.clan = clan; if (b === 'cult') w.cult = 1; if (b === 'elder') w.elder = 1;
   w.era = OLD_OF[c.era.id] || '';
   st.rd = { v: 3, w, n: 0, ln: {}, plan: {}, cal: [], day: 0, ph: 'hard', at: [], seen: {}, past: [], q: [], big: '', deal: [] }; st.ph = 'road';
+  // 难度在开始界面就挑好了的，直接开场
+  if (c.hard !== undefined) roadOpen(c, c.hard);
+}
+// 难度定了，推到你进场的那一天。进场以前的事照原作走
+function roadOpen(c, hard) {
+  const st = c.st, R = rdOf(c), W = wOf(c); st.hard = hard ? 1 : 0; R.big = R.t = ''; st.ph = 'turn'; R.ph = 'go';
+  if (W.era) { R.day = R.from = dayNo(OLD[W.era].at?.[c.era.id] || OLD[W.era].from); return; }
+  const a = dayNo('2006-06-01'), y = WHEN[pathOf(c.era.id)[0]] ?? 2006.5, from = y < 2006.6 ? a : dayNo(y < 2008 ? '2007-07-25' : y < 2017.9 ? '2017-03-20' : y < 2018 ? '2017-12-12' : y < 2018.65 ? '2018-05-28' : y < 2018.75 ? '2018-08-28' : y < 2018.84 ? '2018-10-14' : '2018-11-02');
+  if (from > a) R.plan = worldRun(W, a, from); R.day = R.from = from;
 }
 // 人还活着，可是这一局里他不在这边，叫不来当队友
 const AFAR = { yuji: ['plain'], yuta: ['home'], gojo: ['gone'], tsumiki: ['yorozu'] };
@@ -194,7 +203,7 @@ function roadEnter(c) {
 const roadDiff = c => { const W = wOf(c); return Object.values(PLOT).filter(p => p.book && !p.last && !p.quiet).flatMap(p => { const d = W.done[p.id]; return d === 'book' ? [] : [d ? `${p.n}：${p.out.find(o => o.id === d)?.n || '变了样'}` : `${p.n}：没有发生`]; }); };
 // 收场：名字、说法、颜色，都由决战那张大盘的格子给
 function rdEnd(c, E) { const R = rdOf(c); R.ended = 1; for (const g of R.gain || []) rdGain(c, [g[0], g[1]]); R.gain = []; c.st.ph = 'road'; if (!c.st.ch.length) rdPage(c, '新宿决战'); finale(c, txt(E.n, c) || '天亮了', txt(E.d, c) || '', txt(E.t, c) ?? 8, E.dead ? 1 : 0); }
-const RD_HARD = [{ id: 'n', n: '正常', go: '正常', h: '有辅助：对手下一步画出来，能替你出招，一盘棋能倒回三次', t: 6, w: 1 }, { id: 'h', n: '困难', go: '困难', h: '没有辅助：只看得见对手的手势，走错了不能倒回，队友倒下就是死了，对手也更耐打', t: 11, w: 1 }, { id: 'x', n: '地狱', go: '地狱', h: '还没有做好', off: '还没有做好', t: 13, w: 0 }];
+const RD_HARD = LEVELS.map((o, i) => ({ id: 'nhx'[i], n: o.n, go: o.n, h: o.h, t: o.t, w: o.off ? 0 : 1, ...(o.off ? { off: o.off } : {}) }));
 function roadNext(c) {
   mindInit(); const st = c.st, R = rdOf(c), W = wOf(c);
   const spin = (t, L, go, x = {}) => ({ key: 'rd', fix: 1, title: t, btn: x.btn || '转', ms: .95, ask: L.map(o => o.note).filter(Boolean).join('，') + (L.some(o => o.note) ? '。' : ''), ...(x.chain ? { chain: 420 } : {}), list: L.map(o => ({ id: o.id, n: o.n, s: o.s || o.n, t: o.t ?? 7, w: o.k, k: o.k, white: o.white || o.odd || 0, bad: o.bad || 0 })), put: o => go(o.id) });
@@ -203,8 +212,7 @@ function roadNext(c) {
   if (R.gain?.length) return { ...spin('长进在哪儿', gainList(c, R.gain[0]), id => gainTake(c, R.gain.shift(), id), { btn: '长进在哪儿' }), key: 'gain', chain: 1100, ms: .8, list: gainList(c, R.gain[0]).map(o => ({ ...o, w: o.k, s: o.n })) };
   const stop = (n, go) => ({ key: 'hold', pause: 1, title: n, btn: n, ask: '', list: [{ id: 'ok', n, w: 1, k: 1, t: 6 }], put: go });
   for (let guard = 0; guard < 60; guard++) switch (R.ph) {
-    case 'hard': return { key: 'ev', must: 1, head: '难度', title: '选难度', btn: '选难度', ms: .7, ask: '', askPick: '难度差在打架上。选哪一档？', list: RD_HARD.filter(o => !o.off), pick: RD_HARD, put: o => {
-      st.hard = o.id === 'h' ? 1 : 0; if (W.era) { R.day = R.from = dayNo(OLD[W.era].at?.[c.era.id] || OLD[W.era].from); R.big = ''; R.t = ''; st.ph = 'turn'; R.ph = 'go'; return; } const a = dayNo('2006-06-01'), y = WHEN[pathOf(c.era.id)[0]] ?? 2006.5, from = y < 2006.6 ? a : y < 2008 ? dayNo('2007-07-25') : y < 2018 ? dayNo(y < 2017.9 ? '2017-03-20' : '2017-12-12') : dayNo(y < 2018.65 ? '2018-05-28' : y < 2018.75 ? '2018-08-28' : y < 2018.84 ? '2018-10-14' : '2018-11-02'); if (from > a) R.plan = worldRun(W, a, from); R.day = R.from = from; R.big = ''; R.t = ''; st.ph = 'turn'; R.ph = 'go'; } };
+    case 'hard': return { key: 'ev', must: 1, head: '难度', title: '选难度', btn: '选难度', ms: .7, ask: '', askPick: '难度差在打架上。选哪一档？', list: RD_HARD.filter(o => !o.off), pick: RD_HARD, put: o => roadOpen(c, o.id === 'h' ? 1 : 0) };
     // 一件事办完了停一下，看完再点往下走
     case 'go': if ((st.say.length || st.fight) && st.i >= 0) { R.ph = 'hold'; break; }
     case 'gone': R.ph = 'go'; rdGo(c); if (st.end) return null; if (st.ph !== 'road') return storyNext(c); break;

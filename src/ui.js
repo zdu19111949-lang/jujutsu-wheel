@@ -19,6 +19,8 @@ const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, h
 const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
 // RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
 const RULE = 69, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
+// 这几版的规则跟现在的存档对得上，不用换算
+const FITS = [59, 60, 61, 62, 63, 64, RULE], Box = saveBox(KEY);
 
 // 这几个转盘接在上一个后面自己转，不用再点
 const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield', 'gain']);
@@ -34,7 +36,15 @@ const stale = j => !!j?.st?.rd && j.st.rd.v !== 3;
 const redo = () => { if (S.on && stale(S.base)) { S.base = S.hero && !S.hero.st ? S.hero : null; S.on = false; S.picks = []; } newChar.boon = S.on ? null : S.boon; newChar.wish = S.on ? '' : S.wish || ''; return now = replay(S.base, S.picks, S.on); };
 // 记下一步再重放。这一步要是走不通就撤掉，局面留在原处，后面的操作不会跟着堵死
 const advance = id => { S.picks.push(id); try { redo(); } catch (e) { S.picks.pop(); throw e; } };
-const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(k === KEY ? packSave(v) : v)); } catch {} };
+// 浏览器给的地方满了就先腾：自动存的进度、打完的旧记录，从最早的丢起。眼下这一局一定要存上
+const full = e => /quota/i.test(e?.name + ' ' + e?.message) || e?.code === 22 || e?.code === 1014;
+const put = (k, v) => { for (;;) try { localStorage.setItem(k, JSON.stringify(k === KEY ? packSave(v) : v)); return true; } catch (e) { if (!full(e) || !(Box.room() || thin())) return false; } };
+// 记录里丢一局：从最早打完的丢起，没打完的留到最后，正在打的不动
+function thin() {
+  const at = f => { for (let i = PAST.length - 1; i >= 0; i--) if (PAST[i].id !== S.id && f(PAST[i])) return i; return -1; };
+  let i = at(r => !r.p); if (i < 0) i = at(() => true); if (i < 0) return false;
+  PAST.splice(i, 1); try { localStorage.setItem(KEY + '-past', JSON.stringify(PAST)); } catch {} return true;
+}
 // 读过的章节单独放一处，走到下一章才写一回，往后每点一下只写眼下这一章。放不下就照老样子整份存
 let shelf = '';
 // 这两个原来叫 shelve，和锻造收咒具的那个同名，把它盖掉了，做完一件咒具就卡死
@@ -48,10 +58,12 @@ function unpackSave(v) {
   const st = v?.base?.st; if (!st?.chx) return v; let X = null; try { X = JSON.parse(localStorage.getItem(KEY + '-ch')); } catch {}
   const old = X?.id === st.chx ? X.ch : st.path.slice(0, Math.max(0, st.i)).map(id => ({ id, date: NODES[id].date, n: NODES[id].n, p: [] })); if (X?.id === st.chx) shelf = X.id; st.ch = [...old, ...st.ch]; delete st.chx; return v;
 }
-// 记录太大就从最早的丢起，免得浏览器存不下
 // 剧情里每走一步都把整个角色存一份，下一步从这里接着走
-const pack = () => { if (S.on && now.c.st) { S.base = snap(now.c); S.picks = []; } return { ...S, rule: RULE, at: S.on ? null : snap(now.c) }; };
-const keep = () => put(KEY, pack()), keepPast = () => { while (PAST.length > 1 && JSON.stringify(PAST).length > 1.8e6) PAST.pop(); put(KEY + '-past', PAST); };
+const pack = () => { if (S.on && now.c.st) { S.base = snap(now.c); S.picks = []; } S.t = Date.now(); return { ...S, rule: RULE, at: S.on ? null : snap(now.c) }; };
+const keep = () => put(KEY, pack());
+// 记录最多六十局，太大了也丢。哪一局不在了，它存下的进度也跟着走
+const keepPast = () => { while ((PAST.length > 60 || JSON.stringify(PAST).length > 1.8e6) && thin()); put(KEY + '-past', PAST); Box.drop(e => !PAST.some(r => r.id === e.id)); };
+const logRun = r => { PAST = [r, ...PAST]; keepPast(); };
 const pct = p => (p >= .9995 ? '100' : (p * 100).toFixed(p < .01 ? 2 : 1)) + '%';
 const esc = s => String(s).replace(/[&<>"']/g, m => `&#${m.charCodeAt(0)};`);
 
@@ -218,15 +230,48 @@ function land(st, s, o, own) {
   else if (S.auto) timer = setTimeout(press, S.on ? pause() : SPEED[S.spd].hold + (t >= 10 && S.spd < 2 ? 700 : 0) + (l?.shift && S.spd < 2 ? 900 : 0));
 }
 // 抽完属性、走完剧情各存一次档，也记进记录
-function sealHero() { S.hero = S.base = snap(now.c); S.picks = []; S.id = Date.now(); PAST = [{ id: S.id, h: S.hero, b: null }, ...PAST].slice(0, 60); keepPast(); }
+function sealHero() { S.hero = S.base = snap(now.c); S.picks = []; S.id = Date.now(); logRun({ id: S.id, h: S.hero, b: null }); }
 // 没打完的这一局也记着：停在哪里、长成了什么样，随时能接着走
 function park() {
-  if (!S.on || !now.c.st || now.c.st.end) return;
+  if (!S.on || !now?.c?.st || now.c.st.end) return;
   let r = PAST.find(r => r.id === S.id);
-  if (!r) { r = { id: S.id = Date.now(), h: S.hero, b: null }; PAST = [r, ...PAST].slice(0, 60); }
-  r.p = snap(now.c); r.rule = RULE; r.luck = S.luck; keepPast();
+  if (!r) { r = { id: S.id = Date.now(), h: S.hero, b: null }; PAST = [r, ...PAST]; }
+  r.p = snap(now.c); r.at = S.t || Date.now(); r.rule = RULE; r.luck = S.luck; keepPast();
 }
-function sealTale() { S.base = snap(now.c); S.picks = []; const o = PAST.find(r => r.id === S.id); if (o) { o.b = S.base; delete o.p; } else PAST = [{ id: S.id, h: S.hero, b: S.base }, ...PAST].slice(0, 60); keepPast(); }
+function sealTale() { S.base = snap(now.c); S.picks = []; const o = PAST.find(r => r.id === S.id); if (o) { o.b = S.base; o.at = Date.now(); delete o.p; keepPast(); } else logRun({ id: S.id, h: S.hero, b: S.base, at: Date.now() }); }
+/* ---------- 存档 ---------- */
+// 替现在这一刻留一份。kind：0 自己存的，1 大事开始前自动存的，2 读档之前替你留的。困难只有走一步记一步的那一份，不能往回读
+function stash(kind = 0) {
+  const c = now.c, st = c.st; if (!S.on || !st || st.end || isHard(c) || st.rd?.ph === 'hard') return null;
+  const { auto, spd, net, taught, t, ...x } = pack(), text = JSON.stringify(x), mark = hash(text) + '.' + text.length, same = Box.list().find(e => e.id === S.id && e.x === mark && (kind || !e.kind)); if (same) return { ...same, again: 1 };
+  const w = placeOf(c), e = { id: S.id, at: Date.now(), kind, d: w.day, n: w.n, x: mark };
+  if (!kind) return Box.add(e, text);
+  // 自动存的等画面动完了再压，免得卡一下
+  setTimeout(() => Box.add(e, text), 400); return e;
+}
+// 坐进一份存下来的局。规则改过的先换算，再从那一刻接着走
+function seat(s, first) {
+  const { at, rule, ...x } = s; S = first ? { ...S, ...x, auto: false } : { v: 5, base: null, hero: null, id: 0, picks: [], on: false, ...x, spd: S.spd, net: S.net, taught: S.taught, auto: false };
+  const j = at ? at.log?.length && at : S.on ? S.base : null; if (j && !FITS.includes(rule)) { S.base = renew(j, 0); S.picks = []; }
+}
+// 读档。同一局里往回读，先替你把现在的进度留一份；手上是别的局，就原样停好。那一局已经打完了，读回来算新的一局，原来的结局不动
+function unstash(k) {
+  const e = Box.list().find(e => e.k === k), s = e && Box.read(k); if (!s) return false;
+  if (S.on && S.id === e.id) stash(2); park();
+  const r = PAST.find(r => r.id === e.id); if (r?.b) { s.id = Date.now(); logRun({ id: s.id, h: s.hero || r.h, b: null }); }
+  seat(s);
+}
+// 接着打记录里的一局
+function resume(r) { park(); seat({ id: r.id, luck: r.luck, boon: r.boon || [], hero: r.h, base: r.p || r.b || r.h, on: !!(r.p || r.b), rule: r.p ? r.rule : RULE }); }
+// 换一局坐：先停下手上的，再把画面整个摆好。读不出来就还是原来那一局
+function swapRun(fn) {
+  const was = S; busy();
+  try { if (fn() === false) throw 0; redo(); } catch (e) { if (e) console.warn(e); S = was; redo(); show(); return false; }
+  markTurn.k = ''; $('wheel').classList.remove('swap'); keep(); label(); for (const id of ['past', 'start']) if ($(id).open) $(id).close(); show(); scrollTo(0, 0); return true;
+}
+// 走到哪了：哪一天，什么事，正打着的话打到第几轮
+const placeOf = c => { const n = here(c), f = c.st.fight; return { day: (n?.date || c.era.date).replace(/ /g, ''), n: [n?.n, f && !f.over && c.st.ph !== 'road' && `打到第${f.r}轮`].filter(Boolean).join('，') }; };
+const whereAt = (c, half) => { if (!c.st) return half ? `角色抽到第${c.log.length}盘` : '角色抽好了，还没开始剧情'; const w = placeOf(c); return [w.day, w.n].filter(Boolean).join('　'); };
 // 自动模式按字数留出看的时间
 const pause = () => S.spd === 2 ? 60 : (1300 + $('tell').textContent.length * 62) * [1, .5][S.spd];
 function say(list, more, max = 9) {
@@ -248,7 +293,7 @@ function press() {
   if (phase === 'play') { jump = true; return curtain(); }
   if (booning()) return endow();
   if (phase === 'pick') return now.step.key === 'act' ? choose(now.step.best()) : spin();
-  if (phase === 'end') return S.on ? fresh() : begin();
+  if (phase === 'end') return S.on ? home() : begin();
   if (phase === 'done' && last === 'bout') return perform(now.c.st.fight.s0, now.c.st.fight.log);
   if (now.step?.key === 'bout') return phase === 'ready' ? spin() : bout();
   if (!now.step) return ending(true);
@@ -280,10 +325,19 @@ function offer() {
 }
 // 打宿傩的出场顺序：点谁就排到谁后面，也能用箭头一格一格挪
 // 正常难度一盘棋能倒回三次，退到这一轮刚开始的时候；这一轮还没动过就退到上一轮
-const backKey = c => [c.st.i, c.st.rd?.stage, c.st.rd?.at?.join()].join('.');
-function markTurn(f, c) { const k = backKey(c); if (markTurn.k !== k) { markTurn.k = k; markTurn.L = []; } if (markTurn.r !== f.r || !markTurn.L.length) { markTurn.r = f.r; if (markTurn.L[markTurn.L.length - 1] !== S.picks.length) markTurn.L.push(S.picks.length); } }
-const backLeft = c => !c.st.rd || c.st.hard ? 0 : 3 - (S.rew?.k === backKey(c) ? S.rew.n : 0);
-function backTurn() { const c = now.c, k = backKey(c), to = (markTurn.L || []).filter(n => n < S.picks.length).pop(); if (to === undefined || backLeft(c) < 1 || phase !== 'pick') return; clearTimeout(timer); S.rew = { k, n: (S.rew?.k === k ? S.rew.n : 0) + 1 }; S.picks = S.picks.slice(0, to); markTurn.L = markTurn.L.filter(n => n <= to); redo(); keep(); markTurn.r = now.c.st.fight.r; last = ''; field.key = ''; arms(); say([{ t: `倒回去了，这一盘还能倒回${'零一两三'[backLeft(now.c)]}次。` }]); }
+// 每一轮开头的局面都留在手上，只留这一盘的。打输了也能倒回去，次数算在一起
+const backKey = c => [S.id, c.st.i, c.st.rd?.stage, c.st.rd?.at?.join()].join('.');
+function markTurn(f, c) {
+  const k = backKey(c); if (markTurn.k !== k) { markTurn.k = k; markTurn.L = []; } const L = markTurn.L, i = L.findIndex(x => x.r >= f.r);
+  if (i >= 0 && L[i].r === f.r) return; if (i >= 0) L.splice(i); L.push({ r: f.r, seed: c.st.seed, base: S.base, picks: [...S.picks] }); if (L.length > 9) L.shift();
+}
+const backLeft = (c, k = backKey(c)) => c.st.sim || isHard(c) ? 0 : 3 - (S.rew?.k === k ? S.rew.n : 0);
+const backTo = c => { const L = markTurn.k && markTurn.L || [], top = L[L.length - 1]; return top && (top.seed !== c.st.seed ? top : L[L.length - 2]); };
+function backTurn() {
+  const c = now.c, k = markTurn.k, t = backTo(c); if (!t || backLeft(c, k) < 1 || phase !== 'pick' && !(phase === 'done' && last === 'act')) return; clearTimeout(timer);
+  S.rew = { k, n: (S.rew?.k === k ? S.rew.n : 0) + 1 }; S.base = t.base; S.picks = [...t.picks]; markTurn.L = markTurn.L.slice(0, markTurn.L.indexOf(t) + 1);
+  redo(); keep(); last = ''; field.key = ''; $('go').style.visibility = ''; arms(); say([{ t: `倒回第${t.r}轮了，这一盘还能倒回${'零一两三'[backLeft(now.c, k)]}次。` }]);
+}
 function queue(to) {
   const L = now.step.pick, at = queue.at = to ?? L.indexOf(L.reduce((a, b) => b.w > a.w ? b : a)), q = queueOf(now.c)[at], pals = matesOf(now.c, L[at], L[at].foe).map(a => WHO[a.id].n), mate = new Set(pals), row = [0, 1, 1, 2, 3, 4, 6][at];
   const R = lineNames(now.c).map((n, i) => `<button data-to="${at === [2, 3, 4, 5, 6, 6][i] && i < 1 ? 1 : [2, 3, 4, 5, 6, 6][i]}" class="${i < row ? 'gone' : ''}${mate.has(n) ? ' mate' : ''}"><b>${n}</b><small>${mate.has(n) ? '和你一起打' : i < row ? '先上' : ''}</small></button>`);
@@ -971,8 +1025,8 @@ function deck() {
     }
     bar.append(badge);
   }
-  if (now.c.st.rd) { markTurn(f, now.c); const n = backLeft(now.c), can = (markTurn.L || []).some(x => x < S.picks.length); if (!now.c.st.hard) { bar.insertAdjacentHTML('beforeend', `<button type="button" data-back ${n < 1 || !can ? 'disabled' : ''} style="width:auto;padding:6px 9px;min-height:34px;color:#ffe3a6;border:1px solid #7a6536;border-radius:6px;background:#2a2417">倒回这一轮 · ${n}</button>`); bar.querySelector('[data-back]').onclick = e => { e.stopPropagation(); backTurn(); }; } }
-  box.querySelector('[data-all]').hidden = !!(now.c.st.rd && now.c.st.hard); $('go').style.visibility = now.c.st.rd && now.c.st.hard ? 'hidden' : '';
+  if (!now.c.st.sim) { markTurn(f, now.c); const n = backLeft(now.c), can = !!backTo(now.c); if (!isHard(now.c)) { bar.insertAdjacentHTML('beforeend', `<button type="button" data-back ${n < 1 || !can ? 'disabled' : ''} style="width:auto;padding:6px 9px;min-height:34px;color:#ffe3a6;border:1px solid #7a6536;border-radius:6px;background:#2a2417">倒回这一轮 · ${n}</button>`); bar.querySelector('[data-back]').onclick = e => { e.stopPropagation(); backTurn(); }; } }
+  box.querySelector('[data-all]').hidden = isHard(now.c); $('go').style.visibility = isHard(now.c) ? 'hidden' : '';
   bar.querySelector('select').onchange = e => { deck.ritual = +e.target.value; deck(); };
   const levels=domains.filter(o=>!many || o.g===arms.tab);
   if(levels.length>1 && levels.some(o=>o.domainPower>1) && levels.some(o=>!o.off)){
@@ -1371,6 +1425,7 @@ function curtain() {
   if (st?.key === 'act') return arms(); if (st?.key === 'bout') return bout();
   if (!st) sealTale(); $('go').style.visibility = '';
   set('done'); panel(); paint(c); realm(); fall(); $('ask').textContent = `打了${Math.min(endOf(f), f.r)}轮`; word(c.st.won ? '赢了' : '输了', c.st.won ? 8 : 10); say(c.st.say.slice(f.log.filter(e => e.line).length).slice(-4)); $('go').textContent = st ? st.btn : '看结局';
+  if (!c.st.won && !S.auto && backLeft(c, markTurn.k) > 0 && backTo(c)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'plain again'; b.textContent = `倒回去重打这一轮，还能倒回${'零一两三'[backLeft(c, markTurn.k)]}次`; b.onclick = e => { e.stopPropagation(); backTurn(); }; $('tell').append(b); }
   if (c.st.won && flashy()) burst(c.st.ch[c.st.ch.length - 1].flag ? 12 : 8);
   if (S.auto) timer = setTimeout(press, pause());
 }
@@ -1380,11 +1435,14 @@ function begin() {
   const id = S.id, here = () => S.id === id && !S.on && phase === 'end';
   if (!Parts.whole('go', () => { if (here()) begin(); }, p => { if (here()) { $('go').textContent = p < 0 ? '断了，点这里接着下' : `剧情下载中 ${p}%`; } })) return;
   // 同一个角色重走剧情另记一条，上一次的结局还留着
-  if (PAST.some(r => r.id === S.id && (r.b || r.p))) { S.id = Date.now(); PAST = [{ id: S.id, h: S.hero, b: null }, ...PAST].slice(0, 60); keepPast(); }
-  const G = pickGhosts(PAST, S.id); S.base = { ...S.hero, ...(G.length ? { ghosts: G } : {}), ...(S.old !== 1 && roadReady(S.hero) ? { road: 1 } : { web: S.net === 0 ? 0 : S.picks.length + 1 }) }; S.picks = []; S.on = true; last = ''; chained = false; $('hist').open = false; redo(); card(); }
+  const again = PAST.some(r => r.id === S.id && (r.b || r.p)); if (again) { S.id = Date.now(); logRun({ id: S.id, h: S.hero, b: null }); }
+  // 难度在开始界面挑过了就直接开场。重走一遍的时候重新问
+  const G = pickGhosts(PAST, S.id), road = S.old !== 1 && roadReady(S.hero); S.base = { ...S.hero, ...(G.length ? { ghosts: G } : {}), ...(road ? { road: 1 } : { web: S.net === 0 ? 0 : S.picks.length + 1 }), ...(S.hard === undefined || road && again ? {} : { hard: S.hard }) }; S.picks = []; S.on = true; last = ''; chained = false; $('hist').open = false; redo(); card(); }
 // 换时间节点：帐整个落下来，写上这一章的名字
 function card() {
   advance('go'); last = 'turn'; chained = false; S.base = snap(now.c); S.picks = []; keep(); landed = performance.now();
+  // 一件大事刚开了头，自动留一份
+  if (now.c.st.rd ? now.c.st.rd.big : now.c.st.i >= 0) stash(1);
   title(now.c.st.say); if (S.auto) timer = setTimeout(press, pause());
 }
 function title(text) {
@@ -2151,7 +2209,7 @@ function ending(fresh) {
   const c = now.c, n = TIER[c.grade], curse = c.kind.id === 'curse', st = c.st;
   place(); set('end'); last = ''; panel(); fall(); paint(c);
   $('hub').style.color = iris(c.grade, c.trait?.id); $('paper').hidden = true; $('b-copy').textContent = '复制属性'; $('b-tale').textContent = '复制剧情';
-  $('b-tale').hidden = !st; $('b-again').textContent = st ? '重走剧情' : '再抽一个'; $('go').textContent = st ? '再抽一个' : '开始剧情';
+  $('b-tale').hidden = !st; $('b-again').textContent = st ? '重走剧情' : '再抽一个'; $('go').textContent = st ? '回主界面' : '开始剧情';
   if (st) {
     big('结局', st.end.n, st.end.t, c.grade === c.firstGrade ? `评级${n}` : `从${TIER[c.firstGrade]}到${n}`);
     $('ask').textContent = `走过${st.ch.length}个时间节点，${st.wins}胜${st.loss}负`; word(st.end.n, st.end.t); say([{ t: st.end.d }]);
@@ -2178,7 +2236,7 @@ function hallEnd(c) {
   const D = roadDiff(c); h += `<h2>跟原作不一样的地方</h2>${D.length ? `<ul>${D.slice(0, 12).map(x => `<li>${esc(x)}</li>`).join('')}${D.length > 12 ? `<li>还有${D.length - 12}处</li>` : ''}</ul>` : '<p>一处都没有，原作里的事一件不差地发生了一遍。</p>'}`;
   if (F.length) h += `<h2>新成就</h2><ul>${F.map(f => `<li><b>${esc(f.n)}</b>，${esc(f.d)}</li>`).join('')}</ul>`;
   h += `<h2>记录</h2><div class="acts"><span class="kept">这一局已经记下来了。</span><button class="plain" data-look>翻翻以前的</button><button class="plain" data-drop>不留这一局</button></div>`;
-  box.innerHTML = h + box.innerHTML; box.querySelector('[data-look]').onclick = () => past();
+  box.innerHTML = h + box.innerHTML; box.querySelector('[data-look]').onclick = () => past('done');
   box.querySelector('[data-drop]').onclick = e => { const b = e.target; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '再点一下就删掉'; return; } PAST = PAST.filter(r => r.id !== S.id); keepPast(); b.parentElement.innerHTML = '<span class="kept">删掉了。</span>'; };
 }
 // 开局先从一排天赋里挑三个，不想挑就随机
@@ -2187,7 +2245,7 @@ const booning = () => phase === 'pick' && $('pick').className === 'boons';
 function boons() {
   place(); segs = slice(now.step); draw(); mark1(null); set('pick'); panel(); fall(); paint(now.c); realm(1);
   const box = $('pick'); box.className = 'boons'; box.innerHTML = OFFER.map(b => `<button data-boon="${b.id}"${b.wide ? ' class="wide"' : ''} aria-pressed="${chosen.includes(b.id)}"><b>${b.n}</b><small>${b.d}</small></button>`).join('');
-  $('ask').textContent = '开局天赋'; word(chosen.length < 3 ? `还能选${'三两一'[chosen.length]}个` : '选好了', 8); $('tell').textContent = ''; $('go').textContent = chosen.length < 3 ? (chosen.length ? '剩下的随机' : '随机三个') : '开始抽';
+  $('ask').textContent = (S.hard === undefined ? '' : LEVELS[S.hard].n + '，') + '开局天赋'; word(chosen.length < 3 ? `还能选${'三两一'[chosen.length]}个` : '选好了', 8); $('tell').textContent = ''; $('go').textContent = chosen.length < 3 ? (chosen.length ? '剩下的随机' : '随机三个') : '开始抽';
 }
 function endow() {
   while (chosen.length < 3) { const l = OFFER.filter(b => !chosen.includes(b.id)); chosen.push(l[Math.floor(roll() * l.length)].id); }
@@ -2560,24 +2618,40 @@ function grown(c, h) {
   const up = STATS.filter(s => c.first && c.stats[s.id] !== c.first[s.id]).map(s => `${s.n}${lvn(s.id, c.first[s.id])}→${lvn(s.id, c.stats[s.id])}`), got = c.skills.filter(s => !h?.skills?.some(x => x.id === s.id)).map(s => skillName(c, s));
   return [c.firstGrade !== c.grade ? `从${TIER[c.firstGrade]}长到${TIER[c.grade]}` : '', up.join('，'), got.length ? '学会了' + got.join('、') : ''].filter(Boolean).join('。');
 }
-function past() {
-  park();
-  const DAY = id => { const d = new Date(id); return id > 1e12 ? `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : ''; };
-  const card = r => {
-    let c; try { c = revive(r.p || r.b || r.h); } catch { return ''; }
-    const st = c.st, R = st?.rd, me = r.id === S.id && S.on && !now.c.st?.end, end = st?.end, g = st ? grown(c, r.h) : '';
-    const name = !st ? '还没开始剧情' : end ? end.n : me ? '正在打的这一局' : '还没打完', tone = end ? INK[end.t] || '#fff' : '#9aa0ae';
-    const steps = R ? (R.past || []).map(x => { const [k, o] = x.split('.'), B = PLOT[k]; return B && B.open ? [B.n, B.out.find(q => q.id === o)?.n || ''] : null; }).filter(Boolean) : st ? st.ch.map(h => [h.n, h.win === 1 ? '赢' : h.win === 0 ? '输' : '']) : [];
-    const lines = R ? rdFront(c, 5).filter(id => id !== 'day') : [];
-    return `<article class="run${end ? '' : ' open'}" data-id="${r.id}"><div class="top"><b style="color:${tone}">${esc(name)}</b>${R ? `<em class="${st.hard ? 'hard' : ''}">${st.hard ? '困难' : '正常'}</em>` : ''}<time>${DAY(r.id)}</time></div>
-      <p>${esc([who(c), c.sex && c.sex !== 'o' ? sexText(c) : '', ageText(c), eraWord(c)].filter(Boolean).join('，'))}</p><p class="dim">${esc([artOf(c), c.trait ? traitOf(c) : ''].filter(Boolean).join('，'))}　<i style="color:${INK[c.grade]}">${st && c.firstGrade !== c.grade ? TIER[c.firstGrade] + '到' : ''}${TIER[c.grade]}</i>${st ? `　${st.wins}胜${st.loss}负` : ''}</p>
+// 几月几日几点
+const clockAt = t => { const d = new Date(t); return t > 1e12 ? `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : ''; };
+const KINDS_SAVED = ['你存的', '自动', '读档之前'], levelTag = c => `<em class="${isHard(c) ? 'hard' : ''}">${isHard(c) ? '困难' : '正常'}</em>`;
+const playing = r => r.id === S.id && S.on && !now.c.st?.end;
+// 存档那一页放哪几局：没打完的，还有打完了但是留着进度的
+function openRuns() { const K = Box.list(); return PAST.filter(r => r.p || playing(r) || r.b && K.some(e => e.id === r.id)).sort((a, b) => playing(b) - playing(a) || (b.at || b.id) - (a.at || a.id)); }
+// 存档、记录、成就在同一页里换着看
+let TAB = 'save';
+function past(tab = 'save') {
+  park(); TAB = tab; document.querySelectorAll('#past-t [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  const wake = r => { try { return revive(r.p || r.b || r.h); } catch { return null; } }, K = Box.list();
+  const mine = (c, st, day) => `<p>${esc([day, who(c), c.sex && c.sex !== 'o' ? sexText(c) : '', ageText(c), eraWord(c)].filter(Boolean).join('，'))}</p><p class="dim">${esc([artOf(c), c.trait ? traitOf(c) : ''].filter(Boolean).join('，'))}　<i style="color:${INK[c.grade]}">${st && c.firstGrade !== c.grade ? TIER[c.firstGrade] + '到' : ''}${TIER[c.grade]}</i>${st ? `　${st.wins}胜${st.loss}负` : ''}</p>`;
+  // 没打完的一局：走到哪了，底下是这一局存下的进度
+  const open = r => {
+    const c = wake(r); if (!c) return ''; const st = c.st, me = playing(r), end = st?.end, hard = isHard(c), L = K.filter(e => e.id === r.id);
+    return `<article class="run${end ? '' : ' open'}${me ? ' me' : ''}" data-id="${r.id}"><div class="top"><b${end ? ` style="color:${INK[end.t] || '#fff'}"` : ''}>${esc(end ? `打完了，${end.n}` : placeOf(c).n || placeOf(c).day)}</b>${levelTag(c)}</div>${mine(c, st, !end && placeOf(c).n ? placeOf(c).day : '')}
+      <p class="dim">${me ? '正在打的就是这一局' : clockAt(r.at || r.id) + (end ? '打完的' : '停下的')}${hard && !end ? '。困难只有走一步记一步的这一份，读不回去' : ''}</p>
+      ${L.length ? `<ul class="keeps">${L.map(e => `<li data-k="${e.k}"><span><b>${esc([e.d, e.n].filter(Boolean).join('　'))}</b><small>${KINDS_SAVED[e.kind]}，${clockAt(e.at)}</small></span><button class="plain" data-load>读档</button><button class="plain" data-drop>删掉</button></li>`).join('')}</ul>` : ''}
+      ${end ? '<p class="dim">读回去算新的一局，这个结局还留在记录里。</p>' : `<footer><button class="plain" data-open>接着打</button>${me && !hard ? '<button class="plain" data-keep>存一份</button>' : ''}${me ? '' : '<button class="plain" data-del>删掉</button>'}</footer>`}</article>`;
+  };
+  const drawn = r => { const c = wake(r); return c ? `<article class="run drawn" data-id="${r.id}"><div><b>${esc(artOf(c))}<i style="color:${INK[c.grade]}">${TIER[c.grade]}</i></b><small>${esc([who(c), c.sex && c.sex !== 'o' ? sexText(c) : '', ageText(c), eraWord(c)].filter(Boolean).join('，'))}</small></div><button class="plain" data-open>开始剧情</button><button class="plain" data-del>删掉</button></article>` : ''; };
+  const done = r => {
+    const c = wake(r); if (!c) return ''; const st = c.st, R = st.rd, end = st.end || {}, g = grown(c, r.h);
+    const steps = R ? (R.past || []).map(x => { const [k, o] = x.split('.'), B = PLOT[k]; return B && B.open ? [B.n, B.out.find(q => q.id === o)?.n || ''] : null; }).filter(Boolean) : st.ch.map(h => [h.n, h.win === 1 ? '赢' : h.win === 0 ? '输' : '']), lines = R ? rdFront(c, 5).filter(id => id !== 'day') : [];
+    return `<article class="run" data-id="${r.id}"><div class="top"><b style="color:${INK[end.t] || '#fff'}">${esc(end.n || '')}</b>${levelTag(c)}<time>${clockAt(r.at || r.id)}</time></div>${mine(c, st)}
       ${steps.length ? `<ol class="steps">${steps.map(([a, o]) => `<li><span class="a">${esc(a)}</span>${o ? `<span class="o">${esc(o)}</span>` : ''}</li>`).join('')}</ol>` : ''}
       ${lines.length ? `<ul class="lines">${lines.map(id => `<li><span>${esc(LNS[id].n)}</span><s><i style="width:${R.ln[id] * 20}%"></i></s></li>`).join('')}</ul>` : ''}
-      ${end ? `<p class="how">${esc(end.d)}</p>` : ''}${g ? `<p class="grew">${esc(g)}。</p>` : ''}<footer><button class="plain" data-open>${end ? '看全程' : st ? '接着打' : '开始剧情'}</button><button class="plain" data-del>删掉</button></footer></article>`;
+      <p class="how">${esc(end.d || '')}</p>${g ? `<p class="grew">${esc(g)}。</p>` : ''}<footer><button class="plain" data-open>看全程</button><button class="plain" data-del>删掉</button></footer></article>`;
   };
-  const got = featList(), L = [...PAST].sort((a, b) => (b.id === S.id) - (a.id === S.id) || b.id - a.id);
-  $('past-b').innerHTML = (L.length ? L.map(card).join('') : '<p>抽完一个完整的角色之后会记在这里。</p>') + (FEATS.length ? `<h3>成就　${Object.keys(got).filter(k => FEATS.some(f => f.id === k)).length}/${FEATS.length}</h3><ul class="feats">${FEATS.map(f => `<li class="${got[f.id] ? 'got' : ''}${f.hard ? ' hard' : ''}"><b>${esc(f.n)}</b><small>${got[f.id] ? esc(f.d) + '，' + got[f.id] : f.hard ? '困难难度' : '还没有拿到'}</small></li>`).join('')}</ul>` : '');
-  if (!$('past').open) $('past').showModal();
+  const L = openRuns(), H = PAST.filter(r => !r.p && !r.b && !playing(r)), D = PAST.filter(r => r.b).sort((a, b) => (b.at || b.id) - (a.at || a.id)), got = featList(), n = Object.keys(got).filter(k => FEATS.some(f => f.id === k)).length;
+  $('past-b').innerHTML = tab === 'save' ? (L.map(open).join('') || '<p>还没有打到一半的局。剧情每走一步都会自动记下来，关掉网页再打开，还能接着打。</p>') + (H.length ? `<h3>抽好了还没开始的角色</h3>${H.map(drawn).join('')}` : '')
+    : tab === 'done' ? D.map(done).join('') || '<p>打完一局会记在这里。</p>'
+    : `<h3>一共${FEATS.length}个，拿到了${n}个</h3><ul class="feats">${FEATS.map(f => `<li class="${got[f.id] ? 'got' : ''}${f.hard ? ' hard' : ''}"><b>${esc(f.n)}</b><small>${got[f.id] ? esc(f.d) + '，' + got[f.id] : f.hard ? '困难难度' : '还没有拿到'}</small></li>`).join('')}</ul>`;
+  if (!$('past').open) { $('past').showModal(); $('past').scrollTop = 0; }
 }
 function sheet(c) {
   const t = id => lvn(id, c.stats[id]);
@@ -2609,14 +2683,29 @@ function anew() {
 // 有些页面要用到后下的那一半代码，没到齐就等到了再开。等的时候要是已经往下走了，就不再跳出来
 const when = fn => (...a) => { const at = now, ph = phase; if (Parts.whole('page', () => { if (now === at && phase === ph) fn(...a); })) return fn(...a); say([{ t: '这一页还在下载，好了自己会打开。' }]); };
 const shut = () => { $('menu').hidden = true; $('b-menu').setAttribute('aria-expanded', false); };
-for (const [b, page] of [['b-odds', odds], ['b-past', past], ['b-rct', mendPage], ['b-net', netPage], ['b-face', facesOpen]]) $(b).onclick = () => { shut(); when(page)(); }; $('b-webs').onclick = netPage;
+$('b-home').onclick = () => home();
+for (const [b, page] of [['b-save', () => past('save')], ['b-odds', odds], ['b-past', () => past('done')], ['b-rct', mendPage], ['b-net', netPage], ['b-face', facesOpen]]) $(b).onclick = () => { shut(); when(page)(); }; $('b-webs').onclick = netPage;
 $('b-mode').onclick = () => { S.net = S.net === 0 ? 1 : 0; keep(); label(); if (S.on) { $('b-mode').textContent = '下一局生效'; setTimeout(label, 1400); } };
 for (const [id, page] of [['toys', dollPage], ['kit', gearPage], ['belly', () => Picker.book()]]) { $(id).onclick = when(page); $(id).onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); when(page)(); } }; } $('b-folk').onclick = folkPage;
 for (const id of ['r-rct', 'd-rct']) { $(id).onclick = when(mendPage); $(id).onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); when(mendPage)(); } }; }
 $('b-menu').onclick = () => { if (S.auto) return $('b-auto').onclick(); $('menu').hidden = false; $('b-menu').setAttribute('aria-expanded', true); };
 document.addEventListener('pointerdown', e => { if (!$('menu').hidden && !e.target.closest('#menu,#b-menu')) shut(); });
-document.querySelectorAll('dialog:not(#start)').forEach(d => d.onclick = e => { const b = d.getBoundingClientRect(); if (e.target.closest('[data-close]') || e.target === d && (e.clientX < b.left || e.clientX > b.right)) d.close(); });
-$('past-b').onclick = e => { const b = e.target.closest('[data-id]'), o = b && PAST.find(r => String(r.id) === b.dataset.id); if (!o) return; const del = e.target.closest('[data-del]'); if (del) { if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = '再点一下'; return; } if (o.id === S.id && S.on && !now.c.st?.end) { del.textContent = '正在打，删不了'; return; } PAST = PAST.filter(r => r !== o); keepPast(); b.remove(); return; } if (!e.target.closest('[data-open]')) return; if (o.id === S.id && S.on && !now.c.st?.end) return $('past').close(); busy(); S.auto = false; label(); $('wheel').classList.remove('swap'); S.id = o.id; S.luck = o.luck; S.boon = o.boon || []; S.wish = undefined; S.hero = o.h; S.base = o.p || o.b || o.h; S.on = !!(o.p || o.b); S.picks = []; if (o.p && ![59,60,61,62,63,64,RULE].includes(o.rule)) S.base = renew(JSON.parse(JSON.stringify(o.p)), 0); redo(); keep(); $('past').close(); show(); scrollTo(0, 0); };
+document.querySelectorAll('dialog:not(#start)').forEach(d => d.onclick = e => { const b = d.getBoundingClientRect(); if (e.target.closest('[data-close]') || e.target === d && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top)) d.close(); });
+$('past-t').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { past(b.dataset.tab); $('past').scrollTop = 0; } };
+$('past').addEventListener('close', () => { if (titleScreen.open) ready(); });
+$('past-b').onclick = e => {
+  const hit = s => e.target.closest(s), box = hit('[data-id]'), r = box && PAST.find(r => String(r.id) === box.dataset.id); if (!r) return;
+  // 删东西点两下才算
+  const twice = b => { if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = '再点一下'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '删掉'; } }, 2500); return false; };
+  const k = hit('[data-k]')?.dataset.k, load = hit('[data-load]'), drop = hit('[data-drop]'), keepIt = hit('[data-keep]'), del = hit('[data-del]');
+  if (load) { if (!swapRun(() => unstash(k))) load.textContent = '读不出来'; return; }
+  if (drop) { if (twice(drop)) { Box.drop(x => x.k === k); past(TAB); } return; }
+  if (keepIt) { const x = stash(0); if (!x) { keepIt.textContent = '存满了，先删几份'; return; } past(TAB); const b = $('past-b').querySelector('[data-keep]'); if (b) b.textContent = x.again ? '这里存过了' : '存好了'; $('past-b').querySelector(`[data-k="${x.k}"]`)?.classList.add('new'); return; }
+  if (del) { if (twice(del)) { PAST = PAST.filter(x => x !== r); keepPast(); past(TAB); } return; }
+  if (!hit('[data-open]')) return;
+  if (playing(r)) { $('past').close(); if (titleScreen.open) titleScreen.close(); return; }
+  if (!swapRun(() => resume(r))) hit('[data-open]').textContent = '读不出来';
+};
 async function copy(b, t) {
   try { await navigator.clipboard.writeText(t); b.textContent = '已复制'; }
   catch { const p = $('paper'); p.hidden = false; p.value = t; p.focus(); p.select(); b.textContent = '请手动复制'; }
@@ -2656,13 +2745,38 @@ globalThis.Desk = { get now() { return now; }, get phase() { return phase; }, ge
 let wide = 0;
 const ro = new ResizeObserver(() => { const w = $('stage').clientWidth * 1e4 + $('stage').clientHeight; if (w === wide || !now) return; wide = w; scenery(); if(arena)form(); Realm.size(); Fx.size(); fall(); spare = null; draw(); });
 
-// 开始按钮：能玩了就写开始，剧情还在下就写下到哪了，断在半路就让人点一下接着下
-const ready = () => { const b = $('start-go'); b.textContent = now.c.log?.length ? '继续游戏' : '开始游戏'; b.disabled = false; b.onclick = () => $('start').close(); };
-const waiting = p => { const b = $('start-go'); b.disabled = p >= 0; b.textContent = p < 0 ? '没下载完，点这里接着下' : `正在加载剧情 ${p}%`; b.style.setProperty('--p', p + '%'); b.onclick = () => Parts.resume(); };
+/* ---------- 开始界面 ---------- */
+// 手上有打到一半的局，大按钮就是继续；没有就把三个难度摆开，点哪个就用哪个开局
+const pending = () => S.on ? !now.c.st?.end : !!now.c.log?.length;
+function ready() {
+  const box = $('start'), b = $('start-go'), on = pending(), n = openRuns().length;
+  box.classList.remove('load'); box.classList.toggle('going', on); box.classList.toggle('fresh', !on);
+  b.disabled = false; b.onclick = () => box.close(); b.textContent = on ? '继续游戏' : '开始游戏';
+  if (on) { const s = document.createElement('small'); s.textContent = [S.on ? LEVELS[+isHard(now.c)].n : LEVELS[S.hard]?.n, whereAt(now.c, now.step)].filter(Boolean).join('　'); b.append(s); }
+  for (const x of $('start-lv').querySelectorAll('[data-lv]')) x.disabled = !!LEVELS[x.dataset.lv].off;
+  for (const id of ['start-save', 'start-past']) $(id).disabled = false; $('start-save').querySelector('i').textContent = n || '';
+}
+// 回到开始界面。手上这一局就停在这里
+function home() { shut(); if (S.auto) $('b-auto').onclick(); keep(); ready(); showTitleScreen(); }
+$('start-lv').innerHTML = '<p>新开一局</p>' + LEVELS.map((o, i) => `<button data-lv="${i}" disabled><b>${o.n}</b><small>${o.s}</small></button>`).join('');
+$('start-tip').innerHTML = LEVELS.filter(o => o.k).map(o => `<b>${o.n}</b>${o.k}`).join('<br>');
+const newRun = l => { S.hard = l; anew(); $('start').close(); };
+// 手上还有没打完的，先问一声，顺便把这一档写清楚
+$('start-lv').onclick = e => {
+  const l = +(e.target.closest('[data-lv]')?.dataset.lv ?? -1), o = LEVELS[l]; if (!o || o.off) return; if (!pending()) return newRun(l);
+  $('lvl').dataset.lv = l; $('lvl-h').textContent = o.n; $('lvl-b').innerHTML = o.d.map(t => `<p>${t}</p>`).join('') + `<p class="dim">${S.on ? '现在这一局会留在存档里，随时能接着打。' : now.step ? '现在这个角色才抽到一半，不会留下来。' : '现在这个角色会留在存档里。'}</p>`; $('lvl').showModal();
+};
+$('lvl-go').onclick = () => { $('lvl').close(); newRun(+$('lvl').dataset.lv); };
+for (const [id, tab] of [['start-save', 'save'], ['start-past', 'done']]) $(id).onclick = () => {
+  // 这两页要用到后下的那一半代码，没到齐就在按钮上写下到哪了
+  const b = $(id), t = b.dataset.t ||= b.firstChild.textContent, show1 = x => { b.firstChild.textContent = x; }; if (Parts.whole('page', () => { show1(t); if ($('start').open) past(tab); }, p => show1(p < 0 ? '断了，再点一下' : `下载中${p}%`))) { show1(t); past(tab); }
+};
+// 开始按钮：剧情还在下就写下到哪了，断在半路就让人点一下接着下
+const waiting = p => { $('start').classList.add('load'); const b = $('start-go'); b.disabled = p >= 0; b.textContent = p < 0 ? '没下载完，点这里接着下' : `正在加载剧情 ${p}%`; b.style.setProperty('--p', p + '%'); b.onclick = () => Parts.resume(); };
 function open(s) {
   // 存档停在剧情里的，等代码到齐了才能接着算
-  const later = () => !Parts.whole('go', () => open(s), waiting); if (s && (s.on || ![59, 60, 61, 62, 63, 64, RULE].includes(s.rule)) && later()) return;
-  if (s) { const { at, rule, ...x } = s; S = { ...S, ...x, auto: false }; const j = at ? at.log?.length && at : S.on ? S.base : null; if (j && ![59,60,61,62,63,64,RULE].includes(rule)) { S.base = renew(j, 0); S.picks = []; } }
+  const later = () => !Parts.whole('go', () => open(s), waiting); if (s && (s.on || !FITS.includes(s.rule)) && later()) return;
+  if (s) seat(s, 1);
   try { redo(); S.picks = S.picks.slice(0, now.used); scenery(); label(); show(); } catch (e) { if (e instanceof ReferenceError && later()) return; throw e; }
   ro.observe($('stage')); ready();
   // 开头忙完了，把剩下的字也一片片下好，后面就不会先出一下别的字体
@@ -2745,16 +2859,16 @@ const PATCH_NOTES = [
   }
   function foot() {
     const a = artById(want), f = $('wish-f'); f.hidden = !a; if (!a) return; f.style.setProperty('--c', shade(a.id));
-    f.innerHTML = `<b>${a.n}</b><small>${a.by || ''}</small><p>${a.d}</p><div>${early() ? (untouched() ? '<button data-do="now">就要它，选天赋</button>' : '<button data-do="now">沿用本局</button><button data-do="new">新局选天赋</button>') : `<button data-do="new">新局选天赋</button><button data-do="keep">留到下一局</button>`}${mine() === a.id ? '<button data-do="off">不要了</button>' : ''}</div>`;
+    f.innerHTML = `<b>${a.n}</b><small>${a.by || ''}</small><p>${a.d}</p><div>${early() ? (untouched() ? '<button data-do="now">就要它</button>' : '<button data-do="now">这一局就用</button><button data-do="new">重新开一局</button>') : `<button data-do="new">重新开一局</button><button data-do="keep">留到下一局</button>`}${mine() === a.id ? '<button data-do="off">不要了</button>' : ''}</div>`;
   }
   $('wish-b').onclick = e => { const b = e.target.closest('[data-art]'); if (!b) return; want = b.dataset.art; $('wish-b').querySelectorAll('[data-art]').forEach(x => x.setAttribute('aria-pressed', x === b)); foot(); };
   $('wish-f').onclick = e => {
     const d = e.target.closest('[data-do]')?.dataset.do; if (!d) return;
     if (d === 'off') { nextWish.set(''); if (early()) { S.wish = undefined; redo(); keep(); show(); } want = ''; }
     else if (d === 'now') { nextWish.set(''); S.wish = want; redo(); keep(); show(); }
-    else { nextWish.set(want); if (d === 'new') { anew(); $('start-go').textContent = '开始游戏'; } }
-    badge(); $('wish').close();
-    if (d === 'new' || (d === 'now' && untouched())) $('start').close();
+    else { nextWish.set(want); if (d === 'new') anew(); }
+    // 挑完回到开始界面，接着挑难度
+    badge(); $('wish').close(); ready();
   };
   const openWish = () => { want = mine(); list(); const w = $('wish'); w.showModal(); w.scrollTop = 0; if (!still.matches) { const r = hit.getBoundingClientRect(), x = r.left + r.width / 2 - w.getBoundingClientRect().left, y = r.top + r.height / 2; w.animate([{ clipPath: `circle(0 at ${x}px ${y}px)` }, { clipPath: `circle(150% at ${x}px ${y}px)` }], { duration: 520, easing: 'cubic-bezier(.3,0,.2,1)' }); } };
   // 闭眼，表盘倒着转起来，四周的光全被吸进去，猛地睁开，最后钻进瞳孔里

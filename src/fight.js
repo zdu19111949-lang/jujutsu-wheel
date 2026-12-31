@@ -993,7 +993,7 @@ function newFight(c, id, e, crew = []) {
     boss.regrow=true;
     boss.cell=15;
   }
-  settleCells(f); if (e.qi || c.st.rd && c.st.hard) qiLay(c, f, e); f.q = lineup(f); return f;
+  settleCells(f); if (e.qi || isHard(c)) qiLay(c, f, e); f.q = lineup(f); return f;
 }
 
 // 身上哪件神兵带着这种本事
