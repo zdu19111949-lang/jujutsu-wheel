@@ -132,8 +132,8 @@ function rdGo(c) {
     // 羂索的主意让人搅乱了，过一个月他就晓得是谁
     if (!W.era && was && W.far && !W.ken_on && !(R.plan.ken?.path || []).every(x => was.includes(x))) W.ken_on = R.day + 30;
     // 古代名气大了，或者本事大得藏不住，他就听说有你这么一个人了
-    if (W.era && W.era !== 'nara' && !W.ken_on && W.ken !== 'dead' && (W.fame > 4 || c.power > 8)) W.ken_on = R.day + OLD[W.era].pace;
-    if (W.ken_on && W.ken !== 'dead' && R.day >= W.ken_on && R.day - (R.kenDay ?? -1e9) > (W.era ? OLD[W.era].pace * 1.2 : 30)) { R.kenDay = R.day; R.ken ||= kenNew(null, st.hard); kenHear(R.ken, { y: yearAt(R.day), ...(W.fame > 1 ? { pow: c.power } : {}), ...(W.era ? { near: W.friend ? .6 : .1, wish: .5, val: clamp(c.power / 12, .2, 1) } : {}), fame: clamp(W.fame / 10, 0, 1), hurt: st.hurt ? 1 : 0 }); kenTurn(R.ken, st.seed + R.n); }
+    if (W.era && W.era !== 'nara' && !W.ken_on && W.ken !== 'dead' && (W.fame > 2 || c.power > 6.5)) W.ken_on = R.day + Math.round(OLD[W.era].pace * .5);
+    if (W.ken_on && W.ken !== 'dead' && R.day >= W.ken_on && R.day - (R.kenDay ?? -1e9) > (W.era ? OLD[W.era].pace * .8 : 30)) { R.kenDay = R.day; R.ken ||= kenNew(null, st.hard); kenHear(R.ken, { y: yearAt(R.day), ...(W.fame > 1 ? { pow: c.power } : {}), ...(W.era ? { near: W.friend ? .6 : .28, wish: .5, val: clamp(c.power / 12, .2, 1) } : {}), fame: clamp(W.fame / 10, 0, 1), hurt: st.hurt ? 1 : 0 }); kenTurn(R.ken, st.seed + R.n); }
     const pl = mindNext(R.plan, END), ev = R.cal.filter(x => x.on < END).sort((a, b) => a.on - b.on)[0], nx = ev && (!pl || ev.on <= pl.on) ? ev : pl, T = nx ? nx.on : END, pace = dayPace(c);
     if (T - R.day >= pace && !(R.skip && R.skip > R.day)) { rdOffer(c, T - R.day); if (R.ph !== 'go') return; }
     if (T > R.day) R.day = T; if (!nx) return W.era ? oldEnd(c) : rdFinal(c);
@@ -161,7 +161,7 @@ function rdOffer(c, gap) {
   // 刚从古代过来的头一个月，上辈子动过的人和东西先找上门，最多三件
   const back = W.old && R.day - R.from < 40 && (R.backs || 0) < 3 && all.filter(e => e.call && /\.(old|skin|tricks)\b|Old\(W\)/.test(String(e.if))).sort((a, b) => v(b) - v(a))[0];
   if (back) { R.day += clamp(R.backs ? 2 + Math.floor(tick(c, 'back') * 3) : 1, 0, Math.max(0, gap - 1)); R.backs = (R.backs || 0) + 1; return rdBegin(c, back); }
-  if (call && R.called !== R.n - 1 && tick(c, 'call') < .5) { R.called = R.n; return rdBegin(c, call); }
+  if (call && (W.era && call.of === 'ken' || R.called !== R.n - 1 && tick(c, 'call') < .5)) { R.called = R.n; return rdBegin(c, call); }
   const L = [], lines = new Set, top = 1 + Math.floor(tick(c, 'many') * 3); for (const e of all.filter(e => !e.call).sort((a, b) => v(b) - v(a))) { if (L.length >= top) break; if (e.of && lines.has(e.of)) continue; if (e.of) lines.add(e.of); L.push(e.id); }
   const D = DAILY6.map(x => x[0]).filter(id => dailyGo(c, id)), d = Math.floor(tick(c, 'daily') * D.length); if (st.hurt) L.push('~sleep'); if ((W.gold || 0) > 3 && W.side !== 'curse' && L.length < 4) L.push('~shop'); L.push(D[d]); if (L.length < 3) L.push(D[(d + 2) % D.length]);
   // 一回自己挑，一回转到什么是什么。转的那一回多摆两件

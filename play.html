@@ -13163,8 +13163,8 @@ function rdGo(c) {
     // 羂索的主意让人搅乱了，过一个月他就晓得是谁
     if (!W.era && was && W.far && !W.ken_on && !(R.plan.ken?.path || []).every(x => was.includes(x))) W.ken_on = R.day + 30;
     // 古代名气大了，或者本事大得藏不住，他就听说有你这么一个人了
-    if (W.era && W.era !== 'nara' && !W.ken_on && W.ken !== 'dead' && (W.fame > 4 || c.power > 8)) W.ken_on = R.day + OLD[W.era].pace;
-    if (W.ken_on && W.ken !== 'dead' && R.day >= W.ken_on && R.day - (R.kenDay ?? -1e9) > (W.era ? OLD[W.era].pace * 1.2 : 30)) { R.kenDay = R.day; R.ken ||= kenNew(null, st.hard); kenHear(R.ken, { y: yearAt(R.day), ...(W.fame > 1 ? { pow: c.power } : {}), ...(W.era ? { near: W.friend ? .6 : .1, wish: .5, val: clamp(c.power / 12, .2, 1) } : {}), fame: clamp(W.fame / 10, 0, 1), hurt: st.hurt ? 1 : 0 }); kenTurn(R.ken, st.seed + R.n); }
+    if (W.era && W.era !== 'nara' && !W.ken_on && W.ken !== 'dead' && (W.fame > 2 || c.power > 6.5)) W.ken_on = R.day + Math.round(OLD[W.era].pace * .5);
+    if (W.ken_on && W.ken !== 'dead' && R.day >= W.ken_on && R.day - (R.kenDay ?? -1e9) > (W.era ? OLD[W.era].pace * .8 : 30)) { R.kenDay = R.day; R.ken ||= kenNew(null, st.hard); kenHear(R.ken, { y: yearAt(R.day), ...(W.fame > 1 ? { pow: c.power } : {}), ...(W.era ? { near: W.friend ? .6 : .28, wish: .5, val: clamp(c.power / 12, .2, 1) } : {}), fame: clamp(W.fame / 10, 0, 1), hurt: st.hurt ? 1 : 0 }); kenTurn(R.ken, st.seed + R.n); }
     const pl = mindNext(R.plan, END), ev = R.cal.filter(x => x.on < END).sort((a, b) => a.on - b.on)[0], nx = ev && (!pl || ev.on <= pl.on) ? ev : pl, T = nx ? nx.on : END, pace = dayPace(c);
     if (T - R.day >= pace && !(R.skip && R.skip > R.day)) { rdOffer(c, T - R.day); if (R.ph !== 'go') return; }
     if (T > R.day) R.day = T; if (!nx) return W.era ? oldEnd(c) : rdFinal(c);
@@ -13192,7 +13192,7 @@ function rdOffer(c, gap) {
   // 刚从古代过来的头一个月，上辈子动过的人和东西先找上门，最多三件
   const back = W.old && R.day - R.from < 40 && (R.backs || 0) < 3 && all.filter(e => e.call && /\.(old|skin|tricks)\b|Old\(W\)/.test(String(e.if))).sort((a, b) => v(b) - v(a))[0];
   if (back) { R.day += clamp(R.backs ? 2 + Math.floor(tick(c, 'back') * 3) : 1, 0, Math.max(0, gap - 1)); R.backs = (R.backs || 0) + 1; return rdBegin(c, back); }
-  if (call && R.called !== R.n - 1 && tick(c, 'call') < .5) { R.called = R.n; return rdBegin(c, call); }
+  if (call && (W.era && call.of === 'ken' || R.called !== R.n - 1 && tick(c, 'call') < .5)) { R.called = R.n; return rdBegin(c, call); }
   const L = [], lines = new Set, top = 1 + Math.floor(tick(c, 'many') * 3); for (const e of all.filter(e => !e.call).sort((a, b) => v(b) - v(a))) { if (L.length >= top) break; if (e.of && lines.has(e.of)) continue; if (e.of) lines.add(e.of); L.push(e.id); }
   const D = DAILY6.map(x => x[0]).filter(id => dailyGo(c, id)), d = Math.floor(tick(c, 'daily') * D.length); if (st.hurt) L.push('~sleep'); if ((W.gold || 0) > 3 && W.side !== 'curse' && L.length < 4) L.push('~shop'); L.push(D[d]); if (L.length < 3) L.push(D[(d + 2) % D.length]);
   // 一回自己挑，一回转到什么是什么。转的那一回多摆两件
@@ -15985,6 +15985,33 @@ Object.assign(EV, {
       { id: 'tell', go: '跟她说，他在这儿交了朋友', d: '她站在那儿一直点头，点着点着蹲了下去。你陪她蹲了一会儿，她站起来拍拍裤子，说那就好，说完又问了一遍，真的吗。', set: { yuta_ok: '+1' } },
     ] },
 });
+/* ---------- 再过几天，又有人干了点什么 ---------- */
+Object.assign(EV, {
+  yuta_chair: { of: 'rika', wake: 'yuta_in.book yuta_in.me', after: [2, 9], n: '多出来的小椅子', w: 3, side: 'school free zenin gojo kamo', if: W => W.yuta === 'school' && W.rika === 'yuta',
+    d: '乙骨忧太进教室的头一天，他旁边多了一把小学生坐的小椅子，谁搬走它，第二天它就倒着粘在天花板上。禅院真希嫌碍事，一脚踢到了操场，椅子自己走了回来，四条腿迈得噔噔响。今天狗卷棘站在它跟前，手里拿着一块坐垫，看着你。',
+    pick: [
+      { id: 'pad', go: '帮他把坐垫绑上去', d: '你打了个蝴蝶结。椅子原地转了三圈，挨着乙骨的桌子停好了，椅背上慢慢浮出来几个蜡笔字，里香的。点名的时候胖达多喊了一声，祈本里香，黑板上的粉笔自己立了起来，歪歪扭扭写了一个到。', set: { rika_ok: '+1' }, heal: 1 },
+      { id: 'chalk', go: '往椅子上放一支粉笔', d: '那支粉笔一节课就用完了。下课一看，整面墙画满了乙骨忧太，高的矮的，哭的笑的，每一个旁边都站着个扎辫子的小女孩，牵着他的手。禅院真希拎着水桶站了半天，把水桶放下，说，留着吧，反正墙也旧了。', set: { rika_ok: '+1' }, up: ['cap', 1] },
+    ] },
+  rika_seat: { of: 'rika', wake: 'rika_yes.yes rika_yes.cake', after: [2, 8], n: '座位表', w: 3, if: W => W.rika === 'yuta' || W.yuta === 'rika' || W.yuta === 'run',
+    d: '你家桌上多了一张座位表，蜡笔画的。新宿的大路口画成了一个圆，一个格子一个名字，几千个格子，全是那天会从那儿路过的人，连几点几分走到哪儿都写好了。你的格子在头一排，旁边那个格子空着，画了个问号。',
+    pick: [
+      { id: 'mum', go: '在问号那儿填上乙骨忧太的爸爸妈妈', d: '第二天乙骨忧太的妈妈给他打电话，说昨天夜里梦见有个小姑娘来送请帖，送完站在门口不走，问阿姨能不能帮她梳个头。她说她梳了，醒过来梳子上缠着几根很黑的长头发。乙骨忧太握着电话，半天没有出声。', set: { yuta_ok: '+1' }, up: ['ctl', 1] },
+      { id: 'back', go: '把自己的格子挪到最后一排', d: '半夜你的格子又回到了头一排，底下添了一行小字，不许逃。你的两只鞋鞋带系在了一起，系得死死的，拿剪子都剪不开，你光着脚去便利店买拖鞋，拖鞋刚拿到手里，也系在了一起。', up: ['body', 1] },
+    ] },
+  rika_mag: { of: 'rika', wake: 'rika_ward.bite rika_ward.marry', after: [8, 30], n: '全东京的婚礼杂志', w: 3, if: W => W.rika === 'yuta' && ['school', 'run', 'abroad'].includes(W.yuta),
+    d: '便利店的婚礼杂志一夜之间全没有了，全东京都没有了。乙骨忧太在枕头底下摸出来三十七本，每一本上新娘的脸都让人拿蜡笔涂掉，画成了同一个小女孩。他抱着那一摞来找你，问你，这个该怎么还。',
+    pick: [
+      { id: 'pay', go: '陪他一家一家去还钱', d: '你们还了一晚上的钱。走到第二十家，店员指指橱窗，橱窗里那件婚纱的裙摆上有一排小小的黑手印，从下往上，一直爬到了头纱。店员说奇怪，昨天还没有，可是挺好看的，今天有三个人要订这个花样。', set: { yuta_ok: '+1' }, up: ['ctl', 1] },
+      { id: 'page', go: '翻翻她折了角的是哪一页', d: '折了角的那一页是新宿过节的灯。照片上满街的灯，她拿蜡笔在大路口画了一个圈，圈里头两个小人，旁边站着一排人，有一个是你，手里端着一大盘菜，菜画得比人还大。', set: { rika_ok: '+1' }, heal: 1 },
+    ] },
+  rikad_four: { of: 'rika', wake: 'rikad.quiet', after: [5, 20], n: '冲着柜子鞠躬', w: 3,
+    d: '那四个男生第二天转学走了三个，剩下一个天天早上来得最早，站在那排储物柜跟前鞠躬，鞠得脑门都碰着柜门了。别人问他干什么，他说没干什么。今天柜子里头有人敲了三下，他一屁股坐在地上，看见你走过来，抱住了你的腿。',
+    pick: [
+      { id: 'ask', go: '敲敲柜门，问里头要什么', d: '柜门开了一条缝，递出来一张从作业本上撕下来的纸，写着，对不起，要说三百遍。他趴在走廊里说了一下午，说到两百九十九遍嗓子哑了，柜子里有个小女孩的声音替他说了最后一遍，说完柜门自己关上了，往后再也没有响过。', up: ['cap', 1] },
+      { id: 'lead', go: '领他去给乙骨忧太道个歉', d: '他站在乙骨忧太家门口，话都说不利索。乙骨忧太比他还慌，两个人你鞠一个躬我鞠一个躬，鞠了十几个。门里头的灯一闪一闪的，闪到最后不闪了，地上多了两颗橘子糖，一人一颗。', set: { yuta_ok: '+1' }, heal: 1 },
+    ] },
+});
 </script>
 <script>
 /* ln-nobu.js */
@@ -16140,6 +16167,33 @@ Object.assign(EV, {
     pick: [
       { id: 'wear', go: W => W.lord ? '把披风穿上试试' : '照着帖子去买酒', d: W => W.lord ? '披风很沉，一上身，你看什么都觉得矮了一截，说话的声音也粗了。楼下的狗一看见你就趴下了。你赶紧把它脱下来，叠好放在柜子最上头，那天夜里柜子里一直有人在磨刀。' : '你买了一整车酒，把水龙头上接了根管子，一瓶一瓶全换成了大麦茶。店里的人问你干什么，你说，打仗的时候叫他清醒点，说不定他就不想打了。', up: ['cap', 2] },
       { id: 'song', go: '去学一学那首敦盛', d: '你找了个八十岁的老先生教你唱。他说这首歌不难，难的是唱的时候心里得真的不怕死。你唱了三天，唱得隔壁的猫都会了。老先生点点头，说行，怕归怕，你唱得挺真的。', set: { lord: 2 }, up: ['eff', 2] },
+    ] },
+});
+/* ---------- 他走过以后，路边的人又干了什么 ---------- */
+Object.assign(EV, {
+  nobu_extra: { of: 'nobu', wake: 'nobu_castle.up nobu_castle.name nobu_castle.burn', after: [8, 28], n: '点到名的人', w: 2.4, if: W => W.nobu > 1 && W.nobu < 6,
+    d: '安土山底下的旅馆住满了人，全是在古装戏里演小兵的，二十几年里头死过几百回的那种。他们说不晓得怎么的，夜里听见有人在山上点名，点到自己演过的那个小兵，收拾了行李就来了，草鞋都是自己带的。',
+    pick: [
+      { id: 'call', go: '跟着他们上山，替自己也报个名', d: W => '你报了个名字。黑地里有人翻花名册，翻了很久，说，有你，' + (W.old === 'sengoku' ? '上回你请了四百年的假，怎么才回来。' : '头一排，左边第三个，前头那个人是你爷爷的爷爷。') + '有人往你手里塞了一杆长枪，枪杆上有一道一道的牙印，是从前站在这个位子上的人害怕的时候咬的。', set: { lord: 1 }, up: ['fight', 2] },
+      { id: 'feed', go: '请他们吃一顿，劝他们回家', d: '吃到一半，最老的那个放下筷子，说我演了一辈子头一个倒下的，今天我想演一回走到最后的。他们排成两排下了山，脚步踩得整整齐齐，走到车站也没有散，一路走回了大阪，听说收视率很高。', up: ['*', 1, 1] },
+    ] },
+  nobu_gate: { of: 'nobu', wake: 'nobu_guns', after: [5, 16], n: '收费站的大姐', w: 2.4,
+    d: '收费站的大姐说，那支队伍从她这儿过的时候停了下来，领头的弯下腰问她，你在这儿收钱，收给谁。她说收给公司。他想了想，摸出来一锭金子搁在窗口上，说，关卡我早就叫人拆光了，怎么又修起来了。',
+    pick: [
+      { id: 'gold', go: '帮她掂掂那锭金子', d: '金子热乎乎的，上头有个指印。她拿它压在窗口底下当镇纸，往后从那个窗口过的车，发动机都特别有劲。有辆老面包车开过去的时候哼都没有哼一声，跑出去八十里地，司机才发觉油箱是空的。', up: ['eff', 1], set: { gold: '+2' } },
+      { id: 'up', go: '跟她商量，今天夜里把杆子全抬起来', d: '她真抬了，还给前后几十个站都打了电话。那天夜里从名古屋到静冈，几百根杆子一起竖着，远远看过去跟三排长枪一样。西边山头上有人喊了一声好，第二天查监控，画面里头一辆车都没有，光听见马蹄子响。', set: { lord: 1 }, up: ['*', 1, 1] },
+    ] },
+  nobu_sprout: { of: 'nobu', wake: 'nobu_kneel', after: [6, 20], n: '插过旗子的地方', w: 2.4,
+    d: '静冈那条街上，他插过旗子的坑里长出来一排小旗子，跟笋一样，早上一寸，晚上一尺。市政府派了割草机，割倒一根，旁边喝茶的人就坐着站不起来一个。有个种茶的老大爷拎着篮子蹲在边上看，说，这个得趁嫩掐。',
+    pick: [
+      { id: 'tea', go: '跟老大爷一块儿掐尖', d: '你们掐了一上午，老大爷架起铁锅炒了，泡出来一壶红汤，喝一口，背自己就直了。跪过的人一人分了一杯，全站了起来，站得比从前还高半寸。老大爷给这个茶起了个名字，叫天下，一百块钱二两，三天就卖光了。', set: { knelt: 0, gold: '+2' }, heal: 1 },
+      { id: 'dig', go: '连根挖出来，看底下是什么', d: '底下连着一根很长的根，一直往东通，摸上去一下一下地跳。你拿锄头在上头敲了三下，过了一会儿，西边，东边，很远很远的地方，都有人回了三下，回得很齐，最后一下是从新宿那边传过来的。', up: ['ctl', 2] },
+    ] },
+  nobu_ask3: { of: 'nobu', wake: 'nobu_hachi.march nobu_hachi.sugar nobu_hachi.cold', after: [1, 7], n: '看门的三句话', w: 2.4, if: W => W.nobu === 5,
+    d: '新宿御苑看门的大爷半夜给你打电话，说他家祖上是给这儿的老爷看大门的，祖训传了十几代，谁从西边骑马来，先问三句话，答不上来不给开。他说门都拆了三百年了，你说我还用不用去站着。',
+    pick: [
+      { id: 'desk', go: '陪他去站着', d: '你们搬了一张桌子搁在路口，点了盏灯。后半夜来了个没有脸的探子，大爷问他，哪儿来的，干什么，晚饭吃了没有。探子答到第三句答不上来，蹲在地上捂着肚子哭了。大爷给他下了碗面，他吃完说，我回去跟主公讲，这道门不好进。', f: W => { W.lift = (W.lift || 0) + 1; }, up: ['cap', 1] },
+      { id: 'sign', go: '帮他把那三句话写在牌子上', d: '你写了块牌子立在路口，哪儿来的，干什么，晚饭吃了没有。第二天早上三句话底下各多了一行答案，字又大又歪，西边来的，打天下，没有。大爷看了半天，把围裙系上了，说那得多煮点。', set: { lord: 1 }, heal: 1 },
     ] },
 });
 </script>
@@ -16325,6 +16379,13 @@ Object.assign(EV, {
       { id: 'mic', go: '问他，想不想去广播里念一段', d: '他想了一晚上，第二天真的去了，对着话筒只说了两个字，晚安。那天夜里东京睡得比哪一天都沉，巡夜的人走到一半，靠着墙就睡着了，手电滚了一地。', set: { kind2: '+1' }, up: ['ctl', 2, 1] },
     ] },
 });
+/* ---------- 再过几天，又有人搬了进来 ---------- */
+EV.folk_small = { of: 'folk', wake: 'folk_cross.flower folk_cross.granny', after: [9, 28], n: '一尺高的门', w: 3, side: 'school free user zenin gojo kamo folk',
+  d: '家家门上都画了花以后，夜里有个东西挨家敲门，敲得很客气，敲完往后退两步站着。你打开门，门口蹲着一只小咒灵，脸上也拿蜡笔画了一朵花，画歪了，仰着头问你，这层楼还有没有空房子。',
+  pick: [
+    { id: 'rent', go: '告诉它，住可以，倒垃圾归它', d: '从那以后，整层楼的垃圾每天早上五点准时没有了，连楼道灯都有人擦。对门的老太太多煎一个鸡蛋放在门口，碟子天天洗得发亮。月底房东来收房租，它从墙根底下钻出来，把攒了一个月的玻璃珠子全交了上去。', set: { kind2: '+1' }, heal: 1 },
+    { id: 'door', go: '拿蜡笔在墙根替它画一扇小门', d: '你画了一扇一尺高的门。它伸手一拧，真的开了，它冲你弯了弯腰，走了进去，墙里头叮叮咣咣搬了一夜家具。第二天小门上也画了一朵花，门口摆着一双指甲盖大的鞋，摆得端端正正。', set: { kind2: '+1' }, up: ['cap', 1] },
+  ] };
 </script>
 <script>
 /* ln-king.js */
