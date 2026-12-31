@@ -132,7 +132,7 @@ const cameTo = (c, no) => { const W = wOf(c); return Object.keys(COMING).filter(
 function rdGo(c) {
   const R = rdOf(c), W = wOf(c), st = c.st, END = endDay(c);
   for (let guard = 0; guard < 120; guard++) {
-    if (R.q.length) { R.at = [R.q.shift()]; R.big = ''; return rdStep(c, rdRoot(c, R.at[0])); }
+    if (R.q.length) { R.at = [R.q.shift()]; R.big = ''; if (R.at[0] === '~rule') rdPage(c, DAILY_N.rule); return rdStep(c, rdRoot(c, R.at[0])); }
     const was = R.plan.ken?.path?.join(); R.plan = mindAll(W, R.day, R.plan); R.n++;
     // 羂索的主意让人搅乱了，过一个月他就晓得是谁
     if (!W.era && was && W.far && !W.ken_on && !(R.plan.ken?.path || []).every(x => was.includes(x))) W.ken_on = R.day + 30;

@@ -2235,7 +2235,7 @@ function show() {
   segs = slice(st); draw(); mark1(null);
   if (S.on && c.st.fresh) { title(c.st.say); return realm(1); }
   // 新剧情里要挑的直接摆出来，不用先点一下
-  if (roadPick(st)) { offer(); return realm(1); }
+  if (roadPick(st)) { paint(c); offer(); return realm(1); }
   set('ready'); panel(); fall(); paint(c); realm(1); $('hub').style.color = '';
   if (!S.on && st.pick && !S.auto) return offer();
   if (S.on) { const n = here(c); $('ask').textContent = st.card && !n ? '' : st.card ? n.date : restNow(c) ? `余生，${Math.round(trueAge(c))}岁` : n.n ? `${n.date}，${n.n}` : n.date; word(st.card ? n?.n || '开始剧情' : st.title); say(c.st.say); $('go').textContent = st.btn; return charms(); }

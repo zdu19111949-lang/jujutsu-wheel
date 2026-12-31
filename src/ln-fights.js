@@ -38,8 +38,8 @@ function rdJob(c) {
 }
 const preyList = c => { if (!rdOf(c).job) rdJob(c); return dealSome(c, [foeBag(c, rdOf(c).job.k, -.1), foeBag(c, 'K', -.1)].find(L => L.length), 6, 'prey').map(o => ({ ...o, n: FOE[o.id].n, s: FOE[o.id].n.replace(/^.*的(?=.{2,})/, '').slice(0, 7), t: foeGrade(o.id) })); };
 const edgeOf = c => { const R = rdOf(c); return R.prey ? fpow(FOE[R.prey]) - c.power : 0; }, tierOf = x => x > .8 ? 2 : x > -1.3 ? 1 : 0;
-RD_ANY.hunt = { d: (W, c) => rdOf(c).job?.d || '', quarry: 1, q: (W, c) => `冒出来的是${FOE[rdOf(c).prey]?.n || '它'}，你怎么办？`, pick: [
-  { id: 'duel', go: '亲手打', h: (W, c) => `真打一场。${['它没有你厉害', '它跟你差不多', '它比你厉害'][tierOf(edgeOf(c))]}，赢了${['长一点本事', '长本事，拿两份钱', '长一大截，拿三份钱'][tierOf(edgeOf(c))]}`,
+RD_ANY.hunt = { d: (W, c) => rdOf(c).job?.d || '', quarry: 1, q: (W, c) => `来的是${FOE[rdOf(c).prey]?.n || '它'}，你怎么办？`, pick: [
+  { id: 'duel', go: '亲手打', h: (W, c) => `真打一场。${['对面没有你厉害', '对面跟你差不多', '对面比你厉害'][tierOf(edgeOf(c))]}，赢了${['长一点本事', '长本事，拿两份钱', '长一大截，拿三份钱'][tierOf(edgeOf(c))]}`,
     fight: (W, c) => { const R = rdOf(c); R.edge = tierOf(edgeOf(c)); return { foe: [R.prey], gang: R.job.kill === 0 ? [] : foeMob(c, R.prey), any: 1, kill: R.job.kill }; },
     won: { f: (W, c) => { const R = rdOf(c), n = 1 + (R.edge || 0), k = R.job.kill !== 0 && W.side !== 'curse'; if (k) { W.gold = (W.gold || 0) + n; note(c, `你拿到了${['', '一', '两', '三'][n]}份赏钱。`); } if (tick(c, 'drop') < .12 + .1 * (R.edge || 0)) rdLoot(c, { gear: clamp(Math.round(foeGrade(R.prey) / 2.6), 1, 5) }); }, up: (W, c) => { const e = rdOf(c).edge || 0; return [['fight body', 'fight out ctl', '*'][e], e + 1, e > 1 ? 1 : 0]; } },
     lost: { f: (W, c) => { if (tick(c, 'lesson') < .4) rdGain(c, ['body fight', 1]); } } },
