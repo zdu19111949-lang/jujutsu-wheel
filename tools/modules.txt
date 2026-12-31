@@ -21,9 +21,12 @@ buffs.js 2
 paths.js 2
 pupils.js 2
 arcs.js 2
+jar.js 2
+film.js 2
 story.js 1
 fight.js 2
 realm.js 1
 fx.js 1
 artfx.js 2
+picker.js 2
 ui.js 1

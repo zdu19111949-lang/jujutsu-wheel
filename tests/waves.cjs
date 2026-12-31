@@ -1,6 +1,6 @@
 // 网页版先装 tools/modules.txt 里标 1 的模块，人就能开始抽了。这里只装那一批把抽取走很多遍，每一盘都要跟全装的一模一样
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const at=(...n)=>fs.readFileSync(path.join(__dirname,'..',...n),'utf8'),SKIP=new Set(['parts','town','realm','fx','artfx','ui'].map(n=>n+'.js'));
+const at=(...n)=>fs.readFileSync(path.join(__dirname,'..',...n),'utf8'),SKIP=new Set(['parts','town','realm','fx','artfx','picker','ui'].map(n=>n+'.js'));
 const L=at('tools','modules.txt').trim().split('\n').map(l=>l.trim().split(/\s+/)).filter(([n])=>!SKIP.has(n));
 assert.ok(L.every(([,w])=>w==='1'||w==='2'),'tools/modules.txt 每行要写成「模块名 1」或「模块名 2」');
 const world=list=>{const box=vm.createContext({console,Math:Object.create(Math)});vm.runInContext(list.map(([n])=>at('src',n)).join('\n')+'\nglobalThis.__={replay,newChar,BOONS}',box);return box};

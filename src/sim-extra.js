@@ -6,7 +6,7 @@ function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly}){
   for(const k of Object.keys(c.stats))c.stats[k]=lv;
   c.trait=art==='infinity'?TRAITS.person.find(q=>q.id==='eyes'):null;
   c.era=ERAS.find(q=>q.id==='culling');c.age=17;c.boon=[];c.shiki=art==='shadow'?[...shiki]:[];c.seals=0;c.has=true;c.clan=CLANS.find(q=>q.id==='none');
-  c.skills=SKILLS.filter(s=>['domain','ext','flash','simple','rct','amplify',...(art==='infinity'?['rev']:art==='volcano'?['max']:[])].includes(s.id));c.log=[];
+  c.skills=SKILLS.filter(s=>['domain','ext','flash','simple','rct','amplify',...(art==='infinity'?['rev']:['volcano','spirit'].includes(art)?['max']:[])].includes(s.id));c.log=[];
   c.duelPreset=true;
   const axes=['body','out','cap','fight','ctl','eff'];
   const focus={
@@ -28,9 +28,9 @@ function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly}){
   if(panelOnly)return finish(c);
   finish(c);startStory(c);c.st.i=0;c.st.sim=true;c.st.ch=[{n:'模拟对战',d:'',p:[]}];
   c.st.ev={id:'sim',n:'模拟对战',foe:[foe],gang:group?['g2','g2']:[],ally:ally?[ally]:[],kill:1,full:1};
-  c.st.seed=Math.floor(Math.random()*2147483646)+1;startFight(c,foe);return c;
+  c.st.seed=Math.floor(Math.random()*2147483646)+1;if(art==='spirit')c.jar=jarStock(c);startFight(c,foe);return c;
 }
-const portraits={shadow:'megumi',infinity:'gojo',shrine:'sukuna',blood:'choso',frame:'naoya',volcano:'jogo',ice:'uraume',boogie:'todo'};
+const portraits={shadow:'megumi',infinity:'gojo',shrine:'sukuna',blood:'choso',frame:'naoya',volcano:'jogo',ice:'uraume',boogie:'todo',spirit:'geto'};
 const enemies=['nanami','jogo','hanami','dagon','mahitoC','toji','kashimo','mahoraga','gojo','sukunaT'];
 const spirits=SHIKI.filter(q=>!q.fuse),comboSet=['k_dog','k_nue','k_toad','k_hare','k_elephant'];
 let choice={art:'shadow',lv:9,foe:'jogo',ally:'',group:false,shiki:[...comboSet]};

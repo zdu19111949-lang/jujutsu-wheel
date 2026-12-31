@@ -290,7 +290,7 @@ function dailyList(c) {
   return l.length ? l : [{ id: 'quiet', n: '平静的日子', w: 1, t: 3, d: '这段日子什么都没有发生，你难得睡了几个好觉。' }];
 }
 // 前面的事改变之后，有些事不会再发生
-const gone = (c, e, T) => flagged(c, 'geto') && GONE_G.has(e.id) || noBrain(c) && GONE_B.has(e.id) || e.id === 's8' && flagged(c, 'host') || e.id === 'f1' && T.has('trait:vessel');
+const gone = (c, e, T) => !!c.jar && !!e.foe?.length && e.foe.every(i => jarHas(c.jar, FOE[i].who)) || flagged(c, 'geto') && GONE_G.has(e.id) || noBrain(c) && GONE_B.has(e.id) || e.id === 's8' && flagged(c, 'host') || e.id === 'f1' && T.has('trait:vessel');
 // 两件大事之间隔得越久，能安排的事越多
 const SPAN = { geto: 1, mahito: 1, event: 1, bridge: 1, shibuya: 1, culling: 1, november: 1, train: 1, shinjuku: 1, pact: 1 };
 // 刚穿越过来的那个节点，动手之前有多少空闲。有的一睁眼就是大事当天
@@ -346,7 +346,7 @@ function sealList(c) {
   return [...take(ARTS.common, 4, 12), ...take(ARTS.strong, 4, 9), ...take(ARTS.clan, 2, 5), ...take(ARTS.special, 2, 3)];
 }
 function gainArt(c, id) {
-  const a = thenD(c, artById(id)); c.arts = [...(c.arts || []), id]; note(c, `你的身体里又多了一道刻印，生得术式${a.n}。${a.d}`, 'up'); apply(c, { ctl: 2 }); c.arted = (c.arted || 0) + 1; flag(c, `得到了第${CN[c.arts.length + 1]}个生得术式，${a.n}`);
+  const a = thenD(c, artById(id)); c.arts = [...(c.arts || []), id]; if (id === 'spirit') c.jar ||= {}; note(c, `你的身体里又多了一道刻印，生得术式${a.n}。${a.d}`, 'up'); apply(c, { ctl: 2 }); c.arted = (c.arted || 0) + 1; flag(c, `得到了第${CN[c.arts.length + 1]}个生得术式，${a.n}`);
 }
 // 对手是哪个术式的主人
 const artFrom = (c, id) => { if (FOE[id].art) return artById(FOE[id].art); const nm = [foeOf(c, id).n, WHO[FOE[id].who]?.n].filter(Boolean); return allArts.find(a => a.by && MOVES[a.id] && nm.some(n => a.by.split('、').some(b => n.includes(b)))); };
@@ -397,6 +397,7 @@ function planList(c) {
     P.length && { id: 'phys', n: '练身体', t: 7, via: 'drill', go: k === 'K' ? '磨利爪牙' : '苦练拳脚', h: '体质或体术' },
     E.length && { id: 'ce', n: '练咒力', t: 7, via: 'drill', go: '打磨咒力', h: '咒力四项里的一项' },
     owns(c, 'smith') && { id: 'forge', n: '制作咒具', t: 9, via: 'forge', go: '制作咒具', h: `${peak(c) ? `手艺到了极巅，${Math.round(divineRate(c) * 100)}%炼出神兵` : `手艺是${CRAFT[craftLv(c)]}，${Math.round(smithRate(c) * 100)}%能做成`}${brokenOf(c).length ? `，还有${brokenOf(c).length}件等着修` : ''}` },
+    ...jarPlans(c),
     canSew(c) && { id: 'sew', n: '制作咒骸', t: 8, via: 'sew', go: '制作咒骸', h: `手艺是${CRAFT[sewLv(c)]}，${c.dolls?.length ? `身边有${c.dolls.length}具` : '做好了打仗的时候跟你一起上'}${wrecks(c).length ? `，${wrecks(c).length}具等着修` : ''}` },
     s.length > 1 && { id: 'study', n: '钻研', t: 7, via: 'study', go: bodyOnly(c) ? '寻访咒具' : '钻研新招', h: bodyOnly(c) ? '可能找到特级咒具' : c.art && owns(c, 'barrier') && !owns(c, 'domain') ? '会结界术，更容易觉醒领域展开' : '可能学到高级技巧' },
     bleeds(c) && bagOf(c) < 5 && { id: 'bag', n: '备血', t: 7, via: 'bag', go: '去备几袋血', h: `身上还有${bagOf(c)}袋` },
@@ -433,6 +434,7 @@ function lifeList(c) {
   if (nextShiki(c)) l.push({ id: 'tame', n: '调伏' + nextShiki(c).n, w: W * .3, t: 11, via: 'job', ev: riteEv(c), d: '' });
   if (owns(c, 'smith')) l.push({ id: 'forge', n: '制作咒具', w: W * .2, t: 9, via: 'forge', d: '' });
   if (canSew(c) && ((c.dolls?.length || 0) < DOLL_MAX || wrecks(c).length)) l.push({ id: 'sew', n: '制作咒骸', w: W * .12, t: 8, via: 'sew', d: '' });
+  for (const o of jarPlans(c)) l.push({ ...o, s: o.id === 'haul' ? '收咒灵' : o.n.slice(0, 6), w: W * (o.id === 'haul' ? .2 : .14), d: '' });
   if (visitList(c).length) l.push({ id: 'visit', n: '去找人', w: W * .1, t: 6, via: 'visit', d: '' }); if (sceneList(c).length) l.push({ id: 'stroll', n: '出门走走', w: W * .1, t: 6, via: 'stroll', d: '' });
   if (sealLuck(c)) l.push({ id: 'sealed', n: '身体不对劲', s: '不对劲', w: W * (sealLuck(c) + ODD * (c.st.odd || 0)), t: 13, via: 'sealed', d: '' });
   return [...l, { id: 'job', n: { A: '出任务', B: '接一单活', K: '出去觅食', C: '撞见怪事' }[k], w: W * .34, t: 7, via: 'job', ev: jobEv(c), d: '' }, s.length > 1 && { id: 'study', n: bodyOnly(c) ? '寻访咒具' : '钻研新招', w: W * .12, t: 8, via: 'study', d: '' }].filter(Boolean);
@@ -447,6 +449,7 @@ function goPlan(c, o) {
   if (o.via === 'forge' || o.via === 'track') { st.ph = o.via; return; }
   if (o.via === 'sew') { if (wrecks(c).length || canTrio(c)) st.ph = 'sewmenu'; else sewStart(c); return; }
   if (o.via === 'stroll') { st.resume = '@'; st.ph = 'meet'; return; }
+  if (o.via === 'haul') return haul(c);
   if (o.via === 'bag') { c.bag = Math.min(8, bagOf(c) + 4); note(c, here(c).old ? '你把攒下来的血封进竹筒，用蜡封好口，一支一支挂在了腰上。' : '你请校医抽了几袋血冻起来，出门的时候全塞进了外套里。'); return spent(c); }
   if (o.via === 'mendx') {
     note(c, c.kind.id === 'curse' ? '你躲在暗处一遍一遍重塑自己的身体，拆掉一条胳膊再重新长，长歪了就再拆一次。' : here(c).old ? '你在村口替人治了几天伤，从擦伤一路治到断骨，隔壁村的人都抬着伤员赶了过来。' : '你在医务室帮了几天忙，从擦伤一路治到断骨，来看病的人排到了走廊外面。');
@@ -514,6 +517,8 @@ function foeList(c, e) {
   // 伏黑甚尔活着，就没有人能把他从死人里叫回来
   if ((lifeOk(c, 'toji') || c.st.seen.tojiOut) && ids.length > 1) ids = ids.filter(i => i !== 'tojiS');
   if (e.kill !== 0) { const k = ids.filter(i => !(FOE[i].who && good(c, FOE[i].who))); if (k.length) ids = k; }
+  // 收进肚子里的那几个不会再冒出来
+  if (c.jar) { const k = ids.filter(i => !jarHas(c.jar, FOE[i].who)); if (k.length) ids = k; }
   // 谁领头都是同一伙人的，只留最强的那个来领头
   const G = ids.map(i => [i, ...crewOf(c, e, i)]), same = (a, b) => [...a].sort().join() === [...b].sort().join(), strong = i => fpow(foeOf(c, i));
   const L = G.filter((g, i) => !G.some((o, j) => j !== i && same(o, g) && (strong(o[0]) > strong(g[0]) || strong(o[0]) === strong(g[0]) && j < i))).map(g => { const i = g[0], f = foeOf(c, i), F = fpow(f) + .25 * (g.length - 1), r = f.who && c.st.rel[f.who], n = gangName(c, g), s = f.n.replace(/^.*的(?=.{3,})/, ''); return { id: i, n, s: g.length < 2 ? s.slice(0, 7) : n.length < 8 ? n : s.slice(0, 5) + (CURSED.has(i) ? '一群' : '一伙'), w: cnt[i] * ((r ? { nemesis: 4, hunt: 2.5 }[r.k] || 1 : 1) * Math.exp(-(((F - c.power + (e.any ? .5 : .1)) / (e.any ? 2.1 : 1.6)) ** 2)) + (e.any ? .0004 : .015)), t: foeGrade(i), d: `对手是${n}，${g.length > 1 ? '领头的' : ''}评级${TIER[foeGrade(i)]}。` }; });
@@ -622,7 +627,7 @@ function finale(c, n, d, t, dead) {
 
 function won(c) {
   const st = c.st, e = st.ev, f = st.fight; st.won = 1; st.wins++; st.seen['won_' + e.id] = 1; if (!e.job) st.ch[st.ch.length - 1].win = 1;
-  note(c, e.win || F_(c, say1(c, f.kill === 0 ? TALK.spar : TALK.end)));
+  note(c, jarEnd(c, f, e.win) || F_(c, say1(c, f.kill === 0 ? TALK.spar : TALK.end))); jarTell(c, f);
   if (f.wild?.hp > 0) note(c, '魔虚罗打完了人，自己沉回了你的影子里。');
   if (e.any && f.kill !== 0 && FOE[f.id].who) note(c, `有人赶来把${FOE[f.id].n}背走了，你没有再追。`);
   if (e.rite) { c.shiki = [...tamedOf(c), e.rite]; if (e.flag) flag(c, e.flag); if (SHIKI.some(q => q.fuse && q.fuse.includes(e.rite) && q.fuse.every(x => c.shiki.includes(x)))) note(c, '鵺、大蛇、圆鹿和虎葬都到齐了。会了扩张术式，把这四种嵌合起来就是颚吐。', 'up'); turn(c); st.fight = f; return; }
@@ -648,7 +653,7 @@ function lost(c) {
   const st = c.st, f = st.fight; st.won = 0; st.loss++; if (!st.ev.job) st.ch[st.ch.length - 1].win = 0;
   // 被自己叫出来的魔虚罗一拳打死，没有落败之后那一转。有备用身体的人还能换一具
   if (f.doom && c.art?.id !== 'brain' && c.trait?.id !== 'spare') { const nm = foeOf(c, (f.foes.find(u => u.hp > 0) || f.foes[0]).id).nm; return finale(c, '死在自己的影子手里', `魔虚罗收回拳头，转身朝${nm}走了过去。${c.kind.id === 'curse' ? '你的身体从胸口开始散成了黑灰。' : '你倒在自己的影子里，再也没有站起来。'}`, 2, 1); }
-  note(c, F_(c, say1(c, f.kill === 0 ? TALK.sparLose : TALK.down)));
+  note(c, F_(c, say1(c, f.kill === 0 ? TALK.sparLose : TALK.down))); jarTell(c, f);
   if (f.kill === 0) meet(c, st.later); else holdGrudge(c, (f.foes.find(u => u.hp > 0) || f.foes[0]).id);
   if (st.ev.arc) { st.saga[st.ev.arc] = { k: 9, at: -9 }; note(c, '这件事就这么断了。'); }
   if (st.ev.pays && st.rel[st.ev.pays]) { st.rel[st.ev.pays].lv = 1; }
@@ -808,7 +813,7 @@ function jumpEra(c) {
   const seen = new Set(st.path.slice(0, st.i + 1)); st.path = [...st.path.slice(0, st.i + 1), ...pathOf(st.to).filter(id => id === 'pact' || !seen.has(id))]; st.ph = 'turn';
 }
 function storyNext(c) {
-  callGhosts(c); if (!c.shiki && hasArt(c, 'shadow')) c.shiki = ['k_dog'];
+  callGhosts(c); if (!c.shiki && hasArt(c, 'shadow')) c.shiki = ['k_dog']; if (!c.jar && hasJar(c) && c.grade) c.jar = jarSeed(c);
   // 身上每多一道刻印咒操加两级，还没给过的在这里补上
   const less = c.st.end ? 0 : (c.arts?.length || 0) - (c.arted || 0); if (less > 0) { c.arted = c.arts.length; if (!c.heaven && c.stats.ctl) { c.stats.ctl = Math.min(TIER.length - 1, c.stats.ctl + 2 * less); finish(c); } }
   const st = c.st;
@@ -1078,7 +1083,9 @@ function renew(j, grant = 1) {
   return j;
 }
 // 自己选的存成 !id，转出来的存成 id
-const seek = (step, id) => { const s = String(id), own = s[0] === '!', k = own ? s.slice(1) : s; return (own && step.pick?.find(x => String(x.id) === k && !x.off)) || step.list.find(x => String(x.id) === k) || step.more?.(k) || (own && k.startsWith('fz:') && step.pick?.some(x => x.id === 'fz' && !x.off) ? { ...step.pick.find(x => x.id === 'fz'), id: k } : null) ; };
+// 挑完才有的招：嵌合兽挑材料，咒灵挑哪一只、挑几只，投射排动作。牌还在手上才算数
+const asked = (step, k) => { const m = /^(fz|js|uz|fr):/.exec(k)?.[1], o = m && step.pick?.find(x => (m === 'fz' ? x.id === 'fz' : x.ask === { js: 'out', uz: 'uzu', fr: 'film' }[m]) && !x.off); return o ? { ...o, id: k } : null; };
+const seek = (step, id) => { const s = String(id), own = s[0] === '!', k = own ? s.slice(1) : s; return (own && step.pick?.find(x => String(x.id) === k && !x.off)) || step.list.find(x => String(x.id) === k) || step.more?.(k) || (own && asked(step, k)) ; };
 const lone = step => step && !step.card && !step.pick && step.list.length === 1;
 // base 是上一个存档点，picks 是之后每一步的结果，on 表示已经开始剧情
 function replay(base, picks, on) {
