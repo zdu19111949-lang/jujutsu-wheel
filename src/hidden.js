@@ -129,7 +129,7 @@ function campStep(c) {
       const own = evOwn(c, 'guard'); note(c, evNow(c, 'plasma', 'p1').d); meet(c, evNow(c, 'plasma', 'p1').rel); if (own) return doEvent(c, tojiEv(c, 'p14', own)); st.ph = 'post'; return;
     }
     if (o.id === 'hunt') {
-      st.camp = 'hunt'; if (!B) { note(c, '你找到孔时雨，把名字写在了悬赏单上。' + (st.side === 'A' ? '消息当天就传回了高专，五条悟打来电话，你没有接。' : '')); st.side = 'B'; }
+      st.camp = 'hunt'; if (!B) { note(c, '你找到孔时雨，把名字写在了悬赏单上。' + (st.side === 'A' ? '消息当天就传回了高专，' + (lmGone(c, 'gojo') ? '夏油杰' : '五条悟') + '打来电话，你没有接。' : '')); st.side = 'B'; }
       return doEvent(c, evNow(c, 'plasma', 'p5'));
     }
     st.camp = 'star'; doEvent(c, { ...o });

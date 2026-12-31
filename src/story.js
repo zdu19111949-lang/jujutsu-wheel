@@ -494,14 +494,16 @@ function hint(c, e) {
 }
 // 关键节点给你挑的几件事：能改变历史的排前面，实力差一点也让你去，再留一条不用拼命的路
 function pickList(c) {
-  const id = c.st.path[c.st.i], q = PICK[id]; if (!q) return null;
+  const id = c.st.path[c.st.i], fresh = new Set(lmAdd(c, id).filter(e => !e.hid).map(e => e.id)), q = PICK[id] || fresh.size && PICK_OWN[id]; if (!q) return null;
   const T = tags(c), all = evsOf(c).filter(e => !e.hid && fits(c, { ...e, lv: e.lv && [e.lv[0] - 1.5, e.lv[1] + 1] }, T) && !gone(c, e, T));
   if (id === 'shibuya' && flagged(c, 'host')) all.push(HOST_RISE);
-  const rank = e => (e.line ? 9 : 0) + (e.tag ? 5 : 0) + (e.flag ? 4 : 0) + (e.own ? 4 : 0) + (e.big ? 1 : 0) + e.w * .05, sorted = [...all].sort((a, b) => rank(b) - rank(a));
-  const L = sorted.slice(0, 4), calm = sorted.find(e => !e.foe && !e.own); if (calm && !L.includes(calm)) L.push(calm); else if (sorted[4]) L.push(sorted[4]);
-  return L.length > 1 ? all.filter(e => L.includes(e)).map(e => lazy({ ...e, s: '', go: e.go || GO[e.id] || e.n }, () => hint(c, e))) : null;
+  const rank = e => (e.line ? 9 : 0) + (e.tag ? 5 : 0) + (e.flag ? 4 : 0) + (e.own ? 4 : 0) + (e.big ? 1 : 0) + e.w * .05, old = [...all].sort((a, b) => rank(b) - rank(a));
+  // 只有这个世界才有的事排在最前面，最多两件，挤掉最平常的
+  const mine = old.filter(e => fresh.has(e.id)).slice(0, 2), sorted = old.filter(e => !fresh.has(e.id)); if (!PICK[id] && !mine.length) return null;
+  const L = [...mine, ...sorted.slice(0, 4 - mine.length)], calm = sorted.find(e => !e.foe && !e.own); if (calm && !L.includes(calm)) L.push(calm); else if (sorted[4 - mine.length]) L.push(sorted[4 - mine.length]);
+  return L.length > 1 ? all.filter(e => L.includes(e)).map(e => lazy({ ...e, s: '', go: e.go || GO[e.id] || e.n, where: mine.includes(e) ? '因果' : '' }, () => hint(c, e))) : null;
 }
-const ASK = c => { const q = PICK[c.st.path[c.st.i]]; if (here(c) === NODES.geto && flagged(c, 'geto')) return '这个夏天你想做什么？'; return typeof q === 'string' ? q : q[c.st.side]; };
+const ASK = c => { const id = c.st.path[c.st.i], q = PICK[id] || PICK_OWN[id]; if (here(c) === NODES.geto && flagged(c, 'geto')) return '这个夏天你想做什么？'; return typeof q === 'string' ? q : q[c.st.side]; };
 function foeOf(c, id) {
   let f = FOE[id];
   if (id === 'kenjaku' && !inGeto(c)) f = { ...f, b: 2.5, a: ['抬手压下重力，你整个人陷进了地板', '展开没有外壳的领域，四周的楼一起往下塌', '用上一具身体留下的术式，逼得你退到了墙角'] };

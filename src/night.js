@@ -6,6 +6,11 @@ const NIGHT_NET = [[], ['hanami'], ['gojo', 'geto18', 'ino'], ['dagon', 'naobito
 const NIGHT_AT = { up: '地面', mj: '神宫前站', b1: '车站浅层', b5: '地下五层', sq: '涩谷站前', tn: '隧道' };
 // 从几点到几点、在哪里、办成了会推着哪些事走（正数是往不照原著的方向推）、写在选项上的话
 const NIGHT_EV = {
+  tj1: [2, 3, 'b1', { naobito: .8, nanami: .5 }, '陀艮的沙滩上还困着三个人'],
+  tj2: [1, 2, 'b5', {}, '她已经走到地下五层了'],
+  tj3: [1, 4, 'up', { nanami: .4, nobara: .4, awake: .3 }, '帐拦不住没有咒力的人'],
+  tj4: [2, 4, 'b5', { nanami: .5, toge: .4 }, '漏瑚手里的十根手指还没有喂出去'],
+  tj5: [2, 4, 'up', { awake: .4, toge: .3 }, '惠还躺在便利店门口'],
   s1: [0, 2, 'up', { nanami: .5, nobara: .4, todo: .4, naobito: .5 }, '帐破得早，后面的增援才赶得上'],
   s2: [0, 1, 'mj', { awake: .6, mahito: -.3 }, '虎杖能少受点伤，从这边能直接下到地下五层'],
   s3: [1, 3, 'up', { nanami: .3, nobara: .4, todo: .4, toge: .4 }, '保住联络，各处才知道往哪里去'],
@@ -149,7 +154,7 @@ function nightTurn(c) {
   const st = c.st, N = st.night, id = N.last;
   if (id) {
     const F = N.duel && LIFE[N.duel]; if (F && !lifeOk(c, F.id)) (st.life ||= {})[F.id] = 'no';
-    if (evWon(c, id)) { const X = nightSpec(id)[3] || {}, nm = NIGHT_BY[id]?.n || here(c).ev.find(e => e.id === id)?.n || ''; for (const k in X) { N.x[k] = (N.x[k] || 0) + X[k]; (N.why[k] ||= []).push([nm, X[k]]); } if (id === 'sn4') { netLife(c, 'jogo', 'no'); netPut(c, 'jogo', 'no', 'me', { k: 1, t: '漏瑚倒在你手里，十根手指滚了一地。' }); } }
+    if (evWon(c, id)) { const X = nightSpec(id)[3] || {}, nm = NIGHT_BY[id]?.n || here(c).ev.find(e => e.id === id)?.n || ''; for (const k in X) { N.x[k] = (N.x[k] || 0) + X[k]; (N.why[k] ||= []).push([nm, X[k]]); } if (id === 'sn4' || id === 'tj4') { netLife(c, 'jogo', 'no'); netPut(c, 'jogo', 'no', 'me', { k: 1, t: '漏瑚倒在你手里，十根手指滚了一地。' }); } }
   }
   N.last = N.duel = ''; st.ev = null; nightNext(c);
 }
