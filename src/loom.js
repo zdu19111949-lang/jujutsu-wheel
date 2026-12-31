@@ -306,7 +306,7 @@ function lmTell(c, L) {
 const lmDone = c => c.st.w.t === '.' || lmOpen(c).t > LM.mod;
 const lmIntro = (c, id) => { if (!lmOn(c)) return ''; const s = lmOpen(c); if (LM.N[id] && !LM.N[id].bg) { for (const [L, t] of lmText(id).in) if (lmAll(s, L)) return t; return ''; } return lmRule(c, 'in', id + ':' + c.st.side)?.[1] || lmRule(c, 'in', id)?.[1] || ''; };
 // 现代的条件写成 @gojo=no，别的条件看古代留下来的样子
-const lmHas = (c, s, L) => L.every(C => C[0] !== '@' ? lmIs(s, C) : C[1] === 'till' ? (WHEN[c.st.path[c.st.i]] || 0) < +C[2] : C[1] === 'reborn' ? !!c.st.reborn : C[1] === 'side' ? c.st.side === C[2] : netR(c, C[1]) === C[2]);
+const lmHas = (c, s, L) => L.every(C => C[0] !== '@' ? lmIs(s, C) : C[1] === 'till' ? (WHEN[c.st.path[c.st.i]] || 0) < +C[2] : C[1] === 'now' ? true : C[1] === 'reborn' ? !!c.st.reborn : C[1] === 'side' ? c.st.side === C[2] : netR(c, C[1]) === C[2]);
 const lmRule = (c, k, id) => { if (!lmOn(c) || !lmDone(c) || !LM.C[k][id]) return; const s = lmOpen(c); return LM.C[k][id].find(x => lmHas(c, s, x[0])); };
 // 古代那些事传到现代：谁再也不会出现，哪件事更容易变，哪件事已经定死了
 const lmGone = (c, id) => { if (!id || !lmOn(c)) return false; const p = LM.pi[id], s = lmOpen(c); if (lmDone(c)) return !!lmRule(c, 'gone', id) || p !== undefined && !!c.st.w.v && LM.P[p][4] > 1989 && (s.hp[p] === 4 || LM.P[p][3] > lmYear(s.t) || LM.PL[s.pl[p]][2] > 8); if (p === undefined) return false; return s.hp[p] >= 4 || !!lmNode(c) && LM.PL[s.pl[p]][2] > 8; };
@@ -355,7 +355,7 @@ function lmSaid(c, id) {
 }
 // 有的名字在这个世界里从来没有出现过，说到的时候换成占了那个位置的
 // 换名字的规则先走。没有让规则动过的话再看有没有别的说法，每一局固定用其中一种
-const lmSwap = (c, t) => { if (!t || !c.st?.w || !lmOn(c)) return t; if (!lmDone(c)) return lmVary(c, t); let n = t; for (const [L, a, b] of LM.C.swap) if (n.includes(a) && lmHas(c, lmOpen(c), L)) n = n.split(a).join(b); return n === t ? lmVary(c, t) : n; };
+const lmSwap = (c, t) => { if (!t || !c.st?.w || !lmOn(c)) return t; if (!lmDone(c)) return lmVary(c, t); let n = t; const old = +(/^(\d{4})年，/.exec(t)?.[1] || 9999) < 2018; for (const [L, a, b] of LM.C.swap) if (n.includes(a) && !(old && L.some(C => C[0] === '@' && C[1] === 'now')) && lmHas(c, lmOpen(c), L)) n = n.split(a).join(b); return n === t ? lmVary(c, t) : n; };
 const lmVary = (c, t) => { const y = /^(\d{4}年，|另一头，)/.exec(t)?.[0] || '', V = LM.C.vary[hash(y ? t.slice(y.length) : t).toString(36)]; if (!V) return t; const k = hash([c.web, t.length, c.first?.body, t].join('|')) % (V.length + 1); return k ? y + V[k - 1] : t; };
 // 故事停在了古代，后来的一千年照样往前走。把你牵出来的那些事讲给你听
 function lmAfter(c) {

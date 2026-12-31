@@ -41,5 +41,6 @@ nojr for:gojo,geto,yaga 没有咒力的杀手的事 | 黑市上有个杀手身�
 sick for:toji,yisun 那根刺的事 | 惠的母亲不是生病，是后背上扎着一根看不见的刺。
 son for:gojo,yaga,naobito 甚尔有个儿子的事 | 甚尔有个儿子，跟姐姐两个人住在一间公寓里，影子里的东西快要出来了。
 xieye for:yaga 海边那双蓝眼睛的事 | 五条家那双眼睛闭上以后，海边的渔村里又睁开了一双。
+sbplan for:gojo,geto,yaga 地下五层的那一步棋 | 有人要在地下五层把五条悟困住，四面都已经放好了子。
 %friends
 naobito&naoya maki&mai twmom&maki twmom&mai twmom^ogi gojo&geto gojo&shoko geto&shoko yaga&gojo yaga&geto toji^ogi toji^jinichi kong&toji hmom&megumi megumi&tsumiki

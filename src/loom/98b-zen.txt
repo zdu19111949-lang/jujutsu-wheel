@@ -3,7 +3,7 @@
 maki mkDead
 
 %swap
-mkDead 禅院真希 禅院真依
+mkDead,@now 禅院真希 禅院真依
 mkDead 乙骨、虎杖和真希 乙骨、虎杖和真依
 mkDead 乙骨和真希 乙骨和真依
 
