@@ -1522,7 +1522,7 @@ HOME	ui.js	2521
 titleScreen	ui.js	2529
 showTitleScreen	ui.js	2532
 hot	ui.js	2537
-PATCH_NOTES	ui.js	2542
+PATCH_NOTES	ui.js	2543
 VOW_MAX	vows.js	5
 sworn	vows.js	14
 vowBlock	vows.js	15

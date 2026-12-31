@@ -2539,11 +2539,25 @@ hot?.snapshot?.(pack);
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 
 /* ---------- 开始界面和公告 ---------- */
-const PATCH_NOTES = [{ v: '1.1', d: '2026.12.27', l: ['优化网状叙事🧐'] }], VER = PATCH_NOTES[0].v;
+// 最新的写在最前面，版本号和日期跟着第一条走。写给玩家看，一条说一件事，点三下大眼睛那个不写
+const PATCH_NOTES = [
+  { v: '1.2', d: '2026.12.31', l: [
+    '打仗换成六乘六的棋盘，走位、距离、地形全都算数🧐',
+    '每一招都有自己的打法，能铺火、结冰、立墙、埋雷、换位、打断',
+    '能力值练上去，招式本身也会变，不只是伤害变大',
+    '对手和咒灵各有各的特性，老套的招全换了一遍',
+    '咒灵操术能收咒灵了，漩涡想扔几只就扔几只',
+    '投射咒法能把一秒里的动作先排好，再一口气演完',
+    '两个新的开局天赋，骨骼惊奇和不落俗套，更容易抽到好术式',
+    '新画了四十多处战场，两百来张头像',
+    '手机上打仗一屏看全，横过来也能打',
+  ] },
+  { v: '1.1', d: '2026.12.27', l: ['优化网状叙事🧐'] },
+], VER = PATCH_NOTES[0].v;
 {
   const seen = () => { try { return localStorage.getItem('jujutsu-news'); } catch { return null; } };
   $('ver').textContent = `版本 ${VER} · ${PATCH_NOTES[0].d}`; $('start-ver').textContent = 'v' + VER;
-  $('news-b').innerHTML = PATCH_NOTES.map(n => `<h3>v${n.v}</h3><ul>${n.l.map(t => `<li>${t}</li>`).join('')}</ul>`).join('');
+  $('news-b').innerHTML = PATCH_NOTES.map(n => `<h3>v${n.v}<small>${n.d}</small></h3><ul>${n.l.map(t => `<li>${t}</li>`).join('')}</ul>`).join('');
   $('start-news').querySelector('i').hidden = seen() === VER;
   $('start-news').onclick = () => { $('news').showModal(); $('start-news').querySelector('i').hidden = true; try { localStorage.setItem('jujutsu-news', VER); } catch {} };
 
