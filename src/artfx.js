@@ -570,6 +570,10 @@ const ArtFx = (() => {
     note, wavefront, IRIS, orb, KNUCK, DOWN, katana, fireArc, fireball, ROPE, rope, coil, lunge2, CS, spr, MO, mo, den, frac, sky, lamp, mesh, ridge, land,
     lanes, orb0, lay, fall, float, pulse
   };
+  // 这几招的画面是照着典故单独画的，在 fx/yokai.js、fx/legend.js、fx/emaki.js 里
+  also('handhole', 0, '拽进黑洞'); also('flyhead', 0, '飞头咬盔'); also('goldkite', 0, '爱宕金鸢'); also('cepush', 0, '光推咒力'); also('oxcart', 0, '破车'); also('crossing', 0, '落横杆'); also('scissors', 0, '剪到耳根'); also('hedgehat', 0, '探过树篱');
+  also('coilmountain', 0, '七圈半'); also('seahead', 0, '黑头顶海'); also('hotpillar', 0, '炮烙铜柱'); also('skullpile', 0, '满腹骷髅'); also('boneking', 0, '掀帘探身'); also('eightheads', 0, '八瓮烈酒');
+  also('emptybow', 0, '不射之射'); also('pipefox', 0, '拔塞放狐'); also('bowstring', 0, '空弦驱邪'); also('veildome', 0, '由暗而生'); also('plumstorm', 0, '东风飞梅'); also('wisteria', 0, '紫藤绞颈'); also('peacock', 0, '孔雀障目'); also('horsebow', 0, '流镝马'); also('kagome', 0, '猜背后是谁'); also('heron', 0, '纸鹭寻主'); also('mikoshidrop', 0, '撂下神轿'); also('fudaraku', 0, '补陀落渡海'); also('lightpole', 0, '凝光成柱');
   // 写招的时候顺手标好的画面：画法{花样}
   for (const [n, t] of typeof LOOKS === 'undefined' ? [] : LOOKS) {
     const m = /^([a-z]+)(\{.*\})?$/.exec(t); if (!m) continue; let o = 0;

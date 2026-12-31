@@ -529,6 +529,8 @@ test('敌情按行动队列逐招展示，路线绕开占位，预演不消耗�
   f.q=['me','f0','me','f0'];f.hp=f.hpM=999999;
   const before=JSON.stringify(f);K.dice=()=>{throw Error('不应投骰')};
   const rows=forecastRound(K,f);assert.equal(JSON.stringify(f),before);assert.deepEqual(forecastRound(K,f),rows);
+  // 天与咒缚的人出招前看不出苗头，敌情里只有一句看不出来
+  if(foe==='toji'){assert.deepEqual(rows.map(a=>a.n),['看不出来']);continue}
   const g=JSON.parse(before),log=[];g.q=g.q.filter(s=>s!=='me');
   flow({...K,dice:null},g,log);
   assert.deepEqual(rows.map(a=>a.n),log.slice(0,log.findIndex(a=>a.k==='bell')).filter(a=>a.by==='foe'&&a.k!=='tick').map(a=>a.n));

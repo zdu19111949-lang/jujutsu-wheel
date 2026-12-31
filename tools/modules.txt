@@ -21,6 +21,8 @@ vows.js 2
 buffs.js 2
 quirk.js 2
 school.js 2
+foes-ghost.js 2
+foes-men.js 2
 paths.js 2
 pupils.js 2
 arcs.js 2
