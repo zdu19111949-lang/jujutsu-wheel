@@ -4,12 +4,15 @@ const fs = require('node:fs'), path = require('node:path');
 const DIR = path.join(__dirname, '..', 'src', 'loom');
 
 function compile() {
-  const W = { PL: [], P: [], G: [], IT: [], IN: [], Q: [], F: [], S: [], K: [], N: {}, FR: [], X: [], C: { shift: {}, gone: {}, in: {}, net: {}, ev: {}, life: {}, swap: [], say: {}, add: {}, fate: {}, label: {} } }, T = {}, err = [], late = [];
+  const W = { PL: [], P: [], G: [], IT: [], IN: [], Q: [], F: [], S: [], K: [], N: {}, FR: [], X: [], C: { shift: {}, gone: {}, in: {}, net: {}, ev: {}, life: {}, swap: [], say: {}, add: {}, fate: {}, label: {}, vary: {} } }, T = {}, err = [], late = [];
   // 现代那几十件大事的编号，推演里拿 @编号=ok 当条件
   const NETS = new Set([...fs.readFileSync(path.join(DIR, '..', 'web.js'), 'utf8').matchAll(/^\s*\{ id: '(\w+)', at: '/gm)].map(m => m[1])); let carry = false;
   const ix = { PL: {}, P: {}, G: {}, IT: {}, IN: {}, Q: {}, F: {}, K: {} }, setF = new Set(), askF = new Map();
   let at = ''; const bad = m => err.push(at + ' ' + m);
   const files = fs.readdirSync(DIR).filter(f => f.endsWith('.txt')).sort().map(f => [f, fs.readFileSync(path.join(DIR, f), 'utf8').split('\n')]);
+  // 换说法那一块要对得上原文，换出来的话里不能多出原文没有的人
+  const JS = fs.readdirSync(path.join(DIR, '..')).filter(f => /\.js$/.test(f) && !/^old/.test(f)).map(f => fs.readFileSync(path.join(DIR, '..', f), 'utf8')), SRC = JS.join('\n') + files.filter(([f]) => !/vary/.test(f)).map(([, L]) => L.join('\n')).join('\n');
+  const NAMES = [...new Set(JS.flatMap(s => [...s.matchAll(/^\s+\w+: \{ n: '([\u4e00-\u9fff]{2,})'/gm)].map(m => m[1])))].filter(n => !['改造', '吸血', '钉子'].includes(n)), hash = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h; }; let vkey = '';
   const add = (t, id, row) => { if (ix[t][id] !== undefined) bad('重名 ' + id); ix[t][id] = W[t].length; W[t].push(row); };
   const get = (t, id) => { if (ix[t][id] === undefined) { bad(`不认识 ${id}（${{ PL: '地方', P: '人', G: '数值', IT: '东西', IN: '情报', K: '事件', Q: '开局差别' }[t]}）`); return 0; } return ix[t][id]; };
   const flagOf = id => { if (ix.F[id] === undefined) { ix.F[id] = W.F.length; W.F.push(id); } return ix.F[id]; };
@@ -78,6 +81,7 @@ function compile() {
     L.forEach((l, i) => {
       at = f + ':' + (i + 1); if (!l.trim() || l[0] === ';') return;
       if (l[0] === '%') { sec = l.slice(1).trim(); carry = true; return; } if (/^@\+?\w+(\s|$)/.test(l)) carry = false;
+      if (sec === 'vary') { const m = l.match(/^([#=])\s+(.+?)\s*$/); if (!m) return bad('换说法写法不对'); if (m[1] === '#') { vkey = m[2]; if (!SRC.includes(vkey)) bad('没有这句话 ' + vkey.slice(0, 24)); W.C.vary[hash(vkey).toString(36)] = []; return; } for (const n of NAMES) if (m[2].includes(n) && !vkey.includes(n)) bad('多出来一个人 ' + n + ' ' + m[2].slice(0, 20)); W.C.vary[hash(vkey).toString(36)].push(m[2]); return; }
       if (sec === 'friends') { for (const x of l.trim().split(/\s+/)) { const m = x.match(/^(\w+)([&^])(\w+)$/); if (!m) { bad('交情写法不对 ' + x); continue; } W.FR.push([get('P', m[1]), get('P', m[3]), m[2] === '&' ? 1 : -1]); } return; }
       if (sec === 'shift') { const m = l.match(/^(\w+)\s+([+-][\d.]+)\s+(\S+)$/); if (!m) return bad('推动写法不对'); (W.C.shift[m[1]] ||= []).push([+m[2], all(m[3])]); return; }
       if (sec === 'gone') { const [id, c] = l.trim().split(/\s+/); (W.C.gone[id] ||= []).push([all(c)]); return; }

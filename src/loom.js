@@ -298,7 +298,7 @@ function lmMiss(c, ids) { if (!webOn(c) || c.st.web.pre === 1) return; const L =
 const HEARD = ['闲下来的时候，有人跟你说起从前的一件事。', '有件旧事，到这时候才传到你耳朵里。', '一桌人吃饭，有人提起了一件从前的事。', '你翻旧报纸的时候，看见了一件早就过去的事。', '有个上了年纪的人喝多了，跟你说起一件旧事。'];
 function lmTell(c, L) {
   const st = c.st, by = (a, b) => b.v - a.v; if (!L.length) return; let T, h = '';
-  if (!st.heard) { T = L.sort(by).slice(0, 3); h = st.reborn ? '你睡着的那些年里，有几件事没有照原来的样子走。' : '在你之前的那几年里，有几件事没有照原来的样子走。'; }
+  if (!st.heard) { T = L.sort(by).slice(0, 3); h = st.reborn ? '你睡着的那些年里，有几件事没有照原来的样子走。' : ['在你之前的那几年里，有几件事没有照原来的样子走。', '你还没有走到这里，这个世界已经先拐了几个弯。', '往回数几年，有几件事跟别人记得的不一样。', '这个世界在你来之前就变过样子了。'][hash([c.web, 'pre'].join()) % 4]; }
   else { const old = L.filter(x => x.old && x.v > 5).sort(by).slice(0, 1); T = [...L.filter(x => !x.old).sort(by).slice(0, 2), ...old]; if (old.length && T.length < 2) h = HEARD[hash([st.seed, old[0].id].join()) % HEARD.length]; }
   if (!T.length) return; (st.heard ||= []).push(...T.map(x => x.id).filter(Boolean)); st.missed = [...(h ? [[h, 0]] : []), ...T.sort((a, b) => a.at - b.at).map(x => [x.t, x.me ? 1 : 0])];
 }
@@ -354,7 +354,9 @@ function lmSaid(c, id) {
   for (const x of L.sort((a, b) => b.v - a.v).slice(0, 2)) note(c, x.t, x.me ? 'web' : '');
 }
 // 有的名字在这个世界里从来没有出现过，说到的时候换成占了那个位置的
-const lmSwap = (c, t) => { if (!t || !c.st?.w || !lmOn(c) || !lmDone(c)) return t; for (const [L, a, b] of LM.C.swap) if (t.includes(a) && lmHas(c, lmOpen(c), L)) t = t.split(a).join(b); return t; };
+// 换名字的规则先走。没有让规则动过的话再看有没有别的说法，每一局固定用其中一种
+const lmSwap = (c, t) => { if (!t || !c.st?.w || !lmOn(c)) return t; if (!lmDone(c)) return lmVary(c, t); let n = t; for (const [L, a, b] of LM.C.swap) if (n.includes(a) && lmHas(c, lmOpen(c), L)) n = n.split(a).join(b); return n === t ? lmVary(c, t) : n; };
+const lmVary = (c, t) => { const y = /^(\d{4}年，|另一头，)/.exec(t)?.[0] || '', V = LM.C.vary[hash(y ? t.slice(y.length) : t).toString(36)]; if (!V) return t; const k = hash([c.web, t.length, c.first?.body, t].join('|')) % (V.length + 1); return k ? y + V[k - 1] : t; };
 // 故事停在了古代，后来的一千年照样往前走。把你牵出来的那些事讲给你听
 function lmAfter(c) {
   if (!lmOn(c) || !c.st.w.v) return []; const was = c.st.w, from = lmOpen(c).t, w = { q: was.q, r: [...was.r], t: was.t, v: 1 }; if (from >= LM.S.length) return []; const s = lmReplay(w); while (s.t < LM.S.length) { lmSlice(w, s); lmEnd(s); } w.t = '.';

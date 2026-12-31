@@ -956,7 +956,7 @@ function storyNext(c) {
       return { key: 'who', title: seek ? '认识了谁' : st.twice ? '又遇到了谁' : '这段时间遇到谁', btn: seek ? '看认识了谁' : st.twice ? '还遇到了谁' : '人物关系', ms: .55, chain: seek ? 380 : 0, ask: '', list: L, put: o => {
         if (o.id === '-') { if (seek) { st.visit = 0; note(c, '你在外面转了一天，谁都没有遇到。'); return spent(c, 1); } if (!st.twice) note(c, '这段时间你一直独来独往。'); st.ph = 'ev'; return; }
         st.who = o.id; const w = WHO[o.id];
-        note(c, st.rel[o.id] || st.ch.some(h => h.p.some(p => p.t === w.m)) ? say1(c, AGAIN).replace('{n}', w.n) : w.m); st.ph = 'bond';
+        note(c, st.rel[o.id] || st.ch.some(h => h.p.some(p => p.t === lmSwap(c, w.m))) ? say1(c, AGAIN).replace('{n}', w.n) : w.m); st.ph = 'bond';
       } };
     }
     case 'bond': {
