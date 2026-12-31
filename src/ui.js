@@ -298,10 +298,10 @@ function arms() {
   deck.inspect=false;deck.placing=null;Picker.leave();
   const st = now.step, c = now.c, f = c.st.fight, box = $('pick'), p = st.plan, first = last !== 'act', crowdy = f.foes.filter(u => !u.off).length > 1 || f.pals.some(p => p.hp > 0), heat = f.amber + (f.scale || 0), got = arms.lvl, src = f.amber > (arms.amb || 0) ? 'amber' : 'scale'; clearTimeout(timer); arms.lvl = heat; arms.amb = f.amber;
   last = 'act'; focus = -1; set('pick'); chained = false; $('cast').className = ''; panel(); paint(c); realm(); fall();
-  $('ask').textContent = (f.chooseRecall?'咒力不足，请收回式神 · ':shadowBill(kit(now.c),f)?'维持 '+shadowBill(kit(now.c),f)+'/轮 · ':'')+`剩${apLeft(f)}行动点` + (p.quiet ? '' : '，') + (p.quiet ? '' : p.delayed ? p.nm+' → '+p.to+(p.n==='火山口'?' · 下轮末喷发':' · 下轮末落下') : p.moving ? p.nm+' · '+(p.tied?'被束缚，够不着'+p.to:p.to?'目标'+p.to:'待命') : p.through ? p.nm + ' · ' + p.through : p.call ? `${crowdy ? p.nm : '对手'}要叫出` : crowdy ? `${p.nm}${p.to ? (p.all && p.to === '你' && f.pals.some(p => p.hp > 0) ? '要对范围内目标' : `要对${p.to}`) + '放' : '要'}` : p.miss ? '不可侵将拦截' : '对手要放'); word(p.val ? `${p.n} ${p.val}` : p.n, p.dom ? 12 : 10); $('go').textContent = '替我出招';
+  $('ask').textContent = (f.chooseRecall?'咒力不足，请收回式神 · ':shadowBill(kit(now.c),f)?'维持 '+shadowBill(kit(now.c),f)+'/轮 · ':'')+`剩${apLeft(f)}行动点` + (p.quiet ? '' : '，') + (p.quiet ? '' : p.delayed ? p.nm+' → '+p.to+(p.n==='火山口'?' · 下轮末喷发':' · 下轮末落下') : p.moving ? p.nm+' · '+(p.tied?'被束缚，够不着'+p.to:p.to?'目标'+p.to:'待命') : p.through ? p.nm + ' · ' + p.through : p.call ? `${crowdy ? p.nm : '对手'}要叫出` : crowdy ? `${p.nm}${p.to ? (p.all && p.to === '你' && f.pals.some(p => p.hp > 0) ? '要对你们这一片' : `要对${p.to}`) + '放' : '要'}` : p.miss ? '不可侵会挡下来' : '对手要放'); word(p.val ? `${p.n} ${p.val}` : p.n, p.dom ? 12 : 10); $('go').textContent = '替我出招';
   if (!c.st.fresh) { const L = f.log.filter(e => e.by && e.k !== 'tick').slice(-2).map(e => brief(c, e)); const told = new Set(f.log.map(e => e.line)), more = c.st.say.filter(x => !told.has(x.t)); say(L.length ? [...more.slice(-1), ...L].slice(-2) : c.st.say.slice(-2)); }
   // 头一回碰上好几个对手，说一声怎么选人
-  if (f.foes.filter(u => !u.off).length > 1 && !S.taught) { S.taught = 1; say([{ t: '点地图上的敌人切换攻击目标。' }], 1, 2); keep(); }
+  if (f.foes.filter(u => !u.off).length > 1 && !S.taught) { S.taught = 1; say([{ t: '点地图上的敌人，就换成打他。' }], 1, 2); keep(); }
   arms.fresh = new Set(first || !(heat > got) ? [] : st.pick.filter(o => !o.off && o.val && o.g !== 3 && !(o.k === 'amber' && f.amber)).map(o => o.id)); if(first){arms.tab=st.pick.some(o=>o.qi)?6+(c.arts||[]).length:0;arms.seen=new Set()}
   arms.seen ||= new Set();
   for(const o of st.pick)if(Number.isInteger(o.g))arms.seen.add(o.g);
@@ -487,10 +487,10 @@ function intentPanel(f,bar){
   bar.append(panel);
   const toggle=panel.querySelector('button'),rail=panel.querySelector('.intent-rail'),note=panel.querySelector('output');
   toggle.onclick=e=>{e.stopPropagation();battleHints=!battleHints;try{localStorage.setItem('duels12-intents',battleHints?'on':'off')}catch{}deck()};
-  if(!battleHints){rail.textContent='开启查看整轮行动';return}
+  if(!battleHints){rail.textContent='打开看他们这一轮怎么走';return}
   if(!predictedTurns.has(now.step))predictedTurns.set(now.step,{list:forecastRound(kit(now.c),f),at:0});
   const state=predictedTurns.get(now.step),list=state.list;
-  if(!list.length){rail.textContent='本轮没有后续敌方行动';return}
+  if(!list.length){rail.textContent='这一轮他们不会再动了';return}
   const point=j=>[50+100*(j%6),50+100*Math.floor(j/6)];
   const select=i=>{
     state.at=i;
@@ -498,7 +498,7 @@ function intentPanel(f,bar){
     Array.from(rail.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
     const hurt=sum(list.map(a=>a.hurt||0));
     note.textContent=[action.tied?'被束缚，走不动':action.path.length>1?'移动 '+(action.path.length-1)+' 格':action.path.length?'原地':'',action.range,
-      hurt?(hurt>=f.hp?'有致命风险':'直伤预计 '+hurt):'', '按现在结束行动推演，出招后重算'].filter(Boolean).join(' · ');
+      hurt?(hurt>=f.hp?'挨上就没命':'大概掉'+hurt+'血'):'', '你现在就结束会是这样，出了招会变'].filter(Boolean).join(' · ');
     if(!grid)return;
     grid.querySelector('.enemy-trace')?.remove();
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -532,12 +532,12 @@ function intentPanel(f,bar){
       e.stopPropagation();
       if(!('safe' in state))state.safe=saferStep(kit(now.c),f,list);
       const a=state.safe;
-      if(!a){note.textContent='当前没有预计能减少直伤的免费走位。';return}
+      if(!a){note.textContent='不花行动点走得到的地方，挨打都差不多。';return}
       const tile=grid.querySelectorAll('.square')[a.cell];
       if(!tile?.dataset.step)return;
       tile.style.boxShadow='inset 0 0 0 3px #74ffcf';
       if(!tile.querySelector('.dodge-hint'))tile.insertAdjacentHTML('beforeend','<b class="dodge-hint" style="position:absolute;bottom:2px;left:2px;background:#97f5d4;color:#102621;padding:1px 4px">避</b>');
-      note.textContent='点「避」免费移动，预计少受 '+a.saved+' 直伤。未计黑闪和轮末伤害。';
+      note.textContent='点「避」走过去，不花行动点，大概少掉'+a.saved+'血。黑闪和轮末的伤没算在里面。';
     };
   }
   select(state.at);
@@ -559,7 +559,7 @@ function showCastZone(o){
     tile.classList.toggle('own-zone',!!preview&&cells.includes(i));
   });
   const note=$('pick').querySelector('[data-region]');
-  if(note)note.textContent=preview?preview.n+' · '+preview.range+' · '+(isMeteor(preview)?'当前覆盖':'预计命中')+preview.count+'人':
+  if(note)note.textContent=preview?preview.n+' · '+preview.range+' · '+(isMeteor(preview)?'现在罩着':'打得到')+preview.count+'个人':
     intent?.hunting?intent.nm+' → '+intent.to+' · '+intent.n:intent?.zone?.length?intent.nm+((intent.aim||intent.to)?' → '+(intent.aim||intent.to):'')+' · '+intent.n+' · '+intent.range+(intent.soon?'':' · 下轮'):'暂无攻击范围';
   if(note)note.style.color=preview?'#7fffe8':'#ffac9e';
 }
@@ -836,34 +836,34 @@ function fieldBoard(f) {
     const intent=qiOf(f)?.foe||f.hard?null:now.step.plans?.[f.at]||now.step.plan;
     if((intent?.zone?.length||intent?.hunting)&&intent.to){
       const unit=all.find(a=>a.u.cell===intent.aimCell);
-      if(unit&&(intent.hunting||intent.zone.includes(unit.u.cell)))markLanding(unit.u.cell,'red',goal.regrow?'追':'靶','预计瞄准 · '+(intent.aim||intent.to));
+      if(unit&&(intent.hunting||intent.zone.includes(unit.u.cell)))markLanding(unit.u.cell,'red',goal.regrow?'追':'靶','瞄着 · '+(intent.aim||intent.to));
     }
-    if(intent?.step!=null)markLanding(intent.step,'red','敌','敌方预计落点 · '+intent.nm);
+    if(intent?.step!=null)markLanding(intent.step,'red','敌','他待会儿站这里 · '+intent.nm);
     for(const a of friends.filter(a=>a.pal!=null&&SK[a.u.id])){
       const ready=f.q.includes(a.key),can=now.step.pick.some(o=>o.pet===a.pal&&!o.off);
       const status=ready?(can?'可':'待'):'已';
-      markLanding(a.u.cell,can?'ready':'spent',status,ready?(can?'可以出招':'暂无可用招式'):'本轮已出手');
+      markLanding(a.u.cell,can?'ready':'spent',status,ready?(can?'可以出招':'现在没有能用的招'):'这一轮出过手了');
     }
     if(!placing&&goal.regrow&&chosen.u.id==='k_hare'){
       const lures=hareLures(kit(now.c),f,chosen.pal,steps);
-      for(const cell of lures)markLanding(cell,'lure','引','移到这里，预计能引魔虚罗到边线');
-      if(lures.length)map.querySelector('.map-hint').textContent='点「引」诱到边线';
+      for(const cell of lures)markLanding(cell,'lure','引','走到这里，能把魔虚罗引到边上');
+      if(lures.length)map.querySelector('.map-hint').textContent='点「引」把它引到边上';
     }
     const bull=chosen.pal==null?null:now.step.pick.find(o=>o.pet===chosen.pal&&o.n==='直撞'&&!o.off);
     if(bull){
-      if(bull.setup!=null)markLanding(bull.setup,'ox','起','自动对位至此，再直撞');
+      if(bull.setup!=null)markLanding(bull.setup,'ox','起','它先走到这里，再直着撞过去');
       for(const j of bull.line)squares[j].classList.add('charge-track');
     }
     const near=bull||isOx?[]:chosen.key==='me'?now.step.pick.filter(o=>o.pet==null&&!o.off&&o.ap?.walk).map(o=>o.ap.route.at(-1)):
       now.step.pick.filter(o=>o.pet===chosen.pal&&!o.off&&o.step!=null).map(o=>o.step);
-    for(const cell of new Set(near))markLanding(cell,'mint','近','近战预计落点 · '+chosen.name);
+    for(const cell of new Set(near))markLanding(cell,'mint','近','贴上去打要站这里 · '+chosen.name);
   }
   let control=$('pick').querySelector('.unit-order');
   if(!control){control=document.createElement('div');control.className='unit-order';$('pick').querySelector('.deck').before(control)}
   control.hidden=friends.length<2;
   if(placing)control.hidden=true;
   if(!control.hidden){
-    control.innerHTML='<label>操控 <select aria-label="选择操控单位">'+friends.map(a=>'<option value="'+a.key+'"'+(a.key===chosen.key?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select></label>'+
+    control.innerHTML='<label>动谁 <select aria-label="挑现在动谁">'+friends.map(a=>'<option value="'+a.key+'"'+(a.key===chosen.key?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select></label>'+
       (order?'<button type="button" data-position>'+ (chosen.u.stay?'允许跟进':'原地留守')+'</button>':'');
     control.querySelector('select').onchange=e=>{deck.mover=e.target.value;deck.fold=false;deck();if(deck.mover==='me'&&innerWidth<920)$('stage').scrollIntoView({block:'start'})};
     if(order)control.querySelector('button').onclick=e=>{e.stopPropagation();if(phase==='pick'&&now.step?.key==='act')choose(order.id)};
@@ -898,7 +898,7 @@ function deck() {
     const f=now.c.st.fight,K=kit(now.c),box=$('pick');
     deck.mover='me';deck.placing=null;deck.inspect=false;deck.fold=false;arms.tab=3;
     fieldBoard(f);
-    box.innerHTML='<p>维持需要 '+shadowBill(K,f)+' 咒力，剩余 '+f.ce+'。选择收回的式神，不耗行动点。</p><div class="recall-list" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div><button data-all class="all">后面都替我打完</button>';
+    box.innerHTML='<p>养着它们要'+shadowBill(K,f)+'咒力，只剩'+f.ce+'了。挑一只收回去，不花行动点。</p><div class="recall-list" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div><button data-all class="all">后面都替我打完</button>';
     now.step.pick.forEach((o,i)=>{
       const btn=document.createElement('button');
       const saved=sum(packOf(f).filter(j=>f.pals[j].id===o.recall).map(j=>shadowFee(K,f.pals[j])));
@@ -939,9 +939,9 @@ function deck() {
     AP_RITUAL.map((n,i) => '<option value="' + i + '"' + (i === deck.ritual ? ' selected' : '') + '>' + n + (i ? ' +' + i + '点' : '施法') + '</option>').join('') +
     '</select><button type="button" data-endturn style="margin-left:auto;width:auto;padding:6px 9px;min-height:34px;color:#E4D5FF;border-color:#655578">结束 · 留1</button>' +
     '<div style="flex-basis:100%;color:#BAAFD2;font-size:12px">' +
-    (f.apCharge ? '蓄力中 · 再点原招释放，改用其他耗点招式会中断' :
-    deck.ritual ? '攻击术式威力 +' + Math.round((AP_GAIN[deck.ritual]-1)*100) + '% · 紫色数字已含追加消耗' :
-    '红格预警 · 点「看范围」试选招式，不消耗行动点') + '</div>' + (t => t ? '<div class="ground-note" style="flex-basis:100%;color:#cfcbd8;font-size:12px;line-height:1.55">' + t + '</div>' : '')(GROUND.note(f));
+    (f.apCharge ? '正攒着力气，再点一次这一招就放出来，换别的招就白攒了' :
+    deck.ritual ? '术式重' + Math.round((AP_GAIN[deck.ritual]-1)*100) + '%，紫色的数字把多花的也算进去了' :
+    '红格是要挨打的地方，点「看范围」先比划一下，不花行动点') + '</div>' + (t => t ? '<div class="ground-note" style="flex-basis:100%;color:#cfcbd8;font-size:12px;line-height:1.55">' + t + '</div>' : '')(GROUND.note(f));
   if (hasArt(now.c,'infinity')) {
     const n = f.mk?.infinity || 0, badge = document.createElement('div');
     badge.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;flex-basis:100%;align-items:center;font-size:12px;color:#ddd';
@@ -950,8 +950,8 @@ function deck() {
       el.style.cssText='padding:3px 7px;border:1px solid '+color+'66;border-radius:5px;background:'+color+'13;color:'+color;
       el.textContent=label; badge.append(el);
     };
-    chip(f.burn?'熔断中':wallUp(f)?'不可侵 · 每轮 '+holdCost(now.c):'不可侵未开',wallUp(f)?'#9FC9FF':'#B8B5C4');
-    if(L.some(o=>o.chantBlue))chip(deck.ritual>=2?'苍 · 最大输出':'苍 · 咏唱可达最大输出','#94cbff');
+    chip(f.burn?'熔断中':wallUp(f)?'不可侵 · 每轮 '+holdCost(now.c):'不可侵没开',wallUp(f)?'#9FC9FF':'#B8B5C4');
+    if(L.some(o=>o.chantBlue))chip(deck.ritual>=2?'苍 · 最大输出':'苍 · 咏唱就是最大输出','#94cbff');
     if (f.blue && !f.burn) chip('附拳 +50%','#99CFFF');
     if (owns(now.c,'rev')) {
       chip((n===2 || n===1 && (f.lastColor??f.mkLast)==='苍'?'● ':'○ ')+'苍','#83BDFF');
@@ -960,7 +960,7 @@ function deck() {
     }
     if (L.some(o=>o.id==='domain+' || o.id==='open+')) {
       const note = document.createElement('small');
-      note.textContent='领域倍率只增加咒力投入和对抗胜率';
+      note.textContent='多灌的咒力只管领域对上的时候更容易赢，伤害不变';
       note.style.cssText='color:#c5c2d7;font-size:12px;white-space:normal';
       badge.append(note);
     }
@@ -1013,27 +1013,27 @@ function deck() {
     for(const el of bar.children)if(!el.matches('strong,span,[data-endturn],[data-inspect]'))el.style.display='none';
     d.style.minHeight='';
     d.innerHTML='<section class="pet-panel" aria-label="式神指挥"><div class="pet-title"><b>'+esc(actor.name)+'</b><button type="button" data-backhero>返回本体</button></div>'+
-      '<p>目标 '+esc(target.nm)+'　距离 '+cellGap(p.cell,target.cell)+'格　'+(count?'可出手 '+count+' 次':'本轮已出手')+(p.id==='k_hare'?'　存活 '+p.hares+' 只':'　生命 '+p.hp+'/'+p.hpM)+'</p>'+
+      '<p>目标 '+esc(target.nm)+'　距离 '+cellGap(p.cell,target.cell)+'格　'+(count?'可出手 '+count+' 次':'这一轮出过手了')+(p.id==='k_hare'?'　存活 '+p.hares+' 只':'　生命 '+p.hp+'/'+p.hpM)+'</p>'+
       '<div class="pet-buttons">'+commands.map(o=>{
         const ox=o.n==='直撞',charge=o.line.length;
         if(p.id==='k_ox'){
-          const move=o.setup!=null?(ox?'自动对位':'自动靠近'):'';
-          const push=o.push?'击退'+o.push+'格':'背后受阻';
+          const move=o.setup!=null?(ox?'先站到位':'先走过去'):'';
+          const push=o.push?'顶退'+o.push+'格':'背后没地方退';
           const detail=[move,ox?(charge?'冲'+charge+'格 '+oxFactor(charge):'贴身'):'',push].filter(Boolean).join(' · ');
           const state=o.off||(!o.damage&&o.link?o.link:detail);
           return '<button type="button" class="pet-act" data-command="'+esc(o.id)+'" '+(o.off?'disabled':'')+'><b>'+esc(o.n)+(o.ap.cost&&!o.off?' · 1点':'')+'</b>'+
             (o.off?'':'<span class="forecast">'+o.damage+' 伤害</span>')+'<small>'+esc(state)+'</small></button>';
         }
-        const route=ox?(o.nSteps?'自动走'+o.nSteps+'格到「起」 → ':'')+(charge?'直冲'+charge+'格，增伤'+oxBonus(charge)+'%':'贴身撞击，无助跑加成'):
-          p.id==='mahoraga'?(o.nSteps?'自动走'+o.nSteps+'格 → ':'')+(o.wide?'周身1格 · 命中'+o.count+'人':'相邻单体'):
-          o.nSteps?'自动走'+o.nSteps+'格 → 攻击':o.near?'贴身攻击':o.range+(o.wide?' · 覆盖'+o.count+'人':'');
-        const effect=p.id==='mahoraga'?({退魔之剑:'正能量斩击，对咒灵触发判定',重拳:'将目标向后打退1格',横扫:'扫过身边八格，不伤友军'}[o.n]||''):ox?'引到边线，清空冲锋路线。直冲4格伤害×4，束缚再加35%':o.n==='甩头'?'最多顶开2格，给直撞留出助跑距离':
-          p.dog&&!p.hun?'黑白交替攻击同一目标 +20%':p.hun?'半血以下追猎 +25%':
-          p.id==='k_nue'?'雷击，浸湿增伤40%':p.id==='k_elephant'?'浸湿，削弱目标下一招':
-          p.id==='k_toad'&&/舌/.test(o.n)?'拉近并束缚，保护本体':
-          p.id==='k_orochi'?'束缚到下轮末，期间走不动，下一击只打大蛇':p.id==='k_hare'?'每只1血1攻 · 轮末数量翻倍':
-          p.id==='k_deer'?'治疗周围2格内的本体和一名队友':p.id==='k_tiger'?'目标血量越低，伤害越高':'';
-        const fee=o.off?'':o.ap.cost?'再移 −1点':o.nSteps?'移动免费':'0点';
+        const route=ox?(o.nSteps?'先走'+o.nSteps+'格到「起」，':'')+(charge?'直着冲'+charge+'格，重'+oxBonus(charge)+'%':'贴着身撞，没有助跑'):
+          p.id==='mahoraga'?(o.nSteps?'先走'+o.nSteps+'格，':'')+(o.wide?'扫身边一圈，打得到'+o.count+'个人':'打身边的一个人'):
+          o.nSteps?'先走'+o.nSteps+'格再打':o.near?'贴着身打':o.range+(o.wide?'，打得到'+o.count+'个人':'');
+        const effect=p.id==='mahoraga'?({退魔之剑:'带着正能量的一刀，砍在咒灵身上要转一次盘',重拳:'把人打退一格',横扫:'把身边一圈的人全扫一遍，不碰自己人'}[o.n]||''):ox?'先把人引到边上，路上别站人。直着冲满四格有四倍重，捆住了再重三成半':o.n==='甩头'?'最多顶开两格，给下一次直撞留出助跑的地方':
+          p.dog&&!p.hun?'黑的白的轮着咬同一个人，重两成':p.hun?'咬血剩一半以下的人，重两成半':
+          p.id==='k_nue'?'打在湿透的人身上重四成':p.id==='k_elephant'?'把人浇透，他下一招也轻一些':
+          p.id==='k_toad'&&/舌/.test(o.n)?'把人拽过来捆住，护着你':
+          p.id==='k_orochi'?'捆到下一轮结束，走不动，下一招只能冲着大蛇去':p.id==='k_hare'?'一只1点血打1下，每一轮结束多出一倍':
+          p.id==='k_deer'?'给两格之内的你和伤得最重的队友治伤':p.id==='k_tiger'?'他剩的血越少，咬得越重':'';
+        const fee=o.off?'':o.ap.cost?'多走1点':o.nSteps?'白走':'0点';
         return '<button type="button" class="pet-act" data-command="'+esc(o.id)+'" '+(o.off?'disabled':'')+'><b><span class="fee '+(o.ap.cost?'paid':'')+'">'+fee+'</span>'+esc(o.n)+'</b>'+
           (o.off?'<small>'+esc(o.off)+'</small>':'<span class="forecast">预计伤害 '+o.damage+'</span><small>'+esc(route)+(o.push!=null?(o.push?' · 击退'+o.push+'格':' · 后方受阻'):'')+'</small>')+
           '<span class="effect">'+esc(o.link||effect)+'</span></button>';
@@ -1056,7 +1056,7 @@ function deck() {
   d.style.minHeight = many ? Math.ceil(Math.max(...G.map(g => g.length)) / (innerWidth < 600 ? 3 : 4)) * 81 - 6 + 'px' : '';
   const page=many?G[arms.tab]:L,tall=page.some(o=>o.knack);
   d.innerHTML=page.map(card).join('');
-  if(!page.length)d.innerHTML='<p style="grid-column:1/-1;color:#b4bbcd;padding:12px 0">当前没有符合条件的招式</p>';
+  if(!page.length)d.innerHTML='<p style="grid-column:1/-1;color:#b4bbcd;padding:12px 0">这一类现在没有招</p>';
   else if(page.every(o=>o.off))d.insertAdjacentHTML('afterbegin','<div role="status" style="grid-column:1/-1;color:#b4bbcd;font-size:12px">本页暂无可用招式，长按可查看详情</div>');
   for (const b of d.querySelectorAll('[data-i]')) {
     const item = L.find(o => o.i === +b.dataset.i);
@@ -1069,7 +1069,7 @@ function deck() {
     if(item.all&&!item.off&&!item.ap.charge&&!item.extra)tag.textContent=item.points+'点 · '+item.range;
     if(item.ask&&!item.off&&!item.ap.charge)tag.textContent={film:'每8帧1点',out:'1到3点'}[item.ask]||tag.textContent;
     tag.style.fontSize='min(12px, 12cqi)';
-    if (item.ap.charge) b.title='现在投入行动点，下轮补足后释放，咒力在释放时扣除';
+    if (item.ap.charge) b.title='这一轮先把行动点放进去，下一轮补够了再放出来，咒力到那时候才扣';
     if(item.summon&&!item.off&&!item.ap.charge){
       const selected=deck.placing?.id===item.id;
       tag.textContent=item.points+'点 · '+(selected?'点地图「召」':item.fuseAsk?'选素材':'选落点');
@@ -1865,18 +1865,18 @@ function unitPage(i, pal) {
   const c = now.c, f = c.st.fight, K = kit(c), u = pal ? f.pals[i] : f.foes[i], fo = pal ? null : foeOf(c, u.id), t = pal ? clamp(gradeOf(u.lv), 1, MAX) : foeGrade(u.id), P = pal ? null : now.step.plans?.[i], bar = (k, a, b, x) => `<div class="ub ${k}"><s><i style="width:${b ? clamp(a / b * 100, 0, 100) : 0}%"></i></s><b>${a}<small>/${b}</small></b></div>`, L = [], B = [];
   if (pal) { const q = SK[u.id]; if (q) B.push([q.tr, q.job]); if (isDoll(u) && TRICKS[u.trait]) B.push([TRICKS[u.trait].n, TRICKS[u.trait].d]); if (u.grand) B.push(['拿出了全力', '每一轮出两招，伤口自己会长好']); }
   else {
-    if (u.wall) B.push(['无下限', walled(u) ? '可用领域必中、展延近战、破术攻击或适应后的攻击穿透' : '眼下碰得到他']); if (u.learn || u.ring) B.push(['适应', '式神同类攻击第2次减伤60%，第3次起免疫。分身共用进度' + ((ringOf(u)?.fit || []).length ? '，已经适应了' + listOf(ringOf(u).fit.map(x => x[0])) : '')]);
+    if (u.wall) B.push(['无下限', walled(u) ? '只有领域和专门破术式的招碰得到他' : '眼下碰得到他']); if (u.learn || u.ring) B.push(['适应', '式神用同一类招打它，第二下只剩四成，第三下起就打不动了，分身也算在一起' + ((ringOf(u)?.fit || []).length ? '，已经适应了' + listOf(ringOf(u).fit.map(x => x[0])) : '')]);
     if (K.foes[i].domS) B.push(['领域', f.dom || K.domS ? `和你的领域撞上，你有${Math.round(clashOdds(K.domS, K.foes[i].domS).win * 100)}%能赢` : '你没有领域，被关进去只能硬扛']); if (K.foes[i].healN && K.foes[i].his.some(o => o.heal)) B.push([CURSED.has(u.id) ? '再生' : '反转术式', `血少于四成会回血，还能用${Math.max(0, K.foes[i].healN - u.heals)}次`]); if (K.foes[i].fixer > u.fix) B.push(['修脑', '术式熔断了能马上修好']);
     if (u.knows) B.push(['记仇', '他记得你最常用的那一招，打在他身上轻两成八']); if (u.vow) B.push(['束缚', '出手重两成，挨打也重两成']);
   }
   if(u.id==='mahoraga'){
-    B.push(['退魔之剑','相邻单体，对咒灵触发正能量判定'],['重拳','相邻单体，击退1格'],['横扫','攻击周身八格的敌人']);
-    if(u.regrow)B.push(['追击','每轮最多移动一次，优先攻击最近的目标。斜走也算一格。同距先追脱兔，再追本体。脱兔贴边时尽量跟到边线。近身有两个以上目标优先横扫，否则先用退魔之剑，冷却时用重拳。'],['肉身再生','轮末回复最大生命的60%，剩余生命低于40%时只回25%。15轮内必须击倒。']);
+    B.push(['退魔之剑','打身边的一个人，砍在咒灵身上要转一次盘'],['重拳','打身边的一个人，打退一格'],['横扫','把身边一圈的人全扫一遍']);
+    if(u.regrow)B.push(['追击','每一轮最多走一回，谁近打谁，斜着走也算一格。一样近就先追脱兔，再追你，脱兔贴着边跑，它也会跟到边上。身边有两个人以上就先横扫，不然先用退魔之剑，剑缓着的时候用重拳。'],['肉身再生','每一轮结束回六成血，剩的血不到四成就只回两成半。十五轮之内要把它打倒。']);
     for(const [name,pct] of wheelOf(u)?.l||[])B.push(['适应 · '+name,pct===101?'免疫':pct>=100?'已适应':'伤害降低'+pct+'%']);
   }
   if (!pal) buffShow(u.bf).forEach(o => B.push([o.n, `还剩${o.r}轮，${o.d}`])); const r = pal ? FART[u.id] : fartOf(u.id); if (r) B.push([r.n, fartTell(r) + (u.fc ? `，现在${u.fc}层` : '')]); const qt = quirkTell(u, pal); if (qt) B.unshift([qt.n, qt.d]);
   const his = pal ? K.pal(u) : K.foes[i].his.filter(o => !(o.spare || o.ten && !f.ten || o.call && !makoWaits(f)));
-  for (const o of his) { const wait = u.cd?.[o.id] > 0 ? `再缓${u.cd[o.id]}招` : !pal && (o.tech || o.dom) && u.burn ? '术式熔断' : o.fire && f.slit !== 3 ? '要先用解和捌' : ''; L.push(`<li class="${wait ? 'off' : ''}"><b style="color:${tint(Math.max(5, o.t))}">${esc(o.n)}${buffOf(o) ? `<i style="font-size:13px;margin-left:8px;color:${AIL[buffOf(o)].c}">${AIL[buffOf(o)].n}</i>` : ''}</b><em>${o.heal ? '回血' : o.call ? '召唤' : o.base}</em><p>${o.base?castArea(f,u,o,pal?aimAt(f):f,[]).label+' · ':''}${DEED[o.n]&&DEED[o.n]!=='预'?DEED_TIP[DEED[o.n]]+' · ':''}${KNACK[o.n]&&(t=>t?t+'。':'')(pal?knackSay(o,foeStats(u.jar||u.id)).join('，'):knackTell(o,u))||''}${esc(!pal&&o.n==='火山口'?'锁定地格，下轮末喷发。走出红框即可躲开':(pal ? o.d.replace(/你/g, '对手') : o.d)+(isVent(u,o)?'。先在地上划出红圈，下一轮结束才落下来，走出去就躲得开':''))}</p>${wait ? `<small>${wait}</small>` : ''}</li>`); }
+  for (const o of his) { const wait = u.cd?.[o.id] > 0 ? `再缓${u.cd[o.id]}招` : !pal && (o.tech || o.dom) && u.burn ? '术式熔断' : o.fire && f.slit !== 3 ? '要先用解和捌' : ''; L.push(`<li class="${wait ? 'off' : ''}"><b style="color:${tint(Math.max(5, o.t))}">${esc(o.n)}${buffOf(o) ? `<i style="font-size:13px;margin-left:8px;color:${AIL[buffOf(o)].c}">${AIL[buffOf(o)].n}</i>` : ''}</b><em>${o.heal ? '回血' : o.call ? '召唤' : o.base}</em><p>${o.base?castArea(f,u,o,pal?aimAt(f):f,[]).label+' · ':''}${DEED[o.n]&&DEED[o.n]!=='预'?DEED_TIP[DEED[o.n]]+' · ':''}${KNACK[o.n]&&(t=>t?t+'。':'')(pal?knackSay(o,foeStats(u.jar||u.id)).join('，'):knackTell(o,u))||''}${esc(!pal&&o.n==='火山口'?'对准了地上这一格，下一轮结束才喷，走出红框就躲得开':(pal ? o.d.replace(/你/g, '对手') : o.d)+(isVent(u,o)?'。先在地上划出红圈，下一轮结束才落下来，走出去就躲得开':''))}</p>${wait ? `<small>${wait}</small>` : ''}</li>`); }
   $('unit-h').textContent = u.nm; $('unit-b').innerHTML = faceRow(pal ? petFace(u) : foeFace(u, i)) + `<div class="top"><div><p class="lv" style="color:${INK[t]}">${TIER[t]}</p>${bar('hpb', Math.max(0, u.hp), u.hpM)}${u.ceM ? bar('ceb', u.ce, u.ceM) : pal ? '' : '<p>没有咒力</p>'}${P ? `<p class="next">${P.soon ? '接下来' : '下一轮'}${P.moving?'':('要'+(P.to && P.to !== '你' ? '对' + esc(P.to) : '')+'放')}<b>${esc(P.n)}</b>${P.val ? P.val : ''}</p>` : ''}</div>${pal ? '' : '<svg id="uh" class="hx" viewBox="0 0 168 198" aria-hidden="true"></svg>'}</div>` + (B.length ? `<h2>本事</h2>${B.map(([n, d]) => `<p class="tr"><b>${esc(n)}</b>${esc(d)}。</p>`).join('')}` : '') + `<h2>招式</h2><ul class="mv">${L.join('')}</ul>`;
   if (!pal) { const his6 = foeHex(fo); hexagon({ stats: Object.fromEntries(HEX.map((k, j) => [k, his6.v[j]])), st: { ups: {} } }, null, null, { v: HEX.map(k => c.stats[k] ?? 0), c: '#5F86FF' }, 'uh'); }
   clearTimeout(timer); $('unit').showModal(); $('unit').scrollTop = 0;
@@ -2499,7 +2499,7 @@ function mightTable() {
   const lv = [['二级', 5.9], ['一级', 7.8], ['标特', 11.4], ['超特', 16], ['超特+1', 18.1], ['超特+4', 21.5]], K = [['虚招', .7], ['常规', 1.05], ['重招', 1.4], ['压箱底', 1.85], ['领域', 1.8]], R = [[4, '准二级'], [6, '准一级'], [7, '一级'], [9, '弱特'], [11, '强特'], [12, '超特'], [13, '超特+1']];
   const belly = c.jar && hasArt(c, 'spirit') ? '<h2>咒灵操术</h2><p>打咒灵的时候可以不打散它，收进肚子里存着。评级比你低两级以上的满血就能收，差不多强的要先打到剩三成血。你的咒灵把谁打倒了，也会叼回来给你。平时走到哪儿收到哪儿，空闲的日子还能专门去收，点面板上咒灵那一行可以翻图鉴。</p><p>收下来的能放到场上替你打，自己会出招，被祓除了就少一只，能同时放几只看咒操。攒到五百只，自己就会悟出极之番·漩涡。漩涡挑多少只都行，伤害是它们总血量的百分之一，用掉就没了，里头要是有准一级以上的，还能抽出它的一招来放一次。</p>' : '';
   const film = hasArt(c, 'frame') ? '<h2>投射咒法</h2><p>除了平常那几招，还能预定，把接下来一秒的动作一帧一帧先排好。一秒有二十四帧，走一格两帧，出一拳六帧，拍一掌八帧，每八帧花一点行动点，正好排满的话最后一下重五成。一轮能演一次。</p><p>马上演就是一套连着打的招。等他出手再演，他朝你一抬手你就动，他那一招第十二帧才落下来，那时候你已经走出红格，他就打空，先拍中一掌还能把他定在半空，剩下的帧照样演完，不过隔一轮才能再等一次。</p><p>路被人挡住、打过去碰不着人、挨了打或者被推开，你当场就会停住，后面的动作和这一轮剩下的行动全都没有了。</p>' : '';
-  return beast + belly + film + `<h2>战斗怎么打</h2><p>战斗里没有转盘，每一招都由你自己挑，按住一张招式牌能看它的说明。招式的数值是多少，对手就掉多少血。上方会预告对手的下一招和走位。移动、召唤和束缚都会影响他选谁、往哪走。对手会找机会补刀，血少时也会考虑治疗。碰运气的只有黑闪、领域对抗、砍在咒灵身上的退魔之剑、咒具会不会破损，还有防御咒具能不能替你躲开。</p><p>对面可能不止一个人，点地图上的敌人切换攻击目标。点「看范围」再点招式，青色格是我方覆盖，红色格是所选敌人的预计攻击。标有「群」的招只打范围内的单位。陨按落地时的位置判定，领域覆盖全场。</p><p>队友会自己出招，式神默认等你指挥。点头像可以切换操控，每人每轮首次移动免费，按体质走1至3格。金色格代表第二次移动，花1行动点，可走剩余步数，至少1格。敌方预计落点标「敌」，近战接近位置标「近」。行动点用完或主动结束后，对手再出手。选了留守的式神不会自己跟进。倒下的队友可以用反转外放拉起来。</p><h2>招式分三类</h2><p>按住一张招式牌，能看到它归在哪一类。咒招靠咒力和术式打出来，体招靠身子骨和手里的兵器打出来，混合招是把咒力或者术式裹在拳脚兵器上，比如黑闪、迳庭拳和领域展延。开了苍·附拳以后，空手的拳脚也算混合招。</p><p>天与咒缚只加重补给的那一头。补咒力的人，咒招重七成五，叫出来的式神也一样，混合招重37.5%。补肉体的人招招都是体招，全都重五成，身上没有咒力，对手察觉不到，所以每一场都先动手，每一轮头一下挨打还轻三成。</p>${hasArt(c, 'shrine') ? '<h2>御厨子</h2><p>开不能凭空放。先用解和捌都砍中同一个人，才算把他调理好了，这时候才能对他咏唱开，用过一次就得重新调理。伏魔御厨子展开以后，领域里的人全都算调理好了，开也能一次烧到所有人。宿傩用开也守这条规矩。</p>' : ''}<h2>新宿的宿傩</h2><p>新宿的宿傩要打两遍。先是借着伏黑惠身体的十影宿傩，打倒以后他换回四条手臂的原身，满血接着打。</p><p>十影宿傩把法阵戴在自己头上，从第二轮起叫出魔虚罗，法阵就换到魔虚罗头上。谁戴着法阵，谁挨过的招再打就没那么疼。魔虚罗活着，原身就还能用十种影法术；魔虚罗一倒，十种影法术也跟着没了。</p><p>原身每一轮多出一招，斩断世界的斩击什么减伤和护具都挡不住。他们三个一下最多掉${Math.round(MAKO.lid * 100)}%的血，神兵解放能打掉${Math.round(MAKO.lid * 200)}%。</p><p>连着用同一招会被看穿，每多用一次少两成。压箱底的招要隔两招才能再放。从第七轮起双方都打红了眼，一轮比一轮重。</p><h2>黑闪</h2><p>拳脚和咒具每打中一下，都有小概率打出黑闪。伤害是平时的${SPARK}倍，咒力回${SPARK_CE * 100}%，血回${SPARK_HP * 100}%，下一招再重三成。${flashRate(c) ? `你现在每一下有${rateS(flashRate(c))}。` : c.heaven?.id === 'zero' ? '你身上没有咒力，打不出来。' : '你现在还打不出来，体术要到准二级，咒强要到三级。'}体术每高一级多0.5%，练成过黑闪再多4%，这一战里打出过一次以后更容易再打出来。</p><p>想稳稳打出来就用黑闪那张牌，练成过的人先打中两下，没练成的先打中四下，拳脚和咒具都算。身上带着咒具的话，咒具那一页也有一张黑闪，用的是你刚用过的那件，它的特性照样生效。原著里打出过黑闪的那几个人，当你的对手和队友时也打得出来。</p><h2>领域对抗</h2><p>两边的领域撞在一起，就停下来转一次盘。胜算看双方的咒强和咒效，两项各占一半，谁高谁的格子大。赢的那一方留下领域，输的那一方术式熔断，平手就两边一起熔断。</p><div><table><tr><th>两项平均</th><th>你赢</th><th>平手</th><th>对方赢</th></tr>${[-3, -1, 0, 1, 3].map(d => { const q = clashOdds(d, 0); return `<tr><th>${d ? `你${d > 0 ? '高' : '低'}${Math.abs(d)}级` : '一样'}</th>${['win', 'tie', 'lose'].map(k => `<td>${Math.round(q[k] * 100)}%</td>`).join('')}</tr>`; }).join('')}</table></div><p>会超级结界术，算你高出两级多。不用结界封闭的开放领域算高出一级多。开领域的时候灌1.5倍咒力也算一级多，灌2倍算两级多。宿傩和羂索这两样都会。</p><h2>咒操</h2><p>咒操管消耗。咒操越高，放同样一招花的咒力越少，撑无下限省得更多。咒操够高还能一心多用，一轮里放过一个术式以后，再放别的术式不占出招，咒力只要六成，标特每轮一次，超特两次，超特+2三次，能这样放的招式牌会亮起来，写着不占招。咒操比对手高的时候，每高一级挨打轻2.5%，最多两成。</p><h2>咒效</h2><p>咒效管伤害。灌进去同样多的咒力，咒效越高打出来越重，花的咒力不会变多。咒效比对手高的时候，每高一级出手再重2.5%，最多两成。</p><h2>无下限</h2><p>不可侵会拦截普通攻击。开启时支付一次咒力，每轮再支付维持费用，咒力不足时解除。术式熔断期间暂停。</p><p>领域必中、展延近战、破术攻击和完成适应后的攻击可以穿透。开领域后的普通攻击依旧会被拦截。</p><p>会无下限的人还能把苍附在拳头上。它不占出招，附一次管到打完，空手的拳脚和黑闪都重五成，打中以后对手被扯得站不稳，下一招轻${Math.round((1 - DRAG) * 100)}%。术式熔断的时候会散掉，恢复以后自己裹回来。</p><p>中了无量空处的人到下一轮结束都动不了，同一场里再中就只定得住当轮。简易领域、落花之情、弥虚葛笼和领域展延都能挡，自己也开领域、对抗赢了也能挡。</p>${hasArt(c, 'shadow') ? `<h2>十种影法术</h2><p>一开始只有玉犬听你的，平时可以选调伏，按顺序一只一只打。打赢了它就归你，还有力气可以接着打下一只，打输了它钻回影子里，下次重新来过。只有魔虚罗输了可能会死。</p><p>已调伏的式神默认待命。点式神可指定招式，或单独开启自动出招。点近战招会自动靠近，第二次走位花1点。贯牛会先找直线起点，冲锋本身不另扣点。叫一只要花一大笔咒力，叫出来以后就不用再花了，所以叫几只、先叫谁要看你剩多少咒力。场上最多站四只，站满了再叫就把血少的那只换下来，换下来的还能再叫，被打散的这一场就叫不出来了。嵌合暗翳庭开着的时候例外，已经在场的、被打散的都能再叫一只，魔虚罗也一样，领域散了以后多出来的那些还留在场上。未调伏的魔虚罗出场先把你拍到场边，可能致命，之后才会攻击对手。满象喷水和不知井底所需的式神被打散或用于嵌合后，相关招式暂时不可用。</p><h2>式神的特性</h2>${SHIKI.map(q => { const ok = tamedOf(c).includes(q.id) || q.fuse?.every(x => tamedOf(c).includes(x)); return `<p${ok ? '' : ' style="opacity:.5"'}><b>${q.n}</b>　${q.tr}${ok ? '' : q.fuse ? '，四种式神到齐才叫得出来' : '，还没调伏'}<br>${q.job}。</p>`; }).join('')}` : ''}<p>数值是招式威力乘上出手的人有多强。拳脚看体质和体术，术式主要看咒强和咒效，咒具只看体质，再乘上它自己藏着的倍数，等级、类型和分量越好，倍数越高。血量看实力和体质。</p><div></div><h2>领域</h2><p>领域开两轮，每轮打完必中一次，开着的时候术式多四分之一。两个领域撞上就转盘分胜负，规矩写在领域对抗那一段。领域自己散掉之后术式也会熔断一轮。身上有两个术式的人，各自的领域都能开，想用哪个就去哪一页找。简易领域、落花之情、弥虚葛笼和领域展延能挡住必中。</p>${mine}<details><summary>同一招在不同对手手里</summary><div><table><tr><th></th>${lv.map(l => `<th>${l[0]}</th>`).join('')}</tr>${K.map(k => `<tr><th>${k[0]}</th>${lv.map(l => `<td>${Math.round(k[1] * worth(l[1]))}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
+  return beast + belly + film + `<h2>战斗怎么打</h2><p>战斗里没有转盘，每一招都由你自己挑，按住一张招式牌能看它的说明。招式的数值是多少，对手就掉多少血。对手下一招要放什么、往哪里走，上面都提前写着。你挪了地方，叫了式神，把人捆住，他都会改主意。谁快倒了他就先打谁，自己血少了也会治伤。碰运气的只有黑闪、领域对抗、砍在咒灵身上的退魔之剑、咒具会不会破损，还有防御咒具能不能替你躲开。</p><p>对面可能不止一个人，点地图上哪一个，就打哪一个。先点「看范围」再点招式，青色的格子是你打得到的，红色的格子是他要打的。标着「群」的招，范围里的人全挨打。陨落下来的时候谁还站在那里，谁就挨砸。领域谁都跑不掉。</p><p>队友会自己出招，式神等着你发话。点谁的头像就轮到动谁，每个人每一轮头一次走路不花行动点，能走一到三格，看体质。金色的格子是再走一次，要花1点行动点，走剩下的步数，最少也能走一格。标着「敌」的是他待会儿要站的地方，标着「近」的是你贴上去打要站的地方。行动点用完，或者你自己点了结束，就轮到对手出手。叫式神守在原地，它就不会自己跟上去。倒下的队友可以用反转外放拉起来。</p><h2>招式分三类</h2><p>按住一张招式牌，能看到它归在哪一类。咒招靠咒力和术式打出来，体招靠身子骨和手里的兵器打出来，混合招是把咒力或者术式裹在拳脚兵器上，比如黑闪、迳庭拳和领域展延。开了苍·附拳以后，空手的拳脚也算混合招。</p><p>天与咒缚只加重补给的那一头。补咒力的人，咒招重七成五，叫出来的式神也一样，混合招重37.5%。补肉体的人招招都是体招，全都重五成，身上没有咒力，对手察觉不到，所以每一场都先动手，每一轮头一下挨打还轻三成。</p>${hasArt(c, 'shrine') ? '<h2>御厨子</h2><p>开不能凭空放。先用解和捌都砍中同一个人，才算把他调理好了，这时候才能对他咏唱开，用过一次就得重新调理。伏魔御厨子展开以后，领域里的人全都算调理好了，开也能一次烧到所有人。宿傩用开也守这条规矩。</p>' : ''}<h2>新宿的宿傩</h2><p>新宿的宿傩要打两遍。先是借着伏黑惠身体的十影宿傩，打倒以后他换回四条手臂的原身，满血接着打。</p><p>十影宿傩把法阵戴在自己头上，从第二轮起叫出魔虚罗，法阵就换到魔虚罗头上。谁戴着法阵，谁挨过的招再打就没那么疼。魔虚罗活着，原身就还能用十种影法术；魔虚罗一倒，十种影法术也跟着没了。</p><p>原身每一轮多出一招，斩断世界的斩击什么减伤和护具都挡不住。他们三个一下最多掉${Math.round(MAKO.lid * 100)}%的血，神兵解放能打掉${Math.round(MAKO.lid * 200)}%。</p><p>连着用同一招会被看穿，每多用一次少两成。压箱底的招要隔两招才能再放。从第七轮起双方都打红了眼，一轮比一轮重。</p><h2>黑闪</h2><p>拳脚和咒具每打中一下，都有小概率打出黑闪。伤害是平时的${SPARK}倍，咒力回${SPARK_CE * 100}%，血回${SPARK_HP * 100}%，下一招再重三成。${flashRate(c) ? `你现在每一下有${rateS(flashRate(c))}。` : c.heaven?.id === 'zero' ? '你身上没有咒力，打不出来。' : '你现在还打不出来，体术要到准二级，咒强要到三级。'}体术每高一级多0.5%，练成过黑闪再多4%，这一战里打出过一次以后更容易再打出来。</p><p>想稳稳打出来就用黑闪那张牌，练成过的人先打中两下，没练成的先打中四下，拳脚和咒具都算。身上带着咒具的话，咒具那一页也有一张黑闪，用的是你刚用过的那件，它的特性照样生效。原著里打出过黑闪的那几个人，当你的对手和队友时也打得出来。</p><h2>领域对抗</h2><p>两边的领域撞在一起，就停下来转一次盘。胜算看双方的咒强和咒效，两项各占一半，谁高谁的格子大。赢的那一方留下领域，输的那一方术式熔断，平手就两边一起熔断。</p><div><table><tr><th>两项平均</th><th>你赢</th><th>平手</th><th>对方赢</th></tr>${[-3, -1, 0, 1, 3].map(d => { const q = clashOdds(d, 0); return `<tr><th>${d ? `你${d > 0 ? '高' : '低'}${Math.abs(d)}级` : '一样'}</th>${['win', 'tie', 'lose'].map(k => `<td>${Math.round(q[k] * 100)}%</td>`).join('')}</tr>`; }).join('')}</table></div><p>会超级结界术，算你高出两级多。不用结界封闭的开放领域算高出一级多。开领域的时候灌1.5倍咒力也算一级多，灌2倍算两级多。宿傩和羂索这两样都会。</p><h2>咒操</h2><p>咒操管消耗。咒操越高，放同样一招花的咒力越少，撑无下限省得更多。咒操够高还能一心多用，一轮里放过一个术式以后，再放别的术式不占出招，咒力只要六成，标特每轮一次，超特两次，超特+2三次，能这样放的招式牌会亮起来，写着不占招。咒操比对手高的时候，每高一级挨打轻2.5%，最多两成。</p><h2>咒效</h2><p>咒效管伤害。灌进去同样多的咒力，咒效越高打出来越重，花的咒力不会变多。咒效比对手高的时候，每高一级出手再重2.5%，最多两成。</p><h2>无下限</h2><p>不可侵会拦截普通攻击。开启时支付一次咒力，每轮再支付维持费用，咒力不足时解除。术式熔断期间暂停。</p><p>领域必中、展延近战、破术攻击和完成适应后的攻击可以穿透。开领域后的普通攻击依旧会被拦截。</p><p>会无下限的人还能把苍附在拳头上。它不占出招，附一次管到打完，空手的拳脚和黑闪都重五成，打中以后对手被扯得站不稳，下一招轻${Math.round((1 - DRAG) * 100)}%。术式熔断的时候会散掉，恢复以后自己裹回来。</p><p>中了无量空处的人到下一轮结束都动不了，同一场里再中就只定得住当轮。简易领域、落花之情、弥虚葛笼和领域展延都能挡，自己也开领域、对抗赢了也能挡。</p>${hasArt(c, 'shadow') ? `<h2>十种影法术</h2><p>一开始只有玉犬听你的，平时可以选调伏，按顺序一只一只打。打赢了它就归你，还有力气可以接着打下一只，打输了它钻回影子里，下次重新来过。只有魔虚罗输了可能会死。</p><p>已调伏的式神默认待命。点式神可指定招式，或单独开启自动出招。点近战招会自动靠近，第二次走位花1点。贯牛会先找直线起点，冲锋本身不另扣点。叫一只要花一大笔咒力，叫出来以后就不用再花了，所以叫几只、先叫谁要看你剩多少咒力。场上最多站四只，站满了再叫就把血少的那只换下来，换下来的还能再叫，被打散的这一场就叫不出来了。嵌合暗翳庭开着的时候例外，已经在场的、被打散的都能再叫一只，魔虚罗也一样，领域散了以后多出来的那些还留在场上。未调伏的魔虚罗出场先把你拍到场边，可能致命，之后才会攻击对手。满象喷水和不知井底所需的式神被打散或用于嵌合后，相关招式暂时不可用。</p><h2>式神的特性</h2>${SHIKI.map(q => { const ok = tamedOf(c).includes(q.id) || q.fuse?.every(x => tamedOf(c).includes(x)); return `<p${ok ? '' : ' style="opacity:.5"'}><b>${q.n}</b>　${q.tr}${ok ? '' : q.fuse ? '，四种式神到齐才叫得出来' : '，还没调伏'}<br>${q.job}。</p>`; }).join('')}` : ''}<p>数值是招式威力乘上出手的人有多强。拳脚看体质和体术，术式主要看咒强和咒效，咒具只看体质，再乘上它自己藏着的倍数，等级、类型和分量越好，倍数越高。血量看实力和体质。</p><div></div><h2>领域</h2><p>领域开两轮，每轮打完必中一次，开着的时候术式多四分之一。两个领域撞上就转盘分胜负，规矩写在领域对抗那一段。领域自己散掉之后术式也会熔断一轮。身上有两个术式的人，各自的领域都能开，想用哪个就去哪一页找。简易领域、落花之情、弥虚葛笼和领域展延能挡住必中。</p>${mine}<details><summary>同一招在不同对手手里</summary><div><table><tr><th></th>${lv.map(l => `<th>${l[0]}</th>`).join('')}</tr>${K.map(k => `<tr><th>${k[0]}</th>${lv.map(l => `<td>${Math.round(k[1] * worth(l[1]))}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
 }
 // 六边形点开以后：大图，挑一个人放在一起比，再往下是每一项眼下什么水平、打起来管什么用
 let versus = '';
@@ -2638,7 +2638,8 @@ $('pick').onclick = e => {
 $('pick').onpointerdown = e => {
   held = 0; clearTimeout(hold); const b = e.target.closest('.deck [data-i]'); if (!b || phase !== 'pick') return;
   hold = setTimeout(() => { const raw = now.step.pick[b.dataset.i], extra = raw.ap?.boost ? deck.ritual||0 : 0;
-    const o = extra ? {...raw,n:raw.chantBlue&&extra>=2?'苍·最大输出':raw.n,val:raw.ap.values[extra],tip:raw.tip.replace(/^行动点 \d+/, '行动点 '+(raw.ap.cost+extra)+' · '+AP_RITUAL[extra])} : raw; held = 1; b.classList.add('peek'); say([{ t: o.n + (o.val ? `，数值${o.val}` : '') + (o.cost ? `，要${o.cost}咒力` : '') + (o.off ? `，现在${o.off}` : '') + '。' }, o.trick && { t: o.trick + '。', k: 'up' }, o.next && { t: '往上练，' + o.next + '。', k: 'flag' }, { t: [o.volt, o.tip].filter(Boolean).join('。') + '。' }].filter(Boolean)); }, 320);
+    const o = extra ? {...raw,n:raw.chantBlue&&extra>=2?'苍·最大输出':raw.n,val:raw.ap.values[extra]} : raw, [does, reach, mind] = o.tips || [o.tip]; held = 1; b.classList.add('peek');
+    say([{ t: [o.n + (o.val ? `，数值${o.val}` : ''), [o.cost && `要${o.cost}咒力`, o.ap?.cost !== undefined && `${o.ap.cost + extra}点行动点`].filter(Boolean).join('、'), extra && `用${AP_RITUAL[extra]}放`, o.off && `现在${o.off}`].filter(Boolean).join('，') + '。' }, does && { t: does + '。', k: 'up' }, reach && { t: reach + '。' }, (o.volt || mind) && { t: [o.volt, mind].filter(Boolean).join('。') + '。' }, o.next && { t: '往上练，' + o.next + '。', k: 'flag' }].filter(Boolean)); }, 320);
 };
 $('pick').onpointerup = $('pick').onpointercancel = $('pick').onpointerleave = () => { clearTimeout(hold); $('pick').querySelector('.peek')?.classList.remove('peek'); };
 $('pick').oncontextmenu = e => { if (e.target.closest('.deck')) e.preventDefault(); };

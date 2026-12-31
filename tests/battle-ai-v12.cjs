@@ -197,10 +197,10 @@ test('手动走位后仍能直撞，预览与落点、伤害一致',()=>{
 test('贯牛一键对位后直撞，禁止越过障碍和束缚',()=>{
  const {K,f,u}=duel();const p=K.recruit('k_ox');p.cell=12;f.cell=0;u.cell=10;f.pals=[p];f.q.unshift('p0');
  const ox=()=>petOrders(K,f).find(a=>a.n==='直撞');
- p.pinUntil=f.r;assert.match(ox().off,/束缚/);delete p.pinUntil;
+ p.pinUntil=f.r;assert.match(ox().off,/捆住/);delete p.pinUntil;
  const preview=ox(),before=f.ap;assert(preview.setup!=null);assert(preview.line.length);
  commandPet(K,f,preview.id,[]);assert.equal(p.cell,preview.step);assert.equal(f.ap,before);
- assert.equal(ox().off,'本轮已出手');
+ assert.equal(ox().off,'这一轮出过手了');
 });
 test('玉犬第二次走位随指令结算，扣一点后确实咬到目标',()=>{
  const {c,K,f,u}=duel();const p=K.recruit('k_dog');p.cell=7;f.cell=0;u.cell=16;f.pals=[p];f.q.unshift('p0');

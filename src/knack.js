@@ -25,7 +25,7 @@ for (const [k, t] of Object.entries({ far: 'out', near: 'fight', first: 'fight',
 // 眼下这一档是多少。S 是六维，k 是哪样机关，b 是表里写的数，i 是这样机关的第几项
 const atStep = (S, k, b, i = 0) => { const g = STAGES[k]?.[i]; return g ? g[1](b)[stepOf(S?.[g[0]])] : b; }, swingV = (S, k, b) => Array.isArray(b) ? [b[0], atStep(S, k, b)] : atStep(S, k, b);
 // 再往上一档变成什么样，只写真有变化的
-function growNext(S, q) { const L = []; for (const k in q) (STAGES[k] || []).forEach(([w, f, say]) => { const v = f(q[k]), t = stepOf(S?.[w]); let n = t + 1; while (n < 4 && String(v[n]) === String(v[t])) n++; if (n < 4 && say(v[n])) L.push(`${WHICH[w]}到${TIER[STEPS[n - 1]]}${say(v[n])}`); }); return L; }
+function growNext(S, q) { const L = []; for (const k in q) (STAGES[k] || []).forEach(([w, f, say]) => { const v = f(q[k]), t = stepOf(S?.[w]); let n = t + 1; while (n < 4 && String(v[n]) === String(v[t])) n++; if (n < 4 && say(v[n])) L.push(`${WHICH[w]}到${TIER[STEPS[n - 1]]}，${say(v[n])}`); }); return L; }
 // 六维涨过一档的时候，说一声哪几招变了样
 function growNews(c, w, a, b) { const x = stepOf(a), y = stepOf(b); if (x >= y || !c.art) return ''; const L = []; for (const art of [c.art.id, ...(c.arts || [])]) for (const [n, , , need] of MOVES[art] || []) { if (need && !owns(c, need)) continue; const q = KNACK[n]; for (const k in q) for (const [s, f, say] of STAGES[k] || []) { const v = f(q[k]); if (s === w && String(v[x]) !== String(v[y]) && say(v[y])) { L.push(n + say(v[y])); break; } } } return L.length ? `招也跟着变了，${[...new Set(L)].slice(0, 4).join('，')}` : ''; }
 
@@ -118,7 +118,7 @@ const KNACK_SAY = {
   bounce: [(b, G) => `打完在两格之内的人中间弹${two(G())}下，每下有${breakOf(G(1))}，没有别人就弹回来轻轻再打他`, '弹到别人身上'], collide: [(b, G) => `把他撞在两格之内的同伴、场边或者墙上，多掉${breakOf(G())}`, '撞人撞墙'],
   hop: [(b, G) => `放完顺势退开${two(G())}格`, '打完就退'], dash: [(b, G) => '放完落在他跟前' + (G() > 1 ? `，下一招重${breakOf(G() - 1)}` : ''), '冲到他跟前'], behind: [(b, G) => '放完落在他身后' + (G() > 1 ? `，下一招重${breakOf(G() - 1)}` : ''), '绕到他身后'], swap: [(b, G) => `跟他换位置${G() ? '' : '，隔两格以内才换得成'}，能把他换到红圈里或者你铺的东西上${G() > 1 ? '，他下一招轻两成' : ''}${G() > 2 ? '，换完当场回一点行动点' : ''}`, '跟他换位置'],
   flee: [(b, G) => `把他震退${two(G())}格`, '震退'], gather: [(b, G) => `把他${two(G())}格之内的同伴都扯到他身边`, '聚到一堆'], float: [(b, G) => `他浮在半空，${G() > 1 ? '两招之内' : '下一招'}用不出近身的，同一个人隔三轮才能再来`, '浮空禁近身'], blind: [(b, G) => `他看不清，${G() > 1 ? `往后${two(G())}回` : '下一回'}隔着两格以上打你会落空，同一个人隔三轮才能再来`, '蒙他的眼'],
-  hull: [(b, G) => `身上多一层护盾，挡掉最大生命的${breakOf(G())}，管到下一轮结束`, '护盾'], sting: [() => '打在护盾上的人会中毒', ''], riposte: [(b, G) => `到下一轮结束，打你的人${G(1) > 1 ? `先挨一下，管${two(G(1))}回` : '头一个先挨一下'}，那一下有一招的${breakOf(G())}`, '谁打先挨一下'], brew: [(b, G) => `下一回挨的打有多重，你再下一招就多打它的${breakOf(G())}`, '存下这一下'],
+  hull: [(b, G) => `身上多一层护盾，挡得掉你满血时候的${breakOf(G())}，管到下一轮结束`, '护盾'], sting: [() => '打在护盾上的人会中毒', ''], riposte: [(b, G) => `到下一轮结束，打你的人${G(1) > 1 ? `先挨一下，管${two(G(1))}回` : '头一个先挨一下'}，那一下有一招的${breakOf(G())}`, '谁打先挨一下'], brew: [(b, G) => `下一回挨的打有多重，你再下一招就多打它的${breakOf(G())}`, '存下这一下'],
   cdback: [(b, G) => `自己别的招冷却都少${two(G())}招`, '别的招更快'], bank: [(b, G) => `这一轮收手的时候，没用完的行动点最多能留${G()}点到下一轮`, '攒行动点'], feast: [(b, G) => `场上的队友马上各多出一招，没有队友就下一轮多1点行动点${G() ? `，自己强攻${two(G())}轮` : ''}`, '队友再出一招'], kill: [(b, G) => `用它打倒人，当场回${G()}点行动点`, ''],
   turf: [(b, G) => `在地上留下${b[2] || TURF[b[0]].n}，铺${SIZE[G()]}，留${two(G(1))}轮，${TURF[b[0]].d}`, '留下痕迹'], mine: [(b, G) => `在他往你这边来的路上埋${two(G())}个${b[1]}，踩上去就炸`, '埋雷'],
   detonate: [(b, G) => `埋下去的东西全部引爆，${two(G())}格之内的人都挨炸`, '引爆埋的东西'], wall: [(b, G) => `立起${two(G())}格${b[1]}，立${two(G(1))}轮，谁都走不过去，躲在后面挨远处的打只有一半`, '立墙'],
