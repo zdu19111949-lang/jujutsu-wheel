@@ -12,7 +12,7 @@ const landCells = (f, k) => Object.keys(f.land || {}).filter(i => f.land[i] === 
 function qiLay(c, f, e) {
   const Q = QI[e.qi]; if (!Q) { if (c.st.rd && c.st.hard) { f.hard = 1; for (const u of f.foes) { u.hpM = Math.round(u.hpM * 1.3); u.hp = u.hpM; u.F += .8; } } return f; } Object.assign(f, { qi: e.qi, rows: Q.rows || 6, qs: { ...(e.qs || {}) }, hard: c.st.hard || 0, back: 3 }); layBoard(f);
   f.land = { ...(typeof Q.land === 'function' ? Q.land(f, c) : Q.land) }; f.kids = (typeof Q.kids === 'function' ? Q.kids(f, c) : Q.kids || []).map(k => ({ hp: 1, hpM: 1, nm: WHO[k.id]?.n || k.nm, ...k }));
-  f.mine = c.power; if (Q.foe) f.foes.forEach(u => u.m = 1); f.cell = Q.me; f.foes.forEach((u, i) => { u.cell = Q.stand?.[i] ?? u.cell; }); f.pals.forEach((u, i) => { u.cell = Q.pal?.[i] ?? u.cell; }); Q.open?.(f, c); settleCells(f); return f;
+  f.mine = c.power; if (Q.foe) f.foes.forEach(u => u.m = 1); f.cell = Q.me; f.foes.forEach((u, i) => { u.cell = Q.stand?.[i] ?? u.cell; }); f.pals.forEach((u, i) => { u.cell = Q.pal?.[i] ?? u.cell; }); Q.open?.(f, c); f.sky = e.sky?.length ? 1 : 0; for (const u of f.pals) if (e.sky?.includes(u.id)) { u.sky = 1; u.keep = u.hp; u.hp = 0; u.off = 1; } settleCells(f); return f;
 }
 // 直线上有没有东西挡着
 function sightLine(f, a, b) {
@@ -39,6 +39,12 @@ function qiDo(K, f, id, log) {
   // 当场要转一回盘的：先把话说出来，停下来转，转完接着走 done
   if (o.spin && K.spin) { const L = o.spin(f).filter(q => q.k > 0); f.ask = { k: 'qi', id, cell, t: o.ask || o.n, L }; if (log) log.push({ ...e, d: o.d, pend: 1, s: mark(f) }); return 2; }
   if (o.spin) { const L = o.spin(f).filter(q => q.k > 0), b = L.reduce((a, q) => q.k > a.k ? q : a); e.d = o.done(K, f, b.id, x, hits, e, cell) || o.d; if (log) log.push({ ...e, s: mark(f) }); return apFinish(K, f, log, false); } e.d = o.run(K, f, cell, x, hits, e) || o.d || ''; if (log) log.push({ ...e, s: mark(f) }); return apFinish(K, f, log, false);
+}
+// 救下来的人赶不赶得到：第三轮、第五轮对手动手以前转一回
+function skyStake(K, f) { if (!f.sky || f.r < 3 || f.skyN > (f.r < 5 ? 0 : 1)) return null; const L = f.pals.filter(u => u.sky && u.off); if (!L.length) return null; return { t: '谁赶来了', n: '有人来了', d: '街那头传过来一阵脚步声', k: 'ward', L: slots([...L.map(u => ({ id: 'sky_' + u.id, n: u.nm, k: Math.min(4, Math.floor(9 / L.length)), t: 12 })), { id: 'sky_', n: '还没有人来', k: Math.max(3, 12 - L.length * Math.min(4, Math.floor(9 / L.length))), t: 4, rest: 1 }]) }; }
+function skyLand(K, f, got, log) {
+  f.skyN = (f.skyN || 0) + 1; f.fate = ''; const id = got.slice(4), i = f.pals.findIndex(u => u.id === id && u.off); if (i < 0) { if (log) log.push({ by: '', k: 'note', n: '', t: 4, x: [], hits: [], pop: [], d: '脚步声从街口过去了，是一个跑着躲雪的人。', s: mark(f) }); return; }
+  const u = f.pals[i], no = taken(f), cell = [...adjacentTiles(f.cell), ...battleTiles.slice().reverse()].find(q => !no.has(q) && !rockAt(f, q)); u.off = 0; u.hp = u.keep ?? u.hpM; u.cell = cell ?? u.cell; if (log) log.push({ by: 'pal', i, n: '赶来了', d: COMING[id], k: 'ward', t: 12, x: [], hits: [], pop: [], s: mark(f) });
 }
 // 盘停了，照停下的那一格往下走
 function qiSpun(K, f, a, got, log) {

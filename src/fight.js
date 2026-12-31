@@ -2114,7 +2114,7 @@ function stake(K, f, s, log) {
   if (s === 'w') { const w = f.wild; if (!(w?.hp > 0) || !foesUp(f).length) return 0; const {t,o}=wildPlan(K,f); return wildBane(K, f, t, o) && wildHit(K, f, t, o) ? wait({ k: 'bane', on: t.me ? '你' : t.p !== undefined ? f.pals[t.p].nm : f.foes[t.i].nm }, raise({ by: 'wild' })) : 0; }
   if (s[0] === 'p') { const i = +s.slice(1), p = f.pals[i]; if (!palOk(f, i) || !p.learn || !foesUp(f).length) return 0; retarget(f); const o = palPick(K, f, p), L = o.n === EXOR && !palStride(f,p,aimAt(f),o)?.wait ? aims(K, f, o,p,palStride(f,p,aimAt(f),o)?.cell).filter(j => isFiend(f.foes[j].id) && !palStop(f, p, o, f.foes[j])) : []; return L.length ? wait({ k: 'bane', on: listOf(L.map(j => f.foes[j].nm)) }, raise({ by: 'pal', i })) : 0; }
   const [a, b] = s.slice(1).split('>'), i = +a, u = f.foes[i]; if (!(u.hp > 0)) return 0;
-  if (f.qi && qiOf(f).foe) { const z = qiOf(f).stake?.(K, f, i); return z ? wait({ k: 'qi', i, t: z.t, L: z.L, say: z.say }, { by: 'foe', i, n: z.n, d: z.d, k: z.k || 'hit', t: 12 }) : 0; }
+  if (f.qi && qiOf(f).foe) { const z = skyStake(K, f) || qiOf(f).stake?.(K, f, i); return z ? wait({ k: 'qi', i, t: z.t, L: z.L, say: z.say }, { by: 'foe', i, n: z.n, d: z.d, k: z.k || 'hit', t: 12 }) : 0; }
   const {o,to,step}=enemyDecision(K,f,i,b),p=to==='w'?f.wild:f.pals[to];
   if (o.dom && f.dom) return wait({ k: 'clash', i }, { by: 'foe', i, n: o.n, d: o.d, k: 'dom', t: o.t }, i);
   if (o.n !== EXOR || approachPlan(f,u,p||f,o)?.wait) return 0; const zone=hostileArea(f,i,o,to,step), L = [...(zone.hit.includes(f) && !submerged(f) && K.curse && onMe(K, f, i, o) ? ['你'] : []), ...zone.hit.filter(q=>q!==f&&isFiend(q.id)).map(q => q.nm)];
@@ -2145,6 +2145,7 @@ function flow(K, f, log) {
       const j=parseInt(s.slice(1),10);
       patchUp(K,f,j,log);foeVow(K,f,j,log);
     }
+    if (f.sky && String(f.fate || '').startsWith('sky_')) skyLand(K, f, f.fate, log);
     if (K.spin && !f.fate && stake(K, f, s, log)) return 2;
     let wildTrace;
     if(K.forecast&&f.wild?.hp>0&&(s==='x'||s==='w')){

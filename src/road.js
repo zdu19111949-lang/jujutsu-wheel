@@ -59,7 +59,11 @@ function rdStep(c, n, big) {
   const R = rdOf(c), W = wOf(c); rdSay(c, n.d); if (!big) { if (n.set) { const s = setOf_(W, n.set); if (Object.keys(s).some(k => k in W0 && W[k] !== s[k])) W.far++; worldSet(W, n.set, R.day); } worldLie(W, n.lie); worldKnow(W, n.know); n.f?.(W, c); } if (n.tell) worldTell(W, n.tell); if (n.days) R.extra += n.days; if (n.up) rdGain(c, n.up); if (n.hurt) c.st.hurt = 1; if (n.heal) c.st.hurt = 0; if (n.wake === 1 && RD_ANY.wake) R.q.push('~wake');
   if (n.end) return rdEnd(c, n.end);
   if (n.out && typeof n.out === 'string') return rdLand(c, n.out);
-  if (n.fight) { R.ph = 'fought'; const e0 = txt(n.fight, c), e = { ...e0, ally: (e0.ally || []).filter(id => !W.dead[id] && !['dead', 'sealed', 'sukuna', 'down', 'none'].includes(W[id])) }; rdSay(c, e.say); doEvent(c, { id: 'rd_' + R.at.join('_') + R.stage, n: e.n || PLOT[R.big]?.n || '', kill: 1, road: 1, d: '', ...(R.at[0][0] === '@' ? { big: 1, mates: 3 } : {}), ...e }); if (c.st.fight && R.hp) c.st.fight.hp = Math.max(1, Math.round(c.st.fight.hpM * Math.min(1, R.hp + .25))); return; }
+  if (n.fight) { R.ph = 'fought'; const e0 = txt(n.fight, c), e = { ...e0, ally: (e0.ally || []).filter(id => !W.dead[id] && !['dead', 'sealed', 'sukuna', 'down', 'none'].includes(W[id])) }; if (PLOT[R.big]?.last && R.at[0][0] === '@' && !e.solo) {
+      const foes = (e.foe || []).concat(e.gang || []).map(k => FOE[k]?.who), L = cameTo(c, [...e.ally, ...foes]).slice(0, 5 - Math.min(3, e.ally.length)); e.ally = e.ally.slice(0, 3);
+      if (L.length) { e.sky = e.qi ? L : []; e.mates = e.ally.length + L.length; e.ally = [...e.ally, ...L]; if (!e.qi) for (const id of L) rdSay(c, COMING[id]); }
+    }
+    rdSay(c, e.say); doEvent(c, { id: 'rd_' + R.at.join('_') + R.stage, n: e.n || PLOT[R.big]?.n || '', kill: 1, road: 1, d: '', ...(R.at[0][0] === '@' ? { big: 1, mates: 3 } : {}), ...e }); if (c.st.fight && R.hp) c.st.fight.hp = Math.max(1, Math.round(c.st.fight.hpM * Math.min(1, R.hp + .25))); return; }
   R.ph = n.pan ? 'pan' : n.pick ? 'ask' : 'next';
 }
 // 大事出了这个结果：先改世界，再说话
@@ -73,6 +77,22 @@ function rdAfter(c, p, o, of) {
 // 本事怎么涨：没人知道的事涨一级，有人说出去的涨两到三级，名气跟着涨
 function rdGain(c, [stats, n, loud]) { const W = wOf(c), L = (stats === '*' ? ['body', 'out', 'ctl', 'cap', 'eff', 'fight'] : stats.split(' ')).filter(k => canUp(c, k)); if (L.length) apply(c, { [L[Math.floor(tick(c, 'up', R0(c)) * L.length)]]: n }); if (loud) { W.fame += loud; note(c, loud > 1 ? '这件事很多人都在传，你的名气大了不少。' : '这件事传了出去，你的名气大了一点。', 'up'); } }
 const R0 = c => rdOf(c).at.join() + c.st.ch[c.st.ch.length - 1].p.length;
+
+/* ---------- 你救下来的人 ---------- */
+// 原作里活不到 12 月 24 日的人，这一局还活着的，新宿决战打到第三轮、第五轮会赶过来。赶不赶得到转一回盘
+const COMING = {
+  haibara: '灰原雄从地铁口跑上来，跑得一瘸一拐，手里还拎着一袋饭团。他说对不起我来晚了，站到了你旁边。',
+  nanami: '七海建人踩着倒下来的招牌走过来，看了一眼手表，把领带一圈一圈缠到手上，说下班之前把这个收拾完。',
+  junpei: '一只半透明的大水母从楼顶上飘下来，吉野顺平抱着它的触手，头发还是盖着半边脸。他喊你的名字，喊得比谁都响。',
+  mecha: '天上落下来一台比公交车还高的咒骸，把马路砸出一个大坑。喇叭里与幸吉咳了一声，叫三轮霞往后站。',
+  yaga: '一辆货车冲进路口，夜蛾正道把车厢门一拉，十几只咒骸排着队往下跳，最小的那只还戴着手套。',
+  toji: '伏黑甚尔从对面楼顶上跳下来，落地一点声音都没有。他把刀往肩膀上一扛，问你，这单谁给钱。',
+  geto: '一条白龙从云里钻下来，夏油杰从龙背上跨到地上，拍了拍袖子上的雪，跟你说，这么大的场面，怎么不叫我。',
+  naobito: '禅院直毗人一眨眼从街那头到了你跟前，手里的酒葫芦一滴都没有洒。他打了个嗝，说年纪大了，跑慢了。',
+  mai: '身后响了一枪，禅院真依趴在天桥上换子弹，冲你喊，看什么看，打你的。',
+  yuki: '九十九由基骑着摩托从台阶上飞下来，车还没有停稳人就下来了，她把头盔往后一扔，问对面喜欢什么样的女人。',
+};
+const cameTo = (c, no) => { const W = wOf(c); return Object.keys(COMING).filter(id => !no.includes(id) && !W.dead[id] && (id === 'geto' ? ['stay', 'hide'] : ['live']).includes(W[id])).sort((a, b) => tick(c, 'come', b) - tick(c, 'come', a)); };
 
 /* ---------- 日历 ---------- */
 // 接下来是哪一天的哪件事。玩家够不着的就在别处发生，传得到他耳朵里的说一句，接着往下找
