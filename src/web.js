@@ -131,7 +131,7 @@ function netCase(c, e, tried) {
   if (id === 'gojo') { if (evWon(c, 's11')) return ['no']; return [go(evTook(c, 's11') ? .5 : 0)]; }
   if (id === 'awake') { if (flagged(c, 'host')) return null; if (evTook(c, 's8') || evTook(c, 's14') || ['toge', 'girls2', 'jogo', 'haruta'].some(k => tried.has(k))) return ['no', '']; return [go()]; }
   if (id === 'ino') return evTook(c, 's1') || lifeOk(c, 'toji') ? null : [go()];
-  if (id === 'touch') { if (B) return null; const run = netR(c, 'mahito') === 'ok'; return [netR(c, 'kbody') === 'no' && !run ? 'no' : run && netRoll(c) < .45 ? 'no' : 'ok', '']; }
+  if (id === 'touch') { if (B) return null; if (jarHas(c.jar, 'mahito')) return ['ok', '羂索在涩谷找了真人一整夜，没有找到。']; const run = netR(c, 'mahito') === 'ok'; return [netR(c, 'kbody') === 'no' && !run ? 'no' : run && netRoll(c) < .45 ? 'no' : 'ok', '']; }
   if (id === 'hunt') return B || netR(c, 'gojo') !== 'ok' ? null : evWon(c, 's7') ? ['no', ''] : [go()];
   if (id === 'game') return null;
   if (id === 'higu') return netHalf(c) || evWon(c, 'c1') ? null : [go()];

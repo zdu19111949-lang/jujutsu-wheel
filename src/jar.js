@@ -110,6 +110,8 @@ function jarMoves(c, base, put) {
 const newCurse = (id, H) => { const hpM = Math.round(jarHp(id) * H / HP * CURSE_HP); return { id: 'j_' + id, jar: id, nm: jarName(id), lv: fpow(FOE[id]), p: CURSE_P, hpM, hp: hpM, last: '', cd: {}, slit: 0, off: 0, bodyTier: FOE[id].v[0], autoAct: true }; }, CURSE_P = 1.9, CURSE_HP = .6;
 // 肚子里存得越多，咒灵群放出来的也越多，攒到四百只最多重五成
 const JAR_FULL = 400, swarmUp = f => 1 + .5 * Math.min(1, jarCount(jarFree(f)) / JAR_FULL);
+// 有名有姓的进了你的肚子，别人就救不了他，也杀不了他了
+for (const F of LIVES) if (['mahito', 'jogo', 'hanami', 'dagon'].includes(F.who)) { const was = F.if; F.if = c => !jarHas(c.jar, F.who) && (!was || was(c)); }
 // 点名要哪一只、挑了哪些去拧漩涡，都是挑完才有的招：js:种类，uz:种类*几只+种类*几只
 function jarOnK(K, id, f) {
   const [k, s] = [id.slice(0, 3), id.slice(3)];
@@ -127,7 +129,7 @@ function jarSpend(K, f, E, x) {
 // 从最弱的挑起，挑到总血量的几成为止
 function jarPart(all, share) { const E = {}; let left = jarSum(all) * share; for (const id of jarAll()) { const n = Math.min(all[id] || 0, Math.floor(left / jarHp(id))); if (n > 0) { E[id] = n; left -= n * jarHp(id); } } return E; }
 // 一口气打空之前，留三只最能打的往外放，再留十只撑场面
-function jarSpare(all) {
+function jarRest(all) {
   const J = { ...all }, hold = (L, k) => { for (const id of L) { const n = Math.min(k, J[id] || 0); if (n) { J[id] -= n; k -= n; } if (!J[id]) delete J[id]; } }; hold(jarAll().filter(id => foeGrade(id) > 4).reverse(), 3); hold(jarAll(), 10); return J;
 }
 // 替你出招的时候：收得下来的先收，难打的仗放几只出去，漩涡留着收尾
@@ -135,7 +137,7 @@ function jarAdvise(K, f) {
   const J = K.jar; if (!J || f.burn || f.kill === 0) return; const A = foesUp(f), g = K.mine.find(o => o.gulp), out = K.mine.find(o => o.jarOut), uz = K.mine.find(o => o.uzu), hard = f.big || f.F > K.pow - 1.5;
   if (g) for (const i of A.filter(i => !gulpWhy(K, f, f.foes[i])).sort((a, b) => f.foes[b].hp - f.foes[a].hp)) { const h = { ...f, at: i }; if (!block(K, h, g)) return g.id + '@' + i; }
   // 对手比你强，或者你快撑不住了，就别省着
-  const all = jarFree(f), dying = f.hp < f.hpM * .35, risky = f.F > K.pow + .4 || dying, must = f.big || J.sim, some = must ? dying ? all : jarSpare(all) : jarPart(all, .4);
+  const all = jarFree(f), dying = f.hp < f.hpM * .35, risky = f.F > K.pow + .4 || dying, must = f.big || J.sim, some = must ? dying ? all : jarRest(all) : jarPart(all, .4);
   if (uz && !block(K, f, uz)) for (const i of A.slice().sort((a, b) => f.foes[a].hp - f.foes[b].hp)) {
     const h = { ...f, at: i }, u = f.foes[i], need = Math.min(u.hp, topOf(u, uz)); if (stuck(f, uz, u) || friendlyArea(h, f, uz).reason) continue;
     const E = jarFor(f, need, 6) || jarFor(f, need) || (risky && jarCount(some) && jarHit(some) >= u.hp * .2 ? some : null), last = A.length < 2 && need >= u.hp && !u.next; if (E && jarSum(E) / jarSum(all) <= (risky ? 1 : last && f.big ? .75 : last && hard ? .4 : hard ? .2 : .08)) return `uz:${jarWrite(E)}@${i}`;
@@ -147,12 +149,21 @@ function jarAdvise(K, f) {
 }
 // 打完了：把收下来的和少掉的都抄回去
 function jarHome(c, f) { if (!f.jar) return; f.fresh = [...new Set(f.eaten || [])].filter(id => !(id in (c.jar || {}))); c.jar = { ...f.jar }; }
+// 本来要伤在他手上的人，往后碰不到他了
+function jarSpare(c, w, nm) {
+  const st = c.st, at = st.path[st.i], L = LIVES.filter(F => VS[F.id]?.split(' ').includes(w) && (F.at === at || F.or === at) && !st.life?.[F.id] && !(webOn(c) && netRec(c, F.id)) && VS[F.id].split(' ').every(x => jarHas(c.jar, x)) && (webOn(c) ? netLive(c, F) : !F.if || F.if(c))); if (!L.length) return;
+  for (const F of L) { netLife(c, F.id, 'ok'); if (webOn(c)) netPut(c, F.id, 'ok', 'me', { t: `${nm}被你收走以后，${F.n}没有再碰上他。` }); } note(c, `${listOf(L.map(F => F.n))}后来没有碰上${nm}，${L.length > 1 ? '都' : ''}没有出事。`);
+}
 // 收下了谁，写在胜负那句话后面
 function jarTell(c, f) {
   const L = f.eaten || [], fresh = f.fresh || []; if (!f.jar || !L.length) return;
   const cnt = {}; for (const id of L) cnt[id] = (cnt[id] || 0) + 1; note(c, `你收下了${listOf(Object.keys(cnt).map(id => (cnt[id] > 1 ? '零一两三'[cnt[id]] + '只' : '') + jarName(id)))}，肚子里现在有${jarCount(c.jar)}只咒灵。`, 'up');
   if (!c.st.seen.gulp) { c.st.seen.gulp = 1; note(c, '那东西滑下去的时候，嘴里全是擦过呕吐物的抹布的味道。'); }
-  for (const id of fresh) if (FOE[id].who || foeGrade(id) > 9) flag(c, `把${jarName(id)}收进了肚子里`);
+  for (const id of fresh) {
+    const w = FOE[id].who; if (w || foeGrade(id) > 9) flag(c, `把${jarName(id)}收进了肚子里`);
+    // 因果里也记一笔，后面的事照着这个往下推
+    if (w && webOn(c) && NETS[w]) netPut(c, w, 'no', 'me', { t: `${jarName(id)}被你收进了肚子里。` }); if (w) jarSpare(c, w, jarName(id));
+  }
   jarWake(c);
 }
 // 对手里的咒灵全被你吞了，结尾就不能再写它们倒在地上
