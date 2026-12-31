@@ -259,7 +259,7 @@ function unstash(k) {
   const e = Box.list().find(e => e.k === k), s = e && Box.read(k); if (!s) return false;
   if (S.on && S.id === e.id) stash(2); park();
   const r = PAST.find(r => r.id === e.id); if (r?.b) { s.id = Date.now(); logRun({ id: s.id, h: s.hero || r.h, b: null }); }
-  seat(s);
+  seat(s); if (S.base?.st) S.base = { ...S.base, st: { ...S.base.st, backs: (S.base.st.backs || 0) + 1 } };
 }
 // 接着打记录里的一局
 function resume(r) { park(); seat({ id: r.id, luck: r.luck, boon: r.boon || [], hero: r.h, base: r.p || r.b || r.h, on: !!(r.p || r.b), rule: r.p ? r.rule : RULE }); }
@@ -331,12 +331,12 @@ function markTurn(f, c) {
   const k = backKey(c); if (markTurn.k !== k) { markTurn.k = k; markTurn.L = []; } const L = markTurn.L, i = L.findIndex(x => x.r >= f.r);
   if (i >= 0 && L[i].r === f.r) return; if (i >= 0) L.splice(i); L.push({ r: f.r, seed: c.st.seed, base: S.base, picks: [...S.picks] }); if (L.length > 9) L.shift();
 }
-const backLeft = (c, k = backKey(c)) => c.st.sim || isHard(c) ? 0 : 3 - (S.rew?.k === k ? S.rew.n : 0);
+const backMax = c => c.st.sim ? 0 : !isHard(c) ? 3 : blessed(c, 'back') ? 1 : 0, backLeft = (c, k = backKey(c)) => Math.max(0, backMax(c) - (S.rew?.k === k ? S.rew.n : 0));
 const backTo = c => { const L = markTurn.k && markTurn.L || [], top = L[L.length - 1]; return top && (top.seed !== c.st.seed ? top : L[L.length - 2]); };
 function backTurn() {
   const c = now.c, k = markTurn.k, t = backTo(c); if (!t || backLeft(c, k) < 1 || phase !== 'pick' && !(phase === 'done' && last === 'act')) return; clearTimeout(timer);
-  S.rew = { k, n: (S.rew?.k === k ? S.rew.n : 0) + 1 }; S.base = t.base; S.picks = [...t.picks]; markTurn.L = markTurn.L.slice(0, markTurn.L.indexOf(t) + 1);
-  redo(); keep(); last = ''; field.key = ''; $('go').style.visibility = ''; arms(); say([{ t: `倒回第${t.r}轮了，这一盘还能倒回${'零一两三'[backLeft(now.c, k)]}次。` }]);
+  S.rew = { k, n: (S.rew?.k === k ? S.rew.n : 0) + 1, id: S.id, all: (S.rew?.id === S.id ? S.rew.all || 0 : 0) + 1 }; S.base = t.base; S.picks = [...t.picks]; markTurn.L = markTurn.L.slice(0, markTurn.L.indexOf(t) + 1);
+  redo(); { const st = now.c.st; st.backs = Math.max(st.backs || 0, S.rew.all); if (st.fight) st.fight.rew = S.rew.n; } keep(); last = ''; field.key = ''; $('go').style.visibility = ''; arms(); say([{ t: `倒回第${t.r}轮了，这一盘还能倒回${'零一两三'[backLeft(now.c, k)]}次。` }]);
 }
 function queue(to) {
   const L = now.step.pick, at = queue.at = to ?? L.indexOf(L.reduce((a, b) => b.w > a.w ? b : a)), q = queueOf(now.c)[at], pals = matesOf(now.c, L[at], L[at].foe).map(a => WHO[a.id].n), mate = new Set(pals), row = [0, 1, 1, 2, 3, 4, 6][at];
@@ -514,12 +514,12 @@ function qiIntent(f,bar,A=qiAims(f)){
   const L=A.map((a,i)=>a?.sign&&f.foes[i]?.hp>0&&{a,u:f.foes[i]}).filter(Boolean);if(!L.length)return;
   const box=document.createElement('div');box.className='aim-sheet';
   box.innerHTML='<style>#pick .aim-sheet{flex:1 0 100%;display:grid;gap:5px;border-top:1px solid #635352;padding-top:7px}#pick .aim-sheet p{display:flex;align-items:center;gap:9px;margin:0;font:600 14px/1.4 system-ui;color:#f4ddd2}#pick .aim-sheet svg{flex:none;width:30px;height:30px}#pick .aim-sheet b{color:#ff9c88;margin-right:6px}</style>'+
-    L.map(({a,u})=>'<p>'+handArt[a.sign]+'<span><b>'+esc(u.nm)+'</b>'+(f.hard?SIGN[a.sign]:esc(a.n)+(a.to?'，冲着'+esc(a.to):'')+(a.cells?.length?'，红格子里的人都会挨着':''))+'</span></p>').join('');
+    L.map(({a,u})=>'<p>'+handArt[a.sign]+'<span><b>'+esc(u.nm)+'</b>'+(dim(f)?SIGN[a.sign]:esc(a.n)+(a.to?'，冲着'+esc(a.to):'')+(a.cells?.length?'，红格子里的人都会挨着':''))+'</span></p>').join('');
   bar.append(box);
 }
 function intentPanel(f,bar){
   if(f.qi&&qiOf(f).foe)return qiIntent(f,bar);
-  if(f.hard)return qiIntent(f,bar,now.step.plans||[]);
+  if(dim(f))return qiIntent(f,bar,now.step.plans||[]);
   if(f.foes.every(u=>u.hp<=0||u.veil))return;
   const map=$('stage').querySelector('.tactics'),grid=map?.querySelector('.squares');
   delete deck.intent;
@@ -891,11 +891,11 @@ function fieldBoard(f) {
     const sq=map.querySelectorAll('.square');
     qiAims(f).forEach((a,i)=>{
       if(!a)return;const u=f.foes[i];
-      if(!f.hard){for(const c of a.cells||[])sq[c]?.classList.add('aimed');if(a.go!==undefined&&a.go!==u.cell)sq[a.go]?.insertAdjacentHTML('beforeend','<span class="land red">到</span>')}
+      if(!dim(f)){for(const c of a.cells||[])sq[c]?.classList.add('aimed');if(a.go!==undefined&&a.go!==u.cell)sq[a.go]?.insertAdjacentHTML('beforeend','<span class="land red">到</span>')}
       if(!u.veil)sq[u.cell]?.insertAdjacentHTML('beforeend','<span class="hand">'+handArt[a.sign]+'</span>');
     });
   }
-  box.classList.toggle('hardest',!!f.hard);
+  box.classList.toggle('hardest',dim(f));
   if(showGrid){
     const squares=map.querySelectorAll('.square');
     const markLanding=(cell,kind,text,desc)=>{
@@ -907,7 +907,7 @@ function fieldBoard(f) {
       tile.setAttribute('aria-label',tile.getAttribute('aria-label')+' · '+desc);
       tile.title=desc;
     };
-    const intent=qiOf(f)?.foe||f.hard?null:now.step.plans?.[f.at]||now.step.plan;
+    const intent=qiOf(f)?.foe||dim(f)?null:now.step.plans?.[f.at]||now.step.plan;
     if((intent?.zone?.length||intent?.hunting)&&intent.to){
       const unit=all.find(a=>a.u.cell===intent.aimCell);
       if(unit&&(intent.hunting||intent.zone.includes(unit.u.cell)))markLanding(unit.u.cell,'red',goal.regrow?'追':'靶','瞄着 · '+(intent.aim||intent.to));
@@ -1041,7 +1041,7 @@ function deck() {
     }
     bar.append(badge);
   }
-  if (!now.c.st.sim) { markTurn(f, now.c); const n = backLeft(now.c), can = !!backTo(now.c); if (!isHard(now.c)) { bar.insertAdjacentHTML('beforeend', `<button type="button" data-back ${n < 1 || !can ? 'disabled' : ''} style="width:auto;padding:6px 9px;min-height:34px;color:#ffe3a6;border:1px solid #7a6536;border-radius:6px;background:#2a2417">倒回这一轮 · ${n}</button>`); bar.querySelector('[data-back]').onclick = e => { e.stopPropagation(); backTurn(); }; } }
+  if (!now.c.st.sim) { markTurn(f, now.c); const n = backLeft(now.c), can = !!backTo(now.c); if (backMax(now.c)) { bar.insertAdjacentHTML('beforeend', `<button type="button" data-back ${n < 1 || !can ? 'disabled' : ''} style="width:auto;padding:6px 9px;min-height:34px;color:#ffe3a6;border:1px solid #7a6536;border-radius:6px;background:#2a2417">倒回这一轮 · ${n}</button>`); bar.querySelector('[data-back]').onclick = e => { e.stopPropagation(); backTurn(); }; } }
   box.querySelector('[data-all]').hidden = isHard(now.c); $('go').style.visibility = isHard(now.c) ? 'hidden' : '';
   bar.querySelector('select').onchange = e => { deck.ritual = +e.target.value; deck(); };
   const levels=domains.filter(o=>!many || o.g===arms.tab);

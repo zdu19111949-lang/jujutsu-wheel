@@ -100,11 +100,11 @@ function wokeUp(c, n) {
 // 第一次必成，第二次三成五，之后每次少半成，最少一成
 const cicadaOdds = c => c.lives ? Math.max(10, 40 - 5 * c.lives) : 100;
 function cicadaStep(c) {
-  const st = c.st, p = cicadaOdds(c), rest = () => { st.ph = 'over'; st.end = { ...st.died, dead: 1 }; delete c.past; delete st.died; };
+  const st = c.st, p = cicadaOdds(c), rest = () => { st.ph = 'over'; st.end = { ...st.died, dead: 1 }; delete c.past; delete c.back; delete st.died; };
   if (p < 100 && !st.sung) return { key: 'sing', title: '催动春秋蝉', btn: '催动春秋蝉', ms: 1.1, ask: `第${cn2(c.lives + 1)}次催动，有${p}%能成，没成的话故事就到这里。`, list: [{ id: 'ok', n: '成了', t: 12, w: p }, { id: 'no', n: '没成', t: 2, w: 100 - p }], put: o => {
     if (o.id === 'ok') { st.sung = 1; return note(c, '春秋蝉成了，你又能回去一次。', 'up'); }
     rest(); note(c, '春秋蝉这次没成，你没能再睁开眼睛。');
   } };
-  const L = timesOf(c), stop = { id: 'stop', n: '不回去了', go: '不回去了', t: 3, w: 1, h: '这一世就停在这里' };
-  return { key: 'cicada', head: c.lives ? '春秋蝉成了' : '春秋必成', title: '回到什么时候', btn: '挑个时候', ms: .9, ask: '', askPick: '你想回到什么时候？', dense: L.length > 5 ? 1 : 0, list: L, pick: [...L, stop], put: o => o.id === 'stop' ? rest() : goBack(c, o) };
+  const L = c.back ? rdTimes(c) : timesOf(c), stop = { id: 'stop', n: '不回去了', go: '不回去了', t: 3, w: 1, h: '这一世就停在这里' };
+  return { key: 'cicada', head: c.lives ? '春秋蝉成了' : '春秋必成', title: '回到什么时候', btn: '挑个时候', ms: .9, ask: '', askPick: '你想回到什么时候？', dense: L.length > 5 ? 1 : 0, list: L, pick: [...L, stop], put: o => o.id === 'stop' ? rest() : c.back ? rdBack(c, o.k) : goBack(c, o) };
 }

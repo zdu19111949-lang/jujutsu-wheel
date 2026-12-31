@@ -241,6 +241,8 @@ const CLASS = {
   yuta: { 15: ['一', 'maki toge panda yuta'], 16: ['一', 'maki toge panda yuta'], 17: ['二', 'hakari kirara'], 18: ['三', ''] }, parade: { 15: ['一', 'maki toge panda yuta'], 16: ['一', 'maki toge panda yuta'], 17: ['二', 'hakari kirara'], 18: ['三', ''] },
   2018: { 15: ['一', 'yuji megumi nobara'], 16: ['二', 'maki toge panda'], 17: ['二', 'maki toge panda'], 18: ['三', 'hakari kirara'] },
 };
+// 传家宝：一开局手里就有一件一级咒具
+const gotHeir = c => { if (blessed(c, 'heir') && !c.gear?.length) rollGear(c, 4); };
 function firstLine(c, id, n) {
   const st = c.st, r = n.old && ROLE[c.branch.id], key = c.era?.id === 'sengoku' ? 'sengoku' : id.replace(/\d/, ''), role = r ? c.sex === 'f' && r.f?.[key] || r.any || r[key] || '四处云游的术师' : '', a = Math.floor(c.age); st.aged = a;
   if (c.age === undefined) { st.aged = undefined; return role && note(c, `你是${role}。`); }
@@ -273,7 +275,7 @@ function enter(c) {
   st.ch.push({ id, date: n.date, n: n.n, p: [] }); wokeUp(c, n);
   const yr = +(/\d{4}/.exec(n.date) || [0])[0];
   if (c.branch.id === 'student' && !n.old) { if (!st.from) st.from = yr; else if (yr - st.from > 3) { c.branch = { id: 'alum', n: '高专术师', t: 7, d: '从高专毕业之后留下来接任务的正式术师。' }; note(c, '这些年里你从高专毕业，留下来当了正式的术师。'); } }
-  if (st.i === 0) firstLine(c, id, n); else { older(c); regrow(c); schooled(c, n); }
+  if (st.i === 0) { firstLine(c, id, n); gotHeir(c); } else { older(c); regrow(c); schooled(c, n); }
   const x = FORM_OF[c.kind.id];
   if (webOn(c)) netEnter(c, id); st.pupDue = 1;
   let t = typeof n.in === 'string' ? (st.path.indexOf(id) < st.i && n.again) || (x && n['in' + x]) || n.in : (st.reborn && ((x && n.in['R' + x]) || n.in.R)) || n.in[st.side];
@@ -634,9 +636,9 @@ function turn(c) {
 function finale(c, n, d, t, dead) {
   const st = c.st; note(c, d);
   // 带着春秋蝉的人死了还能回去
-  if (dead && blessed(c, 'cicada') && c.past?.length) { st.died = { n, d, t }; st.ph = 'cicada'; note(c, c.lives ? '你断气的时候，春秋蝉又醒了过来。' : '你断气的时候，春秋蝉醒了过来。第一次催动，必成。', 'up'); return; }
+  if (dead && blessed(c, 'cicada') && (c.past?.length || c.back?.length)) { st.died = { n, d, t }; st.ph = 'cicada'; note(c, c.lives ? '你断气的时候，春秋蝉又醒了过来。' : '你断气的时候，春秋蝉醒了过来。第一次催动，必成。', 'up'); return; }
   for (const x of lmAfter(c)) note(c, x, 'web');
-  st.ph = 'over'; st.end = { n, d, t, dead }; delete c.past;
+  st.ph = 'over'; st.end = { n, d, t, dead }; delete c.past; delete c.back;
 }
 
 function won(c) {

@@ -929,7 +929,7 @@ function kit(c) {
   c.st.fight.bodyTier=c.stats.body; c.st.fight.st={body:c.stats.body,fight:c.stats.fight,out:c.stats.out,cap:c.stats.cap,ctl:c.stats.ctl,eff:c.stats.eff}; if (hasJar(c)) c.st.fight.jar ||= { ...c.jar };
   settleCells(c.st.fight);
   const f = c.st.fight, mine = myMoves(c), lv = rctLv(c), pk = {};
-  return { c, mine, jar: hasJar(c) ? { g: c.grade, late: jarLate(c), max: jarMax(c.stats.ctl || 1), sim: !!c.st.sim } : null, film: filmKit(c, ['二十四帧', '冻结一秒'].map(n => mine.find(o => o.ar === 'frame' && !o.film && o.n0 === n))), shadowRate:SWELL(c.stats.out||1)*thrift(c), stock: hasArt(c, 'shadow') ? fuseStock(c) : [], practice: c.apPractice || {}, on: { ...Object.fromEntries(fieldSteps(f).map(o=>[o.id,o])), ...Object.fromEntries(mine.map(o => [o.id, o])), ...Object.fromEntries(qiActs(c, f).map(o => [o.id, o])), apEnd: { id:'apEnd', pass:1, n:'结束行动' } }, fire: mine.find(o => o.fire)?.base || 0, boost: c.st.ev?.boost || 1, curse: c.kind.id === 'curse', zero: noCE(c), tune: tuneOf(c), cores: coresOf(c), sp: Math.max(value(c, 'rush', 1), c.art && !noCE(c) ? value(c, 'm0', 1) : 0), tr: c.trait?.id, volts: c.trait?.id === 'thunder' ? 1 : 0, bolt: c.trait?.id === 'thunder' ? Math.round(value(c, 'haunt', 5.5) * favorOf(c, 'ce')) : 0, revive: { soulbody: .4, spare: .5 }[c.trait?.id] || 0, ceGen: ({ bound: .3, core: .15 }[c.trait?.id] || 0) + tuneOf(c).ce, hpGen: c.trait?.id === 'fairy' ? .1 : 0, rika: c.trait?.id === 'haunt' ? value(c, 'haunt', 2.4) : 0, favor: favorMap(c), nimble: noCE(c) ? DODGE * frame(c) : 0, fixN: fixOf(lv), rt: lv ? c.rt : '', regen: lv ? regenOf(lv, c.rt) : 0, amber: hasArt(c, 'amber'), last: hasArt(c, 'amber') && !endless(c), blood: bleeds(c), makeCost: Math.round(9 * SWELL(blendOf(c).C) * thrift(c)), pow: c.power, dot: dotOf(c.power),
+  return { c, mine, jar: hasJar(c) ? { g: c.grade, late: jarLate(c), max: jarMax(c.stats.ctl || 1), sim: !!c.st.sim } : null, film: filmKit(c, ['二十四帧', '冻结一秒'].map(n => mine.find(o => o.ar === 'frame' && !o.film && o.n0 === n))), shadowRate:SWELL(c.stats.out||1)*thrift(c), stock: hasArt(c, 'shadow') ? fuseStock(c) : [], practice: c.apPractice || {}, on: { ...Object.fromEntries(fieldSteps(f).map(o=>[o.id,o])), ...Object.fromEntries(mine.map(o => [o.id, o])), ...Object.fromEntries(qiActs(c, f).map(o => [o.id, o])), apEnd: { id:'apEnd', pass:1, n:'结束行动' } }, fire: mine.find(o => o.fire)?.base || 0, boost: c.st.ev?.boost || 1, curse: c.kind.id === 'curse', edge: blessed(c, 'edge') ? 1 : 0, zero: noCE(c), tune: tuneOf(c), cores: coresOf(c), sp: Math.max(value(c, 'rush', 1), c.art && !noCE(c) ? value(c, 'm0', 1) : 0), tr: c.trait?.id, volts: c.trait?.id === 'thunder' ? 1 : 0, bolt: c.trait?.id === 'thunder' ? Math.round(value(c, 'haunt', 5.5) * favorOf(c, 'ce')) : 0, revive: { soulbody: .4, spare: .5 }[c.trait?.id] || 0, ceGen: ({ bound: .3, core: .15 }[c.trait?.id] || 0) + tuneOf(c).ce, hpGen: c.trait?.id === 'fairy' ? .1 : 0, rika: c.trait?.id === 'haunt' ? value(c, 'haunt', 2.4) : 0, favor: favorMap(c), nimble: noCE(c) ? DODGE * frame(c) : 0, fixN: fixOf(lv), rt: lv ? c.rt : '', regen: lv ? regenOf(lv, c.rt) : 0, amber: hasArt(c, 'amber'), last: hasArt(c, 'amber') && !endless(c), blood: bleeds(c), makeCost: Math.round(9 * SWELL(blendOf(c).C) * thrift(c)), pow: c.power, dot: dotOf(c.power),
     hold: holdCost(c), guards: guardsOf(c), punch: value(c, 'rush', 1), ghost: (g => g && { n: g.n, v: gearHit(c, g) * halfOf(g) * favorOf(c, 'body'), thru: g.q.some(q => q === 'tangle' || q === 'seal') })(relicOf(c, 'ghost')), casts: castsFor(c), flash: flashRate(c), domS: c.art ? gripOf(c.stats.out || 0, c.stats.eff || 0, owns(c, 'barrier'), owns(c, 'open')) : 0, tick: value(c, 'domain', 1) * favorOf(c, 'ce'), art: !!c.art,
     foes: f.foes.map((u, i) => {
       const v = FOE[u.id].v, his = foeMoves(c, u);
@@ -977,8 +977,8 @@ function newFight(c, id, e, crew = []) {
   const hpM = Math.round(bulk(c.power, S.body, S.out, S.cap, blendOf(c).mid) * H * MINE * (c.art?.id==="shadow"?.92:1)), ceM = Math.round(tank(S.cap) * (1 + sum(guardsOf(c).filter((g, i, L) => !g.wear || !L.some((x, j) => j < i && x.k === g.k)).map(g => g.ring || 0))));
   // 普通战斗由玩家开场。咒灵被多人围猎时，敌方只抢开局第一招。
   const ambushed = isK(c) && crew.length > 0 && /^(hunt|siege)\d+$/.test(e.id);
-  const f = { id, ap:6, apMax:6, thin: thin * thin, F: foes[0].F + .3 * crew.length, big: !!e.big, kill: e.kill ?? 1, r: 1, n: crew.length ? Math.max(2, n) : n, first: ambushed ? 'foe' : 'me', at: 0, foes, pals, q: [], hpM, hp: Math.round(hpM * (c.st.hurt ? .75 : 1)), ceM, ce: ceM,
-    burn: 0, dom: 0, domS: 0, ward: 0, guard: 1, rise: 1, fguard: 1, zone: 0, arm: '', hold: 0, amp: 0, daze: 0, dazed: 0, wild: null, last: '', streak: 0, heals: 0, fix: 0, took: 0, amber: 0, dash: 0, keep: 0, multi: castsFor(c), chain: '', scale: 0, slit: 0, bag: bleeds(c) ? bagOf(c) : 0, make: bleeds(c) && lv ? clamp(Math.floor(lv / 3), 1, 5) : 0, saves: (lv >= 14 ? 2 : lv >= 10 ? 1 : 0) + (relicOf(c, 'ward') ? 1 : 0), shield: relicOf(c, 'ward')?.n || '', honed: 0, raged: 0, aegis: 0, lift: -1, liftN: 0, risen: 0, used: {}, cd: {}, fav: {}, flash: 0, hist: [], log: [] };
+  const quickAp = blessed(c, 'first') ? 2 : 0, f = { id, ap: 6 + quickAp, apMax: 6 + quickAp, see: blessed(c, 'see') ? 1 : 0, grit: blessed(c, 'tough') ? 1 : 0, thin: thin * thin, F: foes[0].F + .3 * crew.length, big: !!e.big, kill: e.kill ?? 1, r: 1, n: crew.length ? Math.max(2, n) : n, first: ambushed ? 'foe' : 'me', at: 0, foes, pals, q: [], hpM, hp: Math.round(hpM * (c.st.hurt ? .75 : 1)), ceM, ce: ceM,
+    burn: 0, dom: 0, domS: 0, ward: 0, guard: 1, rise: 1, fguard: 1, zone: 0, arm: '', hold: 0, amp: 0, daze: 0, dazed: 0, wild: null, last: '', streak: 0, heals: 0, fix: 0, took: 0, amber: 0, dash: 0, keep: 0, multi: castsFor(c), chain: '', scale: 0, slit: 0, bag: bleeds(c) ? bagOf(c) : 0, make: bleeds(c) && lv ? clamp(Math.floor(lv / 3), 1, 5) : 0, saves: (lv >= 14 ? 2 : lv >= 10 ? 1 : 0) + (relicOf(c, 'ward') ? 1 : 0) + (blessed(c, 'tough') ? 1 : 0), shield: relicOf(c, 'ward')?.n || '', honed: 0, raged: 0, aegis: 0, lift: -1, liftN: 0, risen: 0, used: {}, cd: {}, fav: {}, flash: 0, hist: [], log: [] };
   if (two) { f.two = 1; f.r0 = 0; f.ten = foes[0].tn ? 1 : 0; }
   // 单独挑战魔虚罗从中场出发，需引敌至边线才能打满直撞。宿傩战和己方式神沿用各自规则。
   if(id==='mahoraga'&&ids.length===1){
@@ -1134,7 +1134,7 @@ function power1(K, f, o, u = aimAt(f), k = 1) {
   if (f.known?.includes(o.id)) k *= .5;
   if (!o.base || stuck(f, o, u)) return 0; if (o.flat) return Math.max(1, Math.round(o.base * adapted(u, o.uzu ? 'uzu' : o.id)));
   let v = o.base * elementScale(f, u, myAffinity(K, f, o)) * adapted(u, o.id) * f.rise * (o.pierce || coreThru(K, f, o, u) ? 1 : f.fguard) * coreHit(K, f, o, u) * heat(f) * gearOf(f, o) * (blued(f, o) ? BLUE : 1) * (1 + favored(K, f, o)) * K.tune.hit * (o.way !== 'ce' ? K.tune.fist : 1) * (u.knows === o.id ? .72 : 1) * (u.intel === 'hit' ? 1.18 : 1) * vowHit(f, o) * (u.vow ? 1.2 : 1) * hitBuff(f) * takeBuff(u) * quirkIn(f, u, f, o, o.base / Math.max(1, K.punch)) * fedBy(f, o, u) * knackHit(K, f, o, u);
-  if (K.boost > 1 && f.r === 1) v *= K.boost;
+  if (K.boost > 1 && f.r === 1) v *= K.boost; if (K.edge && f.hp < f.hpM * .3) v *= 1.3;
   if (blast(K, f, o)) v *= 1 + .2 * u.volt; if (u.crack) v *= 1 + .04 * u.crack;
   if (f.dom && o.tech && !o.dom) v *= 1.25;
   if (f.last === o.id && !o.sky) v *= (.8 + .1 * (o.deft || 0)) ** f.streak; if (o.exo && CURSED.has(u.id)) v *= 1 + o.exo; if (o.lone && foesUp(f).length < 2) v *= 1 + o.lone; v *= 1 + (K.foes[f.foes.indexOf(u)]?.focus || 0);
@@ -1190,9 +1190,9 @@ function block(K, f, o) {
   return Math.round(price(f, o) * coreCost(K, f, o)) > f.ce ? '咒力不够' : apBlock(K, f, o);
 }
 // 新宿的宿傩和他的魔虚罗，一下最多掉这么多血。神兵解放能多打掉一倍
-const topOf = (u, o) => u.lid ? Math.round(u.hpM * u.lid * (o?.relic ? 2 : 1)) : 1e9, hurtFoe = (u, v, o) => { v = Math.min(u.tough ? Math.max(1, Math.round(v * u.tough)) : v, topOf(u, o)); u.hp = Math.max(0, u.hp - v); return v; }, hurtMe = (f, v) => { if(submerged(f))return 0; if (f.apCharge && v >= f.hpM * .25) { delete f.apCharge; f.apBroken = f.r; } f.took = v; if (v >= f.hp && f.saves > 0) { f.saves--; f.risen = 1; f.hp = Math.round(f.hpM * .2); } else f.hp = Math.max(0, f.hp - v); return v; };
+const topOf = (u, o) => u.lid ? Math.round(u.hpM * u.lid * (o?.relic ? 2 : 1)) : 1e9, hurtFoe = (u, v, o) => { v = Math.min(u.tough ? Math.max(1, Math.round(v * u.tough)) : v, topOf(u, o)); u.hp = Math.max(0, u.hp - v); return v; }, hurtMe = (f, v) => { if(submerged(f))return 0; if (f.apCharge && v >= f.hpM * .25) { delete f.apCharge; f.apBroken = f.r; } f.took = v; if (v > 0) f.bled = 1; if (v >= f.hp && f.saves > 0) { f.saves--; f.risen = 1; f.hp = Math.round(f.hpM * .2); } else f.hp = Math.max(0, f.hp - v); return v; };
 // 倒下又站起来的那一下
-const rose = (f, x) => { if (!f.risen) return 0; f.risen = 0; x.push(f.shield ? `${f.shield}自己挡在了你身前，替你接下了要命的这一击` : '你本来已经倒下了，伤口自己合上，又站了起来'); f.shield = ''; return 1; };
+const rose = (f, x) => { if (!f.risen) return 0; f.risen = 0; x.push(f.shield ? `${f.shield}自己挡在了你身前，替你接下了要命的这一击` : f.grit ? '你眼前已经黑了，咬着牙没有倒下去' : '你本来已经倒下了，伤口自己合上，又站了起来'); if (f.shield) f.shield = ''; else f.grit = 0; return 1; };
 
 // 先用血袋，没了就靠反转术式拿咒力造血，一场只造得了几次，再往后流的就是自己的命
 const DROP = .07;
@@ -1330,7 +1330,7 @@ function act(K, f, id, log, fall) {
   for (const u of f.foes) u.dodged = 0; for (const h of H) if (h.clap) { const u = f.foes[h.i]; u.clap = 0; u.dodged = 1; x.push(`${u.nm}${FART.uro === fartOf(u.id) ? '把天空扯过来挡了一下' : '拍了一下手，和旁边的石头换了位置'}，你这一招落空了`); }
   if (H.some(h => h.stop && !h.clap)) x.push(`${they(H.filter(h => h.stop && !h.clap).map(h => h.i))}动都没动，你的攻击全停在了半空`);
   if (land && !fall) { f.rise = 1; f.fguard = 1; } if (land && !o.need && (o.fist || o.gi === 4 && melee(o))) f.zone++; if (o.need) f.zone = 0; else if (land && o.gi === 4) f.arm = id;
-  if (lucky || o.need && land) { const h = Math.min(f.hpM - f.hp, Math.round(f.hpM * SPARK_HP)), d = Math.min(f.ceM - f.ce, Math.round(f.ceM * SPARK_CE)); f.flash = f.sparked = 1; f.rise = 1.3; f.hp += h; f.ce += d; if (e && d) (e.pop ||= []).push(['e-me', `咒力+${d}`]); const l = [d && `咒力回了${d}`, h && `血回了${h}`].filter(Boolean); if (l.length) x.push(l.join('，')); }
+  if (lucky || o.need && land) { const h = Math.min(f.hpM - f.hp, Math.round(f.hpM * SPARK_HP)), d = Math.min(f.ceM - f.ce, Math.round(f.ceM * SPARK_CE)); f.flash = f.sparked = 1; f.sparkN = (f.sparkN || 0) + 1; f.rise = 1.3; f.hp += h; f.ce += d; if (e && d) (e.pop ||= []).push(['e-me', `咒力+${d}`]); const l = [d && `咒力回了${d}`, h && `血回了${h}`].filter(Boolean); if (l.length) x.push(l.join('，')); }
   if (o.dom) {
     const S = K.domS + o.inv, d = openBy(f), all = m => H.forEach(h => { h.v = hurtFoe(f.foes[h.i], Math.round((h.v + boltOf(K, f, o, h.v)) * m)); if (o.den === 'shrine') f.foes[h.i].slit = 3; }), none = () => { if (e) e.hits = []; };
     if (d >= 0) {
@@ -1338,7 +1338,7 @@ function act(K, f, id, log, fall) {
       if (r === 'win') { u.dom = 0; f.ward = 0; scorch(u, 2); f.dom = 2; f.domS = S; f.den = o.den; all(1.2); }
       else if (r === 'tie') { u.dom = 0; f.ward = 0; f.burn = 2; scorch(u, 2); none(); } else { f.burn = 2; none(); }
     } else { f.dom = 2; f.domS = S; f.den = o.den; all(1); }
-    if (inDen(f, 'shrine')) x.push('领域里的人全被解和捌切过了一遍'); if (inDen(f, 'shadow')) x.push('式神可以重复召唤了');
+    if (f.dom) f.opened = 1; if (inDen(f, 'shrine')) x.push('领域里的人全被解和捌切过了一遍'); if (inDen(f, 'shadow')) x.push('式神可以重复召唤了');
     // 无量空处：看得见所有东西，所以什么都做不了。没有咒力的身体不吃这一套
     resolveElements(K, f, myAffinity(K, f, o), H, x);
     if (f.dom && o.void) freeze(K, f, H.map(h => h.i).filter(i => !canDom(K, f, i)), x);
@@ -2545,9 +2545,11 @@ function saferStep(K,f,rows){
 }
 // 困难里普通的对手也只看得见手：竖两指是隔着距离打过来，攥拳是贴着身子砸，张开五指是罩住一片，合掌是开领域，抬脚是要走过来
 const handOf = (f, u, o, step) => { if (o === enemyWait) return step != null ? 'foot' : 'idle'; if (o.dom) return 'pray'; if (o.call) return 'open'; if (o.heal || !o.base) return 'idle'; const k = castSpec(f, u, o)[0]; return k === 'melee' || k === 'pulse' ? 'fist' : k === 'single' || k === 'ray' || k === 'seek' ? 'two' : 'open'; };
+// 困难只给看手势，带着「看穿」的人照样看得到
+const dim = f => !!f.hard && !f.see;
 function plans(K, f) {
   // 图上的对手照自己的规矩走，困难里也不写出来，都只给一句话
-  if (qiOf(f)?.foe) { const A = qiAims(f); return f.foes.map((u, i) => { const a = A[i]; return a && !f.hard ? { nm: u.nm, n: a.n, to: a.to || '', val: 0, quiet: 0, qi: 1, sign: a.sign, zone: a.cells || [], step: a.go !== undefined && a.go !== u.cell ? a.go : null } : { nm: u.nm, n: a ? SIGN[a.sign] : qiOf(f)?.short || '看他的手', sign: a?.sign, quiet: 1, to: '', zone: [] }; }); }
+  if (qiOf(f)?.foe) { const A = qiAims(f); return f.foes.map((u, i) => { const a = A[i]; return a && !dim(f) ? { nm: u.nm, n: a.n, to: a.to || '', val: 0, quiet: 0, qi: 1, sign: a.sign, zone: a.cells || [], step: a.go !== undefined && a.go !== u.cell ? a.go : null } : { nm: u.nm, n: a ? SIGN[a.sign] : qiOf(f)?.short || '看他的手', sign: a?.sign, quiet: 1, to: '', zone: [] }; }); }
   const q = f.q.filter(s => s[0] === 'f' && f.foes[+s[1]].hp > 0), then = lineup(cloneF(f)).filter(s => s[0] === 'f');
   const L = f.foes.map((u, i) => {
     if(u.hp<=0)return null;
@@ -2558,7 +2560,7 @@ function plans(K, f) {
     const {o,to,step}=enemyDecision(K,g,i,s?.split('>')[1]);
     const p=to==='w'?g.wild:g.pals[to],area=hostileArea(g,i,o,to,step),all=area.area;
     const base={i,nm:u.nm,tied:pinnedHere(g,v)&&cellGap(v.cell,(p||g).cell)>1,aimCell:(p||g).cell,to:p?.nm||'你',val:0,next:(q[0]||then[0])===s,soon:q.some(mine),step:step??null,zone:o.base?(o.n==='直撞'?hostileArea(g,i,o,to).cells:area.cells):[],range:o.base?area.label:'',sign:qk(v).veil?null:handOf(g,v,o,step)};
-    if(f.hard)return {nm:u.nm,n:SIGN[base.sign]||'看不出来',sign:base.sign,quiet:1,to:'',zone:[],next:base.next,soon:base.soon};
+    if(dim(f))return {nm:u.nm,n:SIGN[base.sign]||'看不出来',sign:base.sign,quiet:1,to:'',zone:[],next:base.next,soon:base.soon};
     if(qk(v).veil)return {...base,n:'看不出来',to:'',aimCell:null,step:null,zone:[],range:'',veil:1};
     if(o===enemyWait)return {...base,hunting:!!v.regrow&&(!submerged(g)||!!p),n:step!=null?'移动':'戒备',moving:true};
     if(isVent(v,o))return {...base,n:o.n,range:'下轮末落下 · 3×3',delayed:true};
@@ -2570,7 +2572,7 @@ function plans(K, f) {
       through:hero&&wallUp(g)&&val&&foeThru(v,o)?thruWhy(v,o)[0]:'',
       miss:hero&&!self&&!blocked&&!val};
   });
-  if(!f.hard&&f.wild?.hp>0&&foesUp(f).length){
+  if(!dim(f)&&f.wild?.hp>0&&foesUp(f).length){
     const {t,step,o,zone,range}=wildPlan(K,f);
     L.wild={n:o===enemyWait&&step!=null?'移动':o.n,to:f.foes[t.i].nm,step,zone,range,val:o.base?wildHit(K,f,t,o):0};
   }
@@ -2610,7 +2612,7 @@ function settleFight(c, w) {
   if (f.r > endOf(f)) note(c, f.foes.some(u=>u.regrow)?c.art?.id==='shadow'?'十五轮过完了，魔虚罗还站着，调伏没有成。':'轮子转了十五格，你们身上全是伤，它身上一道口子都没有留下。':'打到这里，两边都已经站不稳了，谁身上的伤轻一点，谁就赢了。');
   if (f.hun && !c.hun) { c.hun = 1; note(c, '玉犬散了一只，剩下的那只接过了它的力量。从今往后，你从影子里叫出来的都是玉犬·浑。'); }
   jarHome(c, f); f.film = null;
-  f.dom = 0; f.foes.forEach(u => u.dom = 0); f.over = 1; if (bleeds(c)) c.bag = f.bag || 0; if (c.st.rd && c.st.ev?.road) { roadFought(c, w); return; } if (w > 0) won(c); else lost(c); if (!st.end) dollsBack(c, w, f);
+  f.dom = 0; f.foes.forEach(u => u.dom = 0); f.over = 1; didFight(c, f, w); if (bleeds(c)) c.bag = f.bag || 0; if (c.st.rd && c.st.ev?.road) { roadFought(c, w); return; } if (w > 0) won(c); else lost(c); if (!st.end) dollsBack(c, w, f);
 }
 function startFight(c, id) {
   const st = c.st, e = st.ev, [lead, ...crew] = broodCast(c, e, [id, ...crewOf(c, e, id)]); id = lead;
