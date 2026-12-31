@@ -322,8 +322,8 @@ function myMoves(c) {
         if (n === '不可侵') return put(id, f.hold ? '解除不可侵' : n, f.hold ? '主动解除了不可侵' : '展开不可侵，普通攻击会在接触前停下', 0, { k: 'ward', hold: 1, quick: 16, t: 12, cost: holdCost(c) });
         if (n === '苍·附拳') return put(id, n, d, 0, { k: 'rise', blue: 1, quick: 512, t: 10, cost: costOf(c, id, 1.1) });
         if (n === '极之番·漩涡') { if (!k) own.add(need); if (canUzu(c)) put(id, n, d, 0, { uzu: 1, flat: 1, base: jarHit(jarFree(f)), wide: 1, t: 12, cd: 2, cost: Math.round(costOf(c, id, p) * .62) }); return; }
-        if (need) { if (!k) own.add(need); if (!owns(c, need)) return; }
-        put(id, n, d, p * (art === 'infinity' && c.trait?.id !== 'eyes' ? .8 : 1), art === 'shrine' ? { ...SHRINE[n], ...(n === '开' ? { cd: 0, cost: costOf(c, id, 2.6) } : 0) } : art === 'blood' ? { blood: n === '超新星' ? 2 : 1 } : art === 'spirit' && n === '咒灵群' && f.jar ? { more: swarmUp(f) } : 0);
+        if (need && need !== 'last') { if (!k) own.add(need); if (!owns(c, need)) return; }
+        put(id, n, d, p * (art === 'infinity' && c.trait?.id !== 'eyes' ? .8 : 1), art === 'shrine' ? { ...SHRINE[n], ...(n === '开' ? { cd: 0, cost: costOf(c, id, 2.6) } : 0) } : art === 'blood' ? { blood: n === '超新星' ? 2 : 1 } : art === 'spirit' && n === '咒灵群' && f.jar ? { more: swarmUp(f) } : need === 'last' ? { last: 1 } : 0);
         const q = out[out.length - 1]; [q.n, q.d] = eraMove(c, art, n, d, j);
       });
       if (art === 'spirit') jarMoves(c, k * 10, put); if (art === 'frame') filmMoves(c, k * 10, put);
@@ -1149,7 +1149,7 @@ function block(K, f, o) {
   if (o.all > u.volt && !f.burn) return `还差${o.all - u.volt}层电荷`; if (o.lift && f.lift === o.tool && f.liftN > 0) return `还能挡${f.liftN}下`; if (o.quick & f.dash) return o.hold ? (f.hold ? '维持中' : '已解除') : '这一轮用过了';
   if (o.tech && f.burn) return '术式熔断'; if (o.fire && u.slit !== 3 && !inDen(f, 'shrine')) return ['先用解和捌', '还差捌', '还差解'][u.slit];
   if (o.blood && K.blood && f.hp <= f.hpM * DROP * purse(K, f, o.blood).life + 1) return '血快流干了';
-  if (o.once && f.used[o.id] && !(o.wild && den)) return o.help ? '已经出过手' : '用过了';
+  if (o.once && f.used[o.id] && !(o.wild && den)) return o.help ? '已经出过手' : '用过了'; if (o.last && f.hp > f.hpM * .4) return '血剩四成才能放';
   if (o.need && f.zone < o.need) return `再打中${o.need - f.zone}下`;
   if (muted(f, o)) return '被沉默了'; if (f.cd[o.src || o.id] > 0) return `再缓${f.cd[o.src || o.id]}招`;
   if (o.id === 'mend' && f.hp >= f.hpM) return '没有受伤';
@@ -2395,6 +2395,7 @@ function menu(c, K, f) {
     if (o.wild) { const q = maulOf(c); tip.push(wallUp(f) ? '它不认主人，第一掌朝你来，好在你撑着无下限能挡下来，往后它只打对手，对手也只顾得上打它' : `它不认主人，出场先把你拍到场边，${Math.round(q.slay * 100)}%当场没命，${Math.round(q.maul * 100)}%重伤，${Math.round(q.graze * 100)}%躲开要害。挨完这一下它才去打对手，对手也只顾得上打它`); } if (o.thru && !o.quirk && !o.glove && f.foes.some(u => u.wall)) tip.push('打得穿无下限');
     if (o.void) tip.push('首次命中限制行动至下一轮结束，再次命中只限制本轮。零咒力目标不受定身影响，适应与领域对抗另行判定');
     if (o.inv) tip.push('额外灌注提高领域对抗胜率，基础伤害不变');
+    if (o.last) tip.push('自己的血剩四成以下才放得出来');
     if (o.fire) tip.push(inDen(f, 'shrine') ? '领域里的人都算调理好了' : '要先用解和捌都砍中他，用完得重新来过');
     if (o.slit && K.fire) tip.push(u.slit === 3 ? '已经调理好了' : `调理还差${['解和捌', '捌', '解'][u.slit]}`);
     if (o.base) { const a = myAffinity(K, f, o); tip.push(a + '属性' + (elementTips[a] ? '，' + elementTips[a] : '')); }
