@@ -27,47 +27,49 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #duo .unit.me{pointer-events:auto;cursor:pointer}
 #menu #ver{display:grid;place-content:center;text-align:center;background:#000;color:#8a8d9b;font-size:11.5px;line-height:16px}
-#start{--w:min(128vw,61vh,640px);--y:max(6px,calc(31% - var(--w)/2));width:100%;max-width:none;display:none;padding:0;overflow:hidden;background:radial-gradient(circle,rgba(0,0,0,.2) 1.6px,transparent 2px) 0 0/11px 11px,radial-gradient(circle at 50% 36%,#5F86FF,#2740E0 58%)}
-#start[open]{display:block}
-#start .dial{position:absolute;left:50%;top:var(--y);width:var(--w);translate:-50% 0}
-#start .dial text{font:900 14px var(--big);fill:#F6F2E6;stroke:#000;stroke-width:3px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle}
-#start .spin{animation:start-spin 70s linear infinite}#start .blink{animation:start-blink 6s infinite}#start .look{animation:start-look 9s ease-in-out infinite}
-@keyframes start-spin{to{transform:rotate(360deg)}}@keyframes start-blink{0%,94%,100%{transform:none}97%{transform:scaleY(.05)}}@keyframes start-look{0%,20%,100%{transform:none}30%,45%{transform:translate(-5px,0)}60%,80%{transform:translate(5px,0)}}
-@media(prefers-reduced-motion:reduce){#start :is(.spin,.blink,.look){animation:none}}
-#start-eye{position:absolute;left:50%;top:calc(var(--y) + var(--w)*.27);width:calc(var(--w)*.54);height:calc(var(--w)*.54);translate:-50% 0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}#start-eye:focus{outline:none}#start-eye:focus-visible{outline:3px solid #F6F2E6}
-#start-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}#start-wish{font:900 17px/44px var(--big);color:var(--iris)}
+/* ---- 开始界面：转盘上的格子就是难度。--h 标题多高，--f 从屏幕底到标题顶，--w 转盘多大，--y 转盘从哪儿开始画 */
+#start{--H:100vh;--h:min(22.8vw,95px);--f:calc(250px + var(--h));--w:min(135vw,calc((var(--H) - var(--f) - 12px)*1.5),720px);--y:calc((var(--H) - var(--f) - var(--w)*.66)/2);--c:#F6F2E6;--k:#000;--t:#141B63;--a:#1A2AB8;--b:#0C1470;width:100%;max-width:none;display:none;padding:0;overflow:hidden;background:#000}
+@supports(height:100dvh){#start{--H:100dvh}}
+#start[open]{display:block}#start:focus{outline:none}#start[data-at="1"]{--c:#FF3B30;--t:#560813;--a:#B3121C;--b:#5E0610}#start[data-at="2"]{--c:#2A1458;--k:#D5C8FF;--t:#1C0E40;--a:#371A78;--b:#1C0C44}
+#start .sky{position:absolute;inset:0;opacity:0;transition:opacity .45s}#start .sky.n,#start[data-at="1"] .sky.h,#start[data-at="2"] .sky.x{opacity:1}
+#start .sky.n{background:radial-gradient(circle,rgba(0,0,0,.2) 1.6px,transparent 2px) 0 0/11px 11px,repeating-conic-gradient(from 4deg at 50% 38%,rgba(255,255,255,.075) 0 5deg,transparent 0 15deg),radial-gradient(circle at 50% 36%,#6B93FF,#3459F5 32%,#1D2FC4 64%,#0E1580)}
+#start .sky.h{background:radial-gradient(circle,rgba(0,0,0,.26) 1.6px,transparent 2px) 0 0/11px 11px,repeating-conic-gradient(from 4deg at 50% 38%,rgba(255,220,180,.09) 0 5deg,transparent 0 15deg),radial-gradient(circle at 50% 36%,#FF6A4D,#E8261F 34%,#9C0D18 66%,#4A0510)}
+#start .sky.x{background:radial-gradient(circle,rgba(0,0,0,.4) 1.6px,transparent 2px) 0 0/11px 11px,radial-gradient(circle at 50% 36%,#4A2A8C,#23104F 42%,#0C0620 72%)}
+#start .dial{position:absolute;left:50%;top:var(--y);width:var(--w);translate:-50% 0;overflow:visible;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}#start .dial:active{cursor:grabbing}
+#start .dial text{font:900 19px var(--big);text-anchor:middle;fill:#F6F2E6;stroke:#000;stroke-width:4.4px;paint-order:stroke;stroke-linejoin:round}#start .dial .x text{font-size:11px;stroke-width:3px;fill:#C9B8FF}
+#start .sn{fill:#3D66FF}#start .sh{fill:#FF3B30}#start .sx{fill:#2A1458}#start .ln{stroke:#000;stroke-width:1.8}#start .rim{fill:none;stroke:#F6F2E6;stroke-width:8}
+#start .g-iris{fill:url(#g-in)}#start .g-slit{display:none}#start[data-eye="1"] .g-iris{fill:url(#g-ih)}#start[data-eye="1"] .g-slit{display:block}#start[data-eye="1"] .g-round{display:none}#start .g-pin{transform-origin:0 -109px}
+#start.load .spin{animation:start-spin 16s linear infinite}@keyframes start-spin{to{transform:rotate(360deg)}}
+#start .fire{position:absolute;left:0;bottom:0;width:100%;height:calc(var(--f) + 34px);transform-origin:50% 100%;pointer-events:none}#start .fire.a{left:-4%;width:108%;fill:var(--a);transition:fill .45s;animation:start-lick 3.4s ease-in-out infinite alternate}#start .fire.b{left:-4%;width:108%;fill:var(--b);transition:fill .45s;animation:start-lick 2.6s ease-in-out -1s infinite alternate-reverse}
+@keyframes start-lick{0%{transform:translateX(-1.4%) scaleY(.94)}100%{transform:translateX(1.4%) scaleY(1.05)}}
+#start-eye{position:absolute;left:50%;top:calc(var(--y) + var(--w)*.264);width:calc(var(--w)*.548);height:calc(var(--w)*.548);translate:-50% 0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none}#start-eye:focus{outline:none}#start-eye:focus-visible{outline:3px solid #F6F2E6}
+#start-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}#start-wish{margin-left:auto;font:900 17px/44px var(--big);color:var(--iris);white-space:nowrap}
+#start .foot{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));width:min(100% - 32px,380px);margin:0 auto;z-index:1;pointer-events:none}#start .foot button{pointer-events:auto}
+/* 标题。困难的时候一刀斩成两半 */
+#start h2{position:relative;margin:0 0 52px;font:900 var(--h)/1 var(--big);white-space:nowrap;text-align:center;color:#F6F2E6}#start h2 span{display:block;-webkit-text-stroke:12px #000;paint-order:stroke fill;stroke-linejoin:round;transition:translate .2s cubic-bezier(.2,1.7,.4,1)}#start h2 span+span{position:absolute;inset:0;visibility:hidden}
+#start[data-at="1"] h2 span{translate:9px -4px;clip-path:polygon(-9% -20%,109% -20%,109% 27%,-9% 72%)}#start[data-at="1"] h2 span+span{visibility:visible;translate:-9px 4px;clip-path:polygon(-9% 76%,109% 31%,109% 130%,-9% 130%)}
+#start h2 .cut{position:absolute;left:-9%;top:51.5%;width:118%;height:8px;margin-top:-4px;background:#FFF4E0;clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%);rotate:-6.6deg;scale:0 1;opacity:0}#start[data-at="1"] h2 .cut{scale:1 .55;opacity:1;animation:start-cut .42s cubic-bezier(.1,.8,.2,1)}@keyframes start-cut{0%{scale:0 1}35%{scale:1 3.2}}
+#start h2 b{position:absolute;right:2px;top:100%;margin-top:-8px;padding:5px 13px 7px;background:#FF3B30;color:#000;font-size:32px;line-height:1;letter-spacing:.12em;text-indent:.06em;rotate:-4deg;transition:background .3s}#start[data-at="1"] h2 b{background:#F6F2E6}
+/* 上头挑哪一档，底下就写哪一档，两块同一个颜色连成一片 */
+#start-lv{display:flex;align-items:flex-end;gap:4px;height:46px;padding:0 10px;margin-bottom:-1px}#start-lv button{flex:1;height:39px;padding:0;border:0;background:var(--t);color:#F6F2E6;font:900 18px/39px var(--big);letter-spacing:.06em;text-indent:.06em;cursor:pointer;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 100%,0 100%);transition:background .25s}
+#start-lv button[aria-pressed=true]{height:46px;line-height:46px;font-size:21px;background:var(--c);color:var(--k)}#start:not(.going) [data-lv=go]{display:none}#start-lv button:focus-visible,#start-go:focus-visible{outline:3px solid #5CEBFF;outline-offset:-5px}
+#start-go{display:grid;align-content:center;width:100%;height:92px;padding:0 24px 2px 26px;border:0;background:var(--c);color:var(--k);text-align:left;font:min(13px,3.35vw)/19px "PingFang SC","Noto Sans SC",system-ui,sans-serif;cursor:pointer;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,14px 100%);transition:background .25s}
+#start-go b{display:flex;justify-content:space-between;align-items:center;font:900 30px/38px var(--big);letter-spacing:.06em}#start-go b svg{width:21px;height:25px;margin-right:4px}#start-go small{display:block;overflow:hidden;font-size:inherit;white-space:nowrap;text-overflow:ellipsis}#start-go small+small{opacity:.62}#start-go:active b svg{translate:5px 0}#start-go[aria-disabled=true]{cursor:default}#start-go[aria-disabled=true] b svg{display:none}
+#start.load #start-lv{pointer-events:none}#start.load #start-lv button{background:#1A1B24;color:#7C7F8E}#start.load #start-lv button[aria-pressed=true]{background:#23242C;color:#C9CBD6}#start.load #start-go{place-content:center;background:linear-gradient(90deg,#4A4D5C var(--p,0%),#23242C 0);color:#C9CBD6;font:900 18px/30px var(--big);letter-spacing:.08em}
+#start .row{display:flex;gap:22px;align-items:center;margin-top:3px;padding:0 10px}#start .row button{position:relative;padding:0;border:0;background:none;color:#F6F2E6;font:900 17px/44px var(--big);white-space:nowrap;cursor:pointer}#start .row button:disabled{opacity:.4}#start-save i{margin-left:4px;font-style:normal;font-size:15px;color:#8FB0FF}#start[data-at="1"] #start-save i{color:#FF9A8C}
+#start-news i{position:absolute;right:-9px;top:9px;width:8px;height:8px;border-radius:50%;background:#FF3B30}#start-ver{margin:0;color:var(--dim);font-size:13px}
+/* 屏幕宽的时候火苗一簇簇接着排，不拉扁 */
+#start .more{display:none}@media(min-width:560px){#start .fire,#start .fire:is(.a,.b){left:calc(50% - 240px);width:480px;overflow:visible}#start .more{display:inline}}
+@media(max-width:340px){#start-go{padding:0 16px 2px 20px;font-size:10.8px}}
+/* 从瞳孔里钻进去 */
+#start .hole{position:absolute;left:0;top:0;width:20px;height:20px;margin:-10px;border-radius:50%;background:#000;scale:0;pointer-events:none;z-index:4}
+/* 点三下眼睛醒过来 */
 #start .six{display:none}#start .six .a{fill:var(--iris,#5CEBFF);animation:start-spin 9s linear infinite}#start .six .b{fill:#fff;animation:start-spin 6s linear infinite reverse}
-#start[data-tap="1"] .look{animation:none;transform:scale(.8);transform-origin:0 3px}#start[data-tap="2"] .look{animation:none;transform:scale(.56);transform-origin:0 3px}#start:is([data-tap="1"],[data-tap="2"]) .blink{animation:none;transform:scaleY(1.22)}#start[data-tap="2"] .look circle:first-child{fill:#FF3B30}
-#start.awake{background:radial-gradient(circle,rgba(0,0,0,.34) 1.6px,transparent 2px) 0 0/11px 11px,radial-gradient(circle at 50% 36%,#3B1E8F,#0A0820 62%)}#start.awake .look{display:none}#start.awake .six{display:block}#start.awake .lid{transform:scale(1.22)}#start.awake .blink{animation-duration:9s}#start.awake .spin{animation-direction:reverse;animation-duration:40s}
-#start.awake .spin path{fill:#15122B;stroke:#5A4BB0}#start.awake .spin path:nth-child(3n+1){fill:#F6F2E6}#start.awake .spin path:nth-child(10){fill:#FF3B30}#start.awake .fire path:first-child{fill:#251463}
-@media(prefers-reduced-motion:reduce){#start .six *{animation:none}}
-#wish-b{padding-bottom:20px}#wish-b h3{margin:20px 0 8px;font:900 19px/28px var(--big)}#wish .arts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#wish .arts button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px 8px;border:1px solid var(--line);border-radius:3px;background:#14151B;color:var(--bone);cursor:pointer}#wish .arts b{font:900 15px/22px var(--big);white-space:nowrap}
-#wish .arts svg{width:56px;height:31px}#wish .sh{fill:none;stroke:var(--c);stroke-width:3.5;stroke-linecap:round}#wish .op{transform:scaleY(0);transition:transform .22s cubic-bezier(.2,1.6,.4,1)}#wish [aria-pressed=true] .op{transform:none}#wish [aria-pressed=true] .sh{opacity:0}#wish .arts [aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
-#wish-f{position:sticky;bottom:-32px;margin:0 -16px;padding:12px 16px 32px;background:#1A1B24;border-top:3px solid var(--c)}#wish-f[hidden]{display:none}#wish-f>b{font:900 22px/30px var(--big);color:var(--c)}#wish-f small{margin-left:10px;font-size:14px;color:var(--dim)}#wish-f p{margin:4px 0 12px;font-size:15px;line-height:1.6}#wish-f div{display:flex;gap:8px}#wish-f button{flex:1;min-height:48px;border:1px solid #555866;border-radius:3px;background:none;font:900 17px/24px var(--big);color:var(--bone);cursor:pointer}#wish-f button:first-child{border:0;background:#F6F2E6;color:#000}
-#start .fire{position:absolute;left:0;bottom:0;width:100%;height:62%}
-#start .foot{position:absolute;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));width:min(100% - 40px,372px);margin:0 auto}
-#start h2{position:relative;margin:0 0 54px;font:900 min(22.4vw,93px)/1 var(--big);white-space:nowrap;text-align:center;color:#F6F2E6;-webkit-text-stroke:12px #000;paint-order:stroke fill;stroke-linejoin:round}
-#start h2 b{position:absolute;right:0;top:100%;margin-top:-4px;padding:5px 14px 7px;background:#FF3B30;color:#000;font-size:34px;line-height:1;letter-spacing:.12em;text-indent:.06em;-webkit-text-stroke:0;rotate:-4deg}
-#start .play{display:grid;gap:8px}
-#start-go{display:grid;align-content:center;width:100%;height:66px;border:0;background:#F6F2E6;color:#000;font:900 26px/32px var(--big);letter-spacing:.08em;cursor:pointer;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,14px 100%)}
-#start-go small{overflow:hidden;padding:0 20px;font:13.5px/20px "PingFang SC",system-ui,sans-serif;letter-spacing:0;white-space:nowrap;text-overflow:ellipsis}
-/* 没有打到一半的局：三个难度就是开始按钮。代码还在下的时候进度条待在底下那两行字的位置，下完了东西不会跳 */
-#start-lv{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#start-lv p,#start.load #start-tip,#start.going #start-tip,#start.fresh:not(.load) #start-go{display:none}
-#start-lv button{height:66px;background:#F6F2E6;color:#000;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,9px 100%)}#start-lv b{display:block;font:900 25px/30px var(--big);letter-spacing:.08em}#start-lv small{display:block;font-size:13px;line-height:18px}
-#start-lv [data-lv="1"]{background:#FF3B30}#start-lv [data-lv="2"]{background:#241C3A;color:#8F86AD}#start-lv button:active{background:#5CEBFF}#start-lv [data-lv="2"]:active{background:#241C3A}#start.load #start-lv{opacity:.4}
-#start.fresh.load #start-go{order:1;height:40px}#start-tip{margin:0;padding:0 2px;color:#C9CBD6;font-size:min(13px,3.42vw);line-height:20px}#start-tip b{margin-right:7px;color:#F6F2E6}
-/* 有打到一半的局：难度缩成一排，跟在继续游戏底下 */
-#start.going #start-lv{grid-template-columns:auto repeat(3,1fr);align-items:center}#start.going #start-lv p{display:block;margin:0 5px 0 4px;font:900 16px/40px var(--big);color:#F6F2E6}#start.going #start-lv button{height:40px}#start.going #start-lv b{font-size:18px;line-height:40px}#start.going #start-lv small{display:none}
-#start-go:active{background:#FF3B30}#start-go:disabled{background:linear-gradient(90deg,#4A4D5C var(--p,0%),#23242C 0);color:#C9CBD6;font-size:18px;cursor:default}
-#start .row{display:flex;gap:20px;align-items:center;margin-top:8px;padding:0 6px}
-#start .row button{position:relative;border:0;background:none;color:#F6F2E6;font:900 18px/44px var(--big);white-space:nowrap;cursor:pointer}#start .row button:disabled{opacity:.4}#start-save i{margin-left:4px;font-style:normal;font-size:15px;color:#8FB0FF}#start-wish{margin-left:auto}
-#start-news i{position:absolute;right:-9px;top:9px;width:8px;height:8px;border-radius:50%;background:#FF3B30}
-#start-ver{margin:0;color:var(--dim);font-size:14px}
-@media(max-height:600px){#start{--w:min(100vw,50vh);--y:4px}}
-/* 手机横过来：眼睛在左，标题和按钮在右 */
-@media(max-height:480px) and (min-width:560px){#start{--w:min(94vh,44vw);--y:calc(50% - var(--w)*.52)}#start .dial,#start-eye{left:27%}#start .fire{height:40%}#start .foot{left:auto;right:4%;width:min(44vw,390px);margin:0}#start h2{margin-bottom:44px;font-size:min(10.6vw,86px)}#start h2 b{font-size:28px}#start .row{gap:14px}}
-#lvl{height:fit-content;margin:auto auto 0;padding:16px 18px max(20px,env(safe-area-inset-bottom));border-top:4px solid #F6F2E6;background:#14151B}#lvl[data-lv="1"]{border-color:#FF3B30}#lvl h2{margin:0 0 4px;font:900 26px/36px var(--big)}#lvl p{margin:7px 0;font-size:15.5px;line-height:1.6}#lvl .dim{color:var(--dim);font-size:14px}
-#lvl .acts{margin-top:14px;flex-wrap:nowrap}#lvl .acts button{flex:1;height:52px;border:1px solid #555866;border-radius:3px;font:900 19px/1 var(--big)}#lvl .acts #lvl-go{border:0;background:#F6F2E6;color:#000}#lvl[data-lv="1"] .acts #lvl-go{background:#FF3B30}
+#start[data-tap="1"] .look{transform:scale(.8)}#start[data-tap="2"] .look{transform:scale(.56)}#start[data-tap="2"] .g-iris{fill:url(#g-ih)}
+#start.awake .sky{opacity:0!important}#start.awake{background:radial-gradient(circle,rgba(0,0,0,.34) 1.6px,transparent 2px) 0 0/11px 11px,radial-gradient(circle at 50% 36%,#3B1E8F,#0A0820 62%);--a:#251463;--b:#150A3C}#start.awake .look{display:none}#start.awake .six{display:block}#start.awake .lid{transform:scale(1.14)}#start.awake :is(.sn,.sx){fill:#15122B}#start.awake .sh{fill:#2E2466}
+@media(prefers-reduced-motion:reduce){#start :is(.spin,.fire,.six *,.cut){animation:none!important}#start :is(.sky,span,.fire,button){transition:none!important}}
+/* 手机横过来：转盘在左，标题和按钮在右 */
+@media(max-height:480px) and (min-width:560px){#start{--h:min(10.6vw,86px);--w:min(94vh,46vw);--y:calc(50% - var(--w)*.505)}#start .dial,#start-eye{left:27%}#start .fire{height:40%}#start .foot{left:auto;right:4%;width:min(44vw,390px);margin:0}#start h2{margin-bottom:40px}#start h2 b{font-size:26px}#start-go{height:80px}}
 #past-t{display:flex;gap:22px}#past-t button{border-bottom:3px solid transparent;font:900 19px/45px var(--big);color:var(--dim)}#past-t [aria-selected=true]{border-color:var(--red);color:var(--fg)}#past-b{padding-top:14px}#past-b h3{margin:20px 0 10px;font:900 18px/26px var(--big)}#past-b h3:first-child{margin-top:0}
 #past-b .run.me{border:1px solid #A8843C}#past-b .keeps{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}#past-b .keeps li{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}#past-b .keeps span{flex:1}#past-b .keeps b{display:block;font-size:15px;font-weight:600;line-height:21px}#past-b .keeps small{color:var(--dim);font-size:12.5px}#past-b .keeps .plain{height:40px;padding:0 11px;font-size:14px;white-space:nowrap}#past-b .keeps [data-drop]{border-color:transparent;padding:0 4px;color:var(--dim)}#past-b .keeps .new b{color:#FFD98A}
 #past-b .drawn{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:10px 12px}#past-b .drawn div{flex:1}#past-b .drawn b{display:block;font:900 17px/24px var(--big)}#past-b .drawn i{margin-left:8px;font-style:normal;font-size:14px}#past-b .drawn small{display:block;color:var(--dim);font-size:12.5px;line-height:18px}#past-b .drawn .plain{height:40px;padding:0 10px;font-size:14px;white-space:nowrap}#past-b .drawn [data-del]{border-color:transparent;padding:0 2px;color:var(--dim)}
@@ -717,18 +719,20 @@ main{display:grid;grid-template-columns:52vw 1fr}
 #faces-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:14px 8px;margin-top:16px}#faces-g button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;line-height:17px;text-align:center}#faces-g .fc,#faces-g i{width:56px;height:56px;margin:0}#faces-g i{border:1px dashed #555866;border-radius:50%}
 #crop-c{display:block;width:min(100%,320px);aspect-ratio:1;margin:18px auto 0;border-radius:50%;background:#000;box-shadow:0 0 0 3px #FF3B30;touch-action:none;cursor:grab}.zm{display:flex;align-items:center;gap:14px;margin:20px 0 0;font-size:15px}.zm input{flex:1;height:44px;accent-color:#FF3B30}#crop-ok{width:100%;background:#FF3B30;border:0;color:#fff;font:900 18px/1 var(--big)}
 </style>
-<dialog closedby="none" id="start" class="load fresh" aria-labelledby="start-h">
-  <svg class="dial" viewBox="-100 -108 200 208" aria-hidden="true"><circle r="99" fill="#000"/><g class="turn"><g class="spin"><path d="M-23.3 -86.9A90 90 0 0 1 23.3 -86.9L14.0 -52.2A54 54 0 0 0 -14.0 -52.2Z" fill="#5F86FF" stroke="#000" stroke-width="1.6"/><path d="M23.3 -86.9A90 90 0 0 1 63.6 -63.6L38.2 -38.2A54 54 0 0 0 14.0 -52.2Z" fill="#8F3DFF" stroke="#000" stroke-width="1.6"/><path d="M63.6 -63.6A90 90 0 0 1 86.9 -23.3L52.2 -14.0A54 54 0 0 0 38.2 -38.2Z" fill="#2740E0" stroke="#000" stroke-width="1.6"/><path d="M86.9 -23.3A90 90 0 0 1 86.9 23.3L52.2 14.0A54 54 0 0 0 52.2 -14.0Z" fill="#6E7BFF" stroke="#000" stroke-width="1.6"/><path d="M86.9 23.3A90 90 0 0 1 63.6 63.6L38.2 38.2A54 54 0 0 0 52.2 14.0Z" fill="#8F3DFF" stroke="#000" stroke-width="1.6"/><path d="M63.6 63.6A90 90 0 0 1 23.3 86.9L14.0 52.2A54 54 0 0 0 38.2 38.2Z" fill="#5F86FF" stroke="#000" stroke-width="1.6"/><path d="M23.3 86.9A90 90 0 0 1 -23.3 86.9L-14.0 52.2A54 54 0 0 0 14.0 52.2Z" fill="#2740E0" stroke="#000" stroke-width="1.6"/><path d="M-23.3 86.9A90 90 0 0 1 -63.6 63.6L-38.2 38.2A54 54 0 0 0 -14.0 52.2Z" fill="#8F3DFF" stroke="#000" stroke-width="1.6"/><path d="M-63.6 63.6A90 90 0 0 1 -86.9 23.3L-52.2 14.0A54 54 0 0 0 -38.2 38.2Z" fill="#6E7BFF" stroke="#000" stroke-width="1.6"/><path d="M-86.9 23.3A90 90 0 0 1 -86.9 -23.3L-52.2 -14.0A54 54 0 0 0 -52.2 14.0Z" fill="#FF3B30" stroke="#000" stroke-width="1.6"/><path d="M-86.9 -23.3A90 90 0 0 1 -63.6 -63.6L-38.2 -38.2A54 54 0 0 0 -52.2 -14.0Z" fill="#5F86FF" stroke="#000" stroke-width="1.6"/><path d="M-63.6 -63.6A90 90 0 0 1 -23.3 -86.9L-14.0 -52.2A54 54 0 0 0 -38.2 -38.2Z" fill="#2740E0" stroke="#000" stroke-width="1.6"/><circle r="93.5" fill="none" stroke="#F6F2E6" stroke-width="7"/><circle cx="93.5" cy="0.0" r="1.1"/><circle cx="92.1" cy="16.2" r="1.1"/><circle cx="87.9" cy="32.0" r="1.1"/><circle cx="81.0" cy="46.7" r="1.1"/><circle cx="71.6" cy="60.1" r="1.1"/><circle cx="60.1" cy="71.6" r="1.1"/><circle cx="46.8" cy="81.0" r="1.1"/><circle cx="32.0" cy="87.9" r="1.1"/><circle cx="16.2" cy="92.1" r="1.1"/><circle cx="0.0" cy="93.5" r="1.1"/><circle cx="-16.2" cy="92.1" r="1.1"/><circle cx="-32.0" cy="87.9" r="1.1"/><circle cx="-46.7" cy="81.0" r="1.1"/><circle cx="-60.1" cy="71.6" r="1.1"/><circle cx="-71.6" cy="60.1" r="1.1"/><circle cx="-81.0" cy="46.8" r="1.1"/><circle cx="-87.9" cy="32.0" r="1.1"/><circle cx="-92.1" cy="16.2" r="1.1"/><circle cx="-93.5" cy="0.0" r="1.1"/><circle cx="-92.1" cy="-16.2" r="1.1"/><circle cx="-87.9" cy="-32.0" r="1.1"/><circle cx="-81.0" cy="-46.8" r="1.1"/><circle cx="-71.6" cy="-60.1" r="1.1"/><circle cx="-60.1" cy="-71.6" r="1.1"/><circle cx="-46.8" cy="-81.0" r="1.1"/><circle cx="-32.0" cy="-87.9" r="1.1"/><circle cx="-16.2" cy="-92.1" r="1.1"/><circle cx="-0.0" cy="-93.5" r="1.1"/><circle cx="16.2" cy="-92.1" r="1.1"/><circle cx="32.0" cy="-87.9" r="1.1"/><circle cx="46.7" cy="-81.0" r="1.1"/><circle cx="60.1" cy="-71.6" r="1.1"/><circle cx="71.6" cy="-60.1" r="1.1"/><circle cx="81.0" cy="-46.7" r="1.1"/><circle cx="87.9" cy="-32.0" r="1.1"/><circle cx="92.1" cy="-16.2" r="1.1"/></g></g>
-    <circle r="54" fill="#000" stroke="#F6F2E6" stroke-width="3.5"/>
-    <clipPath id="lidcut"><path d="M-34 0C-20-9 20-9 34 0C22 23-22 23-34 0Z"/></clipPath><g class="lid"><g class="blink"><path d="M-34 0C-20-9 20-9 34 0C22 23-22 23-34 0Z" fill="#F6F2E6"/><g clip-path="url(#lidcut)"><g class="look"><circle cy="3" r="15.5" fill="#6E7BFF" stroke="#000" stroke-width="2.5"/><circle cy="3" r="8"/><circle cx="5.5" cy="-1" r="3.4" fill="#fff"/><circle cx="-5" cy="8.5" r="1.7" fill="#fff"/></g><g class="six"><circle cy="3" r="17.5" fill="#0B1266" stroke="#000" stroke-width="2.5"/><g transform="translate(0 3)"><path class="a" d="M0-15.5 2.6-6.3 11-11 6.3-2.6 15.5 0 6.3 2.6 11 11 2.6 6.3 0 15.5-2.6 6.3-11 11-6.3 2.6-15.5 0-6.3-2.6-11-11-2.6-6.3Z"/><path class="b" d="M0-10.5 1.8-3 7.4-7.4 3 -1.8 10.5 0 3 1.8 7.4 7.4 1.8 3 0 10.5-1.8 3-7.4 7.4-3 1.8-10.5 0-3-1.8-7.4-7.4-1.8-3Z"/><circle r="4.6"/><circle r="1.7" fill="#fff"/></g></g></g><path d="M-37 1C-21-11 21-11 37 1" fill="none" stroke="#F6F2E6" stroke-width="4" stroke-linecap="round"/><path d="M-25-14C-14-20 14-20 25-14" fill="none" stroke="#F6F2E6" stroke-width="2" stroke-linecap="round" opacity=".55"/></g></g>
-    <path d="M-9-107H9L1.5-76H-1.5Z" fill="#FF3B30" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/></svg>
-  <svg class="fire" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true"><path d="M0 400V190C6 132 14 118 34 60C29 112 57 125 60 190C66 158 92 152 112 120C107 148 137 155 140 190C146 144 150 134 170 88C165 129 202 139 205 190C211 162 242 156 262 128C257 153 287 159 290 190C296 136 310 124 330 70C325 118 349 130 352 190C358 118 372 102 392 30C387 94 397 110 400 190V400Z" fill="#161C8C"/><path d="M0 400V215C6 169 -2 158 18 112C13 153 41 164 44 215C50 186 66 179 86 150C81 176 107 182 110 215C116 194 122 189 142 168C137 187 169 192 172 215C178 181 206 174 226 140C221 170 247 178 250 215C256 192 266 187 286 164C281 184 315 190 318 215C324 161 346 150 366 96C361 144 397 156 400 215V400Z"/></svg>
-  <div class="foot"><h2 id="start-h">咒术回战<b>转盘</b></h2>
-  <div class="play"><button id="start-go" autofocus>开始游戏</button><div id="start-lv" role="group" aria-label="选难度"><p>新开一局</p><button data-lv="0" disabled><b>正常</b><small>有辅助</small></button><button data-lv="1" disabled><b>困难</b><small>没辅助</small></button><button data-lv="2" disabled><b>地狱</b><small>还没做好</small></button></div><p id="start-tip"></p></div>
+<dialog closedby="none" id="start" class="load" data-at="0" aria-labelledby="start-h">
+  <i class="sky n"></i><i class="sky h"></i><i class="sky x"></i>
+  <svg class="dial" viewBox="-104 -112 208 212" aria-hidden="true"><defs><pattern id="g-dot" width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2.2" cy="2.2" r="1.15" fill-opacity=".3"/></pattern><radialGradient id="g-in"><stop offset=".3" stop-color="#A8E8FF"/><stop offset=".62" stop-color="#2F5BFF"/><stop offset="1" stop-color="#0A1580"/></radialGradient><radialGradient id="g-ih"><stop offset=".3" stop-color="#FFC2A8"/><stop offset=".62" stop-color="#FF2A1F"/><stop offset="1" stop-color="#6E0008"/></radialGradient><linearGradient id="g-lit" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".34"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-opacity="0"/><stop offset="1" stop-opacity=".42"/></linearGradient><clipPath id="g-cut"><path class="g-almond" d="M-47 4.0C-31 18.3 -9 21.1 8 20.0C27 18.3 39 8.2 48 1.0C37 14.0 23 21.0 4 21.0C-17 21.0 -33 14.0 -47 4.0Z"/></clipPath></defs>
+    <circle cx="3" cy="5" r="101" fill-opacity=".4"/><circle r="101.5"/><g class="turn"><g class="spin"><path class="sn" d="M-41.3 -81.1A91 91 0 0 1 41.3 -81.1L25.9 -50.8A57 57 0 0 0 -25.9 -50.8ZM90.9 4.8A91 91 0 0 1 49.6 76.3L31.0 47.8A57 57 0 0 0 56.9 3.0ZM-49.6 76.3A91 91 0 0 1 -90.9 4.8L-56.9 3.0A57 57 0 0 0 -31.0 47.8Z"/><path class="sh" d="M41.3 -81.1A91 91 0 0 1 89.9 -14.2L56.3 -8.9A57 57 0 0 0 25.9 -50.8ZM49.6 76.3A91 91 0 0 1 -32.6 85.0L-20.4 53.2A57 57 0 0 0 31.0 47.8ZM-90.9 4.8A91 91 0 0 1 -57.3 -70.7L-35.9 -44.3A57 57 0 0 0 -56.9 3.0Z"/><path class="sx" d="M89.9 -14.2A91 91 0 0 1 90.9 4.8L56.9 3.0A57 57 0 0 0 56.3 -8.9ZM-32.6 85.0A91 91 0 0 1 -49.6 76.3L-31.0 47.8A57 57 0 0 0 -20.4 53.2ZM-57.3 -70.7A91 91 0 0 1 -41.3 -81.1L-25.9 -50.8A57 57 0 0 0 -35.9 -44.3Z"/><path d="M0-91A91 91 0 1 1-.1-91ZM0-79A79 79 0 1 0 .1-79Z" fill="url(#g-dot)" fill-rule="evenodd"/><path class="ln" d="M-25.9 -50.8L-41.3 -81.1M25.9 -50.8L41.3 -81.1M56.3 -8.9L89.9 -14.2M56.9 3.0L90.9 4.8M31.0 47.8L49.6 76.3M-20.4 53.2L-32.6 85.0M-31.0 47.8L-49.6 76.3M-56.9 3.0L-90.9 4.8M-35.9 -44.3L-57.3 -70.7"/><text transform="rotate(0)" y="-65.5">正常</text><text transform="rotate(54)" y="-65.5">困难</text><g class="x" transform="rotate(87)"><text y="-71">地</text><text y="-60.3">狱</text></g><text transform="rotate(120)" y="-65.5">正常</text><text transform="rotate(174)" y="-65.5">困难</text><g class="x" transform="rotate(207)"><text y="-71">地</text><text y="-60.3">狱</text></g><text transform="rotate(240)" y="-65.5">正常</text><text transform="rotate(294)" y="-65.5">困难</text><g class="x" transform="rotate(327)"><text y="-71">地</text><text y="-60.3">狱</text></g><circle class="rim" r="95.5"/><circle cx="5.0" cy="-95.4" r="2.1"/><circle cx="29.5" cy="-90.8" r="2.1"/><circle cx="52.0" cy="-80.1" r="2.1"/><circle cx="71.0" cy="-63.9" r="2.1"/><circle cx="85.1" cy="-43.4" r="2.1"/><circle cx="93.4" cy="-19.9" r="2.1"/><circle cx="95.4" cy="5.0" r="2.1"/><circle cx="90.8" cy="29.5" r="2.1"/><circle cx="80.1" cy="52.0" r="2.1"/><circle cx="63.9" cy="71.0" r="2.1"/><circle cx="43.4" cy="85.1" r="2.1"/><circle cx="19.9" cy="93.4" r="2.1"/><circle cx="-5.0" cy="95.4" r="2.1"/><circle cx="-29.5" cy="90.8" r="2.1"/><circle cx="-52.0" cy="80.1" r="2.1"/><circle cx="-71.0" cy="63.9" r="2.1"/><circle cx="-85.1" cy="43.4" r="2.1"/><circle cx="-93.4" cy="19.9" r="2.1"/><circle cx="-95.4" cy="-5.0" r="2.1"/><circle cx="-90.8" cy="-29.5" r="2.1"/><circle cx="-80.1" cy="-52.0" r="2.1"/><circle cx="-63.9" cy="-71.0" r="2.1"/><circle cx="-43.4" cy="-85.1" r="2.1"/><circle cx="-19.9" cy="-93.4" r="2.1"/></g></g><circle r="99.5" fill="url(#g-lit)"/><circle r="91.3" fill="none" stroke="#000" stroke-width="1.8"/>
+    <circle r="57" fill="#07070F" stroke="#F6F2E6" stroke-width="4"/><circle r="59.6" fill="none" stroke="#000" stroke-width="1.8"/>
+    <g transform="translate(0 -7)"><g class="lid"><path class="g-almond" d="M-47 4.0C-31 18.3 -9 21.1 8 20.0C27 18.3 39 8.2 48 1.0C37 14.0 23 21.0 4 21.0C-17 21.0 -33 14.0 -47 4.0Z" fill="#F6F2E6"/><g clip-path="url(#g-cut)"><g class="g-ball" transform="translate(0 -3)"><g class="look"><circle r="20.5"/><circle class="g-iris" r="18.4"/><path d="M9.6 2.0L17.6 3.7M9.0 4.0L14.8 6.6M6.6 7.3L10.8 12.0M4.9 8.5L9.0 15.6M1.0 9.7L1.9 17.9M-1.0 9.7L-1.7 16.1M-4.9 8.5L-8.1 14.0M-6.6 7.3L-12.0 13.4M-9.0 4.0L-16.4 7.3M-9.6 2.0L-15.8 3.4M-9.6 -2.0L-15.8 -3.4M-9.0 -4.0L-16.4 -7.3M-6.6 -7.3L-12.0 -13.4M-4.9 -8.5L-8.1 -14.0M-1.0 -9.7L-1.7 -16.1M1.0 -9.7L1.9 -17.9M4.9 -8.5L9.0 -15.6M6.6 -7.3L10.8 -12.0M9.0 -4.0L14.8 -6.6M9.6 -2.0L17.6 -3.7" stroke="#fff" stroke-opacity=".34" stroke-width="1.1"/><path d="M9.8 0.0L17.6 0.0M7.9 5.8L14.2 10.3M3.0 9.3L5.4 16.7M-3.0 9.3L-5.4 16.7M-7.9 5.8L-14.2 10.3M-9.8 0.0L-17.6 0.0M-7.9 -5.8L-14.2 -10.3M-3.0 -9.3L-5.4 -16.7M3.0 -9.3L5.4 -16.7M7.9 -5.8L14.2 -10.3" stroke="#000" stroke-opacity=".34" stroke-width="1.3"/><circle class="g-round" r="9.8"/><path class="g-slit" d="M0-15.5Q5.8 0 0 15.5Q-5.8 0 0-15.5Z"/><circle cx="7" cy="-8" r="4.5" fill="#fff"/><circle cx="-6.5" cy="8" r="2" fill="#fff"/></g><g class="six"><circle r="20.5" fill="#0B1266" stroke="#000" stroke-width="2.5"/><g transform="scale(1.18)"><path class="a" d="M0-15.5 2.6-6.3 11-11 6.3-2.6 15.5 0 6.3 2.6 11 11 2.6 6.3 0 15.5-2.6 6.3-11 11-6.3 2.6-15.5 0-6.3-2.6-11-11-2.6-6.3Z"/><path class="b" d="M0-10.5 1.8-3 7.4-7.4 3-1.8 10.5 0 3 1.8 7.4 7.4 1.8 3 0 10.5-1.8 3-7.4 7.4-3 1.8-10.5 0-3-1.8-7.4-7.4-1.8-3Z"/><circle r="4.6"/><circle r="1.7" fill="#fff"/></g></g></g><path class="g-shade" d="M-47 4.0C-31 18.3 -9 21.1 8 20.0C27 18.3 39 8.2 48 1.0L48-40H-47Z" transform="translate(0 7)" fill="#1A0F4A" fill-opacity=".38"/></g><path class="g-edge" d="M-47 4.0C-31 18.3 -9 21.1 8 20.0C27 18.3 39 8.2 48 1.0" fill="none" stroke="#F6F2E6" stroke-width="4.6" stroke-linecap="round"/><path class="g-lash" d="M-36 17-42 25M-21 24-25 33M-3 27-3 37M16 25 20 34M33 17 39 25" fill="none" stroke="#F6F2E6" stroke-width="3" stroke-linecap="round"/><path class="g-brow" d="M-30-29C-15-37 14-38 33-29" transform="translate(0 14)" fill="none" stroke="#F6F2E6" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/></g></g>
+    <g class="g-pin"><path d="M-10.5-111H10.5L1.8-85.5Q0-83-1.8-85.5Z" fill="#E32A20" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/><path d="M-9-109.8H0V-85.5Q-.8-85.5-1.2-86.5Z" fill="#FF7A66"/></g></svg>
+  <svg class="fire a" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true"><path id="g-fa" d="M0 400V160C1 97 24 91 40 10C45 70 57 100 58 160C59 121 81 118 92 68C98 105 111 123 112 160C113 113 136 108 142 48C150 93 169 115 170 160C171 131 196 128 206 90C214 118 231 132 232 160C233 116 256 112 262 56C270 98 289 118 290 160C291 120 314 116 328 64C333 102 345 122 346 160C347 89 369 83 386 -8C390 59 399 93 400 160V400Z"/><g class="more"><use href="#g-fa" x="-1200"/><use href="#g-fa" x="-800"/><use href="#g-fa" x="-400"/><use href="#g-fa" x="400"/><use href="#g-fa" x="800"/><use href="#g-fa" x="1200"/></g></svg><svg class="fire b" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true"><path id="g-fb" d="M0 400V222C1 182 17 178 22 126C27 164 39 184 40 222C41 172 64 168 80 104C85 151 95 175 96 222C97 193 114 190 118 152C125 180 139 194 140 222C141 183 165 180 182 130C187 167 199 185 200 222C201 197 222 194 226 162C234 186 251 198 252 222C253 187 274 183 290 138C294 172 303 188 304 222C305 171 328 166 340 100C347 149 361 173 362 222C363 188 378 185 384 142C389 174 399 190 400 222V400Z"/><g class="more"><use href="#g-fb" x="-1200"/><use href="#g-fb" x="-800"/><use href="#g-fb" x="-400"/><use href="#g-fb" x="400"/><use href="#g-fb" x="800"/><use href="#g-fb" x="1200"/></g></svg><svg class="fire c" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true"><path id="g-fc" d="M0 400V258C1 229 13 226 18 188C22 216 29 230 30 258C31 236 49 234 62 206C66 227 75 237 76 258C77 227 95 224 104 184C109 214 121 228 122 258C123 240 140 238 142 214C149 232 163 240 164 258C165 234 185 231 198 200C203 223 213 235 214 258C215 241 232 240 236 218C243 234 257 242 258 258C259 230 276 228 282 192C287 218 299 232 300 258C301 238 318 236 328 210C333 229 343 239 344 258C345 223 368 219 376 174C383 208 399 224 400 258V400Z"/><g class="more"><use href="#g-fc" x="-1200"/><use href="#g-fc" x="-800"/><use href="#g-fc" x="-400"/><use href="#g-fc" x="400"/><use href="#g-fc" x="800"/><use href="#g-fc" x="1200"/></g></svg>
+  <div class="foot"><h2 id="start-h" aria-label="咒术回战转盘"><span>咒术回战</span><span aria-hidden="true">咒术回战</span><i class="cut"></i><b>转盘</b></h2>
+  <div id="start-lv" role="group" aria-label="选难度"><button data-lv="go">继续</button><button data-lv="0" aria-pressed="true">正常</button><button data-lv="1" aria-pressed="false">困难</button><button data-lv="2" aria-pressed="false">地狱</button></div>
+  <button id="start-go">开始游戏</button>
   <div class="row"><button id="start-save" disabled>存档<i></i></button><button id="start-past" disabled>记录</button><button id="start-news">公告<i hidden></i></button><b id="start-wish"></b><p id="start-ver"></p></div></div>
-  <button id="start-eye" aria-label="大眼睛"></button><canvas id="start-fx" hidden></canvas>
+  <button id="start-eye" aria-label="大眼睛"></button><i class="hole"></i><canvas id="start-fx" hidden></canvas>
 </dialog>
-<dialog id="lvl" aria-labelledby="lvl-h"><h2 id="lvl-h"></h2><div id="lvl-b"></div><div class="acts"><button id="lvl-go">新开一局</button><button data-close>不了</button></div></dialog>
 <dialog id="wish" aria-labelledby="wish-h"><header><h2 id="wish-h">选一个生得术式</h2><button class="tool" style="position:static" data-close>关闭</button></header><p>只管一局，转到生得术式的时候一定会停在它上面。</p><div id="wish-b"></div><div id="wish-f" hidden></div></dialog>
 <dialog id="news" aria-labelledby="news-h"><header><h2 id="news-h">公告</h2><button class="tool" style="position:static" data-close>关闭</button></header><div id="news-b"></div></dialog>
 <dialog id="odds" aria-labelledby="odds-h"><header><h2 id="odds-h">概率</h2><button class="tool" style="position:static" data-close>关闭</button></header><div id="odds-b"></div></dialog>
@@ -1610,11 +1614,11 @@ const CE = ['out', 'ctl', 'cap', 'eff'];
 const BIG3 = ['gojo', 'zenin', 'kamo'];
 const isArt = c => !!c.art;
 
-// 三档难度。s 写在按钮上，k 是开始界面底下那一行，h 是剧情里选的时候的说明，d 是新开一局之前摊开给人看的
+// 三档难度。k 写在开始界面的大按钮上，h 是剧情里选的时候的说明
 const LEVELS = [
-  { n: '正常', s: '有辅助', k: '看得到对手的下一步，能倒回，随时能存档。', h: '有辅助：对手下一步画出来，能替你出招，一盘棋能倒回三次', t: 6, d: ['对手下一步出什么招、打在哪几格，棋盘上都会画出来。', '一盘棋能倒回三次，也可以让它替你出招。', '什么时候都能存档，每件大事开始之前还会自动存一份。'] },
-  { n: '困难', s: '没辅助', k: '只看得到手势，不能倒回，对手更耐打，队友会死。', h: '没有辅助：只看得见对手的手势，走错了不能倒回，队友倒下就是死了，对手也更耐打', t: 11, d: ['只看得见对手的手势，看不出他要出什么招、打在哪里。', '走错了不能倒回，存档也只有走一步记一步的那一份。', '队友倒下就是死了，对手也更耐打。'] },
-  { n: '地狱', s: '还没做好', off: '还没有做好', h: '还没有做好', t: 13 },
+  { n: '正常', k: '看得到对手的下一步，能倒回，随时能存档。', h: '有辅助：对手下一步画出来，能替你出招，一盘棋能倒回三次', t: 6 },
+  { n: '困难', k: '只看得到手势，不能倒回，对手更耐打，队友会死。', h: '没有辅助：只看得见对手的手势，走错了不能倒回，队友倒下就是死了，对手也更耐打', t: 11 },
+  { n: '地狱', off: '还没有做好', k: '比困难还要难，以后再开。', h: '还没有做好', t: 13 },
 ];
 // 这一局是不是困难。新剧情记在剧情里，老剧情记在人身上
 const isHard = c => !!(c.st?.rd ? c.st.hard : c.hard);
@@ -26511,6 +26515,82 @@ globalThis.Glance = (() => {
 })();
 </script>
 <script>
+/* gate.js */
+// 开始界面的动静。转盘能用手拨，拨到哪一格就是哪个难度，天色和眼睛跟着换；点下去从瞳孔里钻进游戏
+// 这里只管画面，挑了哪一档要干什么在 ui.js 的 pickLevel
+const Gate = (() => {
+  const box = document.getElementById('start'), $ = s => box.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)');
+  const spin = $('.spin'), pin = $('.g-pin'), dial = $('.dial'), hub = $('#start-eye'), ball = $('.g-ball'), edge = $('.g-edge'), shade = $('.g-shade'), lash = $('.g-lash'), brow = $('.g-brow'), almond = box.querySelectorAll('.g-almond');
+  // 一圈三组，每组正常、困难各占五十四度，地狱只有十二度。MID 是每一格正中间在哪
+  const MID = [0, 54, 87], wrap = (a, n) => ((a + n / 2) % n + n) % n - n / 2, under = a => { a = (a % 120 + 120) % 120; return a < 27 || a >= 93 ? 0 : a < 81 ? 1 : 2; };
+  // 眼睛的样子：u 上眼皮抬多高（负的就是闭上），l 下眼皮，t 往哪边斜，s 眼珠多大，x、y 往哪儿看
+  const LOOK = [{ u: 1, l: 1, t: 0, s: 1, y: -3 }, { u: .64, l: .74, t: -9, s: .8, y: 1 }, { u: -.55, l: 1, t: 0, s: 1, y: -3 }];
+  const E = { ...LOOK[2], x: 0 }, W = { ...E }, n1 = v => v.toFixed(1), EPS = { u: .004, l: .004, t: .05, s: .004, x: .05, y: .05 };
+  let at = 0, rot = 0, vel = 0, goal = null, tip = 0, raf = 0, last = 0, drag = null, dragged = -1e9, busy = false, wink = 0, rest = 0, onpick = null, awake = false;
+  function draw() {
+    const { u, l, t, s, x, y } = E, a = 4 - t * .5, b = 1 + t * .9, U = `M-47 ${n1(a)}C-31 ${n1(a - u * 26)} -9 ${n1(a - u * 31)} 8 ${n1(a - u * 29 + t * .6)}C27 ${n1(a - u * 26 + t)} 39 ${n1(b - u * 13)} 48 ${n1(b)}`, D = `${U}C37 ${n1(b + l * 13)} 23 ${n1(a + l * 17)} 4 ${n1(a + l * 17)}C-17 ${n1(a + l * 17)} -33 ${n1(a + l * 10)} -47 ${n1(a)}Z`;
+    for (const p of almond) p.setAttribute('d', D); edge.setAttribute('d', U); shade.setAttribute('d', U + 'L48-40H-47Z');
+    ball.setAttribute('transform', `translate(${n1(x)} ${n1(y)}) scale(${s.toFixed(3)})`); brow.setAttribute('transform', `translate(0 ${n1((1 - u) * 9)}) rotate(${n1(t * 1.4)})`); lash.style.opacity = Math.max(0, Math.min(1, (.05 - u) * 2.2)).toFixed(2);
+    spin.style.transform = `rotate(${rot.toFixed(2)}deg)`; pin.style.transform = `rotate(${n1(tip)}deg)`;
+  }
+  function run() { if (!raf && box.open) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function tick(now) {
+    raf = 0; const dt = Math.min(.034, Math.max(.001, (now - last) / 1000)), was = rot; last = now; let go = !!drag;
+    if (!drag && goal !== null) { vel += ((goal - rot) * 95 - vel * 13) * dt; rot += vel * dt; if (Math.abs(goal - rot) < .05 && Math.abs(vel) < .8) { rot = goal; goal = null; vel = 0; } else go = true; }
+    else if (!drag && vel) { rot += vel * dt; if (!busy) vel *= Math.exp(-.95 * dt); go = true; if (Math.abs(vel) < 60) settle(); }
+    // 钉子一颗颗蹭过指针
+    const peg = r => Math.floor((-r - 3) / 15); if (peg(rot) !== peg(was)) tip = Math.max(-22, Math.min(22, tip - Math.sign(rot - was) * 16)); tip *= Math.exp(-15 * dt); if (Math.abs(tip) > .3) go = true; else tip = 0;
+    for (const k in W) { const d = (wink && k === 'u' ? -.55 : W[k]) - E[k]; if (Math.abs(d) > EPS[k]) { E[k] += d * (1 - Math.exp(-(wink ? 34 : 15) * dt)); go = true; } else E[k] += d; }
+    draw(); if (go) { raf = requestAnimationFrame(tick); }
+  }
+  // 停下来，对正眼下这一格
+  function settle() { const l = under(-rot); goal = rot + wrap(-MID[l] - rot, 120); if (l !== at) onpick?.(l); }
+  // 眨一下，闭着的那一刻把眼珠换掉
+  function blink(swap) { if (still.matches) return swap?.(); wink = 1; run(); setTimeout(() => { swap?.(); wink = 0; run(); }, 120); }
+  const mood = () => Object.assign(W, LOOK[at], { x: 0 });
+  // 转到第 l 档，天色和眼睛都换过去
+  function face(l) {
+    at = l; box.dataset.at = l; if (!drag) { goal = rot + wrap(-MID[l] - rot, 120); vel = 0; }
+    const eye = l === 1 ? '1' : '0', swap = () => { box.dataset.eye = eye; mood(); };
+    if (l !== 2 && (box.dataset.eye || '0') !== eye && E.u > 0) blink(swap); else swap();
+    if (still.matches) { Object.assign(E, W); rot = goal ?? rot; goal = null; draw(); } else run();
+  }
+  // 代码下完了：转盘从正转着的地方接过来，眼睛睁开
+  function wake() { if (awake) return; awake = true; if (!still.matches && box.classList.contains('load')) { const m = getComputedStyle(spin).transform.match(/matrix\(([^,]+),([^,]+)/); if (m) rot = Math.atan2(+m[2], +m[1]) * 180 / Math.PI; } }
+  /* 手 */
+  const mid = () => { const r = hub.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; }, turn = e => { const [x, y] = mid(); return Math.atan2(e.clientY - y, e.clientX - x) * 180 / Math.PI; };
+  function gaze(e) { if (at === 2 || still.matches || busy) return; const [x, y, w] = mid(), dx = (e.clientX - x) / w, dy = (e.clientY - y) / w, k = 9 / Math.max(1, Math.hypot(dx, dy) * 1.4); W.x = dx * k; W.y = LOOK[at].y + dy * k * .8; rest = performance.now() + 1500; run(); }
+  box.addEventListener('pointermove', gaze); box.addEventListener('pointerdown', gaze);
+  for (const el of [dial, hub]) {
+    el.addEventListener('pointerdown', e => { if (busy || !awake || drag || e.button) return; drag = { id: e.pointerId, a: turn(e), t: performance.now(), d: 0, v: 0 }; vel = 0; goal = null; try { el.setPointerCapture(e.pointerId); } catch {} run(); });
+    el.addEventListener('pointermove', e => { if (drag?.id !== e.pointerId) return; const a = turn(e), d = wrap(a - drag.a, 360), t = performance.now(); drag.a = a; drag.d += Math.abs(d); if (drag.d < 3) return; rot += d; drag.v = drag.v * .55 + d / Math.max(8, t - drag.t) * 450; drag.t = t; const l = under(-rot); if (l !== at) onpick?.(l); });
+    const up = e => {
+      if (drag?.id !== e.pointerId) return; const g = drag; drag = null; run();
+      // 没拨动就是点了一下：点在哪一格就转到哪一格。点在眼睛上归别处管
+      if (g.d < 3) { goal = rot + wrap(-MID[at] - rot, 120); if (el === dial && e.type === 'pointerup') onpick?.(under(turn(e) + 90 - rot)); return; }
+      dragged = performance.now(); const v = performance.now() - g.t > 90 ? 0 : Math.max(-1300, Math.min(1300, g.v * 1.25)); if (Math.abs(v) > 100) vel = v; else settle();
+    };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  }
+  // 没人碰的时候隔一阵眨一下眼，偶尔往旁边看看
+  setInterval(() => { if (!box.open || document.hidden || !awake || busy || drag || still.matches || at === 2) return; if (performance.now() > rest) { W.x = Math.random() < .5 ? 0 : (Math.random() - .5) * 13; W.y = LOOK[at].y; } if (Math.random() < .62) blink(); else run(); }, 2600);
+  // 从瞳孔里钻进去：转盘飞转，眼睛睁大，黑下来以后换成游戏的画面
+  function dive(done) {
+    if (still.matches || !box.open || busy || !box.animate) return done(); busy = true; const [, , w] = mid(), r = ball.getBoundingClientRect(), d = dial.getBoundingClientRect(), X = r.left + r.width / 2, Y = r.top + r.height / 2, hole = $('.hole'), M = Math.hypot(innerWidth, innerHeight) * 1.1, A = [], play = (el, f, o) => A.push(el.animate(f, { fill: 'forwards', ...o }));
+    if (at === 2) at = 0; Object.assign(W, { u: 1.24, l: 1.2, t: 0, x: 0, y: -3, s: 1.12 }); goal = null; vel = 1500; run();
+    play($('.foot'), [{ transform: 'none', opacity: 1 }, { transform: 'translateY(46px)', opacity: 0 }], { duration: 190, easing: 'ease-in' });
+    dial.style.transformOrigin = `${X - d.left}px ${Y - d.top}px`; play(dial, [{ transform: 'scale(1)' }, { transform: 'scale(.94)', offset: .22, easing: 'cubic-bezier(.7,0,.9,.5)' }, { transform: 'scale(6)' }], { duration: 640 });
+    const from = w * .17 / 20; hole.style.left = X + 'px'; hole.style.top = Y + 'px'; play(hole, [{ scale: 0 }, { scale: from * .6, offset: .4, easing: 'cubic-bezier(.75,0,.95,.55)' }, { scale: M / 10 }], { duration: 640 });
+    setTimeout(() => {
+      const v = document.createElement('i'); v.style.cssText = 'position:fixed;inset:0;z-index:99;background:#000;pointer-events:none'; document.body.append(v); done();
+      v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out' }).onfinish = () => v.remove(); setTimeout(() => v.remove(), 900);
+      A.forEach(a => a.cancel()); dial.style.transformOrigin = ''; busy = false; vel = 0; goal = null; mood(); Object.assign(E, W); rot = -MID[at]; draw();
+    }, 650);
+  }
+  return { face, wake, dive, blink, get busy() { return busy; }, get dragged() { return performance.now() - dragged < 120; }, set onpick(f) { onpick = f; } };
+})();
+</script>
+<script>
 /* ui.js */
 {
 const $ = id => document.getElementById(id);
@@ -29231,7 +29311,7 @@ $('b-menu').onclick = () => { if (S.auto) return $('b-auto').onclick(); $('menu'
 document.addEventListener('pointerdown', e => { if (!$('menu').hidden && !e.target.closest('#menu,#b-menu')) shut(); });
 document.querySelectorAll('dialog:not(#start)').forEach(d => d.onclick = e => { const b = d.getBoundingClientRect(); if (e.target.closest('[data-close]') || e.target === d && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top)) d.close(); });
 $('past-t').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { past(b.dataset.tab); $('past').scrollTop = 0; } };
-$('past').addEventListener('close', () => { if (titleScreen.open) ready(); });
+$('past').addEventListener('close', () => { if (titleScreen.open) ready(true); });
 $('past-b').onclick = e => {
   const hit = s => e.target.closest(s), box = hit('[data-id]'), r = box && PAST.find(r => String(r.id) === box.dataset.id); if (!r) return;
   // 删东西点两下才算
@@ -29283,27 +29363,31 @@ let wide = 0;
 const ro = new ResizeObserver(() => { const w = $('stage').clientWidth * 1e4 + $('stage').clientHeight; if (w === wide || !now) return; wide = w; scenery(); if(arena)form(); Realm.size(); Fx.size(); fall(); spare = null; draw(); });
 
 /* ---------- 开始界面 ---------- */
-// 手上有打到一半的局，大按钮就是继续；没有就把三个难度摆开，点哪个就用哪个开局
+// 手上有打到一半的局，头一档就是继续；挑哪一档，大按钮就写哪一档的事。转盘拨到哪一格也算挑了哪一档
 const pending = () => S.on ? !now.c.st?.end : !!now.c.log?.length;
-function ready() {
+// 离最后那一天还有多久
+const daysLeft = c => { const d = c.st?.rd?.day, n = d ? dayNo('2018-12-24') - d : 0; return n > 730 ? `离新宿决战还有${Math.round(n / 365.25)}年` : n > 0 ? `离新宿决战还有${n}天` : ''; };
+let LV = 0;
+function pickLevel(l) {
+  LV = l; const on = pending(), run = l === 'go', o = LEVELS[l], b = $('start-go'), c = now.c;
+  for (const x of $('start-lv').children) x.setAttribute('aria-pressed', x.dataset.lv === String(l));
+  const L = run ? [[S.on ? LEVELS[+isHard(c)].n : LEVELS[S.hard]?.n, whereAt(c, now.step)].filter(Boolean).join('　'), S.on ? daysLeft(c) : ''] : [o.k, o.off || !on ? '' : S.on ? '现在这一局会留在存档里，随时能接着打。' : now.step ? '抽到一半的这个角色不会留下来。' : '现在这个角色会留在存档里。'];
+  b.innerHTML = `<b>${run ? '继续游戏' : o.off ? '还没做好' : on ? '新开一局' : '开始游戏'}<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M1 1V23L19 13.5Q20 12 19 10.5Z" fill="currentColor"/></svg></b>${L.filter(Boolean).map(t => `<small>${esc(t)}</small>`).join('')}`;
+  b.setAttribute('aria-disabled', !run && !!o.off); Gate.face(run ? S.on ? +isHard(c) : S.hard || 0 : l);
+}
+// stay：从别的页面退回来，刚才挑的那一档还留着
+function ready(stay) {
   const box = $('start'), b = $('start-go'), on = pending(), n = openRuns().length;
-  box.classList.remove('load'); box.classList.toggle('going', on); box.classList.toggle('fresh', !on);
-  b.disabled = false; b.onclick = () => box.close(); b.textContent = on ? '继续游戏' : '开始游戏';
-  if (on) { const s = document.createElement('small'); s.textContent = [S.on ? LEVELS[+isHard(now.c)].n : LEVELS[S.hard]?.n, whereAt(now.c, now.step)].filter(Boolean).join('　'); b.append(s); }
-  for (const x of $('start-lv').querySelectorAll('[data-lv]')) x.disabled = !!LEVELS[x.dataset.lv].off;
+  Gate.wake(); box.classList.remove('load'); box.classList.toggle('going', on);
+  b.disabled = false; b.onclick = () => { if (Gate.busy) return; if (LV === 'go') return Gate.dive(() => box.close()); if (!LEVELS[LV].off) newRun(LV); };
   for (const id of ['start-save', 'start-past']) $(id).disabled = false; $('start-save').querySelector('i').textContent = n || '';
+  pickLevel(stay === true && (LV !== 'go' || on) ? LV : on ? 'go' : S.hard || 0);
 }
 // 回到开始界面。手上这一局就停在这里
-function home() { shut(); if (S.auto) $('b-auto').onclick(); keep(); ready(); showTitleScreen(); }
-$('start-lv').innerHTML = '<p>新开一局</p>' + LEVELS.map((o, i) => `<button data-lv="${i}" disabled><b>${o.n}</b><small>${o.s}</small></button>`).join('');
-$('start-tip').innerHTML = LEVELS.filter(o => o.k).map(o => `<b>${o.n}</b>${o.k}`).join('<br>');
-const newRun = l => { S.hard = l; anew(); $('start').close(); };
-// 手上还有没打完的，先问一声，顺便把这一档写清楚
-$('start-lv').onclick = e => {
-  const l = +(e.target.closest('[data-lv]')?.dataset.lv ?? -1), o = LEVELS[l]; if (!o || o.off) return; if (!pending()) return newRun(l);
-  $('lvl').dataset.lv = l; $('lvl-h').textContent = o.n; $('lvl-b').innerHTML = o.d.map(t => `<p>${t}</p>`).join('') + `<p class="dim">${S.on ? '现在这一局会留在存档里，随时能接着打。' : now.step ? '现在这个角色才抽到一半，不会留下来。' : '现在这个角色会留在存档里。'}</p>`; $('lvl').showModal();
-};
-$('lvl-go').onclick = () => { $('lvl').close(); newRun(+$('lvl').dataset.lv); };
+function home() { shut(); if (S.auto) $('b-auto').onclick(); keep(); showTitleScreen(); ready(); }
+const newRun = l => { S.hard = l; anew(); Gate.dive(() => $('start').close()); };
+Gate.onpick = pickLevel;
+$('start-lv').onclick = e => { const l = e.target.closest('[data-lv]')?.dataset.lv; if (l && !Gate.busy) pickLevel(l === 'go' ? l : +l); };
 for (const [id, tab] of [['start-save', 'save'], ['start-past', 'done']]) $(id).onclick = () => {
   // 这两页要用到后下的那一半代码，没到齐就在按钮上写下到哪了
   const b = $(id), t = b.dataset.t ||= b.firstChild.textContent, show1 = x => { b.firstChild.textContent = x; }; if (Parts.whole('page', () => { show1(t); if ($('start').open) past(tab); }, p => show1(p < 0 ? '断了，再点一下' : `下载中${p}%`))) { show1(t); past(tab); }
@@ -29348,9 +29432,14 @@ addEventListener('error', e => {
 // 先显示标题页，避免存档初始化时露出天赋选择页。
 const titleScreen = $('start');
 titleScreen.addEventListener('cancel', e => e.preventDefault());
-titleScreen.addEventListener('keydown', e => { if (e.key === 'Escape') e.preventDefault(); });
+titleScreen.addEventListener('keydown', e => {
+  if (e.key === 'Escape') return e.preventDefault(); if (e.target !== titleScreen && !e.target.closest('#start-lv') || $('start-go').disabled) return;
+  // 键盘：左右键拨转盘，回车开始
+  if (e.key === 'Enter' && e.target === titleScreen) return $('start-go').click();
+  const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], L = pending() ? ['go', 0, 1, 2] : [0, 1, 2]; if (d) { pickLevel(L[(L.indexOf(LV) + d + L.length) % L.length]); e.preventDefault(); }
+});
 function showTitleScreen() {
-  if (!titleScreen.open) titleScreen.showModal();
+  if (!titleScreen.open) { titleScreen.tabIndex = -1; titleScreen.showModal(); titleScreen.focus(); }
 }
 
 const hot = window.claude?.hot;
@@ -29405,7 +29494,7 @@ const PATCH_NOTES = [
     else if (d === 'now') { nextWish.set(''); S.wish = want; redo(); keep(); show(); }
     else { nextWish.set(want); if (d === 'new') anew(); }
     // 挑完回到开始界面，接着挑难度
-    badge(); $('wish').close(); ready();
+    badge(); $('wish').close(); ready(true);
   };
   const openWish = () => { want = mine(); list(); const w = $('wish'); w.showModal(); w.scrollTop = 0; if (!still.matches) { const r = hit.getBoundingClientRect(), x = r.left + r.width / 2 - w.getBoundingClientRect().left, y = r.top + r.height / 2; w.animate([{ clipPath: `circle(0 at ${x}px ${y}px)` }, { clipPath: `circle(150% at ${x}px ${y}px)` }], { duration: 520, easing: 'cubic-bezier(.3,0,.2,1)' }); } };
   // 闭眼，表盘倒着转起来，四周的光全被吸进去，猛地睁开，最后钻进瞳孔里
@@ -29439,7 +29528,7 @@ const PATCH_NOTES = [
     requestAnimationFrame(tick);
   }
   hit.onclick = () => {
-    if (busyEye) return; clearTimeout(tm); taps++; box.dataset.tap = taps; tm = setTimeout(() => { taps = 0; box.dataset.tap = ''; }, 1400);
+    if (busyEye || Gate.busy || Gate.dragged) return; clearTimeout(tm); taps++; box.dataset.tap = taps; tm = setTimeout(() => { taps = 0; box.dataset.tap = ''; }, 1400);
     if (taps > 2) { taps = 0; clearTimeout(tm); return openEye(); }
     if (!still.matches) box.querySelector('.dial').animate([0, -1, 1, -.6, .4, 0].map(m => ({ transform: `translate(${m * 7 * taps}px,${-m * 3 * taps}px) rotate(${m * 1.6 * taps}deg)` })), { duration: 300 });
   };

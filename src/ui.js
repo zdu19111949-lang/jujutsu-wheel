@@ -2714,7 +2714,7 @@ $('b-menu').onclick = () => { if (S.auto) return $('b-auto').onclick(); $('menu'
 document.addEventListener('pointerdown', e => { if (!$('menu').hidden && !e.target.closest('#menu,#b-menu')) shut(); });
 document.querySelectorAll('dialog:not(#start)').forEach(d => d.onclick = e => { const b = d.getBoundingClientRect(); if (e.target.closest('[data-close]') || e.target === d && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top)) d.close(); });
 $('past-t').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { past(b.dataset.tab); $('past').scrollTop = 0; } };
-$('past').addEventListener('close', () => { if (titleScreen.open) ready(); });
+$('past').addEventListener('close', () => { if (titleScreen.open) ready(true); });
 $('past-b').onclick = e => {
   const hit = s => e.target.closest(s), box = hit('[data-id]'), r = box && PAST.find(r => String(r.id) === box.dataset.id); if (!r) return;
   // 删东西点两下才算
@@ -2766,27 +2766,31 @@ let wide = 0;
 const ro = new ResizeObserver(() => { const w = $('stage').clientWidth * 1e4 + $('stage').clientHeight; if (w === wide || !now) return; wide = w; scenery(); if(arena)form(); Realm.size(); Fx.size(); fall(); spare = null; draw(); });
 
 /* ---------- 开始界面 ---------- */
-// 手上有打到一半的局，大按钮就是继续；没有就把三个难度摆开，点哪个就用哪个开局
+// 手上有打到一半的局，头一档就是继续；挑哪一档，大按钮就写哪一档的事。转盘拨到哪一格也算挑了哪一档
 const pending = () => S.on ? !now.c.st?.end : !!now.c.log?.length;
-function ready() {
+// 离最后那一天还有多久
+const daysLeft = c => { const d = c.st?.rd?.day, n = d ? dayNo('2018-12-24') - d : 0; return n > 730 ? `离新宿决战还有${Math.round(n / 365.25)}年` : n > 0 ? `离新宿决战还有${n}天` : ''; };
+let LV = 0;
+function pickLevel(l) {
+  LV = l; const on = pending(), run = l === 'go', o = LEVELS[l], b = $('start-go'), c = now.c;
+  for (const x of $('start-lv').children) x.setAttribute('aria-pressed', x.dataset.lv === String(l));
+  const L = run ? [[S.on ? LEVELS[+isHard(c)].n : LEVELS[S.hard]?.n, whereAt(c, now.step)].filter(Boolean).join('　'), S.on ? daysLeft(c) : ''] : [o.k, o.off || !on ? '' : S.on ? '现在这一局会留在存档里，随时能接着打。' : now.step ? '抽到一半的这个角色不会留下来。' : '现在这个角色会留在存档里。'];
+  b.innerHTML = `<b>${run ? '继续游戏' : o.off ? '还没做好' : on ? '新开一局' : '开始游戏'}<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M1 1V23L19 13.5Q20 12 19 10.5Z" fill="currentColor"/></svg></b>${L.filter(Boolean).map(t => `<small>${esc(t)}</small>`).join('')}`;
+  b.setAttribute('aria-disabled', !run && !!o.off); Gate.face(run ? S.on ? +isHard(c) : S.hard || 0 : l);
+}
+// stay：从别的页面退回来，刚才挑的那一档还留着
+function ready(stay) {
   const box = $('start'), b = $('start-go'), on = pending(), n = openRuns().length;
-  box.classList.remove('load'); box.classList.toggle('going', on); box.classList.toggle('fresh', !on);
-  b.disabled = false; b.onclick = () => box.close(); b.textContent = on ? '继续游戏' : '开始游戏';
-  if (on) { const s = document.createElement('small'); s.textContent = [S.on ? LEVELS[+isHard(now.c)].n : LEVELS[S.hard]?.n, whereAt(now.c, now.step)].filter(Boolean).join('　'); b.append(s); }
-  for (const x of $('start-lv').querySelectorAll('[data-lv]')) x.disabled = !!LEVELS[x.dataset.lv].off;
+  Gate.wake(); box.classList.remove('load'); box.classList.toggle('going', on);
+  b.disabled = false; b.onclick = () => { if (Gate.busy) return; if (LV === 'go') return Gate.dive(() => box.close()); if (!LEVELS[LV].off) newRun(LV); };
   for (const id of ['start-save', 'start-past']) $(id).disabled = false; $('start-save').querySelector('i').textContent = n || '';
+  pickLevel(stay === true && (LV !== 'go' || on) ? LV : on ? 'go' : S.hard || 0);
 }
 // 回到开始界面。手上这一局就停在这里
-function home() { shut(); if (S.auto) $('b-auto').onclick(); keep(); ready(); showTitleScreen(); }
-$('start-lv').innerHTML = '<p>新开一局</p>' + LEVELS.map((o, i) => `<button data-lv="${i}" disabled><b>${o.n}</b><small>${o.s}</small></button>`).join('');
-$('start-tip').innerHTML = LEVELS.filter(o => o.k).map(o => `<b>${o.n}</b>${o.k}`).join('<br>');
-const newRun = l => { S.hard = l; anew(); $('start').close(); };
-// 手上还有没打完的，先问一声，顺便把这一档写清楚
-$('start-lv').onclick = e => {
-  const l = +(e.target.closest('[data-lv]')?.dataset.lv ?? -1), o = LEVELS[l]; if (!o || o.off) return; if (!pending()) return newRun(l);
-  $('lvl').dataset.lv = l; $('lvl-h').textContent = o.n; $('lvl-b').innerHTML = o.d.map(t => `<p>${t}</p>`).join('') + `<p class="dim">${S.on ? '现在这一局会留在存档里，随时能接着打。' : now.step ? '现在这个角色才抽到一半，不会留下来。' : '现在这个角色会留在存档里。'}</p>`; $('lvl').showModal();
-};
-$('lvl-go').onclick = () => { $('lvl').close(); newRun(+$('lvl').dataset.lv); };
+function home() { shut(); if (S.auto) $('b-auto').onclick(); keep(); showTitleScreen(); ready(); }
+const newRun = l => { S.hard = l; anew(); Gate.dive(() => $('start').close()); };
+Gate.onpick = pickLevel;
+$('start-lv').onclick = e => { const l = e.target.closest('[data-lv]')?.dataset.lv; if (l && !Gate.busy) pickLevel(l === 'go' ? l : +l); };
 for (const [id, tab] of [['start-save', 'save'], ['start-past', 'done']]) $(id).onclick = () => {
   // 这两页要用到后下的那一半代码，没到齐就在按钮上写下到哪了
   const b = $(id), t = b.dataset.t ||= b.firstChild.textContent, show1 = x => { b.firstChild.textContent = x; }; if (Parts.whole('page', () => { show1(t); if ($('start').open) past(tab); }, p => show1(p < 0 ? '断了，再点一下' : `下载中${p}%`))) { show1(t); past(tab); }
@@ -2831,9 +2835,14 @@ addEventListener('error', e => {
 // 先显示标题页，避免存档初始化时露出天赋选择页。
 const titleScreen = $('start');
 titleScreen.addEventListener('cancel', e => e.preventDefault());
-titleScreen.addEventListener('keydown', e => { if (e.key === 'Escape') e.preventDefault(); });
+titleScreen.addEventListener('keydown', e => {
+  if (e.key === 'Escape') return e.preventDefault(); if (e.target !== titleScreen && !e.target.closest('#start-lv') || $('start-go').disabled) return;
+  // 键盘：左右键拨转盘，回车开始
+  if (e.key === 'Enter' && e.target === titleScreen) return $('start-go').click();
+  const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], L = pending() ? ['go', 0, 1, 2] : [0, 1, 2]; if (d) { pickLevel(L[(L.indexOf(LV) + d + L.length) % L.length]); e.preventDefault(); }
+});
 function showTitleScreen() {
-  if (!titleScreen.open) titleScreen.showModal();
+  if (!titleScreen.open) { titleScreen.tabIndex = -1; titleScreen.showModal(); titleScreen.focus(); }
 }
 showTitleScreen();
 addEventListener('pageshow', e => { if (e.persisted) showTitleScreen(); });
@@ -2889,7 +2898,7 @@ const PATCH_NOTES = [
     else if (d === 'now') { nextWish.set(''); S.wish = want; redo(); keep(); show(); }
     else { nextWish.set(want); if (d === 'new') anew(); }
     // 挑完回到开始界面，接着挑难度
-    badge(); $('wish').close(); ready();
+    badge(); $('wish').close(); ready(true);
   };
   const openWish = () => { want = mine(); list(); const w = $('wish'); w.showModal(); w.scrollTop = 0; if (!still.matches) { const r = hit.getBoundingClientRect(), x = r.left + r.width / 2 - w.getBoundingClientRect().left, y = r.top + r.height / 2; w.animate([{ clipPath: `circle(0 at ${x}px ${y}px)` }, { clipPath: `circle(150% at ${x}px ${y}px)` }], { duration: 520, easing: 'cubic-bezier(.3,0,.2,1)' }); } };
   // 闭眼，表盘倒着转起来，四周的光全被吸进去，猛地睁开，最后钻进瞳孔里
@@ -2923,7 +2932,7 @@ const PATCH_NOTES = [
     requestAnimationFrame(tick);
   }
   hit.onclick = () => {
-    if (busyEye) return; clearTimeout(tm); taps++; box.dataset.tap = taps; tm = setTimeout(() => { taps = 0; box.dataset.tap = ''; }, 1400);
+    if (busyEye || Gate.busy || Gate.dragged) return; clearTimeout(tm); taps++; box.dataset.tap = taps; tm = setTimeout(() => { taps = 0; box.dataset.tap = ''; }, 1400);
     if (taps > 2) { taps = 0; clearTimeout(tm); return openEye(); }
     if (!still.matches) box.querySelector('.dial').animate([0, -1, 1, -.6, .4, 0].map(m => ({ transform: `translate(${m * 7 * taps}px,${-m * 3 * taps}px) rotate(${m * 1.6 * taps}deg)` })), { duration: 300 });
   };
