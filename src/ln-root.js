@@ -3,7 +3,7 @@
 Object.assign(WISH, {
   toji: { n: '伏黑甚尔', of: 'geto', live: V => V.toji === 'live', want: [{ n: '三千万', ok: V => V.riko === 'dead' }] },
   geto: { n: '夏油杰', of: 'geto', live: V => V.geto !== 'dead', want: V => V.geto === 'out' ? [{ n: '只剩术师的世界，先要里香', ok: v => v.rika === 'geto' }] : [] },
-  gojo: { n: '五条悟', of: 'geto', live: V => V.gojo === 'live', want: V => [{ n: '领乙骨进高专', ok: v => v.yuta !== 'home' }, { n: '保下虎杖', ok: v => v.yuji !== 'vessel' }, ...(V.megumi === 'sukuna' ? [{ n: '跟宿傩打一场', ok: v => v.date24 === 1 }] : []), ...(V.yaga === 'dead' ? [{ n: '把上头那些老头杀干净', ok: v => v.gov === 'gone' }] : [])] },
+  gojo: { n: '五条悟', of: 'geto', live: V => V.gojo === 'live', want: V => [{ n: '领乙骨进高专', ok: v => v.yuta !== 'home' }, { n: '保下虎杖', ok: v => v.yuji !== 'vessel' }, ...(V.megumi === 'sukuna' ? [{ n: '跟宿傩打一场', ok: v => v.date24 === 1 }] : []), ...(V.yaga === 'dead' ? [{ n: '把上面那些老头杀干净', ok: v => v.gov === 'gone' }] : [])] },
   ken: { n: '羂索', of: 'ken', want: [{ n: '一亿人跟天元合到一起', ok: V => V.merge === 1 }] },
   jogo: { n: '漏瑚', of: 'volcano', live: V => V.jogo === 'live', want: [{ n: '试试五条悟有多厉害', ok: V => V.tested === 1 }] },
   mahito: { n: '真人', of: 'volcano', live: V => V.mahito === 'live', want: [{ n: '弄明白人的魂', ok: V => V.junpei === 'dead' }] },
@@ -21,7 +21,7 @@ Object.assign(PLOT, {
   clap: { by: 'sky', of: 'geto', book: 1, n: '一百个鼓掌的人', on: '2006-06-16', need: { riko: 'dead', geto: 'school', gojo: 'live' }, out: book({ load: '+1' }) },
   // 2007 年
   yuki07: { quiet: 1, by: 'sky', of: 'geto', book: 1, n: '九十九由基来串门', on: '2007-08-05', need: { geto: 'school', yuki: 'live', riko: 'dead' }, out: book({ load: '+1' }) },
-  haibara: { by: 'sky', of: 'geto', book: 1, n: '灰原雄没有回来', on: '2007-08-12', need: { haibara: 'live' }, out: book({ haibara: 'dead', load: '+2' }) },
+  haibara: { by: 'sky', of: 'geto', book: 1, n: '灰原雄没回来', on: '2007-08-12', need: { haibara: 'live' }, out: book({ haibara: 'dead', load: '+2' }) },
   village: { by: 'sky', of: 'geto', book: 1, n: '村子', on: '2007-09-10', need: { geto: 'school', twins: 'cage' }, out: [{ id: 'book', k: W => W.load >= GETO_SNAP ? 9 : 2, set: { geto: 'out', twins: 'geto' } }, { id: 'hold', n: '他忍住了', k: W => W.load >= GETO_SNAP ? 1 : 8, set: { twins: 'safe', load: '+1' } }] },
   street: { by: 'sky', of: 'geto', book: 1, n: '新宿街头', on: '2007-09-20', need: { geto: 'out', gojo: 'live' }, out: book({}) },
   // 2016 到 2017 年
@@ -52,7 +52,7 @@ Object.assign(PLOT, {
   bath: { quiet: 1, by: 'uraume', book: 1, n: '里梅烧的那一池水', on: '2018-11-17', need: { megumi: 'sukuna' }, out: book({ inside: 19, tsumiki: 'dead' }) },
   unseal: { by: 'side', of: 'geto', book: 1, n: '他回来了', on: '2018-11-19', need: { gojo: 'sealed', cull: 'on', kurusu: 'live' }, out: book({ gojo: 'live' }) },
   date24: { quiet: 1, by: 'gojo', of: 'sukuna', book: 1, n: '约在 12 月 24 日', on: '2018-11-20', need: { gojo: 'live', megumi: 'sukuna' }, out: book({ date24: 1 }) },
-  clean: { by: 'gojo', of: 'gov', book: 1, n: '纸门后头没有人了', win: ['2018-11-22', '2018-12-15'], need: { gojo: 'live', yaga: 'dead' }, out: book({ gov: 'gone' }) },
+  clean: { by: 'gojo', of: 'gov', book: 1, n: '纸门后面没人了', win: ['2018-11-22', '2018-12-15'], need: { gojo: 'live', yaga: 'dead' }, out: book({ gov: 'gone' }) },
   // 新宿决战
   xm_sukuna: { by: 'sukuna', book: 1, last: 1, n: '宿傩', on: '2018-12-24', need: V => V.megumi === 'sukuna' || V.date24 === 1, w: () => 12, out: book({}) },
   xm_ken: { by: 'ken', book: 1, last: 1, n: '羂索', on: '2018-12-24', need: { tengen: 'ken' }, w: () => 8, out: book({ merge: 1 }) },
