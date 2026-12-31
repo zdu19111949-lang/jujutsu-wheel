@@ -8,7 +8,7 @@
 | 战斗 AI 和预演 | src/fight.js · enemyDecision、advise、forecastRound、saferStep |
 | 伤害与结算 | src/fight.js · petDamage、foeAct、bell、settleFight |
 | 棋盘、提示、场景 | src/ui.js · fieldBoard、intentPanel、deck、nightStreet、naraArt |
-| 动画、领域 | src/fx.js、src/realm.js |
+| 动画、领域 | src/fx.js、src/realm.js。没有正式名字的领域在 src/artfx.js · den |
 | 招式特效 | src/artfx.js · def 画法，NAME、also 招名对照，GEAR、CRY 兵器，SELF、HELD 护身。接线在 src/ui.js · artShown、scene |
 | 模拟器预设和开局 | src/sim-extra.js · simChar、syncDuel，仅模拟器 |
 | 评级、流程 | src/engine.js、src/story.js · storyNext |

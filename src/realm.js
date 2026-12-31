@@ -189,7 +189,7 @@ const Realm = (() => {
 
   let W = 0, H = 0, k = 1, g = null, me = null, foe = null, pos = .5, raf = 0, t0 = 0, shards = null;
   const make = (o, side) => {
-    const key = OF[o.name] || OF[o.art] || 'shell', art = ART[key], base = document.createElement('canvas'); base.width = Math.round(W * k); base.height = Math.round(H * k);
+    const named = OF[o.name] || OF[o.art], own = !named && typeof ArtFx === 'object' && ArtFx.scene(o.id || o.name), key = named || o.id || 'shell', art = own || ART[named] || ART.shell, base = document.createElement('canvas'); base.width = Math.round(W * k); base.height = Math.round(H * k);
     const b = base.getContext('2d'); b.scale(k, k); let s = 7; for (const ch of o.name || key) s = (s * 31 + ch.codePointAt(0)) % 2147483646 + 1; art.bg(b, W, H, rng(s), o.tone);
     const T = Float32Array.from({ length: 997 }, (r => () => r())(rng(s + 5))), q = i => T[((i % 997) + 997) % 997];
     return { ...o, id: o.name + '|' + o.art, side, paint(g, t) { g.drawImage(base, 0, 0, W, H); g.save(); art.fx(g, W, H, t, q, base, o.tone); g.restore(); }, born: -9 };
