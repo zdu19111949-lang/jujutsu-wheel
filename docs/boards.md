@@ -28,3 +28,5 @@
 - `node tools/lean.cjs build && node tools/lean.cjs check`。
 - `node tools/boardrun.cjs 名字[,名字] 局数` 三种本事各跑几局，打印活没活、几轮、几下、大盘。每张跑二三十局就够，不要长跑。
 - `node tools/boardshot.cjs 名字 out.png 级别 困难 走几步` 用手机大小的窗口拍一张。
+- 手机上怎么排在 src/handy.js，六行八行都认，写新棋盘不用管：`goal` 在血条底下那一行，下完要转的小转盘和倒回在棋盘右边，`aim` 的手势一人一行放在行动点上面。屏幕太矮，右边放不下的时候，小转盘缩进目标那一行，倒回回到行动点那一行。
+- ui.js 比 scene.js、qi.js、xmas.js、boards.js 先跑，开页的时候别去拿它们里面的东西，用到的时候再拿，不然网页版打不开（离线版看不出来）。
