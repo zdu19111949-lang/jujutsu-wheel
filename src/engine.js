@@ -11,6 +11,7 @@ const BOONS = [
   { id: 'body', n: '铜皮铁骨', d: '体质和体术各涨2级', up: { body: 2, fight: 2 } }, { id: 'flow', n: '咒力如海', d: '咒强和咒总量各涨2级', up: { out: 2, cap: 2 } },
   { id: 'fine', n: '心细如发', d: '咒操和咒效各涨2级', up: { ctl: 2, eff: 2 } }, { id: 'late', n: '大器晚成', d: '天赋往上跳3档，往后长得更快', up: { gift: 3 } },
   { id: 'rct', n: '天生反转', d: '生下来就会反转术式，学不了的改成体质涨2级' }, { id: 'twin', n: '刻印松动', d: '开局更容易抽到多个术式，剧情里还有三条路能再得' },
+  { id: 'rare', n: '骨骼惊奇', d: '特级、相传、本源术式的格子大两倍，没有术式的改成体质涨2级' }, { id: 'finer', n: '不落俗套', d: '寻常术式的格子全换成强力术式，没有术式的改成体术涨2级' },
   // 这两个不再给人选，先前选过的那几局还留着
   { id: 'smith', gone: 1, n: '天生巧手', d: '生下来就会制作咒具，手艺从熟手起步，还带着一件二级咒具' }, { id: 'barrier', gone: 1, n: '天生结界', d: '生下来就会超级结界术，也更容易觉醒领域展开' },
   { id: 'flash', n: '黑闪眷顾', d: '生下来就练成了黑闪，拳脚和咒具打出黑闪的概率翻倍' }, { id: 'multi', n: '一心多用', d: '每轮能多同时放一个术式，没有术式的改成体术涨2级' },
@@ -25,7 +26,13 @@ const wished = c => c.wish && !c.st ? ['common', 'strong', 'clan', 'special', 'o
 const FATE_ART = ['infinity', 'shadow'], fated = c => !!c.boon?.includes('pair');
 const blessed = (c, id) => !!c.boon?.includes(id), noRct = c => c.kind?.id === 'corpse' || !!c.heaven;
 // 天赋给的本事用不上的时候，改成涨体质或者体术
-const spareUp = (c, id) => id === 'body' ? 2 * [blessed(c, 'rct') && noRct(c), blessed(c, 'barrier') && noCE(c), blessed(c, 'flash') && noCE(c)].filter(Boolean).length : id === 'fight' && blessed(c, 'multi') && !c.art ? 2 : 0;
+const spareUp = (c, id) => id === 'body' ? 2 * [blessed(c, 'rct') && noRct(c), blessed(c, 'barrier') && noCE(c), blessed(c, 'flash') && noCE(c), blessed(c, 'rare') && !c.art].filter(Boolean).length : id === 'fight' && !c.art ? 2 * ['multi', 'finer'].filter(b => blessed(c, b)).length : 0;
+// 骨骼惊奇把稀有的档次撑大，不落俗套把寻常那一格并进强力里。多出来的刻印也照这个抽
+const RARE = ['special', 'clan', 'origin'];
+function tierW(c) {
+  const W = { ...ART_W[artKey(c)] }; if (blessed(c, 'finer') && W.common) { W.strong = (W.strong || 0) + W.common; delete W.common; }
+  if (blessed(c, 'rare')) for (const id of RARE) if (W[id]) W[id] *= 3; return W;
+}
 const noCE = c => c.heaven?.id === 'zero';
 // 抽到的那一项再加上开局天赋的份
 function bless(c, id) {
@@ -258,9 +265,9 @@ function nextStep(c) {
     return { key: 'clan', title: '抽取家族', ask: nara ? '菅原道真还没有出生，这个年代也就没有五条家。' : elder ? '高层的位子几乎全攥在御三家手里。' : '多数术师出身普通，抽中御三家的机会不大。', list: CLANS.filter(o => !(nara && o.id === 'gojo')).map(o => ({ ...o, w: W[o.id], d: say(o) })), put: o => c.clan = o };
   }
   if (c.tier === undefined) {
-    const mineT = wished(c), W = mineT ? { [mineT]: 1 } : fated(c) ? { clan: 1 } : ART_W[artKey(c)];
+    const mineT = wished(c), W = mineT ? { [mineT]: 1 } : fated(c) ? { clan: 1 } : tierW(c);
     return {
-      key: 'tier', title: '抽取生得术式', ask: mineT ? '你把眼睛点醒的时候，术式就已经定下来了。' : c.clan && ARTS.clan.some(a => a.clan === c.clan.id) ? c.clan.n + '的血脉让相传术式的格子变大了。' : '术式是刻在身体里的，先看你有没有，再看是哪个档次。',
+      key: 'tier', title: '抽取生得术式', ask: mineT ? '你把眼睛点醒的时候，术式就已经定下来了。' : c.clan && ARTS.clan.some(a => a.clan === c.clan.id) ? c.clan.n + '的血脉让相传术式的格子变大了。' : blessed(c, 'rare') ? '你生来骨骼惊奇，特级、相传和本源的格子都大了两倍。' : '术式是刻在身体里的，先看你有没有，再看是哪个档次。',
       list: Object.keys(W).map(id => ({ id, ...ART_TIERS[id], w: W[id] * (id === 'none' && blessed(c, 'twin') ? .4 : 1) })), put: o => { c.tier = o.id; if (o.id === 'none') c.art = null; },
     };
   }
@@ -276,7 +283,7 @@ function nextStep(c) {
       list: SEALS.map((o, i) => ({ ...o, w: i ? o.w * sealRate(c) : o.w })).filter((o, i) => i || !fated(c)), put: o => { c.seals = SEALS.findIndex(x => x.id === o.id); },
     };
     if (extra < c.seals) {
-      const W = ART_W[artKey(c)], due = fated(c) && !extra, pool = t => due ? ARTS.clan.filter(a => a.id === FATE_ART.find(x => x !== c.art.id && (c.wish || x !== FATE_ART[0]))) : artList({ ...c, tier: t }).filter(a => !hasArt(c, a.id));
+      const W = tierW(c), due = fated(c) && !extra, pool = t => due ? ARTS.clan.filter(a => a.id === FATE_ART.find(x => x !== c.art.id && (c.wish || x !== FATE_ART[0]))) : artList({ ...c, tier: t }).filter(a => !hasArt(c, a.id));
       if (!c.xtier) return { key: 'xtier', title: `第${nth}道刻印是什么档次`, ask: '多出来的刻印也是先看档次，再抽具体是哪一个。', list: (due ? ['clan'] : Object.keys(W).filter(id => id !== 'none' && pool(id).length)).map(id => ({ id, ...ART_TIERS[id], w: W[id] || 1 })), put: o => { c.xtier = o.id; } };
       return { key: 'xart', title: `抽取第${nth}个生得术式`, ask: ART_TIERS[c.xtier].d, list: pool(c.xtier), put: o => { c.arts = [...(c.arts || []), o.id]; c.xtier = null; } };
     }
