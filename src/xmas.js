@@ -250,7 +250,7 @@ QI.xm6 = { ...XM, n: '下着雪的空街', short: '他要从这条街走过去',
   foe(K, f, i, log) { const A = QI.xm6.aim(f); strike(K, f, 0, A, log); if (A?.end) f.qs.end = 1; return true; },
   acts(f) {
     const u = f.foes[0], g = cellGap(f.cell, u.cell), near = adjacentTiles(f.cell), L = [], sh = f.pals.find(p => p.id === 'shoko' && p.hp > 0 && cellGap(p.cell, u.cell) < 2), go = g > 1 && g < 4 ? near.filter(i => cellGap(i, u.cell) === g - 1 && !taken(f).has(i)) : [];
-    if (g < 2 || sh) L.push({ id: 'say', n: '把那句话说出来', d: '夏油杰临死前跟你说的那句话，你一直没有机会告诉他', fee: 2, k: 'ward', t: 13, run(K, f) { f.qs.said = 1; return (sh && g > 1 ? '家入硝子走到他面前，把那句话替你说了。' : '你把那句话说了。') + '他抬起来的手停在半空，雪一片一片落在他手背上，没有再滑开'; } });
+    if (g < 2 || sh) L.push({ id: 'say', n: '把那句话说出来', d: '夏油杰临死前跟你说的那句话，你一直没有机会告诉他', fee: 2, k: 'ward', t: 13, run(K, f) { f.qs.said = 1; const w = f.qs.word; return (sh && g > 1 ? w ? `家入硝子走到他面前，替你说，${w}。` : '家入硝子走到他面前，把那句话替你说了。' : w ? `你说，${w}。` : '你把那句话说了。') + '他抬起来的手停在半空，雪一片一片落在他手背上，没有再滑开'; } });
     if (go.length) L.push({ id: 'press', n: '往前挤一步', d: '越靠近他走得越慢', fee: g > 2 ? 2 : 4, cells: go, k: 'ward', t: 9, run(K, f, cell) { f.cell = cell; return g > 2 ? '你顶着看不见的东西往前挤了一步，鞋底在雪地上打滑' : '你把整个人都压了上去，一寸一寸往前蹭，鼻尖快要碰到他了'; } });
     if (rowOf(f.cell) < 6 && f.mine > 6) L.push({ id: 'draw', n: '朝他动手', d: '他得分心接你这一下，这一轮顾不上别人，不过他会更认真', fee: 3, k: 'hit', t: 11, run(K, f) { f.qs.guard = f.r; f.qs.hit++; return '你抬手朝他打了过去，那一下在他身前一寸停住了'; } });
     return [...L, ...leadAct(f, near)];

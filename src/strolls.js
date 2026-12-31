@@ -319,9 +319,10 @@ function gainFx(c, [, text, x]) {
 }
 const meetEnd = c => { const st = c.st, r = st.resume; st.resume = ''; if (r === '@') spent(c, 1); else st.ph = r || 'who'; };
 // 捡来的咒具，类型和特性都看运气
-function found(c, g) {
+function rollGear(c, g, kind) {
   let s = (c.st.seed ^ 0x3c6ef372) % 2147483646; s = (s < 0 ? s + 2147483646 : s) + 1; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, pick = L => { rnd(); let x = rnd() * sum(L.map(o => o.w)); return L.find(o => (x -= o.w) < 0) || L[0]; };
-  const d = rnd() < .35 ? 1 : 0, T = pick(d ? ARMOR_TYPE : GEAR_TYPE), G = { n: '', g, k: T.id, m: 1, b: 1, s: d ? T.wear ? .025 : 3 : 0, q: [], ...(d ? { d: 1 } : {}) }, n = pick(MARKS[g].map((w, k) => ({ k, w })).filter(o => o.w)).k;
+  const own = kind && [...GEAR_TYPE, ...ARMOR_TYPE].find(t => t.id === kind), d = own ? +ARMOR_TYPE.includes(own) : rnd() < .35 ? 1 : 0, T = own || pick(d ? ARMOR_TYPE : GEAR_TYPE), G = { n: '', g, k: T.id, m: 1, b: 1, s: d ? T.wear ? .025 : 3 : 0, q: [], ...(d ? { d: 1 } : {}) }, n = pick(MARKS[g].map((w, k) => ({ k, w })).filter(o => o.w)).k;
   c.st.made = G; for (let i = 0; i < n; i++) { const L = quirkList(c).filter(q => q.id !== 'elem'); if (L.length) G.q.push(pick(L).id); } c.st.made = null;
-  G.n = gearName(c, G); (c.gear ||= []).push(G); note(c, `你得到了${GRADE[g]}咒具${G.n}，${worthOf(c, G)}${G.q.length ? `，特性是${listOf(G.q.map(x => QK[x].n))}` : ''}。`, 'up'); c.st.found = 1; shelve(c, G);
+  G.n = gearName(c, G); (c.gear ||= []).push(G); note(c, `你得到了${GRADE[g]}咒具${G.n}，${worthOf(c, G)}${G.q.length ? `，特性是${listOf(G.q.map(x => QK[x].n))}` : ''}。`, 'up'); return G;
 }
+function found(c, g) { const G = rollGear(c, g); c.st.found = 1; shelve(c, G); }

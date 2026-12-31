@@ -6,9 +6,17 @@ Object.assign(W0, {
 });
 LNS.king = { n: '你自己' };
 const KING_FAME = 17; // 随便点的人走到最后，十局里有一局到得了
+// 黑墙没有落下来的那些局，醒着的古人一个都没有，再添两个本来就会来的：漏瑚要证明咒灵比人强，冥冥收了人家的钱。写法跟 src/xmas.js 的 XM_KING 一样
+Object.assign(XM_KING, {
+  jogo: { say: '路口的井盖飞上了天，漏瑚从底下爬了出来，说都讲人里头最强的就是你，那我把你烧了，这地方往后就归我们。', down: '漏瑚头顶上的火灭了，他盘腿坐在地上，说你生下来怎么就是个人呢，可惜了。',
+    aim(f, u, L) { const go = walkTo(f, u, f.cell, 1), big = f.r % 3 === 0, C = big ? ringCells(f.cell, 1) : rayCells(f, go, f.cell); return { sign: big ? 'fist' : 'open', n: big ? '陨石' : '冒烟的虫子', d: big ? '从天上拽下来一块烧红的石头，照着你头顶砸了下来，整个路口都在发烫' : '一挥手，一串冒着烟的小虫子排成一条线朝你飞了过来，飞到跟前全炸了', go, cells: C.filter(q => q !== go), v: big ? (L ? .34 : .25) : .13, k: big ? 'smash' : 'beam', t: 12 }; } },
+  meimei: { say: '冥冥扛着斧子从天桥上走下来，说有人出了十个亿，就想晓得你今天是站着还是躺着，定金我已经收了。', down: '冥冥把斧子往地上一放，坐了下来，说定金我是不退的。',
+    aim(f, u, L) { const go = walkTo(f, u, f.cell, 3), near = cellGap(go, f.cell) < 2, bird = f.r % 3 === 1; return { sign: bird ? 'two' : 'fist', n: bird ? '乌鸦' : '斧子', d: bird ? '抬了抬下巴，一只乌鸦从楼顶上笔直地撞了下来，撞在你胸口上' : near ? '抡起斧子，从你肩膀上劈了下来' : '拖着斧子朝你走了过来，斧头在柏油路上划出一道火星', go, cells: bird || near ? [f.cell] : [], v: bird ? (L ? .4 : .28) : near ? .14 : 0, k: bird ? 'beam' : 'cut', t: 12, thru: bird ? 1 : 0 }; } },
+});
 // 谁会来：活着的、醒着的，又本来就要找强人打的
 const kingFoes = W => {
   const L = []; if (W.cull === 'on' || W.done?.cull) L.push(...['miyo', 'daido'], ...(W.sweet ? [] : ['ryu']), ...(W.yuta === 'dead' || W.yuta === 'rika' ? ['dhruv'] : [])); if (!W.todo_ok) L.splice(1, 0, 'todo'); if (W.toji === 'live') L.push('toji'); if (W.naoya === 'live') L.splice(1, 0, 'naoya'); if (W.kashimo === 'live' && W.date24 !== 1) L.push('kashimo');
+  if (W.jogo === 'live' && L.length < 5) L.unshift('jogo'); if (W.meimei !== 'dead' && L.length < 4) L.unshift('meimei');
   if (W.todo_ok && L.length < 3) L.push('todo'); return L.slice(-5);
 };
 const kingFight = (say, more = 0) => W => { const L = kingFoes(W); return { foe: [L[0]], gang: L.slice(1), ally: [], solo: 1, qi: 'xm5', qs: { fame: clamp(Math.floor((W.fame - KING_FAME) / 3) + 1 + more + (W.eye5 ? 1 : 0), 0, 4) }, say, win: '最后一个也倒下了。你站在路口当中，听见自己的心跳，除了这个，整个新宿什么声音都没有。', lose: '你的膝盖先碰着了地。楼顶上看热闹的人一个一个站了起来，没有人出声。' }; };
@@ -18,7 +26,7 @@ PLOT.xm_king = { by: 'sky', of: 'king', last: 1, n: '最强的那一个', on: XM
     { id: 'jump', n: '有一个等不及了', k: 5, t: 6, hurt: 1, d: '有一个等不及跳了下来，一落地就朝最能打的那个冲过去，冲到一半才看清那是你对面那位，刹不住脚，两个人滚成了一团。你趁着这个空子喘了三口气，后背还是挨了一下。' },
     { id: 'clap', n: '他们鼓起了掌', k: 7, t: 10, heal: 1, f: W => { W.lift = (W.lift || 0) + 1; }, d: '你站起来的时候，他们在房檐上鼓起了掌，鼓得很响，有个老头喊，小子，左边，左边空着呢。你往左边一让，躲过去一刀。' },
   ] } },
-  open: W => ['12 月 24 日晚上，新宿的大路口让人清空了，红绿灯还在一下一下地变。你一个人站在正当中，雪落在肩膀上，没有人替你掸。' + (W.date24 ? '' : '这块地方本来不该是你站的，大家都说，站在这儿的人，得是天底下最强的那个。'), `楼顶上蹲着一圈人，数过去一共${CN[kingFoes(W).length] === '二' ? '两' : CN[kingFoes(W).length]}个，谁都不说话，都在看你往哪只脚上使劲。头一个从房檐上跳了下来，拍了拍手上的雪。`],
+  open: W => ['12 月 24 日晚上，新宿的大路口让人清空了，红绿灯还在一下一下地变。你一个人站在正当中，雪落在肩膀上，没有人替你掸。' + (W.date24 ? '' : '这块地方本来不该是你站的，大家都说，站在这儿的人，得是天底下最强的那个。'), kingFoes(W).length > 1 ? `四面楼顶上蹲着${CN[kingFoes(W).length] === '二' ? '两' : CN[kingFoes(W).length]}个人，谁都不说话，都在看你往哪只脚上使劲。看了一会儿，头一个动了。` : '楼顶上只有一个人在看你，看你往哪只脚上使劲，看了很久，后来他拍了拍手上的雪。'],
   q: '你怎么站？',
   pick: [
     { id: 'go', go: '朝他勾勾手指头', fight: kingFight('他笑了，说就等你这一下。后头那些人往前挪了挪，把脚垂在了房檐外头。'), then: { pan: 'out' } },
