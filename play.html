@@ -6922,6 +6922,8 @@ function revive(j) {
   c.skills = c.skills.filter(s => s.id !== 'diverge'); for (const d of c.dolls || []) d.skills = d.skills.filter(s => s !== 'diverge'); if (c.st && (c.dolls?.some(d => !d.kid) || c.sew > 0 || c.st.doll) && !c.skills.some(s => s.id === 'golem')) c.skills.push({ ...SKILLS.find(s => s.id === 'golem'), free: 1 });
   c.skills = c.skills.map(s => { const b = SKILLS.find(x => x.id === s.id) || TOOLS.find(x => x.id === s.id); return b ? { ...s, p: b.p, t: b.t } : s; });
   if (c.arts) c.arts = c.arts.filter(id => byId(allArts, id)); if (c.st) c.st.tags = new Set(c.st.tags);
+  // 以后要是删了哪一种咒灵，存档里收着的那几只就跟着没有了
+  for (const J of [c.jar, c.st?.fight?.jar]) for (const id in J || {}) if (!FOE[id]) delete J[id];
   // 结拜和共犯不再有了，先前处成这样的换成挚友和搭档
   for (const r of Object.values(c.st?.rel || {})) if (!BOND[r.k]) r.k = { sworn: 'friend', crime: 'partner' }[r.k] || 'pal';
   // 先前的存档里咒灵和咒骸也被说成做成咒物、受肉醒来，换成现在的说法
