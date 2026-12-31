@@ -76,26 +76,35 @@ test('超过二十四帧、没挨着的格子、有人的格子都演不了', ()
 test('一轮只演一次，等他出手的要隔一轮', () => {
   const { f, K } = duel('frame', 'jogo'); f.cell = 15; const o = m => { const k = `fr:${m}:x0`; fzOn(K, k, f); return K.on[k]; }; assert.equal(block(K, f, o('n')), ''); f.filmR = f.r; assert.equal(block(K, f, o('n')), '这一轮演过了'); f.filmR = 0; f.filmW = f.r - 1; assert.equal(block(K, f, o('w')), '身体要缓一轮'); assert.equal(block(K, f, o('n')), ''); f.filmW = f.r - 2; assert.equal(block(K, f, o('w')), '');
 });
-test('等他出手再演：范围早就定死了，走出去就打不中', () => {
+test('等他出手再演：第十二帧以前走出红格就打不中，后半截接着演', () => {
   let hit = 0, dodge = 0;
   for (const foe of ['nanami', 'toji', 'todo', 'hanami']) {
-    const x = duel('frame', foe), s = filmScout(x.K, x.f); if (s.i === undefined || s.kind === 'seek') continue; const L = filmBest(x.K, x.f, 'w', s.S, 24, s.i); if (!L) continue; const w = filmWalk(L, s.S); assert.equal(w.why, ''); const hp = x.f.hp; doMove(x.c, 'fr:w:' + filmWrite(L) + '@0');
-    const e = x.f.log.find(e => e.wait), back = x.f.log.slice(x.f.log.indexOf(e) + 1).find(e => e.by === 'foe'); assert(e, foe + ' 没有等到他出手'); hit++; if (!s.S.zone.includes(w.at) || back?.frozen) { assert(!back || !back.hits.some(h => h.me && h.v), foe + ' 走出去了还是挨打'); dodge++; } assert(hp);
+    const x = duel('frame', foe), s = filmScout(x.K, x.f); if (s.i === undefined || s.kind === 'seek') continue; const L = filmBest(x.K, x.f, 'w', s.S, 24, s.i); if (!L) continue; assert.equal(filmWalk(L, s.S).why, ''); doMove(x.c, 'fr:w:' + filmWrite(L) + '@0');
+    const G = x.f.log, e = G.find(e => e.wait), back = G.slice(G.indexOf(e) + 1).find(e => e.by === 'foe'); assert(e, foe + ' 没有等到他出手'); hit++; if (G.some(e => e.still)) continue; dodge++; assert(!back || !back.hits.some(h => h.me && h.v), foe + ' 没停住却挨了打'); if (filmDue(L) < L.length) assert(G.some(e => e.half), foe + ' 后半截没有接着演');
   }
   assert(hit > 1); assert(dodge > 0);
+});
+test('第十二帧还站在红格里就挨打停住，后面的作废', () => {
+  let n = 0; for (const foe of ['nanami', 'toji', 'todo', 'hanami']) {
+    const x = duel('frame', foe), s = filmScout(x.K, x.f); if (s.i === undefined || s.kind === 'seek' || !s.S.zone.includes(s.S.me) || cellGap(s.S.me, s.S.foes[0]) > 1) continue; const hp = x.f.hp; doMove(x.c, 'fr:w:x0.x0.x0.x0@0'); const G = x.f.log, k = G.findIndex(e => e.film); assert.equal(G[k].film.length, 2, foe); if (x.f.hp >= hp) continue; n++;
+    assert(G.some(e => e.still), foe); assert(!G.some(e => e.half)); assert(!x.f.film);
+  } assert(n > 0);
+});
+test('排好等着的时候被推开，也当场作废', () => {
+  const x = duel('frame', 'jogo'), log = []; x.f.film = { L: filmRead('x0.x0') }; x.f.ap = 3; x.f.apCarry = 1; x.f.q = ['f0', 'me']; const was = { at: x.f.cell, hp: x.f.hp }; x.f.cell = 15; filmNext(x.K, x.f, was, log); assert(log[0].still); assert(!x.f.film); assert.equal(x.f.ap + x.f.apCarry, 0); assert.deepEqual([...x.f.q], ['f0']);
 });
 test('一整轮没人朝你出手，轮末自己演掉', () => {
   const x = duel('frame', 'jogo'); x.f.cell = 15; x.f.q = ['me']; doMove(x.c, 'fr:w:x0.x0@0'); assert(x.f.log.some(e => e.booked)); assert(x.f.log.some(e => e.film && !e.wait)); assert(!x.f.film);
 });
-test('对不上画好的位置，自己僵住，下一轮少两点', () => {
-  const x = duel('frame', 'jogo'); x.f.cell = 15; const log = []; x.u.cell = 28; filmRun(x.K, x.f, filmRead('x0.x0'), log); assert.equal(x.f.stiff, 1); assert(log[0].bad); x.f.q = []; x.f.apCarry = 0; bell(x.K, x.f, []); assert.equal(x.f.ap, 6 - FILM.stiff + (geared(x.f) ? 1 : 0)); assert.equal(x.f.stiff, 0);
+test('路上受阻当场僵住，这一轮剩下的行动全没有了，下一轮照常', () => {
+  const x = duel('frame', 'jogo'); x.f.cell = 15; const log = []; x.u.cell = 28; x.f.ap = 4; x.f.q = ['me', 'f0', 'me']; filmRun(x.K, x.f, { L: filmRead('x0.x0') }, log); assert(log[0].bad); assert.equal(x.f.ap, 0); assert.deepEqual([...x.f.q], ['f0']); x.f.q = []; bell(x.K, x.f, []); assert.equal(x.f.ap, 6 + (geared(x.f) ? 1 : 0));
 });
 test('帧速够了，拍中的那一掌会把正在出手的人定住', () => {
   const x = duel('frame', 'nanami'), r = x.K.cores.find(r => r.id === 'frame'); stackUp(x.f, null, r, 3); const s = filmScout(x.K, x.f); assert(s.S.zone); const at = s.S.foes[0], near = adjacentTiles(at).filter(c => !s.S.busy.includes(c)), step = cellGap(s.S.me, at) === 1 ? [] : [near.find(c => cellGap(c, s.S.me) === 1)]; const hp = x.f.hp;
   doMove(x.c, 'fr:w:' + [...step, 'p0'].join('.') + '@0'); assert(x.f.log.some(e => e.frozen)); assert(x.f.hp >= hp || !x.f.log.some(e => e.by === 'foe' && e.hits.some(h => h.me && h.v) && !e.frozen));
 });
 test('看预告和真正演出来一样', () => {
-  const x = duel('frame', 'nanami'), s = filmScout(x.K, x.f), L = filmBest(x.K, x.f, 'w', s.S, 24, s.i), k = 'fr:w:' + filmWrite(L), t = filmTry(x.K, x.f, k); assert.equal(t.why, ''); doMove(x.c, k + '@0'); const e = x.f.log.find(e => e.film); assert.equal(sum(e.hits.map(h => h.v || 0)), t.dealt); assert.equal(!!e.wait, t.met);
+  const x = duel('frame', 'nanami'), s = filmScout(x.K, x.f), L = filmBest(x.K, x.f, 'w', s.S, 24, s.i), k = 'fr:w:' + filmWrite(L), t = filmTry(x.K, x.f, k); assert.equal(t.why, ''); doMove(x.c, k + '@0'); const E = x.f.log.filter(e => e.film); assert.equal(sum(E.flatMap(e => e.hits.map(h => h.v || 0))), t.dealt); assert.equal(!!E[0].wait, t.met);
 });
 test('替你出招能一路打完，不会卡住', () => {
   for (const [art, foe] of [['spirit', 'jogo'], ['spirit', 'sg'], ['frame', 'jogo'], ['frame', 'toji']]) { Math.random = dicer(99); const c = simChar({ art, foe, lv: 9, shiki: [] }), f = c.st.fight; let n = 0; while (c.st.ph !== 'simEnd' && n++ < 300) { if (c.st.ph === 'bout') { goOn(c, boutList(c)[0].id); continue; } const k = advise(kit(c), f), was = JSON.stringify(f); doMove(c, k); assert.notEqual(JSON.stringify(f), was, art + ' ' + foe + ' 出了招却什么都没变 ' + k); } assert.equal(c.st.ph, 'simEnd', art + ' ' + foe); }
