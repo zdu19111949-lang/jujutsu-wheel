@@ -2,7 +2,7 @@
 const W0 = {
   // 人还在不在，在哪儿。写成 'dead' 就是死了
   riko: 'live',      // 天内理子：live 还没换身子，free 活着没走进去，in 走进去跟天元合了，dead
-  toji: 'live',      // 伏黑甚尔：live，dead
+  toji: 'live',      // 伏黑甚尔：live，home 没有离开禅院家，在家里教刀，dead
   gojo: 'live',      // 五条悟：live 在高专，gone 离开高专被通缉，sealed 关在狱门疆里，dead
   geto: 'school',    // 夏油杰：school 高专学生，stay 没有走、留在高专，out 走了当诅咒师，hide 让人放走了藏着，dead
   haibara: 'live',   // 灰原雄：live，dead
@@ -28,7 +28,7 @@ const W0 = {
   body_geto: '',     // 夏油杰的尸首：'' 没有，left 没人处理，ash 烧了，shoko 交给硝子，grave 埋了，ken 羂索穿着
   body_ken: 'kaori', // 羂索身上穿的是谁：kaori 虎杖香织，geto 夏油杰，riko 天内理子，yuki 九十九由基，别的写人名
   seal: 'ken',       // 狱门疆在谁手里：ken，school，lost
-  spear: 'toji',     // 天逆鉾：toji，gojo，gone 毁了，me 在玩家手里
+  spear: 'toji',     // 天逆鉾：toji，gojo，gone 毁了或者沉在海里，me 在玩家手里
   rika: 'yuta',      // 里香：yuta 跟着乙骨，gone 走了，geto 让夏油杰抢走了
   womb: 'school',    // 九相图：school 高专忌库，ken 羂索
   loose: 14,         // 散在外头的宿傩手指，六根在高专
@@ -52,6 +52,16 @@ const W0 = {
   war: 0,            // 夏油杰宣没宣战
   tested: 0,         // 漏瑚试没试过五条悟
   told: 0,           // 天元跟高专的人讲没讲羂索要干什么
+
+  // 古代那辈子。古代改的就是这同一个世界，现代的人到了 2006 年才动
+  era: '',           // 眼下在哪个古代，过完了是空的
+  old: '',           // 上辈子在哪个古代过的
+  via: '',           // 怎么到现代来的：pact 签了约在死灭回游里醒，heir 玩的是后人，live 不会死，一直活着
+  naga: '',          // 长屋王的怨灵：'' 没有事，me 缠上了玩家家里，gone 散了，loose 跑没影了
+  suku: 'finger',    // 宿傩：finger 切成了二十根手指，ice 冻在飞驒山里，gone 什么都没有留下来
+  hono: '',          // 本能寺以后的信长：'' 只剩一座烧过的山，sword 只剩一把刀，ship 跟着弥助坐船走了，wild 第六天魔王没人看着
+  duel: 'both',      // 御前比武：both 两个家主都死了，gojo 五条家主活着，zenin 禅院家主活着，peace 都活着，两家和好了
+  ring: '',          // 羂索画圈那天玩家添的规矩：'' 没有添，name 先报名字，stay 谁都不许走，dawn 天亮就停手
 };
 // 夏油杰心里压到这么多就撑不住了。原作走到村子那天是 8，要减到 3 才留得住他：救下灰原雄减 2，陪他吃一顿饭减 1
 const GETO_SNAP = 4;
@@ -62,3 +72,7 @@ const swapIf = ok => (t, ...P) => (W, c) => { const s = typeof t === 'function' 
 const YJ = W => W.yuji === 'student', noY = swapIf(YJ), GJ = W => W.gojo === 'live', noG = swapIf(GJ);
 // 没有虎杖悠仁的时候，谁站在最前头
 const LEAD = W => YJ(W) ? '虎杖悠仁' : ['school', 'abroad'].includes(W.yuta) ? '乙骨忧太' : '禅院真希';
+// 古代钉死的事：现代的人怎么折腾都改不动它
+const nail = (W, o) => { Object.assign(W, o); W.fix = { ...W.fix, ...Object.fromEntries(Object.keys(o).map(k => [k, 1])) }; };
+// 这件事是不是眼下这个年代的
+const inEra = (W, x) => W.era ? x.old === W.era : !x.old;

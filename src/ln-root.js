@@ -17,7 +17,7 @@ Object.assign(WISH, {
 const book = (set, k = 8) => [{ id: 'book', k, set }];
 Object.assign(PLOT, {
   // 2006 年
-  star: { by: 'toji', book: 1, n: '三千万', on: '2006-06-16', need: { riko: 'live', toji: 'live', tengen: 'due' }, out: book({ riko: 'dead', toji: 'dead', spear: 'gone', tengen: 'odd', load: '+3' }) },
+  star: { by: 'toji', book: 1, n: '三千万', on: '2006-06-16', need: { riko: 'live', toji: 'live', spear: 'toji', tengen: 'due' }, out: book({ riko: 'dead', toji: 'dead', spear: 'gone', tengen: 'odd', load: '+3' }) },
   clap: { by: 'sky', of: 'geto', book: 1, n: '一百个鼓掌的人', on: '2006-06-16', need: { riko: 'dead', geto: 'school', gojo: 'live' }, out: book({ load: '+1' }) },
   // 2007 年
   yuki07: { quiet: 1, by: 'sky', of: 'geto', book: 1, n: '九十九由基来串门', on: '2007-08-05', need: { geto: 'school', yuki: 'live', riko: 'dead' }, out: book({ load: '+1' }) },

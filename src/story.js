@@ -711,7 +711,7 @@ const lifeSpan = c => {
   const n = (oldAge(c) ? 56 : 74) + h % 20 + Math.round(Math.max(0, (c.stats.body || 0) - 5) * 1.5) + (owns(c, 'rct') ? 12 : 0); return Math.max(n, Math.floor(c.age) + 4 + h % 9);
 };
 // 真正活过的年头，封在咒物里睡过去的那些年不算
-const trueAge = (c, y) => { if (c.st.rd && c.st.i < 0) return c.age; const p = c.st.path, k = c.st.reborn ? p.lastIndexOf('culling') : -1, now = y ?? whenOf(c); return c.age + (k > 0 ? WHEN[p.slice(0, k).filter(id => WHEN[id]).pop()] - WHEN[p[0]] + now - WHEN.culling : now - WHEN[p[0]]); };
+const trueAge = (c, y) => { if (c.st.rd) { const R = c.st.rd; return c.st.i < 0 || !R.from ? c.age : c.age + (y ?? yearAt(R.day)) - yearAt(R.from); } const p = c.st.path, k = c.st.reborn ? p.lastIndexOf('culling') : -1, now = y ?? whenOf(c); return c.age + (k > 0 ? WHEN[p.slice(0, k).filter(id => WHEN[id]).pop()] - WHEN[p[0]] + now - WHEN.culling : now - WHEN[p[0]]); };
 // 靠自己能活到后面的哪些年代
 const reachEras = c => { const L = laterEras(c), s = lifeSpan(c); return s === Infinity ? L : s ? L.filter(e => trueAge(c, e.y) <= s) : []; };
 const formOf = c => foreverOf(c) || (reachEras(c).length ? 'long' : ''), spanText = c => { const s = lifeSpan(c); return s === Infinity ? '不会老死' : s && c.st?.reborn ? s - trueAge(c) < 1 ? '到头了' : `还能活${Math.floor(s - trueAge(c))}年` : s ? `能活到${s > 129 ? '约' : ''}${Math.max(s, Math.ceil(c.st ? trueAge(c) : c.age))}岁` : ''; };

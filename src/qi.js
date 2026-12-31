@@ -39,7 +39,7 @@ function qiDo(K, f, id, log) {
   f.ap = apLeft(f) - o.fee; K.spentMove = id; K.paidAP = o.fee; const x = [], hits = [], e = { by: 'me', id, n: o.n, d: '', k: o.k, t: o.t, x, hits, pop: [] };
   // 当场要转一回盘的：先把话说出来，停下来转，转完接着走 done
   if (o.spin && K.spin) { const L = o.spin(f).filter(q => q.k > 0); f.ask = { k: 'qi', id, cell, t: o.ask || o.n, L }; if (log) log.push({ ...e, d: o.d, pend: 1, s: mark(f) }); return 2; }
-  if (o.spin) { const L = o.spin(f).filter(q => q.k > 0), b = L.reduce((a, q) => q.k > a.k ? q : a); e.d = o.done(K, f, b.id, x, hits, e, cell) || o.d; if (log) log.push({ ...e, s: mark(f) }); return apFinish(K, f, log, false); } e.d = o.run(K, f, cell, x, hits, e) || o.d || ''; if (log) log.push({ ...e, s: mark(f) }); return apFinish(K, f, log, false);
+  if (o.spin) { const L = o.spin(f).filter(q => q.k > 0), b = L.reduce((a, q) => q.k > a.k ? q : a); const said = o.done(K, f, b.id, x, hits, e, cell); e.full = said ? 1 : 0; e.d = said || o.d; if (log) log.push({ ...e, s: mark(f) }); return apFinish(K, f, log, false); } { const said = o.run(K, f, cell, x, hits, e); e.full = said ? 1 : 0; e.d = said || o.d || ''; } if (log) log.push({ ...e, s: mark(f) }); return apFinish(K, f, log, false);
 }
 // 救下来的人赶不赶得到：第三轮、第五轮对手动手以前转一回
 function skyStake(K, f) { if (!f.sky || f.r < 3 || f.skyN > (f.r < 5 ? 0 : 1)) return null; const L = f.pals.filter(u => u.sky && u.off); if (!L.length) return null; return { t: '谁赶来了', n: '有人来了', d: '街那头传过来一阵脚步声', k: 'ward', L: slots([...L.map(u => ({ id: 'sky_' + u.id, n: u.nm, k: Math.min(4, Math.floor(9 / L.length)), t: 12 })), { id: 'sky_', n: '还没有人来', k: Math.max(3, 12 - L.length * Math.min(4, Math.floor(9 / L.length))), t: 4, rest: 1 }]) }; }
@@ -51,7 +51,8 @@ function skyLand(K, f, got, log) {
 function qiSpun(K, f, a, got, log) {
   if (a.i !== undefined) { f.fate = got; return flow(K, f, log); }
   const o = qiOf(f).acts(f, K.c).find(q => 'qi_' + q.id === a.id), x = [], hits = [], e = { by: 'me', id: a.id, n: a.L.find(q => q.id === got).n, d: '', k: o.k || 'ward', t: a.L.find(q => q.id === got).t || o.t || 8, x, hits, pop: [] };
-  f.fate = ''; e.d = o.done(K, f, got, x, hits, e, a.cell) || o.d; if (log) log.push({ ...e, s: mark(f) }); return apFinish(K, f, log, false);
+  // 结果那句话自己带着主语，前头不再添「你」
+  f.fate = ''; const said = o.done(K, f, got, x, hits, e, a.cell); e.full = said ? 1 : 0; e.d = said || o.d; if (log) log.push({ ...e, s: mark(f) }); return apFinish(K, f, log, false);
 }
 
 /* ---------- 照规矩动手的对手 ---------- */

@@ -29,12 +29,12 @@ function planOf(W, who, now, salt) {
 // 眼下每个人打定的主意。主意没有变，日子也不变
 function mindAll(W, now, old = {}) {
   const N = {}, keep = (k, id, on) => { N[k] = { id, on: old[k]?.id === id && old[k].on >= now ? old[k].on : on }; }, salt = W.far ? (W.seed || 1) + '|' : '';
-  for (const who in WISH) { const p = planOf(W, who, now, salt); if (p) { keep(who, p.path[0].id, p.path[0].on); N[who].path = p.path.map(x => x.id); } }
-  for (const p of Object.values(PLOT)) if (p.by === 'sky' && !p.last && !W.done[p.id] && !W.tried[p.id] && meets(W, p.need)) { const d = plotDay(p, now); if (d !== null || old['sky:' + p.id]?.on >= now) keep('sky:' + p.id, p.id, d ?? old['sky:' + p.id].on); }
+  if (!W.era) for (const who in WISH) { const p = planOf(W, who, now, salt); if (p) { keep(who, p.path[0].id, p.path[0].on); N[who].path = p.path.map(x => x.id); } }
+  for (const p of Object.values(PLOT)) if (p.by === 'sky' && !p.last && inEra(W, p) && !W.done[p.id] && !W.tried[p.id] && meets(W, p.need)) { const d = plotDay(p, now); if (d !== null || old['sky:' + p.id]?.on >= now) keep('sky:' + p.id, p.id, d ?? old['sky:' + p.id].on); }
   return N;
 }
 const mindNext = (N, end) => Object.entries(N).map(([k, x]) => ({ ...x, by: k })).filter(x => x.on < end && !PLOT[x.id].last).sort((a, b) => a.on - b.on || PLOT[a.id].at0 - PLOT[b.id].at0)[0] || null;
-function worldSet(W, set, day) { const o = setOf_(W, set); for (const k in o) { if (o[k] === 'dead' && W[k] !== 'dead') W.dead[k] = Math.floor(yearAt(day)); W[k] = o[k]; } }
+function worldSet(W, set, day) { const o = setOf_(W, set); for (const k in o) { if (W.fix?.[k]) continue; if (o[k] === 'dead' && W[k] !== 'dead') W.dead[k] = Math.floor(yearAt(day)); W[k] = o[k]; } }
 const worldLie = (W, lie) => { for (const w in lie || {}) W.lie[w] = { ...W.lie[w], ...lie[w] }; }, worldTell = (W, who) => { for (const w of [who].flat()) delete W.lie[w]; }, worldKnow = (W, know) => { for (const w in know || {}) for (const k of know[w]) if (W.lie[w]) delete W.lie[w][k]; };
 // 一件事出了结果
 function plotDone(W, p, id, day, me) {

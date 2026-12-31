@@ -182,7 +182,7 @@ const BRANCH = {
   },
 };
 // 先抽时代再抽身份。同一种身份到了古代，叫法和处境都跟着变
-const AGE = { nara: 'nara', heian: 'heian', keicho: 'edo', kashimo: 'edo', meiji: 'meiji' };
+const AGE = { nara: 'nara', heian: 'heian', sengoku: 'edo', keicho: 'edo', kashimo: 'edo', meiji: 'meiji' };
 const BRANCH_OLD = {
   sorcerer: {
     ask: '同样是咒术师，有人拜师学艺，有人收钱咒人，有人替权贵当差。',
@@ -497,6 +497,7 @@ const NO_CE = {
 const ERAS = [
   { id: 'nara', n: '奈良时代', date: '公元八世纪', y: 750, w: 4, t: 8, d: '天元还是人的样子，正向术师们讲授佛法，盘星教就从这里发源。' },
   { id: 'heian', n: '平安时代', date: '一千年前', y: 1000, w: 11, t: 10, d: '咒术的全盛期，术师们倾尽全力围剿两面宿傩，没有一次成功。' },
+  { id: 'sengoku', n: '战国乱世', date: '1568年', y: 1568, w: 8, t: 9, d: '织田信长刚带兵进京，再过三年比叡山就要着火，天下的人都怕他。' },
   { id: 'keicho', n: '御前比武', date: '江户庆长年间', y: 1605, w: 6, t: 8, d: '五条家主和禅院家主在御前比武里同归于尽，一个带着六眼，一个叫出了魔虚罗。' },
   { id: 'kashimo', n: '鹿紫云的时代', s: '鹿紫云时代', date: '四百年前的江户', y: 1620, w: 11, t: 10, d: '鹿紫云一打遍天下没有对手，石流龙在仙台当大炮，羂索到处替他们找人打架。' },
   { id: 'meiji', n: '明治初期', date: '一百五十年前', y: 1870, w: 6, t: 7, d: '羂索占着加茂宪伦的身体，正在寺院里制作咒胎九相图。' },
@@ -572,6 +573,6 @@ const COMBOS = [
 // 走完一个时代之后接到哪里
 const MODERN = ['birth', 'y90', 'y00', 'plasma', 'geto', 'y08', 'yuta', 'parade', 'finger', 'mahito', 'event', 'bridge', 'shibuya', 'culling', 'train', 'shinjuku'];
 const PATH = {
-  nara: ['nara1', 'nara2', 'pact'], heian: ['heian1', 'heian2', 'heian3', 'pact'], keicho: ['edo1', 'edo2', 'pact'], kashimo: ['edo2', 'edo3', 'pact'], meiji: ['meiji1', 'meiji2', 'pact'],
+  nara: ['nara1', 'nara2', 'pact'], heian: ['heian1', 'heian2', 'heian3', 'pact'], sengoku: ['edo1', 'pact'], keicho: ['edo1', 'edo2', 'pact'], kashimo: ['edo2', 'edo3', 'pact'], meiji: ['meiji1', 'meiji2', 'pact'],
   modulo: ['modulo1', 'modulo2', 'modulo3'],
 };

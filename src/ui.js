@@ -1384,8 +1384,8 @@ function card() {
 function title(text) {
   const c = now.c, st = c.st, n = here(c);
   place(); set('card'); panel(); fall(); paint(c);
-  big(st.rd ? n.date.slice(0, 6) : `时间节点 ${st.i + 1} / ${st.path.length}`, n.n || n.date.slice(7), 8, '');
-  $('ask').textContent = '时间来到'; word(st.rd ? n.n ? n.date.slice(7) : c.branch?.n || '' : n.date, 8); say(text); $('sr').textContent = `${n.date}，${n.n}`; $('go').textContent = now.step.btn; $('hub').style.color = '';
+  big(st.rd ? dayHalf(n.date)[0] : `时间节点 ${st.i + 1} / ${st.path.length}`, n.n || dayHalf(n.date)[1], 8, '');
+  $('ask').textContent = '时间来到'; word(st.rd ? n.n ? dayHalf(n.date)[1] : c.branch?.n || '' : n.date, 8); say(text); $('sr').textContent = `${n.date}，${n.n}`; $('go').textContent = now.step.btn; $('hub').style.color = '';
 }
 function burst(t) { const r = $('rays'); r.style.setProperty('--burst', FILL[t]); r.setAttribute('class', ''); r.getBoundingClientRect(); r.setAttribute('class', 'go'); }
 const quake = () => { const g = $('stage'); g.classList.remove('jolt'); g.getBoundingClientRect(); g.classList.add('jolt'); };
@@ -1399,7 +1399,9 @@ function set(p) {
 function word(t, tier) { const h = $('hit'); h.textContent = t; h.style.setProperty('--n', Math.max(4, [...t].reduce((n, x) => n + (x < '\u2000' ? .58 : 1), .15))); h.style.color = tier === undefined ? '' : tint(tier); }
 function big(top, text, tier, low) { const [a, b, i] = $('grade').children; a.textContent = top; b.textContent = text; b.style.color = tint(tier); b.style.setProperty('--n', Math.max(3, [...text].length)); i.textContent = low; b.replaceWith(b); }
 // 新剧情里盘底下写的是今天几号
-function roadDay() { const D = S.on && now.c?.st?.rd?.day; if (!D) return; const [d, b] = $('when').children, t = dayCN(D, 1); d.textContent = t.slice(0, 6); b.textContent = t.slice(7); }
+// 年一半，几月几日一半。古代的年头只有三位数
+const dayHalf = t => { const i = t.indexOf('年') + 1; return [t.slice(0, i), t.slice(i).trim()]; };
+function roadDay() { const D = S.on && now.c?.st?.rd?.day; if (!D) return; const [d, b] = $('when').children, [y, m] = dayHalf(dayCN(D, 1)); d.textContent = y; b.textContent = m; }
 // 每个时间节点的天色和天际线
 function place() {
   const st = now.c.st, id = st && st.i >= 0 ? st.path[st.i] : now.c.era ? pathOf(now.c.era.id)[0] : '', n = Parts.whole() ? NODES[id] : null, g = $('stage');

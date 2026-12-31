@@ -48,3 +48,35 @@ const MUGS = (() => {
 
 // 各章棋盘上新添的东西画在这里，字母跟 LAND 对上
 const LAND_ART = {};
+Object.assign(LAND_ART, {
+  I: '<svg class="land-art" viewBox="0 0 100 100"><ellipse cx="50" cy="86" rx="38" ry="11" fill="#0009"/><path d="M42 14c0-12 16-12 16 0" stroke="#8b7a4a" stroke-width="7" fill="none"/><path d="M20 84c4-10 6-20 6-36 0-20 10-32 24-32s24 12 24 32c0 16 2 26 6 36Z" fill="#5d6b52"/><path d="M58 18c10 4 16 14 16 30 0 16 2 26 6 36H64c-2-18 2-44-6-66Z" fill="#3b4636"/><path d="M27 50h46M23 68h54" stroke="#93a37f" stroke-width="4"/><circle cx="48" cy="60" r="7" fill="#7d8c69" stroke="#2f382b" stroke-width="2"/></svg>',
+  O: '<svg class="land-art" viewBox="0 0 100 100"><path d="M18 98V4M50 98V4M82 98V4" stroke="#a5763e" stroke-width="8"/><path d="M8 24h84M8 54h84M8 82h84" stroke="#c79a5a" stroke-width="7"/><path d="M18 24l32 30M82 54L50 82" stroke="#7f5626" stroke-width="5"/><path d="M14 20h8v8h-8ZM46 50h8v8h-8ZM78 20h8v8h-8Z" fill="#5c3c18"/></svg>',
+});
+// 大佛殿：佛像坐在最里头，灯一盏一盏往外点，画一笔亮一点
+PLACES.bigbuddha = p => {
+  const { box, line, dot, ramp, glow, R, lx, ty, W, H, rows, mood = 0 } = p;
+  box(lx, ty, W, H, '#1b130c'); box(lx, ty, W, -ty + .2, ramp(0, ty, 0, 0, '#0b0704', '#3a2510')); dot(3, -.1, 1.5, 1.35, '#8a6420'); dot(3, -.25, 1.2, 1.1, '#b98a30'); for (let i = 0; i < 9; i++) dot(2 + i * .25, -1.15 + Math.abs(i - 4) * .07, .13, .12, '#5d4216');
+  line([[2.35, -.2], [2.75, -.2]], mood > 4 ? '#fff6c8' : '#3b2a0c', mood > 4 ? .1 : .05); line([[3.25, -.2], [3.65, -.2]], mood > 4 ? '#fff6c8' : '#3b2a0c', mood > 4 ? .1 : .05);
+  for (let y = 0; y < rows + 2; y++) for (let x = -2; x < 8; x += 2) box(x + (y & 1) + .02, y + .02, 1.96, .96, ['#4c3318', '#553a1c', '#472f16'][R() * 3 | 0]);
+  for (const x of [-.5, 6.05]) for (let y = 0; y < rows; y += 1.5) { box(x, y - .2, .42, 1.3, '#7a1f14'); box(x + .3, y - .2, .1, 1.3, '#4a110b'); }
+  for (let i = 0; i < 8; i++) glow(i < 4 ? -.3 : 6.3, (i % 4) * 1.6 + .3, .9, .9, '#ffcf6a55'); glow(3, -.2, 2.6 + mood * .5, 2.6 + mood * .7, '#ffd97a' + ['44', '55', '66', '77', '99', 'cc'][Math.min(5, mood)]);
+};
+// 本能寺：木头地，纸门在外圈，火越烧越近
+PLACES.honnoji = p => {
+  const { box, line, dot, ramp, glow, R, lx, ty, W, H, rows, mood = 0 } = p;
+  box(lx, ty, W, H, '#160b08'); box(lx, ty, W, -ty + .2, ramp(0, ty, 0, 0, '#2a0b06', '#7a2410'));
+  for (let x = -2; x < 8; x++) for (let y = -1; y < rows + 2; y++) box(x + .01, y + .02, .98, .96, ['#5a3a22', '#63412a', '#50331e'][R() * 3 | 0]);
+  for (let x = 0; x < 6; x++) { box(x + .06, -.62, .88, .6, '#d9c7a0'); line([[x + .5, -.62], [x + .5, -.02]], '#6b4a2a', .05); line([[x + .06, -.32], [x + .94, -.32]], '#6b4a2a', .05); }
+  for (const x of [-.4, 6.06]) for (let y = 0; y < rows; y++) { box(x, y + .06, .34, .88, '#cdb98e'); line([[x, y + .5], [x + .34, y + .5]], '#6b4a2a', .05); }
+  for (let i = 0; i < 40; i++) { const a = R() * 6.28, r = 3.4 + R() * 1.4; dot(3 + Math.cos(a) * r, rows / 2 + Math.sin(a) * r, .1 + R() * .2, .2 + R() * .3, ['#ff7a2f', '#ffb04a', '#c93b16'][R() * 3 | 0]); }
+  glow(-.5, 3, 2.2, 4, '#ff6a2466'); glow(6.5, 3, 2.2, 4, '#ff6a2466'); glow(3, -.6, 4, 1.6, '#ff8a3a77'); if (mood & 1) glow(3, 3, 4.6, 4.6, '#ff5a1a55'); if (mood & 2) glow(2.5, 2.5, 1.2, 1.2, '#fff0c088');
+};
+// 破庙：屋顶漏了，雨斜着下，雷劈过的地方留着黑圈
+PLACES.ruin = p => {
+  const { box, line, dot, ramp, glow, R, lx, ty, W, H, rows, mood = 0 } = p;
+  box(lx, ty, W, H, '#0c1116'); box(lx, ty, W, -ty + .2, ramp(0, ty, 0, 0, '#05080c', '#1d2a36'));
+  box(.6, -1.1, 4.8, 1.15, '#2a211a'); for (let i = 0; i < 7; i++) line([[.6 + i * .8, -1.1], [.4 + i * .85, -1.5]], '#3a2e22', .12); box(2.4, -.85, 1.2, .9, '#0a0d10');
+  for (let y = 0; y < rows + 2; y++) for (let x = -2; x < 8; x++) { const k = R(); box(x + .03, y + .03, .94, .94, ['#2f3a40', '#364248', '#29343a', '#3c4a50'][k * 4 | 0]); if (k > .7) dot(x + R(), y + R(), .3, .12, '#7fa0b033'); }
+  for (let i = 0; i < 120; i++) { const x = lx + R() * W, y = ty + R() * H; line([[x, y], [x - .12, y + .5]], '#9fc4d844', .025); }
+  for (let i = 0; i < Math.min(5, mood); i++) dot(1 + R() * 4, 1 + R() * 4, .5, .4, '#0008'); glow(3, -1, 4, 2, '#8fd0ff' + (mood ? '66' : '33'));
+};

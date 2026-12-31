@@ -11,6 +11,9 @@ const EV={
  xm5:{foe:['ryu'],gang:['daido','todo','dhruv','kashimo'],ally:[],solo:1,qs:{fame:1}},
  xm5b:{of:'xm5',foe:['miyo'],gang:['naoya','toji','ryu','kashimo'],ally:[],solo:1,qs:{fame:1}},
  xm6:{foe:['gojo'],ally:['shoko','nanami','yuta'],qs:{}},
+ bigbuddha:{foe:['nagaya'],ally:['sohei','onmyo'],qs:{}},
+ bonno:{foe:['maou'],ally:['samurai','ninja'],qs:{sake:1}},
+ thunder:{foe:['kashimo'],ally:['samurai','dojo'],qs:{}},
 };
 function open(seed,qi,o={}){
   const h=S.hero(seed,o.era||'plasma',o.kind||'sorcerer'),c=g.revive(JSON.parse(JSON.stringify(h)));c.road=1;delete c.web;g.startStory(c);
