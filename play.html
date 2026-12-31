@@ -4811,15 +4811,15 @@ function cicadaStep(c) {
 // pop 哪一招把层数一起用掉、每层重多少；at 攒到几层放这一招有额外效果；full 攒满自动触发
 const ARTX = {
   tsukumo: { w: 1.13, on: 'me', n: '高度', max: 3, gain: { 镰异断: 1, 杂物齐飞: 1 }, per: { dodge: .09, hit: .08 }, pop: { 扫帚俯冲: .8 }, t: '骑着扫帚越飞越高，每一层高度多将近一成的机会躲开，俯冲的时候把高度全换成力道。' },
-  orizuki: { w: 0.86, on: 'foe', n: '毒', max: 6, gain: { 毒触手: 2, 群刺: 1 }, per: { dot: .1 }, t: '触手和尖刺都会留毒，毒一层一层叠上去，每一轮都在掉血。' },
+  orizuki: { w: 0.64, on: 'foe', n: '毒', max: 6, gain: { 毒触手: 2, 群刺: 1 }, per: { dot: .08 }, t: '触手和尖刺都会留毒，毒一层一层叠上去，每一轮都在掉血。' },
   crow: { w: 0.9, on: 'me', n: '乌鸦', max: 5, gain: { 鸦群: 2, 高空索敌: 2 }, per: { hit: .06, dodge: .03 }, pop: { 神风: .3 }, t: '天上的乌鸦越聚越多，替你盯着对手。神风让它们一起撞下去。' },
   beast: { w: 1.12, on: 'me', n: '瑞兽', max: 3, fresh: 1, per: { take: .06 }, pop: { 龙: .55 }, t: '四只瑞兽要换着叫，每换一只攒一层，前三只都来过以后，龙会重得多。' },
-  reverse: { w: 0.7, on: 'me', n: '颠倒', max: 0, flip: 1, t: '越重的攻击打在你身上越轻，越轻的反而越疼。你自己的轻招会变重。' },
+  reverse: { w: 0.95, on: 'me', n: '颠倒', max: 0, flip: 1, t: '越重的攻击打在你身上越轻，越轻的反而越疼。你自己的轻招会变重。' },
   freeze: { w: 0.7, on: 'me', n: '定格', max: 0, bank: .2, pay: { 以伤换伤: 1.1 }, clear: '定住伤口', t: '挨的打有两成先定在身上不发作。以伤换伤把定住的伤一次还给对手，定住伤口能清掉一半。攒得太多会一起裂开。' },
   miracle: { w: 0.74, on: 'me', n: '奇迹', max: 7, start: 2, round: 1, gain: { 攒下的运气: 2 }, pop: { 一次放空: .3 }, cheat: 4, t: '每一轮攒下一点好运。攒够四层，要命的那一下能靠运气躲过去。' },
   melody: { w: 0.72, on: 'me', n: '节拍', max: 4, any: 1, per: { hit: .09 }, pop: { 独奏: .34 }, stun: { 独奏: 4 }, t: '一段接一段地弹，节拍越密越重。攒满四拍再来独奏，对手会被震得少出一招。' },
-  glare: { w: 0.88, on: 'foe', n: '定身', max: 3, gain: { 瞪视: 1, 死死盯住: 1 }, per: { weak: .04 }, full: { stun: 1, clear: 1 }, t: '盯得越久他越动不了，叠满三层整个人僵住，少出一招。' },
-  hands: { w: 0.62, on: 'foe', n: '陷地', max: 2, gain: { 抓踝: 1 }, per: { weak: .1 }, pop: { 合掌: .5 }, stun: { 合掌: 2 }, t: '先抓住脚踝往地里拖，陷到第二层再合掌，压得他少出一招。' },
+  glare: { w: 1, on: 'foe', n: '定身', max: 3, gain: { 瞪视: 1, 死死盯住: 1 }, per: { weak: .04 }, full: { stun: 1, clear: 1 }, t: '盯得越久他越动不了，叠满三层整个人僵住，少出一招。' },
+  hands: { w: 0.76, on: 'foe', n: '陷地', max: 2, gain: { 抓踝: 1 }, per: { weak: .1 }, pop: { 合掌: .5 }, stun: { 合掌: 2 }, t: '先抓住脚踝往地里拖，陷到第二层再合掌，压得他少出一招。' },
   fists: { w: 1.51, on: 'me', n: '拳势', max: 5, gain: { 拳雨: 2 }, per: { hit: .06, fist: .08, take: .03 }, pop: { 正拳: .38 }, t: '拳雨把势头打出来，自己的拳脚也跟着变重，最后一记正拳全砸出去。' },
   flame: { w: 1.54, on: 'foe', n: '灼痕', max: 4, any: 1, per: { dot: .16 }, full: { boom: 2.4, clear: 1 }, t: '刀砍过的地方一直在烧，叠满四道一起烧穿。' },
   bomb: { w: 1.78, on: 'foe', n: '嵌牙', max: 4, gain: { 牙齿手雷: 2 }, pop: { 断臂: .5 }, self: { 断臂: .04 }, t: '牙齿一颗颗嵌进对手身上，断臂的时候一起炸。断臂要流自己的血。' },
@@ -4831,8 +4831,8 @@ const ARTX = {
   boogie: { w: 0.76, on: 'me', n: '换位', max: 2, gain: { 拍手: 1 }, evade: { back: .4, say: '一声拍手，你们换了位置' }, pop: { 连拍: .45 }, t: '每拍一次手存一次换位。对手打过来的时候和他对调，那一招会落空，还有四成打在他自己身上。' },
   puppetry: { w: 1.33, on: 'me', n: '蓄能', max: 6, round: 1, gain: { 推进器重拳: 1 }, pop: { 大祓炮: .2, 三重大祓炮: .26 }, t: '傀儡每一轮都在蓄能，攒得越久，大祓炮越粗。' },
   ice: { w: 0.78, on: 'foe', n: '冰封', max: 3, gain: { 霜凪: 1, 冰墙: 1 }, per: { weak: .06 }, pop: { 直瀑: .35 }, full: { stun: 1 }, t: '寒气一层层往上冻，冻满三层他会少出一招，冻住的时候放直瀑会连人带冰一起砸碎。' },
-  rot: { w: 0.9, on: 'foe', n: '腐蚀', max: 5, gain: { 溅血: 2, 翅王: 2 }, per: { dot: .12 }, pop: { 朽: .3 }, t: '沾上血的地方开始溃烂，朽让所有烂掉的地方一起发作。' },
-  build: { w: 0.5, on: 'me', n: '金属', max: 5, gain: { 液态金属: 2, 虫铠: 2 }, per: { take: .05 }, pop: { 第七发子弹: .28, 真球: .2 }, t: '造出来的金属裹在身上，挨打更轻，也能一次全打出去。' },
+  rot: { w: 1.12, on: 'foe', n: '腐蚀', max: 5, gain: { 溅血: 2, 翅王: 2 }, per: { dot: .12 }, pop: { 朽: .3 }, t: '沾上血的地方开始溃烂，朽让所有烂掉的地方一起发作。' },
+  build: { w: 0.38, on: 'me', n: '金属', max: 5, gain: { 液态金属: 2, 虫铠: 2 }, per: { take: .05 }, pop: { 第七发子弹: .28, 真球: .2 }, t: '造出来的金属裹在身上，挨打更轻，也能一次全打出去。' },
   solo: { w: 1.31, on: 'me', n: '仪式', max: 4, gain: { 起舞: 2 }, per: { all: .07, cost: .05, crew: .08 }, t: '仪式越完整，你和队友的每一招都越重，花的咒力也越少。' },
   hakuna: { w: 1.27, on: 'me', n: '节奏', max: 5, any: 1, per: { hit: .08, dodge: .045 }, t: '踩着节拍打，节奏一直往上走，出手越来越重，人也越来越难打中。' },
   receipt: { w: 0.57, on: 'me', n: '收据', max: 6, start: 5, gain: { 菜刀: 1 }, pop: { 卡车: .26 }, cheat: 6, t: '开打就带着一叠收据。卡车把手里的全用掉，攒满六张能把自己变回两天前的样子，挡下要命的一击。' },
@@ -4860,7 +4860,7 @@ const ARTX = {
   ladder: { w: 1.2, on: 'foe', n: '抹消', max: 3, gain: { 洒下的光: 1 }, per: { weak: .08, dot: .06 }, pop: { 邪去侮之梯: .2 }, full: { seal: 1, clear: 1 }, t: '光照到的地方，术式一点点被抹掉，照满三次他的术式就熔断了。' },
   undying: { w: 0.7, on: 'me', n: '结界', max: 5, round: 1, gain: { 随手的结界: 2 }, per: { take: .06, leech: .008 }, cheat: 5, t: '结界一轮轮往外长，挨打越来越轻，血自己往回涨。长满五层，倒下了也会再站起来。' },
   brain: { w: 1.24, on: 'me', n: '看穿', max: 4, seen: 1, gain: { 千年的眼力: 2 }, per: { hit: .05, take: .035 }, t: '活了一千年什么都见过，对手每用一次术式你就看得更透，打得更重，挨得更轻。' },
-  volcano: { w: 1.4, on: 'foe', n: '熔岩', max: 5, gain: { 火山口: 2, 火砾虫: 2 }, per: { dot: .15 }, pop: { '极之番·陨': .28 }, t: '脚下的地面化成熔岩，他每一轮都在烧，陨落下来的时候整片熔岩一起炸开。' },
+  volcano: { w: 1.2, on: 'foe', n: '熔岩', max: 5, gain: { 火山口: 2, 火砾虫: 2 }, per: { dot: .15 }, pop: { '极之番·陨': .28 }, t: '脚下的地面化成熔岩，他每一轮都在烧，陨落下来的时候整片熔岩一起炸开。' },
   flora: { w: 1.34, on: 'foe', n: '种子', max: 4, grow: 1, gain: { 咒之种子: 1, 树根: 1 }, per: { dot: .05, leech: .009 }, pop: { 供花: .32 }, t: '种子在他身体里自己发芽，吸他的力气来补你的血，供花把长出来的全抽回来打出去。' },
   tide: { w: 1.36, on: 'me', n: '水位', max: 6, round: 1, gain: { 大浪: 1 }, per: { hit: .05 }, pop: { 死累累涌军: .16 }, t: '水位每一轮都在涨，水越深，你的招越重。' },
   pox: { w: 0.55, on: 'foe', n: '倒数', max: 3, grow: 1, gain: { 棺木: 1, 数三声: 1 }, full: { cut: .15, stun: 1, clear: 1 }, t: '棺材盖上以后开始倒数，数到三，病当场发作，剩下的血去掉一成半，还会少出一招。' },
@@ -5127,7 +5127,7 @@ const QUIRK_OF = {}, KIND_OF = {}, DEED = {}, NEAR_BY = new Set, FAR_BY = new Se
 // 前一句是当对手的时候，后一句是你放出来的时候。只写一句就是两边一样
 const HABIT = {
   steal: ['打中你就偷走1点行动点，你下一轮少1点，一轮只偷一回', '打中对手就给你偷来1点行动点，下一轮用，一轮只偷一回'],
-  devour: ['打中以后吃掉你身上一个好状态，自己回一成血；没得吃就让你破防', '打中以后吃掉对手身上一个好状态，自己回一成半的血；没得吃就让他破防'],
+  devour: ['打中以后吃掉你身上一个好状态，自己回一成血，一轮只回一次；没得吃就让你破防', '打中以后吃掉对手身上一个好状态，自己回一成半的血，一轮只回一次；没得吃就让他破防'],
   drain: ['每打中一下吸走你6%的咒力，自己回4%的血', '每打中一下吸走对手一口咒力给你，自己回4%的血'],
   drag: ['打中以后把你拉近一格，贴着你的时候多打一成半', '打中以后把对手拉近一格，贴着他的时候多打一成半'],
   shove: ['打中以后把你顶开一格，背后没有地方退就多挨三成', '打中以后把对手顶开一格，背后没有地方退就多挨三成'],
@@ -5203,7 +5203,7 @@ function quirkHit(K, f, s, t, v, o, x, pop, i) {
   const rob = () => { if (hero) { lessAP(f, 1); x.push('你的1点行动点被偷走了，下一轮少1点'); } else if (!foe) { lessAP(f, -1); x.push('偷来1点行动点，下一轮给你用'); } }, pin = () => pinDown(f, t, x), S = foeStats(s.jar || s.id) || evenStats(s.lv || s.F || 1);
   if (d === '推' || d === '拉') shoveBy(f, s, t, d === '推', deedV(S, d, o.way), x); if (d === '钉') pinDown(f, t, x, deedV(S, d, o.way)); if (d === '吸') heal(v * (deedV(S, d, o.way) + .1)); if (d === '快' && !foe && !hero) { lessAP(f, -1); x.push('下一轮你多1点行动点'); } if (d === '偷' && !(q.steal && s.qs !== f.r)) rob();
   if (q.steal && s.qs !== f.r) { s.qs = f.r; rob(); cry(); }
-  if (q.devour) { const id = Object.keys(t.bf || {}).find(id => AIL[id].good); if (id) { delete t.bf[id]; x.push(`${nm}身上的${AIL[id].n}被吃掉了`); cry(); heal(s.hpM * (foe ? .1 : .15)); } else { const b = setBuff(f, t, 'crack'); if (b) x.push(nm + b); } }
+  if (q.devour) { const id = Object.keys(t.bf || {}).find(id => AIL[id].good); if (id) { delete t.bf[id]; x.push(`${nm}身上的${AIL[id].n}被吃掉了`); cry(); if (s.ate !== f.r) { s.ate = f.r; heal(s.hpM * (foe ? .1 : .15)); } } else { const b = setBuff(f, t, 'crack'); if (b) x.push(nm + b); } }
   if (q.drain) { const e = Math.min(t.ce || 0, Math.round((t.ceM || 0) * .06)); if (e) { t.ce -= e; if (!foe && f.ceM) f.ce = Math.min(f.ceM, f.ce + e); x.push(`${nm}被吸走了${e}咒力`); } heal(s.hpM * .04); }
   if (q.drag && cellGap(s.cell, t.cell) > 1) shiftCell(f, s, t, false, x);
   if (q.shove) { const at = t.cell; shiftCell(f, s, t, true, x); if (t.cell === at) { const e = hero ? hurtMe(f, Math.min(f.hp - 1, Math.round(v * .3))) : hurtFoe(t, Math.round(v * .3)); if (e > 0) x.push(`背后没有地方退，${nm}又掉了${e}血`); } }
@@ -6174,7 +6174,7 @@ const STAGES = {
   snap: [['ctl', () => [1, 2, 3, 4], x => `推后${two(x)}招`]], stall: [['ctl', () => [1, 1, 2, 3], x => `慢${two(x)}招`]], settle: [['eff', () => [.6, .8, 1, 1.4], x => `炸出${breakOf(x)}`]], stretch: [['ctl', () => [1, 1, 2, 3], x => `多管${two(x)}轮`]],
   echo: [['out', b => scale(b, STEEP), x => `再来${breakOf(x)}`]], bounce: [['ctl', () => [1, 1, 2, 3], x => `弹${two(x)}下`], ['out', b => scale(b, MILD), x => `弹出去有${breakOf(x)}`]], collide: [['out', b => scale(b, STEEP), x => `多掉${breakOf(x)}`]], flee: [['out', () => [1, 2, 3, 4], x => `震退${two(x)}格`]],
   gather: [['ctl', () => [1, 2, 3, 5], x => `扯得到${two(x)}格`]], float: [['ctl', () => [1, 1, 1, 2], x => `管${two(x)}招`]], blind: [['ctl', () => [1, 1, 2, 3], x => `打空${two(x)}回`]], hull: [['cap', b => scale(b, STEEP), x => `挡${breakOf(x)}`]], riposte: [['fight', b => scale(b, STEEP), x => `还手有一招的${breakOf(x)}`], ['ctl', () => [1, 1, 2, 3], x => `还${two(x)}回`]],
-  brew: [['eff', () => [.45, .6, .8, 1.1], x => `存${breakOf(x)}`]], hop: [['fight', () => [1, 1, 2, 3], x => `退${two(x)}格`]], pay: [['eff', b => scale(b, [1.2, 1, .7, .35]), x => `掉${breakOf(x)}血`]], rob: [['ctl', () => [1, 1, 2, 9], x => x > 2 ? '抢光好状态' : `抢${two(x)}个`]], bank: [['cap', () => [2, 3, 4, 5], x => `留${two(x)}点`]],
+  brew: [['eff', () => [.6, .8, 1, 1.3], x => `存${breakOf(x)}`]], hop: [['fight', () => [1, 1, 2, 3], x => `退${two(x)}格`]], pay: [['eff', b => scale(b, [1.2, 1, .7, .35]), x => `掉${breakOf(x)}血`]], rob: [['ctl', () => [1, 1, 2, 9], x => x > 2 ? '抢光好状态' : `抢${two(x)}个`]], bank: [['cap', () => [2, 3, 4, 5], x => `留${two(x)}点`]],
   coin: [['ctl', () => [.45, .5, .6, .7], x => `赢面${breakOf(x)}`]], mimic: [['ctl', b => scale(b, STEEP), x => `有${breakOf(x)}`]], kill: [['eff', () => [1, 2, 3, 4], x => `回${two(x)}点`]], cdback: [['eff', () => [1, 1, 2, 3], x => `快${two(x)}招`]], detonate: [['out', () => [1, 1, 2, 2], x => `炸到${two(x)}格外`]],
   dash: [['fight', () => [1, 1.1, 1.2, 1.35], x => x > 1 ? `下一招重${breakOf(x - 1)}` : '']], behind: [['fight', () => [1, 1.1, 1.2, 1.35], x => x > 1 ? `下一招重${breakOf(x - 1)}` : '']], swap: [['ctl', () => [0, 1, 2, 3], x => ['', '隔多远都能换', '换完他下一招轻两成', '换完当场回一点行动点'][x]]], feast: [['cap', () => [0, 1, 2, 3], x => ['', '自己强攻一轮', '自己强攻两轮', '自己强攻三轮'][x]]],
   after: [['eff', b => scale(b[1], MILD), x => `接招多打${breakOf(x)}`], ['eff', () => [0, 1, 1, 2], x => x ? `接招省${two(x)}点` : '']],
@@ -6230,7 +6230,7 @@ function tread(f, u, path, x) {
     if (m) { f.mines = f.mines.filter(q => q !== m); const v = hurt(m.v); x.push(`${nm}踩响了${m.n}，掉了${v}血`); }
     const t = turfAt(f, c), T = t?.by === by && TURF[t.k]; if (!T || u.hp <= 0) continue;
     if (t.k === 'fire' || t.k === 'track') x.push(`${nm}踩进${T.n}，掉了${hurt(t.v)}血`);
-    if (t.k === 'spike') { x.push(`${nm}踩到${T.n}，掉了${hurt(t.v * .7)}血`); if (u.hp > 0) setBuff(f, u, 'bleed', t.v * .6); }
+    if (t.k === 'spike') { x.push(`${nm}踩到${T.n}，掉了${hurt(t.v * .45)}血`); if (u.hp > 0) setBuff(f, u, 'bleed', t.v * .4); }
     if (t.k === 'shade' || t.k === 'web') { f.turf = f.turf.filter(q => q !== t); pinDown(f, u, x); }
     if (t.k === 'ice' || t.k === 'rubble') { u.movedRound = f.r; u.paidMoveRound = f.r; u.stepsUsed = 9; if (t.k === 'ice') { if (foe) u.weak = Math.min(u.weak ?? 1, .7); else if (u === f) f.fguard = Math.min(f.fguard, .7); } x.push(t.k === 'ice' ? `${nm}在冰上滑倒了` : `${nm}被碎石绊住了脚`); if (foe && c !== path[path.length - 1]) { u.cell = c; return 1; } break; }
   }
@@ -6408,8 +6408,8 @@ function knackTag(K, f, o, u) {
 const knackWorth = (K, f) => {
   let s = 0; const M = foesUp(f).map(i => f.foes[i]); if (!M.length) return 0;
   for (const t of f.turf || []) { const mine = t.by === 'me'; s += (mine ? 1 : -1) * .004; } for (const u of M) { const t = turfBy(f, u, 'me'); if (t) s += (u.pinUntil >= f.r ? .06 : .035) + (t.k === 'water' ? .02 : 0); if (u.blind >= f.r) s += .06; if (u.float) s += .07; } if (turfBy(f, f, 'foe')) s -= .06;
-  if (f.blind >= f.r) s -= .04; if (f.apBank === f.r) s += .012;
-  s += .012 * (f.mines || []).length + .012 * (f.walls || []).length + (f.hull ? .9 * f.hull.v / f.hpM : 0) + (f.riposte ? .05 : 0) + (f.brew ? .04 + (f.brew.v ? .05 : 0) : 0); for (const e of f.echo || []) { const u = f.foes[e.i]; if (!e.me && u?.hp > 0) s += 1.5 * Math.min(u.hp, e.v) / sum(f.foes.map(w => w.hpM)); } return s;
+  if (f.blind >= f.r) s -= .04; if (f.apBank === f.r) s += .012; if (M.some(u => qk(u).devour)) s -= .03 * Object.keys(f.bf || {}).filter(id => AIL[id]?.good).length;
+  s += .012 * (f.mines || []).length + .012 * (f.walls || []).length + (f.hull ? .9 * f.hull.v / f.hpM : 0) + (f.riposte ? .05 : 0) + (f.brew ? f.brew.v ? Math.min(.09, f.brew.v / (sum(f.foes.map(w => Math.max(0, w.hp))) || 1)) : .015 : 0); for (const e of f.echo || []) { const u = f.foes[e.i]; if (!e.me && u?.hp > 0) s += 1.5 * Math.min(u.hp, e.v) / sum(f.foes.map(w => w.hpM)); } return s;
 };
 // 你身上和对手身上的小字
 const knackShow = (f, u) => { const L = []; if (!u) { if (f.hull) L.push([`盾${f.hull.v}`, '#BFD8FF']); if (f.riposte) L.push(['等他来', '#FFC83D']); if (f.brew) L.push([f.brew.v ? `存${f.brew.v}` : '存着', '#FFD9A0']); if (f.blind >= f.r) L.push(['眼前发黑', '#C9D4FF']); } else if (u.hp > 0) { if (u.blind >= f.r) L.push(['蒙眼', '#C9D4FF']); if (u.float) L.push(['浮空', '#C9D4FF']); } return L; };
@@ -6420,7 +6420,7 @@ knacks({ far: .1, hop: 1 }, '镰异断'); knacks({ turf: ['rubble', 'plus', '杂
 knacks({ hull: .1, sting: 1 }, '伞盖'); knacks({ ill: .1 }, '群刺'); knacks({ stretch: 1 }, '毒触手');
 knacks({ blind: 1 }, '鸦群'); knacks({ first: .35 }, '高空索敌'); knacks({ far: .12, kill: 2 }, '神风');
 knacks({ revenge: .35 }, '獬豸'); knacks({ hop: 1 }, '灵龟'); knacks({ desper: .5 }, '麒麟'); knacks({ allin: .16 }, '龙');
-knacks({ brew: 1 }, '硬吃重击'); knacks({ near: .35 }, '贴身换拳'); knacks({ tossbad: 1 }, '定住伤口'); knacks({ desper: .6 }, '以伤换伤');
+knacks({ brew: 1 }, '硬吃重击'); knacks({ near: .5 }, '贴身换拳'); knacks({ tossbad: 1 }, '定住伤口'); knacks({ desper: .6 }, '以伤换伤');
 knacks({ bank: 1 }, '攒下的运气'); knacks({ desper: .8 }, '一次放空'); knacks({ collide: .4 }, '扫弦'); knacks({ allin: .16 }, '独奏');
 knacks({ stall: 1 }, '瞪视'); knacks({ snap: 1, pay: .05 }, '死死盯住'); knacks({ gather: 1, after: ['抓踝', .3] }, '合掌'); knacks({ wall: [1, '石手', 'back'] }, '抓踝');
 knacks({ turf: ['rubble', 'wide'] }, '拳雨'); knacks({ edge: .35 }, '正拳'); knacks({ turf: ['fire', 'plus'] }, '火刃'); knacks({ after: ['火刃', .35] }, '续刃');
@@ -6432,7 +6432,7 @@ knacks({ swap: 1 }, '拍手'); knacks({ behind: 1, alt: .3 }, '连拍'); knacks(
 knacks({ far: .12, dash: 1 }, '推进器重拳'); knacks({ still: .3 }, '大祓炮'); knacks({ still: .3, hop: 1 }, '三重大祓炮');
 knacks({ turf: ['ice', 'plus'] }, '霜凪'); knacks({ onturf: ['ice', .35] }, '直瀑'); knacks({ wall: [3, '冰墙'] }, '冰墙');
 knacks({ turf: ['miasma', 'plus', '毒血'] }, '溅血'); knacks({ settle: .8 }, '朽'); knacks({ stretch: 1 }, '翅王');
-knacks({ lastap: .45 }, '第七发子弹'); knacks({ turf: ['spike', 'plus'] }, '液态金属'); knacks({ hull: .13 }, '虫铠'); knacks({ low: .4 }, '真球');
+knacks({ lastap: .45 }, '第七发子弹'); knacks({ turf: ['spike', 'plus'] }, '液态金属'); knacks({ hull: .1 }, '虫铠'); knacks({ low: .4 }, '真球');
 knacks({ bank: 1 }, '起舞'); knacks({ feast: 1, rest: .15 }, '完整仪式'); knacks({ run: .12 }, '踏拍'); knacks({ alt: .3 }, '加快节奏');
 knacks({ bounce: .5 }, '菜刀'); knacks({ wall: [1, '卡车', 'back'] }, '卡车'); knacks({ bank: 1 }, '两天一夜'); knacks({ alone: .3 }, '标星'); knacks({ collide: .5 }, '相邻的星');
 knacks({ near: .3 }, '降下拳师'); knacks({ dash: 1, desper: .5 }, '降下暴君'); knacks({ riposte: .7 }, '扭转天空'); knacks({ edge: .35 }, '碎空');

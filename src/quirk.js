@@ -5,7 +5,7 @@ const QUIRK_OF = {}, KIND_OF = {}, DEED = {}, NEAR_BY = new Set, FAR_BY = new Se
 // 前一句是当对手的时候，后一句是你放出来的时候。只写一句就是两边一样
 const HABIT = {
   steal: ['打中你就偷走1点行动点，你下一轮少1点，一轮只偷一回', '打中对手就给你偷来1点行动点，下一轮用，一轮只偷一回'],
-  devour: ['打中以后吃掉你身上一个好状态，自己回一成血；没得吃就让你破防', '打中以后吃掉对手身上一个好状态，自己回一成半的血；没得吃就让他破防'],
+  devour: ['打中以后吃掉你身上一个好状态，自己回一成血，一轮只回一次；没得吃就让你破防', '打中以后吃掉对手身上一个好状态，自己回一成半的血，一轮只回一次；没得吃就让他破防'],
   drain: ['每打中一下吸走你6%的咒力，自己回4%的血', '每打中一下吸走对手一口咒力给你，自己回4%的血'],
   drag: ['打中以后把你拉近一格，贴着你的时候多打一成半', '打中以后把对手拉近一格，贴着他的时候多打一成半'],
   shove: ['打中以后把你顶开一格，背后没有地方退就多挨三成', '打中以后把对手顶开一格，背后没有地方退就多挨三成'],
@@ -81,7 +81,7 @@ function quirkHit(K, f, s, t, v, o, x, pop, i) {
   const rob = () => { if (hero) { lessAP(f, 1); x.push('你的1点行动点被偷走了，下一轮少1点'); } else if (!foe) { lessAP(f, -1); x.push('偷来1点行动点，下一轮给你用'); } }, pin = () => pinDown(f, t, x), S = foeStats(s.jar || s.id) || evenStats(s.lv || s.F || 1);
   if (d === '推' || d === '拉') shoveBy(f, s, t, d === '推', deedV(S, d, o.way), x); if (d === '钉') pinDown(f, t, x, deedV(S, d, o.way)); if (d === '吸') heal(v * (deedV(S, d, o.way) + .1)); if (d === '快' && !foe && !hero) { lessAP(f, -1); x.push('下一轮你多1点行动点'); } if (d === '偷' && !(q.steal && s.qs !== f.r)) rob();
   if (q.steal && s.qs !== f.r) { s.qs = f.r; rob(); cry(); }
-  if (q.devour) { const id = Object.keys(t.bf || {}).find(id => AIL[id].good); if (id) { delete t.bf[id]; x.push(`${nm}身上的${AIL[id].n}被吃掉了`); cry(); heal(s.hpM * (foe ? .1 : .15)); } else { const b = setBuff(f, t, 'crack'); if (b) x.push(nm + b); } }
+  if (q.devour) { const id = Object.keys(t.bf || {}).find(id => AIL[id].good); if (id) { delete t.bf[id]; x.push(`${nm}身上的${AIL[id].n}被吃掉了`); cry(); if (s.ate !== f.r) { s.ate = f.r; heal(s.hpM * (foe ? .1 : .15)); } } else { const b = setBuff(f, t, 'crack'); if (b) x.push(nm + b); } }
   if (q.drain) { const e = Math.min(t.ce || 0, Math.round((t.ceM || 0) * .06)); if (e) { t.ce -= e; if (!foe && f.ceM) f.ce = Math.min(f.ceM, f.ce + e); x.push(`${nm}被吸走了${e}咒力`); } heal(s.hpM * .04); }
   if (q.drag && cellGap(s.cell, t.cell) > 1) shiftCell(f, s, t, false, x);
   if (q.shove) { const at = t.cell; shiftCell(f, s, t, true, x); if (t.cell === at) { const e = hero ? hurtMe(f, Math.min(f.hp - 1, Math.round(v * .3))) : hurtFoe(t, Math.round(v * .3)); if (e > 0) x.push(`背后没有地方退，${nm}又掉了${e}血`); } }
