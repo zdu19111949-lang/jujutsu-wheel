@@ -12,6 +12,8 @@
 `node tools/canon.cjs` 对原作，`node tools/roadrun.cjs 40` 随便走四十局，`node tools/evshow.cjs` 单走一件小事，`node tools/count.cjs list` 数数目，`node tools/boardshot.cjs xm6 /tmp/a.png 9` 给一场棋拍手机照片。
 
 ## 还没做的
+- 有八十二种结果后头只跟着一件余波，定好的是两件，大半在羂索的别的路上。
+- 信长、大家怕的那一只、谁都没有来这三场很少当得上主场，条件要不要放宽看作者。
 - 从奈良、平安、战国、江户、明治开局的，还在走老剧情（`web`），没有接到新的走法上。
 - 完美路线、地狱难度、对面那边的帮手。
 - 每一章自己的棋盘和背景，单子在 `docs/todo-boards.md`，归画棋盘的那边。
