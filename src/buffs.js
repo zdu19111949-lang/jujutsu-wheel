@@ -43,7 +43,7 @@ buffs('regen', '血祭 反转的光 奇迹 削发');
 buffs('keen', '连拍 摸刀 迳庭拳');
 // 每一轮掉多少血只看挂的人有多强，和挨打的人有多少血没有关系
 const dotOf = pow => Math.max(1, Math.round(worth(pow) * .18));
-const buffOf = o => o.dom || o.evade || o.counter || o.fly || o.blue || o.hold || o.join || o.help || o.vow || o.call ? null : BUFF_BY[o.n] || null, bf = (u, id) => u.bf?.[id] || null, cloneBf = b => { const r = {}; for (const k in b) r[k] = { ...b[k] }; return r; };
+const buffOf = o => o.film || o.dom || o.evade || o.counter || o.fly || o.blue || o.hold || o.join || o.help || o.vow || o.call ? null : BUFF_BY[o.n] || null, bf = (u, id) => u.bf?.[id] || null, cloneBf = b => { const r = {}; for (const k in b) r[k] = { ...b[k] }; return r; };
 const hitBuff = u => (bf(u, 'might') ? 1.2 : 1) * (bf(u, 'weak') ? .8 : 1), takeBuff = u => (bf(u, 'shell') ? .8 : 1) * (bf(u, 'crack') ? 1.2 : 1), cureBuff = u => bf(u, 'poison') ? .5 : 1, muted = (u, o) => !!bf(u, 'mute') && o.cd > 0 && !o.dom;
 // 用不上的换成用得上的：没有咒力就不会漏，打不出黑闪就改成强攻
 const fitBuff = (id, u, flash) => id === 'leak' && !u.ceM ? 'weak' : id === 'charge' && !u.ceM ? 'shell' : id === 'keen' && !flash ? 'might' : id;

@@ -5721,7 +5721,7 @@ buffs('regen', '血祭 反转的光 奇迹 削发');
 buffs('keen', '连拍 摸刀 迳庭拳');
 // 每一轮掉多少血只看挂的人有多强，和挨打的人有多少血没有关系
 const dotOf = pow => Math.max(1, Math.round(worth(pow) * .18));
-const buffOf = o => o.dom || o.evade || o.counter || o.fly || o.blue || o.hold || o.join || o.help || o.vow || o.call ? null : BUFF_BY[o.n] || null, bf = (u, id) => u.bf?.[id] || null, cloneBf = b => { const r = {}; for (const k in b) r[k] = { ...b[k] }; return r; };
+const buffOf = o => o.film || o.dom || o.evade || o.counter || o.fly || o.blue || o.hold || o.join || o.help || o.vow || o.call ? null : BUFF_BY[o.n] || null, bf = (u, id) => u.bf?.[id] || null, cloneBf = b => { const r = {}; for (const k in b) r[k] = { ...b[k] }; return r; };
 const hitBuff = u => (bf(u, 'might') ? 1.2 : 1) * (bf(u, 'weak') ? .8 : 1), takeBuff = u => (bf(u, 'shell') ? .8 : 1) * (bf(u, 'crack') ? 1.2 : 1), cureBuff = u => bf(u, 'poison') ? .5 : 1, muted = (u, o) => !!bf(u, 'mute') && o.cd > 0 && !o.dom;
 // 用不上的换成用得上的：没有咒力就不会漏，打不出黑闪就改成强攻
 const fitBuff = (id, u, flash) => id === 'leak' && !u.ceM ? 'weak' : id === 'charge' && !u.ceM ? 'shell' : id === 'keen' && !flash ? 'might' : id;
@@ -26623,7 +26623,8 @@ globalThis.Glance = (() => {
 // 开始界面的动静。转盘能用手拨，拨到哪一格就是哪个难度，天色和眼睛跟着换；点下去从瞳孔里钻进游戏
 // 这里只管画面，挑了哪一档要干什么在 ui.js 的 pickLevel
 const Gate = (() => {
-  const box = document.getElementById('start'), $ = s => box.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)');
+  const box = globalThis.document?.getElementById?.('start'); if (!box) return {}; // 没有页面的时候（跑检查）什么也不用做
+  const $ = s => box.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)');
   const spin = $('.spin'), pin = $('.g-pin'), dial = $('.dial'), hub = $('#start-eye'), ball = $('.g-ball'), edge = $('.g-edge'), shade = $('.g-shade'), lash = $('.g-lash'), brow = $('.g-brow'), almond = box.querySelectorAll('.g-almond');
   // 一圈三组，每组正常、困难各占五十四度，地狱只有十二度。MID 是每一格正中间在哪
   const MID = [0, 54, 87], wrap = (a, n) => ((a + n / 2) % n + n) % n - n / 2, under = a => { a = (a % 120 + 120) % 120; return a < 27 || a >= 93 ? 0 : a < 81 ? 1 : 2; };

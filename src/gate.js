@@ -1,7 +1,8 @@
 // 开始界面的动静。转盘能用手拨，拨到哪一格就是哪个难度，天色和眼睛跟着换；点下去从瞳孔里钻进游戏
 // 这里只管画面，挑了哪一档要干什么在 ui.js 的 pickLevel
 const Gate = (() => {
-  const box = document.getElementById('start'), $ = s => box.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)');
+  const box = globalThis.document?.getElementById?.('start'); if (!box) return {}; // 没有页面的时候（跑检查）什么也不用做
+  const $ = s => box.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)');
   const spin = $('.spin'), pin = $('.g-pin'), dial = $('.dial'), hub = $('#start-eye'), ball = $('.g-ball'), edge = $('.g-edge'), shade = $('.g-shade'), lash = $('.g-lash'), brow = $('.g-brow'), almond = box.querySelectorAll('.g-almond');
   // 一圈三组，每组正常、困难各占五十四度，地狱只有十二度。MID 是每一格正中间在哪
   const MID = [0, 54, 87], wrap = (a, n) => ((a + n / 2) % n + n) % n - n / 2, under = a => { a = (a % 120 + 120) % 120; return a < 27 || a >= 93 ? 0 : a < 81 ? 1 : 2; };
