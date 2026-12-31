@@ -1454,8 +1454,11 @@ const ERAS = [
   { id: 'kashimo', n: '鹿紫云的时代', s: '鹿紫云时代', date: '四百年前的江户', y: 1620, w: 11, t: 10, d: '鹿紫云一打遍天下没有对手，石流龙在仙台当大炮，羂索到处替他们找人打架。' },
   { id: 'meiji', n: '明治初期', date: '一百五十年前', y: 1870, w: 6, t: 7, d: '羂索占着加茂宪伦的身体，正在寺院里制作咒胎九相图。' },
   { id: 'birth', n: '五条悟诞生', date: '1989年12月7日', y: 1989.94, w: 6, t: 7, d: '五条悟在这一天出生，世界的平衡开始倾斜，咒灵从此一年比一年强。' },
+  { id: 'y90', n: '泡沫之后', date: '1991年', y: 1991.3, w: 9, t: 6, d: '五条悟还不会走路，禅院家有个没有咒力的少年，嘴角带着一道疤，谁都没有把他放在眼里。' },
+  { id: 'y00', n: '千禧年', date: '2000年', y: 2000.1, w: 9, t: 6, d: '术师杀手的名字刚在黑市上传开，惠和虎杖悠仁都要在这几年里出生。' },
   { id: 'plasma', n: '怀玉篇', date: '2006年', y: 2006.4, w: 22, t: 6, d: '五条悟和夏油杰还在读高专二年级，刚接到护送天内理子的任务。' },
   { id: 'geto', n: '玉折篇', date: '2007年9月', y: 2007.7, w: 7, t: 6, d: '咒灵多得祓不完，夏油杰快要撑不住了，会不会叛逃就看这一年。' },
+  { id: 'y08', n: '放学路上', date: '2008年', y: 2008.3, w: 8, t: 5, d: '夏油杰已经走了一年，五条悟要去接一个上小学的刺猬头，离乙骨转学还有九年。' },
   { id: 'yuta', n: '乙骨转学', date: '2017年春', y: 2017.3, w: 8, t: 5, d: '乙骨忧太带着里香转进高专，离百鬼夜行还有大半年。' },
   { id: 'parade', n: '百鬼夜行', date: '2017年12月24日', y: 2017.98, w: 10, t: 7, d: '夏油杰在新宿和京都各放出一千只咒灵，真正的目标是乙骨身边的里香。' },
   { id: 'finger', n: '吞下手指', date: '2018年6月', y: 2018.45, w: 14, t: 5, d: '虎杖悠仁还没吞下那根手指，故事正要开始。' },
@@ -1977,6 +1980,12 @@ const FOE = {
   kokun: F('克昆', [5, 5, 5, 5, 4, 5], 0.5, ['大笑着把天花板整块掀了下来', '抡起拳头砸了过来'], ''),
   bayer: F('拜尔', [6, 7, 6, 6, 6, 7], 0.9, ['不声不响地贴到你身后', '一掌拍碎了你面前的水泥柱']),
   toji: F('伏黑甚尔', [12, 0, 0, 0, 0, 12], 5.04, ['用天逆鉾破开了你的防御', '甩出万里锁，刀尖从你背后绕了回来', '连脚步声都没有，刀已经到了你喉咙前面'], 'toji'),
+  tojiY: F('年轻的甚尔', [11, 0, 0, 0, 0, 11], 3.3, ['从你背后走过来，你连脚步声都没有听见', '拿扫帚柄敲断了你的刀'], 'toji'),
+  tojiO: F('四十多岁的甚尔', [12, 0, 0, 0, 0, 12], 5.04, ['用天逆鉾破开了你的防御', '踩着墙绕到你头顶，刀尖已经落了下来'], 'toji'),
+  maiK: F('会十种影法的真依', [5, 6, 6, 5, 5, 6], 1.6, ['两只手叠成狗头的样子，影子里扑出来两条狗', '举枪瞄准你，鵺从你背后撞了过来'], 'mai'),
+  hmomC: F('惠的妈妈', [10, 9, 6, 11, 6, 9], 2.4, ['轻轻推了你一下，你穿过了两层楼板', '一整条街的玻璃都朝你飞了过来'], ''),
+  tcrew: F('不用咒力的杀手', [9, 0, 0, 0, 0, 9], 1.5, ['一声不吭地从天花板上落下来', '三个人换着位置，你怎么都数不清还剩几个'], ''),
+  kenToji: F('穿着甚尔身体的羂索', [12, 6, 8, 6, 9, 12], 5, ['拿着天逆鉾走过来，走廊里没有一点脚步声', '说这具身体没有咒力，反倒什么门都进得去'], 'kenjaku'),
   tojiS: F('降灵的伏黑甚尔', [12, 0, 0, 0, 0, 12], 3.84, ['抢过一把咒具，几步就踩着墙冲到了你面前', '一拳打断了你的刀'], ''),
   gojo06: F('高二的五条悟', [10, 11, 12, 9, 12, 11], 4.76, ['用苍把你脚下的地面整块卷走', '让你的攻击全停在他面前，笑着问你就这点本事'], 'gojo'),
   gojo: F('五条悟', [12, 13, 13, 10, 13, 12], 5.97, ['抬手就是一发赫', '用苍绕到你背后，一拳打断了你三根肋骨', '掀开眼罩，无量空处塞满了你的脑子'], 'gojo'),
@@ -2498,6 +2507,12 @@ const FMOVE = {
   kokun: ['3掀顶|大笑着把天花板整块掀了下来', '2重拳|抡起拳头砸了过来', '1数数|一边打一边数你还能撑几下'],
   bayer: ['2贴身|不声不响地贴到你身后', '2碎柱|一掌拍碎了你面前的水泥柱', '3七连击|一口气打出七拳，每一拳都落在同一个地方'],
   toji: ['3天逆鉾|用天逆鉾破开了你的防御', '2万里锁|甩出万里锁，刀尖从你背后绕了回来', '2无声|贴到你身前，连脚步声都没有，刀已经抵在了你的喉咙上', '3游云|抡起游云，一棍把你连人带墙打飞了出去', '4释魂刀|抽出释魂刀，一刀切在了你的灵魂上'],
+  tojiY: ['2无声|从你背后走过来，你连脚步声都没有听见', '2扫帚柄|拿一根扫帚柄敲在你手腕上，你的刀掉了', '3抡人|抓住你的脚踝，把你抡起来砸在了墙上', '1打哈欠|打了个哈欠，侧身让过了你最重的一下'],
+  tojiO: ['3天逆鉾|用天逆鉾破开了你的防御', '2踩墙|踩着墙绕到你头顶上，刀尖已经落了下来', '3游云|抡起游云，一棍把你连人带墙打飞了出去', '4释魂刀|抽出释魂刀，一刀切在了你的灵魂上', '1看表|看了一眼表，说他还得赶回去接人'],
+  maiK: ['2玉犬|两只手叠成狗头的样子，影子里扑出来两条狗', '3第七发子弹|举着枪瞄准你，枪还没有响，鵺先从你背后撞了过来', '2脱兔|放出一大群兔子，你连她站在哪里都看不见', '1换弹|躲在满象后面，一发一发地往枪里压子弹'],
+  hmomC: ['3推开|轻轻推了你一下，你穿过了两层楼板', '3碎玻璃|让一整条街的玻璃都朝你飞了过来', '2捂住|伸手捂住了你的眼睛，你四周什么声音都没有了', '1回头|回头看了一眼惠还在不在'],
+  tcrew: ['2落地|一声不吭地从天花板上落下来，刀贴着你的后颈', '2换位|三个人换着位置，你怎么都数不清还剩几个', '3断路|掐断了整条街的电，黑暗里到处都是脚步声'],
+  kenToji: ['3天逆鉾|拿着天逆鉾走过来，走廊里没有一点脚步声', '3反重力机构|抬手压下重力，你整个人陷进了地板', '2门路|从一堵结界里直接穿了出来，出现在你背后', '1闲聊|说这具身体没有咒力，反倒什么门都进得去'],
   tojiS: ['2夺刀|抢过一把咒具，几步就踩着墙冲到了你面前', '3重拳|一拳打断了你的刀', '4磨尖的游云|把游云的两头磨尖，直直捅了过来'],
   gojo06: ['3苍|用苍把你脚下的地面整块卷走', '2贴身|眨眼就到了你面前，拳头裹着苍砸了过来，笑着问你就这点本事', '3赫|指尖亮起红光，打出了人生中第一发赫', '4虚式·茈|额头上还淌着血，笑着把茈推了出来'],
   gojo: ['3赫|抬手就是一发赫', '2苍|用苍绕到你背后，一拳打断了你三根肋骨', '2贴身|下一瞬间已经站在你面前，裹着苍的拳头砸进了你肚子里', '4虚式·茈|把苍和赫捏在一起，茈从你身边擦过去，一路上的东西全没了，地上只剩一道笔直的深沟', 'D无量空处|掀开眼罩，无量空处塞满了你的脑子'],
@@ -2683,7 +2698,7 @@ const POOL = {
   S: { all: 's3 s2 s1', nara: 'onmyo sohei', heian: 'onmyo kebii fuji1 raiko gokyo jstar', edo: 'kukuru hei ninja guard', meiji: 'kukuru hei kamoG batto warden', now: 'warden', 89: 'guard kukuru hei gaku naobito', '06': 'kukuru nobu jinichi ogi naobito gaku meimei', 17: 'kukuru nobu choju ranta jinichi ogi naoya naobito gaku meimei nanami kusakabe todo ino yuki', late: 'meimei kusakabe ino hazenoki hari charles yuki yuta', Z: 'tsurugi yuka' },
   Z: { edo: 'kukuru hei', meiji: 'kukuru hei', 89: 'kukuru hei naobito', '06': 'kukuru nobu hei jinichi ogi naobito', 17: 'kukuru nobu choju ranta jinichi ogi naoya naobito' },
 };
-const eraKey = c => { const p = c.st.path, id = p[c.st.i] === 'pact' ? p[c.st.i - 1] || 'edo1' : p[c.st.i]; return (/^(nara|heian|edo|meiji)/.exec(id) || [])[1] || (/^modulo/.test(id) ? 'Z' : id === 'birth' ? '89' : ['plasma', 'geto'].includes(id) ? '06' : ['culling', 'november', 'train', 'shinjuku'].includes(id) ? 'late' : '17'); };
+const eraKey = c => { const p = c.st.path, id = p[c.st.i] === 'pact' ? p[c.st.i - 1] || 'edo1' : p[c.st.i]; return (/^(nara|heian|edo|meiji)/.exec(id) || [])[1] || (/^modulo/.test(id) ? 'Z' : ['birth', 'y90'].includes(id) ? '89' : ['plasma', 'geto', 'y00', 'y08'].includes(id) ? '06' : ['culling', 'november', 'train', 'shinjuku'].includes(id) ? 'late' : '17'); };
 function poolOf(c, k) {
   const e = eraKey(c), P = k === 'H' ? POOL.D : POOL[k] || POOL.K, take = x => (P[x] || '').split(' ').filter(Boolean);
   return [...take('all'), ...(/^[a-z]+$/.test(e) && e !== 'late' ? [] : take('now')), ...take(e), ...(k === 'H' ? ['noname'] : []), ...(k === 'C' ? ['fly'] : [])];
@@ -2875,6 +2890,22 @@ const NODES = {
       { id: 'b7', n: '停电的楼道', s: 'C', w: 11, t: 3, d: '那天夜里整条街一起停电，楼道尽头有什么东西正贴着天花板往你这边爬。', foe: ['fly', 'g4', 'g3'], kill: 1 },
       { id: 'b8', n: '河堤上的脚步', s: 'C', w: 9, t: 4, d: '你每天晚上绕着河堤跑步，跑得越来越快，因为身后总有另一个脚步声跟着。', up: { body: 1 } },
     ],
+  },
+  // 这三个年代没有写死的主线，事情都在 src/loom 里
+  y90: {
+    date: '1991年', n: '泡沫之后', sky: ['#1E2A4A', '#C9764A', '#F4D6A4'],
+    in: { A: '1991年，泡沫破了，写字楼里的灯一层一层地灭。五条家的院墙里有个蓝眼睛的孩子刚学会走路，全国的咒灵都比他出生以前凶。', B: '1991年，泡沫破了，欠了钱的人满街都是，黑市的生意反倒好得很。', C: '1991年，泡沫破了，你认识的人里有一半丢了工作，剩下的一半天天加班到半夜。' },
+    cast: { A: ['yaga', 'gakuganji', 'naobito', 'toji', 'tengen'], B: ['toji', 'kong', 'kenjaku'], C: ['toji', 'kong', 'yaga'] }, ev: [],
+  },
+  y00: {
+    date: '2000年', n: '千禧年', sky: ['#0E2A3A', '#3F8FA8', '#D6F1EA'],
+    in: { A: '2000年，全世界都在倒数，等着看电脑会不会一起死机。总监部的任务单也头一回改用传真发。', B: '2000年，黑市也有了手机，接单子不用再去酒馆里等人。', C: '2000年，人人口袋里都多了一只手机，半夜收到的短信里有一半不知道是谁发来的。' },
+    cast: { A: ['yaga', 'gakuganji', 'naobito', 'toji', 'yuki', 'tengen'], B: ['toji', 'kong', 'kenjaku'], C: ['toji', 'kong', 'yuki'] }, ev: [],
+  },
+  y08: {
+    date: '2008年', n: '放学路上', sky: ['#2B3A67', '#E08E79', '#FBE3C8'],
+    in: { A: '2008年，当年的一年级都当上了正式的术师，活下来的那几个已经开始带学生了。', B: '2008年，道上的人换了一茬，盘星教的大门天天开着。', C: '2008年，街上的孩子越来越少，放学路上走着走着就只剩下一个人。' },
+    cast: { A: ['gojo', 'shoko', 'nanami', 'ijichi', 'yaga', 'meimei', 'utahime', 'kusakabe', 'naobito', 'yuki'], B: ['geto', 'nanako', 'miguel', 'larue', 'kong', 'kenjaku'], C: ['megumi', 'tsumiki', 'ijichi', 'kong'] }, ev: [],
   },
   plasma: {
     date: '2006年', n: '怀玉篇', sky: ['#1278D8', '#6CCBFF', '#D4F3FF'],
@@ -3133,7 +3164,7 @@ const NODES = {
   },
 };
 // 走完一个时代之后接到哪里
-const MODERN = ['birth', 'plasma', 'geto', 'yuta', 'parade', 'finger', 'mahito', 'event', 'bridge', 'shibuya', 'culling', 'train', 'shinjuku'];
+const MODERN = ['birth', 'y90', 'y00', 'plasma', 'geto', 'y08', 'yuta', 'parade', 'finger', 'mahito', 'event', 'bridge', 'shibuya', 'culling', 'train', 'shinjuku'];
 const PATH = {
   nara: ['nara1', 'nara2', 'pact'], heian: ['heian1', 'heian2', 'heian3', 'pact'], keicho: ['edo1', 'edo2', 'pact'], kashimo: ['edo2', 'edo3', 'pact'], meiji: ['meiji1', 'meiji2', 'pact'],
   modulo: ['modulo1', 'modulo2', 'modulo3'],
@@ -3154,7 +3185,13 @@ const PICK = {
   geto: { A: '夏油杰杀光了一个村子，你怎么办？', B: '夏油杰开始招人了，你怎么办？', C: '村子出事之后，你想去哪里？' },
   parade: '两千只咒灵同时落了下来，你去哪边？', shibuya: '涩谷的帐已经落下，今晚往哪边走？', culling: '十个结界都亮着，你往哪里去？', shinjuku: '两面宿傩就在对面，你站在哪里？', modulo3: '决斗马上开始，你要做什么？',
 };
+// 这几章平时由转盘决定，因为以前的事多出来新的路，才停下来让你自己选
+const PICK_OWN = { yuta: '这一年你想做什么？', finger: '这个夏天你想做什么？', event: '交流会这几天，你想做什么？', train: '离平安夜只剩一个月，你想做什么？' };
 const GO = {
+  y1: '带乙骨和真希去小学实习', y2: '撞开商店街的帐', y3: '去拦住里香', y4: '去投那张关键的票', y5: '替夏油杰收咒灵', y6: '去试试高专学生的深浅', y7: '坐车去市里', y8: '陪朋友去旧校舍试胆', y9: '去领里香的赏金', y10: '去占空出来的地盘',
+  f1: '去仙台守那根手指', f2: '进少年院', f3: '去六本木的废楼', f4: '把派遣单压下来', f5: '把手指咽下去', f6: '替漏瑚望风', f7: '去抢宿傩的手指', f8: '去看一场没有人看的电影', f9: '打开衣柜看看',
+  k1: '去打团体赛', k2: '去林子里拦花御', k3: '去抓混进来的诅咒师', k4: '去打棒球', k5: '坐在监控室里看着', k6: '跟真人去搬忌库', k7: '跟着花御进树林', k8: '去卖高专的地图', k9: '自己上楼去看看',
+  t1: '找忧忧换一天身体', t2: '开门见五条悟', t3: '去训练场找人对练', t4: '替宿傩守门', t5: '听羂索闲聊', t6: '答应虎杖悠仁', t7: '跟着大家撤出东京', t8: '替宿傩找飞天', t9: '趴着长个子',
   n7: '留下来听天元讲法', n8: '去守大佛的南门', n9: '去找那个争了一下午的术师', n10: '写下第一条教规', n11: '一个人走夜路回家', n12: '爬进大殿偷香火',
   e8: '跟着队伍进山', e9: '一个人去见两面宿傩', e10: '等打完了去收尸', e11: '去宿傩的厨房找活干', e12: '去山谷里捡兵器', e13: '趴在草里看他走过去', e20: '放下刀，改投两面宿傩',
   d1: '跳进赛场拦魔虚罗', d2: '坐在看台上看到底', d3: '去给禅院家主试招', d4: '比武之前先杀掉一个家主', d5: '去桥上会那个辻斩', d6: '去关原的雾里走一趟', d7: '去古战场吃怨气',
@@ -3512,6 +3549,9 @@ Object.assign(WHO, {
   kojiro: { n: '佐佐木小次郎', m: '佐佐木小次郎把长刀举到天上比了比，说昨天那只燕子飞得比平时低。', h: '佐佐木小次郎的长刀从下往上一撩，挑开了对手的攻击', p: 1.2 },
   tsunen: { n: '支仓常长', m: '支仓常长拿你当外国国王，把一篇国书从头背到了尾。', h: '支仓常长带着船工，把一张大渔网撒在了对手头上', p: .5 },
   shami: { n: '寺里的小和尚', m: '小和尚抱着扫帚，小声问你吃不吃柿子，说完先往正殿那边看了一眼。', h: '小和尚敲响了寺里的大钟，对手分了一下神', p: .1 },
+  hmom: { n: '惠的母亲', m: '便利店上夜班的店员记住了你爱喝哪一种咖啡，你一进门她就拿了出来。', h: '惠的母亲把你从后门拽进店里，反手拉下了卷帘门', p: .2 },
+  xishi: { n: '阿汐', m: '阿汐是渔村里长大的，一双眼睛比海还蓝，说你身上的咒力像一条歪歪扭扭的河。', h: '阿汐提前一步看穿了对手的动作，喊你低头', p: 1.5 },
+  yisun: { n: '县医院的老大夫', m: '县医院的老大夫给你把了把脉，问你最近是不是从坟地旁边走过。', h: '老大夫往你胳膊上扎了一针，血当场就止住了', p: .2 },
   yisheng: { n: '外国医生', m: '外国医生给你听了听心跳，又让你站着别动，说要给你照一张相。', h: '外国医生点着了一把镁粉，晃得对手睁不开眼', p: .1 },
   gojoM: { n: '明治年间的五条家主', m: '五条家主的茶凉了三回都没有喝，他在听你说的每一个字。', h: '五条家主抬起一只手，对手的攻击慢了下来', p: 1.6 },
   zeninM: { n: '明治年间的禅院家主', m: '禅院家主说话从来不看人，只看你的影子。', h: '禅院家主的影子漫过来，缠住了对手的脚踝', p: 1.4 },
@@ -3965,7 +4005,7 @@ DAILY.push(
 
 /* ---------- 碰上了怎么办 ---------- */
 // 只写进时间轴，眼前不念
-const jot = (c, t) => c.st.ch[c.st.ch.length - 1].p.push({ t, k: '' });
+const jot = (c, t) => c.st.ch[c.st.ch.length - 1].p.push({ t: lmSwap(c, t), k: '' });
 // 眼下会碰上的，没碰过的里面挑几样
 function sceneList(c) {
   const id = c.st.path[c.st.i], n = NODES[id], T = tags(c), era = n.old ? 'O' : n.ship ? 'Z' : 'M', L = SCENES.filter(e => { const at = e.at.split(' '); return (at.includes(era) || at.includes(id)) && fits(c, e, T) && !c.st.seen[e.id] && !(c.st.calm && e.id === 'm_v22') && !e.do.some(d => d.slice(1).some(r => Object.keys(r[2]?.rel || {}).some(q => buried(c, q) || unwoken(c, q)))); });
@@ -4079,6 +4119,11 @@ const LIVES = [
     ok: '坏相背着血涂逃进了山里。当天夜里，胀相接到了两个弟弟。', no: '血涂先倒了下去，坏相没有走到弟弟身边就断了气。胀相隔着很远感觉到了。',
     echo: { shibuya: '胀相听说了是谁放走他的两个弟弟，托人带话，在涩谷碰见你不会动手。' } },
 
+  { id: 'geto18', if: c => lmFlag(c, 'gj06'), brain: 1, n: '夏油杰', who: 'geto', at: 'shibuya', s: 'AC', lv: 15, t: 12, was: '在涩谷让羂索割走了头', go: '去地下五层找夏油杰', flag: '夏油杰活着走出了涩谷', now: '还在高专教书',
+    d: '夏油杰一个人站在地下五层，把几千个普通人护在了身后，放出去的咒灵一只都不敢往前走。羂索从人堆里伸出手来，按住了他的后颈。',
+    ok: '夏油杰把那只手连着袖子一起扯了下来，转过身说，原来等了我十一年的人长这个样子。羂索捂着断掉的手腕退进了隧道。',
+    no: '夏油杰为了护住人堆里的一个孩子，慢了半步。羂索割下了他的头，把自己的脑子放了进去，站起来活动了一下脖子，说总算合身了。',
+    later: '夏油杰还在高专教书，教室最后一排那张空桌子上，每年十二月七号都会多出一块蛋糕。' },
   { id: 'nanami', n: '七海建人', who: 'nanami', at: 'shibuya', s: 'AC', lv: 12.5, t: 12, by: { haibara: 1.2 }, was: '被真人炸得粉碎', go: '去救七海建人', flag: '救下了七海建人', now: '准备去关丹盖房子', later: '七海建人去了马来西亚的关丹，在海边盖了房子，每天看攒了很多年的书。',
     d: '七海建人烧掉了半边身子，还提着刀在改造人堆里往前走。真人绕到他背后，把手按了上去。',
     ok: '真人的手被打开了。七海建人靠着柱子坐下来，被抬走之前，把没处理完的事一件一件交代给了虎杖。', no: '七海建人看见虎杖悠仁，说后面的事拜托你了。真人一用力，他的身体就碎了。' },
@@ -4329,16 +4374,16 @@ const unwoken = (c, id) => webOn(c) && netOut(c, id) || id === 'kenjaku' && noBr
 const tiedUp = (c, id) => { const at = c.st.path[c.st.i]; return at === 'shinjuku' ? ['gojo', 'sukuna', 'kashimo'].includes(id) : at === 'shibuya' && id === 'gojo' && !flagged(c, 'gojofree') && !lifeOk(c, 'gojo'); };
 const orderOf = id => MODERN.indexOf(id === 'november' ? 'culling' : id);
 // 羂索眼下用的是不是夏油杰的身体：要等平安夜过去，夏油杰又真的死在了那一晚
-const inGeto = c => !flagged(c, 'geto') && !flagged(c, 'getobody') && orderOf(c.st.path[c.st.i]) > MODERN.indexOf('parade');
+const inGeto = c => webOn(c) && netRec(c, 'geto18')?.r === 'no' || !flagged(c, 'geto') && !flagged(c, 'getobody') && orderOf(c.st.path[c.st.i]) > MODERN.indexOf('parade');
 // 羂索没有戏了。还没走到死灭回游的话，那个节点换成另外一个十一月，五条悟也不会被封印
 function brainGone(c, how) {
-  const st = c.st; if (st.brain || how === 'out' && webOn(c)) return; st.brain = how; if (how === 'dead') delete st.rel.kenjaku;
+  const st = c.st; if (st.brain || how === 'out' && webOn(c)) return; st.brain = how; if (how === 'dead') { delete st.rel.kenjaku; lmDead(c, 'kenjaku'); }
   const i = st.path.indexOf('culling', st.i + 1); if (i < 0) return;
   st.calm = 1; st.path = st.path.map((id, j) => j === i ? 'november' : id); st.tags.add('f:gojofree');
 }
 
 /* ---------- 换掉和补上的事 ---------- */
-const evAt = (id, k) => NODES[id].ev.find(e => e.id === k), saveG = c => flagged(c, 'geto');
+const evAt = (id, k) => NODES[id].ev.find(e => e.id === k), evNow = (c, id, k) => ({ ...evAt(id, k), ...(lmEvent(c, k) || {}) }), evOwn = (c, k) => lmAdd(c, 'plasma').some(e => e[k]) ? netEvs(c, lmAdd(c, 'plasma')).find(e => e[k]) : undefined, saveG = c => flagged(c, 'geto');
 NODES.plasma.ev.push(
   { id: 'p13', own: 1, hid: 1, n: '和五条悟拦住甚尔', s: 'ABC', w: 1, t: 12, foe: ['toji'], big: 1, kill: 2, ally: ['gojo'], saves: 'riko kuroi', costs: 'riko', owed: 'toji0',
     d: '回到高专的结界里，夏油杰先送天内理子去薨星宫，你和五条悟留在后面。五条悟刚把撑了三天的无下限收起来，伏黑甚尔的刀就从背后捅穿了他。',
@@ -4402,7 +4447,7 @@ const GONE_G = new Set(['h3', 'h4', 'h5', 'h6', 'g2', 'g5', 'g7', 'g9', 'y5', 'y
 // 这个节点眼下有哪些事
 function evsOf(c) {
   const st = c.st, star = here(c) === NODES.plasma && st.camp;
-  const L = here(c).ev.filter(e => (!e.if || e.if(c)) && !(star && ['p10', 'p11'].includes(e.id))).map(({ if: _, ...e }) => noBrain(c) && RETOLD[e.id] ? { ...e, ...RETOLD[e.id] } : e);
+  const L = [...here(c).ev, ...lmAdd(c, st.path[st.i])].filter(e => (!e.if || e.if(c)) && !(star && ['p10', 'p11'].includes(e.id))).map(({ if: _, ...e }) => noBrain(c) && RETOLD[e.id] ? { ...e, ...RETOLD[e.id] } : e);
   return webOn(c) ? netEvs(c, L) : L;
 }
 // 节点开头的话
@@ -4428,7 +4473,7 @@ const catchUp = (c, id) => { const at = orderOf(id); if (!webOn(c) && saveG(c) &
 function onArrive(c, id) {
   const st = c.st, at = orderOf(id); if (at < 0) return;
   if (st.brain === 'out' && at >= MODERN.indexOf('finger') && at <= MODERN.indexOf('shibuya') && !st.seen.waited) { st.seen.waited = 1; note(c, '有个额头带缝合线的人在高专外面转了好几年，一直没有等到他要的那具身体。从今年起，再也没有人见过他。'); }
-  if (id === 'november') { if (webOn(c) && netRec(c, 'hunt')?.by === 'sim') c.st.tags.add('f:gojofree'); else flag(c, '五条悟没有被封印'); }
+  if (id === 'november') { if (webOn(c) && netRec(c, 'hunt')?.by === 'sim') c.st.tags.add('f:gojofree'); else if (lmGone(c, 'gojo')) c.st.tags.add('f:gojofree'); else flag(c, '五条悟没有被封印'); }
 }
 
 /* ---------- 怀玉篇 ---------- */
@@ -4436,20 +4481,20 @@ const campDue = c => here(c) === NODES.plasma && !c.st.camp && c.kind.id !== 'cu
 function campStep(c) {
   const st = c.st, B = st.side === 'B', star = c.trait?.id === 'plasma', own = id => { const e = evAt('plasma', id); return lazy({ ...e, go: GO[id], s: '' }, () => hint(c, e)); };
   const L = [
-    lazy({ id: 'guard', n: '保卫天内理子', s: '保卫理子', t: 12, w: B ? 12 : 56, go: '保卫天内理子', ev: evAt('plasma', 'p13') }, () => '跟五条悟和夏油杰一起护送她' + (B ? '，转投术师' : '')),
-    !star && lazy({ id: 'hunt', n: '接下悬赏', t: 8, w: B ? 48 : 8, go: '接下三千万的悬赏', ev: evAt('plasma', 'p5') }, () => '跟伏黑甚尔站在一边' + (B ? '' : '，转投诅咒师')),
+    lazy({ id: 'guard', n: '保卫天内理子', s: '保卫理子', t: 12, w: B ? 12 : 56, go: '保卫天内理子', ev: evOwn(c, 'guard') || evAt('plasma', 'p13') }, () => (lmGone(c, 'gojo') ? '跟夏油杰一起护送她' : '跟五条悟和夏油杰一起护送她') + (B ? '，转投术师' : '')),
+    !star && lazy({ id: 'hunt', n: '接下悬赏', t: 8, w: B ? 48 : 8, go: '接下三千万的悬赏', ev: evNow(c, 'plasma', 'p5') }, () => (lmFlag(c, 'noHit') ? '跟别的杀手抢这一单' : '跟伏黑甚尔站在一边') + (B ? '' : '，转投诅咒师')),
     star && own('p10'), star && st.side === 'A' && own('p11'),
     { id: 'aside', n: '哪边都不站', t: 5, w: 36, go: '哪边都不站', h: '不去护送，也不接悬赏' },
   ].filter(Boolean);
   return { key: 'camp', head: '选择阵营', title: '选择阵营', btn: '选择阵营', ms: .8, ask: '', askPick: '天内理子的命悬赏三千万，你站在哪一边？', list: L, pick: L, put: o => {
     if (o.id === 'aside') { st.camp = 'aside'; return; }
     if (o.id === 'guard') {
-      st.camp = 'guard'; if (B) { st.side = 'A'; note(c, '你收下孔时雨的定金，转头就去找了五条悟。他问你图什么，你说这笔钱烫手。'); }
-      note(c, evAt('plasma', 'p1').d); meet(c, { riko: 1, gojo: 1, geto: 1 }); st.ph = 'post'; return;
+      st.camp = 'guard'; if (B) { st.side = 'A'; note(c, `你收下孔时雨的定金，转头就去找了${lmGone(c, 'gojo') ? '夏油杰' : '五条悟'}。他问你图什么，你说这笔钱烫手。`); }
+      const own = evOwn(c, 'guard'); note(c, evNow(c, 'plasma', 'p1').d); meet(c, evNow(c, 'plasma', 'p1').rel); if (own) return doEvent(c, tojiEv(c, 'p14', own)); st.ph = 'post'; return;
     }
     if (o.id === 'hunt') {
-      st.camp = 'hunt'; if (!B) { note(c, '你找到孔时雨，把名字写在了悬赏单上。' + (st.side === 'A' ? '消息当天就传回了高专，五条悟打来电话，你没有接。' : '')); st.side = 'B'; }
-      return doEvent(c, { ...evAt('plasma', 'p5') });
+      st.camp = 'hunt'; if (!B) { note(c, '你找到孔时雨，把名字写在了悬赏单上。' + (st.side === 'A' ? '消息当天就传回了高专，' + (lmGone(c, 'gojo') ? '夏油杰' : '五条悟') + '打来电话，你没有接。' : '')); st.side = 'B'; }
+      return doEvent(c, evNow(c, 'plasma', 'p5'));
     }
     st.camp = 'star'; doEvent(c, { ...o });
   } };
@@ -4460,7 +4505,7 @@ const postStep = c => ({ key: 'post', title: '你跟着谁', btn: '看你跟着�
   note(c, e.d); c.st.ph = 'shot';
 } });
 // 和甚尔打的时候身边站着五条悟或者夏油杰，你越弱他们扛得越多。你自己够强了，他们就只是搭把手
-const tojiEv = (c, id) => { const e = evAt('plasma', id), x = c.power - 8, k = id === 'p13' ? [.48, 2.7] : [.36, 3.2]; return { ...e, peer: 7, soft: [clamp((13.2 - c.power) * .84, 0, 6.5), clamp(k[0] + .07 * x, k[0], 1)], full: clamp(k[1] - .15 * x, 1.8, k[1]) }; };
+const tojiEv = (c, id, own) => { const e = own || evNow(c, 'plasma', id), x = c.power - 8, k = id === 'p13' ? [.48, 2.7] : [.36, 3.2]; return { ...e, peer: 7, soft: [clamp((13.2 - c.power) * .84, 0, 6.5), clamp(k[0] + .07 * x, k[0], 1)], full: clamp(k[1] - .15 * x, 1.8, k[1]) }; };
 // 甚尔开枪的那一下来不来得及反应，看体质和体术
 const shotRate = c => clamp(1 / (1 + Math.exp((6 - ((c.stats.body || 0) + (c.stats.fight || 0)) / 2) / 1.6)), .05, .97);
 const shotStep = c => { const p = shotRate(c) * 100; return { key: 'shot', title: '来不来得及反应', btn: '子弹打过来了', ms: .8, ask: '体质和体术越高，越来得及反应。', list: [{ id: 'yes', n: '反应过来了', t: 12, w: p }, { id: 'no', n: '没反应过来', t: 2, w: 100 - p }], put: o => {
@@ -4478,10 +4523,10 @@ function afterCamp(c) { const st = c.st; if (st.camp !== 'hunt' || here(c) !== N
 // 天内理子活没活着占大头，甚尔打没打赢其次，和你的交情再添一点
 const beatToji = c => ['p3', 'p10', 'p12', 'p13', 'p14'].some(x => c.st.seen['won_' + x]);
 const stayRate = c => clamp((lifeOk(c, 'riko') ? beatToji(c) ? .85 : .6 : beatToji(c) ? .3 : .1) + (good(c, 'geto') ? .04 * c.st.rel.geto.lv : 0), .05, .95);
-const fallDue = c => here(c) === NODES.geto && !c.st.visit && !c.st.twice && !c.st.seen.fall && !lifeOk(c, 'geto');
+const fallDue = c => here(c) === NODES.geto && !c.st.visit && !c.st.twice && !c.st.seen.fall && !lifeOk(c, 'geto') && !lmNet(c, 'geto');
 function fallStep(c) {
   const st = c.st, a = lifeOk(c, 'riko'), p = stayRate(c) * 100, was = st.path.indexOf('plasma') >= 0 && st.path.indexOf('plasma') < st.i;
-  return { key: 'fall', title: '夏油杰会不会黑化', btn: '看夏油杰', ms: .9, ask: was ? `天内理子${a ? '还活着' : '死了'}，伏黑甚尔${beatToji(c) ? '被你打赢了' : '没有输给你'}。` : '天内理子死在了一年前。', list: [{ id: 'stay', n: '没有黑化', t: 12, w: p }, { id: 'dark', n: '黑化了', t: 2, w: 100 - p }], put: o => {
+  return { key: 'fall', title: '夏油杰会不会黑化', btn: '看夏油杰', ms: .9, ask: was ? `天内理子${a ? '还活着' : '死了'}` + (lmFlag(c, 'noHit') ? '。' : `，伏黑甚尔${beatToji(c) ? '被你打赢了' : '没有输给你'}。`) : '天内理子死在了一年前。', list: [{ id: 'stay', n: '没有黑化', t: 12, w: p }, { id: 'dark', n: '黑化了', t: 2, w: 100 - p }], put: o => {
     st.seen.fall = 1;
     if (o.id === 'dark') return note(c, (a ? '夏油杰还是一天比一天不爱说话。' : '夏油杰一闭上眼就听见盘星教里的掌声，整晚整晚睡不着。') + '九月里他接了一个很远的任务，一个人进了深山，五天没有回音。');
     note(c, a ? '九月里夏油杰去深山的村子出任务，看见两个小女孩被关在木笼里。他撬开锁，带着她们下了山，回到高专以后请了一个月的假。' : '九月里夏油杰去深山的村子出任务，看见两个小女孩被关在木笼里，村民还说她们是妖怪。他抬起了手，过了一会儿又放下来，撬开锁带着她们下了山。');
@@ -4521,7 +4566,7 @@ const LINE_CALM = ['五条悟', '九十九由基', '秤金次', '乙骨忧太', 
   x1: { n: '接在九十九由基后面', say: '五条悟和九十九由基都已经打过了，他刚换回原身。', e: { ally: ['yuji', 'yuta', 'maki', 'todo'], d: '五条悟倒下之后，九十九由基召来凰轮冲了上去，也被他打了下来。宿傩活动着新长出来的四条手臂，脚下的新宿已经是一片平地，他抬头看向了你。' } },
   x1c: { n: '接在秤金次后面', say: '他陪秤金次耗掉了不少咒力，出手比刚才轻。', e: { d: '秤金次连中三次大奖，拖着宿傩打了十二分钟，最后被人抬了下去。宿傩刚躲开虎杖悠仁的拳头，你就从侧面冲了上去。' } },
 };
-const queueOf = c => netQueue(c, c.st?.calm ? LINEUP.map(q => CALM[q.id] ? { ...q, ...CALM[q.id], e: { ...q.e, ...CALM[q.id].e } } : q) : LINEUP), lineNames = c => c.st?.calm ? LINE_CALM : webOn(c) ? LINE.map(n => n === '日车宽见' && netOut(c, 'higuruma') ? '秤金次' : n === '鹿紫云一' && netOut(c, 'kashimo') ? '日下部笃也' : n) : LINE;
+const queueOf = c => lmQueue(c, netQueue(c, c.st?.calm ? LINEUP.map(q => CALM[q.id] ? { ...q, ...CALM[q.id], e: { ...q.e, ...CALM[q.id].e } } : q) : LINEUP)), lineNames = c => ((L, z) => z?.first ? [z.first, ...L.slice(1)] : L)(c.st?.calm ? LINE_CALM : webOn(c) ? LINE.map(n => n === '日车宽见' && netOut(c, 'higuruma') ? '秤金次' : n === '鹿紫云一' && netOut(c, 'kashimo') ? '日下部笃也' : n) : LINE, lmEvent(c, 'line'));
 </script>
 <script>
 /* web.js */
@@ -4550,6 +4595,7 @@ const NET = [
   { id: 'mecha', at: 'bridge', p: .12, m: { mole: 1.6 }, a: '与幸吉死了', b: '与幸吉活着' },
   { id: 'bros', at: 'bridge', p: .12, a: '坏相和血涂死了', b: '坏相和血涂活着' },
   { id: 'gojo', at: 'shibuya', p: .07, m: { kbody: 1.9, mole: .8, mecha: .7, geto: .5 }, big: 1, a: '五条悟被封印', b: '五条悟没有被封印' },
+  { id: 'geto18', at: 'shibuya', p: .1, big: 1, a: '夏油杰死在了涩谷', b: '夏油杰活着走出了涩谷' },
   { id: 'awake', at: 'shibuya', p: .05, m: { gojo: 2.8, mecha: .4 }, big: 1, a: '宿傩在涩谷醒来', b: '宿傩没有醒' },
   { id: 'jogo', at: 'shibuya', p: .04, w: ['awake', 'gojo'], a: '漏瑚死了', b: '漏瑚活着' },
   { id: 'hanami', at: 'shibuya', p: .05, a: '花御死了', b: '花御活着' },
@@ -4622,7 +4668,9 @@ function netPut(c, id, r, by, x = {}) {
   const st = c.st, e = NETS[id]; if (!e || st.web.r[id]) return; const n = st.path[st.i], why = netWhy(c, e, r);
   const k = e.sec ? e.sec : x.k ? n : LIFE[id] && !LIFE[id].s.includes(st.side) ? '+' : n;
   const did = by === 'sim' && st.path[st.i] === 'shibuya' ? [...new Set((st.night?.why[id] || []).filter(q => (q[1] > 0) === (r === 'ok')).map(q => q[0]))] : [];
-  st.web.r[id] = { r, by, at: n, i: st.i, why, k, ...(x.t ? { t: x.t } : {}), ...(did.length ? { did } : {}) };
+  st.web.r[id] = { r, by, at: n, i: st.i, why, k, ...(x.t ? { t: x.t } : {}), ...(did.length ? { did } : {}) }; lmFact(c, id);
+  // 夏油杰死在涩谷，羂索从这天起穿上了他的身体
+  if (id === 'geto18' && r === 'no') { (st.web.dead ||= {}).geto = 1; st.tags.delete('f:getobody'); }
 }
 // 结果落到人身上，后面的剧情就照着变
 function netLife(c, id, r) {
@@ -4647,17 +4695,17 @@ function netSettle(c, L = [], only = null) {
     }
     const s = netCase(c, e, tried); if (!s) continue; const [r, alt] = s, by = s[2] || 'sim';
     if (F) netLife(c, F.id, r); netPut(c, e.id, r, by, { k: told.has(e.id), t: alt || '' });
-    const T = F && lifeFor(c, F), t = alt !== undefined ? alt : F ? only && NIGHT_HEAR[e.id] ? told.has(e.id) ? NIGHT_HEAR[e.id][r === 'ok' ? 1 : 0] : '' : told.has(e.id) || e.big ? sayOf(c, T[r]) : '' : e.big || e.id === 'ino' && r === 'ok' ? NET_SAY[e.id][r === 'ok' ? 1 : 0] : '';
+    const T = F && lifeFor(c, F), t = alt !== undefined ? alt : F ? only && NIGHT_HEAR[e.id] ? told.has(e.id) ? lmHear(c, e.id)[r === 'ok' ? 1 : 0] : '' : told.has(e.id) || e.big ? sayOf(c, T[r]) : '' : e.big || e.id === 'ino' && r === 'ok' ? lmNetSay(c, e.id, r === 'ok') : '';
     if (t) note(c, t); if (e.id === 'hunt' && r === 'ok') brainGone(c, 'dead'); if (r === 'ok' && (e.id === 'ino' || e.id === 'higu')) (st.web.dead ||= {})[{ ino: 'ino', higu: 'higuruma' }[e.id]] = 1;
   }
 }
 // 算一件事，返回 [结果, 换一种说法, 谁办的]。没有这回事就返回空
 function netCase(c, e, tried) {
   const st = c.st, id = e.id, B = noBrain(c), go = x => netRoll(c) < netOdds(c, e, x) ? 'ok' : 'no';
-  { const z = lmNet(c, id); if (z) return z; }
+  { const z = lmNet(c, id); if (z) return z[0] === 'skip' ? null : z; }
   if (NET_ALT[id]) { const a = NET_ALT[id](c); if (a) return a; }
   if (id === 'kbody') { if (B) return null; const o = ['geto', 'getoD', 'body'].some(k => netR(c, k) === 'ok') || evWon(c, 'h6'); if (o) st.tags.add('f:getobody'); return [o ? 'ok' : 'no', '']; }
-  if (id === 'gojo') { if (evWon(c, 's11')) return ['no']; return [go(evTook(c, 's11') ? .5 : 0)]; }
+  if (id === 'gojo' || id === 'geto18') { if (evWon(c, 's11')) return ['no']; return [go(evTook(c, 's11') ? .5 : 0)]; }
   if (id === 'awake') { if (flagged(c, 'host')) return null; if (evTook(c, 's8') || evTook(c, 's14') || ['toge', 'girls2', 'jogo', 'haruta'].some(k => tried.has(k))) return ['no', '']; return [go()]; }
   if (id === 'ino') return evTook(c, 's1') || lifeOk(c, 'toji') ? null : [go()];
   if (id === 'touch') { if (B) return null; const run = netR(c, 'mahito') === 'ok'; return [netR(c, 'kbody') === 'no' && !run ? 'no' : run && netRoll(c) < .45 ? 'no' : 'ok', '']; }
@@ -4673,7 +4721,7 @@ function netCase(c, e, tried) {
   return [go(id === 'geto' && st.seen.fall ? -1.6 : 0)];
 }
 // 新宿的头一场在你伸手之前就打完了
-function netPre(c) { const st = c.st; if (st.path[st.i] !== 'shinjuku' || st.web.r.duel) return; const s = netCase(c, NETS.duel, new Set()); if (!s) return; netPut(c, 'duel', s[0], 'sim'); if (s[0] === 'ok') { note(c, NET_SAY.duel[1]); for (const k of ['gojo24', 'kashimo24', 'choso24']) if (!st.life?.[k] && netLive(c, LIFE[k])) { netLife(c, k, 'ok'); netPut(c, k, 'ok', 'sim'); } } }
+function netPre(c) { const st = c.st; if (st.path[st.i] !== 'shinjuku' || st.web.r.duel) return; const s = netCase(c, NETS.duel, new Set()); if (!s) return; netPut(c, 'duel', s[0], 'sim'); if (s[0] === 'ok') { note(c, lmNetSay(c, 'duel', 1)); for (const k of ['gojo24', 'kashimo24', 'choso24']) if (!st.life?.[k] && netLive(c, LIFE[k])) { netLife(c, k, 'ok'); netPut(c, k, 'ok', 'sim'); } } }
 // 走进死灭回游的时候，看羂索手里有没有无为转变
 function netEnter(c, id) { if (id === 'culling' && !c.st.web.r.game) netPut(c, 'game', netR(c, 'touch') === 'ok' ? 'ok' : 'no', 'sim'); }
 const netLost = c => { const r = netRec(c, 'fin'); return !!r && r.r === 'ok' && r.by === 'sim'; };
@@ -4717,7 +4765,7 @@ const NO_KASH = {
 /* ---------- 给界面用的 ---------- */
 // 你现在知道哪些事：当场看见的，走到后面听说的，故事结束以后全部知道
 function netKnown(c, id) { const st = c.st, r = st.web.r[id]; if (!r) return false; if (st.end) return true; if (r.k === '+') return st.i > r.i; return r.k === r.at || orderOf(st.path[st.i]) >= orderOf(r.k); }
-const netText = (c, id) => { const r = c.st.web.r[id], F = LIFE[id], ok = r.r === 'ok'; if (r.t) return r.t; if (!F) return NET_SAY[id][ok ? 1 : 0]; return NET_ALT[id]?.(c) ? '' : sayOf(c, lifeFor(c, F)[r.r]); };
+const netText = (c, id) => { const r = c.st.web.r[id], F = LIFE[id], ok = r.r === 'ok'; if (r.t) return r.t; if (!F) return lmNetSay(c, id, ok); return NET_ALT[id]?.(c) ? '' : sayOf(c, lifeFor(c, F)[r.r]); };
 </script>
 <script>
 /* night.js */
@@ -4725,10 +4773,15 @@ const netText = (c, id) => { const r = c.st.web.r[id], F = LIFE[id], ok = r.r ==
 // 演算剧情里，涩谷不再只挑一件事。一晚上分成七段，每段自己去一个地方，还能托一个人去别处，没人管的地方照样往下走
 // 一段结束就把这一段该定下来的事算掉（NIGHT_NET），后面能去哪里、谁还在，都看前面怎么算的
 const NIGHT_T = ['晚上七点', '八点半', '晚上九点', '晚上十点', '十一点', '十一点半', '快到零点'], NIGHT_S = ['7点', '8点半', '9点', '10点', '11点', '11点半', '0点'];
-const NIGHT_NET = [[], ['hanami'], ['gojo', 'ino'], ['dagon', 'naobito', 'awake'], ['jogo', 'toge', 'girls2', 'haruta'], ['nanami', 'nobara'], ['todo', 'miwa', 'mahito', 'touch', 'hunt']];
+const NIGHT_NET = [[], ['hanami'], ['gojo', 'geto18', 'ino'], ['dagon', 'naobito', 'awake'], ['jogo', 'toge', 'girls2', 'haruta'], ['nanami', 'nobara'], ['todo', 'miwa', 'mahito', 'touch', 'hunt']];
 const NIGHT_AT = { up: '地面', mj: '神宫前站', b1: '车站浅层', b5: '地下五层', sq: '涩谷站前', tn: '隧道' };
 // 从几点到几点、在哪里、办成了会推着哪些事走（正数是往不照原著的方向推）、写在选项上的话
 const NIGHT_EV = {
+  tj1: [2, 3, 'b1', { naobito: .8, nanami: .5 }, '陀艮的沙滩上还困着三个人'],
+  tj2: [1, 2, 'b5', {}, '她已经走到地下五层了'],
+  tj3: [1, 4, 'up', { nanami: .4, nobara: .4, awake: .3 }, '帐拦不住没有咒力的人'],
+  tj4: [2, 4, 'b5', { nanami: .5, toge: .4 }, '漏瑚手里的十根手指还没有喂出去'],
+  tj5: [2, 4, 'up', { awake: .4, toge: .3 }, '惠还躺在便利店门口'],
   s1: [0, 2, 'up', { nanami: .5, nobara: .4, todo: .4, naobito: .5 }, '帐破得早，后面的增援才赶得上'],
   s2: [0, 1, 'mj', { awake: .6, mahito: -.3 }, '虎杖能少受点伤，从这边能直接下到地下五层'],
   s3: [1, 3, 'up', { nanami: .3, nobara: .4, todo: .4, toge: .4 }, '保住联络，各处才知道往哪里去'],
@@ -4872,7 +4925,7 @@ function nightTurn(c) {
   const st = c.st, N = st.night, id = N.last;
   if (id) {
     const F = N.duel && LIFE[N.duel]; if (F && !lifeOk(c, F.id)) (st.life ||= {})[F.id] = 'no';
-    if (evWon(c, id)) { const X = nightSpec(id)[3] || {}, nm = NIGHT_BY[id]?.n || here(c).ev.find(e => e.id === id)?.n || ''; for (const k in X) { N.x[k] = (N.x[k] || 0) + X[k]; (N.why[k] ||= []).push([nm, X[k]]); } if (id === 'sn4') { netLife(c, 'jogo', 'no'); netPut(c, 'jogo', 'no', 'me', { k: 1, t: '漏瑚倒在你手里，十根手指滚了一地。' }); } }
+    if (evWon(c, id)) { const X = nightSpec(id)[3] || {}, nm = NIGHT_BY[id]?.n || here(c).ev.find(e => e.id === id)?.n || ''; for (const k in X) { N.x[k] = (N.x[k] || 0) + X[k]; (N.why[k] ||= []).push([nm, X[k]]); } if (id === 'sn4' || id === 'tj4') { netLife(c, 'jogo', 'no'); netPut(c, 'jogo', 'no', 'me', { k: 1, t: '漏瑚倒在你手里，十根手指滚了一地。' }); } }
   }
   N.last = N.duel = ''; st.ev = null; nightNext(c);
 }
@@ -6152,9 +6205,9 @@ function firstLine(c, id, n) {
   if (c.kind.id === 'corpse') return note(c, c.age < .3 ? '你刚刚被做出来，身上的棉花还是新的。' : `你被做出来已经${ageText(c)}了。`);
   if (c.branch.id === 'vessel') return note(c, `住在你身体里的那个人，已经死了${longFor(c.age)}。`);
   if (c.branch.id !== 'student' || n.old || n.ship) return note(c, `这一年你${a}岁${role ? '，是' + role : ''}。`);
-  const [g, L] = (CLASS[id] || CLASS[/2018/.test(n.date) ? 2018 : 0])?.[a] || [{ 15: '一', 16: '二', 17: '三' }[a] || '四', ''], W = (id === 'finger' && a === 15 ? ['megumi'] : L.split(' ')).filter(w => n.cast.A.includes(w));
+  const [g, L] = (CLASS[id] || CLASS[/2018/.test(n.date) ? 2018 : 0])?.[a] || [{ 15: '一', 16: '二', 17: '三' }[a] || '四', ''], lone = id === 'finger' && a === 15 && (lmGone(c, 'megumi') || lmFlag(c, 'mgPlain')), W = (id === 'finger' && a === 15 ? ['megumi'] : L.split(' ')).filter(w => n.cast.A.includes(w) && !lmGone(c, w) && !lone);
   W.forEach(w => bond(c, w, 'pal'));
-  note(c, `这一年你${a}岁，在高专读${g}年级` + (id === 'finger' && a === 15 ? '，和伏黑惠同班，整个年级暂时只有你们两个人。' : W.length ? `，和${W.map(w => WHO[w].n).join('、')}是同班同学。` : '。'));
+  note(c, `这一年你${a}岁，在高专读${g}年级` + (lone ? '，整个年级暂时只有你一个人。' : id === 'finger' && a === 15 ? '，和伏黑惠同班，整个年级暂时只有你们两个人。' : W.length ? `，和${W.map(w => WHO[w].n).join('、')}是同班同学。` : '。'));
 }
 // 一晃好几年过去，年纪也跟着长：少年会长开，上了岁数身子骨往下走，手上的活更省力
 function older(c) {
@@ -6181,9 +6234,11 @@ function enter(c) {
   if (webOn(c)) netEnter(c, id); st.pupDue = 1;
   let t = typeof n.in === 'string' ? (st.path.indexOf(id) < st.i && n.again) || (x && n['in' + x]) || n.in : (st.reborn && ((x && n.in['R' + x]) || n.in.R)) || n.in[st.side];
   t = lmIntro(c, id) || retold(c, id) || t;
-  if (id === 'yuta' && flagged(c, 'geto') && st.side === 'A') t += '夏油杰也来看他，隔着窗户和五条悟争论里香到底算不算特级。';
+  if (id === 'yuta' && flagged(c, 'geto') && st.side === 'A' && !lmIntro(c, id)) t += '夏油杰也来看他，隔着窗户和五条悟争论里香到底算不算特级。';
   note(c, t); lmSaid(c, id); if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); echoes(c, id); nightEcho(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
   st.fresh = 1; st.month = 0; st.fight = null; st.ev = null; const first = !st.i || st.land; st.land = 0; st.days = !first || n.pact ? 0 : lmNode(c) ? 1 : PRE[id] ?? 2; st.next = id === 'train' ? 'month' : 'who';
+  // 中间那三个年代只挑往哪边去，不再另外安排日子
+  if (!first && QUICK.has(id)) st.next = 'ev';
   st.ph = n.pact ? 'pact' : st.days ? 'daily' : st.next;
 }
 
@@ -6191,6 +6246,7 @@ function enter(c) {
 function dailyList(c) {
   const id = c.st.path[c.st.i], n = NODES[id], T = tags(c), era = n.old ? 'O' : n.ship ? 'Z' : 'M';
   const l = DAILY.filter(e => { const at = e.at.split(' '); return (at.includes(era) || at.includes(id)) && fits(c, e, T) && !Object.keys(e.rel || {}).some(q => buried(c, q) || unwoken(c, q)); })
+    .flatMap(e => { const z = lmEvent(c, e.id); return z === 0 ? [] : [z ? { ...e, ...z } : e]; })
     .map(e => ({ ...e, s: '', mark: markOf(e), w: e.w * (e.tag ? 1.4 : 1) * (e.up && Object.values(e.up)[0] > 0 ? knack(c, .14) : 1) * (c.st.seen[e.id] ? .2 : 1) }));
   const fresh = l.filter(e => !c.st.seen[e.id]); if (fresh.length > 2) return fresh;
   return l.length ? l : [{ id: 'quiet', n: '平静的日子', w: 1, t: 3, d: '这段日子什么都没有发生，你难得睡了几个好觉。' }];
@@ -6198,8 +6254,9 @@ function dailyList(c) {
 // 前面的事改变之后，有些事不会再发生
 const gone = (c, e, T) => flagged(c, 'geto') && GONE_G.has(e.id) || noBrain(c) && GONE_B.has(e.id) || e.id === 's8' && flagged(c, 'host') || e.id === 'f1' && T.has('trait:vessel');
 // 两件大事之间隔得越久，能安排的事越多
-const SPAN = { geto: 1, mahito: 1, event: 1, bridge: 1, shibuya: 1, culling: 1, november: 1, train: 1, shinjuku: 1, pact: 1 };
+const SPAN = { y90: 1, y00: 0, plasma: 1, y08: 0, yuta: 1, geto: 1, mahito: 1, event: 1, bridge: 1, shibuya: 1, culling: 1, november: 1, train: 1, shinjuku: 1, pact: 1 };
 // 刚穿越过来的那个节点，动手之前有多少空闲。有的一睁眼就是大事当天
+const QUICK = new Set(['y90', 'y00', 'y08']);
 const PRE = { birth: 0, parade: 0, shibuya: 0, train: 0, culling: 1 };
 const DRILL = {
   phys: [
@@ -6395,14 +6452,16 @@ function hint(c, e) {
 }
 // 关键节点给你挑的几件事：能改变历史的排前面，实力差一点也让你去，再留一条不用拼命的路
 function pickList(c) {
-  const id = c.st.path[c.st.i], q = PICK[id]; if (!q) return null;
+  const id = c.st.path[c.st.i], fresh = new Set(lmAdd(c, id).filter(e => !e.hid).map(e => e.id)), q = PICK[id] || fresh.size && PICK_OWN[id]; if (!q) return null;
   const T = tags(c), all = evsOf(c).filter(e => !e.hid && fits(c, { ...e, lv: e.lv && [e.lv[0] - 1.5, e.lv[1] + 1] }, T) && !gone(c, e, T));
   if (id === 'shibuya' && flagged(c, 'host')) all.push(HOST_RISE);
-  const rank = e => (e.line ? 9 : 0) + (e.tag ? 5 : 0) + (e.flag ? 4 : 0) + (e.own ? 4 : 0) + (e.big ? 1 : 0) + e.w * .05, sorted = [...all].sort((a, b) => rank(b) - rank(a));
-  const L = sorted.slice(0, 4), calm = sorted.find(e => !e.foe && !e.own); if (calm && !L.includes(calm)) L.push(calm); else if (sorted[4]) L.push(sorted[4]);
-  return L.length > 1 ? all.filter(e => L.includes(e)).map(e => lazy({ ...e, s: '', go: GO[e.id] || e.n }, () => hint(c, e))) : null;
+  const rank = e => (e.line ? 9 : 0) + (e.tag ? 5 : 0) + (e.flag ? 4 : 0) + (e.own ? 4 : 0) + (e.big ? 1 : 0) + e.w * .05, old = [...all].sort((a, b) => rank(b) - rank(a));
+  // 只有这个世界才有的事排在最前面，最多两件，挤掉最平常的
+  const mine = old.filter(e => fresh.has(e.id)).slice(0, 2), sorted = old.filter(e => !fresh.has(e.id)); if (!PICK[id] && !mine.length) return null;
+  const L = [...mine, ...sorted.slice(0, 4 - mine.length)], calm = sorted.find(e => !e.foe && !e.own); if (calm && !L.includes(calm)) L.push(calm); else if (sorted[4 - mine.length]) L.push(sorted[4 - mine.length]);
+  return L.length > 1 ? all.filter(e => L.includes(e)).map(e => lazy({ ...e, s: '', go: e.go || GO[e.id] || e.n, where: mine.includes(e) ? '因果' : '' }, () => hint(c, e))) : null;
 }
-const ASK = c => { const q = PICK[c.st.path[c.st.i]]; if (here(c) === NODES.geto && flagged(c, 'geto')) return '这个夏天你想做什么？'; return typeof q === 'string' ? q : q[c.st.side]; };
+const ASK = c => { const id = c.st.path[c.st.i], q = PICK[id] || PICK_OWN[id]; if (here(c) === NODES.geto && flagged(c, 'geto')) return '这个夏天你想做什么？'; return typeof q === 'string' ? q : q[c.st.side]; };
 function foeOf(c, id) {
   let f = FOE[id];
   if (id === 'kenjaku' && !inGeto(c)) f = { ...f, b: 2.5, a: ['抬手压下重力，你整个人陷进了地板', '展开没有外壳的领域，四周的楼一起往下塌', '用上一具身体留下的术式，逼得你退到了墙角'] };
@@ -6418,7 +6477,7 @@ function foeList(c, e) {
   const cnt = {}; e.foe.forEach(f => cnt[f] = (cnt[f] || 0) + 1);
   let ids = Object.keys(cnt);
   // 伏黑甚尔活着，就没有人能把他从死人里叫回来
-  if ((lifeOk(c, 'toji') || c.st.seen.tojiOut) && ids.length > 1) ids = ids.filter(i => i !== 'tojiS');
+  if ((lifeOk(c, 'toji') || c.st.seen.tojiOut || lmLives(c, 'toji')) && ids.length > 1) ids = ids.filter(i => i !== 'tojiS');
   if (e.kill !== 0) { const k = ids.filter(i => !(FOE[i].who && good(c, FOE[i].who))); if (k.length) ids = k; }
   // 谁领头都是同一伙人的，只留最强的那个来领头
   const G = ids.map(i => [i, ...crewOf(c, e, i)]), same = (a, b) => [...a].sort().join() === [...b].sort().join(), strong = i => fpow(foeOf(c, i));
@@ -6517,7 +6576,7 @@ function turn(c) {
   if (morgueDue(c)) { st.seen.k1 = 1; st.then = 'K1'; st.ev = null; st.ph = 'more'; return; }
   if (st.rest && !st.path[st.i + 1]) { st.ev = null; st.ph = 'rest'; return; }
   if (!st.path[st.i + 1]) { if (webOn(c) && netLost(c)) { if (restLeft(c) < 1) return netFinale(c); st.lostW = 1; note(c, '两面宿傩占下了东京，没有人赶得走他。你离开了那里，在别处住了下来。'); } return toEnd(c); }
-  st.ev = null; st.days = SPAN[st.path[st.i + 1]] ?? 2; st.next = 'turn'; st.ph = 'daily';
+  st.ev = null; st.days = SPAN[st.path[st.i + 1]] ?? 2; st.next = 'turn'; st.ph = st.days ? 'daily' : 'turn';
 }
 function finale(c, n, d, t, dead) {
   const st = c.st; note(c, d);
@@ -6658,7 +6717,7 @@ const YEAR = { nara2: 752, heian3: 1000, edo2: 1612, edo3: 1625, meiji2: 1890, s
 const restOf = c => c.st.rest && c.st.rest.at === c.st.i ? c.st.rest.y : 0;
 const yearOf = c => { for (let i = c.st.i; i >= 0; i--) if (YEAR[c.st.path[i]]) return YEAR[c.st.path[i]] + restOf(c); return 2086 + restOf(c); };
 // 每个节点具体是哪一年，用来算年纪。羂索的契约写的是许多年以后，算多过了十二年
-const WHEN = { nara1: 737, nara2: 752, heian1: 994, heian2: 997, heian3: 1000, edo1: 1605, edo2: 1612, edo3: 1625, meiji1: 1870, meiji2: 1890, birth: 1989.93, plasma: 2006.5, geto: 2007.7, yuta: 2017.3, parade: 2017.98, finger: 2018.45, november: 2018.87, mahito: 2018.7, event: 2018.72, bridge: 2018.8, shibuya: 2018.83, culling: 2018.87, train: 2018.93, shinjuku: 2018.98, modulo1: 2086.3, modulo2: 2086.55, modulo3: 2086.8 };
+const WHEN = { nara1: 737, nara2: 752, heian1: 994, heian2: 997, heian3: 1000, edo1: 1605, edo2: 1612, edo3: 1625, meiji1: 1870, meiji2: 1890, birth: 1989.93, y90: 1991.3, y00: 2000.1, plasma: 2006.5, geto: 2007.7, y08: 2008.3, yuta: 2017.3, parade: 2017.98, finger: 2018.45, november: 2018.87, mahito: 2018.7, event: 2018.72, bridge: 2018.8, shibuya: 2018.83, culling: 2018.87, train: 2018.93, shinjuku: 2018.98, modulo1: 2086.3, modulo2: 2086.55, modulo3: 2086.8 };
 const whenOf = c => { const p = c.st.path; for (let i = c.st.i, more = 0; i >= 0; i--) { if (WHEN[p[i]]) return WHEN[p[i]] + more + restOf(c); more = 12; } return WHEN[p[0]]; };
 const spanOf = c => { const p = c.st ? c.st.path : pathOf(c.era.id), L = p.filter(id => WHEN[id]); return Math.max(...L.map(id => WHEN[id])) - WHEN[L[0]] + (p.includes('pact') ? 12 : 0); };
 const laterEras = c => ERAS.filter(e => e.y > yearOf(c) + 1);
@@ -6986,7 +7045,7 @@ function renew(j, grant = 1) {
   if (st.i >= 0 && grant) {
     const id = st.path[st.i], nx = st.path[st.i + 1];
     if (['daily', 'month', 'who', 'ev'].includes(st.ph)) { st.next = st.ph === 'daily' ? (id === 'train' ? 'month' : 'who') : st.ph; st.days = 3; st.ph = 'daily'; }
-    else if (st.ph === 'turn' && nx) { st.next = 'turn'; st.days = SPAN[nx] ?? 2; st.ph = 'daily'; }
+    else if (st.ph === 'turn' && nx) { st.days = SPAN[nx] ?? 2; if (st.days) { st.next = 'turn'; st.ph = 'daily'; } }
   }
   if (half) { const t = '你身上剩下的那点咒力散得干干净净，力气全转进了肉体，从现在起你就是零咒力的人了。'; st.say = [...(st.say || []), { t, k: 'up' }]; st.ch?.[st.ch.length - 1]?.p.push({ t, k: 'up' }); }
   return j;
@@ -7033,6 +7092,9 @@ const lmBlock = id => { const e = typeof document === 'object' && document.getEl
 function lmLoad() {
   if (LM !== null) return LM; LM = lmBlock('rules') || 0; if (!LM) return 0;
   LM.ki = Object.fromEntries(LM.K.map((k, i) => [k.id, i])); LM.pi = Object.fromEntries(LM.P.map((p, i) => [p[0], i])); LM.fi = Object.fromEntries(LM.F.map((f, i) => [f, i]));
+  // 从 1989 年起是现代。mod 是现代的头一格，X 是推演里会看的那几件现代大事
+  LM.mod = LM.N.birth ? LM.N.birth.a : LM.S.length; LM.X ||= []; LM.xi = Object.fromEntries(LM.X.map((x, i) => [x, i])); LM.seq = Object.keys(LM.N).sort((a, b) => LM.N[a].a - LM.N[b].a);
+  for (const L of Object.values(LM.C.add || {})) for (const [, e] of L) if (e.go && typeof GO === 'object') GO[e.id] ||= e.go;
   LM.live = LM.S.map(([, , y]) => LM.P.map((p, i) => i).filter(i => i && LM.P[i][3] <= y && y <= LM.P[i][4]));
   // 每件事会看到哪几条开局差别
   LM.fs = LM.F.map(() => []); LM.gs = LM.IT.map(() => []); LM.K.forEach((K, k) => { for (const w of K.w) for (const e of w.e || []) if (!e[0] && e[2] && !LM.fs[e[1]].includes(k)) LM.fs[e[1]].push(k); else if (e[0] === 5 && !LM.gs[e[1]].includes(k)) LM.gs[e[1]].push(k); });
@@ -7044,7 +7106,7 @@ function lmLoad() {
 // 这句话告诉他还有没有用：他自己用得上，或者他有个朋友用得上
 const lmUse = (s, p, j) => [...(LM.uk[p + '.' + j] || [])].some(k => s.kn[k] < 0 && LM.K[k].e >= s.t && lmYear(LM.K[k].s) - lmYear(s.t) < 30);
 const lmText = id => LMT[id] ||= lmBlock(id) || { q: [], in: [], s: {}, x: {} };
-const lmOn = c => !!c?.st?.w && !!lmLoad(), lmNode = c => lmOn(c) ? LM.N[c.st.path[c.st.i]] : undefined;
+const lmOn = c => !!c?.st?.w && !!lmLoad(), lmNode = c => { const N = lmOn(c) ? LM.N[c.st.path[c.st.i]] : undefined; return N && !N.bg ? N : undefined; };
 const lmRng = q => { q = (q >>> 0) % 2147483646 + 1; const f = () => (q = q * 48271 % 2147483647) / 2147483647; f(); f(); return f; };
 
 /* ---------- 世界此刻的样子 ---------- */
@@ -7053,7 +7115,7 @@ function lmBlank() {
   const n = LM.P.length, I = LM.IN.length, s = { t: 0, kn: new Int8Array(LM.K.length).fill(-1), by: new Uint8Array(LM.K.length), q: new Uint8Array(LM.Q.length), fx: new Uint8Array(LM.Q.length),
     pl: Uint8Array.from(LM.P, p => p[2]), hm: Uint8Array.from(LM.P, p => p[2]), hp: new Uint8Array(n), pb: new Int16Array(n).fill(-1), at: new Int16Array(n).fill(-9), ab: new Int16Array(n).fill(-1),
     kw: new Uint8Array(n * I), kb: new Int16Array(n * I).fill(-1), g: Int8Array.from(LM.G, g => g[2]), gu: new Int16Array(LM.G.length).fill(-1), gd: new Int16Array(LM.G.length).fill(-1),
-    f: new Uint8Array(LM.F.length), fb: new Int16Array(LM.F.length).fill(-1), it: new Uint8Array(LM.IT.length), ib: new Int16Array(LM.IT.length).fill(-1), fr: new Int8Array(n * n), rn: [] };
+    f: new Uint8Array(LM.F.length), fb: new Int16Array(LM.F.length).fill(-1), it: new Uint8Array(LM.IT.length), ib: new Int16Array(LM.IT.length).fill(-1), fr: new Int8Array(n * n), nt: new Uint8Array(LM.X.length), nm: new Uint8Array(LM.X.length), rn: [] };
   for (const [a, b, v] of LM.FR) s.fr[a * n + b] = s.fr[b * n + a] = v; return s;
 }
 const lmCopy = s => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, typeof v === 'number' ? v : v.slice()]));
@@ -7063,7 +7125,7 @@ function lmIs(s, [o, a, b]) {
   let v; switch (o & 31) {
     case 0: v = s.q[a]; break; case 1: v = s.kn[a] >= 0 && b >> s.kn[a] & 1; break; case 2: v = lmAble(s, a); break; case 3: v = s.hp[a] === 4; break; case 4: v = s.hp[a] > 0 && s.hp[a] < 3; break;
     case 5: v = s.pl[a] === b && s.hp[a] < 4 && lmThere(a, s.t); break; case 6: v = s.kw[a * LM.IN.length + b]; break; case 7: v = s.g[a] > b; break; case 8: v = s.g[a] < b; break; case 9: v = s.it[a] === b; break;
-    case 10: v = s.fr[a * LM.P.length + b] > 0; break; case 11: v = s.fr[a * LM.P.length + b] < 0; break; case 12: v = s.f[a]; break; case 13: v = s.hp[a] === 5; break;
+    case 10: v = s.fr[a * LM.P.length + b] > 0; break; case 11: v = s.fr[a * LM.P.length + b] < 0; break; case 12: v = s.f[a]; break; case 13: v = s.hp[a] === 5; break; case 14: v = (s.nt[a] === 1) === (b === 1); break;
   }
   return o > 31 ? !v : !!v;
 }
@@ -7073,7 +7135,7 @@ const lmTag = x => x >= 2000 ? 'a' + (x - 2000) : x >= 1000 ? 'r' + (x - 1000) :
 function lmRef(s, [o, a, b]) {
   const k = o & 31, K = lmTag, last = L => { const x = L.filter(i => s.kn[i] >= 0).pop(); return x === undefined ? '' : 'k' + x; };
   if (k === 0) return s.q[a] ? 'q' + a : ''; if (k === 1) return s.kn[a] >= 0 ? 'k' + a : ''; if (k === 2 || k === 3 || k === 4 || k === 13) return K(s.pb[a]); if (k === 5) return K(s.ab[a]); if (k === 6) return K(s.kb[a * LM.IN.length + b]);
-  if (k === 7) return K(s.gu[a]); if (k === 8) return K(s.gd[a]); if (k === 9) return K(s.ib[a]) || (o > 31 ? last(LM.gs[a]) : ''); if (k === 12) return s.f[a] ? K(s.fb[a]) : o > 31 ? last(LM.fs[a]) : ''; return '';
+  if (k === 7) return K(s.gu[a]); if (k === 8) return K(s.gd[a]); if (k === 9) return K(s.ib[a]) || (o > 31 ? last(LM.gs[a]) : ''); if (k === 12) return s.f[a] ? K(s.fb[a]) : o > 31 ? last(LM.fs[a]) : ''; if (k === 14) return s.nt[a] ? 'n' + a : ''; return '';
 }
 // 赶不赶得到：同一个时段只能在一个地方，远的地方路上还要耗掉时段
 const lmFar = (a, b) => { if (a === b) return 0; const r = Math.max(LM.PL[a][2], LM.PL[b][2]); return r < 2 ? 0 : r - 1; };
@@ -7133,17 +7195,19 @@ function lmEnd(s, hist) {
 
 /* ---------- 往前推，和存下来的样子 ---------- */
 // 存档里只记开局差别和每件事走了哪一种，别的都能照着重新推出来
-function lmNew(seed) { if (!lmLoad()) return undefined; const R = lmRng(hash('开天' + seed)); return { q: LM.Q.map(x => R() < x[1] ? 1 : 0).join(''), r: [], t: '' }; }
-const lmTo = t => { if (!t) return 0; if (t === '.') return LM.S.length; const [n, d] = t.split(':'); return LM.N[n] ? LM.N[n].a + +d : 0; }, lmMark = t => t >= LM.S.length ? '.' : LM.S[t][1] + ':' + (t - LM.N[LM.S[t][1]].a);
+function lmNew(seed) { if (!lmLoad()) return undefined; const R = lmRng(hash('开天' + seed)); return { q: LM.Q.map(x => R() < x[1] ? 1 : 0).join(''), r: [], t: '', v: 1 }; }
+// v 是接到 2018 年以后的新局。旧局的推演停在 1988 年，走到那里就算推完
+const lmTo = (t, w) => { if (!t) return 0; if (t === '.') return w && !w.v ? LM.mod : LM.S.length; const [n, d] = t.split(':'); return LM.N[n] ? LM.N[n].a + +d : 0; }, lmMark = t => t >= LM.S.length ? '.' : LM.S[t][1] + ':' + (t - LM.N[LM.S[t][1]].a);
 const lmRec = (s, k, i, by, ap, sub) => { const K = LM.K[k], d = s.t - K.s; return K.id + '.' + K.w[i].k + (by ? '+-*'[by - 1] + ap + (sub ? '!' + sub : '') : '') + (d ? '^' + d : ''); };
 function lmReplay(w, hist) {
   const s = lmBlank(); for (let i = 0; i < s.q.length; i++) s.q[i] = +w.q[i] || 0;
   for (const x of w.r) {
-    let m = x.match(/^~(\w+)\.(\w+)@(.+)$/); if (m) { const p = LM.pi[m[1]], j = LM.IN.findIndex(z => z[0] === m[2]), t = lmTo(m[3]); while (s.t < t) lmEnd(s, hist); if (p !== undefined && j >= 0) lmEff(s, [3, p, j], -2); continue; }
+    let m = x.match(/^~(\w+)\.(\w+)@(.+)$/); if (m) { const p = LM.pi[m[1]], j = LM.IN.findIndex(z => z[0] === m[2]), t = lmTo(m[3], w); while (s.t < t) lmEnd(s, hist); if (p !== undefined && j >= 0) lmEff(s, [3, p, j], -2); continue; }
+    if ((m = x.match(/^=(\w+)\.(ok|no)(\+)?$/))) { const i = LM.xi[m[1]]; if (i !== undefined) { s.nt[i] = m[2] === 'ok' ? 1 : 2; s.nm[i] = m[3] ? 1 : 0; } continue; } if ((m = x.match(/^#(\w+)$/))) { const p = LM.pi[m[1]]; if (p !== undefined) lmEff(s, [1, p, 4], -2); continue; }
     m = x.match(/^(\w+)\.(\w)(?:([+*-])(\d+)(?:!(\w+))?)?(?:\^(\d+))?$/); const k = m ? LM.ki[m[1]] : undefined; if (k === undefined) continue; const K = LM.K[k], i = K.w.findIndex(z => z.k === m[2]); if (i < 0) continue;
     while (s.t < K.s + +(m[6] || 0)) lmEnd(s, hist); const by = m[3] ? '+-*'.indexOf(m[3]) + 1 : 0; lmDo(s, k, i, by, m[4] ? +m[4] : -1, by === 1 ? [] : lmWho(s, K.w[i], K.p) || [], hist, m[5]);
   }
-  { const t = lmTo(w.t); while (s.t < t) lmEnd(s, hist); } return s;
+  { const t = lmTo(w.t, w); while (s.t < t) lmEnd(s, hist); } if (hist) hist.nm = s.nm; return s;
 }
 let lmKept = null; const lmKey = w => w.q + w.t + '|' + w.r.join();
 // 同一份记录没有添过新东西就直接用上回的，省得每问一句都从头推
@@ -7159,7 +7223,7 @@ function lmEndUp(w, s, k, i0, ok, sub) {
   w.r.push(lmRec(s, k, i, by, i0, sub)); lmDo(s, k, i, by, i0, by === 1 ? [] : lmWho(s, K.w[i], K.p) || [], null, sub); lmHold(w, s);
 }
 // 从你这里牵出去的那些事
-function lmMine(H) { const M = new Set(); for (const h of H) if (h.by === 1 || h.why.some(x => lmHer(M, x))) M.add(h.id); return M; }
+function lmMine(H) { const M = new Set(); H.nm?.forEach((v, i) => { if (v) M.add('n' + i); }); for (const h of H) if (h.by === 1 || h.why.some(x => lmHer(M, x))) M.add(h.id); return M; }
 const LM_RUN = ['{a}连夜赶去找{b}，把{x}从头到尾说了一遍。', '{a}放下手里的活去见{b}，进门头一句说的就是{x}。', '{a}走到{b}那里，把旁人都支开，才说起{x}。'];
 const lmFill = (h, t) => t.replace(/\{(\d)\}/g, (_, i) => LM.P[h.who[i]]?.[1] || '有人').replace(/\{t\}/g, () => LM.S[h.t][0]);
 const lmNodeOf = k => LM.S[LM.K[k].s][1], lmSay = h => h.run ? LM_RUN[hash([h.p, h.to, h.j].join()) % LM_RUN.length].replace('{a}', LM.P[h.p][1]).replace('{b}', LM.P[h.to][1]).replace('{x}', LM.IN[h.j][1]) : lmFill(h, lmText(lmNodeOf(h.k)).s[LM.K[h.k].id][1][LM.K[h.k].w[h.i].k][1]), lmNm = h => h.run ? `${LM.P[h.p][1]}去找了${LM.P[h.to][1]}` : lmFill(h, lmText(lmNodeOf(h.k)).s[LM.K[h.k].id][1][LM.K[h.k].w[h.i].k][0]);
@@ -7302,33 +7366,66 @@ function lmNews(c, a, b, from) {
 
 /* ---------- 接到剧情上 ---------- */
 // 走进一个节点之前，把中间那些年先推完。你出生以前的事也是这样推出来的
-function lmEnter(c, id) { if (!lmOn(c)) return; const N = LM.N[id]; if (N) lmRun(c, N.a); else if (id !== 'pact') { lmRun(c, LM.S.length); lmBefore(c, id); } c.st.seg = 0; c.st.lm = c.st.tell = c.st.send = c.st.sent = null; }
-const lmDone = c => c.st.w.t === '.';
-const lmIntro = (c, id) => { if (!lmOn(c)) return ''; const s = lmOpen(c); if (LM.N[id]) { for (const [L, t] of lmText(id).in) if (lmAll(s, L)) return t; return ''; } return lmRule(c, 'in', id + ':' + c.st.side)?.[1] || lmRule(c, 'in', id)?.[1] || ''; };
+function lmEnter(c, id) {
+  if (!lmOn(c)) return; const st = c.st, w = st.w, N = LM.N[id], mod = orderOf(id) >= 0; if (!w.v && w.t !== '.') w.v = 1;
+  if (!w.v) { if (mod) lmMiss(c, MODERN.slice(0, orderOf(id))); }
+  else if (N && N.a < LM.mod) lmRun(c, N.a); else if (mod) lmWalk(c, id === 'november' ? 'culling' : id);
+  else if (id !== 'pact') { lmRun(c, LM.mod); w.v = 0; w.t = '.'; }
+  st.seg = 0; st.lm = st.tell = st.send = st.sent = null;
+}
+// 一路推到要去的那个现代节点。中间跳过去的节点，那几件大事也挨个有个结果
+function lmWalk(c, id) {
+  lmRun(c, LM.mod); const L = [], at = c.st.w.r.length; for (const n of LM.seq) { const N = LM.N[n]; if (N.a < LM.mod) continue; if (n === id) { lmRun(c, N.bg ? N.b + 1 : N.a); break; } lmRun(c, N.b + 1); lmBefore(c, n, L); }
+  const seen = new Set(c.st.path.slice(0, c.st.i)), M = lmMine(lmPast(c)), to = LM.N[id].a; if (c.st.w.r.length > at) for (const h of lmPast(c)) if (!h.run && h.t >= LM.mod && h.t < to && h.i && !seen.has(lmNodeOf(h.k))) { const K = LM.K[h.k], w = K.w[h.i]; if (!K.h && !w.h && !w.x && !h.by) L.push({ t: `${LM.S[h.t][2]}年，${lmSay(h)}`, v: (K.i ?? 1) * 2 + hash([c.st.seed, h.id].join()) % 100 / 60 + (M.has(h.id) ? 3 : 0), at: h.t, me: M.has(h.id) }); }
+  lmTell(c, L);
+}
+function lmMiss(c, ids) { if (!webOn(c) || c.st.web.pre === 1) return; const L = []; for (const n of ids) lmBefore(c, n, L); lmTell(c, L); }
+const lmTell = (c, L) => { if (L.length) c.st.missed = L.sort((a, b) => b.v - a.v).slice(0, 3).sort((a, b) => a.at - b.at).map(x => [x.t, x.me ? 1 : 0]); };
+// 世界走没走到现代
+const lmDone = c => c.st.w.t === '.' || lmOpen(c).t > LM.mod;
+const lmIntro = (c, id) => { if (!lmOn(c)) return ''; const s = lmOpen(c); if (LM.N[id] && !LM.N[id].bg) { for (const [L, t] of lmText(id).in) if (lmAll(s, L)) return t; return ''; } return lmRule(c, 'in', id + ':' + c.st.side)?.[1] || lmRule(c, 'in', id)?.[1] || ''; };
 // 现代的条件写成 @gojo=no，别的条件看古代留下来的样子
-const lmHas = (c, s, L) => L.every(C => C[0] !== '@' ? lmIs(s, C) : C[1] === 'reborn' ? !!c.st.reborn : C[1] === 'side' ? c.st.side === C[2] : netR(c, C[1]) === C[2]);
+const lmHas = (c, s, L) => L.every(C => C[0] !== '@' ? lmIs(s, C) : C[1] === 'till' ? (WHEN[c.st.path[c.st.i]] || 0) < +C[2] : C[1] === 'reborn' ? !!c.st.reborn : C[1] === 'side' ? c.st.side === C[2] : netR(c, C[1]) === C[2]);
 const lmRule = (c, k, id) => { if (!lmOn(c) || !lmDone(c) || !LM.C[k][id]) return; const s = lmOpen(c); return LM.C[k][id].find(x => lmHas(c, s, x[0])); };
 // 古代那些事传到现代：谁再也不会出现，哪件事更容易变，哪件事已经定死了
-const lmGone = (c, id) => { if (!id || !lmOn(c)) return false; const p = LM.pi[id]; if (lmDone(c)) return !!lmRule(c, 'gone', id); if (p === undefined) return false; const s = lmOpen(c); return s.hp[p] >= 4 || !!lmNode(c) && LM.PL[s.pl[p]][2] > 8; };
+const lmGone = (c, id) => { if (!id || !lmOn(c)) return false; const p = LM.pi[id], s = lmOpen(c); if (lmDone(c)) return !!lmRule(c, 'gone', id) || p !== undefined && !!c.st.w.v && LM.P[p][4] > 1989 && (s.hp[p] === 4 || LM.P[p][3] > lmYear(s.t) || LM.PL[s.pl[p]][2] > 8); if (p === undefined) return false; return s.hp[p] >= 4 || !!lmNode(c) && LM.PL[s.pl[p]][2] > 8; };
 const lmShifts = (c, id) => { if (!lmOn(c) || !lmDone(c) || !LM.C.shift[id]) return []; const s = lmOpen(c); return LM.C.shift[id].filter(x => lmHas(c, s, x[1])); };
 const lmShift = (c, id) => sum(lmShifts(c, id).map(x => x[0]));
 const lmShiftWhy = (c, id, up) => { const n = lmRule(c, 'net', id), L = n ? n[0] : lmShifts(c, id).filter(([v]) => v > 0 === up).flatMap(x => x[1]); if (!L.length) return []; const s = lmOpen(c); return [...new Set(L.filter(C => C[0] !== '@').map(C => lmRef(s, C)).filter(Boolean))]; };
+const lmLives = (c, id) => { const p = lmOn(c) && c.st.w.v ? LM.pi[id] : undefined; if (p === undefined) return false; const s = lmOpen(c); return s.hp[p] < 4 && lmThere(p, s.t); };
 const lmNet = (c, id) => { const x = lmRule(c, 'net', id); return x ? [x[1], x[2]] : undefined; }, lmAway = (c, F) => !!F.who && lmOn(c) && lmDone(c) && lmGone(c, F.who);
 // 结局已经定死的、人根本不在的、要靠前面那件事才会发生的，都不用再问你救不救
 const lmSkip = (c, F) => !!lmRule(c, 'net', F.id) || lmAway(c, F) || (NETS[F.id]?.w || []).some(k => lmNet(c, k)?.[0] === 'ok');
 const lmEvent = (c, id) => { const x = lmRule(c, 'ev', id); if (!x || !x[1]) return x ? 0 : undefined; const o = { ...x[1] }; for (const k in o) if (o[k] === null) o[k] = undefined; return o; };
 const lmLife = (c, F) => { const x = lmRule(c, 'life', F.id); return x ? { ...F, ...x[1], echo: 'echo' in x[1] ? {} : F.echo } : F; };
 // 你没有赶上的那几年：默认照原著走，只有让古代的事推动过的那几件才会变
-function lmBefore(c, id) {
-  const st = c.st, at = orderOf(id), W = st.web; if (!webOn(c) || at < 0 || W.pre) return; W.pre = 1; st.life ||= {}; const M = lmMine(lmPast(c)), L = [];
+function lmBefore(c, id, L) {
+  const st = c.st, W = st.web, was = st.path.slice(0, st.i); if (!webOn(c) || W.pre === 1 || (W.pre ||= {})[id] || was.includes(id) || id === 'culling' && was.includes('november')) return; W.pre[id] = 1; st.life ||= {}; const M = lmMine(lmPast(c));
   for (const e of NET) {
-    const F = LIFE[e.id]; if (orderOf(e.at) < 0 || orderOf(e.at) >= at || W.r[e.id] || st.life[e.id] || st.path.slice(0, st.i).includes(e.at) || F && !netLive(c, F)) continue;
-    const alt = lmNet(c, e.id) || NET_ALT[e.id]?.(c); let r, t; if (alt) [r, t] = alt; else if (e.p) { const q = netRoll(c); r = q >= e.p && q < netOdds(c, e) ? 'ok' : 'no'; } else if (['kbody', 'touch'].includes(e.id)) [r, t] = netCase(c, e, new Set()) || ['no', '']; if (r !== 'ok') continue;
-    if (F) netLife(c, e.id, r); const why = netWhy(c, e, r); W.r[e.id] = { r, by: 'sim', at: e.at, i: st.i, why, k: st.path[st.i], ...(t ? { t } : {}) };
-    const T = F && lifeFor(c, F), say = t || (F ? sayOf(c, T.ok) : NET_SAY[e.id]?.[1]) || ''; if (e.id === 'hunt') brainGone(c, 'dead'); if (say) L.push({ t: say, v: (e.big ? 3 : 0) + (why.some(x => x[0] === '@') ? 2 : 0) + hash([st.seed, e.id].join()) % 100 / 100, i: L.length, me: why.some(x => x[0] === '@' && lmHer(M, x.slice(1))) });
+    const F = LIFE[e.id]; if (e.at !== id || W.r[e.id] || st.life[e.id] || F && !netLive(c, F)) continue;
+    const alt = lmNet(c, e.id) || NET_ALT[e.id]?.(c); let r, t; if (alt?.[0] === 'skip') continue; if (alt) [r, t] = alt; else if (e.p) { const q = netRoll(c); r = q >= e.p && q < netOdds(c, e) ? 'ok' : 'no'; } else if (['kbody', 'touch'].includes(e.id)) [r, t] = netCase(c, e, new Set()) || ['no', '']; if (r !== 'ok' && !t) continue;
+    if (F) netLife(c, e.id, r); const why = netWhy(c, e, r); W.r[e.id] = { r, by: 'sim', at: e.at, i: st.i, why, k: st.path[st.i], ...(t ? { t } : {}) }; lmFact(c, e.id);
+    const T = F && lifeFor(c, F), say = t || (F ? sayOf(c, T.ok) : lmNetSay(c, e.id, 1)) || ''; if (e.id === 'hunt') brainGone(c, 'dead'); if (say) L.push({ t: say, at: (LM.N[id]?.b ?? orderOf(id)) + .5, v: (e.big ? 3 : 0) + (why.some(x => x[0] === '@') ? 2 : 0) + hash([st.seed, e.id].join()) % 100 / 100, me: why.some(x => x[0] === '@' && lmHer(M, x.slice(1))) });
   }
-  st.missed = L.sort((a, b) => b.v - a.v).slice(0, 3).sort((a, b) => a.i - b.i).map(x => [x.t, x.me ? 1 : 0]);
 }
+// 现代那几件大事的结果也记进推演，后面的事看得见。加号是说跟你有关
+const lmWid = x => /^n\d/.test(x) ? 'n:' + LM.X[+x.slice(1)] : x;
+function lmFact(c, id) {
+  const i = lmOn(c) && c.st.w.v ? LM.xi[id] : undefined, W = c.st.web; if (i === undefined) return; const w = c.st.w, s = lmOpen(c); if (s.nt[i]) return; const M = lmMine(lmPast(c)), go = (k, d) => { const r = W.r[k]; return !!r && (r.by === 'me' || !!r.did || d < 9 && r.why.some(x => x[0] === '@' ? lmHer(M, x.slice(1)) : go(x, d + 1))); }, me = go(id, 0), r = W.r[id].r;
+  w.r.push(`=${id}.${r}${me ? '+' : ''}`); s.nt[i] = r === 'ok' ? 1 : 2; s.nm[i] = me ? 1 : 0; lmHold(w, s);
+}
+// 剧情里死掉的人，推演里也不能再出来
+function lmDead(c, id) { const p = lmOn(c) && c.st.w.v ? LM.pi[id] : undefined; if (p === undefined) return; const w = c.st.w, s = lmOpen(c); if (s.hp[p] === 4) return; w.r.push('#' + id); lmEff(s, [1, p, 4], -2); lmHold(w, s); }
+// 换了人在场，同一件大事换一种叫法、换一种说法
+const lmLabel = (c, id, ok) => { const x = lmRule(c, 'label', id); return x ? x[ok ? 2 : 1] : ''; };
+const lmNetSay = (c, id, ok) => lmEvent(c, 'say_' + id)?.[ok ? 'ok' : 'no'] ?? NET_SAY[id]?.[ok ? 1 : 0] ?? '';
+const lmHear = (c, id) => { const z = lmEvent(c, 'hear_' + id); return z ? [z.no || '', z.ok || ''] : NIGHT_HEAR[id]; };
+// 新宿的出场顺序也跟着换
+const lmFlag = (c, f) => lmOn(c) && !!c.st.w.v && !!lmOpen(c).f[LM.fi[f]];
+const lmQueue = (c, L) => L.flatMap(q => { const z = lmEvent(c, q.id); if (z === 0) return []; if (!z) return [q]; const { n, s, say, ...e } = z; return [{ ...q, ...(n ? { n } : {}), ...(s ? { s } : {}), ...(say === undefined ? {} : { say }), e: { ...q.e, ...e } }]; });
+// 只有这个世界才会有的事，和故事走完以后大家的下落
+const lmAdd = (c, id) => { const L = lmOn(c) && lmDone(c) && LM.C.add?.[id]; if (!L) return []; const s = lmOpen(c); return L.filter(x => lmHas(c, s, x[0])).map(x => x[1]); };
+const lmFate = c => { if (!lmOn(c) || !c.st.w.v || !lmDone(c) || !LM.C.fate) return []; const s = lmOpen(c); return Object.values(LM.C.fate).map(L => L.find(x => lmHas(c, s, x[0]))).filter(Boolean).map(x => x[1]); };
 // 走进现代的节点，看得见当年留下来的什么。先说你带出来的，最多两句
 function lmSaid(c, id) {
   if (!lmOn(c) || !lmDone(c)) return; if (c.st.missed?.length) { note(c, c.st.reborn ? '你睡着的那些年里，有几件事没有照原来的样子走。' : '在你之前的那几年里，有几件事没有照原来的样子走。'); for (const [t, me] of c.st.missed) note(c, t, me ? 'web' : ''); } delete c.st.missed; if (!LM.C.say[id]) return; const s = lmOpen(c), M = lmMine(lmPast(c)), seen = new Set(), L = [];
@@ -7336,10 +7433,10 @@ function lmSaid(c, id) {
   for (const x of L.sort((a, b) => b.v - a.v).slice(0, 2)) note(c, x.t, x.me ? 'web' : '');
 }
 // 有的名字在这个世界里从来没有出现过，说到的时候换成占了那个位置的
-const lmSwap = (c, t) => { if (!t || !c.st?.w || !lmOn(c) || !lmDone(c)) return t; for (const [L, a, b] of LM.C.swap) if (t.includes(a) && lmAll(lmOpen(c), L)) t = t.split(a).join(b); return t; };
+const lmSwap = (c, t) => { if (!t || !c.st?.w || !lmOn(c) || !lmDone(c)) return t; for (const [L, a, b] of LM.C.swap) if (t.includes(a) && lmHas(c, lmOpen(c), L)) t = t.split(a).join(b); return t; };
 // 故事停在了古代，后来的一千年照样往前走。把你牵出来的那些事讲给你听
 function lmAfter(c) {
-  if (!lmOn(c) || lmDone(c)) return []; const was = c.st.w, from = lmOpen(c).t, w = { q: was.q, r: [...was.r], t: was.t }, s = lmReplay(w); while (s.t < LM.S.length) { lmSlice(w, s); lmEnd(s); } w.t = '.';
+  if (!lmOn(c) || !c.st.w.v) return []; const was = c.st.w, from = lmOpen(c).t, w = { q: was.q, r: [...was.r], t: was.t, v: 1 }; if (from >= LM.S.length) return []; const s = lmReplay(w); while (s.t < LM.S.length) { lmSlice(w, s); lmEnd(s); } w.t = '.';
   const H = []; lmReplay(w, H); const M = lmMine(H), L = H.filter(h => h.t >= from && !h.run && M.has(h.id) && !LM.K[h.k].w[h.i].h).map(h => ({ h, v: (h.i ? 3 : 0) + LM.S[h.t][2] / 4000 + hash([c.st.seed, h.id].join()) % 100 / 100 })).sort((a, b) => b.v - a.v), out = [], at = {};
   for (const { h } of L) { const n = lmNodeOf(h.k); if (at[n]) continue; at[n] = 1; out.push(h); if (out.length > 4) break; }
   const T = out.sort((a, b) => a.t - b.t).map(h => `${LM.S[h.t][2]}年，${lmSay(h)}`), st = c.st, end = [];
@@ -7355,22 +7452,22 @@ function lmBook(c) {
     for (const h of H) {
       const s = LM.S[h.t], K = h.run ? null : LM.K[h.k], w = K?.w[h.i], n = LM.N[s[1]], me = h.by > 0 && h.by < 4;
       if (!Y[s[1]]) { let b = n.b; Y[s[1]] = { key: s[1], n: n.nm || NODES[s[1]]?.n || s[1], when: LM.S[n.a][2] === LM.S[b][2] ? `${LM.S[b][2]}年` : `${LM.S[n.a][2]}到${LM.S[b][2]}年` }; }
-      const Q = [], why = [], T = me ? lmText(s[1]).s[K.id][2][h.ap] : null; for (const x of h.why) if (x[0] === 'q' && x !== 'q') { const q = LM.Q[+x.slice(1)]; Q.push(lmText(q[2]).x[q[0]]); } else if (x !== 'me' && x !== 'try') why.push(x);
-      put({ id: h.id, sec: Y[s[1]], date: `${s[2]}年${n.nm ? '' : '，' + s[0]}`, nm: T ? T[0] + (h.by === 2 ? '，没有成' : '') : lmNm(h), say: h.sub ? `你${WHO[h.sub] ? '托' + WHO[h.sub].n : '派咒骸'}去办的${h.by === 2 ? '，没有办成' : ''}。` : T ? T[1] + T[h.by === 2 ? 3 : 2] : lmSay(h), then: T ? lmSay(h) : '', st: me ? 'me' : h.run ? '' : h.i ? 'new' : '', by: h.by, told: h.why.includes('me') && h.by !== 1, by3: h.by === 3 ? 'a' + h.k : '', mine: M.has(h.id), known: end || me || M.has(h.id) || !(h.run || K.h || w.h), dull: !!w?.x, why, q: Q });
+      const Q = [], why = [], T = me ? lmText(s[1]).s[K.id][2][h.ap] : null; for (const x of h.why) if (x[0] === 'q' && x !== 'q') { const q = LM.Q[+x.slice(1)]; Q.push(lmText(q[2]).x[q[0]]); } else if (x !== 'me' && x !== 'try') why.push(lmWid(x));
+      put({ id: h.id, sec: Y[s[1]], date: `${s[2]}年${n.nm ? '' : '，' + s[0]}`, nm: T ? T[0] + (h.by === 2 ? '，没有成' : '') : lmNm(h), say: h.sub ? `你${WHO[h.sub] ? '托' + WHO[h.sub].n : '派咒骸'}去办的${h.by === 2 ? '，没有办成' : ''}。` : T ? T[1] + T[h.by === 2 ? 3 : 2] : lmSay(h), then: T ? lmSay(h) : '', st: me ? 'me' : h.run ? '' : h.i ? 'new' : '', by: h.by, told: h.why.includes('me') && h.by !== 1, by3: h.by === 3 ? 'a' + h.k : '', mine: M.has(h.id), known: end || me || !(n.bg && (K.h || w.h) && s[1] === (st.path[st.i] === 'november' ? 'culling' : st.path[st.i])) && (M.has(h.id) || !(h.run || K.h || w.h)), dull: !!w?.x, why, q: Q });
     }
   }
   if (webOn(c)) for (const e of NET) {
     const r = st.web.r[e.id]; if (!r) continue; const id = NODES[r.at] ? r.at : '', ch = NODES[id];
-    put({ id: 'n:' + e.id, sec: Y[id] ||= { key: id, n: ch?.n || '', when: ch?.date || '' }, date: ch?.date || '', nm: r.r === 'ok' ? e.b : e.a, say: lmSwap(c, netText(c, e.id)), st: r.by === 'me' ? 'me' : r.r === 'ok' ? 'new' : '', by: r.by === 'me' ? 1 : r.by === 'try' ? 2 : 0, known: netKnown(c, e.id), why: r.why.map(x => x[0] === '@' ? x.slice(1) : 'n:' + x).filter(x => x[0] !== 'q' || x[1] === ':'), q: [], net: 1, did: r.did });
+    put({ id: 'n:' + e.id, sec: Y[id] ||= { key: id, n: ch?.n || '', when: ch?.date || '' }, date: ch?.date || '', nm: lmLabel(c, e.id, r.r === 'ok') || (r.r === 'ok' ? e.b : e.a), say: lmSwap(c, netText(c, e.id)), st: r.by === 'me' ? 'me' : r.r === 'ok' || r.t && r.why.some(x => x[0] === '@') ? 'new' : '', by: r.by === 'me' ? 1 : r.by === 'try' ? 2 : 0, known: netKnown(c, e.id), why: r.why.map(x => x[0] === '@' ? lmWid(x.slice(1)) : 'n:' + x).filter(x => x[0] !== 'q' || x[1] === ':'), q: [], net: 1, did: r.did });
   }
   const kids = {}, own = new Set(L.flatMap(e => e.why.filter(x => x[0] === 'a'))); for (const e of L) if (e.by3 && own.has(e.by3)) e.mine = true; for (const e of L) { e.why = [...new Set(e.why.map(x => x[0] === 'a' ? 'k' + x.slice(1) : x))].filter(x => by[x]); for (const x of e.why) (kids[x] ||= []).push(e.id); if (e.net) e.mine = e.by === 1 || !!e.did || e.why.some(x => by[x].mine); }
   return { L, by, kids };
 }
 // 你手里攥着的消息和东西
-const lmHeld = c => { if (!lmOn(c)) return { know: [], own: [] }; const s = lmOpen(c); return { know: LM.IN.filter((x, j) => s.kw[j]).map(x => ({ t: x[2], to: x[3].filter(p => lmThere(p, s.t) && s.hp[p] < 4 && !lmDone(c)).map(p => LM.P[p][1]) })), own: LM.IT.filter((x, i) => s.it[i] === 1).map(x => x[1]) }; };
+const lmHeld = c => { if (!lmOn(c)) return { know: [], own: [] }; const s = lmOpen(c); return { know: LM.IN.filter((x, j) => s.kw[j]).map(x => ({ t: x[2], to: x[3].filter(p => lmThere(p, s.t) && s.hp[p] < 4 && (lmNode(c) || !lmDone(c))).map(p => LM.P[p][1]) })), own: LM.IT.filter((x, i) => s.it[i] === 1).map(x => x[1]) }; };
 
 { const next = storyNext, KEYS = ['n', 's', 'go', 'h', 'head', 'title', 'btn', 'ask', 'askPick', 'd'], fix = (c, o) => { for (const k of KEYS) if (typeof o[k] === 'string') { const t = lmSwap(c, o[k]); if (t !== o[k]) o[k] = t; } };
-  storyNext = c => { const s = next(c); if (s && c.st?.w && lmOn(c) && lmDone(c) && LM.C.swap.some(([L]) => lmAll(lmOpen(c), L))) { fix(c, s); for (const L of [s.list, s.pick]) if (Array.isArray(L)) for (const o of L) if (!Object.isFrozen(o)) fix(c, o); } return s; }; }
+  storyNext = c => { const s = next(c); if (s && c.st?.w && lmOn(c) && lmDone(c) && LM.C.swap.some(([L]) => lmHas(c, lmOpen(c), L))) { fix(c, s); for (const L of [s.list, s.pick]) if (Array.isArray(L)) for (const o of L) if (!Object.isFrozen(o)) fix(c, o); } return s; }; }
 </script>
 <script>
 /* fight.js */
@@ -10782,7 +10879,7 @@ const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parse
 const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, hold: 800 }, { n: '瞬间', ms: 0, hold: 60 }];
 const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
 // RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
-const RULE = 62, KEY = 'duels12-wheel-5', KEY4 = 'duels12-wheel-4', KEY3 = 'duels12-wheel-3', KEY1 = 'duels12-wheel-1';
+const RULE = 63, KEY = 'duels12-wheel-5', KEY4 = 'duels12-wheel-4', KEY3 = 'duels12-wheel-3', KEY1 = 'duels12-wheel-1';
 
 // 这几个转盘接在上一个后面自己转，不用再点
 const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield']);
@@ -12620,6 +12717,7 @@ function ending(fresh) {
     big('结局', st.end.n, st.end.t, c.grade === c.firstGrade ? `评级${n}` : `从${TIER[c.firstGrade]}到${n}`);
     $('ask').textContent = `走过${st.ch.length}个时间节点，${st.wins}胜${st.loss}负`; word(st.end.n, st.end.t); say([{ t: st.end.d }]);
     $('deeds').innerHTML = st.flags.length ? '<h2>大事记</h2><ul>' + st.flags.map(f => `<li>${esc(f)}</li>`).join('') + '</ul>' : ''; { const L = lastOf(c), F = L.filter(o => o.ok).map(o => o.F), M = L.filter(o => !o.ok && st.seen['sc_' + o.F.id] && !moot(c, o.F.id)).map(o => o.F), N = M.filter(x => !STILL_HERE.has(x.id)).map(x => x.n), H = M.filter(x => STILL_HERE.has(x.id)); $('deeds').innerHTML += (F.length ? `<h2>他们后来</h2><ul class="later">${F.map(x => `<li>${x.later || x.n + x.now + '。'}</li>`).join('')}</ul>` : '') + (N.length ? `<p class="lost">没能救下来的是${listOf(N)}。</p>` : '') + (H.length ? `<p class="lost">${H.map(x => `${x.n}还是${x.was}。`).join('')}</p>` : ''); }
+    { const T = lmFate(c); if (T.length) $('deeds').innerHTML += `<h2>这个世界后来</h2><ul class="later">${T.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`; }
     // 因为你才走成这样的事，从早到晚挑几件
     if (webOn(c) && st.w) { const B = lmBook(c).L.filter(e => e.mine && !e.dull && e.st !== 'me'), k = Math.min(6, B.length), P = Array.from({ length: k }, (_, i) => B[k < 2 ? 0 : Math.round(i * (B.length - 1) / (k - 1))]); if (k) $('deeds').innerHTML += `<h2>你牵出来的</h2><ul>${P.map(e => `<li>${esc(e.date)}，${esc(e.nm)}</li>`).join('')}</ul><div class="acts"><button class="plain" data-cause>${B.length > k ? `一共${B.length}件，从头看一遍` : '看看前因后果'}</button></div>`; }
   } else {
@@ -13644,7 +13742,7 @@ let wide = 0;
 const ro = new ResizeObserver(() => { const w = $('stage').clientWidth * 1e4 + $('stage').clientHeight; if (w === wide || !now) return; wide = w; scenery(); if(arena)form(); Realm.size(); Fx.size(); fall(); spare = null; draw(); });
 
 function open(s) {
-  if (s) { const { at, rule, ...x } = s; S = { ...S, ...x, auto: false }; const j = at ? at.log?.length && at : S.on ? S.base : null; if (j && ![59,60,61,RULE].includes(rule)) { S.base = renew(j, 0); S.picks = []; } }
+  if (s) { const { at, rule, ...x } = s; S = { ...S, ...x, auto: false }; const j = at ? at.log?.length && at : S.on ? S.base : null; if (j && ![59,60,61,62,RULE].includes(rule)) { S.base = renew(j, 0); S.picks = []; } }
   redo(); S.picks = S.picks.slice(0, now.used);
   scenery(); label(); show(); ro.observe($('stage'));
   document.fonts?.load('20px Zhouci', '布').catch(() => {});
