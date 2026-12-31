@@ -216,7 +216,7 @@ RD_ANY.sleep = { pan: 'sleep', on: {
 // 觉醒盘，赢了大的才转，没有坏格子
 const highOf = (c, id) => highList(c).find(s => s.id === id), wakeUp = id => (W, c) => { const s = highOf(c, id); if (s) { learn(c, id); note(c, `你学会了${s.n}。`, 'up'); } };
 RD_ANY.wake = { pan: { t: '身上有什么东西醒了', L: [
-  { id: 'dom', n: '领域', k: (W, c) => highOf(c, 'domain') ? 1 : 0, t: 13, d: '你合上手掌，脚底下的地先静了一圈。那一圈往外走，走到哪儿，哪儿就归了你。', f: wakeUp('domain') },
+  { id: 'dom', n: '领域', k: (W, c) => highOf(c, 'domain') ? 1 : 0, t: 13, d: '你合上手掌，脚底下的地自己响了一声，往外长出去一圈，长到哪儿，哪儿就归了你。', f: wakeUp('domain') },
   { id: 'flash', n: '黑色的火花', k: (W, c) => highOf(c, 'flash') ? 2 : 0, t: 12, d: '你这一拳打出去，拳头和咒力头一回一起到了，空中炸开一道黑色的火花，对面那堵墙没有了。', f: wakeUp('flash') },
   { id: 'rct', n: '伤口自己合上', k: (W, c) => highOf(c, 'rct') ? 2 : 0, t: 11, d: '你躺在地上等死，等了半天没有死成，低头一看，肚子上那个窟窿正在自己长回去。', f: wakeUp('rct') },
   { id: 'new', n: '学会一招', k: (W, c) => highList(c).some(s => !['domain', 'flash', 'rct'].includes(s.id)) ? 3 : 0, t: 9, d: '刚才打的那一场在你脑子里又过了一遍，你忽然看懂了他最后那一下是怎么出的手。', f: (W, c) => { const s = highList(c).find(s => !['domain', 'flash', 'rct'].includes(s.id)); if (s) { learn(c, s.id); note(c, `你学会了${s.n}。`, 'up'); } } },

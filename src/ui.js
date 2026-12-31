@@ -250,6 +250,7 @@ function press() {
   if (now.step?.key === 'bout') return phase === 'ready' ? spin() : bout();
   if (!now.step) return ending(true);
   if (now.step.card) return card();
+  if (now.step.pause) { advance('ok'); keep(); last = ''; chained = false; return show(); }
   if (now.step.key === 'act') { const f = now.c.st.fight; $('pick').className = ''; return phase === 'done' && last !== 'act' && f.log.length ? perform(f.s0, f.log) : offer(); }
   const ask = now.step.pick && !S.auto;
   if (phase === 'ready') return ask ? offer() : spin();

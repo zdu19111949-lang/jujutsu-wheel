@@ -34,7 +34,8 @@ function qiActs(c, f) {
 }
 const qiBlock = (f, o) => o.off || (o.cells && !o.cells.length ? '够不着' : o.fee > apLeft(f) ? '差' + (o.fee - apLeft(f)) + '点' : '');
 function qiDo(K, f, id, log) {
-  const o = K.on[id]; if (!o || qiBlock(f, o)) throw Error('这会儿做不了 ' + id); const cell = K.requestedCells?.[0] ?? o.cells?.[0]; if (o.cells && !o.cells.includes(cell)) throw Error('够不着那里');
+  // 替你盘算的时候 f 是抄出来的一份，招要照这一份重新摆，不然动的是真的那一份
+  const o = qiActs(K.c, f).find(q => q.id === id); if (!o || qiBlock(f, o)) throw Error('这会儿做不了 ' + id); const cell = K.requestedCells?.[0] ?? o.cells?.[0]; if (o.cells && !o.cells.includes(cell)) throw Error('够不着那里');
   f.ap = apLeft(f) - o.fee; K.spentMove = id; K.paidAP = o.fee; const x = [], hits = [], e = { by: 'me', id, n: o.n, d: '', k: o.k, t: o.t, x, hits, pop: [] };
   // 当场要转一回盘的：先把话说出来，停下来转，转完接着走 done
   if (o.spin && K.spin) { const L = o.spin(f).filter(q => q.k > 0); f.ask = { k: 'qi', id, cell, t: o.ask || o.n, L }; if (log) log.push({ ...e, d: o.d, pend: 1, s: mark(f) }); return 2; }
@@ -108,7 +109,7 @@ QI.gate06 = {
     const near = adjacentTiles(f.cell), used = new Set(fieldUnits(f).filter(a => !a.u.veil).map(a => a.u.cell)), blank = near.filter(i => !used.has(i) && !rockAt(f, i)), riko = wardOf(f, 'riko'), L = [];
     if (f.foes[0].hp > 0 && f.foes[0].veil) L.push({ id: 'slash', n: '往空处砍一刀', d: '他要是正好在那儿，就藏不住了', fee: 2, cells: blank, k: 'hit', t: 9, run: qiSlash });
     if (near.some(i => f.land[i] === 'P')) L.push({ id: 'push', n: '推倒柱子', d: '扬起来的灰会让他现形，柱子也没了', fee: 3, cells: near.filter(i => f.land[i] === 'P'), run: (K, f, cell, x, hits) => { const T = topple(f, f.cell, cell, x), u = f.foes[0]; for (const a of T) if (a.enemy !== undefined) hits.push({ i: a.enemy, v: hurtFoe(a.u, Math.round(a.u.hpM * .12)) }); if (u.hp > 0 && u.veil && cellGap(u.cell, cell) < 4) qiShow(f, u, x, '灰里站着一个人'); return '你把柱子推倒了'; } });
-    if (riko && near.includes(riko.cell)) { const side = adjacentTiles(riko.cell).filter(i => rowOf(i) === rowOf(riko.cell) && !taken(f).has(i)); L.push({ id: 'pull', n: '拉理子挪一步', d: '往旁边挪一格，躲开那条线', fee: 1, cells: side, run: (K, f, cell) => { riko.cell = cell; return '你拽着理子的袖子往旁边让了一步'; } }); }
+    if (riko && near.includes(riko.cell)) { const side = adjacentTiles(riko.cell).filter(i => rowOf(i) === rowOf(riko.cell) && !taken(f).has(i)); L.push({ id: 'pull', n: '拉理子挪一步', d: '往旁边挪一格，躲开那条线', fee: 1, cells: side, run: (K, f, cell) => { const r = wardOf(f, 'riko'); if (r) r.cell = cell; return '你拽着理子的袖子往旁边让了一步'; } }); }
     return L;
   },
   // 贴着边走三格以内，先找得到直线的地方，找不到就去砍挡路的人

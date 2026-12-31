@@ -1108,7 +1108,7 @@ const asked = (step, k) => { const m = /^(fz|js|uz|fr):/.exec(k)?.[1], o = m && 
 const seek = (step, id) => { const s = String(id), own = s[0] === '!', k = own ? s.slice(1) : s; return (own && step.pick?.find(x => String(x.id) === k && !x.off)) || step.list.find(x => String(x.id) === k) || step.more?.(k) || (own && asked(step, k)) ; };
 // 哪一个年代：奈良、平安、江户、明治、现代
 const dynasty = c => { const y = c.st?.path?.length ? whenOf(c) : 0; return !y ? 'modern' : y < 794 ? 'nara' : y < 1200 ? 'heian' : y < 1868 ? 'edo' : y < 1926 ? 'meiji' : 'modern'; };
-const lone = step => step && !step.card && !step.pick && step.list.length === 1;
+const lone = step => step && !step.card && !step.pause && !step.pick && step.list.length === 1;
 // base 是上一个存档点，picks 是之后每一步的结果，on 表示已经开始剧情
 function replay(base, picks, on) {
   const c = base ? revive(base) : newChar(); let step = null, used = 0;
