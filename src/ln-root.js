@@ -22,7 +22,7 @@ Object.assign(PLOT, {
   // 2007 年
   yuki07: { quiet: 1, by: 'sky', of: 'geto', book: 1, n: '九十九由基来串门', on: '2007-08-05', need: { geto: 'school', yuki: 'live', riko: 'dead' }, out: book({ load: '+1' }) },
   haibara: { by: 'sky', of: 'geto', book: 1, n: '灰原雄没有回来', on: '2007-08-12', need: { haibara: 'live' }, out: book({ haibara: 'dead', load: '+2' }) },
-  village: { by: 'sky', of: 'geto', book: 1, n: '村子', on: '2007-09-10', need: { geto: 'school', twins: 'cage' }, out: [{ id: 'book', k: W => W.load >= 7 ? 9 : 2, set: { geto: 'out', twins: 'geto' } }, { id: 'hold', n: '他忍住了', k: W => W.load >= 7 ? 1 : 8, set: { twins: 'safe', load: '+1' } }] },
+  village: { by: 'sky', of: 'geto', book: 1, n: '村子', on: '2007-09-10', need: { geto: 'school', twins: 'cage' }, out: [{ id: 'book', k: W => W.load >= GETO_SNAP ? 9 : 2, set: { geto: 'out', twins: 'geto' } }, { id: 'hold', n: '他忍住了', k: W => W.load >= GETO_SNAP ? 1 : 8, set: { twins: 'safe', load: '+1' } }] },
   street: { by: 'sky', of: 'geto', book: 1, n: '新宿街头', on: '2007-09-20', need: { geto: 'out', gojo: 'live' }, out: book({}) },
   // 2016 到 2017 年
   rikad: { quiet: 1, by: 'sky', of: 'rika', book: 1, n: '柜子里的四个人', on: '2016-11-20', need: { yuta: 'home', rika: 'yuta' }, out: book({ rikad: 1 }) },

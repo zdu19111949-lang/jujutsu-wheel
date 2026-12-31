@@ -56,7 +56,7 @@ function roadStart(c) {
 }
 // 走上某一枝：说场面，记后果，再看接着干什么。big 是大盘刚停下的那一格，它的后果 plotDone 已经记过了
 function rdStep(c, n, big) {
-  const R = rdOf(c), W = wOf(c); rdSay(c, n.d); if (!big) { if (n.set) { const s = setOf_(W, n.set); if (Object.keys(s).some(k => k in W0 && W[k] !== s[k])) W.far++; worldSet(W, n.set, R.day); } worldLie(W, n.lie); worldKnow(W, n.know); n.f?.(W, c); } if (n.tell) worldTell(W, n.tell); if (n.days) R.extra += n.days; if (n.up) rdGain(c, n.up); if (n.hurt) c.st.hurt = 1; if (n.heal) c.st.hurt = 0; if (n.wake && RD_ANY.wake) R.q.push('~wake');
+  const R = rdOf(c), W = wOf(c); rdSay(c, n.d); if (!big) { if (n.set) { const s = setOf_(W, n.set); if (Object.keys(s).some(k => k in W0 && W[k] !== s[k])) W.far++; worldSet(W, n.set, R.day); } worldLie(W, n.lie); worldKnow(W, n.know); n.f?.(W, c); } if (n.tell) worldTell(W, n.tell); if (n.days) R.extra += n.days; if (n.up) rdGain(c, n.up); if (n.hurt) c.st.hurt = 1; if (n.heal) c.st.hurt = 0; if (n.wake === 1 && RD_ANY.wake) R.q.push('~wake');
   if (n.end) return rdEnd(c, n.end);
   if (n.out && typeof n.out === 'string') return rdLand(c, n.out);
   if (n.fight) { R.ph = 'fought'; const e0 = txt(n.fight, c), e = { ...e0, ally: (e0.ally || []).filter(id => !W.dead[id] && !['dead', 'sealed', 'sukuna', 'down', 'none'].includes(W[id])) }; rdSay(c, e.say); doEvent(c, { id: 'rd_' + R.at.join('_') + R.stage, n: e.n || PLOT[R.big]?.n || '', kill: 1, road: 1, d: '', ...(R.at[0][0] === '@' ? { big: 1, mates: 3 } : {}), ...e }); if (c.st.fight && R.hp) c.st.fight.hp = Math.max(1, Math.round(c.st.fight.hpM * Math.min(1, R.hp + .25))); return; }
@@ -157,8 +157,8 @@ function roadNext(c) {
 }
 // 平常盘转完，这件事自己没写后果的，照平常来
 function rdUsual(c, pan, id, n) {
-  const st = c.st, W = wOf(c), own = n.on?.[id]; if (own?.d || own?.f || own?.up || own?.pick || own?.pan) return; const Z = RD_USUAL[pan + '.' + id], X = Array.isArray(Z) ? Z[Math.floor(tick(c, 'usual', pan, id) * Z.length)] : Z, say = t => note(c, X ? txt(X, c) : t); if (X && !PANS[pan].L.some(o => o[0] === id)) { rdSay(c, X); return; }
-  if (pan === 'train') { if (id === 'up') rdGain(c, ['*', 1]); else if (id === 'flat') say('你练了一整天，什么都没有长进。'); else if (id === 'hurt') { st.hurt = 1; say('你练得太狠，伤着了筋骨。'); } else { const q = highList(c)[0]; if (q) { learn(c, q.id); note(c, `你自己悟出了一招，学会了${q.n}。`, 'up'); } else rdGain(c, ['ctl fight', 2]); } }
+  const st = c.st, W = wOf(c), own = n.on?.[id]; if (own?.d || own?.f || own?.up || own?.pick || own?.pan) return; const Z = RD_USUAL[pan + '.' + id], U = (rdOf(c).usual ||= {}), uk = pan + '.' + id, X = Array.isArray(Z) ? Z[(hash(c.st.id0 ?? c.name ?? uk) % Z.length + (U[uk] = (U[uk] || 0) + 1)) % Z.length] : Z, say = t => note(c, X ? txt(X, c) : t); if (X && !PANS[pan].L.some(o => o[0] === id)) { rdSay(c, X); return; }
+  if (pan === 'train') { if (id === 'up') { if (X) say(''); rdGain(c, ['*', 1]); } else if (id === 'flat') say('你练了一整天，什么都没有长进。'); else if (id === 'hurt') { st.hurt = 1; say('你练得太狠，伤着了筋骨。'); } else { const q = highList(c)[0]; if (q) { learn(c, q.id); note(c, `你自己悟出了一招，学会了${q.n}。`, 'up'); } else rdGain(c, ['ctl fight', 2]); } }
   if (pan === 'hunt') { if (id === 'clean') { say('你干干净净地把它祓除了，拿到了赏钱。'); W.gold = (W.gold || 0) + 1; rdGain(c, ['fight out body', 1]); } else if (id === 'cut') { st.hurt = 1; W.gold = (W.gold || 0) + 1; say('你祓除了它，自己也挨了一下，见了血。'); } else if (id === 'flee') say('它钻进下水道跑了，你追了两条街没有追上。'); else { say('后面还藏着一只更大的，你一起收拾了，赏钱翻倍。'); W.gold = (W.gold || 0) + 2; rdGain(c, ['fight out body', 2, 1]); } }
   if (pan === 'road') { if (id === 'calm') say('一路上什么事都没有，你到得比约好的早。'); else if (id === 'beast') { say('半路上窜出来一只咒灵，你顺手把它打散了。'); rdGain(c, ['fight body', 1]); } else if (id === 'man') say('你在路上碰见一个问路的老人，陪他走了一段。'); else say('你走岔了路，天黑了才绕回来。'); }
   if (pan === 'see') { if (id === 'meal') say('他留你吃了一顿饭，两个人聊到很晚。'); else if (id === 'away') say('他不在家，门缝里塞着一张纸条，说出门几天。'); else if (id === 'row') say('你们为了一点小事吵了起来，他把门摔上了。'); else say('他有件事想求你，说到一半又说算了。'); }
