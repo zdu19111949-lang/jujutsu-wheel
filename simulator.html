@@ -23039,7 +23039,9 @@ let now, segs = [], rim = BONE, ang = 0, phase = 'ready', raf = 0, timer = 0, ju
 
 // 点醒开始界面那只眼睛挑好的术式，只管一局。这一局已经转过术式的话，先记着留给下一局
 const nextWish = { get() { try { return localStorage.getItem('duels12-wish') || ''; } catch { return ''; } }, set(v) { try { v ? localStorage.setItem('duels12-wish', v) : localStorage.removeItem('duels12-wish'); } catch {} }, take() { const v = this.get() || (!S.on && now?.c && now.c.tier === undefined ? S.wish : '') || undefined; this.set(''); return v; } };
-const redo = () => { newChar.boon = S.on ? null : S.boon; newChar.wish = S.on ? '' : S.wish || ''; return now = replay(S.base, S.picks, S.on); };
+// 新剧情还没有按日子走的时候存下的那几局，日历对不上了，角色留着，剧情从头来
+const stale = j => !!j?.st?.rd && j.st.rd.v !== 3;
+const redo = () => { if (S.on && stale(S.base)) { S.base = S.hero && !S.hero.st ? S.hero : null; S.on = false; S.picks = []; } newChar.boon = S.on ? null : S.boon; newChar.wish = S.on ? '' : S.wish || ''; return now = replay(S.base, S.picks, S.on); };
 // 记下一步再重放。这一步要是走不通就撤掉，局面留在原处，后面的操作不会跟着堵死
 const advance = id => { S.picks.push(id); try { redo(); } catch (e) { S.picks.pop(); throw e; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(k === KEY ? shelve(v) : v)); } catch {} };
@@ -25159,7 +25161,7 @@ function ending(fresh) {
     { const T = lmFate(c); if (T.length) $('deeds').innerHTML += `<h2>这个世界后来</h2><ul class="later">${T.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`; }
     // 因为你才走成这样的事，从早到晚挑几件
     if (webOn(c) && st.w) { const B = lmBook(c).L.filter(e => e.mine && !e.dull && e.st !== 'me'), k = Math.min(6, B.length), P = Array.from({ length: k }, (_, i) => B[k < 2 ? 0 : Math.round(i * (B.length - 1) / (k - 1))]); if (k) $('deeds').innerHTML += `<h2>你牵出来的</h2><ul>${P.map(e => `<li>${esc(e.date)}，${esc(e.nm)}</li>`).join('')}</ul><div class="acts"><button class="plain" data-cause>${B.length > k ? `一共${B.length}件，从头看一遍` : '看看前因后果'}</button></div>`; }
-    if (st.rd) hallEnd(c);
+    if (st.rd?.v === 3) hallEnd(c);
   } else {
     big('综合评定', n, INK[c.grade], '');
     $('ask').textContent = `穿越到${c.era.date}`; word(c.era.n, c.era.t); say([{ t: c.heaven?.id === 'zero' && c.grade >= 9 ? GRADE_ZERO : (GRADE_D[c.grade] || GRADE_OVER)[curse ? 1 : 0] }]); $('deeds').innerHTML = '';
@@ -25566,7 +25568,7 @@ function past() {
     const st = c.st, R = st?.rd, me = r.id === S.id && S.on && !now.c.st?.end, end = st?.end, g = st ? grown(c, r.h) : '';
     const name = !st ? '还没开始剧情' : end ? end.n : me ? '正在打的这一局' : '还没打完', tone = end ? INK[end.t] || '#fff' : '#9aa0ae';
     const steps = R ? (R.past || []).map(x => { const [k, o] = x.split('.'), B = PLOT[k]; return B && B.open ? [B.n, B.out.find(q => q.id === o)?.n || ''] : null; }).filter(Boolean) : st ? st.ch.map(h => [h.n, h.win === 1 ? '赢' : h.win === 0 ? '输' : '']) : [];
-    const lines = R ? rdFront(c, 4) : [];
+    const lines = R ? rdFront(c, 5).filter(id => id !== 'day') : [];
     return `<article class="run${end ? '' : ' open'}" data-id="${r.id}"><div class="top"><b style="color:${tone}">${esc(name)}</b>${R ? `<em class="${st.hard ? 'hard' : ''}">${st.hard ? '困难' : '正常'}</em>` : ''}<time>${DAY(r.id)}</time></div>
       <p>${esc([who(c), c.sex && c.sex !== 'o' ? sexText(c) : '', ageText(c), c.era.n].filter(Boolean).join('，'))}</p><p class="dim">${esc([artOf(c), c.trait ? traitOf(c) : ''].filter(Boolean).join('，'))}　<i style="color:${INK[c.grade]}">${st && c.firstGrade !== c.grade ? TIER[c.firstGrade] + '到' : ''}${TIER[c.grade]}</i>${st ? `　${st.wins}胜${st.loss}负` : ''}</p>
       ${steps.length ? `<ol class="steps">${steps.map(([a, o]) => `<li><span class="a">${esc(a)}</span>${o ? `<span class="o">${esc(o)}</span>` : ''}</li>`).join('')}</ol>` : ''}
