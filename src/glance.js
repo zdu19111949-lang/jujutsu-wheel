@@ -70,6 +70,7 @@ globalThis.Glance = (() => {
     else if (o.on === 'spawn') { reach = summonSlots(f); name = '选一格放下'; }
     else if (o.on === 'pal') { hit = f.pals.filter(p => p.hp > 0 && !p.off).map(p => p.cell); name = '对队友'; }
     else if (o.on === 'pack') { hit = packOf(f).map(i => f.pals[i].cell); name = '场上的式神'; }
+    else if (o.ask === 'film') { reach = battleTiles.filter(j => j !== me); hit = []; name = '走到哪打到哪'; }
     else { hit = [me]; name = '对自己'; }
     const H = new Set(hit), R = new Set(reach), F = new Set(far), at = i => [i % 6 * 20 + 10, Math.floor(i / 6) * 20 + 10], P = way.length > 1 ? way : o.line?.length ? [me, ...o.line] : end !== me ? [me, end] : [];
     let g = battleTiles.map(i => { const [x, y] = at(i), wall = f.land?.[i] && lineAt(f, i); return `<rect x="${x - 9}" y="${y - 9}" width="18" height="18" fill="${wall ? '#4b4640' : H.has(i) ? '#3fd0b7' : R.has(i) ? '#24504c' : '#23212a'}"${H.has(i) ? ' stroke="#9dffec"' : F.has(i) ? ' stroke="#ff9a90" stroke-dasharray="3 2"' : ''}/>`; }).join('');

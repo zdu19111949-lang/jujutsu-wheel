@@ -254,7 +254,7 @@ const knackWorth = (K, f) => {
   s += .012 * (f.mines || []).length + .012 * (f.walls || []).length + (f.hull ? .9 * f.hull.v / f.hpM : 0) + (f.riposte ? .05 : 0) + (f.brew ? f.brew.v ? Math.min(.09, f.brew.v / (sum(f.foes.map(w => Math.max(0, w.hp))) || 1)) : .015 : 0); for (const e of f.echo || []) { const u = f.foes[e.i]; if (!e.me && u?.hp > 0) s += 1.5 * Math.min(u.hp, e.v) / sum(f.foes.map(w => w.hpM)); } return s;
 };
 // 你身上和对手身上的小字
-const knackShow = (f, u) => { const L = []; if (!u) { if (f.hull) L.push([`盾${f.hull.v}`, '#BFD8FF']); if (f.riposte) L.push(['等他来', '#FFC83D']); if (f.brew) L.push([f.brew.v ? `存${f.brew.v}` : '存着', '#FFD9A0']); if (f.blind >= f.r) L.push(['眼前发黑', '#C9D4FF']); } else if (u.hp > 0) { if (u.blind >= f.r) L.push(['蒙眼', '#C9D4FF']); if (u.float) L.push(['浮空', '#C9D4FF']); } return L; };
+const knackShow = (f, u) => { const L = []; if (!u) { if (f.hull) L.push([`盾${f.hull.v}`, '#BFD8FF']); if (f.riposte) L.push(['等他来', '#FFC83D']); if (f.brew) L.push([f.brew.v ? `存${f.brew.v}` : '存着', '#FFD9A0']); if (f.blind >= f.r) L.push(['眼前发黑', '#C9D4FF']); } else if (u.hp > 0) { if (celOn(f, u)) L.push(['定住', '#F6F2E6']); if (u.blind >= f.r) L.push(['蒙眼', '#C9D4FF']); if (u.float) L.push(['浮空', '#C9D4FF']); } return L; };
 
 /* ---------- 每一招配哪一样 ---------- */
 // 一种术式两三招，互相接得上：先铺再引，先退再冲，先钉再砸
