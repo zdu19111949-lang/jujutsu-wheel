@@ -34,7 +34,7 @@ function mindAll(W, now, old = {}) {
   return N;
 }
 const mindNext = (N, end) => Object.entries(N).map(([k, x]) => ({ ...x, by: k })).filter(x => x.on < end && !PLOT[x.id].last).sort((a, b) => a.on - b.on || PLOT[a.id].at0 - PLOT[b.id].at0)[0] || null;
-function worldSet(W, set, day) { const o = setOf_(W, set); for (const k in o) { if (W.fix?.[k]) continue; if (o[k] === 'dead' && W[k] !== 'dead') W.dead[k] = Math.floor(yearAt(day)); W[k] = o[k]; } }
+function worldSet(W, set, day) { const o = setOf_(W, set); for (const k in o) { if (W.fix?.[k] || k === 'loose' && W.suku !== 'finger') continue; if (o[k] === 'dead' && W[k] !== 'dead') W.dead[k] = Math.floor(yearAt(day)); W[k] = o[k]; } }
 const worldLie = (W, lie) => { for (const w in lie || {}) W.lie[w] = { ...W.lie[w], ...lie[w] }; }, worldTell = (W, who) => { for (const w of [who].flat()) delete W.lie[w]; }, worldKnow = (W, know) => { for (const w in know || {}) for (const k of know[w]) if (W.lie[w]) delete W.lie[w][k]; };
 // 一件事出了结果
 function plotDone(W, p, id, day, me) {

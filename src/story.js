@@ -511,6 +511,8 @@ function pickList(c) {
 const ASK = c => { const id = c.st.path[c.st.i], q = PICK[id] || PICK_OWN[id]; if (here(c) === NODES.geto && flagged(c, 'geto')) return '这个夏天你想做什么？'; return typeof q === 'string' ? q : q[c.st.side]; };
 function foeOf(c, id) {
   let f = FOE[id];
+  // 古代碰见的宿傩，还有冰里刚走出来的那个，都还没有跟五条悟打过
+  if (id === 'sukunaW' && c.st?.rd?.day && c.st.rd.day < dayNo('2018-12-20')) f = { ...f, n: '宿傩', nm: '宿傩' };
   if (id === 'kenjaku' && !inGeto(c)) f = { ...f, b: 2.5, a: ['抬手压下重力，你整个人陷进了地板', '展开没有外壳的领域，四周的楼一起往下塌', '用上一具身体留下的术式，逼得你退到了墙角'] };
   return f;
 }

@@ -137,7 +137,7 @@ Object.assign(EV, {
 /* ---------- 羂索的路断了，里梅自己动手 ---------- */
 RD_USUAL['hunt.ice'] = '你到了地方，那只咒灵冻成了一整块冰，肚子上开着一个方方正正的口子，里头的东西让人拿走了。冰在太阳底下晒了一天，一滴水都没有化。';
 const SU_ICE = { hunt: W => SU_FREE(W) ? [['ice', 1, { n: '咒灵冻成了冰', t: 11, white: 1 }], ['more', 1]] : [] };
-PLOT.su_pick = { by: 'uraume', n: '里梅收手指', win: ['2018-07-25', '2018-11-14'], lead: 8, t: '手指归了谁', need: V => SU_FREE(V) && V.loose > 5, aim: { ufing: 12 }, near: W => W.umet || W.vessel === 'me' ? 2 : 1, mark: SU_ICE,
+PLOT.su_pick = { by: 'uraume', n: '里梅收手指', win: ['2018-07-25', '2018-11-14'], lead: 8, t: '手指归了谁', need: V => V.suku === 'finger' && SU_FREE(V) && V.loose > 5, aim: { ufing: 12 }, near: W => W.umet || W.vessel === 'me' ? 2 : 1, mark: SU_ICE,
   door: { d: '有个小镇五天里冻死了四只咒灵，都是肚子里有手指的。镇上的人说八月里下了一场雪，雪地里有个穿白僧衣的人，手上提着一个食盒，正往神社那边走。', go: '去神社看看', no: '绕过去' },
   open: '神社的院子结了一尺厚的冰，里梅跪在当中，把一根手指从冰块里挖出来，拿手帕擦干净，放进食盒里。食盒分成二十格，已经放满了十一格。里梅抬起头跟你说，大人的东西散了一千年，我一样一样收回来，你不要碰。',
   pick: [
@@ -147,7 +147,7 @@ PLOT.su_pick = { by: 'uraume', n: '里梅收手指', win: ['2018-07-25', '2018-1
   out: [
     { id: 'all', n: '食盒装满了', k: (W, me) => me ? { won: 2, lost: 10, one: 6, bow: 9 }[W.nudge] || 9 : 9, set: { ufing: 12, loose: '-12' }, d: '里梅把食盒盖好，拿一根红绳系上，朝着北边磕了三个头。院子里的冰从里梅脚下一直裂到神社门口，树上的蝉一只一只掉下来，全冻成了玻璃珠子。', far: forSide({ folk: '新闻说有个小镇八月里下了雪，专家说是台风带来的。', all: '各地寺庙里封着的宿傩手指，这个月丢了十来根，封条上结着冰。' }) },
     { id: 'half', n: '手指撒了一地', k: (W, me) => me ? { won: 9, one: 5, bow: 2 }[W.nudge] || 1 : 0, set: { ufing: 5, loose: '-5' }, f: W => { W.my_finger = 1; }, d: '你捡起来就跑，跑出山门数了数，抢着了六根。里梅没有追你，跪在冰上一根一根找剩下的那几根，手指头冻得发青，还拿手帕去擦上头的土。', up: ['fight body', 2, 1] } ] };
-PLOT.su_feed = { by: 'uraume', n: '里梅来请虎杖吃饭', win: ['2018-10-20', '2018-11-14'], lead: 6, t: '虎杖咽没咽下去', need: V => SU_FREE(V) && V.yuji === 'student' && V.ufing > 9, aim: { inside: '+12', ufing: 0 }, near: W => W.side === 'school' || W.umet ? 2 : 0,
+PLOT.su_feed = { by: 'uraume', n: '里梅来请虎杖吃饭', win: ['2018-10-20', '2018-11-14'], lead: 6, t: '虎杖咽没咽下去', need: V => V.suku === 'finger' && SU_FREE(V) && V.yuji === 'student' && V.ufing > 9, aim: { inside: '+12', ufing: 0 }, near: W => W.side === 'school' || W.umet ? 2 : 0,
   open: '虎杖悠仁出任务去了三天没有回来，你顺着一路的冰找到一座没有人的旅馆。大厅里摆着一张长桌，虎杖悠仁从脖子往下全冻在冰里，里梅拿筷子夹着一根手指，吹了吹，送到他嘴边上，说，请用。虎杖的牙咬得咯咯响，他脸上那张嘴倒是早就张开了。',
   pick: [
     { id: 'fight', go: '冲上去掀了那张桌子', fight: { foe: ['uraume'], ally: ['nanami', 'nobara'], say: '里梅头都没有抬，说，吃饭的时候不要吵。', win: '桌子翻了，里梅让碎木头扎穿了手，退到了楼梯上。', lose: '冰从你脚底下长上来，长到了胸口，你只剩下眼睛能动。' }, won: { f: W => { W.nudge = 'won'; }, pan: 'out' }, lost: { f: W => { W.nudge = 'lost'; }, pan: 'out' } },
@@ -155,7 +155,7 @@ PLOT.su_feed = { by: 'uraume', n: '里梅来请虎杖吃饭', win: ['2018-10-20'
   out: [
     { id: 'fed', n: '一根都没有剩下', k: (W, me) => me ? { won: 2, lost: 10, mouth: 6 }[W.nudge] || 9 : 9, set: { inside: '+12', ufing: 0 }, d: '虎杖悠仁把手指一根一根咽了下去，身上的冰从里往外裂开，整座旅馆的灯全灭了。宿傩伸了个懒腰，跟里梅说，火候差了一点。过了一会儿他皱起眉头，虎杖的声音从他嗓子里挤出来，说，你给我回去，那间屋子里的墙一面接一面倒了下去。', far: forSide({ school: '虎杖悠仁失踪了三天，自己走了回来，身上结着冰，他说他把剩下的手指全吃了，现在还压得住，叫大家离他远一点。', folk: '', all: '那天夜里有一座没有人的旅馆塌了，塌下来的砖全是整整齐齐切开的。' }) },
     { id: 'saved', n: '虎杖吐出来了', k: (W, me) => me ? { won: 9, lost: 1, mouth: 6 }[W.nudge] || 2 : 0, set: { ufing: 0, loose: '+10' }, d: '虎杖悠仁把嘴里那根手指吐在了地上，跟里梅说，难吃，我爷爷做的饭都比这个强。里梅看着撒了一地的手指，慢慢跪下来，一根一根捡。你背起虎杖往外跑，外头的手指让闻着味道赶来的咒灵抢光了。', up: ['fight body', 2, 1] } ] };
-PLOT.su_meg = { by: 'uraume', n: '里梅挑中了伏黑惠', win: ['2018-11-03', '2018-12-05'], lead: 6, t: '伏黑惠张没张嘴', need: V => V.ufing > 4 && V.megumi === 'live' && V.gojo !== 'live' && !['vessel', 'student'].includes(V.yuji), aim: { megumi: 'sukuna', inside: 12, ufing: 0 }, near: W => W.side === 'school' || W.umet ? 2 : 0,
+PLOT.su_meg = { by: 'uraume', n: '里梅挑中了伏黑惠', win: ['2018-11-03', '2018-12-05'], lead: 6, t: '伏黑惠张没张嘴', need: V => V.suku === 'finger' && V.ufing > 4 && V.megumi === 'live' && V.gojo !== 'live' && !['vessel', 'student'].includes(V.yuji), aim: { megumi: 'sukuna', inside: 12, ufing: 0 }, near: W => W.side === 'school' || W.umet ? 2 : 0,
   open: '津美纪的病房里全是冰，伏黑惠跪在床边上，两只手冻在了地板上。里梅把食盒放在津美纪的枕头旁边，打开盖子，跟他说，大人要的是你的影子，你张开嘴，我就不动你姐姐。伏黑惠看着床上的津美纪，嘴唇在抖。',
   pick: [
     { id: 'fight', go: '砸开窗户跳进去', fight: { foe: ['uraume'], ally: ['maki', 'panda'], say: '里梅把一根冰柱抵在津美纪的脖子上，说，别过来。', win: '里梅撞穿了墙，掉到了楼下的停车场里，食盒还留在枕头旁边。', lose: '你倒在碎玻璃上，听见伏黑惠说，好，我张嘴。' }, won: { f: W => { W.nudge = 'won'; }, pan: 'out' }, lost: { f: W => { W.nudge = 'lost'; }, pan: 'out' } },
@@ -163,7 +163,7 @@ PLOT.su_meg = { by: 'uraume', n: '里梅挑中了伏黑惠', win: ['2018-11-03',
   out: [
     { id: 'took', n: '伏黑惠张开了嘴', k: (W, me) => me ? { won: 2, lost: 10, sister: 5 }[W.nudge] || 9 : 9, set: { megumi: 'sukuna', inside: 12, ufing: 0 }, d: '伏黑惠把手指咽了下去，头低着，一动不动。再抬起来的时候，他眼睛底下多了两道纹，他把冻在地板上的手拔出来，血流了一地，他看都没有看。他跟里梅说，做得好，这副身子我等了很久。床上的津美纪翻了个身，像是做了个梦。', far: forSide({ school: '伏黑惠去医院看姐姐，没有回来。病房里结着冰，津美纪还睡着，被子盖得好好的。', folk: '', all: '东京的咒灵都在说，宿傩换了一副身子。' }) },
     { id: 'kept', n: '他把手拔出来了', k: (W, me) => me ? { won: 9, lost: 1, sister: 6 }[W.nudge] || 2 : 0, set: { ufing: 0, loose: '+6' }, d: '伏黑惠把手从冰里硬拔了出来，两只手上一块皮都没有了，他叠起手指，影子里站起来一头大象，把整间病房的冰连着食盒一起冲到了楼下。他靠在墙上跟你说，你再晚来一分钟，我就张嘴了。', up: ['fight body', 2, 1] } ] };
-PLOT.su_me = { by: 'uraume', n: '里梅的饭', win: ['2018-11-22', '2018-12-14'], lead: 5, cost: 2, t: '你吃没吃出来', need: V => V.ufing > 4 && (V.vessel === 'me' || V.me_fit === 1) && !['vessel', 'student'].includes(V.yuji), aim: { me_su: 1, ufing: 0 }, near: () => 2,
+PLOT.su_me = { by: 'uraume', n: '里梅的饭', win: ['2018-11-22', '2018-12-14'], lead: 5, cost: 2, t: '你吃没吃出来', need: V => V.suku === 'finger' && V.ufing > 4 && (V.vessel === 'me' || V.me_fit === 1) && !['vessel', 'student'].includes(V.yuji), aim: { me_su: 1, ufing: 0 }, near: () => 2,
   open: W => '你推开家门，桌上摆着一桌子菜，热气还没有散，里梅系着围裙跪在桌子旁边，说您回来了。' + (W.vessel === 'me' ? '你手背上那张嘴咽了一下口水，说，十年没有闻过这个味道了。' : '里梅说大人看过您了，说您的骨头长得好，我想请您吃一顿饭。') + '肉切得像花一样，你数了数，一共六盘，每一盘当中都有一块颜色不大一样。',
   pick: [
     { id: 'no', go: '一口都不吃，请里梅出去', f: W => { W.nudge = 'no'; }, d: '里梅把围裙解下来叠好，说那我明天再来。往后半个月，你在外头买的饭团、面条、热咖啡，每一样都比平常好吃一点。', pan: 'out' },

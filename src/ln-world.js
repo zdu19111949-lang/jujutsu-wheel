@@ -73,6 +73,8 @@ const LIE0 = { ken: { mahito: 'live' } };
 // 虎杖悠仁在不在高专，五条悟在不在高专。这一局里他们没有来、死了、走了，写到他们的那几句要换个说法：noY('原来的字', ['有他的那一段', '没有他的时候'])，noG 一样，两个能套着用
 const swapIf = ok => (t, ...P) => (W, c) => { const s = typeof t === 'function' ? t(W, c) : t; return ok(W) || typeof s !== 'string' ? s : P.reduce((a, [x, y]) => a.replace(x, y), s); };
 const YJ = W => W.yuji === 'student', noY = swapIf(YJ), GJ = W => W.gojo === 'live', noG = swapIf(GJ);
+// 宿傩在古代没有留下手指（suku 不是 finger），高专忌库里就没有手指可偷，写到手指的几句拿 noF 换掉
+const noF = swapIf(W => W.suku === 'finger');
 // 没有虎杖悠仁的时候，谁站在最前头
 const LEAD = W => YJ(W) ? '虎杖悠仁' : ['school', 'abroad'].includes(W.yuta) ? '乙骨忧太' : '禅院真希';
 // 古代钉死的事：现代的人怎么折腾都改不动它
