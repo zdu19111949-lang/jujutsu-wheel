@@ -77,7 +77,7 @@
 # guim 平成十三年 zh 从正门走进来的两个人 w:3.5
 = a 5 禅院家过了一个安静的年
   禅院家过了一个安静的年。直毗人在上座喝得烂醉，扇在底下数今年又少了几个人，甚一坐在角落里，一句话都没有说。
-= b 1 甚尔和甚一从正门走了进来 if:toji,jinichi,tjBond +5:snow3 +5:crew >tjHead >!tjOut >toji@zh
+= b 1 甚尔和甚一从正门走了进来 if:toji,jinichi,tjBond +5:snow3 +5:crew >tjHead >zhKind >!tjOut >toji@zh
   甚尔和甚一从禅院家的正门走了进来，炳的人拦了十一道门，兄弟俩就走了十一道门。直毗人把电视关了，问他们是来拜年的还是来要位子的，甚尔说顺便。往后禅院家的每一道令上都盖着两个人的章。
 > 陪兄弟俩走到底 s:ABC k:!curse lv:5- if:toji,jinichi,tjBond f:hei,naobito/1 with:toji =b rel:toji=friend up:fight1 w:9 flag:陪着甚尔和甚一从正门走进了禅院家
   甚尔站在街对面吃完了一串丸子，把竹签折断，说走吧。甚一没有出声，把手套一只一只戴好。
