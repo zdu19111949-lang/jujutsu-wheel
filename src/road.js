@@ -194,7 +194,7 @@ function roadEnter(c) {
 const roadDiff = c => { const W = wOf(c); return Object.values(PLOT).filter(p => p.book && !p.last && !p.quiet).flatMap(p => { const d = W.done[p.id]; return d === 'book' ? [] : [d ? `${p.n}：${p.out.find(o => o.id === d)?.n || '变了样'}` : `${p.n}：没有发生`]; }); };
 // 收场：名字、说法、颜色，都由决战那张大盘的格子给
 function rdEnd(c, E) { const R = rdOf(c); R.ended = 1; for (const g of R.gain || []) rdGain(c, [g[0], g[1]]); R.gain = []; c.st.ph = 'road'; if (!c.st.ch.length) rdPage(c, '新宿决战'); finale(c, txt(E.n, c) || '天亮了', txt(E.d, c) || '', txt(E.t, c) ?? 8, E.dead ? 1 : 0); }
-const RD_HARD = [{ id: 'n', n: '正常', go: '正常', h: '有辅助：对手下一步画出来，能替你出招，一盘棋能倒回三次', t: 6, w: 1 }, { id: 'h', n: '困难', go: '困难', h: '没有辅助：只看得见对手的手势，走错了不能倒回，队友倒下就是死了', t: 11, w: 1 }, { id: 'x', n: '地狱', go: '地狱', h: '还没有做好', off: '还没有做好', t: 13, w: 0 }];
+const RD_HARD = [{ id: 'n', n: '正常', go: '正常', h: '有辅助：对手下一步画出来，能替你出招，一盘棋能倒回三次', t: 6, w: 1 }, { id: 'h', n: '困难', go: '困难', h: '没有辅助：只看得见对手的手势，走错了不能倒回，队友倒下就是死了，对手也更耐打', t: 11, w: 1 }, { id: 'x', n: '地狱', go: '地狱', h: '还没有做好', off: '还没有做好', t: 13, w: 0 }];
 function roadNext(c) {
   mindInit(); const st = c.st, R = rdOf(c), W = wOf(c);
   const spin = (t, L, go, x = {}) => ({ key: 'rd', fix: 1, title: t, btn: x.btn || '转', ms: .95, ask: L.map(o => o.note).filter(Boolean).join('，') + (L.some(o => o.note) ? '。' : ''), ...(x.chain ? { chain: 420 } : {}), list: L.map(o => ({ id: o.id, n: o.n, s: o.s || o.n, t: o.t ?? 7, w: o.k, k: o.k, white: o.white || o.odd || 0, bad: o.bad || 0 })), put: o => go(o.id) });

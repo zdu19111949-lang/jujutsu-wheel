@@ -9780,7 +9780,7 @@ const QI = {}, qiOf = f => f?.qi ? QI[f.qi] : null, cellAt = (x, y) => y * 6 + x
 const landCells = (f, k) => Object.keys(f.land || {}).filter(i => f.land[i] === k).map(Number), wardOf = (f, id) => f.kids?.find(k => k.id === id && !k.gone);
 // 开打以前把图铺好。手数和血量还用原来那一套
 function qiLay(c, f, e) {
-  const Q = QI[e.qi]; if (!Q) { if (c.st.rd && c.st.hard) { f.hard = 1; for (const u of f.foes) { u.hpM = Math.round(u.hpM * 1.3); u.hp = u.hpM; u.F += .8; } } return f; } Object.assign(f, { qi: e.qi, rows: Q.rows || 6, qs: { ...(e.qs || {}) }, hard: c.st.hard || 0, back: 3 }); layBoard(f);
+  const Q = QI[e.qi]; if (!Q) { if (c.st.rd && c.st.hard) { f.hard = 1; if (!e.lift) for (const u of f.foes) { u.hpM = Math.round(u.hpM * 1.3); u.hp = u.hpM; u.F += .8; } } return f; } Object.assign(f, { qi: e.qi, rows: Q.rows || 6, qs: { ...(e.qs || {}) }, hard: c.st.hard || 0, back: 3 }); layBoard(f);
   f.land = { ...(typeof Q.land === 'function' ? Q.land(f, c) : Q.land) }; f.kids = (typeof Q.kids === 'function' ? Q.kids(f, c) : Q.kids || []).map(k => ({ hp: 1, hpM: 1, nm: WHO[k.id]?.n || k.nm, ...k }));
   f.mine = c.power; if (Q.foe) f.foes.forEach(u => u.m = 1); f.cell = Q.me; f.foes.forEach((u, i) => { u.cell = Q.stand?.[i] ?? u.cell; }); f.pals.forEach((u, i) => { u.cell = Q.pal?.[i] ?? u.cell; }); Q.open?.(f, c); f.sky = e.sky?.length ? 1 : 0; for (const u of f.pals) if (e.sky?.includes(u.id)) { u.sky = 1; u.keep = u.hp; u.hp = 0; u.off = 1; } settleCells(f); return f;
 }
@@ -11282,7 +11282,7 @@ function newFight(c, id, e, crew = []) {
     boss.regrow=true;
     boss.cell=15;
   }
-  settleCells(f); if (e.qi) qiLay(c, f, e); f.q = lineup(f); return f;
+  settleCells(f); if (e.qi || c.st.rd && c.st.hard) qiLay(c, f, e); f.q = lineup(f); return f;
 }
 
 // 身上哪件神兵带着这种本事
@@ -12827,9 +12827,11 @@ function saferStep(K,f,rows){
   }
   return best;
 }
+// 困难里普通的对手也只看得见手：竖两指是隔着距离打过来，攥拳是贴着身子砸，张开五指是罩住一片，合掌是开领域，抬脚是要走过来
+const handOf = (f, u, o, step) => { if (o === enemyWait) return step != null ? 'foot' : 'idle'; if (o.dom) return 'pray'; if (o.call) return 'open'; if (o.heal || !o.base) return 'idle'; const k = castSpec(f, u, o)[0]; return k === 'melee' || k === 'pulse' ? 'fist' : k === 'single' || k === 'ray' || k === 'seek' ? 'two' : 'open'; };
 function plans(K, f) {
   // 图上的对手照自己的规矩走，困难里也不写出来，都只给一句话
-  if (qiOf(f)?.foe || f.hard) { const A = qiAims(f); return f.foes.map((u, i) => { const a = A[i]; return a && !f.hard ? { nm: u.nm, n: a.n, to: a.to || '', val: 0, quiet: 0, qi: 1, sign: a.sign, zone: a.cells || [], step: a.go !== undefined && a.go !== u.cell ? a.go : null } : { nm: u.nm, n: a ? SIGN[a.sign] : qiOf(f)?.short || '看他的手', sign: a?.sign, quiet: 1, to: '', zone: [] }; }); }
+  if (qiOf(f)?.foe) { const A = qiAims(f); return f.foes.map((u, i) => { const a = A[i]; return a && !f.hard ? { nm: u.nm, n: a.n, to: a.to || '', val: 0, quiet: 0, qi: 1, sign: a.sign, zone: a.cells || [], step: a.go !== undefined && a.go !== u.cell ? a.go : null } : { nm: u.nm, n: a ? SIGN[a.sign] : qiOf(f)?.short || '看他的手', sign: a?.sign, quiet: 1, to: '', zone: [] }; }); }
   const q = f.q.filter(s => s[0] === 'f' && f.foes[+s[1]].hp > 0), then = lineup(cloneF(f)).filter(s => s[0] === 'f');
   const L = f.foes.map((u, i) => {
     if(u.hp<=0)return null;
@@ -12839,7 +12841,8 @@ function plans(K, f) {
     patchUp(K,g,i);foeVow(K,g,i);
     const {o,to,step}=enemyDecision(K,g,i,s?.split('>')[1]);
     const p=to==='w'?g.wild:g.pals[to],area=hostileArea(g,i,o,to,step),all=area.area;
-    const base={i,nm:u.nm,tied:pinnedHere(g,v)&&cellGap(v.cell,(p||g).cell)>1,aimCell:(p||g).cell,to:p?.nm||'你',val:0,next:(q[0]||then[0])===s,soon:q.some(mine),step:step??null,zone:o.base?(o.n==='直撞'?hostileArea(g,i,o,to).cells:area.cells):[],range:o.base?area.label:''};
+    const base={i,nm:u.nm,tied:pinnedHere(g,v)&&cellGap(v.cell,(p||g).cell)>1,aimCell:(p||g).cell,to:p?.nm||'你',val:0,next:(q[0]||then[0])===s,soon:q.some(mine),step:step??null,zone:o.base?(o.n==='直撞'?hostileArea(g,i,o,to).cells:area.cells):[],range:o.base?area.label:'',sign:qk(v).veil?null:handOf(g,v,o,step)};
+    if(f.hard)return {nm:u.nm,n:SIGN[base.sign]||'看不出来',sign:base.sign,quiet:1,to:'',zone:[],next:base.next,soon:base.soon};
     if(qk(v).veil)return {...base,n:'看不出来',to:'',aimCell:null,step:null,zone:[],range:'',veil:1};
     if(o===enemyWait)return {...base,hunting:!!v.regrow&&(!submerged(g)||!!p),n:step!=null?'移动':'戒备',moving:true};
     if(isVent(v,o))return {...base,n:o.n,range:'下轮末落下 · 3×3',delayed:true};
@@ -12851,7 +12854,7 @@ function plans(K, f) {
       through:hero&&wallUp(g)&&val&&foeThru(v,o)?thruWhy(v,o)[0]:'',
       miss:hero&&!self&&!blocked&&!val};
   });
-  if(f.wild?.hp>0&&foesUp(f).length){
+  if(!f.hard&&f.wild?.hp>0&&foesUp(f).length){
     const {t,step,o,zone,range}=wildPlan(K,f);
     L.wild={n:o===enemyWait&&step!=null?'移动':o.n,to:f.foes[t.i].nm,step,zone,range,val:o.base?wildHit(K,f,t,o):0};
   }
@@ -13345,7 +13348,7 @@ function roadEnter(c) {
 const roadDiff = c => { const W = wOf(c); return Object.values(PLOT).filter(p => p.book && !p.last && !p.quiet).flatMap(p => { const d = W.done[p.id]; return d === 'book' ? [] : [d ? `${p.n}：${p.out.find(o => o.id === d)?.n || '变了样'}` : `${p.n}：没有发生`]; }); };
 // 收场：名字、说法、颜色，都由决战那张大盘的格子给
 function rdEnd(c, E) { const R = rdOf(c); R.ended = 1; for (const g of R.gain || []) rdGain(c, [g[0], g[1]]); R.gain = []; c.st.ph = 'road'; if (!c.st.ch.length) rdPage(c, '新宿决战'); finale(c, txt(E.n, c) || '天亮了', txt(E.d, c) || '', txt(E.t, c) ?? 8, E.dead ? 1 : 0); }
-const RD_HARD = [{ id: 'n', n: '正常', go: '正常', h: '有辅助：对手下一步画出来，能替你出招，一盘棋能倒回三次', t: 6, w: 1 }, { id: 'h', n: '困难', go: '困难', h: '没有辅助：只看得见对手的手势，走错了不能倒回，队友倒下就是死了', t: 11, w: 1 }, { id: 'x', n: '地狱', go: '地狱', h: '还没有做好', off: '还没有做好', t: 13, w: 0 }];
+const RD_HARD = [{ id: 'n', n: '正常', go: '正常', h: '有辅助：对手下一步画出来，能替你出招，一盘棋能倒回三次', t: 6, w: 1 }, { id: 'h', n: '困难', go: '困难', h: '没有辅助：只看得见对手的手势，走错了不能倒回，队友倒下就是死了，对手也更耐打', t: 11, w: 1 }, { id: 'x', n: '地狱', go: '地狱', h: '还没有做好', off: '还没有做好', t: 13, w: 0 }];
 function roadNext(c) {
   mindInit(); const st = c.st, R = rdOf(c), W = wOf(c);
   const spin = (t, L, go, x = {}) => ({ key: 'rd', fix: 1, title: t, btn: x.btn || '转', ms: .95, ask: L.map(o => o.note).filter(Boolean).join('，') + (L.some(o => o.note) ? '。' : ''), ...(x.chain ? { chain: 420 } : {}), list: L.map(o => ({ id: o.id, n: o.n, s: o.s || o.n, t: o.t ?? 7, w: o.k, k: o.k, white: o.white || o.odd || 0, bad: o.bad || 0 })), put: o => go(o.id) });
@@ -26295,7 +26298,7 @@ globalThis.Handy = (() => {
   function loose() { const o = $('pick').querySelector('.apbar .unit-order'); if (o) $('pick').querySelector('.deck')?.before(o); }
   function tidy(D) {
     if (!root?.classList.contains('duel')) return; const pick = $('pick'), d = pick.querySelector('.deck'), bar = pick.querySelector('.apbar');
-    root.classList.toggle('peering', !!D.inspect); const z = $('side')?.firstElementChild; if (z) { z.setAttribute('aria-pressed', !!D.inspect); z.innerHTML = D.inspect ? '不看<br>了' : '看<br>范围'; }
+    root.classList.toggle('peering', !!D.inspect); const z = $('side')?.firstElementChild; if (z) { z.setAttribute('aria-pressed', !!D.inspect); z.innerHTML = D.inspect ? '不看<br>了' : '看<br>范围'; const a = z.nextElementSibling; if (a) a.style.display = pick.querySelector('[data-all]')?.hidden ? 'none' : ''; }
     root.classList.toggle('roomy', $('stage').clientHeight >= 348);
     const U = $('side')?.querySelector('.undo'), B = bar?.querySelector('[data-back]'); if (U) { U.hidden = !B; if (B) { const n = B.textContent.match(/\d+/)?.[0] || 0; U.innerHTML = '倒回<br>' + n + '次'; B.textContent = '倒回' + n + '次'; U.setAttribute('aria-disabled', B.disabled); } }
     if (bar) { const n = bar.querySelectorAll(':scope>.mks,:scope>.adapt-line').length * 23 + Math.max(0, bar.querySelectorAll('.aim-sheet p').length - 1) * 37; if (n > rows) { rows = n; root.style.setProperty('--extra', n + 'px'); } }
@@ -26331,7 +26334,7 @@ const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parse
 const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, hold: 800 }, { n: '瞬间', ms: 0, hold: 60 }];
 const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
 // RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
-const RULE = 68, KEY = 'duels12-net-1', KEY4 = 'duels12-wheel-4', KEY3 = 'duels12-wheel-3', KEY1 = 'duels12-wheel-1';
+const RULE = 69, KEY = 'duels12-net-1', KEY4 = 'duels12-wheel-4', KEY3 = 'duels12-wheel-3', KEY1 = 'duels12-wheel-1';
 
 // 这几个转盘接在上一个后面自己转，不用再点
 const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield', 'gain']);
@@ -26770,8 +26773,8 @@ let battleHints=true;
 try{battleHints=localStorage.getItem('duels12-intents')!=='off'}catch{}
 const predictedTurns=new WeakMap();
 // 图上的对手：正常难度写清楚他要干什么、冲着谁，困难只写他的手是什么样
-function qiIntent(f,bar){
-  const L=qiAims(f).map((a,i)=>a&&{a,u:f.foes[i]}).filter(Boolean);if(!L.length)return;
+function qiIntent(f,bar,A=qiAims(f)){
+  const L=A.map((a,i)=>a?.sign&&f.foes[i]?.hp>0&&{a,u:f.foes[i]}).filter(Boolean);if(!L.length)return;
   const box=document.createElement('div');box.className='aim-sheet';
   box.innerHTML='<style>#pick .aim-sheet{flex:1 0 100%;display:grid;gap:5px;border-top:1px solid #635352;padding-top:7px}#pick .aim-sheet p{display:flex;align-items:center;gap:9px;margin:0;font:600 14px/1.4 system-ui;color:#f4ddd2}#pick .aim-sheet svg{flex:none;width:30px;height:30px}#pick .aim-sheet b{color:#ff9c88;margin-right:6px}</style>'+
     L.map(({a,u})=>'<p>'+handArt[a.sign]+'<span><b>'+esc(u.nm)+'</b>'+(f.hard?SIGN[a.sign]:esc(a.n)+(a.to?'，冲着'+esc(a.to):'')+(a.cells?.length?'，红格子里的人都会挨着':''))+'</span></p>').join('');
@@ -26779,7 +26782,8 @@ function qiIntent(f,bar){
 }
 function intentPanel(f,bar){
   if(f.qi&&qiOf(f).foe)return qiIntent(f,bar);
-  if(f.hard||f.foes.every(u=>u.hp<=0||u.veil))return;
+  if(f.hard)return qiIntent(f,bar,now.step.plans||[]);
+  if(f.foes.every(u=>u.hp<=0||u.veil))return;
   const map=$('stage').querySelector('.tactics'),grid=map?.querySelector('.squares');
   delete deck.intent;
   if(deck.placing)return;

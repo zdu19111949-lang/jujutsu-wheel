@@ -993,7 +993,7 @@ function newFight(c, id, e, crew = []) {
     boss.regrow=true;
     boss.cell=15;
   }
-  settleCells(f); if (e.qi) qiLay(c, f, e); f.q = lineup(f); return f;
+  settleCells(f); if (e.qi || c.st.rd && c.st.hard) qiLay(c, f, e); f.q = lineup(f); return f;
 }
 
 // 身上哪件神兵带着这种本事
@@ -2538,9 +2538,11 @@ function saferStep(K,f,rows){
   }
   return best;
 }
+// 困难里普通的对手也只看得见手：竖两指是隔着距离打过来，攥拳是贴着身子砸，张开五指是罩住一片，合掌是开领域，抬脚是要走过来
+const handOf = (f, u, o, step) => { if (o === enemyWait) return step != null ? 'foot' : 'idle'; if (o.dom) return 'pray'; if (o.call) return 'open'; if (o.heal || !o.base) return 'idle'; const k = castSpec(f, u, o)[0]; return k === 'melee' || k === 'pulse' ? 'fist' : k === 'single' || k === 'ray' || k === 'seek' ? 'two' : 'open'; };
 function plans(K, f) {
   // 图上的对手照自己的规矩走，困难里也不写出来，都只给一句话
-  if (qiOf(f)?.foe || f.hard) { const A = qiAims(f); return f.foes.map((u, i) => { const a = A[i]; return a && !f.hard ? { nm: u.nm, n: a.n, to: a.to || '', val: 0, quiet: 0, qi: 1, sign: a.sign, zone: a.cells || [], step: a.go !== undefined && a.go !== u.cell ? a.go : null } : { nm: u.nm, n: a ? SIGN[a.sign] : qiOf(f)?.short || '看他的手', sign: a?.sign, quiet: 1, to: '', zone: [] }; }); }
+  if (qiOf(f)?.foe) { const A = qiAims(f); return f.foes.map((u, i) => { const a = A[i]; return a && !f.hard ? { nm: u.nm, n: a.n, to: a.to || '', val: 0, quiet: 0, qi: 1, sign: a.sign, zone: a.cells || [], step: a.go !== undefined && a.go !== u.cell ? a.go : null } : { nm: u.nm, n: a ? SIGN[a.sign] : qiOf(f)?.short || '看他的手', sign: a?.sign, quiet: 1, to: '', zone: [] }; }); }
   const q = f.q.filter(s => s[0] === 'f' && f.foes[+s[1]].hp > 0), then = lineup(cloneF(f)).filter(s => s[0] === 'f');
   const L = f.foes.map((u, i) => {
     if(u.hp<=0)return null;
@@ -2550,7 +2552,8 @@ function plans(K, f) {
     patchUp(K,g,i);foeVow(K,g,i);
     const {o,to,step}=enemyDecision(K,g,i,s?.split('>')[1]);
     const p=to==='w'?g.wild:g.pals[to],area=hostileArea(g,i,o,to,step),all=area.area;
-    const base={i,nm:u.nm,tied:pinnedHere(g,v)&&cellGap(v.cell,(p||g).cell)>1,aimCell:(p||g).cell,to:p?.nm||'你',val:0,next:(q[0]||then[0])===s,soon:q.some(mine),step:step??null,zone:o.base?(o.n==='直撞'?hostileArea(g,i,o,to).cells:area.cells):[],range:o.base?area.label:''};
+    const base={i,nm:u.nm,tied:pinnedHere(g,v)&&cellGap(v.cell,(p||g).cell)>1,aimCell:(p||g).cell,to:p?.nm||'你',val:0,next:(q[0]||then[0])===s,soon:q.some(mine),step:step??null,zone:o.base?(o.n==='直撞'?hostileArea(g,i,o,to).cells:area.cells):[],range:o.base?area.label:'',sign:qk(v).veil?null:handOf(g,v,o,step)};
+    if(f.hard)return {nm:u.nm,n:SIGN[base.sign]||'看不出来',sign:base.sign,quiet:1,to:'',zone:[],next:base.next,soon:base.soon};
     if(qk(v).veil)return {...base,n:'看不出来',to:'',aimCell:null,step:null,zone:[],range:'',veil:1};
     if(o===enemyWait)return {...base,hunting:!!v.regrow&&(!submerged(g)||!!p),n:step!=null?'移动':'戒备',moving:true};
     if(isVent(v,o))return {...base,n:o.n,range:'下轮末落下 · 3×3',delayed:true};
@@ -2562,7 +2565,7 @@ function plans(K, f) {
       through:hero&&wallUp(g)&&val&&foeThru(v,o)?thruWhy(v,o)[0]:'',
       miss:hero&&!self&&!blocked&&!val};
   });
-  if(f.wild?.hp>0&&foesUp(f).length){
+  if(!f.hard&&f.wild?.hp>0&&foesUp(f).length){
     const {t,step,o,zone,range}=wildPlan(K,f);
     L.wild={n:o===enemyWait&&step!=null?'移动':o.n,to:f.foes[t.i].nm,step,zone,range,val:o.base?wildHit(K,f,t,o):0};
   }

@@ -109,7 +109,7 @@ globalThis.Handy = (() => {
   function loose() { const o = $('pick').querySelector('.apbar .unit-order'); if (o) $('pick').querySelector('.deck')?.before(o); }
   function tidy(D) {
     if (!root?.classList.contains('duel')) return; const pick = $('pick'), d = pick.querySelector('.deck'), bar = pick.querySelector('.apbar');
-    root.classList.toggle('peering', !!D.inspect); const z = $('side')?.firstElementChild; if (z) { z.setAttribute('aria-pressed', !!D.inspect); z.innerHTML = D.inspect ? '不看<br>了' : '看<br>范围'; }
+    root.classList.toggle('peering', !!D.inspect); const z = $('side')?.firstElementChild; if (z) { z.setAttribute('aria-pressed', !!D.inspect); z.innerHTML = D.inspect ? '不看<br>了' : '看<br>范围'; const a = z.nextElementSibling; if (a) a.style.display = pick.querySelector('[data-all]')?.hidden ? 'none' : ''; }
     root.classList.toggle('roomy', $('stage').clientHeight >= 348);
     const U = $('side')?.querySelector('.undo'), B = bar?.querySelector('[data-back]'); if (U) { U.hidden = !B; if (B) { const n = B.textContent.match(/\d+/)?.[0] || 0; U.innerHTML = '倒回<br>' + n + '次'; B.textContent = '倒回' + n + '次'; U.setAttribute('aria-disabled', B.disabled); } }
     if (bar) { const n = bar.querySelectorAll(':scope>.mks,:scope>.adapt-line').length * 23 + Math.max(0, bar.querySelectorAll('.aim-sheet p').length - 1) * 37; if (n > rows) { rows = n; root.style.setProperty('--extra', n + 'px'); } }
