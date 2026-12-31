@@ -97,7 +97,7 @@ $('comboSet').onclick=()=>{choice.shiki=[...comboSet];syncDuel()};
 $('fullSet').onclick=()=>{choice.shiki=spirits.map(q=>q.id);syncDuel()};
 for(const id of ['dArt','dLv','dAlly','dGang'])$(id).onchange=()=>{Object.assign(choice,{art:$('dArt').value,lv:+$('dLv').value,ally:$('dAlly').value,group:$('dGang').checked});syncDuel()};
 for(const [id,[name]] of Object.entries(naraPlaces)){
- if(id!=='southGate')$('battleScene').add(new Option('奈良 · '+(id==='n11'?'归途夜路':name),id),$('battleScene').options.length-1);
+ if(id!=='southGate')$('battleScene').add(new Option(({n:'奈良',e:'平安',d:'江户',m:'江户',i:'明治',b:'现代',p:'现代'}[id[0]]+' · ')+(id==='n11'?'归途夜路':name),id),$('battleScene').options.length-1);
 }
 $('battleScene').onchange=()=>{
  const place=naraPlaces[$('battleScene').value];

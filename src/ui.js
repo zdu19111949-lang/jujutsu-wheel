@@ -1386,7 +1386,99 @@ function dress(e, id) {
 function refaced() { field.key = ''; if (now) { dress($('e-me'), 'me'); if (arena) gauge(); ties(now.c); } }
 const saveFaces = () => { try { localStorage.setItem(FKEY, JSON.stringify(FACE)); return true; } catch { return false; } };
 // 能换图的都在这里：人物、咒灵、式神
-const roster = () => { const N = { me: '你自己' }, put = (k, n) => { if (n && !N[k]) N[k] = n; }; for (const k in WHO) if (!/^ghost/.test(k)) put(faceId(k), WHO[k].n); for (const k in FOE) if (!/^ghost/.test(k)) put(faceId(k), WHO[faceId(k)]?.n || FOE[k].nm || FOE[k].n); for (const q of SHIKI) put(q.id, q.n); put('k_dog_b', '玉犬·黑'); put('k_dog_h', '玉犬·浑'); put('k_well', '不知井底'); put('k_fuse', '嵌合兽'); return N; };
+const pupilPortraits = {
+  "pu_old_m_01": "奈良·男弟子·道圆",
+  "pu_nara_m_03": "奈良·男弟子·阿古",
+  "pu_nara_m_04": "奈良·男弟子·速人",
+  "pu_nara_m_05": "奈良·男弟子·葛城真守",
+  "pu_nara_m_06": "奈良·男弟子·淡海广足",
+  "pu_nara_m_07": "奈良·男弟子·石上武人",
+  "pu_nara_m_08": "奈良·男弟子·赤麻吕",
+  "pu_nara_m_09": "奈良·男弟子·山背清人",
+  "pu_nara_m_10": "奈良·男弟子·吉野小鹿",
+  "pu_old_f_01": "奈良·女弟子·玉依",
+  "pu_nara_f_03": "奈良·女弟子·小萩",
+  "pu_nara_f_04": "奈良·女弟子·春日花枝",
+  "pu_nara_f_05": "奈良·女弟子·葛叶",
+  "pu_nara_f_06": "奈良·女弟子·朱实",
+  "pu_nara_f_08": "奈良·女弟子·飞鸟乙女",
+  "pu_nara_f_09": "奈良·女弟子·穗波",
+  "pu_old_m_02": "平安·男弟子·橘赖季",
+  "pu_old_m_03": "平安·男弟子·源清纲",
+  "pu_old_m_05": "平安·男弟子·贺茂重明",
+  "pu_heian_m_04": "平安·男弟子·安倍季衡",
+  "pu_heian_m_05": "平安·男弟子·藤原兼房",
+  "pu_heian_m_06": "平安·男弟子·小野成章",
+  "pu_heian_m_07": "平安·男弟子·行岳",
+  "pu_heian_m_08": "平安·男弟子·纪有信",
+  "pu_heian_m_09": "平安·男弟子·渡边雪近",
+  "pu_heian_m_10": "平安·男弟子·良澄",
+  "pu_old_f_02": "平安·女弟子·藤原彰子",
+  "pu_old_f_03": "平安·女弟子·椿姬",
+  "pu_old_f_04": "平安·女弟子·白川千鹤",
+  "pu_heian_f_04": "平安·女弟子·源绫乃",
+  "pu_heian_f_05": "平安·女弟子·宇治绯子",
+  "pu_heian_f_06": "平安·女弟子·深雪",
+  "pu_heian_f_07": "平安·女弟子·藤乃",
+  "pu_heian_f_08": "平安·女弟子·伊势小春",
+  "pu_heian_f_09": "平安·女弟子·桐壶纱夜",
+  "pu_heian_f_10": "平安·女弟子·小野枫",
+  "pu_old_m_07": "江户·男弟子·榊原宗次郎",
+  "pu_old_m_08": "江户·男弟子·信浓弥吉",
+  "pu_edo_m_04": "江户·男弟子·泽村新八",
+  "pu_edo_m_05": "江户·男弟子·辰五郎",
+  "pu_edo_m_06": "江户·男弟子·长谷川朔",
+  "pu_edo_m_07": "江户·男弟子·圆海",
+  "pu_edo_m_08": "江户·男弟子·三桥宗庵",
+  "pu_edo_m_09": "江户·男弟子·藤堂兵马",
+  "pu_edo_m_10": "江户·男弟子·雨宫胧",
+  "pu_old_f_06": "江户·女弟子·阿锦",
+  "pu_old_f_07": "江户·女弟子·远山千景",
+  "pu_old_f_08": "江户·女弟子·小糸",
+  "pu_edo_f_04": "江户·女弟子·阿银",
+  "pu_edo_f_05": "江户·女弟子·阿绢",
+  "pu_edo_f_06": "江户·女弟子·鹿乃",
+  "pu_edo_f_07": "江户·女弟子·阿凛",
+  "pu_edo_f_08": "江户·女弟子·柳生千代",
+  "pu_edo_f_09": "江户·女弟子·阿铃",
+  "pu_edo_f_10": "江户·女弟子·澪",
+  "pu_old_m_09": "明治·男弟子·神田直人",
+  "pu_old_m_10": "明治·男弟子·森川修一",
+  "pu_meiji_m_03": "明治·男弟子·久世巡",
+  "pu_meiji_m_04": "明治·男弟子·相马清十郎",
+  "pu_meiji_m_05": "明治·男弟子·秋山宗介",
+  "pu_meiji_m_06": "明治·男弟子·有马文彦",
+  "pu_meiji_m_07": "明治·男弟子·岛田隼",
+  "pu_meiji_m_08": "明治·男弟子·三浦吉平",
+  "pu_meiji_m_09": "明治·男弟子·高杉凛太郎",
+  "pu_meiji_m_10": "明治·男弟子·北里拓真",
+  "pu_old_f_09": "明治·女弟子·花房琴音",
+  "pu_old_f_10": "明治·女弟子·清水百合",
+  "pu_meiji_f_03": "明治·女弟子·樱庭文",
+  "pu_meiji_f_04": "明治·女弟子·长谷澄江",
+  "pu_meiji_f_05": "明治·女弟子·矢岛绫",
+  "pu_meiji_f_06": "明治·女弟子·西园寺堇",
+  "pu_meiji_f_07": "明治·女弟子·千叶静",
+  "pu_meiji_f_08": "明治·女弟子·原田初音",
+  "pu_meiji_f_09": "明治·女弟子·水野珠绪",
+  "pu_meiji_f_10": "明治·女弟子·三宅咲",
+  "pu_modern_m_01": "现代·男弟子·岸本勇太",
+  "pu_modern_m_02": "现代·男弟子·川岛隼人",
+  "pu_modern_m_04": "现代·男弟子·堀田大地",
+  "pu_modern_m_05": "现代·男弟子·青木诚",
+  "pu_modern_m_06": "现代·男弟子·赤井航平",
+  "pu_modern_m_07": "现代·男弟子·月岛奏",
+  "pu_modern_m_08": "现代·男弟子·浅野遥",
+  "pu_modern_m_10": "现代·男弟子·白石冬真",
+  "pu_modern_f_01": "现代·女弟子·藤森茜",
+  "pu_modern_f_02": "现代·女弟子·坂井千寻",
+  "pu_modern_f_05": "现代·女弟子·成濑灯",
+  "pu_modern_f_06": "现代·女弟子·木下叶月",
+  "pu_modern_f_07": "现代·女弟子·秋山琴里",
+  "pu_modern_f_09": "现代·女弟子·雨宫凪",
+  "pu_modern_f_10": "现代·女弟子·雪村唯"
+};
+const roster = () => { const N = { me: '你自己' }, put = (k, n) => { if (n && !N[k]) N[k] = n; }; for (const k in WHO) if (!/^ghost/.test(k)) put(faceId(k), WHO[k].n); for (const k in FOE) if (!/^ghost/.test(k)) put(faceId(k), WHO[faceId(k)]?.n || FOE[k].nm || FOE[k].n); for (const q of SHIKI) put(q.id, q.n); put('k_dog_b', '玉犬·黑'); put('k_dog_h', '玉犬·浑'); put('k_well', '不知井底'); put('k_fuse', '嵌合兽'); for(const [key,label] of Object.entries(pupilPortraits))put(key,label); return N; };
 let hunting = '';
 function facesPage() {
   $('faces-eye').setAttribute('aria-pressed', !useArt); $('faces-pic').setAttribute('aria-pressed', useArt);
@@ -1972,7 +2064,7 @@ function boardRect(w,h,foot){
   const side=tile*6+15;
   return {side,left:Math.floor((w-side)/2),top:lead+34+Math.floor((avail-side)/2)};
 }
-// 奈良两章 · 按事件切图，通用遭遇不继承上一场的画面。画在 src/scenes/ 里
+// 五个时代 · 按事件切图，通用遭遇不继承上一场的画面。画在 src/scenes/ 里
 const naraPlaces={
  n1:['平城京病坊','驱疫　僧人送来的水还在门边，病榻下传来窸窣声。'],
  n2:['佛塔基座','疱疮之灵　棺木落在塔下，石缝间传来数数声。'],
@@ -1980,12 +2072,60 @@ const naraPlaces={
  n5:['平城京东市','卖符　一张符换一斗米。有人顺着咒力找上了门。'],
  southGate:['东大寺南门（752年）','守大佛　想吃香火的东西从四面八方爬向大佛，南门归你守。'],
  n11:['奈良归途','夜路　走了半夜，那盏灯始终在十步之外。'],
- n12:['大佛脚下','偷吃香火　香烟散开，守南门的术师已经看见了你。']
+ n12:['大佛脚下','偷吃香火　香烟散开，守南门的术师已经看见了你。'],
+ e1:['罗生门二楼','罗生门　楼板下是平安京的长街。今晚，拔发的鬼看上了活人。'],
+ e2:['藤原家考校','藤原北家　院里打一场，站着的人留下。'],
+ e4:['贵人宅邸','贵人的生魂　守到丑时，屏风后忽然响起了脚步声。'],
+ e7:['鸟边野','送葬归途　回来的路上，空推车越来越重。'],
+ e8:['飞驒山谷 · 进山','随军进山　前队突然跪倒，里梅从高处走了下来。'],
+ e9:['飞驒山谷 · 决战','迎战宿傩　宿傩放下碗站了起来。两侧山壁开始崩落。'],
+ e12:['飞驒山谷 · 战后','山谷里的兵器　两支队伍的兵器散了一山谷。有人也盯上了你挑中的那几件。'],
+ e15:['新尝祭 · 殿门','守殿门　宴席没散之前，谁也不许进出。'],
+ e16:['新尝祭 · 宴席','敬酒　宿傩接过酒杯，抬起一根手指。殿柱齐齐断成两截。'],
+ e19:['新尝祭 · 宫门外','宫门外的粥　排了两个时辰的队，身后忽然没了声音。'],
+ d1:['御前比武场','跳进赛场　第三刀落下，半边看台塌进了坑里。'],
+ d3:['禅院家练武场','替禅院家试招　在家主手下撑过一炷香，赏银百两。'],
+ d4:['月下别院','暗杀家主　你趁着月色翻进了五条家主的别院。'],
+ d5:['江户城外','辻斩　那人不要钱，只试刀。你故意一个人上了桥。'],
+ d6:['关原古战场','关原的雾　仗打完好几年了，雾里还能听见喊杀声。'],
+ mw1:['安土城遗址','安土城的火　城烧掉二十多年了，山上每到夜里还亮着火光。'],
+ d8:['仙台城墙','挑战石流龙　石流龙叼着烟杆坐在城墙上，见你来了，问你能不能让他吃到饱。'],
+ d9:['坍塌矿山','塌掉的矿山　矿口的怨气浓得让人站不住脚，下面还埋着几百个人。'],
+ d10:['城下道场 · 昼','踢馆　从街头打到街尾，第七家道场的馆主已经等在门口。'],
+ d11:['仙台码头','走私咒具　船刚靠岸，藩里的术师也到了。'],
+ d13:['海上渔船','夜里的渔船　收网时，网里的东西开口说话了。'],
+ d14:['雨中荒野','羂索的推荐　鹿紫云一扛着长棍站在雨里，问你怕不怕打雷。'],
+ d17:['雷后荒村','雷后的荒村　鹿紫云一走后，咒灵搬进了空屋。'],
+ d18:['城下道场 · 暮','下一个对手　羂索让你先试试这人的斤两，再决定要不要送到鹿紫云一面前。'],
+ i1:['加茂寺院','寺院里的灯　灯亮了九个月，每个月都传出一次哭声。'],
+ i3:['熊本城外','熊本的亡灵　西南战争刚打完，田里夜夜有人操练。'],
+ i5:['明治街道','关灯以后　灯一灭就有人失踪。你打着灯笼，走在队尾。'],
+ i7:['第三驿站 · 夜','押送九相图　九个箱子还在，抬箱子的人却一个都没醒过来。'],
+ i8:['驿站外 · 晨','劫箱子　守了三天，押送的队伍终于来了。'],
+ i11:['铁路隧道','修铁路的山　工人说隧道里有人在哭。'],
+ b1:['五条家雪庭','守护摇篮　后半夜，院墙上多了一行脚印。'],
+ b4:['五条家回廊','天价悬赏　你接下了六眼的悬赏，护卫已在廊下等你。'],
+ b6:['城郊仓库','全城搜捕　术师们搜遍整条街，把你堵在仓库里。'],
+ b7:['公寓楼道','停电的楼道　楼道尽头，有东西贴着天花板往这边爬。'],
+ p2:['酒店楼梯口','诅咒师集团Q　你守在楼梯口，先撞上了闯进酒店的诅咒师。'],
+ p3:['高专结界内','伏击　回到结界里，五条悟刚刚收起无下限。'],
+ p12:['薨星宫入口','薨星宫　沿着石阶往下走，穿过古树下的入口。'],
+ p9:['冲绳海水浴场','海里的影子　救生员说，水底下有手。']
 };
 function naraPlace(c){
  const st=c?.st,id=st?.ev?.id;
  if(st?.sim)return Object.hasOwn(naraPlaces,c.battleScene)?c.battleScene:'';
  const chapter=st?.path?.[st.i];
+ if(chapter==='edo2'&&['d8','d9','d10','d11','d13'].includes(id))return id;
+ if(chapter==='edo3'&&['d14','d17','d18'].includes(id))return id;
+ if(chapter==='birth'&&['b1','b4','b6','b7'].includes(id))return id;
+ if(chapter==='plasma')return id==='p13'?'p3':id==='p14'?'p12':['p2','p3','p9','p12'].includes(id)?id:'';
+ if(chapter==='meiji1')return id==='i2'?'i1':['i1','i3','i5'].includes(id)?id:'';
+ if(chapter==='meiji2'&&['i7','i8','i11'].includes(id))return id;
+ if(chapter==='edo1'&&['d1','d3','d4','d5','d6','mw1'].includes(id))return id;
+ if(chapter==='heian2'&&['e8','e9','e12'].includes(id))return id;
+ if(chapter==='heian3'&&['e15','e16','e19'].includes(id))return id;
+ if(chapter==='heian1')return id==='e5'?'e4':['e1','e2','e4','e7'].includes(id)?id:'';
  if(chapter==='nara1'&&['n1','n2','n3','n5'].includes(id))return id;
  if(chapter==='nara2')return id==='n8'?'southGate':['n11','n12'].includes(id)?id:'';
  return '';
