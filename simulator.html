@@ -65,6 +65,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #stage.fight #hud .hp{background:#3a2223}
 #stage.fight #hud .hp i{background:linear-gradient(90deg,#b9221b,#fd5139)}
 #stage.fight #hud .ce i{background:linear-gradient(90deg,#315ba5,#6de4f3)}
+#stage.fight #hud .ce small i{background:#FFB020}#stage.fight #hud .ce small .dom{background:#fff}
 #stage.fight .mapline{background:#101114ee;border-color:#a39680}
 #stage.fight .map-unit b{color:#171514;background:#ece4d1}
 #stage.fight .map-unit span,#stage.fight .map-hint{color:#f4eedd}
@@ -517,6 +518,10 @@ dd.sm{font-size:15px}dd.xs{font-size:13px}
 @keyframes lock{0%{transform:scale(1.35)}}
 .lock{animation:lock .25s;transform-origin:0 50%}
 @media(max-width:379px){#name{font-size:15px}dd.sm{font-size:14px}dd.xs{font-size:12px}}
+/* 手机上挑开局天赋：转盘先缩成顶上一条，十几个天赋连说明一屏看全 */
+@media(max-width:599px){:root:has(#pick.boons:not([hidden])){--h:86px;--d:300px}:root:has(#pick.boons:not([hidden])) :is(#b-art,#town){display:none}:root:has(#pick.boons:not([hidden])) #say{padding-top:4px}:root:has(#pick.boons:not([hidden])) #tell{display:none}#pick.boons{gap:4px;margin-top:4px}#pick.boons button,#pick.boons .wide{margin:0;padding:3px 8px 4px}#pick.boons b,#pick.boons .wide b{font-size:15px;line-height:19px}#pick.boons small,#pick.boons .wide small{font-size:11px;line-height:14px}#pick.boons button:last-child:nth-child(odd){grid-column:1/-1}
+/* 自己挑的时候转盘不转，先让出地方给选项 */
+:root:has(#pick:not([hidden],.moves,.boons)){--h:clamp(140px,var(--vh)*24,200px);--d:min(100vw - 8px,340px)}#pick:not(.moves,.boons){gap:6px;margin-top:6px}#pick:not(.moves,.boons) button{padding:5px 11px 6px}#pick:not(.moves,.boons) b{font-size:17px;line-height:23px}#pick:not(.moves,.boons) small{line-height:17px}#pick.dense{gap:5px 6px}#pick.dense button{padding:4px 9px 5px}#pick.dense b{font-size:15.5px;line-height:20px}#pick.dense small{font-size:12px;line-height:15px}}
 @media(min-width:600px){.deck{grid-template-columns:repeat(4,1fr)}#card{grid-template-columns:1fr clamp(168px,100% - 232px,270px);gap:0 32px;padding-top:18px}.rows div{min-height:51px}dd,#f-skill,#f-foe,#f-gear,#f-toys,#f-belly{font-size:20px;line-height:50px}dd.sm{font-size:19px}dd.xs{font-size:17px}dt,#know>span,#theirs>span{font-size:15px}.rows div,#know,#theirs,#kit,#toys,#belly{grid-template-columns:44px 1fr}#hit{--f:38px;height:48px;line-height:48px}#tell{font-size:16px;line-height:25px}}
 </style>
 <section id="card" aria-label="属性面板">
@@ -16803,6 +16808,129 @@ const Picker = (() => {
 })();
 </script>
 <script>
+/* handy.js */
+// 手机上打仗的排法：棋盘、对手下一步、行动点和招式全放在一屏里，招多了就在底下那一格里面滑
+// 屏幕宽到 920 还是左右两栏，不走这里。横过来拿的时候棋盘在左，招式在右
+// 根上的两个记号：handy 是棋盘按手机的尺寸摆，duel 是整页锁成一屏，打完就松开
+globalThis.Handy = (() => {
+  // 只跑规则的地方没有页面，屏幕和根节点等真用到了再拿
+  let small, root; const $ = id => document.getElementById(id), look = () => { root ||= document.documentElement; return (small ||= matchMedia('(max-width:919px)')).matches; };
+  const css = `
+:root.handy{--side:max(222px,min(100vw - 80px,var(--vh)*100 - 72px - 303px - var(--extra,0px)));--stw:100vw}
+.handy #stage.fight{height:calc(72px + var(--side))!important;min-height:0!important;position:relative!important;top:auto;z-index:1}
+.handy #stage.fight #hud>div{height:44px;width:calc(50% - 14px);padding:2px 17px 0 8px;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%)}
+.handy #stage.fight #hud>#g-foe{padding:2px 8px 0 17px;clip-path:polygon(0 0,100% 0,100% 100%,11px 100%)}
+.handy #hud p{font-size:13px;line-height:16px}.handy #hud p span{font-size:13px}
+.handy .fight .hp{height:8px;margin-top:1px}.handy .fight .ce{height:13px;gap:5px}.handy .fight .ce u{font-size:11px;line-height:13px}
+.handy #g-n{font-size:16px;line-height:18px;padding-top:4px}.handy #g-n::after{font-size:11px;line-height:12px}
+.handy #stage .square .unit-tag{padding:0 1px 2px;font-size:clamp(9.5px,2.9cqw,12px);letter-spacing:-.3px}.handy #cast{inset:46px 0 8px}.handy .fight #when{display:none!important}.handy #menu{z-index:9}
+.handy #stage.bout #wheel{top:50px;--d:calc(var(--side) + 12px)}
+.handy #stage.fight .mapline{top:calc(44px - var(--board-top))!important;bottom:auto!important;left:calc(3px - var(--board-left))!important;width:calc(var(--stw) - 6px)!important;height:21px;min-height:0!important;padding:0 5px!important;gap:7px!important;background:#0b0c10e0!important;border:0!important;font-size:11.5px!important}
+.handy #stage .mapline [data-fold]{display:none}.handy #stage .mapline :is(.map-unit,.map-hint,strong){max-width:none!important;font-size:11.5px!important}
+.handy #stage .mapline strong{min-width:0}.handy #stage .mapline [data-cancelspawn]{min-height:21px;padding:0 10px;color:#ffd9a0;border-left:1px solid #a38d72}
+.handy .fight #turns{inset:71px auto 6px 3px;width:32px;height:auto;flex-direction:column;justify-content:flex-start;gap:3px}
+.handy .fight #turns li{width:23px;height:23px}.handy .fight #turns .on{width:29px;height:29px}.handy .fight #turns .cut{width:18px;height:2px;margin:1px 0}
+.handy .fight :is(#b-menu,#b-art),.handy #side button,.handy.duel .pick~#say #go{position:absolute;inset:auto 3px auto auto;width:34px;min-width:0;height:36px;margin:0;padding:0;display:grid;place-items:center;text-align:center;white-space:normal;border:1px solid #6a6152;border-radius:2px;background:#14120fdd;color:#efe6d3;font:700 12px/14px "PingFang SC","Noto Sans SC",system-ui,sans-serif;letter-spacing:0;-webkit-tap-highlight-color:transparent}
+.handy .fight #b-menu{top:71px}.handy .fight #b-art{top:231px;font-size:0;line-height:0}.handy .fight #b-art::after{content:"头像";font:700 12px/14px "PingFang SC","Noto Sans SC",system-ui,sans-serif}.handy .fight #b-art[hidden]{display:none}
+.handy .fight #b-menu.run{border-color:#ff7a70;color:#ff9a92}
+#side{display:none}.handy.duel .fight #side{display:block;position:absolute;z-index:3;top:151px;right:0;width:37px}
+.handy #side button{position:relative;inset:auto;margin:0 0 4px}.handy #side button[aria-pressed=true]{background:#a2e8ec;border-color:#a2e8ec;color:#071d21}
+.handy.duel .fight:not(.pick) #side{opacity:.35;pointer-events:none}
+.handy.duel .pick~#say #go{top:111px;right:3px;z-index:3;background:#3a1512;border-color:#c9503f;color:#fff1df}
+.handy.duel main{position:relative;display:flex;flex-direction:column;height:calc(var(--vh)*100);overflow:hidden}
+.handy.duel :is(#card,#more){display:none}.handy.duel #stage{flex:none}
+.handy.duel #say{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;max-width:none;margin:0;padding:3px 7px max(5px,env(safe-area-inset-bottom))}
+.handy.duel #say:has(#tell.open),.handy.duel .fight:not(.pick)~#say{padding-top:27px}
+.handy.duel #say>div:first-child{display:none}
+.handy.duel #say #tell{flex:none;display:flex;flex-direction:column;justify-content:flex-end;height:19px;min-height:0!important;margin:0;overflow:hidden;font-size:12.5px;line-height:19px}
+.handy.duel #tell p{flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.handy.duel #say #tell.open{position:absolute;z-index:8;left:7px;right:7px;bottom:calc(var(--vh)*100 - 72px - var(--side) + 3px);height:auto;max-height:calc(var(--side) + 6px);overflow:auto;overscroll-behavior:contain;justify-content:flex-start;padding:9px 12px 10px;background:#0b0b0ff5;border:1px solid #6b6252;border-left:3px solid #d9c08c;box-shadow:0 6px 26px #000d;font-size:14px;line-height:21px}
+.handy.duel #tell.open p{white-space:normal;overflow:visible}.handy.duel #tell.open p+p{margin-top:4px}.handy.duel #tell.open.card p:first-child{font-weight:700;color:var(--bone)}
+.handy.duel .fight:not(.pick)~#say #tell{position:absolute;z-index:6;left:0;width:var(--stw);top:calc(72px + var(--side));height:auto;min-height:112px!important;justify-content:flex-start;padding:8px 14px;background:linear-gradient(#000 84%,transparent);font-size:15px;line-height:23px}
+.handy.duel .fight:not(.pick)~#say #tell p{white-space:normal}
+.handy.duel .fight:not(.pick)~#say #go{position:absolute;z-index:7;inset:auto 8px max(8px,env(safe-area-inset-bottom)) 8px;width:auto;height:46px;background:#15161cf5;border:1px solid #8b8172;color:var(--bone);font-size:17px}
+.handy.duel .fight.bout~#say>div:first-child{display:block;position:absolute;z-index:7;left:14px;right:14px;top:calc(76px + var(--side))}
+.handy.duel .fight.bout~#say #tell{padding-top:70px;min-height:150px!important}
+.handy.duel .fight.bout~#say #go{background:var(--red);color:#000;border:0}
+.handy.duel #pick:not([hidden]){flex:1;min-width:0;min-height:0;margin:0;display:flex;flex-direction:column;gap:5px}
+.handy.duel #pick>*{flex:none}.handy.duel #pick>[data-all]{display:none}
+.handy.duel #pick>:is(.film,.recall-list){flex:1;min-height:0;overflow-y:auto}
+.handy.duel #pick.moves .reel{order:2;position:static;display:flex;flex-wrap:nowrap;overflow-x:auto;margin:0;padding:0;gap:3px;background:none}
+.handy.duel #pick.moves .reel button[role=tab]{flex:1 0 auto;min-width:42px;height:32px;padding:0 5px;font-size:14px;line-height:30px}
+.handy.duel #pick.moves .apbar{order:1;display:flex;flex-wrap:wrap;gap:5px 6px!important;padding:0!important;border:0;background:none}
+.handy.duel #pick.moves .apbar>strong{font-size:13px!important;line-height:32px;white-space:nowrap}
+.handy.duel #pick.moves .apbar>select{flex:0 1 96px;min-width:0;width:auto;height:32px;min-height:0!important;padding:0 3px;font-size:12.5px!important}
+.handy.duel #pick.moves .apbar:has(.unit-order:not([hidden]))>strong+span{display:none!important}.handy.duel #pick.moves .apbar>[data-endturn]{order:6;height:32px;min-height:0!important;padding:0 12px!important;font-size:14px}
+.handy.duel #pick.moves .apbar>:is([data-inspect],[data-region]),.handy.duel #pick.moves .apbar:not([data-tip])>div:first-of-type{display:none}
+.handy.duel.peering #pick.moves .apbar>[data-region]{display:block;flex:1 0 100%!important;line-height:16px}
+.handy.duel #pick.moves .apbar>.mks{order:7;flex:1 0 100%;flex-wrap:nowrap!important;gap:4px!important;overflow-x:auto;scrollbar-width:none;font-size:11px!important}
+.handy.duel #pick.moves .apbar>.mks>*{flex:none;padding:1px 6px!important;font-size:11px!important;line-height:16px;white-space:nowrap!important}
+.handy.duel #pick .adapt-line{order:8;padding:1px 6px;font-size:11.5px;line-height:17px;flex-wrap:nowrap}.handy.duel #pick .adapt-line b{display:inline;font:800 12.5px/17px var(--big);color:#ffd98a}.handy.duel #pick .adapt-line span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.handy.duel #pick .intent-sheet{order:-1;flex:1 0 100%;display:flex;align-items:stretch;gap:4px;padding:0;border:0}
+.handy.duel #pick .intent-sheet>button{flex:none;min-height:34px;padding:1px 7px;font-size:12px;line-height:15px;text-align:center;white-space:pre-line}
+.handy.duel #pick .intent-sheet>.intent-toggle.dire{background:#8d1b14;border-color:#ff7a66;color:#fff}
+.handy.duel #pick .intent-rail{flex:1;min-width:0;align-items:center;gap:4px;scrollbar-width:none;font-size:12px;color:#c9bdb2}
+.handy.duel #pick .intent-rail button{min-height:34px;max-width:156px;padding:1px 8px;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:17px}
+.handy.duel #pick .intent-rail b{display:inline;margin-right:5px;font:900 13px/17px var(--big);color:#ff9a82}.handy.duel #pick .intent-rail small{overflow:hidden;text-overflow:ellipsis;font-size:10.5px;line-height:14px}.handy.duel #pick .intent-rail small mark{background:none;color:#ff9a82;font-weight:700}
+.handy.duel #pick .intent-sheet output{display:none}
+.handy.duel #pick.moves .unit-order:not([hidden]){order:4;flex:0 1 auto;min-width:0;margin:0;gap:5px;font-size:0;flex-wrap:nowrap}.handy.duel #pick.moves .unit-order :is(button,select){height:32px;min-height:0;max-width:92px;padding:0 5px;font-size:12.5px}
+.handy.duel #pick.moves .deck{order:4;flex:1;min-height:0!important;overflow-y:auto;overscroll-behavior:contain;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:5px;padding-bottom:6px;scrollbar-width:none}
+.handy.duel #pick .deck::-webkit-scrollbar,.handy.duel #pick .intent-rail::-webkit-scrollbar,.handy.duel #pick .mks::-webkit-scrollbar{display:none}
+.handy.duel #pick .deck.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),#0006);mask-image:linear-gradient(#000 calc(100% - 26px),#0006)}
+.handy.duel #pick.moves .deck button[data-i]{height:72px!important;min-height:0;padding:3px 6px}
+.handy.duel #pick .deck [data-i] b{font-size:min(15px,calc((100cqi - var(--em,26px))/var(--n)));line-height:18px}.handy.duel #pick .deck [data-i] em{font-size:11px;line-height:18px}
+.handy.duel #pick .deck [data-i] i{font-size:16px;line-height:18px}.handy.duel #pick .deck [data-i] small{font-size:11px;line-height:15px}
+.handy.duel #pick .deck [data-i] .kn{margin:0;padding:0;border:0;font-size:10.5px;line-height:13px}
+.handy.duel #pick .deck [data-i]>div{font-size:min(11px,11cqi)!important;line-height:13px!important}
+.handy.duel #pick .deck>:is(.ground-note,label){grid-column:1/-1}.handy.duel #pick .deck>.ground-note{padding:2px 2px 0}
+.handy.duel #pick .pet-panel{display:grid;grid-template-columns:1fr auto;gap:4px 6px;padding:7px 8px}.handy.duel #pick .pet-panel button{container-type:normal}.handy.duel #pick .pet-panel>*{grid-column:1/-1}.handy.duel #pick .pet-panel p{margin:0}.handy.duel #pick .pet-title{grid-column:1}.handy.duel #pick .pet-title button,.handy.duel #pick .pet-panel button.auto-cast{flex:none;width:auto;height:30px;min-height:0;padding:0 9px;font-size:12.5px;line-height:28px;white-space:nowrap}.handy.duel #pick .pet-panel button.auto-cast{grid-area:1/2}.handy.duel #pick .pet-buttons button{min-height:0;padding:6px 9px}
+@media(max-width:919px) and (orientation:landscape){
+:root.handy{--side:max(190px,min(var(--vh)*100 - 76px,54vw - 80px));--stw:calc(var(--side) + 80px)}
+.handy.duel main{flex-direction:row}.handy.duel #stage.fight{width:var(--stw);height:calc(var(--vh)*100)!important}
+.handy.duel #say{height:100%}.handy.duel .pick~#say #go{inset:111px auto auto calc(var(--stw) - 37px)}
+.handy.duel #say #tell.open{left:calc(var(--stw) + 7px);top:5px;bottom:auto;max-height:calc(100% - 10px)}
+.handy.duel .fight:not(.pick)~#say #tell{left:var(--stw);right:0;width:auto;top:0}.handy.duel .fight:not(.pick)~#say #go{left:calc(var(--stw) + 8px)}
+.handy.duel .fight.bout~#say>div:first-child{left:calc(var(--stw) + 14px);top:6px}
+}`;
+  let made = 0;
+  function build() {
+    if (made) return; made = 1; const st = document.createElement('style'); st.textContent = css; document.head.append(st);
+    // 右边那一排小按钮，点了等于点原来的那几个
+    const box = document.createElement('div'); box.id = 'side'; box.innerHTML = '<button type="button" data-to="[data-inspect]" aria-pressed="false">看<br>范围</button><button type="button" data-to="[data-all]">替我<br>打完</button>'; $('stage').append(box);
+    box.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); $('pick').querySelector(b.dataset.to)?.click(); };
+    // 一行放不下的话点一下就展开，看完点哪里都收起来
+    $('tell').addEventListener('click', e => { if (!root.classList.contains('duel')) return; e.stopPropagation(); $('tell').classList.toggle('open'); $('tell').classList.remove('card'); });
+    addEventListener('click', e => { const t = $('tell'); if (!t.classList.contains('open') || t.contains(e.target) || peek.at > performance.now() - 450) return; t.classList.remove('open', 'card'); if ($('stage').contains(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true);
+    small.addEventListener('change', () => stance(last[0]));
+  }
+  // 打仗的时候换成手机这一套。打完了整页松开，照样能往下翻
+  let last = [false];
+  function stance(arena) {
+    last = [arena]; const on = look() && !!arena, c = $('stage').classList; if (on) build(); else if (rows) { rows = 0; root.style.removeProperty('--extra'); }
+    const duel = on && (c.contains('pick') || c.contains('play') || c.contains('bout')); if (duel && !root.classList.contains('duel')) scrollTo(0, 0);
+    root.classList.toggle('handy', on); root.classList.toggle('duel', duel); if (!duel) $('tell').classList.remove('open', 'card');
+  }
+  const rect = (w, h) => { const side = Math.max(6, Math.floor((Math.min(w - 78, h - 71) - 15) / 6)) * 6 + 15; return { side, left: Math.floor((w - side) / 2), top: 44 + Math.max(0, Math.floor((h - 70 - side) / 2)) }; };
+  // 每次重铺招式以后收拾一下：地形说明和领域投多少咒力挪到招式后面，底下还有就淡出去
+  const edge = d => d.classList.toggle('more', d.scrollHeight - d.scrollTop - d.clientHeight > 10);
+  let was = '', rows = 0;
+  // 操控谁那一格平时并在行动点那一行，重铺之前先挪出来，不然会跟着行动点一起被清掉
+  function loose() { const o = $('pick').querySelector('.apbar .unit-order'); if (o) $('pick').querySelector('.deck')?.before(o); }
+  function tidy(D) {
+    if (!root?.classList.contains('duel')) return; const pick = $('pick'), d = pick.querySelector('.deck'), bar = pick.querySelector('.apbar');
+    root.classList.toggle('peering', !!D.inspect); const z = $('side')?.firstElementChild; if (z) { z.setAttribute('aria-pressed', !!D.inspect); z.innerHTML = D.inspect ? '不看<br>了' : '看<br>范围'; }
+    if (bar) { const n = bar.querySelectorAll(':scope>.mks,:scope>.adapt-line').length; if (n > rows) { rows = n; root.style.setProperty('--extra', n * 23 + 'px'); } }
+    const who = pick.querySelector('.unit-order'); if (who && bar) bar.append(who);
+    if (!d) return; if (bar) for (const e of bar.querySelectorAll(':scope>.ground-note,:scope>label')) d.append(e);
+    const tab = pick.querySelector('[role=tab][aria-selected=true]')?.dataset.tab + '|' + D.mover; if (tab !== was) { was = tab; d.scrollTop = 0; } d.onscroll = () => edge(d); requestAnimationFrame(() => edge(d));
+  }
+  // 按住招式看说明：浮在棋盘下半截，松手也不收，点别处才收
+  function peek() { if (!root?.classList.contains('duel')) return; peek.at = performance.now(); const t = $('tell'); t.classList.add('open', 'card'); t.scrollTop = 0; }
+  peek.at = -1e9;
+  return { get on() { return !!root?.classList.contains('handy'); }, get duel() { return !!root?.classList.contains('duel'); }, stance, rect, tidy, loose, peek };
+})();
+</script>
+<script>
 /* ui.js */
 {
 const $ = id => document.getElementById(id);
@@ -17206,13 +17334,14 @@ function intentPanel(f,bar){
   #stage .enemy-trace{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;overflow:visible}
   #stage .squares:has(.own-zone) .enemy-trace{opacity:.14}
   #stage .squares:has(.enemy-trace) .land.red{display:none}
-  </style><button type="button" class="intent-toggle" aria-pressed="${battleHints}">敌情 · ${battleHints?'开':'关'}</button><div class="intent-rail"></div><output aria-live="polite"></output>`;
+  </style><button type="button" class="intent-toggle" aria-pressed="${battleHints}">${globalThis.Handy?.duel?'敌情\n'+(battleHints?'':'关'):'敌情 · '+(battleHints?'开':'关')}</button><div class="intent-rail"></div><output aria-live="polite"></output>`;
   bar.append(panel);
   const toggle=panel.querySelector('button'),rail=panel.querySelector('.intent-rail'),note=panel.querySelector('output');
   toggle.onclick=e=>{e.stopPropagation();battleHints=!battleHints;try{localStorage.setItem('duels12-intents',battleHints?'on':'off')}catch{}deck()};
   if(!battleHints){rail.textContent='开启查看整轮行动';return}
   if(!predictedTurns.has(now.step))predictedTurns.set(now.step,{list:forecastRound(kit(now.c),f),at:0});
-  const state=predictedTurns.get(now.step),list=state.list;
+  const state=predictedTurns.get(now.step),list=state.list,tight=!!globalThis.Handy?.duel;
+  if(tight){const all=sum(list.map(a=>a.hurt||0));toggle.textContent='敌情\n'+(all?'−'+all:'不疼');toggle.classList.toggle('dire',all>=f.hp)}
   if(!list.length){rail.textContent='本轮没有后续敌方行动';return}
   const point=j=>[50+100*(j%6),50+100*Math.floor(j/6)];
   const select=i=>{
@@ -17243,24 +17372,24 @@ function intentPanel(f,bar){
   };
   list.forEach((a,i)=>{
     const b=document.createElement('button');b.type='button';
-    b.innerHTML='<b>'+(i+1)+'</b>'+esc(a.n)+'<small>'+esc(a.nm)+(a.to?' → '+esc(a.to):'')+'</small>';
+    b.innerHTML='<b>'+(i+1)+'</b>'+esc(a.n)+'<small>'+(tight?[a.hurt?'<mark>−'+a.hurt+'</mark>':'',f.foes.filter(u=>u.hp>0).length>1?esc(a.nm):'',a.to&&a.to!=='你'?'打'+esc(a.to):'',a.range?esc(a.range):a.tied?'走不动':''].filter(Boolean).join(' '):esc(a.nm)+(a.to?' → '+esc(a.to):''))+'</small>';
     b.onclick=e=>{e.stopPropagation();if(!grid){deck.fold=false;state.at=i;deck();return}select(i)};
     rail.append(b);
   });
   if(grid&&deck.mover==='me'&&list.some(a=>a.hurt)&&!f.apCharge){
     const help=document.createElement('button');
-    help.type='button';help.textContent='帮我躲';help.style.cssText='grid-column:1;grid-row:2;color:#94eed3;border-color:#468778';
+    help.type='button';help.textContent=tight?'帮我\n躲':'帮我躲';help.style.cssText='grid-column:1;grid-row:2;color:#94eed3;border-color:#468778';
     note.style.gridColumn='2';panel.append(help);
     help.onclick=e=>{
       e.stopPropagation();
       if(!('safe' in state))state.safe=saferStep(kit(now.c),f,list);
       const a=state.safe;
-      if(!a){note.textContent='当前没有预计能减少直伤的免费走位。';return}
+      if(!a){note.textContent='当前没有预计能减少直伤的免费走位。';if(tight)say([{t:'这一轮不花行动点躲不掉。'}]);return}
       const tile=grid.querySelectorAll('.square')[a.cell];
       if(!tile?.dataset.step)return;
       tile.style.boxShadow='inset 0 0 0 3px #74ffcf';
       if(!tile.querySelector('.dodge-hint'))tile.insertAdjacentHTML('beforeend','<b class="dodge-hint" style="position:absolute;bottom:2px;left:2px;background:#97f5d4;color:#102621;padding:1px 4px">避</b>');
-      note.textContent='点「避」免费移动，预计少受 '+a.saved+' 直伤。未计黑闪和轮末伤害。';
+      note.textContent='点「避」免费移动，预计少受 '+a.saved+' 直伤。未计黑闪和轮末伤害。';if(tight)say([{t:'点棋盘上的「避」，能少挨 '+a.saved+'。'}]);
     };
   }
   select(state.at);
@@ -17485,7 +17614,8 @@ function fieldBoard(f) {
   #pick.moves .pet-panel{grid-column:1/-1;border:1px solid #427567;border-radius:10px;background:linear-gradient(135deg,#152e30,#111720);padding:10px;color:#c5dfdc;scroll-margin:105px 0 16px}
   #pick.moves .pet-title{display:flex;gap:6px;align-items:center;justify-content:space-between}
   #pick.moves .pet-title b{font:700 16px system-ui;color:#98f1d2}
-  #pick.moves .pet-title button{width:auto;font-size:13px;padding:7px;border:1px solid #478e80;background:#142326;color:#cff8eb}
+  #pick.moves .pet-panel button{container-type:normal}
+  #pick.moves .pet-title button{width:auto;white-space:nowrap;font-size:13px;padding:7px;border:1px solid #478e80;background:#142326;color:#cff8eb}
   #stage .square.ox-move>span{font:700 19px system-ui;color:#9de9fc;pointer-events:none}
   #stage .square.ox-move.lined{background:#ad7b283b;box-shadow:inset 0 0 0 1px #e7bc6c99}
   #stage .square.ox-move.lined>span{font-size:clamp(11px,3.2cqw,17px);color:#ffe0a3;text-shadow:0 1px 3px #000}
@@ -17585,6 +17715,7 @@ function fieldBoard(f) {
 }
 
 function deck() {
+  globalThis.Handy?.loose(); queueMicrotask(() => globalThis.Handy?.tidy(deck));
   delete deck.intent;
   deck.sure = '';
   if(now.c.st.fight.chooseRecall){
@@ -17625,7 +17756,7 @@ function deck() {
     bar = document.createElement('div'); bar.className = 'apbar'; d.before(bar);
     bar.style.cssText = 'display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:8px 0;color:#EEE;font-size:13px';
   }
-  const left = apLeft(f), max = f.apMax || 6;
+  const left = apLeft(f), max = f.apMax || 6; if (f.apCharge || deck.ritual) bar.dataset.tip = 1; else delete bar.dataset.tip;
   bar.innerHTML = '<strong style="color:#E4D5FF">行动 ' + left + '/' + max + '</strong><span aria-hidden="true" style="display:flex;gap:3px">' +
     Array.from({length:max}, (_,i) => '<i style="width:7px;height:13px;transform:skew(-12deg);background:' + (i < left ? '#edd09b' : '#514744') + '"></i>').join('') +
     '</span><select aria-label="追加施法" style="background:#201E2C;color:#E4D5FF;border:1px solid #62567F;border-radius:4px;min-height:34px;font-size:13px">' +
@@ -17636,7 +17767,7 @@ function deck() {
     deck.ritual ? '攻击术式威力 +' + Math.round((AP_GAIN[deck.ritual]-1)*100) + '% · 紫色数字已含追加消耗' :
     '红格预警 · 点「看范围」试选招式，不消耗行动点') + '</div>' + (t => t ? '<div class="ground-note" style="flex-basis:100%;color:#cfcbd8;font-size:12px;line-height:1.55">' + t + '</div>' : '')(GROUND.note(f));
   if (hasArt(now.c,'infinity')) {
-    const n = f.mk?.infinity || 0, badge = document.createElement('div');
+    const n = f.mk?.infinity || 0, badge = document.createElement('div'); badge.className = 'mks';
     badge.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;flex-basis:100%;align-items:center;font-size:12px;color:#ddd';
     const chip = (label,color) => {
       const el = document.createElement('span');
@@ -18087,7 +18218,7 @@ function kokusen() { const r = $('rays'), g = $('stage'); r.setAttribute('class'
 // 打起来的时候，舞台顶上是两边的血量和咒力，转盘往下让一让
 function set(p) {
   if(p==='play' && phase!=='play' && arena && innerWidth<920 && $('stage').getBoundingClientRect().top < -30) $('stage').scrollIntoView({block:'start',behavior:'instant'});
-  phase = p; $('luck').hidden = true; const bout = now.step?.key === 'bout' && ['ready', 'spin', 'done'].includes(p) || p === 'done' && last === 'bout'; const crowd = ['team', 'mob', 'third'].filter(k => $('stage').classList.contains(k)); $('stage').className = [p, ...(arena ? ['fight', ...crowd] : [])].join(' ') + (deep ? ' inside' : '') + (naming ? ' naming' : '') + (bout ? ' bout' : ''); $('pick').hidden = p !== 'pick' && !((p === 'play' || bout) && $('pick').className === 'moves'); const h = document.documentElement.classList; h.toggle('choosing', p === 'pick'); if (p !== 'pick' && p !== 'play' && !bout) h.remove('brawl'); }
+  phase = p; $('luck').hidden = true; const bout = now.step?.key === 'bout' && ['ready', 'spin', 'done'].includes(p) || p === 'done' && last === 'bout'; const crowd = ['team', 'mob', 'third'].filter(k => $('stage').classList.contains(k)); $('stage').className = [p, ...(arena ? ['fight', ...crowd] : [])].join(' ') + (deep ? ' inside' : '') + (naming ? ' naming' : '') + (bout ? ' bout' : ''); $('pick').hidden = p !== 'pick' && !((p === 'play' || bout) && $('pick').className === 'moves'); const h = document.documentElement.classList; h.toggle('choosing', p === 'pick'); if (p !== 'pick' && p !== 'play' && !bout) h.remove('brawl'); globalThis.Handy?.stance(arena); }
 function word(t, tier) { const h = $('hit'); h.textContent = t; h.style.setProperty('--n', Math.max(4, [...t].reduce((n, x) => n + (x < '\u2000' ? .58 : 1), .15))); h.style.color = tier === undefined ? '' : tint(tier); }
 function big(top, text, tier, low) { const [a, b, i] = $('grade').children; a.textContent = top; b.textContent = text; b.style.color = tint(tier); b.style.setProperty('--n', Math.max(3, [...text].length)); i.textContent = low; b.replaceWith(b); }
 // 每个时间节点的天色和天际线
@@ -18155,7 +18286,7 @@ function panel() {
   $('town').hidden = !!f;
   if(f)nightStreet();
   $('facts').hidden = on; $('duel').hidden = !on; $('know').hidden = f; $('theirs').hidden = !f; if (f) $('kit').hidden = $('toys').hidden = $('belly').hidden = true;
-  if (f !== arena) { arena = f; $('stage').classList.toggle('fight', f); if (!f) { gauge.was = null; field.key = ''; $('stage').classList.remove('team', 'mob', 'third'); document.documentElement.classList.remove('crowd'); draw(); realm(1); } }
+  if (f !== arena) { arena = f; $('stage').classList.toggle('fight', f); if (!f) { gauge.was = null; field.key = ''; $('stage').classList.remove('team', 'mob', 'third'); document.documentElement.classList.remove('crowd'); draw(); realm(1); } globalThis.Handy?.stance(arena); }
   gauge(); anvil();
 }
 // 锻造的时候，手上这件的每一项都写在面板最上面，转到哪一项哪一项就亮着
@@ -18568,7 +18699,7 @@ function unitPage(i, pal) {
 const TURN = { me: '#F6F2E6', p: '#58C98A', f: '#FF5A4D', w: '#C9CBD6' };
 function turns(f, v) {
   const box = $('turns'), name = s => s === 'me' ? '你' : s[0] === 'p' ? (f.pals[+s.slice(1)]?.nm || '友') : s[0] === 'f' ? f.foes[parseInt(s.slice(1))]?.nm.replace(/^.*的(?=.{2,})/, '').replace(/^两面|^十影|^原身|^第六天/, '') || '敌' : '魔', chip = (s, k) => { const n = name(s); return `<li class="${k}" style="--c:${TURN[s[0] === 'm' ? 'me' : s[0] === 'x' ? 'w' : s[0]]}">${esc([...n][0])}</li>`; };
-  const alive = s => s[0] === 'f' ? v.foes[parseInt(s.slice(1))]?.hp > 0 : s[0] === 'p' ? v.pals[+s.slice(1)]?.hp > 0 && !v.pals[+s.slice(1)].off : true, q = (v.q || []).filter(alive), nx = phase === 'pick' ? lineup(cloneF(f)).filter(alive) : [], room = Math.floor((box.clientWidth - 8) / 25), A = q.slice(0, room), h = A.map((s, i) => chip(s, i ? '' : 'on')).join('') + (nx.length && A.length + 1 < room ? '<li class="cut"></li>' + nx.slice(0, room - A.length - 1).map(s => chip(s, 'later')).join('') : '');
+  const alive = s => s[0] === 'f' ? v.foes[parseInt(s.slice(1))]?.hp > 0 : s[0] === 'p' ? v.pals[+s.slice(1)]?.hp > 0 && !v.pals[+s.slice(1)].off : true, q = (v.q || []).filter(alive), nx = phase === 'pick' ? lineup(cloneF(f)).filter(alive) : [], room = Math.floor(globalThis.Handy?.on ? (box.clientHeight - 6) / 26 : (box.clientWidth - 8) / 25), A = q.slice(0, room), h = A.map((s, i) => chip(s, i ? '' : 'on')).join('') + (nx.length && A.length + 1 < room ? '<li class="cut"></li>' + nx.slice(0, room - A.length - 1).map(s => chip(s, 'later')).join('') : '');
   if (box.dataset.h !== h) { box.dataset.h = h; box.innerHTML = h; }
 }
 function gauge(pop) {
@@ -18901,6 +19032,7 @@ function show() {
 /* ---------- 背景 ---------- */
 // 夜雨路口。路面按棋盘绘制，放在领域和招式特效下层，仅在尺寸改变时重绘。
 function boardRect(w,h,foot){
+  if(globalThis.Handy?.on)return Handy.rect(w,h);
   const lead=foot===60?78:62,avail=h-lead-57-foot-9;
   const tile=Math.max(1,Math.floor((Math.min(w-40,avail)-15)/6));
   const side=tile*6+15;
@@ -19030,10 +19162,10 @@ function nightStreet(){
   if(gate&&!draw)Parts.place(scene)?.then(ok=>{if(ok&&arena)nightStreet()});
   stage.classList.toggle('south-gate',gate);
   const w=stage.clientWidth,h=stage.clientHeight,d=Math.min(2,devicePixelRatio||1);
-  const foot=innerWidth>=920?60:46;
-  const key=[w,h,d,foot,scene,!!draw].join();
+  const foot=innerWidth>=920?60:46,handy=!!globalThis.Handy?.on;
+  const key=[w,h,d,foot,scene,!!draw,handy].join();
   if(!w||h<160||road.dataset.size===key)return;
-  const extra=gate?Math.min(108,Math.max(40,Math.floor((h-330)*.30))):0;
+  const extra=gate&&!handy?Math.min(108,Math.max(40,Math.floor((h-330)*.30))):0;
   const {side,left,top:baseTop}=boardRect(w,h-extra,foot),top=baseTop+extra;
   stage.style.setProperty('--board-left',left+'px');
   stage.style.setProperty('--board-top',top+'px');
@@ -19041,7 +19173,7 @@ function nightStreet(){
   road.dataset.size=key;road.width=Math.round(w*d);road.height=Math.round(h*d);
   const g=road.getContext('2d'),sx=(side+3)/6,sy=sx;
   g.scale(d,d);
-  if(draw){draw(g,w,h,left-1.5,top+21.5,side+3,foot===60?78:62,scene);return}
+  if(draw){draw(g,w,h,left-1.5,top+21.5,side+3,handy?44:foot===60?78:62,scene);return}
   g.fillStyle='#101b25';g.fillRect(0,0,w,h);
   g.save();g.translate(left-1.5,top+21.5);g.scale(sx,sy);
   let seed=371;
@@ -19281,7 +19413,7 @@ $('pick').onclick = e => {
 $('pick').onpointerdown = e => {
   held = 0; clearTimeout(hold); const b = e.target.closest('.deck [data-i]'); if (!b || phase !== 'pick') return;
   hold = setTimeout(() => { const raw = now.step.pick[b.dataset.i], extra = raw.ap?.boost ? deck.ritual||0 : 0;
-    const o = extra ? {...raw,n:raw.chantBlue&&extra>=2?'苍·最大输出':raw.n,val:raw.ap.values[extra],tip:raw.tip.replace(/^行动点 \d+/, '行动点 '+(raw.ap.cost+extra)+' · '+AP_RITUAL[extra])} : raw; held = 1; b.classList.add('peek'); say([{ t: o.n + (o.val ? `，数值${o.val}` : '') + (o.cost ? `，要${o.cost}咒力` : '') + (o.off ? `，现在${o.off}` : '') + '。' }, o.trick && { t: o.trick + '。', k: 'up' }, o.next && { t: '往上练，' + o.next + '。', k: 'flag' }, { t: [o.volt, o.tip].filter(Boolean).join('。') + '。' }].filter(Boolean)); }, 320);
+    const o = extra ? {...raw,n:raw.chantBlue&&extra>=2?'苍·最大输出':raw.n,val:raw.ap.values[extra],tip:raw.tip.replace(/^行动点 \d+/, '行动点 '+(raw.ap.cost+extra)+' · '+AP_RITUAL[extra])} : raw; held = 1; b.classList.add('peek'); say([{ t: o.n + (o.val ? `，数值${o.val}` : '') + (o.cost ? `，要${o.cost}咒力` : '') + (o.off ? `，现在${o.off}` : '') + '。' }, o.trick && { t: o.trick + '。', k: 'up' }, o.next && { t: '往上练，' + o.next + '。', k: 'flag' }, { t: [o.volt, o.tip].filter(Boolean).join('。') + '。' }].filter(Boolean)); globalThis.Handy?.peek(); }, 320);
 };
 $('pick').onpointerup = $('pick').onpointercancel = $('pick').onpointerleave = () => { clearTimeout(hold); $('pick').querySelector('.peek')?.classList.remove('peek'); };
 $('pick').oncontextmenu = e => { if (e.target.closest('.deck')) e.preventDefault(); };

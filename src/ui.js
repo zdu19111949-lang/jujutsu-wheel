@@ -399,13 +399,14 @@ function intentPanel(f,bar){
   #stage .enemy-trace{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;overflow:visible}
   #stage .squares:has(.own-zone) .enemy-trace{opacity:.14}
   #stage .squares:has(.enemy-trace) .land.red{display:none}
-  </style><button type="button" class="intent-toggle" aria-pressed="${battleHints}">敌情 · ${battleHints?'开':'关'}</button><div class="intent-rail"></div><output aria-live="polite"></output>`;
+  </style><button type="button" class="intent-toggle" aria-pressed="${battleHints}">${globalThis.Handy?.duel?'敌情\n'+(battleHints?'':'关'):'敌情 · '+(battleHints?'开':'关')}</button><div class="intent-rail"></div><output aria-live="polite"></output>`;
   bar.append(panel);
   const toggle=panel.querySelector('button'),rail=panel.querySelector('.intent-rail'),note=panel.querySelector('output');
   toggle.onclick=e=>{e.stopPropagation();battleHints=!battleHints;try{localStorage.setItem('duels12-intents',battleHints?'on':'off')}catch{}deck()};
   if(!battleHints){rail.textContent='开启查看整轮行动';return}
   if(!predictedTurns.has(now.step))predictedTurns.set(now.step,{list:forecastRound(kit(now.c),f),at:0});
-  const state=predictedTurns.get(now.step),list=state.list;
+  const state=predictedTurns.get(now.step),list=state.list,tight=!!globalThis.Handy?.duel;
+  if(tight){const all=sum(list.map(a=>a.hurt||0));toggle.textContent='敌情\n'+(all?'−'+all:'不疼');toggle.classList.toggle('dire',all>=f.hp)}
   if(!list.length){rail.textContent='本轮没有后续敌方行动';return}
   const point=j=>[50+100*(j%6),50+100*Math.floor(j/6)];
   const select=i=>{
@@ -436,24 +437,24 @@ function intentPanel(f,bar){
   };
   list.forEach((a,i)=>{
     const b=document.createElement('button');b.type='button';
-    b.innerHTML='<b>'+(i+1)+'</b>'+esc(a.n)+'<small>'+esc(a.nm)+(a.to?' → '+esc(a.to):'')+'</small>';
+    b.innerHTML='<b>'+(i+1)+'</b>'+esc(a.n)+'<small>'+(tight?[a.hurt?'<mark>−'+a.hurt+'</mark>':'',f.foes.filter(u=>u.hp>0).length>1?esc(a.nm):'',a.to&&a.to!=='你'?'打'+esc(a.to):'',a.range?esc(a.range):a.tied?'走不动':''].filter(Boolean).join(' '):esc(a.nm)+(a.to?' → '+esc(a.to):''))+'</small>';
     b.onclick=e=>{e.stopPropagation();if(!grid){deck.fold=false;state.at=i;deck();return}select(i)};
     rail.append(b);
   });
   if(grid&&deck.mover==='me'&&list.some(a=>a.hurt)&&!f.apCharge){
     const help=document.createElement('button');
-    help.type='button';help.textContent='帮我躲';help.style.cssText='grid-column:1;grid-row:2;color:#94eed3;border-color:#468778';
+    help.type='button';help.textContent=tight?'帮我\n躲':'帮我躲';help.style.cssText='grid-column:1;grid-row:2;color:#94eed3;border-color:#468778';
     note.style.gridColumn='2';panel.append(help);
     help.onclick=e=>{
       e.stopPropagation();
       if(!('safe' in state))state.safe=saferStep(kit(now.c),f,list);
       const a=state.safe;
-      if(!a){note.textContent='当前没有预计能减少直伤的免费走位。';return}
+      if(!a){note.textContent='当前没有预计能减少直伤的免费走位。';if(tight)say([{t:'这一轮不花行动点躲不掉。'}]);return}
       const tile=grid.querySelectorAll('.square')[a.cell];
       if(!tile?.dataset.step)return;
       tile.style.boxShadow='inset 0 0 0 3px #74ffcf';
       if(!tile.querySelector('.dodge-hint'))tile.insertAdjacentHTML('beforeend','<b class="dodge-hint" style="position:absolute;bottom:2px;left:2px;background:#97f5d4;color:#102621;padding:1px 4px">避</b>');
-      note.textContent='点「避」免费移动，预计少受 '+a.saved+' 直伤。未计黑闪和轮末伤害。';
+      note.textContent='点「避」免费移动，预计少受 '+a.saved+' 直伤。未计黑闪和轮末伤害。';if(tight)say([{t:'点棋盘上的「避」，能少挨 '+a.saved+'。'}]);
     };
   }
   select(state.at);
@@ -678,7 +679,8 @@ function fieldBoard(f) {
   #pick.moves .pet-panel{grid-column:1/-1;border:1px solid #427567;border-radius:10px;background:linear-gradient(135deg,#152e30,#111720);padding:10px;color:#c5dfdc;scroll-margin:105px 0 16px}
   #pick.moves .pet-title{display:flex;gap:6px;align-items:center;justify-content:space-between}
   #pick.moves .pet-title b{font:700 16px system-ui;color:#98f1d2}
-  #pick.moves .pet-title button{width:auto;font-size:13px;padding:7px;border:1px solid #478e80;background:#142326;color:#cff8eb}
+  #pick.moves .pet-panel button{container-type:normal}
+  #pick.moves .pet-title button{width:auto;white-space:nowrap;font-size:13px;padding:7px;border:1px solid #478e80;background:#142326;color:#cff8eb}
   #stage .square.ox-move>span{font:700 19px system-ui;color:#9de9fc;pointer-events:none}
   #stage .square.ox-move.lined{background:#ad7b283b;box-shadow:inset 0 0 0 1px #e7bc6c99}
   #stage .square.ox-move.lined>span{font-size:clamp(11px,3.2cqw,17px);color:#ffe0a3;text-shadow:0 1px 3px #000}
@@ -778,6 +780,7 @@ function fieldBoard(f) {
 }
 
 function deck() {
+  globalThis.Handy?.loose(); queueMicrotask(() => globalThis.Handy?.tidy(deck));
   delete deck.intent;
   deck.sure = '';
   if(now.c.st.fight.chooseRecall){
@@ -818,7 +821,7 @@ function deck() {
     bar = document.createElement('div'); bar.className = 'apbar'; d.before(bar);
     bar.style.cssText = 'display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:8px 0;color:#EEE;font-size:13px';
   }
-  const left = apLeft(f), max = f.apMax || 6;
+  const left = apLeft(f), max = f.apMax || 6; if (f.apCharge || deck.ritual) bar.dataset.tip = 1; else delete bar.dataset.tip;
   bar.innerHTML = '<strong style="color:#E4D5FF">行动 ' + left + '/' + max + '</strong><span aria-hidden="true" style="display:flex;gap:3px">' +
     Array.from({length:max}, (_,i) => '<i style="width:7px;height:13px;transform:skew(-12deg);background:' + (i < left ? '#edd09b' : '#514744') + '"></i>').join('') +
     '</span><select aria-label="追加施法" style="background:#201E2C;color:#E4D5FF;border:1px solid #62567F;border-radius:4px;min-height:34px;font-size:13px">' +
@@ -829,7 +832,7 @@ function deck() {
     deck.ritual ? '攻击术式威力 +' + Math.round((AP_GAIN[deck.ritual]-1)*100) + '% · 紫色数字已含追加消耗' :
     '红格预警 · 点「看范围」试选招式，不消耗行动点') + '</div>' + (t => t ? '<div class="ground-note" style="flex-basis:100%;color:#cfcbd8;font-size:12px;line-height:1.55">' + t + '</div>' : '')(GROUND.note(f));
   if (hasArt(now.c,'infinity')) {
-    const n = f.mk?.infinity || 0, badge = document.createElement('div');
+    const n = f.mk?.infinity || 0, badge = document.createElement('div'); badge.className = 'mks';
     badge.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;flex-basis:100%;align-items:center;font-size:12px;color:#ddd';
     const chip = (label,color) => {
       const el = document.createElement('span');
@@ -1279,7 +1282,7 @@ function kokusen() { const r = $('rays'), g = $('stage'); r.setAttribute('class'
 // 打起来的时候，舞台顶上是两边的血量和咒力，转盘往下让一让
 function set(p) {
   if(p==='play' && phase!=='play' && arena && innerWidth<920 && $('stage').getBoundingClientRect().top < -30) $('stage').scrollIntoView({block:'start',behavior:'instant'});
-  phase = p; $('luck').hidden = true; const bout = now.step?.key === 'bout' && ['ready', 'spin', 'done'].includes(p) || p === 'done' && last === 'bout'; const crowd = ['team', 'mob', 'third'].filter(k => $('stage').classList.contains(k)); $('stage').className = [p, ...(arena ? ['fight', ...crowd] : [])].join(' ') + (deep ? ' inside' : '') + (naming ? ' naming' : '') + (bout ? ' bout' : ''); $('pick').hidden = p !== 'pick' && !((p === 'play' || bout) && $('pick').className === 'moves'); const h = document.documentElement.classList; h.toggle('choosing', p === 'pick'); if (p !== 'pick' && p !== 'play' && !bout) h.remove('brawl'); }
+  phase = p; $('luck').hidden = true; const bout = now.step?.key === 'bout' && ['ready', 'spin', 'done'].includes(p) || p === 'done' && last === 'bout'; const crowd = ['team', 'mob', 'third'].filter(k => $('stage').classList.contains(k)); $('stage').className = [p, ...(arena ? ['fight', ...crowd] : [])].join(' ') + (deep ? ' inside' : '') + (naming ? ' naming' : '') + (bout ? ' bout' : ''); $('pick').hidden = p !== 'pick' && !((p === 'play' || bout) && $('pick').className === 'moves'); const h = document.documentElement.classList; h.toggle('choosing', p === 'pick'); if (p !== 'pick' && p !== 'play' && !bout) h.remove('brawl'); globalThis.Handy?.stance(arena); }
 function word(t, tier) { const h = $('hit'); h.textContent = t; h.style.setProperty('--n', Math.max(4, [...t].reduce((n, x) => n + (x < '\u2000' ? .58 : 1), .15))); h.style.color = tier === undefined ? '' : tint(tier); }
 function big(top, text, tier, low) { const [a, b, i] = $('grade').children; a.textContent = top; b.textContent = text; b.style.color = tint(tier); b.style.setProperty('--n', Math.max(3, [...text].length)); i.textContent = low; b.replaceWith(b); }
 // 每个时间节点的天色和天际线
@@ -1347,7 +1350,7 @@ function panel() {
   $('town').hidden = !!f;
   if(f)nightStreet();
   $('facts').hidden = on; $('duel').hidden = !on; $('know').hidden = f; $('theirs').hidden = !f; if (f) $('kit').hidden = $('toys').hidden = $('belly').hidden = true;
-  if (f !== arena) { arena = f; $('stage').classList.toggle('fight', f); if (!f) { gauge.was = null; field.key = ''; $('stage').classList.remove('team', 'mob', 'third'); document.documentElement.classList.remove('crowd'); draw(); realm(1); } }
+  if (f !== arena) { arena = f; $('stage').classList.toggle('fight', f); if (!f) { gauge.was = null; field.key = ''; $('stage').classList.remove('team', 'mob', 'third'); document.documentElement.classList.remove('crowd'); draw(); realm(1); } globalThis.Handy?.stance(arena); }
   gauge(); anvil();
 }
 // 锻造的时候，手上这件的每一项都写在面板最上面，转到哪一项哪一项就亮着
@@ -1760,7 +1763,7 @@ function unitPage(i, pal) {
 const TURN = { me: '#F6F2E6', p: '#58C98A', f: '#FF5A4D', w: '#C9CBD6' };
 function turns(f, v) {
   const box = $('turns'), name = s => s === 'me' ? '你' : s[0] === 'p' ? (f.pals[+s.slice(1)]?.nm || '友') : s[0] === 'f' ? f.foes[parseInt(s.slice(1))]?.nm.replace(/^.*的(?=.{2,})/, '').replace(/^两面|^十影|^原身|^第六天/, '') || '敌' : '魔', chip = (s, k) => { const n = name(s); return `<li class="${k}" style="--c:${TURN[s[0] === 'm' ? 'me' : s[0] === 'x' ? 'w' : s[0]]}">${esc([...n][0])}</li>`; };
-  const alive = s => s[0] === 'f' ? v.foes[parseInt(s.slice(1))]?.hp > 0 : s[0] === 'p' ? v.pals[+s.slice(1)]?.hp > 0 && !v.pals[+s.slice(1)].off : true, q = (v.q || []).filter(alive), nx = phase === 'pick' ? lineup(cloneF(f)).filter(alive) : [], room = Math.floor((box.clientWidth - 8) / 25), A = q.slice(0, room), h = A.map((s, i) => chip(s, i ? '' : 'on')).join('') + (nx.length && A.length + 1 < room ? '<li class="cut"></li>' + nx.slice(0, room - A.length - 1).map(s => chip(s, 'later')).join('') : '');
+  const alive = s => s[0] === 'f' ? v.foes[parseInt(s.slice(1))]?.hp > 0 : s[0] === 'p' ? v.pals[+s.slice(1)]?.hp > 0 && !v.pals[+s.slice(1)].off : true, q = (v.q || []).filter(alive), nx = phase === 'pick' ? lineup(cloneF(f)).filter(alive) : [], room = Math.floor(globalThis.Handy?.on ? (box.clientHeight - 6) / 26 : (box.clientWidth - 8) / 25), A = q.slice(0, room), h = A.map((s, i) => chip(s, i ? '' : 'on')).join('') + (nx.length && A.length + 1 < room ? '<li class="cut"></li>' + nx.slice(0, room - A.length - 1).map(s => chip(s, 'later')).join('') : '');
   if (box.dataset.h !== h) { box.dataset.h = h; box.innerHTML = h; }
 }
 function gauge(pop) {
@@ -2092,6 +2095,7 @@ function show() {
 /* ---------- 背景 ---------- */
 // 夜雨路口。路面按棋盘绘制，放在领域和招式特效下层，仅在尺寸改变时重绘。
 function boardRect(w,h,foot){
+  if(globalThis.Handy?.on)return Handy.rect(w,h);
   const lead=foot===60?78:62,avail=h-lead-57-foot-9;
   const tile=Math.max(1,Math.floor((Math.min(w-40,avail)-15)/6));
   const side=tile*6+15;
@@ -2221,10 +2225,10 @@ function nightStreet(){
   if(gate&&!draw)Parts.place(scene)?.then(ok=>{if(ok&&arena)nightStreet()});
   stage.classList.toggle('south-gate',gate);
   const w=stage.clientWidth,h=stage.clientHeight,d=Math.min(2,devicePixelRatio||1);
-  const foot=innerWidth>=920?60:46;
-  const key=[w,h,d,foot,scene,!!draw].join();
+  const foot=innerWidth>=920?60:46,handy=!!globalThis.Handy?.on;
+  const key=[w,h,d,foot,scene,!!draw,handy].join();
   if(!w||h<160||road.dataset.size===key)return;
-  const extra=gate?Math.min(108,Math.max(40,Math.floor((h-330)*.30))):0;
+  const extra=gate&&!handy?Math.min(108,Math.max(40,Math.floor((h-330)*.30))):0;
   const {side,left,top:baseTop}=boardRect(w,h-extra,foot),top=baseTop+extra;
   stage.style.setProperty('--board-left',left+'px');
   stage.style.setProperty('--board-top',top+'px');
@@ -2232,7 +2236,7 @@ function nightStreet(){
   road.dataset.size=key;road.width=Math.round(w*d);road.height=Math.round(h*d);
   const g=road.getContext('2d'),sx=(side+3)/6,sy=sx;
   g.scale(d,d);
-  if(draw){draw(g,w,h,left-1.5,top+21.5,side+3,foot===60?78:62,scene);return}
+  if(draw){draw(g,w,h,left-1.5,top+21.5,side+3,handy?44:foot===60?78:62,scene);return}
   g.fillStyle='#101b25';g.fillRect(0,0,w,h);
   g.save();g.translate(left-1.5,top+21.5);g.scale(sx,sy);
   let seed=371;
@@ -2472,7 +2476,7 @@ $('pick').onclick = e => {
 $('pick').onpointerdown = e => {
   held = 0; clearTimeout(hold); const b = e.target.closest('.deck [data-i]'); if (!b || phase !== 'pick') return;
   hold = setTimeout(() => { const raw = now.step.pick[b.dataset.i], extra = raw.ap?.boost ? deck.ritual||0 : 0;
-    const o = extra ? {...raw,n:raw.chantBlue&&extra>=2?'苍·最大输出':raw.n,val:raw.ap.values[extra],tip:raw.tip.replace(/^行动点 \d+/, '行动点 '+(raw.ap.cost+extra)+' · '+AP_RITUAL[extra])} : raw; held = 1; b.classList.add('peek'); say([{ t: o.n + (o.val ? `，数值${o.val}` : '') + (o.cost ? `，要${o.cost}咒力` : '') + (o.off ? `，现在${o.off}` : '') + '。' }, o.trick && { t: o.trick + '。', k: 'up' }, o.next && { t: '往上练，' + o.next + '。', k: 'flag' }, { t: [o.volt, o.tip].filter(Boolean).join('。') + '。' }].filter(Boolean)); }, 320);
+    const o = extra ? {...raw,n:raw.chantBlue&&extra>=2?'苍·最大输出':raw.n,val:raw.ap.values[extra],tip:raw.tip.replace(/^行动点 \d+/, '行动点 '+(raw.ap.cost+extra)+' · '+AP_RITUAL[extra])} : raw; held = 1; b.classList.add('peek'); say([{ t: o.n + (o.val ? `，数值${o.val}` : '') + (o.cost ? `，要${o.cost}咒力` : '') + (o.off ? `，现在${o.off}` : '') + '。' }, o.trick && { t: o.trick + '。', k: 'up' }, o.next && { t: '往上练，' + o.next + '。', k: 'flag' }, { t: [o.volt, o.tip].filter(Boolean).join('。') + '。' }].filter(Boolean)); globalThis.Handy?.peek(); }, 320);
 };
 $('pick').onpointerup = $('pick').onpointercancel = $('pick').onpointerleave = () => { clearTimeout(hold); $('pick').querySelector('.peek')?.classList.remove('peek'); };
 $('pick').oncontextmenu = e => { if (e.target.closest('.deck')) e.preventDefault(); };
