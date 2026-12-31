@@ -159,7 +159,7 @@ const DAILY_AS = { folk: { '~hunt': 0, '~train': '去练练身体' }, curse: { '
 function rdOffer(c, gap) {
   const R = rdOf(c), W = wOf(c), st = c.st, all = Object.values(EV).filter(e => evFits(c, e)), v = e => (e.w || 1) * (.4 + tick(c, e.id)), call = all.filter(e => e.call).sort((a, b) => v(b) - v(a))[0];
   // 刚从古代过来的头一个月，上辈子动过的人和东西先找上门，最多三件
-  const back = W.old && R.day - R.from < 40 && (R.backs || 0) < 3 && all.filter(e => e.call && /\.(old|skin|tricks)\b/.test(String(e.if))).sort((a, b) => v(b) - v(a))[0];
+  const back = W.old && R.day - R.from < 40 && (R.backs || 0) < 3 && all.filter(e => e.call && /\.(old|skin|tricks)\b|Old\(W\)/.test(String(e.if))).sort((a, b) => v(b) - v(a))[0];
   if (back) { R.backs = (R.backs || 0) + 1; return rdBegin(c, back); }
   if (call && R.called !== R.n - 1 && tick(c, 'call') < .5) { R.called = R.n; return rdBegin(c, call); }
   const L = [], lines = new Set, top = 1 + Math.floor(tick(c, 'many') * 3); for (const e of all.filter(e => !e.call).sort((a, b) => v(b) - v(a))) { if (L.length >= top) break; if (e.of && lines.has(e.of)) continue; if (e.of) lines.add(e.of); L.push(e.id); }

@@ -56,6 +56,7 @@ ln-ken.js 2
 ln-loot.js 2
 ln-old.js 2
 ln-nara.js 2
+ln-sengoku.js 2
 feats.js 2
 ln-feats.js 2
 realm.js 1
