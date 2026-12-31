@@ -18,7 +18,7 @@ const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parse
 const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, hold: 800 }, { n: '瞬间', ms: 0, hold: 60 }];
 const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
 // RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
-const RULE = 67, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
+const RULE = 68, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
 
 // 这几个转盘接在上一个后面自己转，不用再点
 const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield', 'gain']);
@@ -34,16 +34,17 @@ const stale = j => !!j?.st?.rd && j.st.rd.v !== 3;
 const redo = () => { if (S.on && stale(S.base)) { S.base = S.hero && !S.hero.st ? S.hero : null; S.on = false; S.picks = []; } newChar.boon = S.on ? null : S.boon; newChar.wish = S.on ? '' : S.wish || ''; return now = replay(S.base, S.picks, S.on); };
 // 记下一步再重放。这一步要是走不通就撤掉，局面留在原处，后面的操作不会跟着堵死
 const advance = id => { S.picks.push(id); try { redo(); } catch (e) { S.picks.pop(); throw e; } };
-const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(k === KEY ? shelve(v) : v)); } catch {} };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(k === KEY ? tuck(v) : v)); } catch {} };
 // 读过的章节单独放一处，走到下一章才写一回，往后每点一下只写眼下这一章。放不下就照老样子整份存
 let shelf = '';
-function shelve(v) {
+// 这两个原来叫 shelve，和锻造收咒具的那个同名，把它盖掉了，做完一件咒具就卡死
+function tuck(v) {
   const B = v.base, H = B?.st?.ch; if (!H || H.length < 2) return v; const old = H.slice(0, -1), id = [v.id, old.length, hash(old.map(h => h.p.length + (h.p[h.p.length - 1]?.t || '')).join('|'))].join('.');
   if (id !== shelf) try { localStorage.setItem(KEY + '-ch', JSON.stringify({ id, ch: old })); shelf = id; } catch { shelf = ''; return v; }
   return { ...v, base: { ...B, st: { ...B.st, ch: H.slice(-1), chx: id } } };
 }
 // 读回来的时候拼上。对不上号的（比如另开了一个窗口）就把前面几章的字空着，别的都不受影响
-function unshelve(v) {
+function untuck(v) {
   const st = v?.base?.st; if (!st?.chx) return v; let X = null; try { X = JSON.parse(localStorage.getItem(KEY + '-ch')); } catch {}
   const old = X?.id === st.chx ? X.ch : st.path.slice(0, Math.max(0, st.i)).map(id => ({ id, date: NODES[id].date, n: NODES[id].n, p: [] })); if (X?.id === st.chx) shelf = X.id; st.ch = [...old, ...st.ch]; delete st.chx; return v;
 }
@@ -2300,6 +2301,7 @@ const naraPlaces={
 function naraPlace(c){
  const st=c?.st,id=st?.ev?.id;
  if(st?.sim)return Object.hasOwn(naraPlaces,c.battleScene)?c.battleScene:'';
+ if(st?.rd){const s=groundOf(c);return Object.hasOwn(naraPlaces,s)?s:'';}
  const chapter=st?.path?.[st.i];
  if(chapter==='edo2'&&['d8','d9','d10','d11','d13'].includes(id))return id;
  if(chapter==='edo3'&&['d14','d17','d18'].includes(id))return id;
@@ -2370,13 +2372,13 @@ function nightStreet(){
     road=document.createElement('canvas');road.id='night-street';road.setAttribute('aria-hidden','true');stage.prepend(road);
   }
   // 每处背景一个文件，在 src/scenes/ 里。没下完先画夜雨路口，到了马上换
-  const fq=now?.c?.st?.fight,rows=fq?.rows||6,mood=sceneMood(fq),scene=naraPlace(now?.c),gate=!!scene,draw=Parts.scenes[scene];
+  const fq=now?.c?.st?.fight,rows=fq?.rows||6,mood=sceneMood(fq),scene=naraPlace(now?.c),gate=!!scene,draw=Parts.scenes[scene],spot=fq?.qi&&PLACES[QI[fq.qi]?.scene]?QI[fq.qi].scene:!gate&&now?.c?.st?.rd?groundOf(now.c):'';
   if(gate&&!draw)Parts.place(scene)?.then(ok=>{if(ok&&arena)nightStreet()});
   stage.classList.toggle('long',rows>6);
   stage.classList.toggle('south-gate',gate);
   const w=stage.clientWidth,h=stage.clientHeight,d=Math.min(2,devicePixelRatio||1);
   const foot=innerWidth>=920?60:46;
-  const key=[w,h,d,foot,scene,!!draw,rows,mood].join();
+  const key=[w,h,d,foot,scene,!!draw,rows,mood,spot].join();
   if(!w||h<160||road.dataset.size===key)return;
   const extra=gate?Math.min(108,Math.max(40,Math.floor((h-330)*.30))):0;
   const {side,tall,left,top:baseTop}=boardRect(w,h-extra,foot,rows),top=baseTop+extra;
@@ -2387,7 +2389,7 @@ function nightStreet(){
   const g=road.getContext('2d'),sx=(side+3)/6,sy=sx;
   g.scale(d,d);
   if(draw){draw(g,w,h,left-1.5,top+21.5,side+3,foot===60?78:62,scene);return}
-  if(fq?.qi&&PLACES[QI[fq.qi]?.scene]){paintScene(g,w,h,left-1.5,top+21.5,side+3,tall+3,QI[fq.qi].scene,mood);return}
+  if(PLACES[spot]){paintScene(g,w,h,left-1.5,top+21.5,side+3,tall+3,spot,mood);return}
   g.fillStyle='#101b25';g.fillRect(0,0,w,h);
   g.save();g.translate(left-1.5,top+21.5);g.scale(sx,sy);
   let seed=371;
@@ -2668,7 +2670,7 @@ function lift(src, make) {
 function start(d) {
   const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   PAST = read(KEY + '-past') || [];
-  const mine = d?.v === 5 ? d : d?.picks ? null : unshelve(read(KEY)); if (mine) return open(mine);
+  const mine = d?.v === 5 ? d : d?.picks ? null : untuck(read(KEY)); if (mine) return open(mine);
   const v4 = d?.v === 4 ? d : d?.picks ? null : read(KEY4), past4 = read(KEY4 + '-past') || [];
   if (v4 && (v4.base || v4.picks?.length || past4.length)) return lift('old4.js', () => moveV4(v4, past4));
   const v3 = d?.v === 3 ? d : d?.picks ? null : read(KEY3), past3 = read(KEY3 + '-past') || [];

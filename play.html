@@ -2027,7 +2027,7 @@ const FOE = {
   haba: F('羽场', [5, 5, 5, 5, 5, 5], 0.5, ['转着头发当螺旋桨，从半空撞了下来'], ''),
   hanyu: F('羽生', [5, 5, 5, 5, 5, 5], 0.5, ['像喷气机一样拖着尾焰俯冲过来'], ''),
   remi: F('丽美', [4, 5, 5, 4, 5, 5], 0.5, ['甩开蝎尾一样的长辫刺了过来'], ''),
-  hari: F('针千钓', [6, 6, 6, 6, 6, 6], 0.6, ['把一整排尖刺推到了你面前'], ''),
+  hari: F('针千钧', [6, 6, 6, 6, 6, 6], 0.6, ['把一整排尖刺推到了你面前'], ''),
   hazenoki: F('黄栌折', [7, 7, 7, 6, 7, 7], 0.9, ['吐出一颗牙，在你脸前炸开', '扔出自己的手臂，整层楼都塌了'], ''),
   reggie: F('雷吉·史达', [6, 7, 8, 7, 7, 6], 1.3, ['烧掉一沓收据，十几把菜刀一起飞了过来', '让一辆两吨卡车砸在了你头上'], ''),
   higuruma: F('日车宽见', [6, 8, 9, 8, 7, 7], 2.43, ['敲响法槌，你的术式被当庭没收', '把法槌变得比人还高，横着抡了过来'], 'higuruma'),
@@ -8430,6 +8430,7 @@ function goPlan(c, o) {
 const YIELD_NO = ['你练得很勤，可是没什么效果。', '折腾了这么久，还是原来的水平。', '道理你都明白，手上就是跟不上。', '这段时间没有练出什么名堂。'], YIELD_FLAT = ['可惜实力没有跟着涨上去。', '过后再试，和从前没有什么两样。', '热闹是热闹，本事没什么长进。'];
 // 一件事做完，还有时间就接着安排
 function spent(c, quiet) {
+  if (c.st.rd) return ownDone(c);
   const st = c.st; if (st.rest) quiet = 1; st.gain = null; st.fight = null; st.ev = null; if (st.ph === 'over') return; if (c.gut) c.gut--; if (!quiet && !st.molt && !st.shell && roam(c)) return;
   const nx = --st.days > 0 ? 'daily' : st.next || 'who'; if (!quiet && !st.hurt && bumps(c)) { st.resume = nx; st.ph = 'meet'; } else st.ph = nx;
 }
@@ -8473,7 +8474,7 @@ function pickList(c) {
 }
 const ASK = c => { const id = c.st.path[c.st.i], q = PICK[id] || PICK_OWN[id]; if (here(c) === NODES.geto && flagged(c, 'geto')) return '这个夏天你想做什么？'; return typeof q === 'string' ? q : q[c.st.side]; };
 function foeOf(c, id) {
-  let f = FOE[id];
+  let f = FOE[id]; if (c.st?.ev?.lift) f = { ...f, b: f.b + c.st.ev.lift };
   // 古代碰见的宿傩，还有冰里刚走出来的那个，都还没有跟五条悟打过
   if (id === 'sukunaW' && c.st?.rd?.day && c.st.rd.day < dayNo('2018-12-20')) f = { ...f, n: '宿傩', nm: '宿傩' };
   if (id === 'kenjaku' && !inGeto(c)) f = { ...f, b: 2.5, a: ['抬手压下重力，你整个人陷进了地板', '展开没有外壳的领域，四周的楼一起往下塌', '用上一具身体留下的术式，逼得你退到了墙角'] };
@@ -8633,7 +8634,7 @@ function lost(c) {
   if (f.kill === 0) meet(c, st.later); else holdGrudge(c, (f.foes.find(u => u.hp > 0) || f.foes[0]).id);
   if (st.ev.arc) { st.saga[st.ev.arc] = { k: 9, at: -9 }; note(c, '这件事就这么断了。'); }
   if (st.ev.pays && st.rel[st.ev.pays]) { st.rel[st.ev.pays].lv = 1; }
-  if (st.ev.rite && st.ev.rite !== 'mahoraga') { note(c, `${SK[st.ev.rite].n}钻回了影子里，下次还得从头打过。`); turn(c); st.fight = f; return; }
+  if (st.ev.rite && (st.ev.rite !== 'mahoraga' || st.rd)) { if (st.rd) st.hurt = 1; note(c, `${SK[st.ev.rite].n}钻回了影子里，下次还得从头打过。`); turn(c); st.fight = f; return; }
   // 开了窍就不用再转落败之后那一转
   const woke = awaken(c);
   if (woke && f.kill !== 0) note(c, '对手以为你已经断气了，转身走远。你撑着地站了起来。');
@@ -9703,10 +9704,10 @@ function qiDo(K, f, id, log) {
   if (o.spin) { const L = o.spin(f).filter(q => q.k > 0), b = L.reduce((a, q) => q.k > a.k ? q : a); const said = o.done(K, f, b.id, x, hits, e, cell); e.full = said ? 1 : 0; e.d = said || o.d; if (log) log.push({ ...e, s: mark(f) }); return apFinish(K, f, log, false); } { const said = o.run(K, f, cell, x, hits, e); e.full = said ? 1 : 0; e.d = said || o.d || ''; } if (log) log.push({ ...e, s: mark(f) }); return apFinish(K, f, log, false);
 }
 // 救下来的人赶不赶得到：第三轮、第五轮对手动手以前转一回
-function skyStake(K, f) { if (!f.sky || f.r < 3 || f.skyN > (f.r < 5 ? 0 : 1)) return null; const L = f.pals.filter(u => u.sky && u.off); if (!L.length) return null; return { t: '谁赶来了', n: '有人来了', d: '街那头传过来一阵脚步声', k: 'ward', L: slots([...L.map(u => ({ id: 'sky_' + u.id, n: u.nm, k: Math.min(4, Math.floor(9 / L.length)), t: 12 })), { id: 'sky_', n: '还没有人来', k: Math.max(3, 12 - L.length * Math.min(4, Math.floor(9 / L.length))), t: 4, rest: 1 }]) }; }
+function skyStake(K, f) { if (!f.sky || f.r < 3 || f.skyN > (f.r < 5 ? 0 : 1)) return null; const L = f.pals.filter(u => u.sky && u.off); if (!L.length) return null; return { t: '谁赶来了', n: '有人来了', mute: 1, d: '街那头传过来一阵脚步声', k: 'ward', L: slots([...L.map(u => ({ id: 'sky_' + u.id, n: u.nm, k: Math.min(4, Math.floor(9 / L.length)), t: 12 })), { id: 'sky_', n: '还没有人来', k: Math.max(3, 12 - L.length * Math.min(4, Math.floor(9 / L.length))), t: 4, rest: 1 }]) }; }
 function skyLand(K, f, got, log) {
   f.skyN = (f.skyN || 0) + 1; f.fate = ''; const id = got.slice(4), i = f.pals.findIndex(u => u.id === id && u.off); if (i < 0) { if (log) log.push({ by: '', k: 'note', n: '', t: 4, x: [], hits: [], pop: [], d: '脚步声从街口过去了，是一个跑着躲雪的人。', s: mark(f) }); return; }
-  const u = f.pals[i], no = taken(f), cell = [...adjacentTiles(f.cell), ...battleTiles.slice().reverse()].find(q => !no.has(q) && !rockAt(f, q)); u.off = 0; u.hp = u.keep ?? u.hpM; u.cell = cell ?? u.cell; if (log) log.push({ by: 'pal', i, n: '赶来了', d: COMING[id], k: 'ward', t: 12, x: [], hits: [], pop: [], s: mark(f) });
+  const u = f.pals[i], no = taken(f), cell = [...adjacentTiles(f.cell), ...battleTiles.slice().reverse()].find(q => !no.has(q) && !rockAt(f, q)); u.off = 0; u.hp = u.keep ?? u.hpM; u.cell = cell ?? u.cell; if (log) log.push({ by: 'pal', i, mute: 1, n: '赶来了', d: COMING[id].replace(/。$/, ''), k: 'ward', t: 12, x: [], hits: [], pop: [], s: mark(f) });
 }
 // 盘停了，照停下的那一格往下走
 function qiSpun(K, f, a, got, log) {
@@ -11151,6 +11152,8 @@ function newFight(c, id, e, crew = []) {
   const mates = e.kill === 0 ? [] : matesOf(c, e, ids), D = e.kill === 0 || e.solo ? [] : dollsOut(c), pals = [...mates.map(a => newPal(a, H, e.full)), ...D.map(d => newDoll(c, d, H))], crowd = mates.length + sum(D.map(d => .25 * clamp(worth(dollLv(c, d)) / worth(c.power), .1, 1))), thin = thinOf(ids.map(x => fpow(foeOf(c, x)))), foes = ids.map((_, i) => newFoe(c, ids, i, H, 1)), ease = soften(c), two = id === 'sukunaT'; if (two) second(c, e, foes, H, 1); if (ease) for (const u of foes) if (FOE[u.id].who === 'sukuna') { u.F -= .35 * ease; u.hpM = Math.round(u.hpM * (1 - .06 * ease)); if (!u.off) u.hp = u.hpM; }
   // 剧情里身边有厉害的人分担，对手落到你头上的那一份就轻：头一个数是出手轻多少，后一个数是血剩几成
   if (e.soft) { const u = foes[0]; u.F -= e.soft[0]; u.hpM = u.hp = Math.round(u.hpM * e.soft[1]); }
+  // 新宿决战：对面一个人扛一屋子人，多出一招，血也厚
+  if (e.more) foes[0].m += e.more; if (e.tough) for (const u of foes) u.hp = u.hpM = Math.round(u.hpM * e.tough);
   if (e.cut) { const u = foes[0]; u.F -= e.tire || 0; u.hp = Math.round(u.hpM * e.cut); u.ce = Math.round(u.ceM * (.35 + .65 * e.cut)); }
   const hpM = Math.round(bulk(c.power, S.body, S.out, S.cap, blendOf(c).mid) * H * MINE * (c.art?.id==="shadow"?.92:1)), ceM = Math.round(tank(S.cap) * (1 + sum(guardsOf(c).filter((g, i, L) => !g.wear || !L.some((x, j) => j < i && x.k === g.k)).map(g => g.ring || 0))));
   // 普通战斗由玩家开场。咒灵被多人围猎时，敌方只抢开局第一招。
@@ -12294,7 +12297,7 @@ function stake(K, f, s, log) {
   if (s === 'w') { const w = f.wild; if (!(w?.hp > 0) || !foesUp(f).length) return 0; const {t,o}=wildPlan(K,f); return wildBane(K, f, t, o) && wildHit(K, f, t, o) ? wait({ k: 'bane', on: t.me ? '你' : t.p !== undefined ? f.pals[t.p].nm : f.foes[t.i].nm }, raise({ by: 'wild' })) : 0; }
   if (s[0] === 'p') { const i = +s.slice(1), p = f.pals[i]; if (!palOk(f, i) || !p.learn || !foesUp(f).length) return 0; retarget(f); const o = palPick(K, f, p), L = o.n === EXOR && !palStride(f,p,aimAt(f),o)?.wait ? aims(K, f, o,p,palStride(f,p,aimAt(f),o)?.cell).filter(j => isFiend(f.foes[j].id) && !palStop(f, p, o, f.foes[j])) : []; return L.length ? wait({ k: 'bane', on: listOf(L.map(j => f.foes[j].nm)) }, raise({ by: 'pal', i })) : 0; }
   const [a, b] = s.slice(1).split('>'), i = +a, u = f.foes[i]; if (!(u.hp > 0)) return 0;
-  if (f.qi && qiOf(f).foe) { const z = skyStake(K, f) || qiOf(f).stake?.(K, f, i); return z ? wait({ k: 'qi', i, t: z.t, L: z.L, say: z.say }, { by: 'foe', i, n: z.n, d: z.d, k: z.k || 'hit', t: 12 }) : 0; }
+  if (f.qi && qiOf(f).foe) { const z = skyStake(K, f) || qiOf(f).stake?.(K, f, i); return z ? wait({ k: 'qi', i, t: z.t, L: z.L, say: z.say }, { by: 'foe', i, ...(z.mute ? { mute: 1 } : {}), n: z.n, d: z.d, k: z.k || 'hit', t: 12 }) : 0; }
   const {o,to,step}=enemyDecision(K,f,i,b),p=to==='w'?f.wild:f.pals[to];
   if (o.dom && f.dom) return wait({ k: 'clash', i }, { by: 'foe', i, n: o.n, d: o.d, k: 'dom', t: o.t }, i);
   if (o.n !== EXOR || approachPlan(f,u,p||f,o)?.wait) return 0; const zone=hostileArea(f,i,o,to,step), L = [...(zone.hit.includes(f) && !submerged(f) && K.curse && onMe(K, f, i, o) ? ['你'] : []), ...zone.hit.filter(q=>q!==f&&isFiend(q.id)).map(q => q.nm)];
@@ -13036,7 +13039,7 @@ const XM_DAY = '2018-12-24', txt = (t, c) => typeof t === 'function' ? txt(t(wOf
 const tick = (c, ...k) => hash([c.st.seed, rdOf(c).n, ...k].join('|')) % 1000 / 1000;
 // 哪一段日子借旧章节的天色、人物年纪和场景。空着的日子里干一件事过去几天：忙的时候几天，闲的时候一两个月，没有事的年头一过就是几年
 const ROAD_NODE = [['0700-01-01', 'nara1'], ['0750-01-01', 'nara2'], ['0980-01-01', 'heian1'], ['0996-01-01', 'heian2'], ['0999-06-01', 'heian3'], ['1500-01-01', 'edo1'], ['1611-01-01', 'edo2'], ['1621-01-01', 'edo3'], ['1860-01-01', 'meiji1'], ['1884-01-01', 'meiji2'], ['1980-01-01', 'plasma'], ['2007-07-01', 'geto'], ['2016-10-01', 'yuta'], ['2017-12-01', 'parade'], ['2018-05-01', 'finger'], ['2018-08-25', 'mahito'], ['2018-10-12', 'shibuya'], ['2018-11-01', 'culling'], ['2018-12-20', 'shinjuku']];
-const PACE = [['2000-01-01', 5], ['2006-06-17', 130], ['2007-07-20', 10], ['2007-10-01', 1100], ['2016-11-01', 60], ['2017-12-01', 7], ['2017-12-25', 45], ['2018-04-10', 18], ['2018-08-25', 7], ['2018-10-01', 6], ['2018-11-01', 4], ['2018-11-20', 9]];
+const PACE = [['2000-01-01', 5], ['2006-06-17', 130], ['2007-07-20', 10], ['2007-10-01', 1100], ['2016-11-01', 60], ['2017-12-01', 7], ['2017-12-25', 45], ['2018-04-10', 18], ['2018-08-25', 7], ['2018-10-01', 6], ['2018-11-01', 4], ['2018-11-20', 6]];
 // 古代那辈子有自己的头尾和快慢
 const endDay = c => dayNo(wOf(c).era ? OLD[wOf(c).era].to : XM_DAY), dayPace = c => wOf(c).era ? OLD[wOf(c).era].pace : since(PACE, rdOf(c).day);
 const since = (T, day) => { let v = T[0][1]; for (const [a, x] of T) if (dayNo(a) <= day) v = x; return v; };
@@ -13076,7 +13079,7 @@ const rdSize = (c, L) => { const R = rdOf(c), W = wOf(c), K = R.pan && Object.fr
 // 最多的线走得最远。结局页和记录上画成横条
 const rdFront = (c, n = 2) => Object.keys(LNS).filter(id => rdOf(c).ln[id] > 0).sort((a, b) => rdOf(c).ln[b] - rdOf(c).ln[a] || (a < b ? -1 : 1)).slice(0, n);
 // '@parade' 是他们办的事，'^xm_ken' 是打到一半撞进来的，'~hunt' 是平常事，别的是 EV
-const rdRoot = (c, id) => id[0] === '@' ? (p => ({ ...p, d: p.open, ...(p.pick || p.pan || p.fight ? {} : { pan: 'out' }) }))(PLOT[id.slice(1)]) : id[0] === '^' ? PLOT[id.slice(1)].hit || {} : id[0] === '~' ? (wOf(c).era && RD_ANY['old_' + id.slice(1)]) || RD_ANY[id.slice(1)] || { pan: id.slice(1) } : EV[id] || {};
+const rdRoot = (c, id) => id[0] === '@' ? (p => ({ ...p, d: p.open, ...(p.pick || p.pan || p.fight ? {} : { pan: 'out' }) }))(PLOT[id.slice(1)]) : id[0] === '^' ? PLOT[id.slice(1)].hit || {} : id[0] === '~' ? (wOf(c).era && RD_ANY['old_' + id.slice(1)]) || RD_ANY[id.slice(1)] || { pan: id.slice(1) } : id[0] === '%' ? sparNode(c, id.slice(1)) : id[0] === '&' ? swimNode(c, id.slice(1)) : EV[id] || {};
 const kids = (c, n) => [...(n.pick || []), ...(typeof n.pan === 'string' && n.pan !== 'out' ? [...PANS[n.pan].L.map(([id]) => ({ id, ...(n.on?.[id] || {}) })), ...Object.entries(n.on || {}).filter(([id]) => !PANS[n.pan].L.some(x => x[0] === id)).map(([id, o]) => ({ id, ...o }))] : n.pan?.L || []), ...['won', 'lost', 'then'].filter(k => n[k]).map(k => ({ ...n[k], id: k }))];
 // 顺着存下来的那一串找回眼下这一枝
 function rdNode(c) { const A = rdOf(c).at; let n = rdRoot(c, A[0]); for (const id of A.slice(1)) n = (id[0] === '!' ? { ...PLOT[A[0].slice(1)].out.find(o => o.id === id.slice(1)), out: null } : kids(c, n).find(o => o.id === id)) || {}; return n; }
@@ -13095,11 +13098,16 @@ function rdStep(c, n, big) {
   const R = rdOf(c), W = wOf(c); rdSay(c, n.d); if (!big) { if (n.set) { const s = setOf_(W, n.set); if (Object.keys(s).some(k => k in W0 && W[k] !== s[k])) W.far++; worldSet(W, n.set, R.day); } worldLie(W, n.lie); worldKnow(W, n.know); n.f?.(W, c); } if (n.tell) worldTell(W, n.tell); if (n.days) R.extra += n.days; if (n.up) rdWin(c, n.up); rdLoot(c, n); if (n.hurt) c.st.hurt = 1; if (n.heal) c.st.hurt = 0; if (n.wake === 1 && RD_ANY.wake) R.q.push('~wake');
   if (n.end) return rdEnd(c, n.end);
   if (n.hop) { R.hop = n.hop; R.ph = 'hop'; return; }
+  if (n.quarry && !R.prey) { R.ph = 'quarry'; return; }
   if (n.out && typeof n.out === 'string') return rdLand(c, n.out);
-  if (n.fight) { R.ph = 'fought'; const e0 = txt(n.fight, c), e = { ...e0, ally: (e0.ally || []).filter(id => id && !W.dead[id] && !['dead', 'sealed', 'sukuna', 'down', 'none'].includes(W[id]) && !AFAR[id]?.includes(W[id])) }; if (PLOT[R.big]?.last && R.at[0][0] === '@' && !e.solo) {
+  if (n.fight) { R.ph = 'fought'; const e1 = txt(n.fight, c), e0 = { ...e1, foe: (e1.foe || []).map((x, i) => foeTag(c, x, i)), ...(e1.gang ? { gang: e1.gang.map((x, i) => foeTag(c, x, 'g' + i)) } : {}) }, e = { ...e0, ally: (e0.ally || []).filter(id => id && !W.dead[id] && !['dead', 'sealed', 'sukuna', 'down', 'none'].includes(W[id]) && !AFAR[id]?.includes(W[id])) }; if (PLOT[R.big]?.last && R.at[0][0] === '@' && !e.solo) {
       const foes = (e.foe || []).concat(e.gang || []).map(k => FOE[k]?.who), L = cameTo(c, [...e.ally, ...foes]).slice(0, 5 - Math.min(3, e.ally.length)); e.ally = e.ally.slice(0, 3);
       if (L.length) { e.sky = e.qi ? L : []; e.mates = e.ally.length + L.length; e.ally = [...e.ally, ...L]; if (!e.qi) for (const id of L) rdSay(c, COMING[id]); }
     }
+    // 决战那天对面不会比你弱
+    if (PLOT[R.big]?.last && !e.lift && !e.qi) { const x = finalLift(c, e), m = (e.ally || []).length, one = (e.foe || []).length + (e.gang || []).length < 2; if (x > 0) e.lift = x; if (!e.solo && m) { e.tough = 1.05 + .1 * Math.min(5, m); if (one && m > 1) e.more = c.st.hard && m > 3 ? 2 : 1; } if (x > 1.5 && !R.lifted) { R.lifted = 1; rdSay(c, '对面看了你一眼，把一直收着的那一份力气也拿了出来。'); } }
+    // 带着徒弟的，人手不够的时候徒弟跟着上
+    if (!e.solo && e.kill !== 0 && !e.qi && e.ally.length < 2) { const u = pupilsOf(c).sort((a, b) => c.st.pup[b].g - c.st.pup[a].g)[0]; if (u) e.ally = [...e.ally, u]; }
     // 这几句先换成字再存，存档里放不下函数
     for (const k of ['n', 'say', 'win', 'lose']) if (k in e) e[k] = txt(e[k], c); rdSay(c, e.say); doEvent(c, { id: 'rd_' + R.at.join('_') + R.stage, n: e.n || PLOT[R.big]?.n || '', kill: 1, road: 1, d: '', ...(R.at[0][0] === '@' ? { big: 1, mates: 3 } : {}), ...e }); if (c.st.fight && R.hp) c.st.fight.hp = Math.max(1, Math.round(c.st.fight.hpM * Math.min(1, R.hp + .25))); return; }
   R.ph = n.pan ? 'pan' : n.pick ? 'ask' : 'next';
@@ -13183,10 +13191,10 @@ const sideOk = (c, e) => !e.side || e.side.split(' ').includes(wOf(c).side);
 const even12 = L => { for (let i = 0, n = sum(L.map(o => o.k)); n < 12; i++, n++) L[i % L.length].k++; return L; };
 // 空着的日子里有几件能干的就摆几件。找上门的不摆，直接来
 const evFits = (c, e) => { const R = rdOf(c), W = wOf(c); return !R.seen[e.id] && !e.wake && inEra(W, e) && (!e.win || dayNo(e.win[0]) <= R.day && R.day <= dayNo(e.win[1])) && sideOk(c, e) && (!e.if || e.if(W, c)); };
-const DAILY_N = { hunt: '祓咒灵', train: '练功', ask: '打听', road: '出门', see: '看人', sleep: '养伤', shop: '买咒具' };
+const DAILY_N = { hunt: '祓咒灵', train: '练功', ask: '打听', road: '出门', see: '看人', sleep: '养伤', shop: '买咒具', spar: '切磋', cull: '进结界', own: '自己的手艺', rule: '一百点' };
 const DAILY6 = [['~hunt', '接一单祓除咒灵的活'], ['~train', '找个地方练功'], ['~ask', '找人打听'], ['~road', '出门走一趟'], ['~see', '去看一个熟人']];
 // 普通人不去祓咒灵，咒灵去抢地盘
-const DAILY_AS = { folk: { '~hunt': 0, '~train': '去练练身体' }, curse: { '~hunt': '去抢别的咒灵的地盘', '~train': '找个没人的地方长长本事', '~see': '去找一只认得的咒灵' } }, dailyGo = (c, id) => id === '~sleep' ? '躺下来养伤' : id === '~shop' ? '拿攒下的赏钱去买件咒具' : DAILY_AS[wOf(c).side]?.[id] ?? DAILY6.find(x => x[0] === id)[1];
+const DAILY_AS = { folk: { '~hunt': 0, '~train': '去练练身体' }, curse: { '~hunt': '去抢别的咒灵的地盘', '~train': '找个没人的地方长长本事', '~see': '去找一只认得的咒灵' } }, dailyGo = (c, id) => id === '~sleep' ? '躺下来养伤' : id === '~shop' ? '拿攒下的赏钱去买件咒具' : id === '~spar' ? sparList(c).length ? '找个能打的人切磋' : '' : id === '~cull' ? swimList(c).length ? '进结界里打一圈' : '' : id === '~own' ? ownList(c).length ? '关起门来忙自己的手艺' : '' : DAILY_AS[wOf(c).side]?.[id] ?? DAILY6.find(x => x[0] === id)[1];
 function rdOffer(c, gap) {
   const R = rdOf(c), W = wOf(c), st = c.st, all = Object.values(EV).filter(e => evFits(c, e)), v = e => (e.w || 1) * (.4 + tick(c, e.id)), call = all.filter(e => e.call).sort((a, b) => v(b) - v(a))[0];
   // 刚从古代过来的头一个月，上辈子动过的人和东西先找上门，最多三件
@@ -13194,7 +13202,9 @@ function rdOffer(c, gap) {
   if (back) { R.day += clamp(R.backs ? 2 + Math.floor(tick(c, 'back') * 3) : 1, 0, Math.max(0, gap - 1)); R.backs = (R.backs || 0) + 1; return rdBegin(c, back); }
   if (call && (W.era && call.of === 'ken' || R.called !== R.n - 1 && tick(c, 'call') < .5)) { R.called = R.n; return rdBegin(c, call); }
   const L = [], lines = new Set, top = 1 + Math.floor(tick(c, 'many') * 3); for (const e of all.filter(e => !e.call).sort((a, b) => v(b) - v(a))) { if (L.length >= top) break; if (e.of && lines.has(e.of)) continue; if (e.of) lines.add(e.of); L.push(e.id); }
-  const D = DAILY6.map(x => x[0]).filter(id => dailyGo(c, id)), d = Math.floor(tick(c, 'daily') * D.length); if (st.hurt) L.push('~sleep'); if ((W.gold || 0) > 3 && W.side !== 'curse' && L.length < 4) L.push('~shop'); L.push(D[d]); if (L.length < 3) L.push(D[(d + 2) % D.length]);
+  const D = DAILY6.map(x => x[0]).filter(id => dailyGo(c, id)), d = Math.floor(tick(c, 'daily') * D.length); if (st.hurt) L.push('~sleep'); if ((W.gold || 0) > 3 && W.side !== 'curse' && L.length < 4) L.push('~shop'); // 每回至少摆一场能真打的；有手艺的人隔三差五能关起门来忙自己的
+  const F = ['~cull', ...(tick(c, 'fight') < .5 ? ['~hunt', '~spar'] : ['~spar', '~hunt'])].find(id => dailyGo(c, id)); if (F && L.length < 5) L.push(F);
+  if (L.length < 5 && tick(c, 'own') < (nextShiki(c) ? .8 : .55) && dailyGo(c, '~own')) L.push('~own'); if (L.length < 5 && !L.includes(D[d])) L.push(D[d]); if (L.length < 3) L.push(D[(d + 2) % D.length]);
   // 一回自己挑，一回转到什么是什么。转的那一回多摆两件
   if ((R.flip = R.flip ? 0 : 1)) { R.deal = L.slice(0, 5); R.ph = 'pick'; }
   else { for (const e of all.filter(e => !e.call && !L.includes(e.id)).sort((a, b) => v(b) - v(a)).slice(0, 2)) L.unshift(e.id); R.deal = L.slice(0, 7); R.ph = 'deal'; }
@@ -13223,7 +13233,7 @@ function roadNext(c) {
   mindInit(); const st = c.st, R = rdOf(c), W = wOf(c);
   const spin = (t, L, go, x = {}) => ({ key: 'rd', fix: 1, title: t, btn: x.btn || '转', ms: .95, ask: L.map(o => o.note).filter(Boolean).join('，') + (L.some(o => o.note) ? '。' : ''), ...(x.chain ? { chain: 420 } : {}), list: L.map(o => ({ id: o.id, n: o.n, s: o.s || o.n, t: o.t ?? 7, w: o.k, k: o.k, white: o.white || o.odd || 0, bad: o.bad || 0 })), put: o => go(o.id) });
   const choose = (q, P, go) => ({ key: 'ev', head: '', title: '怎么办', btn: '怎么办', ms: .7, ask: '', askPick: q, list: P, pick: P, put: go }), dress = (o, i) => { const s = o.n || txt(o.go, c).slice(0, 7); return { ...o, n: s, s, go: txt(o.go, c), h: txt(o.h, c) || '', t: o.t || [6, 11, 8, 5, 9][i % 5], w: 1 }; };
-  const dayGo = id => { const e = EV[id], x = Math.max(1, Math.round((e?.days ?? 1) * dayPace(c) * (.8 + .4 * tick(c, 'days', id)))); if (e) rdBegin(c, e); else { R.at = [id]; R.big = ''; rdPage(c, DAILY_N[id.slice(1)]); rdStep(c, rdRoot(c, id)); } R.pass = x; };
+  const dayGo = id => { const e = EV[id], x = Math.max(1, Math.round((e?.days ?? (id === '~cull' ? .5 : 1)) * dayPace(c) * (.8 + .4 * tick(c, 'days', id)))); if (e) rdBegin(c, e); else { R.at = [id]; R.big = ''; R.prey = ''; if (id === '~hunt') { rdJob(c); if (panOf(c, { pan: 'hunt' }).L.some(o => o.white || o.odd)) R.at = ['~hunt0']; } rdPage(c, id === '~hunt' && R.at[0] === id ? R.job.n : DAILY_N[id.slice(1)]); if (id === '~spar' || id === '~cull') R.ph = 'whom'; else if (id === '~own') R.ph = 'own'; else rdStep(c, rdRoot(c, R.at[0])); } R.pass = x; };
   if (R.gain?.length) return { ...spin('长进在哪儿', gainList(c, R.gain[0]), id => gainTake(c, R.gain.shift(), id), { btn: '长进在哪儿' }), key: 'gain', chain: 1100, ms: .8, list: gainList(c, R.gain[0]).map(o => ({ ...o, w: o.k, s: o.n })) };
   const stop = (n, go) => ({ key: 'hold', pause: 1, title: n, btn: n, ask: '', list: [{ id: 'ok', n, w: 1, k: 1, t: 6 }], put: go });
   for (let guard = 0; guard < 60; guard++) switch (R.ph) {
@@ -13238,8 +13248,14 @@ function roadNext(c) {
     case 'door': { const p = PLOT[R.big], P = [{ id: 'go', go: p.door.go || '过去看看', n: '过去' }, { id: 'no', go: p.door.no || '不去', n: '不去' }].map(dress); return choose(txt(p.door.q, c) || '你去不去？', P, o => { if (o.id === 'go') { R.pre = st.ch.pop().p; st.path.pop(); st.i--; R.t = p.n; st.ph = 'turn'; } else { st.ch[st.ch.length - 1].n = p.n; rdAway(c, p); R.big = ''; R.ph = 'go'; } }); }
     case 'deal': return { ...spin('这阵子碰上什么', even12(R.deal.map((id, i) => ({ id, n: EV[id]?.n || DAILY_N[id.slice(1)], k: EV[id] && (EV[id].w || 1) > 1.4 ? 2 : 1, t: EV[id] ? [6, 11, 8, 9, 5, 10, 7][i % 7] : 4 }))), id => dayGo(id), { btn: '碰上什么', chain: 1 }), key: 'deal', chain: 500, ask: '这几天空着，转到什么就去干什么。' };
     case 'pick': { const P = R.deal.map(id => EV[id] ? { id, n: EV[id].n, go: EV[id].go, h: EV[id].h } : { id, n: DAILY_N[id.slice(1)], go: dailyGo(c, id), ...(id === '~shop' ? { h: `手里攒了${W.gold > 10 ? W.gold : CN[W.gold]}份赏钱` } : {}) }).map(dress); return { ...choose('你想干什么？', P, o => dayGo(o.id)), title: '先干什么', btn: '先干什么', head: '这阵子' }; }
-    case 'pan': { const n = rdNode(c), p = PLOT[R.big]; if (n.pan === 'out') return spin(txt(p.t, c) || p.n, rdSize(c, p.out), id => rdLand(c, id), { btn: '转大盘' }); const own = typeof n.pan === 'string' ? n : { ...n.pan, mod: n.mod || n.pan.mod }, x = panOf(c, own); if (n.pan.L) x.L = R.pan ? rdSize(c, x.L) : slots(x.L); return spin(x.t, x.L, id => { R.at.push(id); rdStep(c, rdNode(c)); if (R.ph === 'next' && typeof n.pan === 'string') rdUsual(c, n.pan, id, n); }, { chain: !st.say.length }); }
-    case 'ask': { const n = rdNode(c), L = n.pick.filter(o => !o.if || o.if(W, c)).map(dress); return choose(txt(n.q, c) || '你怎么办？', L, o => { if (R.ken && o.way) kenHabit(R.ken, o.way); R.at.push(o.id); rdStep(c, rdNode(c)); }); }
+    // 接了活，先转一盘碰上什么，再定亲手打还是转过去
+    case 'quarry': return spin('碰上什么', preyList(c), id => { R.prey = id; R.ph = 'ask'; }, { btn: '看看是什么' });
+    // 今天谁有空，这一片站着谁
+    case 'whom': { const k = R.at[0] === '~spar' ? '%' : '&', L = k === '%' ? sparList(c) : swimList(c); if (!L.length) { R.ph = 'next'; break; } return spin(k === '%' ? '今天谁有空' : '这一片站着谁', dealSome(c, L, 7, 'whom'), id => { R.at = [k + id]; R.seen[k + id] = 1; st.ch[st.ch.length - 1].n = R.t = (k === '%' ? '跟' : '碰上') + L.find(o => o.id === id).n + (k === '%' ? '切磋' : ''); HERE_C = null; rdStep(c, rdRoot(c, R.at[0])); }, { btn: k === '%' ? '看谁有空' : '看是谁' }); }
+    case 'own': { const L = ownList(c); if (!L.length) { R.ph = 'next'; break; } return choose('关起门来，忙哪一样？', L.map((o, i) => ({ ...o, s: o.n, go: o.go || o.n, h: o.h || '', t: o.t || 7, w: 1 })), o => ownGo(c, L.find(x => x.id === o.id))); }
+    // 旧存档停在半步上，这一步的写法后来变了，就从这一步的开头重新走
+    case 'pan': { const n = rdNode(c), p = PLOT[R.big]; if (!n.pan) { rdStep(c, { ...n, d: '' }); break; } if (n.pan === 'out') return spin(txt(p.t, c) || p.n, rdSize(c, p.out), id => rdLand(c, id), { btn: '转大盘' }); const own = typeof n.pan === 'string' ? n : { ...n.pan, mod: n.mod || n.pan.mod }, x = panOf(c, own); if (n.pan.L) x.L = R.pan ? rdSize(c, x.L) : slots(x.L); return spin(x.t, x.L, id => { R.at.push(id); rdStep(c, rdNode(c)); if (R.ph === 'next' && typeof n.pan === 'string') rdUsual(c, n.pan, id, n); }, { chain: !st.say.length }); }
+    case 'ask': { const n = rdNode(c); if (!n.pick) { R.ph = n.pan ? 'pan' : 'next'; break; } const L = n.pick.filter(o => !o.if || o.if(W, c)).map(dress); return choose(txt(n.q, c) || '你怎么办？', L, o => { if (R.ken && o.way) kenHabit(R.ken, o.way); R.at.push(o.id); rdStep(c, rdNode(c)); }); }
     // 打完一场。决战打完头一场，第二大的那条线撞进来，办完再接着走
     case 'fought': { const n = rdNode(c), k = R.win && n.won ? 'won' : !R.win && n.lost ? 'lost' : n.then ? 'then' : '', nx = R.hit && R.at[0][0] === '@' ? PLOT[R.hit].hit : k && n[k];
       // 后面紧跟着还有一场，先停一下，把这一场的结果看完
@@ -13249,6 +13265,7 @@ function roadNext(c) {
       R.ph = 'done'; break;
     }
     case 'done': {
+      if (W.pts >= 100 && RD_ANY.rule && !R.q.includes('~rule')) { W.pts -= 100; R.q.push('~rule'); }
       const p = R.at[0]?.[0] === '@' ? PLOT[R.at[0].slice(1)] : null; if (p && !R.oc) { rdLand(c, outOf(p, W, c).id); if (R.ph !== 'next') break; }
       if (p?.last) { rdEnd(c, p.out.find(o => o.id === R.oc)?.end || {}); return null; } if (p && st.hurt && !R.q.includes('~sleep')) R.q.push('~sleep');
       if (W.era && R.at[0] === oldDie(c) && !R.hop) { R.hop = 'heir'; R.ph = 'hop'; break; } const T = Math.min(...[mindNext(R.plan, endDay(c))?.on, ...R.cal.map(x => x.on), endDay(c)].filter(x => x >= R.day)); R.day = Math.min(T, R.day + (R.pass || 0) + Math.round((R.extra || 0) * dayPace(c))); R.pass = 0; R.extra = 0; R.hp = 0; R.big = ''; R.ph = 'go'; break;
@@ -13269,7 +13286,7 @@ function rdUsual(c, pan, id, n) {
 // 下完一盘棋回来：把棋盘最后的样子记给大盘
 function roadFought(c, w) {
   const st = c.st, R = rdOf(c), f = st.fight, e = st.ev; f.over = 1; const P = qiPan(f); if (P) R.pan = P.map(o => ({ id: o.id, k: o.k })); R.win = w > 0 ? 1 : 0; R.hp = f.hp / f.hpM; R.qs = f.qs || {}; st.wins += w > 0 ? 1 : 0; st.loss += w > 0 ? 0 : 1; st.won = w > 0 ? 1 : 0;
-  rdSay(c, w > 0 ? e.win : e.lose); if (w < 0) st.hurt = 1; if (st.hard) for (const u of f.pals || []) if (u.hp <= 0 && !u.off && !wOf(c).dead[u.id]) { if (u.id in W0) worldSet(wOf(c), { [u.id]: 'dead' }, R.day); else wOf(c).dead[u.id] = Math.floor(yearAt(R.day)); wOf(c).far++; note(c, `${u.nm}没有再站起来。`, 'down'); } e.done?.(wOf(c), c, w, f.qs || {}); st.ev = null; st.ph = 'road';
+  const said = w > 0 ? e.win : e.lose; rdSay(c, w > 0 && said ? jarEnd(c, f, said) || said : said ?? F_(c, say1(c, w > 0 ? TALK.end : TALK.down))); jarTell(c, f); if (w < 0 && f.kill !== 0) { st.hurt = 1; if (awaken(c)) note(c, '你撑着地又站了起来。'); } dollsBack(c, w, f); if (st.hard) for (const u of f.pals || []) if (u.hp <= 0 && !u.off && !wOf(c).dead[u.id]) { if (isPupil(u.id)) { delete st.rel[u.id]; delete st.pup?.[u.id]; } if (u.id in W0) worldSet(wOf(c), { [u.id]: 'dead' }, R.day); else wOf(c).dead[u.id] = Math.floor(yearAt(R.day)); wOf(c).far++; note(c, `${u.nm}没有再站起来。`, 'down'); } e.done?.(wOf(c), c, w, f.qs || {}); st.ev = null; st.ph = 'road';
 }
 </script>
 <script>
@@ -14547,7 +14564,7 @@ WORDS.bridge = { far: WORDS.bridge?.far, t: '桥底下剩下谁', near: W => W.s
   pick: [
     { id: 'fight', go: '跟虎杖他们一起打坏相和血涂', fight: { foe: ['eso'], gang: ['kechizu'], ally: ['yuji', 'nobara'], say: '钉崎野蔷薇胳膊上溅了一片血，像开了一朵花，她把钉子扎进自己手里，说谁的血毒还不一定呢。', win: '血涂先倒了下去，坏相放下你们就往他那边跑，跑到半路，钉崎的钉子从他胸口里穿了出来。', lose: '你手上的皮开始往下掉，坏相抱着胳膊看着，说再过十分钟你就化了。虎杖悠仁从你头顶上跳了过去。' }, then: { f: W => { W.nudge = 'fight'; }, pan: 'out' } },
     { id: 'talk', go: '跟坏相说，手指给你们，人走吧', f: W => { W.nudge = 'talk'; }, d: '坏相愣了一下，说我大哥叫我们拿手指换身子，他说兄弟三个往后要一起过日子。血涂在他后头点头，两张嘴一起说，过日子。', pan: 'out' },
-    { id: 'name', if: W => W.old === 'meiji' && (W.mname || W.mum), go: '喊出他娘给他起的名字', f: W => { W.nudge = 'name'; }, d: W => '你喊了两个名字，是一百多年前那个女人趴在瓶子跟前偷偷起的' + (W.via === 'heir' ? '，你家一代一代传下来，谁都不晓得是干什么用的。' : '，她起的时候你就站在旁边擦架子。') + '坏相背上那些眼睛一起闭上了，血涂的两张嘴也合上了。坏相问你，你怎么晓得我娘管我叫什么。', pan: 'out' },
+    { id: 'name', if: W => W.old === 'meiji' && (W.mname || W.mum), go: '哼一支一百多年前的歌', f: W => { W.nudge = 'name'; }, d: W => '你哼了一支歌，一百多年前有个女人趴在瓶子跟前，挨个哼给他们听过' + (W.via === 'heir' ? '，后来在你家一代一代传了下来，谁都不晓得是从哪儿学的。' : '，她哼的时候你就站在旁边擦架子。') + '坏相背上那些眼睛一起闭上了，血涂的两张嘴跟着你哼了起来，一个字都没有错。坏相问你，这支歌我们在瓶子里听过，你是从哪儿学来的。', pan: 'out' },
     { id: 'finger', go: '不管他们，先去找手指', f: W => { W.nudge = 'finger'; }, d: '伏黑惠说我也这么想，他整个人沉进了自己的影子里，你跟着他一起往下沉。', pan: 'out' } ],
   out: {
     book: { n: '兄弟俩都死了', k: (W, me) => me ? { fight: 9, talk: 3, finger: 5, name: 1 }[W.nudge] || 9 : 9, d: '坏相爬到血涂旁边，把他的脸从土里翻过来，擦干净，然后就不动了。虎杖悠仁站在旁边看着，说，他们流的血跟我们的一样是红的。他捡起地上那根手指，还没有来得及装起来，手心里裂开一张嘴，一口吃了下去。' },
@@ -15994,21 +16011,21 @@ Object.assign(EV, {
       { id: 'chalk', go: '往椅子上放一支粉笔', d: '那支粉笔一节课就用完了。下课一看，整面墙画满了乙骨忧太，高的矮的，哭的笑的，每一个旁边都站着个扎辫子的小女孩，牵着他的手。禅院真希拎着水桶站了半天，把水桶放下，说，留着吧，反正墙也旧了。', set: { rika_ok: '+1' }, up: ['cap', 1] },
     ] },
   rika_seat: { of: 'rika', wake: 'rika_yes.yes rika_yes.cake', after: [2, 8], n: '座位表', w: 3, if: W => W.rika === 'yuta' || W.yuta === 'rika' || W.yuta === 'run',
-    d: '你家桌上多了一张座位表，蜡笔画的。新宿的大路口画成了一个圆，一个格子一个名字，几千个格子，全是那天会从那儿路过的人，连几点几分走到哪儿都写好了。你的格子在头一排，旁边那个格子空着，画了个问号。',
+    d: W => (W.side === 'curse' ? '你睡觉的地方' : '你家桌上') + '多了一张座位表，蜡笔画的。新宿的大路口画成了一个圆，一个格子一个名字，几千个格子，全是那天会从那儿路过的人，连几点几分走到哪儿都写好了。你的格子在头一排，旁边那个格子空着，画了个问号。',
     pick: [
       { id: 'mum', go: '在问号那儿填上乙骨忧太的爸爸妈妈', d: '第二天乙骨忧太的妈妈给他打电话，说昨天夜里梦见有个小姑娘来送请帖，送完站在门口不走，问阿姨能不能帮她梳个头。她说她梳了，醒过来梳子上缠着几根很黑的长头发。乙骨忧太握着电话，半天没有出声。', set: { yuta_ok: '+1' }, up: ['ctl', 1] },
-      { id: 'back', go: '把自己的格子挪到最后一排', d: '半夜你的格子又回到了头一排，底下添了一行小字，不许逃。你的两只鞋鞋带系在了一起，系得死死的，拿剪子都剪不开，你光着脚去便利店买拖鞋，拖鞋刚拿到手里，也系在了一起。', up: ['body', 1] },
+      { id: 'back', go: '把自己的格子挪到最后一排', d: W => '半夜你的格子又回到了头一排，底下添了一行小字，不许逃。' + (W.side === 'curse' ? '你从来不穿鞋，早上起来两只脚上多了一双小红皮鞋，鞋带系在一起，系得死死的，你一步一步蹦着走了三天。' : '你的两只鞋鞋带系在了一起，系得死死的，拿剪子都剪不开，你光着脚去便利店买拖鞋，拖鞋刚拿到手里，也系在了一起。'), up: ['body', 1] },
     ] },
-  rika_mag: { of: 'rika', wake: 'rika_ward.bite rika_ward.marry', after: [8, 30], n: '全东京的婚礼杂志', w: 3, if: W => W.rika === 'yuta' && ['school', 'run', 'abroad'].includes(W.yuta),
+  rika_mag: { of: 'rika', wake: 'rika_ward.bite rika_ward.marry', after: [8, 30], n: '全东京的婚礼杂志', w: 3, side: 'school free user zenin gojo kamo folk', if: W => W.rika === 'yuta' && ['school', 'run'].includes(W.yuta),
     d: '便利店的婚礼杂志一夜之间全没有了，全东京都没有了。乙骨忧太在枕头底下摸出来三十七本，每一本上新娘的脸都让人拿蜡笔涂掉，画成了同一个小女孩。他抱着那一摞来找你，问你，这个该怎么还。',
     pick: [
       { id: 'pay', go: '陪他一家一家去还钱', d: '你们还了一晚上的钱。走到第二十家，店员指指橱窗，橱窗里那件婚纱的裙摆上有一排小小的黑手印，从下往上，一直爬到了头纱。店员说奇怪，昨天还没有，可是挺好看的，今天有三个人要订这个花样。', set: { yuta_ok: '+1' }, up: ['ctl', 1] },
       { id: 'page', go: '翻翻她折了角的是哪一页', d: '折了角的那一页是新宿过节的灯。照片上满街的灯，她拿蜡笔在大路口画了一个圈，圈里头两个小人，旁边站着一排人，有一个是你，手里端着一大盘菜，菜画得比人还大。', set: { rika_ok: '+1' }, heal: 1 },
     ] },
-  rikad_four: { of: 'rika', wake: 'rikad.quiet', after: [5, 20], n: '冲着柜子鞠躬', w: 3,
-    d: '那四个男生第二天转学走了三个，剩下一个天天早上来得最早，站在那排储物柜跟前鞠躬，鞠得脑门都碰着柜门了。别人问他干什么，他说没干什么。今天柜子里头有人敲了三下，他一屁股坐在地上，看见你走过来，抱住了你的腿。',
+  rikad_four: { of: 'rika', wake: 'rikad.quiet', after: [5, 20], n: '冲着天花板鞠躬', w: 3, side: 'school free user zenin gojo kamo folk',
+    d: '骂过乙骨忧太的那四个男生里头，有一个头顶上湿了一块，怎么擦都擦不干。他说夜里梦见天花板上趴着个小女孩，在数他有几根头发。从那天起他天天早上头一个到学校，冲着天花板鞠躬。今天天花板上有人嗯了一声，他一屁股坐在地上，看见你走过来，抱住了你的腿。',
     pick: [
-      { id: 'ask', go: '敲敲柜门，问里头要什么', d: '柜门开了一条缝，递出来一张从作业本上撕下来的纸，写着，对不起，要说三百遍。他趴在走廊里说了一下午，说到两百九十九遍嗓子哑了，柜子里有个小女孩的声音替他说了最后一遍，说完柜门自己关上了，往后再也没有响过。', up: ['cap', 1] },
+      { id: 'ask', go: '抬头问问天花板，还要他怎么样', d: '天花板上掉下来一张从作业本上撕下来的纸，写着，对不起，要说三百遍。他趴在走廊里说了一下午，说到两百九十九遍嗓子哑了，有个小女孩的声音在上头替他说了最后一遍。他摸摸头顶，已经干了，就是多了一个蝴蝶结，剪刀都剪不下来。', up: ['cap', 1] },
       { id: 'lead', go: '领他去给乙骨忧太道个歉', d: '他站在乙骨忧太家门口，话都说不利索。乙骨忧太比他还慌，两个人你鞠一个躬我鞠一个躬，鞠了十几个。门里头的灯一闪一闪的，闪到最后不闪了，地上多了两颗橘子糖，一人一颗。', set: { yuta_ok: '+1' }, heal: 1 },
     ] },
 });
@@ -16171,29 +16188,29 @@ Object.assign(EV, {
 });
 /* ---------- 他走过以后，路边的人又干了什么 ---------- */
 Object.assign(EV, {
-  nobu_extra: { of: 'nobu', wake: 'nobu_castle.up nobu_castle.name nobu_castle.burn', after: [8, 28], n: '点到名的人', w: 2.4, if: W => W.nobu > 1 && W.nobu < 6,
+  nobu_extra: { of: 'nobu', wake: 'nobu_castle.up nobu_castle.name nobu_castle.burn', after: [8, 28], n: '点到名的人', w: 2.4, side: 'school free user zenin gojo kamo folk', if: W => W.nobu > 1 && W.nobu < 6,
     d: '安土山底下的旅馆住满了人，全是在古装戏里演小兵的，二十几年里头死过几百回的那种。他们说不晓得怎么的，夜里听见有人在山上点名，点到自己演过的那个小兵，收拾了行李就来了，草鞋都是自己带的。',
     pick: [
       { id: 'call', go: '跟着他们上山，替自己也报个名', d: W => '你报了个名字。黑地里有人翻花名册，翻了很久，说，有你，' + (W.old === 'sengoku' ? '上回你请了四百年的假，怎么才回来。' : '头一排，左边第三个，前头那个人是你爷爷的爷爷。') + '有人往你手里塞了一杆长枪，枪杆上有一道一道的牙印，是从前站在这个位子上的人害怕的时候咬的。', set: { lord: 1 }, up: ['fight', 2] },
-      { id: 'feed', go: '请他们吃一顿，劝他们回家', d: '吃到一半，最老的那个放下筷子，说我演了一辈子头一个倒下的，今天我想演一回走到最后的。他们排成两排下了山，脚步踩得整整齐齐，走到车站也没有散，一路走回了大阪，听说收视率很高。', up: ['*', 1, 1] },
+      { id: 'feed', go: '请他们吃一顿，劝他们回家', d: '吃到一半，最老的那个放下筷子，说我演了一辈子头一个倒下的，今天我想演一回走到最后的。他们排成两排下了山，脚步踩得整整齐齐，走到车站也没有散，一路走回了大阪。有家电视台跟在后头拍，那天晚上看他们走路的人，比看古装戏的还多。', up: ['*', 1, 1] },
     ] },
-  nobu_gate: { of: 'nobu', wake: 'nobu_guns', after: [5, 16], n: '收费站的大姐', w: 2.4,
+  nobu_gate: { of: 'nobu', wake: 'nobu_guns', after: [5, 16], n: '收费站的大姐', w: 2.4, side: 'school free user zenin gojo kamo folk',
     d: '收费站的大姐说，那支队伍从她这儿过的时候停了下来，领头的弯下腰问她，你在这儿收钱，收给谁。她说收给公司。他想了想，摸出来一锭金子搁在窗口上，说，关卡我早就叫人拆光了，怎么又修起来了。',
     pick: [
       { id: 'gold', go: '帮她掂掂那锭金子', d: '金子热乎乎的，上头有个指印。她拿它压在窗口底下当镇纸，往后从那个窗口过的车，发动机都特别有劲。有辆老面包车开过去的时候哼都没有哼一声，跑出去八十里地，司机才发觉油箱是空的。', up: ['eff', 1], set: { gold: '+2' } },
       { id: 'up', go: '跟她商量，今天夜里把杆子全抬起来', d: '她真抬了，还给前后几十个站都打了电话。那天夜里从名古屋到静冈，几百根杆子一起竖着，远远看过去跟三排长枪一样。西边山头上有人喊了一声好，第二天查监控，画面里头一辆车都没有，光听见马蹄子响。', set: { lord: 1 }, up: ['*', 1, 1] },
     ] },
-  nobu_sprout: { of: 'nobu', wake: 'nobu_kneel', after: [6, 20], n: '插过旗子的地方', w: 2.4,
+  nobu_sprout: { of: 'nobu', wake: 'nobu_kneel', after: [6, 20], n: '插过旗子的地方', w: 2.4, side: 'school free user zenin gojo kamo folk',
     d: '静冈那条街上，他插过旗子的坑里长出来一排小旗子，跟笋一样，早上一寸，晚上一尺。市政府派了割草机，割倒一根，旁边喝茶的人就坐着站不起来一个。有个种茶的老大爷拎着篮子蹲在边上看，说，这个得趁嫩掐。',
     pick: [
       { id: 'tea', go: '跟老大爷一块儿掐尖', d: '你们掐了一上午，老大爷架起铁锅炒了，泡出来一壶红汤，喝一口，背自己就直了。跪过的人一人分了一杯，全站了起来，站得比从前还高半寸。老大爷给这个茶起了个名字，叫天下，一百块钱二两，三天就卖光了。', set: { knelt: 0, gold: '+2' }, heal: 1 },
       { id: 'dig', go: '连根挖出来，看底下是什么', d: '底下连着一根很长的根，一直往东通，摸上去一下一下地跳。你拿锄头在上头敲了三下，过了一会儿，西边，东边，很远很远的地方，都有人回了三下，回得很齐，最后一下是从新宿那边传过来的。', up: ['ctl', 2] },
     ] },
-  nobu_ask3: { of: 'nobu', wake: 'nobu_hachi.march nobu_hachi.sugar nobu_hachi.cold', after: [1, 7], n: '看门的三句话', w: 2.4, if: W => W.nobu === 5,
+  nobu_ask3: { of: 'nobu', wake: 'nobu_hachi.march nobu_hachi.sugar nobu_hachi.cold', after: [1, 7], n: '看门的三句话', w: 2.4, side: 'school free user zenin gojo kamo folk', if: W => W.nobu === 5,
     d: '新宿御苑看门的大爷半夜给你打电话，说他家祖上是给这儿的老爷看大门的，祖训传了十几代，谁从西边骑马来，先问三句话，答不上来不给开。他说门都拆了三百年了，你说我还用不用去站着。',
     pick: [
       { id: 'desk', go: '陪他去站着', d: '你们搬了一张桌子搁在路口，点了盏灯。后半夜来了个没有脸的探子，大爷问他，哪儿来的，干什么，晚饭吃了没有。探子答到第三句答不上来，蹲在地上捂着肚子哭了。大爷给他下了碗面，他吃完说，我回去跟主公讲，这道门不好进。', f: W => { W.lift = (W.lift || 0) + 1; }, up: ['cap', 1] },
-      { id: 'sign', go: '帮他把那三句话写在牌子上', d: '你写了块牌子立在路口，哪儿来的，干什么，晚饭吃了没有。第二天早上三句话底下各多了一行答案，字又大又歪，西边来的，打天下，没有。大爷看了半天，把围裙系上了，说那得多煮点。', set: { lord: 1 }, heal: 1 },
+      { id: 'sign', go: '帮他把那三句话写在牌子上', d: '你把三句话写成一块大牌子立在路口。第二天早上每句话底下都多了一行答案，字又大又歪，说人是从西边来的，来打天下，晚饭还没有吃。大爷看了半天，把围裙系上了，说那得多煮点。', set: { lord: 1 }, heal: 1 },
     ] },
 });
 </script>
@@ -16498,7 +16515,7 @@ Object.assign(EV, {
 <script>
 /* ln-ken.js */
 // 羂索。原作那条主计划七步写在 ln-root.js，这里写它们的字，和断了以后他还走得了的别的路。推这条线的是他自己，他要的先后：一亿人跟天元合到一起，不成就拿全国人心里的怕，再不成就带着最好的几具身子到新宿来
-// 用到又没写进 W0 的名字：cart 玩家撞见过他推着车收尸，fib 五条悟认得出那是假的夏油杰，1 是玩家替他编了一句五条悟没有说过的话，2 是五条悟自己留了一句谁都没有听见的，lied 玩家骗他说门换到南边去了，seam 玩家认得额头上那道缝，keys 殡仪馆冰柜的钥匙在玩家手里，burnt 玩家烧掉了几具他等着要的尸首，tale 给天元讲过几回故事，saved 涩谷那天送走了多少人，higu 跟日车宽见有没有交情，joke 髙羽史彦认不认得玩家
+// 用到又没写进 W0 的名字：cart 玩家撞见过他推着车收尸，fib 五条悟认得出那是假的夏油杰，1 是玩家替他编了一句五条悟没有说过的话，2 是五条悟自己留了一句谁都没有听见的，lied 玩家骗他说门换到南边去了，seam 玩家认得额头上那道缝，keys 殡仪馆冰柜的钥匙在玩家手里，burnt 玩家烧掉了几具他等着要的尸首，tale 给天元讲过几回故事，saved 涩谷那天送走了多少人，higu 跟日车宽见有没有交情，joke 高羽史彦认不认得玩家，mb 涩谷那夜玩家在隧道里打跑过真人，ring0 从前添过的规矩（在 ln-cull.js）
 Object.assign(W0, {
   ken: 'live',       // 羂索：live，dead
   late: 0,           // 2017 年的百鬼夜行过去没有。过去了他还没拿到身子，才去想别的路
@@ -16594,15 +16611,27 @@ const SHIB_SIDE = forSide({
   all: '你顺着停了的扶梯跑到地下五层。站台上挤着几千个人，里头混着一些让真人捏过的，歪歪扭扭，见人就咬。电车停在边上，门关得死死的。',
 }), SHIB_POST = W => '五条悟站在铁轨当中，' + (W.duo = [W.jogo === 'live' && '漏瑚', W.hanami === 'live' && '花御'].filter(Boolean), W.duo[1] ? '漏瑚和花御一左一右围着他打' : W.duo[0] ? W.duo[0] + '一个人缠着他打' : '几百个让真人捏过的人往他身上爬') + '。他怕伤着人，一只手一直背在身后。站台正中间的地上，有人轻轻放下了一个拳头大的方盒子。';
 // 关进盒子以后，那一夜还长着。去救谁，当场挑
+const SHIB_BYE = '七海建人回过头来，像是看见了谁，朝那个方向点了点头，又抬起手腕看了一眼表，说到点了。他站着的地方溅开一片血，眼镜掉在地上，一片镜片都没有碎。';
+const SHIB_EYE = noY('他的指头在她左边脸上点了一下。钉崎野蔷薇站着没有动，把锤子往虎杖悠仁怀里一塞，说替我拿一下，然后往后倒了下去。你跟着虎杖跪在地上按那个伤口，血怎么按都按不住。', ['把锤子往虎杖悠仁怀里一塞', '把锤子往你怀里一塞'], ['你跟着虎杖跪在地上', '你跪在地上']);
 const SHIB_NIGHT = { q: '帐还没有散，天亮还早。你往哪儿跑？', pick: [
-  { id: 'nanami', go: '去地下二层找七海建人', if: W => W.nanami === 'dead', d: '七海建人半边身子全焦了，提着刀还在往前走，走一步砍倒一个，嘴里念着马来西亚的海边。真人从柱子后头转出来，笑着把一只手搭在了他胸口上。', pan: { t: '你够没够着他', L: [
-    { id: 'save', n: '你把他撞开了', k: 5, t: 13, f: W => alive(W, 'nanami'), up: ['body', 2, 1], d: noY('你一头撞在七海建人腰上，两个人滚下了半层楼梯。真人的手按在柱子上，柱子拧成了一根麻花。虎杖悠仁从后头冲了过来。七海建人躺在地上看着天花板，说，今天的加班费，我要按三倍申请。', ['虎杖悠仁从后头冲了过来。', '']) },
-    { id: 'gone', n: '差了两步', k: 7, t: 2, d: '你离他还差两步。七海建人回过头来，像是看见了谁，朝那个方向点了点头，又抬起手腕看了一眼表，说到点了。他站着的地方溅开一片血，眼镜掉在地上，一片镜片都没有碎。' },
-  ] } },
-  { id: 'nobara', go: '去地面上找钉崎野蔷薇', if: W => W.nobara === 'down', d: '钉崎野蔷薇拿锤子把真人的分身钉在了地上，正在骂他。她没有看见背后那个本体从地铁口走了出来，伸出来一根手指头。', pan: { t: '那根手指头', L: [
-    { id: 'save', n: '碰在了你手上', k: 5, t: 13, f: W => { W.nobara = 'live'; }, hurt: 1, up: ['cap', 2, 1], d: '你抢先把手伸了过去，他的指头点在你手背上，你半条胳膊鼓成了一个大包。钉崎野蔷薇回头一锤子把钉子敲进你那个包里，你疼得跳起来，真人也跟着叫了一声。她说，礼尚往来懂不懂。' },
-    { id: 'gone', n: '碰在了她脸上', k: 7, t: 2, d: noY('他的指头在她左边脸上点了一下。钉崎野蔷薇站着没有动，把锤子往虎杖悠仁怀里一塞，说替我拿一下，然后往后倒了下去。你跟着虎杖跪在地上按那个伤口，血怎么按都按不住。', ['把锤子往虎杖悠仁怀里一塞', '把锤子往你怀里一塞'], ['你跟着虎杖跪在地上', '你跪在地上']) },
-  ] } },
+  { id: 'nanami', go: '去地下二层找七海建人', if: W => W.nanami === 'dead', d: '七海建人半边身子全焦了，提着刀还在往前走，走一步砍倒一个，嘴里念着马来西亚的海边。真人从柱子后头转出来，笑着把一只手搭在了他胸口上。', pick: [
+    { id: 'push', go: '一头撞过去，把他撞开', pan: { t: '你够没够着他', L: [
+      { id: 'save', n: '你把他撞开了', k: W => 5 + (W.mb ? 3 : 0), t: 13, f: W => alive(W, 'nanami'), up: ['body', 2, 1], d: noY('你一头撞在七海建人腰上，两个人滚下了半层楼梯。真人的手按在柱子上，柱子拧成了一根麻花。虎杖悠仁从后头冲了过来。七海建人躺在地上看着天花板，说，今天的加班费，我要按三倍申请。', ['虎杖悠仁从后头冲了过来。', '']) },
+      { id: 'gone', n: '差了两步', k: 7, t: 2, d: '你离他还差两步。' + SHIB_BYE },
+    ] } },
+    { id: 'hit', go: '冲着真人去', if: W => W.side !== 'folk', fight: { foe: ['mahitoB'], say: '真人把七海建人挡在身前，探出半个脑袋来跟你打招呼。', win: '真人松开了手，往后跳了三步，说不玩了不玩了，今天的都不好玩。', lose: '真人一边跟你打，一边腾出一只手，在七海建人胸口上点了一下。' },
+      won: { f: W => alive(W, 'nanami'), up: ['*', 2, 1], d: '七海建人靠着柱子坐了下来，掏出手机，说要订一张去马来西亚的机票。他两只手都抬不起来，叫你替他按，按到最后一步，问他几个人，他想了想，说，一个，靠窗。' },
+      lost: { d: SHIB_BYE } },
+  ] },
+  { id: 'nobara', go: '去地面上找钉崎野蔷薇', if: W => W.nobara === 'down', d: '钉崎野蔷薇拿锤子把真人的分身钉在了地上，正在骂他。她没有看见背后那个本体从地铁口走了出来，伸出来一根手指头。', pick: [
+    { id: 'push', go: '把自己的手伸过去挡', pan: { t: '那根手指头', L: [
+      { id: 'save', n: '碰在了你手上', k: W => 5 + (W.mb ? 3 : 0), t: 13, f: W => { W.nobara = 'live'; }, hurt: 1, up: ['cap', 2, 1], d: '你抢先把手伸了过去，他的指头点在你手背上，你半条胳膊鼓成了一个大包。钉崎野蔷薇回头一锤子把钉子敲进你那个包里，你疼得跳起来，真人也跟着叫了一声。她说，礼尚往来懂不懂。' },
+      { id: 'gone', n: '碰在了她脸上', k: 7, t: 2, d: SHIB_EYE },
+    ] } },
+    { id: 'hit', go: '喊她一声，两个人一起上', if: W => W.side !== 'folk', f: W => { W.nobara = 'live'; }, fight: { foe: ['mahitoB'], gang: ['mahitoC'], ally: ['nobara'], say: '真人回过头来，那根手指头还伸着，说，要不先点你。', win: '真人往后一仰，那根手指头没有碰着人，碰在了路边的自动售货机上。', lose: '真人绕开了你，步子轻得跟跳舞一样，伸着那根手指头走了过去。' },
+      won: { up: ['*', 2, 1], d: '售货机哼了一声，长出两条腿来，撒开腿就往代代木那边跑。钉崎野蔷薇扛起锤子就追，边跑边回头冲你喊，愣着干什么，它肚子里还有我投的两百块。' },
+      lost: { set: { nobara: 'down' }, d: SHIB_EYE } },
+  ] },
   { id: 'out', go: '能送出去几个人是几个人', d: noY('你领着人从隧道里往外走，一路上不停地数数。楼上一直有东西在塌，有一回半条街的地面全掀到了天上，是宿傩在跟谁打。', ['是宿傩在跟谁打', '不晓得是谁在打谁']), pan: { t: '走到隧道口', L: [
     { id: 'all', n: '一个都没有少', k: 6, t: 12, up: ['*', 2, 2], set: { saved: '+2' }, d: '数到四百一十七，一个都没有少。天亮的时候这些人坐在明治神宫的草地上，谁都不肯走，非要等你说一声可以回家了。' },
     { id: 'half', n: '后头的没有了', k: 6, t: 4, up: ['body', 1, 1], set: { saved: '+1' }, d: '走到隧道口你回头数，后头那一截没有了，隧道从当中断开，断口齐得像拿刀切的。前头的人还拉着一只一只空下来的手。' },
@@ -16617,6 +16646,43 @@ const shibOut = (sealed, free) => [
     { id: 'dead', n: '那团东西没跑掉', k: 4, t: 13, set: { ken: 'dead' }, d: '一团粉红色的东西从夏油杰脑袋里蹿了出来，长着一张嘴，蹿到半空让五条悟捏住了。它说，等一下，你就不想知道后来吗。五条悟说不想，把手攥上了。地上那个盒子咕噜噜滚到你脚边，再也没有张开过。' },
   ] } },
 ];
+// 那天夜里人都在哪儿：楼上四根桩子钉着帐，各有人守着，底下隧道里还有别的。打完头一场往回跑，路上还可能碰着第二场
+const SHIB_FOES = {
+  roof: { n: '楼顶上的老太婆', t: 3, if: W => W.side !== 'folk', d: '楼顶上风很大。尾神婆坐在折叠椅上捻念珠，脚边钉着一根桩子，粟坂二良挡在她前头。他叫你使劲打，说他这个人有个毛病，挨得越重越不疼。',
+    fight: { foe: ['awasaka'], gang: ['ogami'], say: '粟坂二良拍拍自己的肚皮，说，来，朝这儿来。', win: '你后来改成拿一根手指头戳他，戳一下他叫一声，叫得比挨刀还惨。', lose: '你使了多大的劲，自己就有多疼，他连晃都没有晃一下。' },
+    won: { set: { aid: 'won', saved: '+2' }, up: ['fight', 1, 1], d: '桩子拔了下来，天上那层黑的从当中裂开一道口子，关在里头的人顺着口子往外跑，跑得鞋都掉了。尾神婆手里的念珠断了，一颗一颗顺着楼梯往下滚，滚到哪一层，哪一层的灯就亮了。' },
+    lost: { set: { aid: 'lost' }, d: '他们把你从楼顶上推了下去，你掉在二楼的雨棚上，又弹进了一家照相馆。照相的机器自己闪了一下，吐出来四张大头贴，每一张里头你背后都站着个捻念珠的老太婆。' } },
+  haruta: { n: '剑柄是一只手', t: 4, d: '伊地知洁高趴在方向盘上，后背插着一把剑，剑柄是一只活人的手，手指头还在一张一合。重面春太蹲在车顶上擦鞋，说你来晚了，这个是我捅着玩的，桩子就钉在后备箱上，你自己来拿。',
+    fight: { foe: ['haruta'], say: '他从车顶上跳了下来，指着眼角底下那几道小花纹一道一道数给你看，说我今天运气可好了。', win: '他眼角底下最后一道花纹也没有了，往后退了一步，正好踩着一块香蕉皮。', lose: '你每一下都偏了一寸，他每一下都刚刚好。' },
+    won: { set: { aid: 'won', saved: '+1' }, up: ['fight', 1], d: '他的运气用光了，跑一步摔一跤，头顶上的招牌一块接一块冲着他往下掉，他抱着脑袋一路逃出了三条街。你把剑拔了出来，伊地知洁高头一件事是看表，说我去给外头打电话，这边的门我替你们开着。' },
+    lost: { set: { aid: 'lost' }, d: '他哼着歌走了。你趴在地上，看着伊地知洁高从车里爬了出来，背上还插着那把剑，解下自己的领带替你把伤口扎上，扎得特别整齐。' } },
+  hopper: { n: '啃检票机的蝗虫', t: 6, d: '检票口蹲着一只大蝗虫，正抱着检票机啃。它看见你就站了起来，四只手叉着腰，说它可聪明了，会讲人话，会数到一百，还晓得你是来拔桩子的。',
+    fight: { foe: ['hopper'], gang: ['kaizo'], say: '它说我还晓得你打不过我，我算过了。', win: '它躺在地上掰着手指头重新算了一遍，四只手的手指头都不够用。', lose: '它跳起来的时候算得很准，落下来的时候也算得很准，正好坐在你身上。' },
+    won: { set: { aid: 'won', saved: '+1' }, up: ['body', 1], d: '它死活不肯信，叫你出道题考考它。你问它一百后头是多少，它想了半天，头顶上冒出一股烟来，咔的一声裂成了两半。桩子卡在检票机里头，你刷了一下卡，嘀的一声，它自己弹了出来。' },
+    lost: { set: { aid: 'lost', gold: '+1' }, d: '它很讲道理，让你从闸机底下爬了出去，还把车票钱退给了你，一个硬币一个硬币地数，数到一百停住了，剩下的都塞给了你。' } },
+  choso: { n: '厕所里往外淌红水', t: 3, if: W => W.side !== 'folk' && W.choso === 'live' && !W.choso_ok && !W.bros, d: W => '站台尽头的厕所往外淌水，淌出来的是红的。胀相站在洗手台跟前，满屋子的血珠子停在半空里，他从镜子里看着你，问你，' + (YJ(W) ? '虎杖悠仁在哪一层。' : '有没有见过他两个弟弟。'),
+    fight: { foe: ['choso'], say: '他把两只手合在了一起，镜子先碎了。', win: '满屋子的血珠子一起掉在了地上，跟下了一场雨一样。', lose: '一道红线从你肩膀上穿了过去，钉在后头那排隔间上，六扇门一起开了。' },
+    won: { set: { aid: 'won', saved: '+1' }, up: ['ctl', 2], d: '他脑袋撞在了水管子上，忽然抱着头不动了，嘴里念叨着一张桌子，说桌上摆着四副碗筷，我怎么记得有四副。他扶着墙往外走，满地的血都自己往两边让，给他空出来一条干的。' },
+    lost: { set: { aid: 'lost' }, d: '他蹲下来，拿手指头蘸着地上的血写了两个名字，写完看了很久。后来他把你拖到了没有水的地方，怕你呛着，又把你的外套拧干了盖在你身上。' } },
+  kaizo: { n: '开过来一车人', t: 3, if: W => W.mahito !== 'dead', d: '隧道那头开过来一趟电车，车灯是灭的，车厢里塞得满满的，一张张脸贴在玻璃上，有的长在天花板上，有的长在扶手上。车门一开，他们排着队往外挤，还有人跟你说了声借过。',
+    fight: { foe: ['kaizoB'], gang: ['kaizo', 'kaizo'], say: '最前头那个穿着西装，把公文包往你手里一塞，张嘴就咬。', win: '车厢里安静了下来，广播响了一声，说终点站到了，请带好随身物品。', lose: '他们把你也挤进了车厢，车门关上了，有只手还给你让了个座。' },
+    won: { set: { aid: 'won', saved: '+1' }, up: ['body', 2], d: '他们一个一个坐在了地上，有个阿姨伸手替旁边的人把领带正了正，然后谁都不动了。电车空了，自己倒着开了回去。后来别的站的人说，那趟车一路上站站都停，广播里报的全是人的名字。' },
+    lost: { set: { aid: 'lost' }, d: '车开到下一站，他们把你扶了下来，还替你拍了拍身上的土，然后排着队又往回走。你跟在他们后头跑，跑回来的时候，站台上的灯已经灭了一半。' } },
+  mahito: { n: '有人坐在铁轨上吹口哨', t: 2, if: W => W.side !== 'folk' && W.mahito === 'live', d: '真人盘着腿坐在铁轨上吹口哨，身边摆着一排捏好的小人，捏的都是站台上那些人。他看见你高兴极了，说你来得正好，就缺一个你，站着别动，我捏得快。',
+    fight: { foe: ['mahitoB'], say: '他把手变成了一把剪子，咔嚓咔嚓地空剪着，问你，想要长一点还是短一点。', win: '他从脚底下开始散，散到脖子那儿还在笑，说真好玩，再来一回。', lose: '他的手贴在了你背上，你后背当场长出来一只手，跟他握了握。' },
+    won: { set: { aid: 'won', saved: '+2' }, f: W => { W.mb = 1; }, up: ['*', 2, 1], d: '他化成一摊水，从铁轨缝里流走了。那一排小人没有人管了，你拿起来一个一个往墙上磕，磕一下，站台上就有一个人打个激灵醒过来，摸着自己的脖子问旁边的人，刚才我怎么了。' },
+    lost: { set: { aid: 'lost' }, hurt: 1, d: '他玩够了，拍拍屁股走了，临走还把你的鼻子捏高了一点。你背上那只手到天亮才缩回去，这一夜里它自己拍死了十一只蚊子。' } },
+  toji: { n: '老太婆叫下来一个人', t: 2, if: W => W.toji === 'dead', d: W => W.aid === 'lost' ? '你刚从照相馆里爬出来，抬头看见楼顶上那个孙子换了一张脸，嘴角上有一道疤。尾神婆还没有来得及高兴，就让他反手一巴掌扇出了楼顶。他自己也跟着跳了下来，落在你面前，一点声音都没有。' : '尾神婆从地上摸起来最后一颗念珠，捻碎了。她孙子站了起来，换了一张脸，把脖子左右扭了扭，嘴角上有一道疤。她还没有来得及高兴，他反手一巴掌把她扇出了楼顶，慢慢转过头来看着你。',
+    fight: { foe: ['tojiS'], say: '他捡起一根三节的棍子，在水泥地上把两头磨尖了，从头到尾没有说一句话。', win: '他忽然停了手，问你，那个小孩如今姓什么。', lose: '你连他是从哪边过来的都没有看见。' },
+    won: { set: { aid: 'won', saved: '+1' }, up: ['*', 2, 1], d: '你说姓伏黑。他点点头，说那就好，坐到楼边上，把两条腿荡在外头看底下的灯。等你再抬头，坐在那儿的是个不认识的胖小子，打着呼噜，肩膀上落了一只鸟。' },
+    lost: { set: { aid: 'lost', saved: '+1' }, d: '他看了看你的脸，像是认错了人，翻过栏杆跳了下去。底下那条街上的咒灵一声接一声地没有了，一路响到了地铁口。' } },
+};
+const shibCell = (id, k, then) => { const { won, lost, ...o } = SHIB_FOES[id]; return { id, k, ...o, won: { ...won, pan: then }, lost: { ...lost, pan: then } }; };
+const shibBack = (...ids) => ({ t: '往回跑的路上', L: [
+  { id: 'calm', n: '一个人都没有', k: 4, t: 9, pan: 'out', d: '往回跑的路上一个人都没有，就剩满地的南瓜灯。你跑到哪儿，哪儿的灯就自己亮起来给你照着，一直照到站台边上。' },
+  { id: 'box', n: '踢着了一个盒子', k: 2, t: 12, pan: 'out', set: { aid: 'box' }, f: (W, c) => kenTold(c, 'shibuya.box', KEN_SEES.shibuya.box), d: '你跑下最后一节台阶，脚底下踢着了一个方盒子。它是热的，还在一下一下地跳，几十只眼睛一起睁开看着你。你抱起来就扔，它只往旁边滚了半圈。' },
+  ...ids.map(id => shibCell(id, 3, 'out')),
+] });
 const SHIBUYA = {
   near: W => W.side === 'school' ? 2 : 1, t: '五条悟看见了那张脸',
   door: { go: W => W.side === 'folk' ? '跟着人群往地下走' : '往地下走', no: '离那儿远远的', d: forSide({
@@ -16628,12 +16694,15 @@ const SHIBUYA = {
   open: (W, c) => [SHIB_SIDE(W, c), SHIB_POST(W)],
   pick: [
     { id: 'people', go: '撬开车门，把人往车上送', pan: { t: '车开走以前', L: [
-      { id: 'many', n: '站台空了一半', k: 5, t: 12, set: { aid: 'people', saved: 3 }, up: ['body', 1, 1], d: '你把车门撬开一道缝，后头的人一看见活路，自己排成了队。电车响着铃开走了，一车厢的人贴着玻璃看你。五条悟扭头看了一眼空出来的站台，把背在身后的手放了下来，说谢啦。', pan: 'out' },
-      { id: 'some', n: '送走了一车', k: 5, t: 7, set: { aid: 'people', saved: 2 }, up: ['body', 1], d: '只来得及送走一节车厢。车门夹住了一个小孩的书包，你把带子割断了，小孩隔着玻璃一直朝你喊，喊的什么听不见。', pan: 'out' },
-      { id: 'jam', n: '挤成了一团', k: 2, t: 2, hurt: 1, set: { aid: 'people', saved: 0 }, d: '人一下子全涌了过来，你让他们挤下了站台，后脑勺磕在铁轨上。等你爬起来，车门又关上了，门缝里夹着几十只手。', pan: 'out' },
+      { ...shibCell('kaizo', 3, 'out'), id: 'bad', n: '开过来的是另一趟' },
+      { id: 'many', n: '站台空了一半', k: 4, t: 12, set: { aid: 'people', saved: 3 }, up: ['body', 1, 1], d: '你把车门撬开一道缝，后头的人一看见活路，自己排成了队。电车响着铃开走了，一车厢的人贴着玻璃看你。五条悟扭头看了一眼空出来的站台，把背在身后的手放了下来，说谢啦。', pan: 'out' },
+      { id: 'some', n: '送走了一车', k: 4, t: 7, set: { aid: 'people', saved: 2 }, up: ['body', 1], d: '只来得及送走一节车厢。车门夹住了一个小孩的书包，你把带子割断了，小孩隔着玻璃一直朝你喊，喊的什么听不见。', pan: 'out' },
+      { id: 'jam', n: '挤成了一团', k: 1, t: 2, hurt: 1, set: { aid: 'people', saved: 0 }, d: '人一下子全涌了过来，你让他们挤下了站台，后脑勺磕在铁轨上。等你爬起来，车门又关上了，门缝里夹着几十只手。', pan: 'out' },
     ] } },
     { id: 'jogo', go: '替五条悟缠住漏瑚', if: W => W.side !== 'folk' && W.jogo === 'live', fight: { foe: ['jogo'], ally: [], say: '漏瑚回过头来，说哪儿来的杂碎，一巴掌的火朝你扇了过来，铁轨烧成了红的。', win: '你把漏瑚按进了墙里，墙上烙出来一个冒烟的人形。他说，好，好，你叫什么。', lose: '你身上着着火从站台这头滚到那头，有个不认识的大婶拿大衣把你扑灭了。' }, won: { set: { aid: 'won' }, up: ['fight out', 2, 2], pan: 'out' }, lost: { set: { aid: 'lost' }, pan: 'out' } },
-    { id: 'box', go: '趁没有人看见，去捡那个盒子', set: { aid: 'box' }, d: '你趴在地上往前爬，手碰着了那个盒子。它是热的，还在一下一下地跳，表面上几十只眼睛一起睁开看着你。你抱起来就扔，它只往旁边滚了半圈。', pan: 'out' },
+    { id: 'up', go: '往楼上跑，把钉着帐的桩子拔了', d: '扶梯早就停了，你踩着它往上跑，跑一层，头顶上的惨叫就近一层。钉着帐的桩子都在上头，每一根都有人守着。', pan: { t: '守桩子的是谁', L: [shibCell('roof', 5, shibBack('toji', 'kaizo')), shibCell('haruta', 4, shibBack('hopper', 'kaizo')), shibCell('hopper', 3, shibBack('haruta', 'kaizo'))] } },
+    { id: 'down', go: '顺着铁轨往隧道里跑', if: W => W.side !== 'folk', d: '隧道里黑得伸手不见五指，墙上的应急灯隔一盏亮一盏。前头有人喊救命，喊得一声比一声短。', pan: { t: '前头是谁', L: [shibCell('kaizo', 5, shibBack('mahito', 'choso')), shibCell('choso', 4, shibBack('kaizo', 'mahito')), shibCell('mahito', 3, shibBack('kaizo', 'choso')), { id: 'none', n: '一个大婶', k: 1, t: 11, set: { aid: 'people', saved: '+1' }, heal: 1, pan: 'out', d: '喊救命的是个卖便当的大婶，她坐在铁轨上，说脚崴了，推车也翻了。你把她背了回来，她一路上往你嘴里塞饭团，塞了六个，说扔了可惜。' }] } },
+    { id: 'box', go: '趁没有人看见，去捡那个盒子', if: W => W.side === 'folk' || W.side === 'user', set: { aid: 'box' }, d: '你趴在地上往前爬，手碰着了那个盒子。它是热的，还在一下一下地跳，表面上几十只眼睛一起睁开看着你。你抱起来就扔，它只往旁边滚了半圈。', pan: 'out' },
     { id: 'seam', go: '在人堆里找额头上有缝的人', if: W => W.seam || W.leak, set: { aid: 'seam' }, d: '你逆着人流一张脸一张脸看过去，戴帽子的，缠绷带的，画着血的。站台那头有个人没有化妆，穿一身袈裟，站得端端正正，像在等人。', pan: 'out' },
     { id: 'eat', go: '先趴在天花板上吃个饱', if: W => W.side === 'curse', set: { aid: 'eat' }, up: ['cap body', 3], d: '你一口接一口地吸，吸得肚皮贴在了站台的灯上。底下那几千个人忽然不怎么怕了，抬起头来看着五条悟，你嘴里的味道一下子淡了。', pan: 'out' },
   ],
@@ -16881,16 +16950,16 @@ Object.assign(PLOT, {
     ] },
   // 放了录像以后，十二月二日漫才大赛的决赛
   ken_laugh: { by: 'sky', of: 'ken', n: '决赛的后台', on: '2018-12-02', need: { scare: 1, takaba: 'live' }, near: W => W.side === 'curse' ? 0 : 1, t: '台下怎么样',
-    door: { go: '去后台', no: '这时候谁还看这个', d: '漫才大赛的决赛照常开，电视台说越是这种时候越得开。有个叫髙羽史彦的托人给你带话，说他搭档跑了，问你能不能来后台给他搭把手，给他递杯水也行。' },
-    open: '台下坐满了人，每个人都拿围巾蒙着脸，隔开一个位子坐，没有一个人笑。前头九组全冷了场。髙羽史彦光着膀子站在幕布后头，两条腿一直在抖，他问你，你说我好不好笑。',
+    door: { go: '去后台', no: '这时候谁还看这个', d: '漫才大赛的决赛照常开，电视台说越是这种时候越得开。有个叫高羽史彦的托人给你带话，说他搭档跑了，问你能不能来后台给他搭把手，给他递杯水也行。' },
+    open: '台下坐满了人，每个人都拿围巾蒙着脸，隔开一个位子坐，没有一个人笑。前头九组全冷了场。高羽史彦光着膀子站在幕布后头，两条腿一直在抖，他问你，你说我好不好笑。',
     pick: [
       { id: 'good', go: '说，好笑', set: { aid: 'good' }, pan: 'out' },
       { id: 'push', go: '一脚把他踹上台', set: { aid: 'push' }, pan: 'out' },
       { id: 'pair', go: '脱了外套，跟他一起上', set: { aid: 'pair' }, pan: 'out' },
     ],
     out: [
-      { id: 'cold', n: '冷了场', k: (W, me) => me ? { good: 4, push: 4, pair: 3 }[W.aid] - (W.joke ? 1 : 0) || 4 : 8, d: '他讲了四分钟，台下一声都没有。讲完他鞠了一躬，回到后台坐在道具箱上，拿毛巾捂着脸坐了很久。他说，没有事，我都冷了二十年了。', far: forSide({ curse: '', all: '漫才大赛今年十组全冷了场，冠军的奖杯没有人上去领。' }) },
-      { id: 'one', n: '有一个人笑了', k: (W, me) => me ? 3 : 0, set: { known: 2 }, d: '第七排有个小孩笑出了声，他妈妈赶紧去捂他的嘴，捂着捂着自己也笑了。髙羽史彦停下来，冲着第七排把那个包袱又抖了一遍，这回笑的人多了三个。电视前头有多少人笑，没有人晓得，反正第二天早上，街上有人出来扫雪了。' },
+      { id: 'cold', n: '冷了场', k: (W, me) => me ? { good: 4, push: 4, pair: 3 }[W.aid] - (W.joke ? 1 : 0) || 4 : 8, d: '他讲了四分钟，台下一声都没有。讲完他鞠了一躬，回到后台坐在道具箱上，拿毛巾捂着脸坐了很久。他说，没有事，我都冷了好些年了。', far: forSide({ curse: '', all: '漫才大赛今年十组全冷了场，冠军的奖杯没有人上去领。' }) },
+      { id: 'one', n: '有一个人笑了', k: (W, me) => me ? 3 : 0, set: { known: 2 }, d: '第七排有个小孩笑出了声，他妈妈赶紧去捂他的嘴，捂着捂着自己也笑了。高羽史彦停下来，冲着第七排把那个包袱又抖了一遍，这回笑的人多了三个。电视前头有多少人笑，没有人晓得，反正第二天早上，街上有人出来扫雪了。' },
       { id: 'roar', n: '全场都笑翻了', k: (W, me) => me ? { good: 4, push: 4, pair: 6 }[W.aid] + (W.joke ? 2 : 0) || 0 : 0, t: 13, set: { scare: 0, known: 2 }, up: ['*', 2, 2], d: '他摔了一跤，摔得一点都不好看，屁股上沾着一张后台的盒饭单子。先是一个人，后来是一排，后来整个剧场的人都站起来笑，笑得把围巾全扯了。全国几千万人在电视前头笑出了眼泪，笑完发现自己家的柜子还顶着门，就过去把它挪开了。第七排有个包头巾的人笑得最响。' },
     ] },
   unseal2: { by: 'side', of: 'geto', n: '再来一回', win: ['2018-11-26', '2018-12-12'], lead: 7, need: V => V.gojo === 'sealed' && !!V.done.unseal && V.kurusu === 'live', out: [{ id: 'open', n: '这回开了', k: 8, set: { gojo: 'live' }, far: FAR_BOOK.unseal }] },
@@ -16920,12 +16989,21 @@ const KEN_HIT = { d: W => `一辆冷藏车从路口拐了进来，开得很稳�
   { id: 'door', go: '开车撞上去，把他的车门顶死', d: '你发动路边一辆出租车撞了上去，冷藏车的后门整个陷了进去，里头叮铃哐啷响了一阵。他站在旁边看着，心疼得直吸凉气，说你知道这里头有多少年份的吗。', set: { poor: '+1' }, up: ['body', 1] },
   { id: 'ask', go: '冲他喊一声，后来呢', f: W => { W.lift = (W.lift || 0) + 1; },  d: '他站住了，回过头来看着你，眼睛一点一点亮了起来。他说这句话我问了别人一千多年，头一回有人拿来问我。他站在雪地里认认真真想了半天，说我也不知道，咱们一起看吧，然后开着空车走了。', heal: 1 },
 ] };
-// 1625 年他在这块地上画圈的时候，有人替他添过一条规矩，他自己也得守
-const ringSaid = W => W.ring ? ({ name: '动手以前他先把自己的名字报了一遍，念得很慢，像是自己也好久没有听见过了。', stay: '他说今天晚上谁都不许先走，我也算在里头。', dawn: '他看了看天，说天一亮就停手，咱们抓紧。' }[W.ring] || '') + (W.via === 'heir' ? '他说这条规矩是四百年前有人替我添的，长得跟你一模一样。' : '他说这条是你添的，你可别忘了。') : '', ringPlus = W => ({ name: 2, stay: 3 }[W.ring] || 0);
+// 添过的规矩，先后几条都算数，写规矩的他自己也得守。1625 年他在这块地上画圈的时候有人替他添过一条，死灭回游里攒够一百点也能添
+const ringAll = W => [W.ring, ...(W.ring0 || '').split(' ')].filter((k, i, L) => k && L.indexOf(k) === i), ringHas = (W, k) => ringAll(W).includes(k), ringWas = W => W.ringby === 'pts' ? (W.ring0 || '').split(' ')[0] : W.ring;
+const RING_SAID = {
+  name: '动手以前他先把自己的名字报了一遍，念得很慢，像是自己也好久没有听见过了。',
+  stay: '他说今天晚上谁都不许先走，我也算在里头。',
+  dawn: '他看了看天，说天一亮就停手，咱们抓紧。',
+  gate: '没有术式的人一拨一拨地从路口往外走，谁都拦不住，他看着空下来的半条街，说你可真舍得。',
+  pause: '小金蹲在红绿灯上举着一块牌子，牌子上写着一人一回。他看了一眼，说我这个人从来不喊停，你留着自己用。',
+};
+const ringSaid = (W, truck) => W.ring ? (truck && W.ring === 'gate' ? '有一辆车的后门自己开了，下来几个没有术式的，冲他鞠了个躬，各自回家去了。他看着空下来的车厢，说你可真舍得。' : RING_SAID[W.ring] || '') + (W.ringby === 'pts' ? '小金说这条是你拿一百点换的，从头到尾它都看着呢，谁都赖不掉。' : W.via === 'heir' ? '他说这条规矩是四百年前有人替我添的，长得跟你一模一样。' : '他说这条是你添的，你可别忘了。') + (W.ringby === 'pts' && W.ring0 ? '从前添过的也都还算数。' : '') : '';
+const ringPlus = W => ringAll(W).reduce((n, k) => n + ({ name: 2, stay: 3, gate: 2, pause: 1 }[k] || 0), 0);
 const KEN_ENDS = {
   dead: { n: '再也没有动', k: 4, plus: W => (W.lift || 0) + ringPlus(W), t: 13, d: W => '你一脚踩了下去，脚底下像踩烂了一个熟透的柿子。街两边冷藏车的发动机一起熄了火，车灯一盏一盏灭了。' + (W.tengen === 'ken' ? '一团白的从他袖子里滚了出来，滚到路当中，睁开四只眼睛看了看天上的雪，说，都这个时候了啊。' : '雪落在那摊东西上，过了很久才积起来。'), f: W => { W.ken = 'dead'; if (W.tengen === 'ken') W.tengen = 'odd'; }, end: { n: '没有后来了', d: '捡到那串冰柜钥匙的人照着号牌把柜子一个一个打开，里头的人都让家里领了回去。领完那天，殡仪馆门口的灯自己灭了。', t: 13 } },
-  crawl: { n: '少了一小块', k: W => W.ring === 'stay' ? 0 : 3, t: 6, d: '它从你脚底下挤了出去，身上少了一小块，贴着墙根钻进了下水道。车上那些人一个一个坐起来，看了看自己身上不合季节的衣服，又一个一个躺了回去。', end: { n: '少了一小块', d: '往后你每回走过井盖都要站一会儿。有一回你听见底下有个很小的声音在问，后来呢。', t: 6 } },
-  you: { n: '他看上了你', k: W => W.ring === 'dawn' ? 2 : 5, t: 1, bad: 1, d: '你倒在雪地里，看见一样东西朝你的脸爬了过来，越来越近，长着一张嘴。后来你看见自己站了起来，掸掸身上的雪，活动了两下手指头，跟旁边的人说，我没有事。', end: { n: '照常上班', d: '第二天你照常去上班，跟谁都打招呼，还请全屋的人喝了咖啡。你自己那一杯从早到晚都是满的。', t: 1, dead: 1 } },
+  crawl: { n: '少了一小块', k: W => ringHas(W, 'stay') ? 0 : 3, t: 6, d: '它从你脚底下挤了出去，身上少了一小块，贴着墙根钻进了下水道。车上那些人一个一个坐起来，看了看自己身上不合季节的衣服，又一个一个躺了回去。', end: { n: '少了一小块', d: '往后你每回走过井盖都要站一会儿。有一回你听见底下有个很小的声音在问，后来呢。', t: 6 } },
+  you: { n: '他看上了你', k: W => Math.max(1, 5 - (ringHas(W, 'dawn') ? 3 : 0) - (ringHas(W, 'pause') ? 2 : 0)), t: 1, bad: 1, d: '你倒在雪地里，看见一样东西朝你的脸爬了过来，越来越近，长着一张嘴。后来你看见自己站了起来，掸掸身上的雪，活动了两下手指头，跟旁边的人说，我没有事。', end: { n: '照常上班', d: '第二天你照常去上班，跟谁都打招呼，还请全屋的人喝了咖啡。你自己那一杯从早到晚都是满的。', t: 1, dead: 1 } },
 };
 const kenPals = W => palsOf(W, ['yuta', 'yuki', 'choso', 'nanami', 'todo', 'maki']);
 const truckFight = say => W => ({ foe: ['kenjaku'], gang: ['brain'], ally: kenPals(W), qi: 'xm3', qs: { full: trucksOf(W), keys: W.keys || 0 }, say, win: '他身上最后一件也破了，那团东西掉在雪地上，朝四下里看，没有一扇门是开着的。', lose: '你倒下去的时候，听见离你最近的那扇车门开了，有人从里头下来，一边走一边扣扣子。' });
@@ -16936,7 +17014,7 @@ WORDS.xm_ken = {
   open: (W, c) => ['12 月 24 日下午五点，新宿南口站满了等人的人，人人都在打哈欠。', W.body_ken === 'geto' ? '穿着夏油杰的那个人坐在车站的屋檐上晃着脚，身边放着一盒章鱼烧，一个都没有动。他看见你，朝你招招手，说来得正好，离开场还有一个钟头。' : '大屏幕上的钟走得比平常慢，每个人抬头看它的时候，脸上的样子都一模一样。有个声音在所有人的肚子里头一起说，还有一个钟头。', kenSaid(c, W.body_ken === 'geto' ? '他挪了挪，给你让出半个位子，说' : '那个声音又单单冲着你一个人说'), ringSaid(W)],
   pick: [
     { id: 'early', go: '趁这一个钟头，把他从屋檐上拽下来', if: W => W.body_ken === 'geto', fight: truckFight('他跳下来拍了拍手，街两边停着的冷藏车一辆接一辆亮了灯。他说，我衣裳带得多，你慢慢来。'), then: { set: { aid: 'truck' }, pan: 'out' } },
-    { id: 'wait', go: '守在南口，能送走几个人是几个人', d: '六点整，整条街的人同一刻停下了脚，转过身往车站里走，鞋掉了也不捡，小孩松开了手里的气球。车站从里头鼓了起来，玻璃一层一层往外迸。它站起来的时候，雪落到一半又往天上飘，它身上全是脸，每一张都闭着眼睛。', fight: W => ({ foe: ['oku'], gang: ['okuarm', 'okuarm'], ally: palsOf(W, ['yuji', 'maki', 'nanami', 'yuta', 'todo']), qi: 'xm1', qs: { less: W.dream === 2 || W.tale > 2 ? 1 : 0, fame: W.fame > 8 ? 1 : 0 }, say: '一亿张嘴一起打了个哈欠，南口的灯全灭了。', win: '它两条胳膊都没有了，晃了一下，弯下腰来，一张比车站还大的嘴朝你们盖了下来。', lose: '你让一条胳膊拍进了柏油路里，那张比车站还大的嘴朝你盖了下来。' }),
+    { id: 'wait', go: '守在南口，能送走几个人是几个人', d: '六点整，整条街的人同一刻停下了脚，转过身往车站里走，鞋掉了也不捡，小孩松开了手里的气球。车站从里头鼓了起来，玻璃一层一层往外迸。它站起来的时候，雪落到一半又往天上飘，它身上全是脸，每一张都闭着眼睛。', fight: W => ({ foe: ['oku'], gang: ['okuarm', 'okuarm'], ally: palsOf(W, ['yuji', 'maki', 'nanami', 'yuta', 'todo']), qi: 'xm1', qs: { less: W.dream === 2 || W.tale > 2 || ringHas(W, 'gate') || W.aid === 'moved' ? 1 : 0, fame: W.fame > 8 ? 1 : 0 }, say: '一亿张嘴一起打了个哈欠，南口的灯全灭了。', win: '它两条胳膊都没有了，晃了一下，弯下腰来，一张比车站还大的嘴朝你们盖了下来。', lose: '你让一条胳膊拍进了柏油路里，那张比车站还大的嘴朝你盖了下来。' }),
       won: { pan: { t: '你们落在哪儿', L: [{ id: 'door', n: '落在小庙旁边', k: 5, t: 11, ...inDream('door') }, { id: 'mid', n: '落在街当中', k: 5, t: 6, ...inDream('mid') }, { id: 'clock', n: '落在钟底下', k: 2, t: 2, ...inDream('clock') }] } },
       lost: { pan: { t: '你们落在哪儿', L: [{ id: 'mid', n: '落在街当中', k: 6, t: 6, ...inDream('mid') }, { id: 'clock', n: '落在钟底下', k: 6, t: 2, ...inDream('clock') }] } } },
     { id: 'bed', go: '困得站不住了，靠着墙根坐下来', if: W => W.side === 'folk', set: { aid: 'bed' }, ...inDream('mid'), d: '你靠着墙根坐下来，眼皮一合，就到了那条街上。你穿着睡衣，光着脚，前后左右的人都是你在电车上见过的，隔壁的大叔也在，他的假牙忘了戴。' },
@@ -16946,13 +17024,16 @@ WORDS.xm_ken = {
     ...Object.fromEntries(Object.entries(KEN_ENDS).map(([k, o]) => [k, { ...o, if: (W, me) => me && W.aid === 'truck' }])),
     stop: { n: '他的手停住了', if: (W, me) => me && W.aid !== 'truck', k: 4, plus: W => (W.lift || 0) + ringPlus(W), t: 13, f: W => { W.ken = 'dead'; W.tengen = 'odd'; }, d: W => `他举着刀要往钟上落。你喊了一声${kenName(W)}。他的手停在半空，怎么都落不下去，像有人在里头攥着他的腕子。小庙里探出来一个长着四只眼睛的脑袋，把两杯茶一起泼在了地上，整条街的人都站住了，你看看我，我看看你，头一回睁开了眼睛。`, end: { n: '早上好', d: '天亮的时候，几十万人穿着睡衣坐在新宿的马路上，互相问这是哪儿。不晓得谁先说了一声早上好，后来一整条街的人都在说，有高有低，说得乱七八糟。', t: 13 } },
     miss: { n: '刀落偏了', if: (W, me) => me && W.aid !== 'truck', k: 4, t: 6, d: '刀落偏了，砍在了钟边上。钟裂开一条大口子，一半的人顺着口子掉了出去，掉在真的马路上，摔得直喊疼。另一半人绕开那条口子，接着往里走。', end: { n: '另一半人', d: '新宿的马路上醒过来一半人，另一半睡到了今天。他们每天早上六点一起翻个身，翻得整整齐齐。', t: 6 } },
-    fall: { n: '刀落了下去', if: (W, me) => me && W.aid !== 'truck', k: W => W.ring === 'dawn' ? 2 : 4, t: 1, bad: 1, set: { merge: 1 }, d: '刀落了下去，钟响了。满街的人一起迈进了钟里，没有一个人回头。你想站住，低头一看，自己的脚早就在走了。', end: { n: '一个人', d: '你醒过来，想跟窗户外头说一声早上好。你还没有张嘴，一亿个人已经替你说了。', t: 1, dead: 1 } },
+    fall: { n: '刀落了下去', if: (W, me) => me && W.aid !== 'truck', k: W => Math.max(1, 4 - (ringHas(W, 'dawn') ? 2 : 0) - (ringHas(W, 'pause') ? 2 : 0)), t: 1, bad: 1, set: { merge: 1 }, d: '刀落了下去，钟响了。满街的人一起迈进了钟里，没有一个人回头。你想站住，低头一看，自己的脚早就在走了。', end: { n: '一个人', d: '你醒过来，想跟窗户外头说一声早上好。你还没有张嘴，一亿个人已经替你说了。', t: 1, dead: 1 } },
   },
 };
+// 花一百点添过暂停那一条的，开打以前先喊一声，喊完接着挑怎么打
+{ const L = WORDS.xm_ken.pick; L.unshift({ id: 'pause', go: '喊一声暂停', if: W => ringHas(W, 'pause'), set: { aid: 'moved' }, f: W => { W.lift = (W.lift || 0) + 2; }, d: W => '满街等人的人全停在了原地，小孩松了手的气球停在半空里，' + (W.body_ken === 'geto' ? '屋檐上那个人一口章鱼烧咬了一半，就剩眼珠子还在转。' : '连大屏幕上的钟都不走了。') + '你找了一辆运货的平板车，把南口的人一车一车推到了三条街以外，推了一百多车，推完走回来站好，说，接着来。', pick: L.slice() }); }
 // 三条路都让人堵上了，他带着剩下的身子自己来
 PLOT.xm_truck = { by: 'ken', last: 1, n: '冷藏车', on: XM_DAY, need: V => !!V.late && V.ken !== 'dead' && V.tengen !== 'ken', aim: { truck: 1 }, w: () => 4.5, t: '踩着没有', hit: KEN_HIT,
-  open: (W, c) => ['12 月 24 日晚上，新宿有一条街的路灯全灭了。六辆冷藏车头尾相接停在路两边，车门上印着同一家殡仪馆的电话，' + (trucksOf(W) > 1 ? `有${CN[trucksOf(W)] === '二' ? '两' : CN[trucksOf(W)]}辆的门缝里在往外冒白气。` : '只有一辆的门缝里在往外冒白气，别的都是空的。'), `${kenFace(W)}坐在头一辆车的车头上，两只脚一晃一晃的。${kenFace(W) === '一个包着头巾的女人' ? '她' : '那个人'}说，我想走的路一条一条都让人堵上了，堵得真漂亮，我一边生气一边佩服，就想来看看后来到底会怎么样。`, kenSaid(c, '那个人拿脚后跟敲了敲车灯，又说'), ringSaid(W)],
+  open: (W, c) => ['12 月 24 日晚上，新宿有一条街的路灯全灭了。六辆冷藏车头尾相接停在路两边，车门上印着同一家殡仪馆的电话，' + (trucksOf(W) > 1 ? `有${CN[trucksOf(W)] === '二' ? '两' : CN[trucksOf(W)]}辆的门缝里在往外冒白气。` : '只有一辆的门缝里在往外冒白气，别的都是空的。'), `${kenFace(W)}坐在头一辆车的车头上，两只脚一晃一晃的。${kenFace(W) === '一个包着头巾的女人' ? '她' : '那个人'}说，我想走的路一条一条都让人堵上了，堵得真漂亮，我一边生气一边佩服，就想来看看后来到底会怎么样。`, kenSaid(c, '那个人拿脚后跟敲了敲车灯，又说'), ringSaid(W, 1)],
   pick: [
+    { id: 'pause', go: '喊一声暂停', if: W => ringHas(W, 'pause'), set: { poor: '+1' }, f: W => { W.keys = 1; W.lift = (W.lift || 0) + 1; }, d: '雪停在了半空里，六辆车的发动机一起不响了，那个人一只手举着，就剩眼珠子还在转。你走过去把车钥匙一把一把全拔了下来，揣进兜里，走回来站好，跟他说，接着来。', fight: truckFight('那个人能动了，伸手摸了摸方向盘底下，什么都没有摸着。他笑得直拍车头，说这一百点花得值。'), then: { set: { aid: 'truck' }, pan: 'out' } },
     { id: 'go', go: '先把车门一扇一扇撞死', fight: truckFight('那个人朝你张开手，说来，你们谁先倒下，我就先穿谁。'), then: { set: { aid: 'truck' }, pan: 'out' } },
     { id: 'oda', go: '抽出压切，隔着车门砍过去', if: W => W.heshi, set: { poor: '+3' }, f: W => { W.lift = (W.lift || 0) + 1; }, d: '你隔着车门一刀一刀砍了过去。六扇门关得好好的，一道印子都没有，里头叮铃咣啷响成一片，白气从门缝里呼呼往外冒。那个人脸上的笑没有了，从车头上跳了下来，说，这把刀我认得，它从前的主人，我量了他十几年。', fight: truckFight('那个人把手伸进车厢里摸了摸，摸出来半截袖子，说，都是我一针一针缝的。'), then: { set: { aid: 'truck' }, pan: 'out' } },
     { id: 'drive', go: '趁着说话，爬进驾驶座把车开走', if: W => ['folk', 'user', 'free'].includes(W.side) || W.car, pan: { t: '车打着火没有', L: [
@@ -17079,7 +17160,7 @@ Object.assign(EV, {
       { id: 'ask', go: '问他，水凉不凉', d: '他愣了一下，说凉。你拎了两桶热水给他倒进去。他靠在浴缸里闭着眼睛，过了很久说，来了四十几个人，你是头一个问这个的。', f: W => { W.higu = 1; } },
     ] },
   cull_joke: { of: 'ken', n: '台下只有你一个', w: 1.5, win: ['2018-10-01', '2018-11-30'], if: W => W.takaba === 'live', go: '去看一场没有人看的漫才',
-    d: '小剧场里八十个座位，来的只有你。台上那个男的光着上身，系着半件衣服，他叫髙羽史彦，讲了二十年还是没有红。他看见台下有人，激动得头一句就咬了舌头。', pan: { t: '你笑了没有', L: [
+    d: '小剧场里八十个座位，来的只有你。台上那个男的光着上身，系着半件衣服，他叫高羽史彦，讲了好些年还是没有红。他看见台下有人，激动得头一句就咬了舌头。', pan: { t: '你笑了没有', L: [
       { id: 'laugh', n: '笑得滑下了椅子', k: 4, t: 12, f: W => { W.joke = 1; }, heal: 1, d: '他抖到第三个包袱，你笑得从椅子上滑了下去。他站在台上看着你，眼圈红了，又从头给你讲了一遍，讲到散场的灯都亮了。他说你记着我，我也记着你，往后你有事喊我一声，我什么都豁得出去。' },
       { id: 'cold', n: '你一声没吭', k: 5, t: 4, d: '你一声都没有吭。他讲完鞠了个躬，下来坐在你旁边，问你哪儿不好笑。你们俩对着他的本子改到半夜，改完更不好笑了，两个人倒是笑了一场。', f: W => { W.joke = 1; } },
       { id: 'pie', n: '蛋糕飞到你脸上', k: 3, t: 9, d: '他说接下来有蛋糕，话音刚落，一个奶油蛋糕凭空拍在了你脸上。他自己也吓了一跳，说我没有准备这个啊。你抹下来尝了尝，还挺甜。', f: W => { W.joke = 1; }, up: ['eff', 1] },
@@ -17297,10 +17378,97 @@ Object.assign(EV, {
       { id: 'burn', go: W => W.keys ? '一把火全烧了' : '把茶全倒了', d: W => W.keys ? '火烧了一夜，烧到后来，烟里头像有好多人松了一口气。五条悟站在上风口，挨个跟他们说了声辛苦了。' : '你把茶一杯一杯倒进水池，倒到最后一杯，水池里的水打着转，转成了一个字，写着，乖。', set: { burnt: '+2' } },
     ] },
   laugh_seat: { of: 'ken', wake: 'ken_laugh', after: [1, 5], n: '第七排', w: 1.6,
-    d: W => W.scare ? '髙羽史彦坐在散了场的剧场里，一排一排地数座位。他说第七排中间坐着个包头巾的，从头到尾没有笑，散场的时候走过来握了握我的手，说你讲得很好，是今天的人不行，叫我圣诞夜再讲一回。' : '髙羽史彦红了，走在街上有小孩学他摔跤。他跟你讲，那天第七排有个包头巾的人笑得最响，散场以后追到后台来找他，眼泪都没有擦干，问他，下回还讲不讲，圣诞夜有没有空。',
+    d: W => W.scare ? '高羽史彦坐在散了场的剧场里，一排一排地数座位。他说第七排中间坐着个包头巾的，从头到尾没有笑，散场的时候走过来握了握我的手，说你讲得很好，是今天的人不行，叫我圣诞夜再讲一回。' : '高羽史彦红了，走在街上有小孩学他摔跤。他跟你讲，那天第七排有个包头巾的人笑得最响，散场以后追到后台来找他，眼泪都没有擦干，问他，下回还讲不讲，圣诞夜有没有空。',
     pick: [
       { id: 'no', go: '叫他圣诞夜哪儿都别去', d: '他想了想，说行，听你的，可是有人想听我讲笑话，我不去总觉得对不住人家。你把他的鞋藏了起来，他光着脚在屋里转了三圈，讲了一个找鞋的段子，挺好笑的。', heal: 1 },
       { id: 'yes', go: '叫他去，使劲讲', d: '他眼睛一下子亮了，说你等着，我把那个人笑死。他当天就写了新本子，写到半夜给你打电话，说这个包袱我自己都没有憋住。', set: { joke: 2, poor: '+1' }, up: ['eff', 1] },
+    ] },
+});
+/* ---------- 过几天，又有人干了点什么 ---------- */
+Object.assign(EV, {
+  mecha_half: { of: 'ken', wake: 'mecha.book', after: [3, 9], n: '做了一半的铁人', w: 2.4, side: 'school free zenin gojo kamo', if: W => W.mecha === 'dead',
+    d: '与幸吉的屋子封了，里头还有一台做了一半的铁人，胸口敞着，齿轮码得整整齐齐。三轮霞每天下了课去给它擦灰。今天她跑来找你，说它的手指头自己动了，一直指着墙上的日历，把日历都戳破了。',
+    pick: [
+      { id: 'date', go: '去看看它指着哪一天', d: noG('它指着十月三十一号。你把日历翻过去，它自己伸手又翻了回来，指得更使劲，指头都断了一截。三轮霞把断的那截包在手绢里，说他从来不开玩笑的。你给五条悟打了个电话，他在那头说，行，那天我空出来。', ['你给五条悟打了个电话，他在那头说，行，那天我空出来。', '你把那一页日历撕下来寄给伊地知洁高，他收到以后把自己那天的假退了。']), set: { leak: 1 } },
+      { id: 'oil', go: '给它上点油，陪它坐一会儿', d: '你把它的关节一个一个都上了油。天黑以后它胸口那个喇叭响了，里头是三轮霞的声音，从头一回给他打电话开始，一条一条往下放，放一条，它点一下头。三轮霞站在门口拿手捂着嘴，没有进去。', up: ['cap', 2] },
+    ] },
+  ten_pit: { of: 'ken', wake: 'take_ten.book', after: [3, 12], n: '坑底下还在吵', w: 2.4, side: 'school free zenin gojo kamo curse', if: W => W.yuki === 'dead' && W.tengen === 'ken',
+    d: W => '薨星宫没有了，高专底下剩下一个很深的坑。夜里坑底下有人吵架，一句九十九由基的，一句天元的，吵的是当年谁先不理谁的。' + (W.choso === 'live' ? '胀相' : '看门的大爷') + '搬了把椅子坐在坑边上，拿笔一句一句记着，说万一往后有人问起来。',
+    pick: [
+      { id: 'drop', go: '往坑里扔一瓶汽水和一个橘子', d: '你听见底下有人拧开了瓶盖，呲的一声，坑里往上冒了一阵子泡泡。后来橘子皮从坑里飞了上来，正打在你脑门上。九十九由基的声音说，酸的。天元的声音说，我倒觉得挺甜。', heal: 1 },
+      { id: 'ask', go: '冲底下喊，问她喜欢什么类型的', d: '底下静了静，两个人一起笑了，笑得坑边上的土直往下掉。九十九由基说，可算有人问我了，我喜欢话多的。天元说，我也是。那天以后坑里再没有声音，坑边上一夜之间长出来一圈青草。', up: ['*', 1] },
+    ] },
+  box_door: { of: 'ken', wake: 'unseal.book', after: [2, 10], n: '四十七扇门', w: 2.4, side: 'school free zenin gojo kamo', if: GJ,
+    d: '五条悟从盒子里出来以后，夜里不肯进屋，躺在操场当中睡。天上下着雨，他身边那一圈草都是干的。家入硝子抱着枕头站在场边上跟你说，他在里头一个人待了十九天，他不说，你也别问，明天先替我把他宿舍的门拆了。',
+    pick: [
+      { id: 'all', go: '把高专的门全拆了', d: '你拆了一夜，拆下来四十七扇，码在操场上。第二天早上五条悟在走廊里走了一个来回，每个门口都停一停，探头往里看一眼，走到头他说，风真大。那天他在教室的地板上睡了十一个钟头，没有一个人舍得去把门装回来。', up: ['body', 2] },
+      { id: 'lie', go: '也去操场上躺着', d: '你躺在离他三步远的地方。半夜他忽然问你，外头这十几天，月亮是什么样的。你说先是一天比一天瘦，瘦没了，这几天又胖回来了。他说哦。过了一会儿你伸手一摸，你这一边的草也是干的。', heal: 1 },
+    ] },
+  gang_diner: { of: 'ken', wake: 'gang.book', after: [5, 20], n: '照常营业', w: 2,
+    d: '漏瑚烧掉的那家餐馆，夜里还照常开门。你走过去往里看，桌子全坐满了，每个人脖子上顶着一团火，安安静静地在吃饭。服务员给你也摆了一副碗筷，菜单上从头到尾就一个字，火。',
+    pick: [
+      { id: 'water', go: '坐下来，喊服务员给大家上水', d: '水一杯一杯端上来，他们端起来往自己头上浇，滋的一声，露出来一张张脸。大家互相看了看，说哎呀，几点了，我还得回公司。他们排着队出了门，走到路灯底下就没有了，有一个还特意跑回来，把账结了。', up: ['cap', 2] },
+      { id: 'cook', go: '进后厨看看', d: '后厨里没有人，灶上的火自己跳来跳去，看见你进来，缩成了一小团。你问它怎么还不灭。它说那位大人把我点着了，又没有交代什么时候灭。你说现在。它长长地出了一口气，灭了，整条街的灯跟着暗了一下，又亮了。', up: ['ctl', 2] },
+    ] },
+  yuki_quiz: { of: 'ken', wake: 'ken_yuki.got', after: [6, 20], n: '三秒钟的题', w: 2.4, side: 'school free user zenin gojo kamo folk', if: W => W.body_ken === 'yuki',
+    d: '东堂葵在半路上拦住你，脸色很难看。他说昨天碰见师父了，他问师父，你喜欢什么类型的，师父想了半天，说，身体好的。东堂葵说，我小学三年级就认识她了，这道题她从来用不了三秒钟。',
+    pick: [
+      { id: 'tail', go: '跟他一块儿，去跟着她', d: '你们跟了她一天。她进了三家医院，隔着玻璃看刚做完手术的人，拿手指头在玻璃上比尺寸。天黑她站住了，没有回头，抬起脚在地上轻轻踩了一下，整条街往下沉了半尺，路边的自动售货机全朝她弯了腰。她说，这个身子真好，就是沉。', f: W => { W.seam = 1; }, up: ['fight', 2] },
+      { id: 'quiz', go: '教他再去问一个问题', d: '东堂葵去问她，咱们头一回见面，你说的什么。她闭上眼睛翻了翻，一个字不差地背了出来，连那天他脸上有几块泥都背了。东堂葵走回来跟你说，我师父上个月还把我名字叫错了。他蹲在路边哭了一下午，哭完把跟师父的合影从钱包里拿出来，翻了个面，又放了回去。', f: W => { W.seam = 1; }, up: ['ctl', 2] },
+    ] },
+  laugh_bench: { of: 'ken', wake: 'ken_laugh.cold', after: [2, 9], n: '长椅底下的听众', w: 2.4, if: W => W.takaba === 'live',
+    d: '高羽史彦在公园里给鸽子讲笑话。讲到第三个，鸽子全飞走了，就剩一只咒灵蹲在长椅底下，听得很认真，每个包袱都笑晚了半拍。他高兴坏了，天天来讲，那只咒灵一天比一天大，今天已经把长椅顶翻了。',
+    pick: [
+      { id: 'beat', go: '坐到它旁边，替它把拍子打准', d: '包袱一响你就拍一下大腿，它跟着你的手笑，笑准一回，小一圈。笑到最后它缩成麻雀那么大，咳嗽了一声，说，我也讲一个。它讲的那个谁都没有听懂，高羽史彦笑得从台阶上滚了下去。', set: { joke: '+1' } },
+      { id: 'cold', go: '劝他把冷场那四分钟写成段子', d: '他当场就写，写一个人对着全国讲了四分钟，没有一个人笑，讲完一鞠躬，才发现台下那几百条围巾底下全是空的。写完他自己打了个哆嗦，抬头问你，那天台下有人吗。那只咒灵在旁边头一回笑准了拍子。', up: ['eff', 2] },
+    ] },
+  star_table: { of: 'ken', wake: 'take_star.in', after: [5, 15], n: '别人家的晚饭', w: 2.4, side: 'school free user zenin gojo kamo folk',
+    d: '你打开自己家的门，里头是别人家的客厅，那家人正在吃饭，看见你，往旁边让了让，给你添了一副碗筷，谁都不觉得奇怪。你低头一看，你手里已经拿着筷子了，也不晓得是什么时候拿上的。',
+    pick: [
+      { id: 'eat', go: '坐下来吃', d: '你刚夹起一块豆腐，一桌子人一起说，烫。整栋楼、整条街、楼底下遛狗的，在同一个时候都说了一声，烫。你把豆腐吹凉了，满街的人一起松了口气。', up: ['cap', 2] },
+      { id: 'back', go: '退出去，重新开一回门', d: '你关上门再开，开了九回，开出来九家人。回头一看，楼道里站着八个你，一人手里一串钥匙，都客客气气地说，你先请。你让他们先进去了，屋里热闹了一夜，第二天早上家里少了八双拖鞋。', up: ['ctl', 2] },
+    ] },
+  tape_hands: { of: 'ken', wake: 'ken_tape.all ken_tape.half', after: [2, 8], n: '不敢抬手', w: 2.2, side: 'school free user zenin gojo kamo folk',
+    d: '录像放过以后，全国的人都不敢抬手了。小学生上课不敢举手，街上打不着车，过马路的老太太把胳膊夹得紧紧的。你在电车上伸手去够拉环，一车厢的人哗啦一下全趴在了地上。',
+    pick: [
+      { id: 'wave', go: '下了车，站到路当中使劲挥手', d: '你挥了一上午，什么都没有炸。后来有个小孩也举起手挥了挥，他妈妈闭着眼睛等了一会儿，睁开眼，也举了起来。到了中午，整条街的人都举着手，风一吹，跟一片麦子一样。', set: { plain: 1 }, up: ['*', 1, 2] },
+      { id: 'glove', go: '批一车手套来卖，说戴上就不会炸', d: noG('三天卖了六千双。第四天来了个戴眼罩的白头发，也买了一双，戴上抬手冲天上比画了一下，云好好的，他说，真管用啊。后头排队的人认出了他，愣了一会儿，有个小姑娘踮起脚，把自己的手举得高高的，跟他拍了一下。', ['第四天来了个戴眼罩的白头发，也买了一双，戴上抬手冲天上比画了一下，云好好的，他说，真管用啊。后头排队的人认出了他，愣了一会儿，有个小姑娘踮起脚，把自己的手举得高高的，跟他拍了一下。', '第四天来了一队当兵的，把剩下的全包了，领头的戴上试了试，跟你敬了个礼，敬到一半想起来了，赶紧把手放下，脸都白了。旁边的小孩笑了起来，那条街上好些天没有人笑过了。']), set: { gold: '+2' } },
+    ] },
+  dream_shoes: { of: 'ken', wake: 'dream.deep dream.loud', after: [4, 12], n: '拖鞋底下的泥', w: 2.2, if: W => W.side !== 'curse',
+    d: '早上的电车里有一半人穿着睡衣，自己都没有发觉。有个科长抱着枕头在看报表，你问他昨天夜里去哪儿了，他说在家睡觉啊，低头一看，拖鞋底下全是泥，泥里头嵌着一片不认得的树叶。',
+    pick: [
+      { id: 'leaf', go: '把那片树叶要过来看看', d: '叶子背面拿指甲刻着一行很小的字，别跟着走，往左拐。第二天他专门跑来找你，说昨天夜里他真往左拐了，拐进去是个小院子，有个很老的老太太坐在台阶上剥橘子，分给他一半，问他，外头下雪了没有。他兜里还揣着橘子皮。', set: { tale: '+1' }, up: ['cap', 1] },
+      { id: 'bare', go: '把他的拖鞋没收了，叫他光着脚睡', d: '地上凉，他走不到半路就冻醒了，醒在自己家楼下的草坪上，旁边蹲着二十几个也光着脚的，互相问，你的也让人没收了。天亮以前他们把全小区的拖鞋都收了起来，堆在垃圾站，堆得比人还高。', set: { dream: 2 }, up: ['ctl', 2] },
+    ] },
+  sell_table: { of: 'ken', wake: 'ken_sell.dead ken_hunt.got', after: [5, 20], n: '坨了的面', w: 2.4, side: 'school free user zenin gojo kamo folk', if: W => W.twins === 'geto',
+    d: '菜菜子和美美子在夏油杰住过的屋子里铺了一张席子，一天三顿饭照样摆三副碗筷。她们说夏油大人讲过，他出门最多三天。那碗面坨了又做，做了又坨，门口那双拖鞋摆得端端正正，等着人回来穿。',
+    pick: [
+      { id: 'shoes', go: '把那双拖鞋收进鞋柜', d: '美美子看见了，没有出声，过了一会儿把多的那副碗筷也收了起来。那天夜里她们俩挤在他那张床上睡着了，半夜你听见厨房里有人淘米，淘了很久。早上锅里有一锅粥，还温着，那双拖鞋又摆回了门口，鞋底是湿的。', heal: 1 },
+      { id: 'find', go: '跟她们一起出去贴寻人启事', d: '你们贴了三百张。第二天有一张上头让人拿很漂亮的字改了一笔，把鞋码四十二改成了四十三，还夸了一句，照片挑得好。菜菜子看着那行字，把手机摔在了地上，美美子小声说，这个人量过他的脚。', f: W => { W.seam = 1; }, up: ['ctl', 1] },
+    ] },
+  chase_ward: { of: 'ken', wake: 'ken_chase.miss', after: [2, 8], n: '七个后来呢', w: 2.4, side: 'school free zenin gojo kamo folk', if: GJ,
+    d: '名古屋剩下的那七个病人全醒了，醒过来以后，七个人讲话都是一个腔调，张口就问，后来呢，把护士都快问疯了。五条悟搬了把椅子坐在病房当中，说你们谁先把我问倒了，我请谁吃饭，他已经坐了两天两夜。',
+    pick: [
+      { id: 'tale', go: '替他讲一段，讲到没有后来为止', d: '你讲有个人长大了又老了，死了以后坟头上长出草来，草让羊吃了，羊让人牵到集上卖了，买羊的人后来也老了。讲到第四个钟头，有个老太太打断你，说行了行了，我得回家喂猫。这一句是她自己的口气，另外六个也愣住了，伸手去摸自己的脸。', up: ['ctl', 2, 1] },
+      { id: 'glass', go: '一人发一面镜子', d: '七个人照着镜子，冲着自己问，后来呢，问了一晚上，没有一个答得上来。天亮的时候七面镜子一起裂了，裂纹都在额头那儿，正好是一圈。五条悟把镜子全收了起来，说这个我留着，往后碰见谁都先让他照一照。', f: W => { W.seam = 1; }, up: ['cap', 2] },
+    ] },
+  box_note: { of: 'ken', wake: 'unseal.late', after: [3, 6], n: '递出来的糖纸', w: 2.4, side: 'school free zenin gojo kamo', if: W => W.gojo === 'sealed',
+    d: '盒子天天夜里裂开一道缝，伸出来那只手，往外递一张糖纸，背面写着字。头一张上头就一个热字，第二张问外头有没有棋，第三张说糖已经吃完了。家入硝子把糖纸按日子贴了一墙，每天早上叼着烟看一遍。',
+    pick: [
+      { id: 'dice', go: '往缝里塞一副飞行棋', d: '骰子在里头响了一夜。早上递出来一张糖纸，写着，我跟自己下，输了四百盘，有一个我作弊。到了中午，他把骰子也递了出来，六面全让他捏成了六点。', up: ['eff', 2] },
+      { id: 'work', go: '把学生的作业塞进去给他批', d: '第二天全递了出来，改得清清楚楚，头一本嫌字太难看扣了两分，第二本后头写着，抄同桌的作业没有关系，可是同桌也错了。最后一本的评语让他拿指甲刮掉了，对着灯还看得出来，写的是，食堂今天吃什么。', heal: 1 },
+    ] },
+  lure_stool: { of: 'ken', wake: 'ken_lure.miss', after: [3, 20], n: '隧道里那张凳子', w: 2.2, side: 'school free user zenin gojo kamo folk', if: W => ['school', 'stay'].includes(W.geto),
+    d: '隧道里那张凳子，夏油杰顺手搬回了宿舍。从那天起他每天早上起来，肩膀上都有几道凉冰冰的印子。今天你去找他，他正坐在床上跟那张凳子面对面，凳子上没有人，坐垫却是陷下去的。他说，它天天夜里量我呢，从肩膀开始量。',
+    pick: [
+      { id: 'sit', go: '自己坐上去试试', d: '你刚坐下，有两根凉冰冰的手指头顺着你的肩膀往下走，走到胳膊肘停住了，叹了口气，说短了。你跳起来把凳子踹翻，凳子底下拿针别着一长条布，上头一行一个名字，夏油杰排在头一个，名字上画了一个圈。', f: W => { W.seam = 1; W.doubt = 1; }, up: ['ctl', 1] },
+      { id: 'chop', go: '劈了，拿去烤红薯', d: '斧子下去，凳子腿里头塞的全是头发，各种颜色的，一把一把拿线扎好，每一把上都系着个布条，写着日子。烧的时候一点烟都没有。夏油杰拿着他那个红薯没有吃，说，我头一回觉得自己是一件衣裳。', heal: 1 },
+    ] },
+  star_thread: { of: 'ken', wake: 'take_star.hand', after: [2, 9], n: '额头上拆下来的线', w: 2.4, side: 'school free user zenin gojo kamo folk',
+    d: '家入硝子把从额头上拆下来的线绕在一根棉签上，绕了三米多长。夜里那根棉签自己在盘子里打转，线头抬了起来，东边指指，西边指指，最后停住了，直直地指着窗户外头。',
+    pick: [
+      { id: 'go', go: '举着棉签，顺着它指的方向走', d: '你走了一夜，走到一家关了门的裁缝铺。橱窗里的假人额头上全缝着线，一个缝得比一个好，最早的那个，布都发黄了。后屋的冰柜嗡嗡响着，线头在你手里抖了抖，软了下去。你把冰柜的插头拔了，天亮以前水从门缝底下一直淌到了大街上。', set: { poor: '+1' }, f: W => { W.seam = 1; }, up: ['ctl', 1] },
+      { id: 'coat', go: '跟硝子要一截，补自己的外套', d: '那件外套从此再没有破过，就是每天早上起来，扣子都让人扣错了一格，错得整整齐齐的。有天你半夜醒过来，看见外套的两只袖子自己抬着，正在给你量尺寸。', up: ['body', 2] },
     ] },
 });
 /* ---------- 他记着玩家什么 ---------- */
@@ -17320,6 +17488,7 @@ const KEN_SEES = {
     people: { way: { prot: 1 }, told: { near: .4 }, said: '涩谷那天夜里，你一个劲儿往电车上塞人' },
     jogo: { way: { rash: 1 }, told: { val: .2 }, said: '涩谷那天夜里，你跟漏瑚打得热闹，我站着看了半天' },
     box: { way: { greed: 1 }, said: '涩谷那天夜里，你弯着腰来捡我那个盒子' },
+    up: { way: { care: 1 }, said: '涩谷那天夜里，你跑上跑下拔我的桩子' }, down: { way: { rash: 1 }, said: '涩谷那天夜里，你一个人往隧道里跑，脚步声我听了半天' },
     seam: { way: { cur: 1 }, told: { on: .6 }, said: '涩谷那天夜里，你在人堆里挨个看别人的额头' } },
   ken_dig: {
     who: { way: { cur: 1 }, said: '那天在山上，你问我是他什么人，我想了一路也没有想好怎么答' },
@@ -17423,6 +17592,97 @@ RD_ANY.shop = {
     { id: 'back', n: '钱退回来了', k: 1, t: 9, white: 1, f: W => { W.gold = W.bid + 2; }, d: '卖的人看了看你的脸，把钱原样推了回来，还多添了两份，说我认得你，上回那只东西是你祓的，我孙女那天就在车上。' },
   ] },
 };
+</script>
+<script>
+/* ln-fights.js */
+// 战斗更新合进新剧情：接活真打，切磋，死灭回游里打一圈，自己的手艺，还有打架在什么地方打。哪个对手什么年代碰得上，看 src/foes.js 的 POOL
+// 找人切磋：谁、哪边的人找得到、哪段日子，字写在 src/ln-spar.js
+const SPARS = {};
+// 死灭回游里碰得上的泳者，字写在 src/ln-cull.js
+const SWIM = {};
+Object.assign(W0, {
+  pts: 0,      // 死灭回游里攒了多少点，满一百添一条规矩
+  ringby: '',  // 画圈那条规矩怎么来的：'' 古代添的，pts 拿点数换的
+});
+
+/* ---------- 挑对手 ---------- */
+// 有自己的大事的那几位不在路上随便冒出来
+const NO_ROAM = new Set(['maou', 'shuten', 'gokyo', 'jstar', 'raiko']);
+const still = (W, w) => !w || !W.dead[w] && !(w in W0 && !['live', 'school', 'stay', 'student', 'home', 'hide'].includes(W[w])) && !(w === 'yuta' && W[w] === 'home');
+// 一类对手里谁合适：离玩家的本事越近越容易碰上，up 往上挑还是往下挑。几级咒灵换成叫得出名字的那一只
+function foeBag(c, kind, up = 0) {
+  const W = wOf(c), L = []; for (const id of new Set(poolOf(c, kind))) {
+    if (NO_ROAM.has(id) || !still(W, FOE[id].who)) continue; const B = (BROOD_OF[id] || []).filter(x => broodWhen(x, dynasty(c)));
+    L.push({ id: B.length ? B[Math.floor(tick(c, 'brood', id) * B.length)] : id, w: Math.exp(-(((fpow(FOE[id]) - c.power - up) / 1.7) ** 2)) + .002 }); } return L;
+}
+// foe 里写 '@K' 咒灵、'@D' 诅咒师、'@S' 术师、'@Z' 禅院家的人，后头带 + 挑硬的，带 - 挑软的
+function foeTag(c, tag, i) { if (tag[0] !== '@') return tag; const up = { '+': 1.3, '-': -1.9 }[tag[2]] ?? -.4, L = [foeBag(c, tag[1], up), foeBag(c, 'K', up)].find(q => q.length) || []; let x = tick(c, 'foe', i, tag) * sum(L.map(o => o.w)); return (L.find(o => (x -= o.w) < 0) || L[0] || { id: 'g2' }).id; }
+// 一群一群来的那几种，带一两个跟班
+const foeMob = (c, id) => { const m = MOB[FOE[id].like || id], n = m ? [0, 0, 1, 2][Math.floor(tick(c, 'mob') * 4)] : 0; return (m || []).slice(0, n).map((x, i) => { const B = (BROOD_OF[x] || []).filter(q => broodWhen(q, dynasty(c))); return B.length ? B[Math.floor(tick(c, 'mob', i) * B.length)] : x; }); };
+// 挑几样摆上盘：按分量抽，不重样
+const dealSome = (c, L, n, key) => { const P = L.map((o, i) => [-Math.log(.001 + tick(c, key, o.id, i)) / o.w, o]).sort((a, b) => a[0] - b[0]).slice(0, n).map(x => x[1]), all = sum(P.map(o => o.w)); return slots(P.map(o => ({ ...o, k: Math.max(1, Math.round(12 * o.w / all)) }))); };
+
+// 新宿决战不下棋盘的那几场：玩家练得比他还高，或者身边站的人多，他就把收着的那一份也拿出来。有自己棋盘的（qi）看的是棋盘上的目标，不加；一个人打到底的（solo）也不加
+const FINAL_GAP = { n: .8, h: 1.8 };
+const finalLift = (c, e) => { const B = Math.max(0, ...(e.foe || []).map(k => FOE[k] ? fpow(FOE[k]) + (EDGE[k] || 0) : 0)); return B && !e.solo ? clamp(c.power + FINAL_GAP[c.st.hard ? 'h' : 'n'] + .55 * Math.min(5, (e.ally || []).length) - B, 0, 9) : 0; };
+
+/* ---------- 接活 ---------- */
+// 从前写好的一百来张单子，照哪边的人、哪个年代挑一张没有见过的
+function rdJob(c) {
+  const R = rdOf(c), W = wOf(c), side = W.side === 'curse' ? 'K' : W.side === 'user' ? 'B' : W.side === 'folk' ? 'C' : 'A', own = { A: 'K', B: 'D', C: 'C', K: 'K' }[side], S = R.jobs ||= {};
+  const L = (COMMON[(W.era ? 'o' : '') + side] || COMMON[side]).filter(e => !(e[3] === 'Z' && (W.zenin === 'gone' || W.side === 'zenin' || W.era === 'nara' || W.era === 'heian'))), F = L.filter(e => !S[e[0]]), P = F.length ? F : L, e = P[Math.floor(tick(c, 'job') * P.length)];
+  S[e[0]] = 1; R.job = { n: e[1], d: e[2], k: e[3] || own, kill: e[4] ?? 1 }; R.prey = '';
+}
+const preyList = c => { if (!rdOf(c).job) rdJob(c); return dealSome(c, [foeBag(c, rdOf(c).job.k, -.1), foeBag(c, 'K', -.1)].find(L => L.length), 6, 'prey').map(o => ({ ...o, n: FOE[o.id].n, s: FOE[o.id].n.replace(/^.*的(?=.{2,})/, '').slice(0, 7), t: foeGrade(o.id) })); };
+const edgeOf = c => { const R = rdOf(c); return R.prey ? fpow(FOE[R.prey]) - c.power : 0; }, tierOf = x => x > .8 ? 2 : x > -1.3 ? 1 : 0;
+RD_ANY.hunt = { d: (W, c) => rdOf(c).job?.d || '', quarry: 1, q: (W, c) => `冒出来的是${FOE[rdOf(c).prey]?.n || '它'}，你怎么办？`, pick: [
+  { id: 'duel', go: '亲手打', h: (W, c) => `真打一场。${['它没有你厉害', '它跟你差不多', '它比你厉害'][tierOf(edgeOf(c))]}，赢了${['长一点本事', '长本事，拿两份钱', '长一大截，拿三份钱'][tierOf(edgeOf(c))]}`,
+    fight: (W, c) => { const R = rdOf(c); R.edge = tierOf(edgeOf(c)); return { foe: [R.prey], gang: R.job.kill === 0 ? [] : foeMob(c, R.prey), any: 1, kill: R.job.kill }; },
+    won: { f: (W, c) => { const R = rdOf(c), n = 1 + (R.edge || 0), k = R.job.kill !== 0 && W.side !== 'curse'; if (k) { W.gold = (W.gold || 0) + n; note(c, `你拿到了${['', '一', '两', '三'][n]}份赏钱。`); } if (tick(c, 'drop') < .12 + .1 * (R.edge || 0)) rdLoot(c, { gear: clamp(Math.round(foeGrade(R.prey) / 2.6), 1, 5) }); }, up: (W, c) => { const e = rdOf(c).edge || 0; return [['fight body', 'fight out ctl', '*'][e], e + 1, e > 1 ? 1 : 0]; } },
+    lost: { f: (W, c) => { if (tick(c, 'lesson') < .4) rdGain(c, ['body fight', 1]); } } },
+  { id: 'wheel', go: '转一盘了事', h: '快，长得少，也捡不着东西', pan: 'hunt' } ] };
+
+/* ---------- 切磋 ---------- */
+const sparFoe = (c, id) => { const S = SPARS[id]; return S.foe ? txt(S.foe, c) : FORM[id] ? FORM[id](c.st.path[c.st.i], c) : Object.keys(FOE).find(k => FOE[k].who === id) || (FOE[id] ? id : ''); };
+const inWin = (c, o) => !o.win || dayNo(o.win[0]) <= rdOf(c).day && rdOf(c).day <= dayNo(o.win[1]);
+const sparList = c => { const W = wOf(c), R = rdOf(c); return Object.keys(SPARS).filter(id => { const S = SPARS[id]; return !R.seen['%' + id] && inEra(W, S) && sideOk(c, S) && inWin(c, S) && (S.if ? S.if(W, c) && !W.dead[id] : still(W, id)) && FOE[sparFoe(c, id)]; }).map(id => ({ id, n: SPARS[id].n || WHO[id]?.n || FOE[sparFoe(c, id)].n, w: .06 + Math.exp(-(((fpow(FOE[sparFoe(c, id)]) - c.power) / 2.6) ** 2)), t: foeGrade(sparFoe(c, id)) })); };
+const sparNode = (c, id) => ({ ...SPARS[id], fight: { foe: [sparFoe(c, id)], kill: 0, solo: 1, win: '', lose: '' } });
+
+/* ---------- 死灭回游里打一圈 ---------- */
+const swimList = c => { const W = wOf(c), R = rdOf(c); return W.cull !== 'on' || W.era || R.day < dayNo('2018-11-02') || R.day > dayNo('2018-12-20') ? [] : Object.keys(SWIM).filter(id => { const S = SWIM[id], w = FOE[[S.foe].flat()[0]]?.who; return !R.seen['&' + id] && sideOk(c, S) && (!S.if || S.if(W, c)) && !(w && W.dead[w]); }).map(id => { const f = FOE[[SWIM[id].foe].flat()[0]]; return { id, n: SWIM[id].n, w: .12 + (f ? Math.exp(-(((fpow(f) - c.power) / 2.6) ** 2)) : .5), t: f ? foeGrade([SWIM[id].foe].flat()[0]) : 9 }; }); };
+const swimPts = (c, n) => { const W = wOf(c); if (!n) return; W.pts = (W.pts || 0) + n; note(c, `他手里的${n}点归你了，你现在有${W.pts}点。`, 'up'); };
+function swimNode(c, id) {
+  const S = SWIM[id], duel = { fight: { foe: [S.foe].flat(), gang: S.gang || [], ally: S.ally || [], say: S.say, win: S.win, lose: S.lose }, won: { ...S.won, f: (W, c) => { S.won?.f?.(W, c); swimPts(c, S.pts); } }, lost: S.lost };
+  return S.pick ? { ...S, pick: S.pick.map(p => p.duel ? { ...duel, ...p } : p) } : { ...S, ...duel };
+}
+
+/* ---------- 自己的手艺 ---------- */
+// 战斗那一版的手艺全在 planList 里：调伏式神、打咒具、做咒骸、收咒灵、钻研、教徒弟。出任务、串门这些新剧情有自己的，不要
+const OWN_NO = new Set('job spar phys ce visit stroll track ghost kid molt prep rumor mendscar arc'.split(' '));
+const ownSide = c => { const s = wOf(c).side; c.st.side = s === 'user' || s === 'curse' ? 'B' : s === 'folk' ? 'C' : 'A'; };
+const ownList = c => { ownSide(c); return planList(c).filter(o => o && !OWN_NO.has(o.id) && (o.via === 'job' ? o.id === 'tame' || o.id === 'jhunt' : !OWN_NO.has(o.via))); };
+// 手艺忙完，回到日历上
+function ownDone(c) { const st = c.st; st.gain = null; st.fight = null; st.ev = null; st.batch = 0; st.back = ''; if (st.ph === 'over') return; if (c.gut) c.gut--; rdOf(c).ph = 'next'; st.ph = 'road'; }
+function ownGo(c, o) { rdOf(c).ph = 'next'; c.st.back = ''; goPlan(c, o.id === 'tame' ? { ...o, ev: { ...o.ev, kill: 1, big: 0 } } : o); }
+
+/* ---------- 在什么地方打 ---------- */
+// 照着场面里的字认地方，离开打那一句最近的算数。前一个是古代用的，后一个是现代用的，'' 就是那边没有这种地方
+const SPOTS = [
+  [/大佛/, 'n12', ''], [/罗生门/, 'e1', ''], [/飞驒|谷底|山谷/, 'e9', 'woods'], [/宴席|宫里|满殿|殿门/, 'e16', ''], [/关原|古战场|栅栏|铁炮/, 'd6', ''], [/安土|天守阁|城楼/, 'mw1', ''], [/比武|场子/, 'd1', 'school'], [/禅院家的?(马棚|练功|院子|道场)|道场|练功房/, 'd3', 'd3'],
+  [/五条家/, 'b4', 'b4'], [/禅院家|本家|加茂家|纸门|总监部|榻榻米|走廊尽头/, 'd4', 'shoji'], [/仙台城|城墙|城门/, 'd8', ''], [/矿/, 'd9', ''], [/码头|港口|渡口/, 'd11', 'b6'], [/渔船|船上|船头|海上|甲板|摇船/, 'd13', 'p9'], [/海边|沙滩|冲绳|海滩|海面/, 'd13', 'p9'], [/隧道|铁路|铁轨/, 'i11', 'i11'],
+  [/站台|月台|地铁|检票口|涩谷站|车站/, 'i11', 'platform'], [/电车|车厢|末班车|公交|新干线/, 'i11', 'train'], [/下水道|水道|地下河|井底/, 'd9', 'sewer'], [/教室|学校|小学|高中|操场|体育馆|校舍/, 'd10', 'school'], [/医院|停尸|病房|太平间|殡仪馆|诊所|手术/, 'n1', 'ward'], [/楼顶|天台|屋顶上|水塔/, 'mw1', 'roof'],
+  [/仓库|卷帘门|停车场|工地|车库/, 'd11', 'b6'], [/楼道|公寓|楼梯间|电梯|走廊/, 'd4', 'b7'], [/酒店|旅馆|客栈/, 'i7', 'p2'], [/便利店|超市|商场|货架|药店/, 'n5', 'shop'], [/电影院|剧场|舞台|漫才|会馆|拍卖|婚礼/, 'n5', 'stage'], [/澡堂|温泉|浴缸|泳池|游泳馆/, 'd10', 'bath'], [/摩天轮|庙会|游乐园|夜市|烟花|祭典/, 'n5', 'fair'],
+  [/薨星宫|参道/, 'n11', 'p12'], [/高专/, '', 'p3'], [/黑墙|结界里|泳者|小金/, '', 'wall'], [/大坑|废墟|碎石堆|塌了的楼/, 'd9', 'crater'], [/鸟居|神社|石阶|寺|庙|和尚|坟/, 'i1', 'shrine'], [/林子|树林|竹林|后山|山路|山上|山里/, 'e8', 'woods'], [/村子|村里|村口|田里|田埂|水田|稻/, 'd17', 'village'],
+  [/雪/, 'e19', 'snow'], [/东市|集市|市集|街上|大街|巷子/, 'n5', ''], [/荒地|荒野|大雨|草地/, 'd14', ''], [/桥/, 'd5', ''], [/宅子|院子|廊下|屋里/, 'e4', 'shoji'],
+];
+const SPOT_OLD = { nara: ['n5', 'n2', 'n11', 'n3'], heian: ['e7', 'e4', 'e2', 'e19'], sengoku: ['d6', 'd17', 'mw1'], edo: ['d5', 'd17', 'd18'], meiji: ['i5', 'i3', 'i8'] };
+function groundOf(c) {
+  const st = c.st, R = st?.rd; if (!R) return ''; if (st.ev?.at) return st.ev.at; const old = R.w.era ? 1 : 2, P = (st.ch[st.ch.length - 1]?.p || []).map(x => x.t).filter(t => !/^第.{1,3}轮，/.test(t)).slice(-6);
+  for (const t of [...P.reverse(), R.t || '']) { let best = -1, id = ''; for (const x of SPOTS) { if (!x[old]) continue; const G = [...t.matchAll(new RegExp(x[0].source, 'g'))], i = G.length ? G[G.length - 1].index : -1; if (i > best) { best = i; id = x[old]; } } if (id) return id; }
+  if (R.w.era) { const L = SPOT_OLD[R.w.era]; return L[hash([st.i, R.day].join()) % L.length]; }
+  return R.day >= dayNo('2018-12-20') ? 'snow' : R.w.cull === 'on' ? 'wall' : '';
+}
+RD_ANY.hunt0 = { pan: 'hunt' };
 </script>
 <script>
 /* ln-old.js */
@@ -17640,6 +17900,607 @@ Object.assign(EV, {
       { id: 'burn', go: '烧了', d: '信烧着的时候，火里有个很小的声音叹了一口气，说，可惜。老头看着火，问你要不要回信，他家还能再送几百年。你说不用了，他挑起担子走了，脚步轻快得像个年轻人。', up: ['ctl', 2] },
       { id: 'back', go: '写封回信，叫老头送回去', d: '你在背面写了两个字，没了。老头把信收进怀里，说好，我家往上数第十八代的爷爷埋在那座山上，我烧给他，叫他转交。过了一个月，你家信箱里有一小撮灰，灰摆成了两个字，谢谢。', up: ['ctl', 1, 1], heal: 1 } ] },
 });
+</script>
+<script>
+/* ln-spar.js */
+// 切磋和遭人堵。前半截是空闲的日子找人切磋，点到为止，死不了人；后半截是名气大了，走在路上让人堵住
+// 切磋的人死了、走了、关着，程序自己拦。gold 是赏钱
+const SP_T = 'school free zenin gojo kamo', SP_IN = W => W.cull === 'on' || W.cull === 'off';
+// 拉鲁从前没有进过打架的名单，这儿添上
+FOE.larue ||= F('拉鲁', [8, 6, 7, 7, 6, 9], 1.1, ['隔着十步远伸手一攥，你整个人让他拎了起来', '敞开胳膊把你抱住，抱得你骨头咔咔响'], 'larue');
+FMOVE.larue ||= ['3大手|隔着十步远伸手一攥，你整个人让他拎了起来', '2抱抱|敞开胳膊把你抱住，抱得你骨头咔咔响', '1拍巴掌|冲你拍了三下巴掌，你心里一软，拳头松开了'];
+Object.assign(SPARS, {
+  /* ---------- 高专这边 ---------- */
+  gojo: { side: SP_T + ' folk', win: ['2006-06-01', '2018-10-30'],
+    d: '五条悟说我让你一只手，说完把两只手都插进了裤兜。你冲过去，离他还有一寸的地方停住了，怎么使劲都过不去，操场边上飞着的麻雀也停在半空里，翅膀还张着。',
+    won: { d: '他把一只手从兜里拿出来，看了看手背上那道红印，拍了张照片发给家入硝子，底下写着，我受伤了哎，快来看。', up: ['fight ctl', 3, 1] },
+    lost: { d: '他把你倒着挂在篮球架上，自己坐在底下喝完了一杯奶茶，走的时候把吸管插在你手里，说下回先想想怎么走过这一寸。', up: ['ctl', 1] } },
+  geto: { side: SP_T + ' user', win: ['2006-06-01', '2018-12-20'], if: W => W.geto === 'out' ? ['user', 'free'].includes(W.side) : ['school', 'stay'].includes(W.geto) && W.side !== 'user',
+    d: W => W.geto === 'out' ? '夏油杰把袈裟袖子一挽，说正好坐累了。信徒在台阶底下跪了一片，他叫他们把头低着，后山的咒灵全从林子里探出头来，一只挨一只，看得很认真。' : '夏油杰把外套叠好放在台阶上，说今天赤手空拳，谁放咒灵谁请吃饭。后山的咒灵全从林子里探出头来，一只挨一只，看得很认真。',
+    won: { d: '他揉着下巴笑了，说好久没有人打着我的脸了。你低头一看，他身边那只咒灵正拿尾巴尖在地上给你记数，已经记了三个正字。', up: ['fight', 2] },
+    lost: { d: '他把你拉起来，往你手里放了一颗黑漆漆的球，问你要不要尝尝。你舔了一下，三天吃什么都是抹布味，他说我天天吃这个。', up: ['body', 1] } },
+  nanami: { side: SP_T + ' folk', win: ['2006-06-01', '2018-12-20'], if: (W, c) => { const y = yearAt(rdOf(c).day); return W.side === 'folk' ? y > 2008 && y < 2016.8 : y < 2008 || y > 2016.8; },
+    d: (W, c) => yearAt(rdOf(c).day) < 2008 ? '七海建人把课本合上，说我还有作业，打到熄灯为止。你们在教室后头挪开了桌子，他看了你一眼，你背后那块黑板齐刷刷断在了七比三的地方。' : W.side === 'folk' ? '公司楼下的健身房里，七海建人穿着衬衫打沙袋，领带都没有解。他说离下班还有二十分钟，打到六点整，说着沙袋从七比三的地方断开，里头的沙子流了一地。' : '七海建人看了看表，说离下班还有二十分钟，打到六点整。停车场里那根水泥柱子没有人碰，自己齐刷刷断在了七比三的地方。',
+    won: { d: '到了点他说停，把领带一圈一圈理好，问你附近哪家面包房还开着。店里只剩最后一个，他切成七比三两块，把七的那块推给了你。', up: ['fight', 2], heal: 1 },
+    lost: { d: '他把你扶起来，说刚才那一下已经算加班了，加班的时候我力气会大一点。第二天你收到一张单子，叫你赔那天打断的东西，不多不少，正好三成。', up: ['ctl', 1] } },
+  meimei: { side: SP_T + ' user', win: ['2006-06-01', '2018-12-20'],
+    d: '冥冥说切磋可以，一分钟一万，先转账。天桥的栏杆上落了一排乌鸦，当中有一只脖子上挂着秒表。',
+    won: { d: '她说这一场打得好看，我录下来卖了，分你一成。过了三天，有十几个不认识的人打电话来，都说在视频里见过你的后脑勺。', up: ['fight', 2, 1], set: { gold: '+1' } },
+    lost: { d: '她把斧子架在你脖子上数了三下，说超时三秒，按一分钟收。一只乌鸦把你兜里的零钱叼走了，又飞回来，把那个空兜给你翻了回去。', up: ['body', 1] } },
+  kusakabe: { side: SP_T, win: ['2016-11-01', '2018-12-20'],
+    d: '日下部笃也说打什么打，怪累的，把嘴里的棒棒糖换了一边。话还没有说完，他脚底下那个圈已经亮了，一片落叶飘进去，变成了十六瓣。',
+    won: { d: '他把刀收了，说行了行了，你赢了，往后我那个班归你带。第二天你桌上真的摆着二十本没有批的作业，上头压着一根棒棒糖。', up: ['fight ctl', 2] },
+    lost: { d: '他拿刀鞘敲敲你的脚脖子，说站的地方不对，往左半步，人就死不了。你往左挪了半步，刚才站的地方掉下来一块瓦。', up: ['ctl', 2] } },
+  gakuganji: { foe: 'gaku', side: SP_T, win: ['2006-06-01', '2018-12-20'],
+    d: '乐岩寺嘉伸从里屋抱出来一把电吉他，插上音箱，说老人家站不久，三首歌。头一个音响起来，院子里的石灯笼全裂了，池子里的锦鲤排成两排，跟着一起晃脑袋。',
+    won: { d: '他把弦松了，咳嗽了一阵，说年轻人耳朵不好使，倒是好事。第二天你门口放着一副耳塞，底下压着张纸条，写着，下回戴上再来。', up: ['body', 2] },
+    lost: { d: '那段曲子在你耳朵里响了一个礼拜，吃饭的时候响，睡觉的时候也响。到了第七天你自己哼了出来，楼底下的狗跟着你一起哼。', up: ['out', 1] } },
+  ino: { side: SP_T, win: ['2016-11-01', '2018-12-20'],
+    d: '猪野琢真把毛线帽往下一拉，盖住了脸，说打以前要先报名字，这是七海先生教我的，我叫猪野琢真。帽子上那两个洞里往外冒白烟，烟里头有只角在动。',
+    won: { d: '他把帽子推上去，问你觉得我够不够一级，你说够，他掏出本子把这句话记了下来，叫你在底下签字，还叫你写上今天几点。', up: ['fight', 2] },
+    lost: { d: '他赢了比谁都高兴，非要请你吃咖喱。菜刚端上来，他帽子里那个东西伸出舌头，把两盘都舔干净了，连盘子上的花都舔淡了。', up: ['body', 1], heal: 1 } },
+  /* ---------- 京都校 ---------- */
+  todo: { side: SP_T, win: ['2016-11-01', '2018-12-20'],
+    d: '东堂葵先不动手，问你喜欢什么样的女人。你答了，他闭着眼睛想了半分钟，眼泪流了下来，把上衣脱了，往石阶上一扔，石阶裂了。',
+    won: { d: '他躺在地上哈哈大笑，说好兄弟，从今天起你就是我的好兄弟。他拍了一下手，你跟路边卖章鱼烧的换了位子，手里多了一把铲子，围裙也系好了。', up: ['fight body', 3, 1] },
+    lost: { d: '他把你举过头顶转了三圈，说你刚才那个回答太没有意思了，回去重新想。第二天早上六点他打来电话，头一句就是，想好了没有。', up: ['body', 1] } },
+  mai: { side: SP_T, win: ['2017-04-03', '2018-12-20'],
+    d: '禅院真依坐在靶场的椅子上擦枪，头也不抬地说，六发，躲得开算你赢。她朝墙角开了一枪，子弹在铁桶上弹了三下，打灭了你头顶那盏灯。',
+    won: { d: '她把空弹壳一个一个捡起来，说这个事你别跟真希讲。你走到门口，听见背后又响了几枪，回头一看，你刚才藏身的木板上让她打出来一张笑脸。', up: ['fight', 2] },
+    lost: { d: '她吹了吹枪口，说你死了六回。你回家脱衣服，每个口袋里都有一颗橡皮子弹，到睡觉的时候你也没有想明白，她是什么时候放进去的。', up: ['ctl', 1] } },
+  miwa: { side: SP_T, win: ['2017-04-03', '2018-12-20'],
+    d: '三轮霞站得笔直，先鞠了一躬，说我叫三轮霞，请多多指教。她脚底下那个圈刚亮起来，一只蝴蝶飞了进去，她的手比脑子快，把蝴蝶接在了刀背上，自己先吓了一跳。',
+    won: { d: '她说你好厉害，能不能合个影，我给弟弟看。照片洗出来，她闭着眼睛，刀拿反了，你背后的树上蹲着那只蝴蝶，摆的姿势比你们俩都好。', up: ['ctl', 2] },
+    lost: { d: '她赢了，愣在那儿，过一会儿才跑过来问你疼不疼，把便当里唯一一块炸鸡夹给了你，说我家里还有两个弟弟，平常就带得出这一块。', up: ['ctl', 1], heal: 1 } },
+  momo: { side: SP_T, win: ['2016-11-01', '2018-12-20'],
+    d: '西宫桃坐在扫帚上，停在三层楼那么高的地方，说你先够得着我再讲。她一挥手，操场上的落叶全立了起来，排成一队，朝着你走过来。',
+    won: { d: '她掉进了沙坑，头一件事是掏镜子看刘海，看完说刚才那下是我让你的。她从扫帚上拔下来一根穗子给你，你攥着那根穗子走路，人轻了两斤。', up: ['body ctl', 2] },
+    lost: { d: '她把你从操场这头扫到了那头，扫得干干净净，连你掉的一颗扣子都没有剩下。第二天那颗扣子缝好了，衣服叠得整整齐齐，挂在你家门把手上。', up: ['body', 1] } },
+  kamoN: { side: SP_T, win: ['2016-11-01', '2018-12-20'],
+    d: '加茂宪纪把袖口扣好，说我不会因为你弱就让着你，你强我也不躲。他划破手掌，血珠在空中排成了三排，每一颗都转过来，对着你的眼睛。',
+    won: { d: '他坐在台阶上喝补血的口服液，喝到第四瓶，跟你说，多谢，我总算晓得自己哪儿不够了。你低头一看，地上的血正一滴一滴自己爬回瓶子里。', up: ['ctl', 2] },
+    lost: { d: '他把箭从你帽子上拔下来，说再偏半寸我就得写检查了。他拿手帕给你包手，四个角对得一样齐，那块手帕你洗了三遍，上头的血每天还换个地方。', up: ['ctl', 1] } },
+  mecha: { foe: 'mechamaru', side: SP_T, win: ['2017-04-03', '2018-10-18'],
+    d: '机械丸站在雨里等你，雨水顺着它的脖子往里灌。喇叭里那个人说，这一台旧了，你随便打，打坏哪儿，我正好换哪儿。',
+    won: { d: '它的脑袋掉了下来，骨碌碌滚到台阶底下，喇叭还在响，说左边那颗螺丝帮我找一找，滚到三轮的鞋旁边去了，别跟她讲是我掉的。', up: ['fight', 2], gear: 2 },
+    lost: { d: '它从胸口打开一扇小门，拿出来一盒创可贴递给你，又把门关上。喇叭里的人说，我晓得疼是什么样的，你贴上吧。', up: ['body', 1], heal: 1 } },
+  /* ---------- 东京校的学生 ---------- */
+  maki: { side: SP_T, win: ['2017-04-03', '2018-12-20'],
+    d: '禅院真希扔给你一根木棍，自己也拿了一根，说先说好，喊停没有用。旁边晾着的床单让她那一棍带起来的风掀了起来，飞到了三楼的旗杆上。',
+    won: { d: '她把头发往后一拨，说再来。你们一直打到食堂关门。第二天你才晓得她一夜没有睡，把你最后那一下练了四百遍，墙上戳了四百个小坑，每一个都一样深。', up: ['fight body', 2] },
+    lost: { d: '她把你钉在了树上，钉的是你的领子。她拔棍子的时候说，你出手以前肩膀会动，改改。往后你每回要出手，那个肩膀都先疼一下。', up: ['fight', 2] } },
+  panda: { side: SP_T + ' folk', win: ['2017-04-03', '2018-12-20'],
+    d: '胖达说我让你先打三下，拍了拍肚子，肚子响得像面鼓。他往公园的沙坑边上一坐，放学的小孩全围了过来，有两个已经骑在了他脖子上。',
+    won: { d: '他躺在地上不动了，你蹲下去推他，他忽然睁开一只眼睛，块头一下子大了两圈，说我输了，可是我哥哥还没有打呢。他哥哥看了看你，把你举起来放在了树上。', up: ['body', 2] },
+    lost: { d: '他把你拎起来抖了抖灰，抖出来两块糖，一把钥匙，还有你上个月找不着的那张车票。他说你看，打一架还能找着东西。', up: ['body', 1], heal: 1 } },
+  toge: { side: SP_T, win: ['2017-04-03', '2018-12-20'],
+    d: '狗卷棘把领子上的拉链往下拉了一点，说，鲑鱼。他冲着你喊了一声别动，你不动了，河里的鸭子不动了，河堤上骑自行车的人也停住了，车轮子还没有倒。',
+    won: { d: '他嗓子哑了，拿手机打字给你看，写的是，你怎么站得住的。你说我耳朵里塞了饭团，他笑得直拍草地，把你掏出来的那半个饭团吃了。', up: ['ctl', 2] },
+    lost: { d: '他说了一声睡吧。你醒过来天已经黑了，身上盖着他的外套，手边放着一瓶润喉糖，瓶子底下压着一张纸条，写着，海带，睡得好吗。', up: ['ctl', 1], heal: 1 } },
+  yuta: { side: SP_T, win: ['2017-04-10', '2018-12-20'], if: W => W.yuta === 'school' || W.yuta === 'abroad' && W.shibuya === 'done',
+    d: '乙骨忧太说，那个，我要是没有收住手，你就喊停。他把戒指转了一圈，拔出刀来，他背后的墙上多了一个影子，比他高三倍，正冲你摆手。',
+    won: { d: '他说太好了，你没有受伤。你低头一看，身上的口子全没有了，连小时候摔的那道疤都没有了，他说顺手就一起治了，不好意思。', up: ['cap ctl', 3, 1], heal: 1 },
+    lost: { d: '他一个劲地给你鞠躬，鞠到第六个，那个影子捂着嘴笑出了声。第二天你家门口放着一束蒲公英，卡片上歪歪扭扭写着，打不过忧太是对的。', up: ['cap', 1], heal: 1 } },
+  yuji: { side: SP_T + ' folk', win: ['2018-04-10', '2018-12-20'], if: W => ['plain', 'student'].includes(W.yuji),
+    d: W => W.yuji === 'plain' ? '仙台那所高中的操场上，虎杖悠仁正在扔铅球，铅球飞过了对面的教学楼。他听说你想打一架，说好啊，打完请我吃盖饭，要大份的。' : '虎杖悠仁把鞋带系了两遍，说我不会什么花样啊，就是跑得快。他一脚蹬出去，沙坑里多了一个半人深的坑，沙子从天上往下落了半分钟。',
+    won: { d: '他躺在地上喘气，笑得露出一口白牙，说厉害啊，刚才那一下教教我。你教了他一遍，他打出来把围墙打穿了，墙那边的人从洞里伸出头来打招呼。', up: ['body fight', 2] },
+    lost: { d: '他赶紧跑过来扶你，扶得太使劲，扯下来你一只袖子。他说我给你缝，缝到半夜，那只袖子缝在了领口上，你穿着去上了一天的课，有人说挺好看。', up: ['body', 1] } },
+  megumi: { side: SP_T, win: ['2018-04-10', '2018-12-20'],
+    d: '伏黑惠说我没有空，站了一会儿又说，就一局。他把两只手叠在一起，影子里跳出来一条狗，先跑到你跟前闻了闻你的鞋，打了个喷嚏。',
+    won: { d: '他坐在台阶上看天，说你赢在哪儿我晓得了，下回没有这么便宜。那条狗把你掉的手套叼回来放在你脚边，想了想，又叼走了。', up: ['ctl', 2] },
+    lost: { d: '几百只兔子把你埋了，你从兔子堆里伸出一只手来，他在外头说，你认不认输，举手，太多了我看不清哪只是你的。', up: ['fight', 1] } },
+  nobara: { side: SP_T + ' folk', win: ['2018-06-16', '2018-12-20'],
+    d: '钉崎野蔷薇说切磋可以，先陪我逛街。你提着十一个袋子站在新宿的天桥上，她从袋子缝里抽出锤子来，说行了，就在这儿吧，橱窗里的塑料模特全转过头来看。',
+    won: { d: '她断了一根刘海，盯着那根头发看了半分钟，说你等着，拿钉子把你掉的一根头发钉在了稻草人上。第二天早上，你的头发自己换了个样子，还挺好看。', up: ['out', 2] },
+    lost: { d: '她一只脚踩在你背上，举着锤子拍了一张照片，发给了她认得的所有人，底下写着，今天的战利品。十一个袋子还是你提回去的。', up: ['body', 1] } },
+  /* ---------- 禅院家 ---------- */
+  naobito: { side: 'zenin school free gojo kamo', win: ['2006-06-01', '2018-10-30'],
+    d: '禅院直毗人把酒葫芦往腰上一挂，说一秒钟分成二十四格，你跟得上几格就算几格。你眨了一下眼睛，他已经坐回去了，你两只鞋的鞋带系在了一起。',
+    won: { d: '他打了个嗝，说有一格让你抢在了我前头，拿袖子擦了擦椅子叫你坐。那天下午他放了三部动画片，放到好看的地方就停下来，叫你看这一张画得多好。', up: ['fight body', 3, 1] },
+    lost: { d: '你低头一看，衣服全穿反了，帽子扣在他家门口的石狮子头上。他说今天喝多了，手慢，我要是没有喝，你连裤子都是反的。', up: ['body', 1] } },
+  naoya: { side: 'zenin school free gojo kamo', win: ['2006-06-01', '2018-12-10'],
+    d: '禅院直哉靠在廊柱上，说跟你打，脏了我的手，说完把手套戴上了。你还没有看清楚，他人已经站在了你背后，走廊里的灯笼一个接一个地灭了。',
+    won: { d: '他坐在地上，脸涨得通红，说你刚才那一下是谁教的，是不是甚尔。你说不是，他站起来就走，走到拐角你听见他踢了柱子一脚，疼得直抽气。', up: ['fight', 2, 1] },
+    lost: { d: '他拿手指头在你胸口点了一下，你整个人冻成了薄薄的一张，风一吹就晃，过了一个钟头才能动。他留下来一句话，说往后走路，记得走在别人后头三步。', up: ['fight', 1] } },
+  ogi: { n: '禅院扇', side: 'zenin school free gojo kamo', win: ['2006-06-01', '2018-11-09'], if: W => W.zenin !== 'gone',
+    d: '禅院扇把手搭在刀上，说我只出一刀。他背后那扇纸门好好的，没有人碰它，刀还没有出来，纸门自己先着了。',
+    won: { d: '他看着断成两截的刀，说要不是让孩子拖累了，这个家早就是我的。扫地的人全低着头，谁都不敢笑，只有那扇烧了一半的纸门，啪地一声掉了下来。', up: ['fight', 2, 1] },
+    lost: { d: '他把刀插回去，说了一声不过如此，一转身，撞在了廊下的灯笼上。他站了一会儿，跟你说，是灯笼挂低了。', up: ['body', 1] } },
+  jinichi: { n: '禅院甚壹', foe: 'jinichi', side: 'zenin school free gojo kamo', win: ['2006-06-01', '2018-11-09'], if: W => W.zenin !== 'gone',
+    d: '禅院甚壹胡子拉碴地站在院子当中，说站稳了。天忽然暗下来，你一抬头，天上往下掉的全是拳头，每一个都有水缸那么大。',
+    won: { d: '他说行，有把子力气，进屋端出来两大碗酒。你坐在坑边上喝，数了数，院子里一共砸出来三十一个坑，家里的小孩已经在头一个坑里放水养鱼了。', up: ['body', 2] },
+    lost: { d: '拳头全砸在你四周，单单把你脚底下那一块留了出来，你像是站在一根柱子顶上。他说自己想办法下来，进屋吃饭去了。', up: ['body', 1] } },
+  ranta: { side: 'zenin school free gojo kamo', win: ['2012-01-01', '2018-11-09'], if: W => W.zenin !== 'gone',
+    d: '禅院兰太瞪着一双大眼睛看你，说先说好，让我看住了，你就动不了。墙头上趴着一排看热闹的，也让他一起看住了，有一个正打喷嚏，打到一半停在那儿。',
+    won: { d: '他揉着眼睛直流眼泪，说你怎么还能动啊。墙头上那一排人全掉了下来，那个喷嚏这才打完，声音特别响。', up: ['body', 2] },
+    lost: { d: '你抬着一条腿站到了太阳下山，他眼睛酸得通红也不肯眨。后来屋里喊开饭，他才眨了一下，两个人一起摔在了地上。', up: ['body', 1] } },
+  choju: { n: '禅院长寿郎', foe: 'choju', side: 'zenin school free gojo kamo', win: ['2006-06-01', '2018-11-09'], if: W => W.zenin !== 'gone',
+    d: '禅院长寿郎年纪大了，拄着拐杖出来，说别跑太快，我追不上。他拿拐杖在地上敲了一下，两边的地立了起来，像两只巴掌，往当中一合。',
+    won: { d: '他坐在自己掀起来的土堆上喘气，说老了，老了。你帮他把院子填平，填到一半从土里翻出来一坛酒，他拍开闻了闻，说我说怎么找不着了。', up: ['body', 2] },
+    lost: { d: '两边的土把你夹在当中，只露出来一个脑袋。他在你脑袋旁边插了一块木牌，写着萝卜，叫家里的小孩排着队来拔。', up: ['body', 1] } },
+  nobu: { n: '禅院信朗', foe: 'nobu', side: 'zenin school free gojo kamo', win: ['2006-06-01', '2018-11-09'], if: W => W.zenin !== 'gone',
+    d: '禅院信朗带着躯俱留队，说我们队里不打单的，三十个人一起抄着刀站了起来。你说这不公平，他想了想，叫后头的先坐下，一个一个来。',
+    won: { d: '三十个人都躺下了，还有一个来晚的，提着早饭站在门口，看看地上，又看看你，问，今天还练不练。', up: ['fight body', 2] },
+    lost: { d: '他们排着队来扶你，每个人都在你肩膀上拍一下，说一声辛苦了，拍到第三十个，天已经黑了，你那边肩膀肿得比另一边高。', up: ['body', 1] } },
+  /* ---------- 别处的人 ---------- */
+  toji: { side: SP_T + ' user folk', win: ['2006-06-01', '2018-12-20'],
+    d: W => W.toji === 'home' ? '甚尔在练功房里扫地，说打赢我，今天的地归我扫，打输了归你。他把扫帚倒过来拿着，脚边那群鸽子一只都没有飞，它们不晓得那儿有个人。' : '伏黑甚尔蹲在赛艇场后门数钱，数了两遍还是那几张。他说打赢我，这些归你，打输了，你的归我。他站起来的时候，脚边那群鸽子一只都没有飞，它们不晓得那儿有个人。',
+    won: { d: W => W.toji === 'home' ? '他摸了摸嘴角，说好几年没有见着自己的血了，真的去把地扫了，扫完把扫帚往你手里一塞，说明天还是我赢。' : '他摸了摸嘴角，说好几年没有见着自己的血了，把钱拍在你手里，拍完又借走了一半，说下个礼拜一准还。', up: ['fight body', 3, 1], set: { gold: '+1' } },
+    lost: { d: W => W.toji === 'home' ? '你扫了三天的地，扫到第三天才发现，他在地上拿粉笔画了一溜脚印，照着踩过去，就是他打你那一下的步子。' : '他从你兜里摸出钱包，把钱抽走，钱包又放回了原来那个兜里。你数了数，他给你留了一张，正好够坐车回家。', up: ['fight', 2] } },
+  yuki: { side: SP_T, win: ['2007-07-25', '2018-11-15'],
+    d: '九十九由基把摩托横在路当中，先问你喜欢什么样的女人，再问你打不打。她拿手指头弹了一下路边的石墩，石墩飞出去，把对面山上的铁塔打弯了。',
+    won: { d: '她坐在地上笑，说不错不错，要不要来给我当徒弟，我上一个徒弟长得跟个大猩猩似的。她伸手跟你握了一下，你脚底下的马路陷下去半尺。', up: ['body fight', 3, 1] },
+    lost: { d: '她把你从地里拔出来，拍了拍土，说你太轻了，多吃一点。她骑上车走了，后座上那个细长的式神扭过头来，冲你吐了吐舌头。', up: ['body', 2] } },
+  miguel: { side: 'user free', win: ['2017-03-01', '2018-12-20'],
+    d: '米格尔一边压腿一边问你，介不介意我放个音乐。他把音箱往地上一搁，脚底下踩着拍子，踩一下，满地的沙子就跳一下，跳得一样高。',
+    won: { d: '他把墨镜摘下来，说你一点节奏感都没有，反而不好打。他教了你两步，你回去的路上过斑马线，每一脚都踩在点上，后头的人跟着你一起踩。', up: ['fight', 2] },
+    lost: { d: '他把黑绳往你胳膊上一搭，你会的招全忘了，过了一个钟头才一样一样想起来。他说我们那儿编这么一根要好几十年，借你摸一下。', up: ['ctl', 1] } },
+  larue: { foe: 'larue', side: 'user free folk', win: ['2008-01-01', '2018-12-20'],
+    d: '拉鲁光着膀子，胸口贴着两颗心，说我不喜欢打架，我喜欢抱抱。他隔着十步远朝你伸出手来，你还没有想好，脚自己往前走了两步。',
+    won: { d: '他鼓起掌来，胸口那两颗心跟着一跳一跳的，说真精神，来，合个影。照片洗出来，你笑得特别甜，你一点都不记得自己笑过。', up: ['body', 2] },
+    lost: { d: '他把你抱起来转了一圈，你心里忽然一点气都没有了，还帮他把场子收拾了，水也烧好了，走到家门口才想起来，自己是去打架的。', up: ['body', 1], heal: 1 } },
+  choso: { side: 'school free zenin gojo kamo curse user', win: ['2018-09-20', '2018-12-20'],
+    d: '胀相把两只手合在胸前，先问你有没有弟弟。你说有也好，没有也好，他都点点头，说那我轻一点。血从他手心里射出来，把公园的秋千切断了，他又过去把秋千绑好。',
+    won: { d: '他躺在草地上，说当哥哥的输了不能哭。你去买了两罐热咖啡回来，他把自己那罐放在旁边空着的地方，放了两个钟头，谁都不许碰。', up: ['ctl', 2] },
+    lost: { d: '他问你疼不疼，你说疼，他脸一下子白了，拿自己的血给你把伤口封上。往后有谁躲在背后要害你，那道印子会先热一下。', up: ['body', 2], heal: 1 } },
+  higuruma: { side: SP_T + ' user folk', win: ['2018-11-02', '2018-12-20'], if: SP_IN,
+    d: '日车宽见请你坐在被告的位子上，说先审，审完再打。他背后那个闭着眼睛的大家伙举着天平，念的是，被告去年三月在便利店拿走了一把伞，不是自己的。',
+    won: { d: '你说那把伞我第二天就还回去了，还多放了一包纸巾。日车宽见把锤子放下来，说无罪，脱了鞋，请你在法庭的地板上坐着吃了一碗牛肉饭。', up: ['ctl', 2] },
+    lost: { d: '他判你一天不许用咒力。那天你连蝇头都打不着，只好拿着钱去便利店赔那把伞，店员翻了翻本子，说，那把就是您自己的啊。', up: ['fight', 1] } },
+  takaba: { side: SP_T + ' user folk curse', win: ['2018-11-02', '2018-12-20'], if: SP_IN,
+    d: '高羽史彦说等一下，先听我讲个笑话。他讲完自己笑了，你没有笑，你一拳打在他脸上，拳头变成了一只橡皮鸡，嘎地叫了一声。',
+    won: { d: '你笑了，他激动得跪在地上，问你是哪一句好笑。你说是你摔倒那一下，他说那个不是笑话，那个我是真摔了。', up: ['*', 2], heal: 1 },
+    lost: { d: '你醒过来的时候坐在台底下，手里攥着一根荧光棒，前后左右全是人，都在拍巴掌。他在台上鞠躬，说感谢刚才那位跟我搭档的。', up: ['*', 1], heal: 1 } },
+  ryu: { side: SP_T + ' user', win: ['2018-11-02', '2018-12-20'], if: SP_IN,
+    d: '石流龙叼着烟，拿梳子把飞机头梳好，说先说好，没有吃饱我可不收手。他朝海那边随便轰了一炮，海水分成两半，过了半分钟才合上，海底露出来一辆自行车。',
+    won: { d: '他躺在沙滩上拍着肚子，说甜，真甜，这一口够我回味半年。他跑下海去把那辆自行车捞了上来送给你，说洗洗还能骑，车铃响起来有点水声。', up: ['out', 3, 1] },
+    lost: { d: '他说还差一点，就差一口甜的，把你从沙子里拔出来，搂着你的肩膀去了冰淇淋店。他吃了十一个球，你数的，店员也数了，数了两遍。', up: ['out', 1], heal: 1 } },
+  /* ---------- 诅咒师那边 ---------- */
+  juzo: { side: 'user', win: ['2012-01-01', '2018-09-13'],
+    d: '组屋鞣造围着皮围裙，提着斧头看你，看的是你的肩膀，说你这副骨头不错，做衣架正合适。他家墙上挂着一排衣架，每一个都朝你转了过来。',
+    won: { d: '他坐在地上量自己的胳膊，说输了就输了，我这根也能用。他送了你一个钩子，挂什么都掉不下来，就是半夜它会握一握你的衣服，看看还在不在。', up: ['body', 2], gear: 3 },
+    lost: { d: '他拿皮尺从头到脚给你量了一遍，记在本子上，说先放着，还没有长好。那天以后你总觉得衣服紧了一寸。', up: ['body', 1] } },
+  haruta: { side: 'user', win: ['2014-01-01', '2018-12-20'],
+    d: '重面春太说输了可别忍着啊，我就爱看人哭。他把那把刀往地上一放，刀柄上那只手自己爬了起来，先冲你挥了挥。',
+    won: { d: '他眼睛底下那几道印子没了一道，人一点事都没有，爬起来就跑，跑到路口让自行车撞飞了，又没了一道。那只手落在后头，爬了半天才追上他。', up: ['fight', 2] },
+    lost: { d: '他蹲在你旁边看了半天，说你怎么不哭，没意思。刀柄上那只手爬过来替你擦眼泪，擦了两下发现是干的，又爬了回去。', up: ['fight', 1] } },
+  awasaka: { n: '粟坂二良', foe: 'awasaka', side: 'user free', win: ['2006-06-01', '2018-12-20'],
+    d: '粟坂二良说你使多大劲都没有用，越使劲我越不疼。你一拳打在他肚子上，旁边的垃圾桶飞出去半条街，他还在剔牙。',
+    won: { d: '你拿一根手指头轻轻戳了他一下，他疼得蹲了下去，抱着肚子问你，谁告诉你的，是谁。旁边卖烤红薯的老头也伸手戳了他一下，他满地打滚。', up: ['ctl', 2] },
+    lost: { d: '他收了你两千块学费，说年轻人就是爱使劲。他拿刀背在你后背上拍了一下，拍得很轻，像赶苍蝇，你在床上趴了三天。', up: ['body', 1] } },
+  ogami: { n: '尾神婆', foe: 'ogami', side: 'user free', win: ['2006-06-01', '2018-12-20'],
+    d: '尾神婆坐在公园的长椅上拨念珠，说我这把老骨头可动不了，我叫个年轻的来陪你。她给孙子喂了一颗东西，念了两句，他站起来，肩膀比刚才宽了一倍。',
+    won: { d: '孙子一屁股坐在地上，又变回了原来那个瘦子，抱着你的腿问，刚才是谁在用我的手。尾神婆往他嘴里塞了一块糖，说睡你的。', up: ['fight', 2] },
+    lost: { d: '那个年轻的把你背回了家，进门的时候站在你家日历跟前看了很久，问你，现在真的是这一年啊。你说是，他摸了摸日历，走的时候把门带上了。', up: ['fight', 1] } },
+  /* ---------- 咒灵那边 ---------- */
+  jogo: { side: 'curse', win: ['2006-06-01', '2018-12-20'],
+    d: '漏瑚拿烟斗指着你，说今天叫你看看什么是大地的火气。他脑袋顶上冒了一股烟，旁边的温泉一下子开了，泡在里头的猴子全跳上了树。',
+    won: { d: '他蹲在石头上生闷气，说我没有输，是今天风大。他脑袋顶上那点火星子一明一灭，你拿一串年糕凑过去烤，他也没有躲，还叫你翻个面。', up: ['out', 3, 1] },
+    lost: { d: '他说你还嫩了点，说完一高兴，头顶上喷出来一根火柱，把天上的云烧了一个窟窿。猴子们在树上蹲到半夜，水才凉下来。', up: ['out', 1] } },
+  hanami: { side: 'curse', win: ['2006-06-01', '2018-12-20'],
+    d: '花御的话不是拿耳朵听的，直接落在你心里，它说，那就让树也动一动。你脚底下伸出来几十根木头，都开着花，花里头有人在打哈欠。',
+    won: { d: '它把打断的那只手埋进土里，第二天长出来一棵小树，结了一个果子。花御把果子摘下来给你，说吃吧，是我。', up: ['body', 2], heal: 1 },
+    lost: { d: '你躺在花里头，忽然什么都不想打了，觉得活着真好，一直躺到太阳下山。它在旁边替一只虫子接翅膀，接好了才来叫你起来。', up: ['body', 1], heal: 1 } },
+  dagon: { side: 'curse', win: ['2006-06-01', '2018-12-20'],
+    d: '陀艮把你拉进他那片海滩，椰子树是真的，海也是真的。他说鱼多得很，你随便挑，水里几百条鱼一起把头伸了出来，每一条的牙都比你的手指头长。',
+    won: { d: '他沉到水底下不肯上来，水面上一直冒泡。你往水里扔了一包虾片，泡停了，过了一阵，他把空袋子扔了上来，叠得整整齐齐。', up: ['cap', 2] },
+    lost: { d: '鱼把你拱回了岸上，一条挨着一条，拱得很齐。有一条小的没有走，咬着你的鞋带跟你回了下水道，你一喂它，它就张开嘴叫你看它又长了几颗牙。', up: ['cap', 1] } },
+  mahito: { side: 'curse user', win: ['2018-04-01', '2018-12-20'],
+    d: '真人倒挂在下水道的管子上，说打架好啊，我刚学会一个新样子，你帮我看看像不像。他的胳膊变成了一把伞，伞撑开了，里头全是牙。',
+    won: { d: '他脸上裂了一道缝，高兴得直拍手，说疼，原来是这样疼的。他拿手指头去抠那道缝，抠了一下午，问你，里头这个软软的，是不是就叫魂。', up: ['ctl', 3, 1] },
+    lost: { d: '他把你的手变成了一只兔子，兔子跳下地就跑了，你追了三条下水道才追回来。他坐在原地笑得直打滚，说你也不用脚踩住它，你是不是傻。', up: ['ctl', 1] } },
+  /* ---------- 古代 ---------- */
+  sohei: { old: 'nara', n: '东大寺的僧兵', foe: 'sohei', win: ['0745-01-01', '0752-06-10'],
+    d: '东大寺的僧兵在山门底下拦住你，说要进去，先过我这把薙刀。他念一句经劈一刀，念错了字，刀也跟着歪到了一边。',
+    won: { d: '他蹲在台阶上重新背经，背到天黑，拽着你问，刚才那个地方，是舍利子在前头，还是色不异空在前头。', up: ['fight', 2] },
+    lost: { d: '他拿敲木鱼的槌子在你脑袋上敲了一下，又脆又亮，庙里的和尚全跑出来看。住持摸着你的脑袋说，好头，要不要来。', up: ['body', 1] } },
+  uro: { old: 'heian', win: ['0990-06-01', '0998-06-15'],
+    d: '乌鹭亨子坐在房檐上，说打可以，别叫我队长。她伸手揪住头顶的天空，像扯一块布一样往下扯，月亮跟着晃了两晃，院子里的影子全歪了。',
+    won: { d: '她把那块天空叠好，塞进怀里，说头一回有人来打我，是因为自己想打。那天晚上京城有一小块地方看不见星星，看星象的人查了一夜的书。', up: ['ctl fight', 3, 1] },
+    lost: { d: '你的拳头拐了个弯，打在了自己后脑勺上。你躺着看天，天上有一条缝她没有合好，漏了一晚上的风，风里头有很远的地方的雪。', up: ['ctl', 1] } },
+  yorozu: { old: 'heian', win: ['0992-01-01', '1000-10-31'],
+    d: '万说打归打，你不许喜欢上我，我心里有人了。她把一滩铁水搓成虫子的壳穿在身上，院子里的井绳、锅盖、门环全自己朝她飞了过去。',
+    won: { d: '她把壳脱下来，里头哗啦啦掉出来三百多个铁打的小人，一个一个全是宿傩的样子，有坐着的，有站着的，她抱起来就跑，跑两步掉一个。', up: ['out', 3, 1] },
+    lost: { d: '她拿铁水在你家门板上铸了一行字，写的是，此人打不过我，我喜欢宿傩。你刮了一个月都没有刮掉，来串门的都先念一遍。', up: ['body', 1] } },
+  ashiya: { old: 'heian', win: ['0990-03-10', '1012-10-01'],
+    d: '芦屋贞纲在地上画了个圈，站进去闭上眼睛，说你随便来。你往圈里扔了一颗石子，石子变成了两颗，又变成了四颗，他的刀好像从来没有动过。',
+    won: { d: '他睁开眼睛看了看圈，说画小了，拿脚尖又往外描了一圈，叫你再来。描到天黑，圈比院子还大，徒弟在圈外头喊他吃饭，他说我出不去。', up: ['ctl', 2] },
+    lost: { d: '他拿刀背在你头顶上敲了一下，说，死了。你一天里死了六十多回，晚上一桌吃饭，他的筷子一动，你就往后躲。', up: ['ctl', 2] } },
+  raiko: { old: 'heian', n: '源赖光手下的武士', foe: 'raiko', win: ['0990-03-10', '1012-10-01'],
+    d: '源赖光手下的武士请你喝酒，喝到一半把刀往桌上一拍，说干喝没有意思。外头拴着的马听见刀响，自己解开缰绳，跑到二十步以外站着看。',
+    won: { d: '他输了不认，说我这把刀是砍鬼的，砍人它不肯使劲。他拿刀去砍院子里的石灯笼，刀拐了个弯，绕过石灯笼，砍死了墙上一只蝇头。', up: ['fight', 2] },
+    lost: { d: '他把你扶上马送回家，那匹马认得路，半路上自己拐到了酒馆门口，朝里头叫了一声，里头的人把酒端了出来，先给马喝。', up: ['body', 1], heal: 1 } },
+  nobunaga: { old: 'sengoku', n: '织田信长', foe: 'nobunaga', win: ['1569-01-01', '1582-06-10'],
+    d: '信长自己下了场，光着上身，腰里扎着一根草绳，家臣跪了一院子，没有一个敢抬头。他说你赢了，我给你一座城，你输了，就给我跳个舞。',
+    won: { d: '他哈哈大笑，真的给了你一座城，木头做的，有桌子那么大，窗户里点着灯。你趴在窗户上往里看，有个小人正在里头铺床。', up: ['fight body', 3, 2] },
+    lost: { d: '你跳得很难看，他看得高兴，自己也下来跳，跳着跳着，一院子的家臣全跟着跳了起来，谁也不敢先停，一直跳到了天亮。', up: ['fight', 1] } },
+  ninja: { old: 'sengoku', n: '会咒术的忍者', foe: 'ninja', win: ['1568-10-05', '1582-12-01'],
+    d: '你约的那个忍者没有来，院子里只多了一口水缸。你等了一个时辰，跟水缸说，你再不出来，我可往里头倒开水了，水缸叹了口气。',
+    won: { d: '他从烟里头掉了出来，摔在你跟前，求你别往外讲。临走他分了你两颗烟丸，你回家拿来生火，三天都找不着厨房在哪儿。', up: ['ctl body', 2] },
+    lost: { d: '烟散了以后，你的腰带、钱袋和鞋都没有了，墙上钉着一张纸，写着，下午还你。到了下午真的都还回来了，鞋还洗过。', up: ['body', 1] } },
+  gojoE: { old: 'edo', win: ['1605-03-01', '1626-09-01'], if: (W, c) => yearAt(rdOf(c).day) < 1605.85 || ['gojo', 'peace'].includes(W.duel),
+    d: '五条家主蒙着眼睛坐在廊下，叫你随便拿什么扔他。你扔了石头，扔了扫帚，扔了一盆水，全停在他跟前半寸的地方，那盆水一滴都没有洒。',
+    won: { d: '他把蒙眼的布往上推了一点，看了看你，说后头第二颗牙要坏了，早点拔。你疼了三天，拔下来一看，真的只坏了一个针眼那么大的洞。', up: ['ctl', 3, 1] },
+    lost: { d: '他让那些东西照着原来的路一样一样飞了回去，石头归了石头，扫帚归了扫帚，那盆水正好扣在你头上。', up: ['ctl', 1] } },
+  zeninE: { old: 'edo', win: ['1605-03-01', '1626-09-01'], if: (W, c) => yearAt(rdOf(c).day) < 1605.85 || ['zenin', 'peace'].includes(W.duel),
+    d: '禅院家主把袖子挽起来，问你怕不怕狗。你说不怕，他影子里站起来两条，后头还跟着一头象，象没有挤出来，卡在影子里了。',
+    won: { d: '他往外拽那头象，你也帮着拽，拽到太阳下山，影子拉长了，象自己走了出来，喷了你们俩一身水。', up: ['fight ctl', 2, 1] },
+    lost: { d: '两条狗一边一条坐在你胸口上，他蹲在旁边吃饭团，自己吃一口，给狗一口，给你也喂了一口。', up: ['body', 1], heal: 1 } },
+  dojo: { old: 'edo', n: '道场主', foe: 'dojo', win: ['1605-03-01', '1626-09-01'],
+    d: '道场主先收了你二十文，说打赢了退钱。墙上挂着一百多块木牌，都是来踢过馆的人，他拿起笔来，已经把你的名字写好了。',
+    won: { d: '他把你的木牌挂在最上头，又把道场的招牌摘下来给你。你扛着招牌走到街口，他追了上来，说那个还给我吧，是租的。', up: ['fight', 2, 1] },
+    lost: { d: '他把你的木牌挂在了最底下。倒数第二块上头的名字你认得，是住你隔壁卖豆腐的，他比你高一级。', up: ['fight', 2] } },
+  kashimo: { old: 'edo', win: ['1611-04-10', '1618-06-10'],
+    d: '鹿紫云一扛着铁棍站在田埂上，说走了三个月，就你还像点样子。你还没有摆好架势，身上的汗毛一根一根立了起来，田里的青蛙全闭了嘴。',
+    won: { d: '他躺在水田里笑，头发根根竖着，说你可别先死了，我还要来找你。他躺过的那块田，那年的稻子比别处高一截，夜里会亮。', up: ['fight body', 3, 2] },
+    lost: { d: '那道雷从你头顶上过去，劈在一棵松树上，树上的松果全爆成了花，满山都是香味。他捡了一把揣进怀里，说你还行，比这棵树撑得久。', up: ['body', 2] } },
+  batto: { old: 'meiji', n: '警视厅的拔刀队', foe: 'batto', win: ['1877-03-01', '1890-11-01'],
+    d: '警视厅的拔刀队在操场上练刀，队长说如今都用枪了，这些刀没有地方使，正好你来了。一百多个人把帽子往后一推，围成了一圈。',
+    won: { d: '队长把刀插回去，叫一百多个人一起给你敬礼。敬完了礼谁都没有散，有个年轻的小声问，能不能一个一个都跟你打一遍。', up: ['fight', 2, 1] },
+    lost: { d: '他们把你抬进了医务室，大夫是个洋人，拿着听筒听了半天，说你的心跳得很齐，跟外头跑步喊的口号一个拍子。', up: ['body', 1], heal: 1 } },
+});
+
+/* ---------- 遭人堵 ---------- */
+// 名气大了有人找上门。人是程序照本事挑的，字里不写来的是哪一个，只写他有什么毛病
+const SP_MEN = 'school free user zenin gojo kamo folk', fiFoe = x => W => (W.side === 'curse' ? '@S' : '@D') + x;
+Object.assign(EV, {
+  fi_lift: { n: '电梯里站满了人', call: 1, w: 2, win: ['2006-07-01', '2018-10-29'], side: SP_MEN, if: W => W.fame > 3,
+    d: '你进了电梯，里头站着五个穿西装的，一人手里提着一个一样的公文包，谁都不说话。走到四楼和五楼当中，电梯停住了，站在最前头的那个转过身来，拿手机上的照片跟你对了对，说，本人没有照片好看。',
+    fight: { foe: ['@D'], gang: ['@D-', '@D-'], say: '他把十一个楼层的按钮全按亮了，说不着急，咱们一层一层来。', win: '最后一个倒下去的时候压住了开门的钮，门叮地一声开了，外头站着一个推婴儿车的，往里看了看，说，我等下一趟。', lose: '门开了，他们把你推了出来，领头的还替你按了一楼，说慢走。' },
+    won: { up: ['fight', 2, 1], pan: { t: '公文包里装着什么', L: [
+      { id: 'card', n: '一沓名片', k: 5, t: 12, d: '五个公文包里装的都是名片，印着同一家搬家公司，每一张背后都写着你的名字，写着，大件，今天送到。', pick: [
+        { id: 'go', go: '照着名片找到那家公司去', fight: { foe: ['@D+'], say: '搬家公司的仓库里码着三百多个纸箱子，每个上头都写着一个人的名字。看门的把胶带撕开一截，说你怎么自己走来了。', win: '他倒在了一堆空箱子里，箱子塌下来，把他埋得严严实实。', lose: '胶带缠了你三圈，他拿笔在你脑门上写了，小心轻放。' },
+          won: { gear: 4, up: ['fight', 1, 1], d: '你把三百多个箱子一个一个拆开，里头坐着的人揉着眼睛问你，到了吗。最后一个箱子里没有人，是他们收来的家伙，你挑了一件。' }, lost: { hurt: 1, d: '你在一个纸箱子里醒过来，箱子已经让人寄了出去，拆箱子的是北海道一个老太太，她留你吃了三天的螃蟹。' } },
+        { id: 'no', go: '把名片撕了，走楼梯', d: '你走到一楼，看见大门口停着一辆搬家公司的车，司机靠在车上看表，等了一个钟头，把车开走了。' } ] },
+      { id: 'gear', n: '一件家伙', k: 4, t: 9, gear: 3, d: '前四个公文包里装的是便当，还是热的，第五个里头有一件家伙，拿报纸裹着，报纸是明天的。' },
+      { id: 'gold', n: '一沓钱', k: 3, t: 11, set: { gold: '+3' }, d: '里头是一沓拿皮筋扎着的钱，夹着一张纸条，写着，办完了再给另一半。你在纸条背后写上办完了，塞了回去，第二天另一半真的送到了你家。' } ] } },
+    lost: { hurt: 1 } },
+  fi_bath: { n: '泡了一个钟头的人', call: 1, w: 2, win: ['2006-07-01', '2018-10-29'], side: SP_MEN, if: W => W.fame > 3,
+    d: '你泡在澡堂子里，对面泡着四个人，背上的刺青一模一样，泡了一个钟头谁都没有起来。水底下浮上来一把刀，又浮上来一把，最老的那个把头上的毛巾拿下来拧干，说后生，借你的命用用。',
+    pick: [
+      { id: 'hit', go: '从水里站起来，打', fight: { foe: ['@D'], gang: ['@D-'], say: '老板娘从帘子后头伸出头来，说地滑，打架的慢一点。', win: '四个人漂在水面上，老板娘拿捞树叶的网子把他们一个一个捞了出来。', lose: '他们把你按在水里，你喝了半池子洗澡水，老板娘按时辰收了你两个人的钱。' },
+        won: { gear: 3, up: ['body', 2, 1], d: '老板娘把他们柜子里的东西全抱出来给你，说在我们这儿，打赢的归打赢的，墙上写着呢。你扭头去看那块牌子，牌子上的墨还没有干。' }, lost: { hurt: 1 } },
+      { id: 'soap', go: '把肥皂往地上一扔', pan: { t: '谁踩着了', L: [
+        { id: 'they', n: '他们四个', k: 7, t: 12, set: { gold: '+3' }, d: '四个人一个撞一个，从池子这头滑到了那头，撞翻了一摞木盆，一起卡在了门框里。他们卡在那儿跟你讲好话，把柜子的钥匙交了出来，你在后头推了一把。' },
+        { id: 'you', n: '你自己', k: 5, t: 3, bad: 1, hurt: 1, d: '你自己踩着了，滑出去撞在墙上那幅富士山上，瓷砖掉下来三块。四个人围过来看了半天，最老的那个说，怪可怜的，今天不打了，给你盖了一条毛巾。' } ] } } ] },
+  fi_wed: { n: '一场喜酒', call: 1, w: 2, win: ['2006-07-01', '2018-10-29'], side: SP_MEN, if: W => W.fame > 4,
+    d: '你去吃一场喜酒，新娘子把头纱一掀，从捧花里抽出一把刀，说等你三个月了，我就晓得你肯来吃席。满堂的客人一起放下筷子，从桌子底下摸出了家伙，只有新郎坐在那儿，脸都白了，他是真来结婚的。',
+    fight: { foe: ['@D'], gang: ['@D-', '@D-'], say: '司仪还举着话筒，说下面，下面请新娘讲两句。', win: '六层高的蛋糕倒了下来，把最后三个客人埋在了里头。', lose: '新娘踩着你的背把蛋糕切了，头一块给了你，抹在你脸上。' },
+    won: { up: ['fight', 2, 1], q: '新娘子坐在蛋糕里喘气。', pick: [
+      { id: 'who', go: '问她，谁出的钱', d: '她抹掉脸上的奶油，拿刀指了指主桌，说他叫我喊他爸。主桌上那个老头把杯里的酒喝干，站起来，把西装外套脱了，叠好，搭在椅子背上。', fight: { foe: ['@D+'], say: '他说闺女的酒席让你搅了，我这个当爸的总得出来敬一杯。', win: '老头坐回了椅子上，夹了一筷子菜，说，凉了。', lose: '他把你塞进了装红包的箱子，在上头贴了一个喜字。' },
+        won: { gear: 4, set: { gold: '+2' }, d: '他把红包箱子推给了你，说都是他们自己随的份子，你别客气。箱子底下压着一件家伙，柄上还系着红绸子。' }, lost: { hurt: 1 } },
+      { id: 'man', go: '去把新郎扶起来', heal: 1, d: '新郎拽着你的袖子问，那我这个婚还算不算。新娘子想了想，把刀插回捧花里，说也行，坐回了他旁边。你给他们当了证婚人，第二年收到一张照片，孩子抓周，抓的是刀。' } ] },
+    lost: { hurt: 1 } },
+  fi_train: { n: '去那边的票', call: 1, w: 2, win: ['2006-07-01', '2018-10-29'], if: W => W.fame > 4,
+    d: '末班车上只剩你一个，车还没有到站就停了，上来一个检票的。他把你的票对着灯看了看，说这张不对，这是去那边的。窗户外头是一个你没有见过的站，站台的长椅上坐满了人，全闭着眼睛，手里攥着票。',
+    fight: W => ({ foe: [fiFoe('+')(W)], say: '他拿剪票的钳子在空中咔嚓剪了一下，车厢里的灯灭了一盏，再剪一下，又灭了一盏。', win: '钳子掉在地上，自己咔嚓咔嚓地爬到了座位底下。', lose: '他在你的票上剪了一个洞，你觉得肚子上跟着凉了一下。' }),
+    won: { up: ['ctl', 2, 1], pick: [
+      { id: 'wake', go: '下车，把站台上的人全叫醒', up: ['ctl', 1, 1], d: '你一个一个地拍肩膀，拍醒了一百多个。他们看看表，大叫一声，全挤上了车。有个大叔坐在你旁边直摸脑袋，说我就打了个盹，头发怎么都白了。' },
+      { id: 'clip', go: '把那把钳子捡起来', gear: 4, d: '那把钳子夹什么断什么。检票的箱子里还有一件更大的，你也拿上了，后来你剪指甲，不小心把自己的影子剪下来一小块，那块影子在桌上跑了两圈。' } ] },
+    lost: { hurt: 1, d: '你在终点站醒过来，票还攥在手里。打扫车厢的说今天礼拜四，你上车那天是礼拜一。' } },
+  fi_dead: { n: '自己的讣告', call: 1, w: 2, win: ['2006-07-01', '2018-10-29'], side: SP_MEN, if: W => W.fame > 5,
+    d: '信箱里有一张讣告，死的是你，写得很细，连你爱吃什么都写了。你照着地址找到那家殡仪馆，两百多个不认识的人对着你的照片哭。棺材是空的，领头哭的那个抬起头来，擦擦眼泪，说本人来了，那就躺进去吧。',
+    fight: { foe: ['@D'], gang: ['@D-', '@D-'], say: '两百多个人一边哭一边站了起来，把大门关上了。', win: '剩下的人互相看了看，把眼泪一擦，排着队往外走，有人小声问，今天的钱还给不给。', lose: '你躺在棺材里，听他们唱完了最后一段，唱得还挺好听。' },
+    won: { up: ['fight', 2, 1], pick: [
+      { id: 'who', go: '翻翻登记的本子，看是谁订的', d: '订这场白事的人就在隔壁办公室里，正在给你写碑文。地上扔着两张写废了的，他拿着第三张对着灯念，念到一半，自己先哽住了。', fight: { foe: ['@D+'], say: '他把毛笔搁下，说你来得正好，帮我看看，这儿是写英年早逝，还是写可惜了。', win: '墨打翻了，三张碑文全黑了。', lose: '他在你手背上写了一个奠字，你洗了一个礼拜都没有洗掉。' },
+        won: { gear: 4, d: '他说第三稿是真心写的，你拿走吧，压纸的那件家伙也归你。你回家看了一遍，写得还真不错，就收在了抽屉里。' }, lost: { hurt: 1 } },
+      { id: 'eat', go: '坐下来吃白事饭', heal: 1, set: { gold: '+1' }, d: '做饭的大婶给你盛了两碗，说这个人我不认得，听说人不错。你低着头吃饭，说，还行吧。' } ] },
+    lost: { hurt: 1, d: '你把棺材盖顶开的时候，外头只剩下一个扫地的。他说你是今天第三个，前头两个走的时候都没有给钱。' } },
+  fi_wheel: { n: '最高的地方', call: 1, w: 2, win: ['2006-07-01', '2018-10-29'], if: W => W.fame > 5,
+    d: W => (W.side === 'curse' ? '你趴在摩天轮的座舱顶上，' : '你坐摩天轮，') + '转到最高的地方停住了。对面那个座舱里的人冲你招手，把玻璃卸下来放好，踩着钢架一格一格走了过来，手里举着两个冰淇淋，说有一个是给你买的，吃完再打，不然化了。',
+    fight: W => ({ foe: [fiFoe('+')(W)], say: '冰淇淋吃完了，他把蛋筒上的纸叠好放进兜里，擦擦手，说，那我开始了。', win: '他从钢架上翻了下去，掉进了底下那个座舱，里头坐着一对正在表白的，他说打扰了，你们接着讲。', lose: '他把你放回座位上，还替你把安全带系好了，说今天风大，下回吧。' }),
+    won: { gear: 4, up: ['body', 2, 1], d: '你转到底下，他已经坐在长椅上等你了，把那件家伙双手递给了你，说愿赌服输。他又问你，刚才那个香草的，好不好吃。' }, lost: { heal: 1, d: '第二天你收到一张游乐园的年票，后头写着，练好了再来，我礼拜二和礼拜四都在。' } },
+  fi_fair: { n: '七个摊子', call: 1, w: 3, win: ['2006-07-01', '2018-10-29'], side: 'curse', if: W => W.fame > 2,
+    d: '庙会上人挤人，你蹲在房檐上闻味儿。捞金鱼的、烤章鱼的、卖面具的忽然一起抬起头来看着你，七个摊子后头站着的全是术师，捞金鱼的那个把纸网放下，说今天就等你一个。',
+    fight: { foe: ['@S'], gang: ['@S-'], say: '卖面具的把七十几张面具一起翻了过来，每一张的眼睛都对着你。', win: '章鱼摊子倒了，章鱼烧滚得满街都是，逛庙会的还当是抽奖。', lose: '他们拿装金鱼的塑料袋把你兜了起来，扎上口，挂在摊子边上，有个小孩非要买你。' },
+    won: { heal: 1, up: ['cap', 3, 1], d: '你戴上一张面具，坐在捞金鱼的摊子后头做了一晚上的生意。纸网一碰水就破，没有一个人捞着，小孩一个接一个地哭，哭得你吃了个大饱。' }, lost: { hurt: 1, d: '那个小孩把你提回了家，养在鱼缸里，喂了你三天的面包屑。第四天他打开盖子，跟你说，你是不是想家了，把你倒进了河里。' } },
+  fi_cop: { n: '来领钱包', call: 1, w: 3, win: ['2006-07-01', '2018-10-29'], side: 'user', if: W => W.fame > 3 && W.gov === 'whole',
+    d: '派出所打电话来，说你丢的钱包找着了，叫你来领。大厅里坐满了等着办事的人，有抱孩子的，有拄拐杖的。你走到窗口，背后的卷帘门落了下来，满屋子的人一起站了起来，孩子是布做的，拐杖里头是刀。',
+    fight: { foe: ['@S+'], gang: ['@S-'], say: '窗口里头那个人把钱包推出来，说先签字，签完了再动手，我们这儿讲手续。', win: '抱布娃娃的那个靠着墙坐了下去，还在一下一下地拍那个娃娃。', lose: '他们给你戴了三副手铐，押着你走了两条街，才想起来钥匙还放在你那个钱包里。' },
+    won: { gear: 3, set: { gold: '+2' }, up: ['fight', 2, 1], d: '钱包里的钱一分不少，还多了一张抓你的单子，赏钱后头写着五个零。你拿笔添了一个零，放回了他们桌上。' }, lost: { hurt: 1, f: W => { W.noted = (W.noted || 0) + 1; } } },
+
+  /* ---------- 古代的 ---------- */
+  fi_cart: { old: 'heian', n: '没有牛的牛车', call: 1, w: 2, win: ['0992-01-01', '1012-06-01'], if: W => W.fame > 2,
+    d: '半夜你走在朱雀大路上，一辆牛车跟在你后头，前头没有牛，你走快它也快。帘子掀开一角，里头伸出来一把扇子，扇子后头的人说，有位大人托我来问一声，你打算什么时候死，他好挑日子。',
+    fight: W => ({ foe: [fiFoe('')(W)], gang: [fiFoe('-')(W)], say: '两只车轮子当中各睁开一只眼睛，两根车杠像腿一样站了起来。', win: '车翻了，轮子还在空转，那两只眼睛转得直犯晕。', lose: '车从你身上轧了过去，又倒回来，问你，想好日子没有。' }),
+    won: { gear: 3, up: ['fight', 2, 1], d: '车里没有人，只有一把扇子、一件兵器和一本黄历，下个月初三那天写着你的名字。你拿笔把那位大人的名字也添了上去，后来听说他从初三病到了初四，病得要死要活。' }, lost: { hurt: 1 } },
+  fi_cup: { old: 'heian', n: '漂过来的酒杯', call: 1, w: 2, win: ['0992-01-01', '1012-06-01'], side: SP_MEN, if: W => W.fame > 3,
+    d: '有人请你去赴歌会。院子里挖了一条弯弯曲曲的水沟，酒杯顺着水漂，漂到谁跟前谁作诗。漂到你跟前的那只杯子里没有酒，有一只眼睛在转，两岸的人一起放下笔，说作不出来的，都留在这儿了。',
+    fight: { foe: ['@D'], gang: ['@D-', '@D-'], say: '有个人指了指水底下，水底下沉着二十几顶帽子。', win: '最后一个倒在水沟里，抓着你的脚脖子说，我还差一个字，你等我想一想。', lose: '他们把你的脸按在水里，按一阵提起来问一句，想出来没有。' },
+    won: { set: { gold: '+3' }, up: ['ctl', 2, 1], d: '你把杯子端起来，问里头那只眼睛，刚才那几首都是谁写的。眼睛往左边斜了斜，左边那个人袖子里掉出来一沓诗，全是抄的，满院子的人都气坏了，拿钱请你把他扔出去。' }, lost: { hurt: 1, d: '你憋出来四句，他们传着念了一遍，好长时间没有人说话，后来给你盛了一碗饭，叫你走。' } },
+  fi_tea: { old: 'sengoku', n: '墙里头有人喘气', call: 1, w: 2, win: ['1569-06-01', '1582-11-01'], side: SP_MEN, if: W => W.fame > 2,
+    d: '有人请你喝茶。茶室的门只有半人高，刀要解下来挂在外头，人得爬着进去。主人点茶点得很好看，茶碗里的泡沫一个一个地破，每破一个，墙里头就有人换一口气，你数了数，一共七个。',
+    fight: { foe: ['ninja'], gang: ['@D-', '@D-'], say: '主人把茶碗转了半圈，推到你跟前，说请。四面墙一起倒了下来。', win: '七个人倒成了一圈，茶室只剩下四根柱子，主人还跪坐在原来的地方，手里拿着茶勺。', lose: '你趴在席子上，听见主人跟他们说，茶渍要拿凉水擦。' },
+    won: { gear: 4, up: ['fight', 2, 1], pick: [
+      { id: 'drink', go: '把那碗茶喝了', heal: 1, set: { gold: '+2' }, d: '主人说里头没有毒，我干的是这一行，茶是真心点的。他拿布把那只碗包好了送给你，说这只碗值一座城，你后来拿去一问，真的值一座城，小的那种。' },
+      { id: 'pour', go: '泼在席子上', d: '席子烧穿了一个洞，洞底下还蹲着一个，跟你脸对着脸。你们俩看了一会儿，他说，我是第八个，我今天请假。' } ] }, lost: { hurt: 1 } },
+  fi_field: { old: 'sengoku', n: '有人打了个喷嚏', call: 1, w: 2, win: ['1569-06-01', '1582-11-01'], side: SP_MEN, if: W => W.fame > 3,
+    d: '刚打完仗的地里躺着几百个死人，你从当中穿过去，走到一半，有一个打了个喷嚏。你站住了，他也不动了，等了一阵，旁边那个小声骂他，说就差三步，他就走到坑里了。',
+    fight: { foe: ['samurai'], gang: ['@D-', '@D-'], say: '三十几个人哗啦一下全坐了起来，脸上抹的是猪血，身上盖的旗子两边的都有。', win: '剩下的又躺了回去，闭着眼睛装死，有一个还把舌头伸了出来。', lose: '他们把你扒得只剩一条裤子，叫你躺在他们当中，还教你怎么憋气。' },
+    won: { set: { gold: '+3' }, up: ['body', 2, 1], d: '你从他们当中走过去，踩着谁，谁就举起手来递一样东西。走到头你怀里抱了一堆银子、梳子和干粮，最后一个递上来的是他自己的草鞋。' }, lost: { hurt: 1, d: '过了半个时辰又来了一个过路的，他们拿胳膊肘捅捅你，说该你打喷嚏了。' } },
+  fi_ferry: { old: 'edo', n: '船上的十一位', call: 1, w: 2, win: ['1606-01-01', '1626-06-01'], side: SP_MEN, if: W => W.fame > 2,
+    d: '你坐渡船过隅田川，船上连你十二个人。船撑到河当中停住了，船夫把篙子横过来，说前头那十一位都付过船钱了。你扭过头去看，那十一位都是稻草扎的，穿着不一样的衣服，坐得端端正正。',
+    fight: { foe: ['@D+'], say: '他说船钱不贵，一条左胳膊，前头那十一位给的都是整个人，我看你面善，给你便宜一点。', win: '篙子断成了两截，船自己在河当中转了三圈。', lose: '他把你推下了水，又扔下来一根稻草，说抓着，抓着就沉不了。' },
+    won: { gear: 4, up: ['body', 2, 1], d: '篙子是空心的，里头掉出来一件兵器。你把十一个稻草人解开，每一个肚子里都有一样东西，烟袋，梳子，小孩的鞋，你一样一样给人家送回去，送了半年，头一家开门的哭了，最后一家开门的给了你一只鸡。' }, lost: { hurt: 1, d: '你抓着那根稻草漂到了海边，爬上岸一看，手里攥着的是一根很长的白头发。' } },
+  fi_stage: { old: 'edo', n: '台上那个人像你', call: 1, w: 2, win: ['1606-01-01', '1626-06-01'], side: SP_MEN, if: W => W.fame > 3,
+    d: '你去看戏，台上演的是一个人让仇家堵在了桥上。演着演着你觉得不对，那个人穿的衣服跟你一样，说的话是你昨天说过的。台上的人一起转过脸来，踩着过道朝你走，刀是真的，满座的人都在叫好。',
+    fight: { foe: ['@D'], gang: ['@D-', '@D-'], say: '敲梆子的一声比一声敲得急，后头有人推了你一把，你站到了台上。', win: '最后一个倒了下去，梆子停了，满座的人往台上扔铜钱，扔得你睁不开眼睛。', lose: '幕布落了下来，你躺在幕布后头，听见外头还在喊，再来一遍。' },
+    won: { set: { gold: '+2' }, up: ['fight', 2, 2], pick: [
+      { id: 'back', go: '掀开后台的帘子，去找写本子的', d: '写本子的坐在灯底下，本子摊在桌上，最后一行写着，他掀开帘子走了进来。后头还是空的，那个人正拿着笔在想。', fight: { foe: ['@D+'], say: '他蘸了蘸墨，说那就写你死在这儿吧，笔一落下去，屋里的灯灭了。', win: '他把笔往桌上一扔，说写不下去了，你自己写。', lose: '他写了一行，不晓得为什么又划掉了，你这才喘上来一口气。' },
+        won: { gear: 4, d: '你拿起笔在后头添了一句，写的是，写本子的从此改行卖了豆腐。第二年你路过那条街，他真的在卖豆腐，卖得还挺好，看见你，多给你切了一块。' }, lost: { hurt: 1 } },
+      { id: 'bow', go: '冲底下鞠个躬，捡了钱就走', set: { gold: '+1' }, d: '第二天满街都在讲昨天那出戏，说新来的那个打得是真好，就是长得不像。' } ] }, lost: { hurt: 1 } },
+  fi_photo: { old: 'meiji', n: '多坐了三个人', call: 1, w: 2, win: ['1871-01-01', '1890-09-01'], side: SP_MEN, if: W => W.fame > 2,
+    d: '你去照相，照相的钻到黑布底下，叫你千万别动。轰的一声，满屋子都是白烟，烟散了你还坐在椅子上，旁边多坐了三个人，跟你摆着一样的姿势，长着一样的脸。',
+    fight: { foe: ['@D'], gang: ['@D-', '@D-'], say: '照相的在黑布底下说，别动，别动，动了就不像了。', win: '那三个人越来越薄，飘到地上，成了三张相片。', lose: '你倒在背景布前头，布上画的是海，你觉得自己在上头漂了很长时间。' },
+    won: { gear: 3, up: ['fight', 2, 1], d: '黑布底下已经没有人了，机器还是热的，三脚架上绑着一件家伙。你把那三张相片带回了家，一张在喝茶，一张在看书，一张冲着你笑，每天早上起来，它们摆的姿势都跟昨天不一样。' }, lost: { hurt: 1, d: '过了几天有人把洗好的相片送到你家，上头坐着四个人，最左边那个才是你，旁边三个都比你精神。' } },
+  fi_ball: { old: 'meiji', n: '这一支还没有跳完', call: 1, w: 2, win: ['1883-12-01', '1890-09-01'], side: SP_MEN, if: W => W.fame > 3,
+    d: '鹿鸣馆的舞会上，有个穿洋装的女人请你跳舞，跳了三圈，她的手越来越凉。她在你耳朵边上说，我前头三个舞伴，都没有跳完这一支。满屋子的人还在转，转着转着，脚全离了地。',
+    fight: { foe: ['@D+'], say: '拉琴的闭着眼睛，越拉越快，头顶上的玻璃灯一盏接一盏地裂开。', win: '琴弦断了，满屋子的人扑通扑通落回了地上，还当是自己跳得好，互相鞠了个躬。', lose: '她转到最后一圈松开了手，你飞了出去，挂在了玻璃灯上。' },
+    won: { gear: 4, up: ['body', 2, 1], d: '她从裙子里抽出那件家伙，转了个花，把柄朝着你递过来，说头一个跟我跳完的。你走到门口问赶车的，他说今天晚上没有穿洋装的女客人进去过，一个都没有。' }, lost: { hurt: 1, d: '你在玻璃灯上挂到了散场，来收拾的人搬梯子把你接了下来，说上个月也挂过一个，那个是大使。' } },
+});
+</script>
+<script>
+/* ln-cull.js */
+// 死灭回游里打一圈：SWIM 是碰得上的泳者，RD_ANY.rule 是攒够一百点添一条规矩
+// 没有打就给分的那几条写的是 set: { pts: '+10' }，W.pts 就是玩家手里的点数，添一条扣一百
+// 打的那一条写 duel: 1，用这个人自己的 foe、gang、say、win、lose，打完走他的 won、lost
+Object.assign(W0, {
+  ring0: '',         // 从前添过的规矩，空格隔开，也都还算数
+});
+// 添一条规矩，从前添的那几条也还算数
+const ringAdd = (W, k) => { if (W.ring && W.ring !== k) W.ring0 = [W.ring0, W.ring].filter(Boolean).join(' '); W.ring = k; };
+const ptsCut = n => W => { W.pts = Math.max(0, (W.pts || 0) - n); };
+
+/* ---------- 泳者 ---------- */
+Object.assign(SWIM, {
+  reggie: { n: '雷吉·史达', foe: 'reggie', gang: ['hari'], pts: 41,
+    d: '体育馆的地板上铺满了收据，雷吉·史达披着一身收据坐在篮球架底下，拿计算器对账，针千钧蹲在他后头磨刺。雷吉头也没有抬，说，来买东西坐左边，来送分坐右边。',
+    pick: [
+      { id: 'go', go: '坐到右边，先给他一拳', duel: 1 },
+      { id: 'buy', go: '坐到左边，花八百块买把伞', pan: { t: '天上掉下来的是什么', L: [
+        { id: 'umb', n: '一把伞', k: 5, t: 10, up: ['body', 1], d: '他烧掉一张收据，一把伞落在了你手里，还套着塑料袋。他烧的第二张是一卡车冰箱，全砸在了伞面上，伞一根骨头都没有断。他把账本翻了一遍，说我怎么进过这么结实的伞，卖亏了。' },
+        { id: 'truck', n: '一辆卡车', k: 4, t: 3, hurt: 1, d: '一辆两吨的卡车从你头顶上掉了下来。他蹲在车轱辘旁边跟你说，伞在车斗里，货到付款。' },
+        { id: 'back', n: '找回来五分', k: 3, t: 12, set: { pts: '+5' }, d: '他翻遍了身上的收据，找不开你那张一万的，脸都红了。他说算了，找你五分，小金就把五分拨到了你名下。针千钧在后头小声说，大哥，咱们是来抢的。' },
+      ] } },
+    ],
+    say: '他把计算器合上，抽出一沓收据拿打火机点着，说，那这一单我就不找零了。',
+    win: '最后一张收据也烧完了，他光着膀子站在篮板底下，天上再没有东西掉下来。',
+    lose: '卡车四轮朝天压在你身上，他蹲下来把你兜里的收据全掏走了，说，这张澡堂子的我喜欢。',
+    won: { up: ['*', 2, 1], d: '他坐在地上跟你伸手，说分可以给你，你得给我开张收据。你找了张纸，写上今收到四十一分，按了个手印。那天夜里小金慌慌张张跑来说，他把那张收据烧了，四十一分又长出来一份，规矩里没有写不许。' },
+    lost: { set: { gold: '+1' }, d: '等你醒过来，身上就剩一条裤衩，胸口贴着一张收据，上头写着，旧衣服一套，收购价三百块。三百块压在你手底下，一块都没有少给。' } },
+  hazenoki: { n: '黄栌折', foe: 'hazenoki', pts: 28,
+    d: '黄栌折坐在楼顶的水箱上剔牙，剔下来一颗就往楼下弹，楼下跟着响一声，马路上全是坑。他冲你招手，说来得正好，我后头这几颗大的一直没有舍得扔。',
+    pick: [
+      { id: 'go', go: '冲上去捂住他的嘴', duel: 1 },
+      { id: 'ache', go: '问他，是不是哪颗牙疼', pan: { t: '拿筷子敲了敲那颗牙', L: [
+        { id: 'out', n: '自己掉了下来', k: 5, t: 11, set: { pts: '+10' }, d: '那颗牙有核桃那么大。你们俩把它埋进花盆里，捂着耳朵等了半天，花盆里长出来一棵小苗，枝子上挂着一排小白牙。他捧着花盆看了很久，给了你十分，说是诊费。' },
+        { id: 'boom', n: '响了', k: 4, t: 2, hurt: 1, d: '你刚敲了一下，那颗牙就响了，水箱炸上了天，楼顶上下了一场雨。他捂着半边脸说，这下倒是不疼了，可是你头发着火了。' },
+        { id: 'wise', n: '是颗智齿', k: 3, t: 7, up: ['ctl', 1], d: '是颗智齿，横着长的。你跟他说这个得去医院，他头一回露出害怕的样子，攥着你的袖子问，打不打麻药。' },
+      ] } },
+    ],
+    say: '他拿舌头顶出来一颗牙，含含糊糊地说，你站远一点，这颗是后槽牙。',
+    win: '他把能扔的都扔完了，摊开两只手给你看，牙床上光溜溜的。',
+    lose: '整栋楼少了上头三层，他坐在断口上晃着腿，新的一口牙已经长齐了。',
+    won: { up: ['out', 2, 1], d: '他把分给了你，说话直漏风。你把马路上没有响的牙替他捡回来，装了一饭盒。第二天饭盒自己响了一声，小区里所有小孩的乳牙一起掉了，孩子们高兴坏了，排着队往房顶上扔。' },
+    lost: { up: ['body', 1], d: '他扔给你一颗牙，说拿去当个纪念。你揣在兜里走了两天，走一步心里跳一下，最后把它塞进了总监部的信箱。' } },
+  hari: { n: '针千钧', foe: 'hari', pts: 15,
+    d: '一条地下通道让针千钧插满了刺，上头也有，底下也有，他站在那一头守着出口。他背后是个卖烤红薯的，已经两天没有开张了，隔着一通道的刺眼巴巴地看着你。',
+    pick: [
+      { id: 'go', go: '侧着身子钻过去', duel: 1 },
+      { id: 'buy', go: '喊一声，来两个红薯', heal: 1, d: '针千钧回头看了看卖红薯的，卖红薯的看了看他。他把刺一根一根收出来一条缝，两个热红薯从缝里递了过来，每个上头扎着一根小刺，当牙签使。他自己也买了一个，吃完抹抹嘴，说，这回让你过。' },
+    ],
+    say: '他拍了一下墙，整条通道的刺一起往当中合，跟一张嘴要闭上了一样。',
+    win: '刺全折了，掉了一地，他蹲下来一根一根往怀里捡。',
+    lose: '你让刺顶在了墙上，最近的那根离你的鼻子只有一粒米。他说，你可别打喷嚏。',
+    won: { up: ['body', 2], d: '他把分给了你，扛着一捆断刺走了。没有来得及拔的那些后来长出了一层绿叶子，到了十二月开满小白花，附近的人都说是仙人掌，卖红薯的把摊子就支在花底下。' },
+    lost: { hurt: 1, d: '你打了个喷嚏。他在那一头叹了口气，把刺全收了，卖红薯的跑过来给你鼻子上贴了块膏药，说见过躲的，没有见过这么躲的。' } },
+  remi: { n: '丽美', foe: 'remi', gang: ['@D-'], pts: 12,
+    d: '一个梳长辫子的姑娘哭着跑过来抱住你的胳膊，说她叫丽美，有坏人追她，叫你快跟她走。她领着你拐了三个弯，每拐一个弯，她那根辫子就往你脖子上多绕一圈。',
+    pick: [
+      { id: 'go', go: '揪住她的辫子', duel: 1 },
+      { id: 'walk', go: '装不晓得，接着跟她走', pan: { t: '她把你领到了哪儿', L: [
+        { id: 'trap', n: '死胡同里站着人', k: 5, t: 4, fight: { foe: ['@D-'], say: '死胡同里站着个拿棒子的，看见你们俩就抱怨，说怎么走了这么久，汤都凉了。', win: '拿棒子的趴在地上，丽美已经跑到了路口，跑得一只鞋都掉了。', lose: '你脑袋上挨了一棒子，听见丽美在旁边说，轻点轻点，别把衣服弄脏了。' }, won: { set: { pts: '+12' }, up: ['fight', 1], d: '你拿着那只鞋等在路口，她一瘸一拐地走了回来，拿十二分跟你把鞋换了回去。' }, lost: { d: '你醒过来的时候身上盖着一件外套，兜里空了，多了一张纸条，画着一个吐舌头的脸。' } },
+        { id: 'lost', n: '她自己也走丢了', k: 5, t: 10, set: { pts: '+3' }, d: '拐到第七个弯，丽美站住了，小声问你，这儿咱们是不是来过。你们俩在楼道里转到天黑，她走累了，坐在台阶上跟你讲哪家商场的裙子打折。后来是你把她领到了大街上，她跑出去几步又跑回来，塞给你三分。' },
+        { id: 'hair', n: '进了一家发廊', k: 2, t: 12, heal: 1, d: '她把你领进一家没有人的发廊，叫你先坐着，她等同伙。等到天黑同伙也没有来，她闲得慌，拿辫子尖替你剪了个头，剪得还真不错，临走你们俩都忘了是来干什么的。' },
+      ] } },
+    ],
+    say: '她的眼泪一下子没有了，辫子竖了起来，跟一根蝎子尾巴一样。',
+    win: '辫子散了一地，她抱着脑袋蹲在地上喊，头发，你赔我头发。',
+    lose: '她拿辫子把你捆成了一个粽子，坐在你身上补口红。',
+    won: { up: ['ctl', 2], d: '这回她是真哭了。你蹲下来替她把辫子重新编上，编得歪七扭八，她照着玻璃看了半天，说还行吧。往后她在哪儿看见你，那根辫子都自己翘起来冲你摆两下，她红着脸说，不是我叫它摆的。' },
+    lost: { f: ptsCut(5), d: '她拿走了你五分，又折回来，拿口红在你脑门上写了两个字，已骗。后头几天，所有想骗你的人一看见这两个字，都摇摇头走开了。' } },
+  amai: { n: '甘井凛', foe: 'amai', pts: 5,
+    d: '甘井凛抱着一根一人高的糖棍挡在便利店门口，两条腿抖得停不下来。他说不许过去，过去的话，过去的话我就真打了。太阳把糖棍晒化了一半，把他的手粘在了上头。',
+    pick: [
+      { id: 'go', go: '绕过去，他非要打就打', duel: 1 },
+      { id: 'help', go: '去店里端盆热水来', set: { pts: '+5' }, d: W => '他把手泡了一个钟头才泡下来，一盆水凉了以后成了一盆糖稀。他拿筷子绞了两支，一人一支，坐在台阶上把自己那五分给了你，说我拿着也害怕。' + (W.higuruma === 'live' ? '他又小声说，池袋的剧场里有个律师，手里有一百多分，你去了千万别撒谎。' : '') },
+    ],
+    say: '他闭上眼睛，把糖棍抡了过来。',
+    win: '糖棍断成了两截，他抱着剩下那截坐在地上，腿还在抖。',
+    lose: '糖浆把你的鞋粘在了地上，他拔腿就跑，跑出去一百多米又折回来，给你放下一双拖鞋。',
+    won: { up: ['body', 1], d: '他把分给了你，问能不能别打脸。那天夜里这一片的蚂蚁排成一条线，绕过半个东京来搬那半截糖棍，搬了三天三夜，十字路口打仗的人都站在两边，等它们先过完。' },
+    lost: { d: '你穿着那双拖鞋走回了家，走一步粘一下，后头跟着一长串蚂蚁。它们跟到你家门口停住了，排得整整齐齐的，等着你发话。' } },
+  haba: { n: '羽场和羽生', foe: 'haba', gang: ['hanyu'], pts: 10,
+    d: '你从天上往下掉的时候，旁边多了两个人。羽场的头发转成了螺旋桨，羽生的头发往后喷着火，两个人一左一右跟着你往下飞，正在吵谁先动手，吵得忘了看地面。',
+    pick: [
+      { id: 'go', go: '在半空里就动手', duel: 1 },
+      { id: 'judge', go: '说，谁先落地算谁赢', set: { pts: '+4' }, up: ['ctl', 1], d: '两个人一声不吭，头朝下扎了下去，在停车场上砸出来两个并排的坑。你扯着一条晾在楼顶上的床单慢慢飘下来，拿脚量了量，两个坑一样深，你说平局。他们俩在坑里握了握手，一人给了你两分评理费。' },
+    ],
+    say: '羽场说我先，羽生说我先，两个人一块儿冲了过来。',
+    win: '两个人的头发缠在了一起，螺旋桨转着喷火的，喷火的推着螺旋桨，在天上画了一晚上的圈。',
+    lose: '羽场拎着你的领子飞到了三十层楼那么高，问羽生，扔不扔。',
+    won: { up: ['fight', 1, 1], d: '天亮他们才落下来，晕得站不住，把分给了你，求你找把剪子。你一剪子下去，剪下来那团头发自己飞走了，往后东京的天气预报多了一条，午后有不明飞行物，出门请戴帽子。' },
+    lost: { d: '羽生说扔吧，羽场说再等等，底下来了个收废品的。你掉在一车纸箱子上，收废品的连你带纸箱子一起过了秤，给了你四块五。' } },
+  higuruma: { n: '日车宽见', foe: 'higuruma', pts: 102, if: W => W.higuruma === 'live',
+    d: W => (W.higu ? '剧场的灯还亮着，日车宽见从浴缸里探出头来，说又是你啊，今天水是热的，你坐吧。' : '池袋一座旧剧场的舞台上摆着个浴缸，日车宽见穿着西装连皮鞋泡在里头。') + '小金报了一遍他的分数，一百零二分。他说我不想打，可是分数不能白给，你讲讲，拿了它要干什么。',
+    pick: [
+      { id: 'talk', go: '把想添的那条规矩讲给他听', pan: { t: '他怎么判', L: [
+        { id: 'yes', n: '他点了头', k: W => 4 + (W.higu ? 3 : 0), t: 13, set: { pts: '+100' }, f: W => { W.higu = 1; }, d: '他听完，从水底下捞出来一个湿透的本子，替你把那句话改了三处，说你照原来那么写，他们能钻空子。改完他敲了一下槌子，一百分划到了你名下。小金说，它管了这么多天，头一回看见有人不打就给。' },
+        { id: 'ask', n: '他反问了三句', k: 5, t: 6, set: { pts: '+20' }, up: ['ctl', 1], d: '他反问了你三句，问得你满头是汗，第三句你怎么都答不上来。他说回去想好了再来，我这儿天天开庭。临走他给了你二十分，说是来回的车费。' },
+        { id: 'lie', n: '有一句是假的', k: 3, t: 2, d: '他说你刚才有一句是假的。槌子落了下来，你身上的咒力一点都不剩了。他替你叫了辆出租车，跟司机说，开稳一点，这个人今天没有本事。第二天早上有人按门铃，你打开门，你的本事站在门口，自己回来了。' },
+      ] } },
+      { id: 'go', go: '说，打赢了再讲', duel: 1 },
+    ],
+    say: '他从浴缸里站了起来，水流了一台，说，那就开庭吧。',
+    win: '他手里那把剑化成了一摊水，他低头看着自己的手，说，这回我服判。',
+    lose: '槌子敲在你鼻子跟前的地板上，他说，休庭。',
+    won: { up: ['ctl', 3, 1], f: W => { W.higu = 1; }, d: '他把分给了你。剧场里几百个空座位忽然一起翻了下来，跟有人坐下了一样。他对着它们鞠了个躬，说对不起，没有打赢。椅子又一把一把翻了回去，最后一排有人轻轻鼓了两下掌。' },
+    lost: { up: ['ctl', 1], d: '他坐回浴缸里，叫你把状子写好了再来。你回到家，讲什么都带着编号，先讲第一我饿了，再讲第二有没有面，讲了三天才改过来。' } },
+  dhruv: { n: '多鲁布·拉克达瓦拉', foe: 'dhruv', pts: 91,
+    d: '仙台的天上有两条看不见头尾的式神在绕圈，绕过的地方留下一道一道的印子，鸽子飞进去，掉下来的是两半。多鲁布盘着腿坐在其中一条背上，低着头看你，一句话都不说。',
+    pick: [
+      { id: 'go', go: '爬到楼顶上，朝他跳过去', duel: 1 },
+      { id: 'draw', go: '捡支粉笔，照着印子在地上画一遍', up: ['ctl', 2], d: '你画完一看，是个很大的圆，就缺你脚底下这一笔。你往旁边让了一步，他把那一笔补上了，冲你点了点头。圆合上的时候，圈里头的雨全停在了半空里，你拿手拨开一条路走了出去，衣服一点都没有湿。' },
+    ],
+    say: '他抬了抬眼皮，那些印子一起往你身上收。',
+    win: '两条式神头尾撞在了一起，他从半空里掉下来，落了地还是盘着腿的样子。',
+    lose: '印子收到最后，只剩你脚底下那一块地砖。他看了你一会儿，把式神叫开了。',
+    won: { up: ['*', 2, 1], d: '他拿手指头在地上写了个九十一，算是把分给了你。那两条式神从此没有人管了，一条趴在高架桥上晒太阳，一条学着电车的样子绕着仙台跑，到了站还停一停，第二天早上真有人上去坐了。' },
+    lost: { up: ['body', 1], d: '后头三天，你走到哪儿头顶上都有一圈印子跟着，下雨的时候倒是淋不着。到了第四天印子散了，攒了三天的雨全补了下来。' } },
+  kurourushi: { n: '黑沐死', foe: 'kurourushi', gang: ['@K'], pts: 54,
+    d: '仙台的地下商场里黑压压的，走一步脚底下响一声，墙上爬满了蟑螂。黑沐死站在美食广场当中，肩膀上扛着一把刀，刀身上有东西在拱，蟑螂们排着队给它端盘子。',
+    pick: [
+      { id: 'go', go: '踩着它们冲过去', duel: 1 },
+      { id: 'light', go: '摸到电闸，把灯全打开', gear: [4, 'blade', '烂生刀'], d: '整个商场亮了，几百万只蟑螂一起往柜台底下跑，跑得地板都在晃。黑沐死让它们抬着也跑了进去，就剩那把刀戳在原地。你把刀拔了出来，柜台底下有个声音闷闷地说，那个是我的。' },
+    ],
+    say: '它歪着脑袋看你，几百万条腿一起停住了。',
+    win: '它裂成了两半，两半想往两个方向跑，互相绊了一跤。',
+    lose: '虫子盖住了你的脸，你只听见沙沙的声音，后来是商场的保安拿着吸尘器，一点一点把你吸了出来。',
+    won: { up: ['cap', 2, 1], d: '它散了以后，地上剩下一只拇指大的，冲着你直作揖，你抬起脚又放下了。第二天早上你家厨房擦得能照见人，垃圾分好了类，碗柜缝里塞着一张纸条，画着一只蟑螂，旁边画了一颗心。' },
+    lost: { hurt: 1, d: '你洗了四遍澡。第二天早上鞋里头还藏着一只，它看看你，你看看它，它拿触须往门口指了指，催你快点，上班要晚了。' } },
+  uro: { n: '乌鹭亨子', foe: 'uro', pts: 70,
+    d: W => W.old === 'heian' && W.he_uro ? '乌鹭亨子坐在半空里，两只脚搭在一片云上。她低头看见你，' + (W.via === 'heir' ? '说，又是你们家的人，你家祖上喊过我的名字，我就不从背后动手了，你先来。' : '说，认得归认得，分还是得抢，我让你先动手。') : '仙台有一条街，天比别处低，伸手就摸得着，软的，跟一匹布一样。乌鹭亨子把那块天披在身上走了过来，问你，你跟姓藤原的有没有关系。',
+    pick: [
+      { id: 'go', go: '抓住天的另一头，往自己这边拽', duel: 1 },
+      { id: 'pat', go: '伸手摸摸那块天', heal: 1, up: ['cap', 1], d: '凉的，滑的，还有点潮。她说别使劲拽，拽皱了明天下雨。你替她把翘起来的那个角掖好，她看了你一会儿，从天上撕下来一小条，系在了你手腕上，说渴了就拧一拧。你走到家拧了一下，拧出来半碗雨水，碗里还有一小截彩虹。' },
+    ],
+    say: '她把天往下一拽，你的影子先摔了一跤。',
+    win: '那块天从她肩膀上滑了下来，她一把捞住，披好了才坐到地上。',
+    lose: '你一拳打了出去，打在了自己后脑勺上。',
+    won: { up: ['ctl out', 2, 1], d: '她把分给了你，坐在马路牙子上喘气。她刚才拧过的那块天一时回不去，仙台倒着过了两天，太阳从西边的井盖里出来，大家低着头晾衣服，有个小孩往自己脚底下放了一只风筝。' },
+    lost: { d: '她蹲在你旁边，把天上那片云扯下来垫在你脑袋底下，走了。你枕着它睡到半夜，它下雨了。' } },
+  ryu: { n: '石流龙', foe: 'ryu', pts: 77,
+    d: W => W.old === 'edo' && W.ryu === 'full' ? '石流龙蹲在街当中抽烟，看见你就站了起来，把烟掐了。他说上辈子那一顿我还记着，' + (W.via === 'heir' ? '你长得像那个人，闻着也像，' : '你换了张脸，味道可没有换，') + '分你随便拿，先让我吃一口。' : W.sweet ? '石流龙蹲在便利店门口吃布丁，看见你，拿勺子指了指马路当中，说，吃饱了正好活动活动。' : '石流龙站在仙台的十字路口当中，梳得高高的头发里露出来一个炮口，还在往外冒白气。他说刚打完一个，没有滋味，又问你，你是什么口味的。',
+    pick: [
+      { id: 'go', go: '走到马路当中站好', duel: 1 },
+      { id: 'menu', go: '给他报一串菜名', set: { pts: '+10' }, up: ['eff', 1], d: '你从凉菜报到汤，报了一百多道。他闭着眼睛听，喉咙一动一动的，听到狮子头的时候没有忍住，头发里轰地响了一声，对面的山少了个尖。他睁开眼说真舒坦，给了你十分当饭钱。' },
+    ],
+    say: '他把烟头吐了，头发里头亮了起来，说，上菜。',
+    win: '他仰面躺在一条一公里长的沟里，说，还有没有，再来一道。',
+    lose: '一道光从你头顶上过去，身后的路直直地通到了海边。',
+    won: { up: ['out', 2, 1], set: { sweet: 1 }, d: '他把分给了你，说这道是甜的。让他轰出来的那条沟一直通到海边，第二天早上海水顺着沟流了进来，仙台人在里头划起了小船，卖烤牡蛎的当天就开了张，他坐在头一桌。' },
+    lost: { up: ['cap', 1], d: '他把你从沟里拎了出来，拍拍土，塞给你一根棒棒糖，说火候还差一点。你含着它走回家，含了三天都没有化，吐出来一看，糖芯里头在发光。' } },
+  kashimo: { n: '鹿紫云一', foe: 'kashimo', pts: 100, if: W => W.kashimo === 'live',
+    d: W => W.old === 'edo' && W.kasi ? '码头上的集装箱堆成了一座塔，塔顶上蹲着的那个人一看见你就站了起来，满码头的灯都亮了。鹿紫云一说，上回问你练好了没有，今天我不问了。' : '码头上的集装箱堆成了一座塔，鹿紫云一坐在最上头，头发一根一根立着，脚边竖着一根铁棍。他问你眼下最强的是哪一个，听完了又问，那你跟他比还差多少。',
+    pick: [
+      { id: 'go', go: '说，你下来量量', duel: 1 },
+      { id: 'tell', go: '给他讲讲宿傩', if: W => W.suku !== 'gone', up: ['cap', 1], d: '你讲他有两张脸四条胳膊，吃饭得有人伺候，打架从来不躲。你讲一句，鹿紫云一头顶上亮一下，讲到后来满码头的吊车都自己动了起来，把集装箱码成了两个人打架的样子。他绕着看了一圈，说，我站左边这个。' },
+    ],
+    say: '他从塔顶上跳了下来，人还没有落地，雷先到了。',
+    win: '他坐在海水里，头发塌了下来，满海面漂着一层蓝火花。',
+    lose: '你趴在码头上，满嘴都是铁锈味，牙缝里还在往外冒电。',
+    won: { up: ['*', 3, 1], d: '他把一百分全给了你，高兴得不肯走，拉着你讲刚才哪一下最好。他讲到要紧的地方，海里的鱼一条一条浮上来，又一条一条醒过来游走了。那天夜里整个东京湾的船都自己亮着灯，排成了两排。' },
+    lost: { up: ['cap', 1], d: '他蹲在旁边等你醒，等得无聊，把你的头发也一根一根立了起来。你顶着那个头走了一个礼拜，手机不用插线，往脑袋上一贴就充满了。' } },
+  charles: { n: '夏尔·贝尔纳', foe: 'charles', pts: 9,
+    d: '一座空了的写字楼里，夏尔·贝尔纳拿着一支一人高的钢笔在墙上画漫画，从一楼画到了九楼。他回头看见你，眼睛一亮，说别动，就这个姿势，第四十七页我正缺一个挨打的。',
+    pick: [
+      { id: 'go', go: '冲上去，把第四十七页打穿', duel: 1 },
+      { id: 'read', go: '从一楼开始，把他的漫画看完', pan: { t: '看完你怎么说', L: [
+        { id: 'cry', n: '看哭了', k: 4, t: 12, up: ['fight', 1], d: '你看到九楼，坐在楼梯上擦眼泪。他激动得手直抖，撕了一页原稿送给你，还签了名。那页纸贴在哪儿，哪儿的人打架都慢半拍，打中的地方还往外冒大字，咚，哐，啪。' },
+        { id: 'edit', n: '提了三条意见', k: 5, t: 9, set: { pts: '+9' }, d: '你说主角第三页就该出场。他脸涨得通红，骂了一长串法国话，骂完蹲在墙角改到天亮，改完跑来跟你说，你讲得对，我恨你。他把九分全给了你，说是审稿费。' },
+        { id: 'nap', n: '看睡着了', k: 3, t: 5, heal: 1, d: '你看到六楼睡着了。醒过来的时候，墙上多了一个打呼噜的人，画得跟你一模一样，肚子还在一起一伏。你走了以后他也没有醒，听说到现在还在那儿睡着。' },
+      ] } },
+    ],
+    say: '他说，你下一步出左手，我已经画好了。',
+    win: '他手里那支笔劈了叉，墨水喷了他自己一脸。',
+    lose: '他在你脑门上画了一个框，框里写着，待续。',
+    won: { up: ['fight', 2, 1], d: '他坐在地上喊不公平，喊完把分给了你，求你让他把刚才那一场画下来。第二天墙上的画自己动了，你从一楼一路打他打到九楼，又从头来，楼底下围了一圈小孩，看一遍往碗里扔一个硬币。' },
+    lost: { up: ['fight', 1], d: '那个框你洗了三天都没有洗掉。这三天里你讲话老是讲到一半就停住了，旁边的人急得直拍大腿，第二天一早就排在你家门口，等着听下一回。' } },
+  takaba: { n: '高羽史彦', foe: 'takaba', pts: 20, if: W => W.takaba === 'live',
+    d: W => '超市的冷柜上搭了个台子，高羽史彦光着膀子系着半件衣服，正在给一排冻鱼讲段子。' + (W.joke ? '他一看见你就从台上跳了下来，说你可来了，台下今天一个热乎的都没有。' : '') + '他说我手里有二十分，谁能把我逗笑，全归他。',
+    pick: [
+      { id: 'joke', go: '给他讲个笑话', pan: { t: '他笑了没有', L: [
+        { id: 'roar', n: '笑得滚下了台', k: W => 4 + (W.joke ? 2 : 0), t: 13, set: { pts: '+20', joke: 1 }, up: ['eff', 1], d: '你讲到一半自己先忘了词，站在那儿直挠头。他笑得从台子上滚了下来，抱着一条冻鱼喘不上气，说就是这个，我练了这么多年都演不出来这个。那排冻鱼也一条一条咧开了嘴，再也没有合上过。' },
+        { id: 'hold', n: '他憋住了', k: 5, t: 7, set: { pts: '+5', joke: 1 }, d: '他腮帮子鼓得老高，硬是没有笑，眼泪都憋出来了。他说差一点，就差一点，结尾那儿你停半拍再讲。他给了你五分，说是学费，说完一想不对，应该是你给他。' },
+        { id: 'fish', n: '一条鱼掉在了地上', k: 3, t: 3, d: '你讲完，冷柜里一条鱼掉在了地上，啪的一声。他拍拍你的肩膀，说没有事，我刚上台那阵子，听见的全是这个声音。' },
+      ] } },
+      { id: 'go', go: '说，打架算不算逗笑', duel: 1 },
+    ],
+    say: '他说来来来，往这儿打，后排看不清楚。',
+    win: '你把他打飞了十一回，他回来了十一回，最后一回头上裹着绷带，手里端着一碗面，说不打了，面坨了。',
+    lose: '一块写着赞助商名字的大牌子从天上掉下来，把你盖在了底下。',
+    won: { up: ['eff', 2], set: { joke: 1 }, d: '他把面分了你一半，把分也给了你，说打架他不行，捧场他最在行。那一天你走到哪儿，半空里都有看不见的人跟着笑，你过马路摔了一跤，整条街给你鼓了掌。' },
+    lost: { d: '他把牌子搬开，问你疼不疼，疼就对了，疼才好笑。你站起来才发现自己让牌子压得跟一张纸一样薄，风一吹飘过了三条街，落了地才砰的一声鼓回来。' } },
+  kurusu: { n: '来栖华', foe: 'angel', pts: 30, if: W => W.kurusu === 'live',
+    d: W => (W.hana ? '来栖华落在天线上，认出了你，正要招手，脸上忽然又多了一张嘴。' : '一个长翅膀的姑娘落在天线上，说她叫来栖华，话还没有说完，脸上又多了一张嘴。') + '那张嘴说，先看看你是哪一边的。她拿手把它捂住，说对不起，她说话直。',
+    pick: [
+      { id: 'go', go: '说，那你照吧', duel: 1 },
+      { id: 'boy', go: W => W.megumi === 'sukuna' ? '跟她讲伏黑惠出了什么事' : '问她，是不是在找一个海胆头', f: W => { W.hana = 1; W.pts = (W.pts || 0) + 10; }, d: W => W.megumi === 'sukuna' ? '你说他身子里住进了别人。她的翅膀一根毛一根毛合了起来，坐在天线上哭，眼泪落到半路就亮了，底下的人都抬头看，还当是下流星。她脸上那张嘴拨给你十分，说，送她回去吧，她今天飞不动了。' : '她的脸一下子红了，翅膀上的毛全炸开了，飞起来连着撞了三根电线杆。她脸上那张嘴叹了口气，拨给你十分，说，麻烦你给指条路，别跟她讲是我问的。' },
+    ],
+    say: '她脸上那张嘴吹了一声号角，云从当中开了。',
+    win: '光柱一道一道灭了，她落在屋顶上，翅膀尖焦了一块。',
+    lose: '那道光把你从头到脚照了一遍，你身上的本事跟灰一样往下掉，过了半天才一层一层长回来。',
+    won: { up: ['cap', 2, 1], d: W => '她把分给了你，坐在屋顶上拿剪子修翅膀。剪下来的毛飘到哪儿，哪儿的咒灵就打喷嚏，那天夜里东京的咒灵一块儿打了几千个喷嚏，有一小半把自己打散了。' + (W.side === 'curse' ? '你也打了一个，打掉了半截胳膊，第二天又长了出来。' : '') },
+    lost: { heal: 1, d: W => W.side === 'curse' ? '那张嘴说，还剩半个，再照一下。来栖华把它捂住了，拿翅膀把你扫进了下水道，小声说，快走吧，往左拐。' : '来栖华蹲在旁边一个劲儿地道歉，拿翅膀给你扇风。那张嘴说，看错了，是自己人，我给他吹一段。你听着号角睡着了，一觉醒来，从前受的伤一处都没有了。' } },
+
+  /* 自己起的三个 */
+  noname: { n: '没有报名字的人', foe: 'noname', pts: 66,
+    d: '有个人站在斑马线当中，怎么看都看不清楚长什么样，你眨一下眼，他就往前挪一步。小金翻了半天本子，说这个人没有报名字，那一栏里写的是，你猜。',
+    pick: [
+      { id: 'go', go: '瞪着眼睛走过去', duel: 1 },
+      { id: 'guess', go: '猜猜他叫什么', pan: { t: '猜中没有', L: [
+        { id: 'hit', n: '猜中了', k: 2, t: 13, set: { pts: '+66' }, d: '你随口叫了一个，他站住了，脸慢慢清楚起来，就是个很平常的中年人，眼圈是红的。他说好久没有人叫过我了，把六十六分全给了你，坐上一辆公交车走了，走出去老远还在冲你挥手。' },
+        { id: 'near', n: '差了一个字', k: 5, t: 8, up: ['ctl', 1], d: '他说差一个字，伸手在你脑门上弹了一下。你疼了三天，这三天里你谁的名字都叫得出来，连路边那只猫叫什么、它妈妈叫什么，你都晓得。' },
+        { id: 'dog', n: '叫来了一条狗', k: 5, t: 6, heal: 1, d: '你叫了一声，一条黄狗从街角跑了过来。他看看狗，狗看看他。他蹲下来摸着狗的脑袋，说，原来你叫这个啊，我喂了你这么久，都没有问过。' },
+      ] } },
+    ],
+    say: '他说，那我就不报了，说完已经站在了你背后。',
+    win: '他脸上终于露出来一只眼睛，冲你眨了眨，说这回算你看见我了。',
+    lose: '你记得有人把你打倒了，可是怎么都想不起来是谁。',
+    won: { up: ['fight', 2, 1], d: '他把分给了你，拿起笔，在小金的本子上把那一栏填上了。小金合上本子，死活不肯念，脸都红了。往后你每回过那条斑马线，红灯都替你多停三秒。' },
+    lost: { up: ['fight', 1], d: '第二天早上你醒过来，枕头底下压着一双筷子，桌上摆着两副碗。你想了一上午，也没有想起来昨天夜里是跟谁一块儿吃的饭，吃得还挺多。' } },
+  overseas: { n: '举着牌子的外国人', foe: 'overseas', pts: 35,
+    d: '黑墙把半个机场圈了进来。行李传送带还在转，转出来一口一口的棺材，有个外国人坐在上头跟着转，手里举着一块接机的牌子，写着你的名字。他说他查过攻略，这一片就你最值钱。',
+    pick: [
+      { id: 'go', go: '说，接错人了，把牌子折断', duel: 1 },
+      { id: 'tour', go: '冒充导游，领他逛一圈', set: { pts: '+15' }, d: '你带他看了大佛的脚，看了人挤人的路口，又带他去排了两个钟头的拉面。他吃完那碗面，在牌子背面认认真真画了五颗星，给了你十五分小费。他屁股底下那口棺材里有人敲了三下，他说不好意思，再来一碗。' },
+    ],
+    say: '他把传送带停住了，一口一口的棺材自己掀开了盖，里头的东西还戴着护颈枕。',
+    win: '他把牌子咬在嘴里，举着两只手，那些棺材一口一口自己合上了。',
+    lose: '传送带把你转了进去，转出来的时候，你身上贴着一张条子，写着易碎。',
+    won: { up: ['*', 2, 1], d: '他把分给了你，改签了最早的一班飞机。那几口棺材没有人领，在传送带上转了三天，失物招领处贴了张条子。第四天来了几个人，各自找着自己那口躺了进去，说，总算到了。' },
+    lost: { hurt: 1, d: '你在一间仓库里醒过来，两边码的都是行李箱。隔壁那只箱子里有人问你，你是寄到哪儿的，你说不晓得，它说，那咱们顺路。' } },
+  kidold: { n: '戴黄帽子的小学生', foe: 'kidold', pts: 40,
+    d: '小学操场上有个戴黄帽子的小学生在荡秋千，旁边站着一排大人，个个背着书包，站得笔直。他说陪我玩一二三木头人，动一下扣十分，他们全都动过了。',
+    pick: [
+      { id: 'go', go: '一把拽住他的秋千', duel: 1 },
+      { id: 'play', go: '陪他玩一局', pan: { t: '一二三，木头人', L: [
+        { id: 'still', n: '你没有动', k: 5, t: 10, set: { pts: '+10' }, d: '你站了两个钟头，鼻子上落了一只麻雀。他绕着你转了三圈，找不着毛病，气得把帽子摔在了地上，扔给你十分。那排大人一动不敢动，光拿眼睛冲你拼命地眨。' },
+        { id: 'sneeze', n: '打了个喷嚏', k: 4, t: 3, d: '你打了个喷嚏，背后往下一沉，多了一个书包，里头装着二年级的作业。你趴在台阶上写到天黑，全写完了，书包才肯下来。' },
+        { id: 'him', n: '他自己动了', k: 3, t: 12, set: { pts: '+40' }, up: ['*', 1], d: '他喊到三，放了一个响屁，把自己崩得往前挪了一步。那排大人一起喊，动了。他满脸通红，把四十分全交了出来，大人们把书包一扔，跑得比放学还快。' },
+      ] } },
+    ],
+    say: '他从秋千上跳了下来，声音一下子粗了，说，谁跟你玩啊。',
+    win: '他的黄帽子掉了，底下是个四十来岁的秃顶，他赶紧把帽子又扣了回去。',
+    lose: '他在你背后贴了一张纸，上头写着，这个字念什么，二年级的都会。',
+    won: { up: ['ctl', 2], d: '他把分给了你，求你别跟人说。那排大人把书包摘下来，堆成了一座山，各自回家去了。有一个走到校门口又折回来，坐在教室里把没有写完的作业写完了才走，说小时候就欠着。' },
+    lost: { d: '你背着书包在操场上站了一夜。第二天早上校长来了，叫你把手伸出来，看了看指甲，说剪得挺干净，回教室去吧。' } },
+});
+
+/* ---------- 攒够一百点，添一条规矩 ---------- */
+// 五条都算到圣诞夜头上：name 先报名字，stay 谁都不许先走，dawn 天亮停手，gate 没有术式的人想走就走，pause 一人能喊一回暂停
+const rulePick = (k, go, d, x) => ({ id: k, go, if: W => !ringHas(W, k), set: { ringby: 'pts', ...x?.set }, f: W => ringAdd(W, k), up: ['*', 1, 2], d });
+RD_ANY.rule = {
+  q: '添哪一条？',
+  d: '小金蹦到你肩膀上，扑棱着翅膀放了一朵指甲盖大的烟花，说恭喜，你攒够一百分了，可以给死灭回游添一条规矩。它清清嗓子又说，先讲好，写这套规矩的那个人，自己也得守。',
+  pick: [
+    rulePick('name', '动手以前，先报自己的名字', '那天晚上，十道黑墙里头到处都在报名字。有个睡醒的古人先报了身子的名字，又报了自己的名字，对面那个问，你们到底几个人。有两个人报完才晓得是一个村出来的，蹲在路边聊到了天亮。'),
+    rulePick('stay', '打起来以后，谁都不许先走', '规矩一添，正在逃跑的人全停在了半路上，有一个一条腿还挂在墙头上。他们一个一个转过身走了回来，有的跟对手说，我就是去买瓶水。那天夜里黑墙里头打得最响，也打完得最快。'),
+    rulePick('dawn', '天一亮就停手', '第二天早上六点，太阳一露头，黑墙里头所有的刀都砍不动了，连飞到半路的火球都掉在地上，滚了两圈，灭了。有个卖豆浆的在墙根底下支起了摊子，打了一夜的人挤在一张桌子上，互相递咸菜。'),
+    rulePick('gate', '没有术式的人，想走就能走', '黑墙上一夜之间多了几百扇门，普普通通的木头门，还带着门铃。没有术式的人一推就开，有术式的怎么推都是墙。头一个走出来的是个抱着猫的老太太，她还回身把门带上了，怕里头的人着凉。', { set: { poor: '+1' } }),
+    rulePick('pause', '一人能喊一回暂停', '小金说这条它得查一查，查了一夜，没有查着哪儿写着不行。第二天满街都有人喊暂停，有个人让刀砍到鼻子尖上的时候喊了，拿刀的只好举着，等他去上了个厕所，回来又把鼻子尖放回了刀底下。'),
+  ],
+};
 </script>
 <script>
 /* ln-nara.js */
@@ -18200,8 +19061,8 @@ Object.assign(EV, {
       : '京都西边的老之坂上有一座小庙，专治头疼，香火很旺。你刚走到跟前，供桌上的酒杯自己倒了，地底下有个声音说，' + (W.via === 'heir' ? '你身上有我那只葫芦的味道，你是那家的孩子吧。' : '一千年了，你才来。') + '你往地上倒了三瓶酒，他喝完说，往后你要跟谁打架，喊我一声，我没有手没有脚，牙还在。' },
   he_m_class: { n: '书上那个守夜的人', win: ['2006-06-05', '2010-12-31'], call: 1, w: 4, side: HE_MEN, if: W => W.old === 'heian' && W.he_book,
     d: W => (W.side === 'school' ? '高专的古文课上讲源氏物语，老师' : '电视里有个教授在讲源氏物语，他') + '说有位夫人的魂飘出来掐人，这一段都是作者想象的。书里有个守夜的人，右边的袖子短一截，这个人是谁，学者吵了一百多年也没有定论。' + (W.via === 'heir' ? '你家柜子里收着一件祖传的旧衣服，右边的袖子短一截，年年梅雨过后都要拿出来晒。' : '你低头看了看自己的右手，把袖子往下拽了拽。') },
-  he_m_kaori: { of: 'sukuna', n: '没有用上的名字', win: ['2006-06-01', '2006-08-31'], call: 1, w: 8, side: HE_MEN, if: W => W.old === 'heian' && W.ken === 'dead',
-    d: '仙台下着小雨，你在一块墓地边上躲雨，看见一个年轻男人蹲在坟前头拔草，他父亲打着伞站在后头。墓碑上写着虎杖香织。老头说走吧，雨大了。年轻男人说我们本来想要个孩子的，她把名字都想好了，叫悠仁。',
+  he_m_kaori: { of: 'sukuna', n: '仙台的雨', win: ['2006-06-01', '2006-08-31'], call: 1, w: 8, side: HE_MEN, if: W => W.old === 'heian' && W.ken === 'dead',
+    d: '仙台下着小雨，你在一块墓地边上躲雨，看见一个年轻男人蹲在坟前头拔草，他父亲打着伞站在后头。墓碑上写着虎杖香织。老头说走吧，雨大了。年轻男人没有动，说我们一直想要个孩子，没有要上，往后家里就剩咱们俩了。',
     pick: [{ id: 'help', go: '蹲下来帮他一起拔', up: ['body', 1], d: '三个人拔到雨停，老头从包里拿出来三个饭团，分了你一个，说家里就我们爷俩，每回都做多。他后来每年都给你寄一箱仙台的米，寄件人那一栏写得很用力，虎杖倭助。' }, { id: 'go', go: '把伞留给他们，自己走', d: '你跑出去很远，回头看见那个年轻男人举着你的伞，罩在了墓碑上头，他自己跟他父亲都淋着。' }] },
   he_m_ice: { of: 'sukuna', n: '磨了一千年的刀', win: ['2006-06-01', '2018-07-01'], call: 1, w: 7, if: W => W.old === 'heian' && W.suku === 'ice', f: W => { W.met = 1; },
     d: W => '你去飞驒的雪山，走岔了路，钻进一个冰洞。洞底坐着一个四只手的人，冻在冰里头，眼睛是睁着的，你往左走，他的眼珠子就往左转。里梅坐在冰跟前磨菜刀，那把刀磨了一千年，只剩下一根手指那么宽。' + (W.he_onion ? '里梅看了看你的手，说，葱切得还是那么粗吧。' : '里梅头也不抬，说，出去，把门带上。'),
@@ -18722,7 +19583,7 @@ Object.assign(EV, {
         pick: [{ id: 'back', go: '再跑回去告诉五条家主', f: W => { W.ed_word = 2; }, up: ['body', 1], d: '你跑了一天，两只鞋都跑掉了底。五条家主听完，把棋盘上的棋子一颗一颗收起来，说他从小就这个样子，要让人先低头。他叫人给你拿了一双新鞋，隔着布看了看你的脚，说左边那只大一点。' }, { id: 'rest', go: '天黑了，明天再说', d: '你在桥底下睡了一觉，第二天下大雨，桥冲断了，等你绕回五条家，家主已经动身去了江户。' }] },
       { id: 'lie', go: '在桥底下坐一会儿，回来说送到了', d: '五条家主说，禅院家门口铺的是红土，你鞋底上怎么没有。他没有再说什么，接着下棋，往后再没有托过你带话。' } ] },
   ed_ninth: { old: 'edo', of: 'zenin', n: '影子里的九样', wake: 'ed_card.zenin', after: [15, 60], w: 6,
-    d: ['禅院家主跟你过招，从他影子里出来的东西换了一样又一样，黑狗，白狗，鸟，蛇，癞蛤蟆，兔子多得满院子都是。你数了数，一共九样，问他不是说有十样吗。', '他说第十样我也没有见过，叫得出来，收不回去，家里有三个祖宗就死在它手里。他叫你去跟五条家那位讲一声，那天别把眼睛睁开，他不睁，我就不叫。'],
+    d: ['禅院家主跟你过招，从他影子里出来的东西换了一样又一样，黑狗，白狗，鸟，蛇，癞蛤蟆，兔子多得满院子都是。你数了数，一共九样，问他不是说有十样吗。', '他说第十样我也没有见过，叫得出来，收不回去。他叫你去跟五条家那位讲一声，那天别把眼睛睁开，他不睁，我就不叫。'],
     pick: [
       { id: 'go', go: '去送这句话', f: W => { W.ed_word = 1; }, d: '五条家主蒙着眼睛，正在院子里剪树枝，剪得一根不多一根不少。他听完笑了，说你回去告诉他，前头九样我都陪他玩，他不叫第十样，我就不睁。',
         pick: [{ id: 'back', go: '再跑回去告诉禅院家主', f: W => { W.ed_word = 2; }, up: ['body', 1], d: '禅院家主听完，把手里那根骨头掰成两半，一半给了黑狗，一半给了白狗。他说这个人从小就这样，什么都要先看我出什么。那天晚上他多吃了一碗饭。' }, { id: 'rest', go: '天黑了，明天再说', d: '你在桥底下睡了一觉，第二天下大雨，桥冲断了，等你绕回禅院家，家主已经动身去了江户。' }] },
@@ -18765,7 +19626,7 @@ Object.assign(EV, {
     d: '禅院家主叫你夜里来替他看灯。屋里点着四十盏，照得他身上一点影子都没有，他说不能有影子，那个大家伙还站在里头，我一睡着，它就往外看。他已经二十天没有合过眼了。',
     pick: [
       { id: 'sit', go: '说你睡，我看着灯', up: ['ctl', 1, 1], d: '他睡了三个时辰，灯一盏都没有灭。快天亮的时候地上伸出来一只手，有门板那么大，把你手边的茶碗端走了，过了一会儿又送了回来，喝干净了。他醒过来写了一张纸给你，写的是怎么把那个大家伙送回去。' },
-      { id: 'ask', go: '问他，那天是怎么把它送回去的', d: '他说我跟它讲，你赢了。就这么一句，家里死了三个祖宗，没有一个肯讲这句话。他把这句话写在一张纸上交给你，叫你往后碰上他家的小孩，替他传下去。' } ] },
+      { id: 'ask', go: '问他，那天是怎么把它送回去的', d: '他说我跟它讲，你赢了。就这么一句，从前家里没有一个人肯讲。他把这句话写在一张纸上交给你，叫你往后碰上他家的小孩，替他传下去。' } ] },
   ed_feast: { old: 'edo', of: 'zenin', n: '当中画了一条线', wake: 'ed_duel.peace', after: [15, 80], w: 5,
     d: '两位家主躺在同一间屋子里养伤，屋子当中拿炭画了一条线，谁的药碗过了线，就归对面喝。伤养到一半，两家摆了三天的酒，禅院家那个喂马的坐在头一桌，不晓得筷子该往哪儿伸，五条家主把一整条鱼推到了他跟前。',
     pick: [
@@ -19050,7 +19911,7 @@ Object.assign(EV, {
   ed_m_ryu: { n: '半个豆沙包', call: 1, w: 7, win: ['2018-11-05', '2018-12-20'], if: W => edOld(W) && W.ryu === 'full' && W.cull === 'on',
     d: W => '街当中蹲着一个梳飞机头的男人，头发里有个黑洞洞的炮口，嘴里叼着烟。石流龙一抬头看见你，烟掉在了地上。' + (W.via === 'heir' ? '他说你长得像一个拿' + '身子接过我一炮的人，你姓什么。' : '他说，是你啊，你怎么换了张脸，我闻着味道就认出来了。') + (W.bun ? '他从怀里摸出一个纸包，打开三层，里头是半个豆沙包，黑得跟石头一样，他一直没有舍得吃。' : '他说四百年了，我睁开眼头一件事就是饿。'),
     pick: [
-      { id: 'side', go: '跟他说，平安夜新宿有一桌好的', d: '他把手指头掰得咔咔响，问你几点开席。你说天黑。他站起来，对着空地轰了一炮试试火候，对面那栋烂尾楼从中间开了个圆洞，洞里正好看得见落下去的太阳。他说，还行，没有凉。', f: W => { W.lift = (W.lift || 0) + 2; W.sweet = 1; }, up: ['*', 1, 1] },
+      { id: 'side', go: '跟他说，圣诞夜新宿有一桌好的', d: '他把手指头掰得咔咔响，问你几点开席。你说天黑。他站起来，对着空地轰了一炮试试火候，对面那栋烂尾楼从中间开了个圆洞，洞里正好看得见落下去的太阳。他说，还行，没有凉。', f: W => { W.lift = (W.lift || 0) + 2; W.sweet = 1; }, up: ['*', 1, 1] },
       { id: 'cake', go: W => W.bun ? '去便利店，给他买个新的豆沙包' : '带他去便利店，叫他随便拿', d: W => W.bun ? '他一手拿着新的，一手拿着那半个旧的，两边都咬了一口，嚼了很久。他说新的甜，旧的香。那半个旧的硌掉了他一颗牙，他把牙也包进纸里揣好了，说，值。' : '他抱着二十几样点心坐在路边，挨个尝，尝到一个豆沙包停住了，看着天，看了很久。他说上辈子有人问过我差的那一口是什么，我说不上来，就是这个。', f: W => { W.lift = (W.lift || 0) + 1; W.sweet = 1; }, heal: 1 },
       { id: 'again', go: '走过去站好，叫他再来一炮', if: W => W.side !== 'folk', fight: { foe: ['ryu'], solo: 1, say: '他笑得肩膀都在抖，把上衣脱了，说你往左挪两步，后头那家店我还没有吃过。', win: '他躺在路当中看着天，说饱了，这回连甜的都有了，你别扶我，我再躺一会儿。', lose: '你在三条街以外的一个喷水池里坐了起来。他跑过来蹲在池子边上，问，还活着没有。' }, won: { up: ['*', 3, 3], wake: 1, f: W => { W.sweet = 1; W.lift = (W.lift || 0) + 1; } }, lost: { up: ['body', 2], hurt: 1 } },
     ] },
@@ -19058,12 +19919,12 @@ Object.assign(EV, {
     d: W => '大晴天响了一声雷，你面前的红绿灯炸了。路灯顶上蹲着一个人，头发一根一根立着，比你' + (W.via === 'heir' ? '家里老人讲的' : '记得的') + '年轻得多，眼睛还是那个样子。鹿紫云一跳下来，凑到你脸跟前看了看，问你，练好了没有。',
     pick: [
       { id: 'hit', go: '说，你自己试试', if: W => W.side !== 'folk', fight: { foe: ['kashimo'], solo: 1, say: '他高兴得浑身直冒火花，说我等了四百年，你可千万别一下就完了。', win: '他坐在地上，头发塌了下来，愣愣地看着自己的手，笑着说，原来输是这个滋味，跟我想的一样好。', lose: '你躺在地上，满身都在冒烟。他蹲在旁边叹了口气，说还差一点，不过比上回长多了，我再等等。' }, won: { up: ['*', 3, 3], wake: 1, f: W => { W.lift = (W.lift || 0) + 2; } }, lost: { up: ['body fight', 2], hurt: 1 } },
-      { id: 'later', go: '说，还没有，你先去打宿傩', d: '他愣了一下，问宿傩在哪儿。你说平安夜，新宿。他站在那儿算了半天日子，算得头顶上直冒电，说那我得先养一养，转身跳上了电线，走出去老远又喊，你也来啊，别光看着。', f: W => { W.lift = (W.lift || 0) + 1; }, up: ['out', 2] },
+      { id: 'later', go: '说，还没有，你先去打宿傩', d: '他愣了一下，问宿傩在哪儿。你说圣诞夜，新宿。他站在那儿算了半天日子，算得头顶上直冒电，说那我得先养一养，转身跳上了电线，走出去老远又喊，你也来啊，别光看着。', f: W => { W.lift = (W.lift || 0) + 1; }, up: ['out', 2] },
     ] },
   ed_m_vow: { of: 'ken', n: '有人把约念给你听', call: 1, w: 7, win: ['2018-11-03', '2018-12-20'], if: W => edOld(W) && W.via === 'pact' && W.ken !== 'dead',
     d: '黑墙里头的地铁站，几十个刚醒过来的人围着一堆火，有拿斧头的，有没有眼睛的，有个穿水手服的正在擦一把锯子。拿斧头的那个能背下来整张约，他从头念到尾，念到最后一行，停了一下，说，这条不晓得是哪个怪人添的。',
     pick: [
-      { id: 'me', go: W => W.ring ? '说，是我添的' : '说，最后那行空着，是我没有添', d: W => (W.ring ? '一圈人全抬起头来看你。拿斧头的看了你半天，说' + ({ name: '你可害苦我了，我叫的那个名字，我自己都嫌难听。', stay: '你可真行，我本来打算看一眼就走的。', dawn: '还是你想得周到，我怕熬夜。' }[W.ring] || '是你啊。') : '一圈人都不说话了，过了一会儿，穿水手服的那个把锯子放下，说，那现在添来得及吗。') + '有个人笑了，后来全笑了，火都跟着蹿了一下。那天晚上那个地铁站里没有一个人动手。', f: W => { W.lift = (W.lift || 0) + 1; }, up: ['*', 2, 2] },
+      { id: 'me', go: W => ringWas(W) ? '说，是我添的' : '说，最后那行空着，是我没有添', d: W => (ringWas(W) ? '一圈人全抬起头来看你。拿斧头的看了你半天，说' + ({ name: '你可害苦我了，我叫的那个名字，我自己都嫌难听。', stay: '你可真行，我本来打算看一眼就走的。', dawn: '还是你想得周到，我怕熬夜。' }[ringWas(W)] || '是你啊。') : '一圈人都不说话了，过了一会儿，穿水手服的那个把锯子放下，说，那现在添来得及吗。') + '有个人笑了，后来全笑了，火都跟着蹿了一下。那天晚上那个地铁站里没有一个人动手。', f: W => { W.lift = (W.lift || 0) + 1; }, up: ['*', 2, 2] },
       { id: 'who', go: '问他们，写这张约的人在哪儿', d: '他们你看我，我看你。没有眼睛的那个说，我听见过他走路，一步长，一步短，换了身子也改不掉。他从怀里掏出一截粉笔，在地上替你画了张脚印图，说你往后听见这个声音，先捂住自己的脑门。', f: W => { W.seam = 1; }, up: ['ctl', 2] },
     ] },
 });
@@ -19072,7 +19933,7 @@ Object.assign(EV, {
 /* ln-meiji.js */
 // 明治，1870 到 1890。羂索穿着加茂宪伦，在山里开了一座寺，给穷人白看病。一个怀着怪东西的女人逃到寺里来，四年里头怀了九回，架子上摆满了九个瓶子。原作里寺里的事一样都没有留下来，那个女人去了哪儿没有人写
 // 玩家改得动的：九个瓶子做没做出来、归了谁（womb，choso），羂索死没死（ken），档案上留没留下额头有缝的那一页
-// 用到又没写进 W0 的名字：jar 头一个瓶子（胀相）在玩家家里，mum 那个女人走出了寺门，dad 她爹守在寺门口，trust 羂索不防着玩家，photo 有一张照出他底细的照片，file 档案里有一页没有涂，mname 档案上写着她和九个孩子的名字，lamp 有一盏灯没有点，shoes 把鞋脱在了站台上，tale1 件跟玩家讲过一句话，drawn 五条悟见过他额头上那圈线
+// 用到又没写进 W0 的名字：jar 头一个瓶子（胀相）在玩家家里，mum 那个女人走出了寺门，dad 有个追来的老头没有走，守在寺门口，trust 羂索不防着玩家，photo 有一张照出他底细的照片，file 档案里有一页没有涂，mname 档案上留着她的名字和九个圈，lamp 有一盏灯没有点，shoes 把鞋脱在了站台上，tale1 件跟玩家讲过一句话，drawn 五条悟见过他额头上那圈线
 const noWomb = W => nail(W, { womb: 'none', choso: 'none' });
 OLD.meiji.open = (W, c) => ['1870 年，京城搬去了东边，江户改了名叫东京。武士的俸禄停了，和尚让人赶出了庙，街上有人还梳着髻，有人已经戴上了洋帽子，两个人在桥上碰见，谁都觉得对方是疯子。', forSide({
   school: '衙门里管阴阳的那间屋子今年关了门，牌子拿去当了柴烧。你丢了差事，听说山里有座新开的寺缺个洗瓶子的，一个月两块银元，你就去了。',
@@ -19091,17 +19952,17 @@ Object.assign(PLOT, {
     pick: [
       { id: 'open', go: '把门打开，让她进来', set: { aid: 'open' }, pan: 'out' },
       { id: 'road', go: '冲她摇头，指指后山那条小路', set: { aid: 'road' }, d: '你一声没有出，把自己的蓑衣披在她身上，拿手指头往后山指了指。她看看你，又看看你背后那个人，看见他额头上那块白布底下渗出来一点粉红色，往后退了一步。', pan: 'out' },
-      { id: 'hold', go: '往台阶当中一站，先拦住举锄头的', set: { aid: 'hold' }, d: '你说这儿是寺，谁敢上来。领头的是她爹，锄头举在头顶上，抖得跟筛子一样。他说你不晓得，她夜里跟它说话，它还答应。后头几十个人一起往前拱，台阶都在晃。', pan: 'out' },
+      { id: 'hold', go: '往台阶当中一站，先拦住举锄头的', set: { aid: 'hold' }, d: '你说这儿是寺，谁敢上来。领头的是个老头，锄头举在头顶上，抖得跟筛子一样。他说你不晓得，她夜里跟它说话，它还答应。后头几十个人一起往前拱，台阶都在晃。', pan: 'out' },
     ],
     out: [
       { id: 'in', n: '门在她背后关上了', t: 4, k: (W, me) => me ? { open: 10, road: 4, hold: 5 }[W.aid] || 6 : 9, d: '加茂宪伦亲手给她盛了一碗粥，坐在旁边看着她喝，问得很细，它几个月会动的，它爱听什么。她喝着喝着哭了，说从来没有人这么问过我。那天夜里里屋的灯一直亮着，有人在磨一把很小的刀，磨到了天亮。' },
       { id: 'out', n: '她往后山走了', t: 13, k: (W, me) => me ? { open: 1, road: 7, hold: 3 }[W.aid] || 0 : 0, f: noWomb, up: ['ctl', 2, 1], d: '她冲你弯了弯腰，转身钻进了雨里。加茂宪伦走到门口，望着那条小路看了很久，脸上还笑着。他说你心肠真好，把伞递给你，说去送送她吧，路滑。你送了她三十里地，天亮的时候雨停了，她摸着肚子跟你说，它睡着了。' },
-      { id: 'born', n: '孩子在门口生了下来', t: 11, k: (W, me) => me ? { open: 1, road: 1, hold: 4 }[W.aid] || 0 : 0, f: W => { W.dad = 1; }, d: '她还没有跨过门槛就坐了下去。雨里头响了一声，不像哭，像瓦罐裂开了一道缝。举锄头的人扔下锄头全跑了，就剩她爹一个，他把衣裳脱下来，把那个小东西裹住了，手还在抖。加茂宪伦提着灯站在门里头，看得眼睛一眨都不眨，说，真好，真好。' },
+      { id: 'born', n: '孩子在门口生了下来', t: 11, k: (W, me) => me ? { open: 1, road: 1, hold: 4 }[W.aid] || 0 : 0, f: W => { W.dad = 1; }, d: '她还没有跨过门槛就坐了下去。雨里头响了一声，不像哭，像瓦罐裂开了一道缝。举锄头的人扔下锄头全跑了，就剩领头那个老头，他把衣裳脱下来，把那个小东西裹住了，手还在抖。加茂宪伦提着灯站在门里头，看得眼睛一眨都不眨，说，真好，真好。' },
     ] },
 
   /* ---------- 1874 年 2 月，架子上的九个瓶子 ---------- */
   me_jars: { old: 'meiji', by: 'sky', of: 'ken', n: '九个瓶子', on: '1874-02-10', need: { womb: '!none', ken: '!dead' }, near: () => 2, t: '天亮以前，那九个瓶子',
-    open: W => ['四年里头那个女人怀了九回。架子上摆着九个瓶子，拿红纸贴着次序，里头泡着九个没有长大的孩子。你天天擦瓶子，擦到头一个，它会把手贴在玻璃上，隔着玻璃跟你的手指头对一对。', '这天夜里下着大雪。那个女人走到架子跟前，把脸贴在玻璃上，挨个叫他们的名字，九个名字都是她自己偷偷起的。叫完了她问你，大门的钥匙是不是在你身上。' + (W.dad ? '她爹在寺门外头坐了四年，今天夜里也在，雪落了他一身。' : '') + '里屋传来打呼噜的声音，加茂宪伦睡着了。'],
+    open: W => ['四年里头那个女人怀了九回。架子上摆着九个瓶子，拿红纸贴着次序，里头泡着九个没有长大的孩子。你天天擦瓶子，擦到头一个，它会把手贴在玻璃上，隔着玻璃跟你的手指头对一对。', '这天夜里下着大雪。那个女人走到架子跟前，把脸贴在玻璃上，挨个给他们哼了一遍歌，九个瓶子，哼了九遍，一个都没有落下。哼完了她问你，大门的钥匙是不是在你身上。' + (W.dad ? '扔了锄头的那个老头在寺门外头坐了四年，今天夜里也在，雪落了他一身。' : '') + '里屋传来打呼噜的声音，加茂宪伦睡着了。'],
     pick: [
       { id: 'mum', go: '把钥匙给她，送她到大门口', set: { aid: 'mum' }, pan: 'out' },
       { id: 'one', go: '抱起头一个瓶子，揣进怀里就走', set: { aid: 'one' }, pan: 'out' },
@@ -19112,8 +19973,8 @@ Object.assign(PLOT, {
     out: [
       { id: 'book', n: '加茂家的人收走了', t: 4, k: (W, me) => me ? { mum: 3, one: 4, all: 6, fire: 3, lost: 9, won: 2 }[W.aid] || 6 : 9, d: '天还没有亮，山底下来了一长串灯笼，加茂家的人把寺围了。加茂宪伦的身子端端正正坐在椅子上，头盖骨掀在一边，里头是空的。他们把瓶子装进铺了棉花的箱子，一边搬一边念经，账本、名册、药方，一把火全烧了。那个女人去了哪儿，没有人写下来。' },
       { id: 'one', n: '你抱走了头一个', t: 12, k: (W, me) => me ? { one: 8, won: 2, all: 1 }[W.aid] || 0 : 0, f: W => { W.jar = 1; }, d: '你抱着瓶子在雪地里跑了一夜，它在你怀里一下一下敲着玻璃，跟你的心跳敲在一个拍子上。天亮你躲在桥底下，把瓶子举起来看它，它也在看你，两只手一起贴在了玻璃上。架子上剩下的那几个，加茂家的人数来数去，都说本来就是这么多。' },
-      { id: 'mum', n: '她走出了大门', t: 11, k: (W, me) => me ? { mum: 8, won: 3, all: 1 }[W.aid] || 0 : 0, f: W => { W.mum = 1; }, up: ['cap', 2, 1], d: W => '她走到大门口站住了，回过头把九个瓶子又看了一遍，把头发拢到耳朵后头，一步一步走进了雪里，走得很直。' + (W.dad ? '她爹从雪堆里站起来，把自己的棉袄披在了她身上，谁都没有说话。' : '') + '架子上九个瓶子一起响了起来，叮叮当当的，一直响到看不见她的影子。加茂宪伦披着衣服站在廊子上听，说，原来它们会唱歌。' },
-      { id: 'sea', n: '九个都带到了海边', t: 13, k: (W, me) => me ? { all: 5 }[W.aid] || 0 : 0, f: W => { noWomb(W); W.mum = 1; }, up: ['*', 2, 2], d: '你们走了四天，走到海边，太阳正好出来。她把瓶子一个一个打开，抱着念一遍名字，再放进水里。九个孩子见了太阳就化了，化成九道白印子，绕着她的脚踝转了一圈，排成一排往太阳那边游过去了。她站在水里冲他们摆手，摆到中午。' },
+      { id: 'mum', n: '她走出了大门', t: 11, k: (W, me) => me ? { mum: 8, won: 3, all: 1 }[W.aid] || 0 : 0, f: W => { W.mum = 1; }, up: ['cap', 2, 1], d: W => '她走到大门口站住了，回过头把九个瓶子又看了一遍，把头发拢到耳朵后头，一步一步走进了雪里，走得很直。' + (W.dad ? '那个老头从雪堆里站起来，把自己的棉袄披在了她身上，谁都没有说话。' : '') + '架子上九个瓶子一起响了起来，叮叮当当的，一直响到看不见她的影子。加茂宪伦披着衣服站在廊子上听，说，原来它们会唱歌。' },
+      { id: 'sea', n: '九个都带到了海边', t: 13, k: (W, me) => me ? { all: 5 }[W.aid] || 0 : 0, f: W => { noWomb(W); W.mum = 1; }, up: ['*', 2, 2], d: '你们走了四天，走到海边，太阳正好出来。她把瓶子一个一个打开，抱着哼一遍那支歌，再放进水里。九个孩子见了太阳就化了，化成九道白印子，绕着她的脚踝转了一圈，排成一排往太阳那边游过去了。她站在水里冲他们摆手，摆到中午。' },
       { id: 'ash', n: '一把火全没了', t: 3, k: (W, me) => me ? { fire: 7 }[W.aid] || 0 : 0, f: noWomb, d: '火从帘子爬上了房梁，九个瓶子一个接一个炸开，炸一声，屋里就亮一下，每一声里头都有个很小的声音笑了一下。那个女人站在雪地里数，数到九，蹲下去拿手指头在雪上画了九个圈。加茂宪伦站在你旁边烤火，说这一种后来，我倒是没有想到过。' },
       { id: 'dead', n: '他倒在了瓶子当中', t: 13, k: (W, me) => me && W.aid === 'won' ? 4 + (W.trust ? 3 : 0) : 0, set: { ken: 'dead' }, f: W => { W.jar = 1; W.mum = 1; }, gear: 4, up: ['*', 2, 1], d: '那团东西从头盖骨里蹿了出来，蹿到架子底下，九个瓶子一起亮了。头一个瓶子里的孩子把手按在玻璃上，按住了它的影子，它就动不了了，它长着嘴说，你也算是我的孩子，后来呢，后来你打算干什么。你一脚踩了下去。头一个瓶子自己从架子上掉下来，掉进了你怀里。' },
     ] },
@@ -19130,7 +19991,7 @@ Object.assign(PLOT, {
     out: [
       { id: 'ink', n: '全拿墨涂了', t: 4, k: (W, me) => me ? { seam: 5, photo: 2, mum: 5, none: 12 }[W.aid] || 8 : 9, d: '年轻人写了满满三页交上去，发回来就剩一行字，加茂宪伦，已死，别的全涂黑了。他红着脸来跟你赔不是，说上头的人讲，家丑。走到门口他又回过头来，问你，那后来呢。你赶紧看了看他的额头，光溜溜的，什么都没有。' },
       { id: 'page', n: '有一页没有涂', t: 12, k: (W, me) => me ? { seam: 7, photo: 10, mum: 1 }[W.aid] || 0 : 0, set: { seam: 1 }, f: W => { W.file = 1; }, up: ['ctl', 2, 1], d: '他把讲额头那一页偷偷折起来，夹进了另一本讲怎么养蚕的书里。他说上头的人只看封面，谁也不会去翻养蚕的。过了几年他当上了管库房的，年年晒书，都把那本养蚕的摆在最前头，摆在太阳底下。' },
-      { id: 'name', n: '留下了十个名字', t: 13, k: (W, me) => me && W.aid === 'mum' ? 6 : 0, f: W => { W.mname = 1; }, up: ['cap', 2, 1], d: '上头把他骂了一顿，叫他涂掉。他涂了，涂得很淡，拿到太阳底下一照，还看得清清楚楚，一个女人的名字，后头跟着九个小的，是你一个一个念给他写的。他说我就是磨墨磨得不好，磨稀了，他们骂了我三年了。' },
+      { id: 'name', n: '纸上留了九个圈', t: 13, k: (W, me) => me && W.aid === 'mum' ? 6 : 0, f: W => { W.mname = 1; }, up: ['cap', 2, 1], d: '上头把他骂了一顿，叫他涂掉。他涂了，涂得很淡，拿到太阳底下一照，还看得清清楚楚，一个女人的名字，后头跟着九个小圆圈，是你叫他一个一个画上去的。他说我就是磨墨磨得不好，磨稀了，他们骂了我三年了。' },
     ] },
 });
 
@@ -19312,9 +20173,9 @@ Object.assign(EV, {
       { id: 'ask', go: '问他们，往后要是有大事，肯不肯来帮个忙', d: '黑地里商量了好一阵，有个哑嗓子说，亮的地方我们去不了啊。另一个说，那就等灯灭了再去。他们一个一个伸出手来，跟你拉了钩，有的手指头三根，有的七根，拉到最后你的小拇指都凉了。', f: W => { W.lift = (W.lift || 0) + 2; }, up: ['ctl', 1] },
     ] },
   me_m_names: { of: 'ken', n: '对着太阳看', wake: 'bridge.book bridge.pack bridge.free', after: [6, 24], w: 6, if: W => meOld(W) && !W.jar && (W.mname || W.mum) && W.choso === 'live',
-    d: W => W.mname ? '高专的库房给人撬了，什么都没有丢。你赶过去，看见一个扎着两个揪的男人蹲在窗户底下，把一张涂得发灰的旧纸举起来对着太阳，看得很慢，嘴里一个一个地念。念到第二个和第三个，他把脸埋进了胳膊里，肩膀一抖一抖的。' : '旧书店的老板给你打电话，说有个扎着两个揪的男人站在店里看一本手抄的旧本子，看了一整天，看得本子都湿了。那是个活到七十岁的女人写的，从头到尾，写的都是九个没有长大的孩子，哪一个爱动，哪一个爱听歌。',
+    d: W => W.mname ? '高专的库房给人撬了，什么都没有丢。你赶过去，看见一个扎着两个揪的男人蹲在窗户底下，把一张涂得发灰的旧纸举起来对着太阳，看得很慢，嘴里一个一个地数。数到第二个圈和第三个圈，他把脸埋进了胳膊里，肩膀一抖一抖的。' : '旧书店的老板给你打电话，说有个扎着两个揪的男人站在店里看一本手抄的旧本子，看了一整天，看得本子都湿了。那是个活到七十岁的女人写的，从头到尾，写的都是九个没有长大的孩子，哪一个爱动，哪一个爱听歌。',
     pick: [
-      { id: 'say', go: '走过去，告诉他这是谁写的', f: W => { nail(W, { choso: 'live' }); W.choso_ok = 1; W.lift = (W.lift || 0) + 2; }, up: ['*', 2, 1], d: W => '胀相听完坐在地上，坐了很久。他问你，她后来过得好不好。你说' + (W.mum ? '她走的时候走得很直。' : '不晓得，可是她给你们九个都起了名字。') + '他把那张纸贴在心口上，跟你说，有个额头上有缝的人叫我替他办事，我不办了，我得去找他，问问他，后来呢。' },
+      { id: 'say', go: '走过去，告诉他这是谁写的', f: W => { nail(W, { choso: 'live' }); W.choso_ok = 1; W.lift = (W.lift || 0) + 2; }, up: ['*', 2, 1], d: W => '胀相听完坐在地上，坐了很久。他问你，她后来过得好不好。你说' + (W.mum ? '她走的时候走得很直。' : '不晓得，可是她名字后头画着九个圈，一个都没有少画。') + '他把那张纸贴在心口上，跟你说，有个额头上有缝的人叫我替他办事，我不办了，我得去找他，问问他，后来呢。' },
       { id: 'leave', go: '在门口放一碗热面，不进去', f: W => { nail(W, { choso: 'live' }); W.choso_ok = 1; W.lift = (W.lift || 0) + 1; }, heal: 1, d: '第二天碗洗干净了，扣在你家门口，底下压着一片剪得很小心的红纸，剪的是十个手拉手的人，九个小的，一个大的。' },
     ] },
   me_m_shoes: { n: '脱在站台上的鞋', call: 1, w: 7, win: ['2018-11-03', '2018-12-20'], if: W => meOld(W) && W.via === 'pact',
@@ -19611,6 +20472,130 @@ PLACES.ruin = p => {
   for (let i = 0; i < 120; i++) { const x = lx + R() * W, y = ty + R() * H; line([[x, y], [x - .12, y + .5]], '#9fc4d844', .025); }
   for (let i = 0; i < Math.min(5, mood); i++) dot(1 + R() * 4, 1 + R() * 4, .5, .4, '#0008'); glow(3, -1, 4, 2, '#8fd0ff' + (mood ? '66' : '33'));
 };
+</script>
+<script>
+/* places.js */
+// 平常打架的背景，手画的那几处。画法跟 scene.js 里一样：左上角那一格是 0,0，一格是 1。GPT 有了更好的图，照 naraPlaces 那样加一处，这里同名的就不用了
+{
+  const tiles = (p, C, gap = .02, w = 1, h = 1) => { for (let y = 0; y < p.rows + 2; y += h) for (let x = -2; x < 8; x += w) p.box(x + gap, y + gap, w - gap * 2, h - gap * 2, C[p.R() * C.length | 0]); };
+  const back = (p, base, ...C) => { p.box(p.lx, p.ty, p.W, p.H, base); p.box(p.lx, p.ty, p.W, -p.ty + .05, p.ramp(0, p.ty, 0, 0, ...C)); };
+  // 楼影：一排高高低低的楼，亮着几扇窗
+  const skyline = (p, y, c, lit, n = 14) => { for (let i = 0; i < n; i++) { const w = .5 + p.R() * .7, x = p.lx + i * (p.W / n) - .1, h = .4 + p.R() * 1.1; p.box(x, y - h, w, h + .02, c); for (let k = 0; k < 9; k++) if (p.R() < .4) p.box(x + .08 + (k % 3) * .16, y - h + .1 + (k / 3 | 0) * .2, .07, .09, lit); } };
+  Object.assign(PLACES, {
+    /* 地铁站台：黄线外头是轨道 */
+    platform: p => {
+      const { box, line, glow, text, rows, R, lx, W } = p; back(p, '#15191d', '#0a0d10', '#262e33');
+      for (let x = lx; x < 7; x += .34) for (let y = -1.5; y < -.05; y += .2) box(x, y, .32, .18, R() < .5 ? '#39454b' : '#323d43');
+      box(1.5, -1.25, 3, .5, '#eef2ec'); box(1.5, -.86, 3, .11, '#2f8f5b'); text('涩谷', 3, -1.03, .27, '#16211c'); for (const x of [.5, 5.5]) { box(x - .13, -1.7, .26, 1.75, '#aab4b4'); box(x - .13, -1.7, .07, 1.75, '#d5dddb'); }
+      tiles(p, ['#59646a', '#616c72', '#535d63', '#5d686d']); for (let y = 0; y < rows + 2; y++) for (let k = 0; k < 4; k++) { box(4.86, y + k * .25 + .02, .24, .21, '#d8b13a'); box(4.92, y + k * .25 + .06, .12, .13, '#f0d060'); }
+      box(5.14, 0, 3, rows + 2, '#0b0d0f'); for (let y = 0; y < rows + 2; y += .4) box(5.24, y, 1.5, .16, '#33291f'); line([[5.45, 0], [5.45, rows + 2]], '#8d979c', .07); line([[6.2, 0], [6.2, rows + 2]], '#8d979c', .07); box(5.1, 0, .06, rows + 2, '#c9d0cf');
+      for (let y = .2; y < rows; y += 2) glow(2.4, y, 2.6, .8, '#dff3ff33'); glow(5.8, -.3, 1.2, 2.4, '#ffe9a655');
+    },
+    /* 夜里的林子 */
+    woods: p => {
+      const { box, line, dot, glow, rows, R, lx, W, ty } = p; back(p, '#0c130f', '#04080a', '#12231d'); glow(4.6, ty * .7, 1.1, 1.1, '#e6f2ffaa'); p.dot(4.6, ty * .7, .24, .24, '#eef5ff');
+      for (let i = 0; i < 22; i++) { const x = lx + R() * W, w = .06 + R() * .16; line([[x, .1], [x + (R() - .5) * .3, ty]], ['#0a0f0c', '#101a14', '#17241c'][i % 3], w); }
+      for (let i = 0; i < 260; i++) dot(-1 + R() * 8, R() * (rows + 1), .12 + R() * .3, .06 + R() * .16, ['#1a2a1e', '#22351f', '#16231a', '#2b3d22', '#3b3a22'][R() * 5 | 0], R() * 3);
+      for (let i = 0; i < 26; i++) { const x = R() * 6, y = R() * rows; line([[x, y], [x + .12, y - .22]], '#4b6a35', .03); line([[x, y], [x - .1, y - .18]], '#3f5b2e', .03); } for (const [x, y] of [[-.15, 1.2], [6.1, .6], [-.1, 4.2], [6.2, 3.9]]) { dot(x, y, .34, .3, '#241a12'); dot(x, y, .2, .17, '#4a3725'); dot(x, y, .09, .08, '#6a5136'); }
+      glow(3, 2.6, 3.6, 3.2, '#cfe6ff2e');
+    },
+    /* 下水道：两边砖墙，当中一条水 */
+    sewer: p => {
+      const { box, line, dot, glow, rows, R, lx, W } = p; back(p, '#101612', '#060907', '#1d2a22'); for (let y = -1.6; y < 0; y += .22) for (let x = lx - (y * 10 | 0) % 2 * .2; x < 7; x += .46) box(x, y, .43, .19, R() < .5 ? '#2c3a31' : '#26332b'); dot(3, -.35, 1.05, .8, '#050806'); dot(3, -.3, .9, .66, '#0c1712'); glow(3, -.3, .8, .6, '#7fd6a044');
+      tiles(p, ['#343f37', '#2f3a32', '#3a463d', '#2b352e'], .015, 1, .5); box(2, 0, 2, rows + 2, '#12362a'); for (let i = 0; i < 70; i++) { const x = 2.05 + R() * 1.7, y = R() * (rows + 1); line([[x, y], [x + .1 + R() * .3, y + .03]], ['#2f7a5c', '#1f5a44', '#57b088'][i % 3], .025); } box(1.93, 0, .09, rows + 2, '#55625a'); box(3.98, 0, .09, rows + 2, '#55625a');
+      for (let i = 0; i < 40; i++) dot(R() * 6, R() * rows, .05 + R() * .1, .03 + R() * .05, '#1a241d'); glow(1, 1, 1.8, 1.5, '#ffd98a33'); glow(5, 4, 1.8, 1.5, '#ffd98a2b');
+    },
+    /* 教室：桌椅推到了四边 */
+    school: p => {
+      const { box, line, glow, text, rows, R, lx } = p; back(p, '#2a2118', '#1a1b20', '#3a3a36'); box(.7, -1.3, 4.6, 1, '#1f3d31'); box(.7, -1.3, 4.6, .06, '#b48a52'); box(.7, -.34, 4.6, .08, '#b48a52'); text('自习', 3, -.84, .34, '#dfe9df99', '400'); for (let i = 0; i < 6; i++) line([[1 + i * .7, -.5 - R() * .5], [1.3 + i * .7, -.5 - R() * .5]], '#cfdccf44', .02);
+      for (let y = 0; y < rows + 2; y += .34) for (let x = -2 + (y * 3 | 0) % 2 * .7; x < 8; x += 1.6) box(x + .01, y + .01, 1.58, .32, ['#8a6440', '#7f5b39', '#946c46', '#775435'][R() * 4 | 0]);
+      for (const [x, y] of [[-.35, .4], [-.4, 1.7], [-.32, 3.1], [-.4, 4.5], [6.05, .7], [6.1, 2.2], [6.02, 3.6], [6.1, 5]]) { box(x, y, .62, .44, '#c79a62'); box(x, y + .4, .62, .07, '#7c5a34'); line([[x + .06, y + .46], [x + .06, y + .8]], '#7d868c', .04); line([[x + .56, y + .46], [x + .56, y + .8]], '#7d868c', .04); }
+      for (let i = 0; i < 3; i++) glow(1 + i * 2, 1 + i * 1.7, 1.5, 1, '#fff0c422'); glow(-.4, 2.6, 2.4, 3.4, '#ffb86a3a');
+    },
+    /* 山里的村子：田埂和草顶 */
+    village: p => {
+      const { box, line, dot, poly, glow, rows, R, lx, W, ty } = p; back(p, '#151a12', '#0a1220', '#2a3a4a'); poly([[lx, -.1], [.6, -1.3], [2, -.5], [3.4, -1.6], [5.2, -.45], [6.8, -1.2], [7, 0], [lx, 0]], '#16202a');
+      for (const [x, k] of [[.5, 1], [4.3, 1.15]]) { poly([[x - .3 * k, -.45], [x + .55 * k, -1.25 * k], [x + 1.4 * k, -.45]], '#4d4128'); box(x, -.48, 1.1 * k, .5, '#2b2218'); box(x + .35 * k, -.36, .3 * k, .34, '#ffc66a'); glow(x + .5 * k, -.2, .9, .6, '#ffb85255'); }
+      for (let y = 0; y < rows + 2; y++) for (const x of [-1, 4]) { box(x + .03, y + .03, 2.94, .94, y & 1 ? '#23382c' : '#1e3126'); for (let i = 0; i < 16; i++) { const a = x + .15 + (i % 8) * .36, b = y + .25 + (i / 8 | 0) * .4; line([[a, b], [a - .05, b - .16]], '#6f9a4a', .025); line([[a, b], [a + .05, b - .16]], '#86b058', .025); } }
+      box(2, 0, 2, rows + 2, '#5a4a34'); for (let i = 0; i < 90; i++) dot(2.05 + R() * 1.9, R() * (rows + 1), .04 + R() * .12, .03 + R() * .05, ['#4d3f2c', '#6b593f', '#3f3424'][i % 3], R() * 3); line([[2, 0], [2, rows + 2]], '#3b3222', .06); line([[4, 0], [4, rows + 2]], '#3b3222', .06);
+    },
+    /* 医院：绿格子地，一排帘子 */
+    ward: p => {
+      const { box, line, glow, rows, R, lx, W } = p; back(p, '#1c2623', '#141b1a', '#3f504b'); for (let i = 0; i < 26; i++) { const x = lx + i * (W / 26); box(x, -1.35, W / 26 - .02, 1.3, i & 1 ? '#8fb0a6' : '#7da095'); } line([[lx, -1.38], [7, -1.38]], '#d9e3df', .05); box(2.5, -1.28, 1, 1.24, '#c9d6d1'); box(2.62, -1.16, .76, .5, '#5d7b83'); box(2.97, -1.28, .05, 1.24, '#8da09a');
+      tiles(p, ['#a9bdb4', '#b3c6bd', '#9fb4ab', '#aec2b8'], .015, .5, .5); for (let i = 0; i < 9; i++) line([[R() * 6, R() * rows], [R() * 6, R() * rows]], '#7b8f8722', .05); box(-1, 0, .9, rows + 2, '#55686199'); box(6.1, 0, 1, rows + 2, '#55686199');
+      for (let y = .6; y < rows; y += 2.2) { box(1.3, y, 3.4, .1, '#f4fffb66'); glow(3, y, 3, .9, '#eafff644'); } box(lx, 0, W, rows + 2, '#0b1a1a66');
+    },
+    /* 楼顶 */
+    roof: p => {
+      const { box, line, dot, glow, rows, R, lx, W, ty } = p; back(p, '#1b2026', '#070b18', '#1d2b45'); dot(1.1, ty * .72, .22, .22, '#f3ecd2'); glow(1.1, ty * .72, .9, .9, '#f3ecd266'); skyline(p, -.05, '#0d1422', '#ffd27a');
+      tiles(p, ['#454c53', '#4c535a', '#3f464d', '#484f56'], .015, 2, 1); for (let i = 0; i < 50; i++) dot(R() * 6, R() * rows, .05 + R() * .3, .03 + R() * .08, '#2d333a66', R() * 3);
+      box(lx, -.08, W, .14, '#7b858d'); for (let x = lx; x < 7; x += .28) line([[x, -.5], [x, -.05]], '#8f9aa3', .025); line([[lx, -.5], [7, -.5]], '#a9b4bd', .04); box(4.7, -1.25, 1, .72, '#5d666e'); box(4.7, -1.25, 1, .1, '#7d8790'); for (const x of [4.8, 5.6]) line([[x, -.55], [x, -.1]], '#4b535a', .07);
+      box(-.55, 1, .5, 1.3, '#59626a'); for (let i = 0; i < 5; i++) line([[-.5, 1.15 + i * .22], [-.1, 1.15 + i * .22]], '#2f363c', .05); glow(5, .4, 2.6, 1.6, '#ff5a5a22');
+    },
+    /* 榻榻米和纸门 */
+    shoji: p => {
+      const { box, line, glow, rows, R, lx, W } = p; back(p, '#1a140d', '#120d08', '#3a2b1a'); for (let x = lx - .2; x < 7; x += 1.12) { box(x, -1.45, 1.06, 1.42, '#e9dcbb'); for (let i = 1; i < 4; i++) line([[x + i * .265, -1.45], [x + i * .265, -.03]], '#6b4a2a', .025); for (let i = 1; i < 4; i++) line([[x, -1.45 + i * .355], [x + 1.06, -1.45 + i * .355]], '#6b4a2a', .025); box(x - .03, -1.5, .06, 1.5, '#4a321c'); }
+      box(lx, -1.62, W, .18, '#4a321c'); box(lx, -.05, W, .1, '#4a321c'); for (let y = 0; y < rows + 2; y += 1) for (let x = -2 + (y & 1); x < 8; x += 2) { box(x + .02, y + .02, 1.96, .96, ['#a9a261', '#b1aa69', '#a09958'][R() * 3 | 0]); for (let i = 0; i < 9; i++) line([[x + .05, y + .1 + i * .1], [x + 1.95, y + .1 + i * .1]], '#8c854a44', .012); box(x + .02, y + .02, 1.96, .07, '#2c3a2a'); box(x + .02, y + .91, 1.96, .07, '#2c3a2a'); }
+      glow(3, -.5, 4.4, 2, '#ffdf9a55'); for (const x of [-.2, 6.2]) glow(x, 3, .9, 1.2, '#ffc46a55'); box(lx, 0, W, rows + 2, '#1a100833');
+    },
+    /* 下雪的新宿路口 */
+    snow: p => {
+      const { box, line, dot, glow, text, rows, R, lx, W, ty } = p; back(p, '#1a222c', '#080d18', '#26344a'); skyline(p, -.05, '#101826', '#ffe0a0', 12); box(.9, -1.5, .5, 1.25, '#c8324a'); text('歌', 1.15, -1.2, .3, '#ffe9ec'); text('舞', 1.15, -.86, .3, '#ffe9ec'); text('伎', 1.15, -.52, .3, '#ffe9ec'); glow(1.15, -.8, 1.2, 1.2, '#ff5a7a66'); box(3.9, -1.55, 1.5, .8, '#123a5a'); box(3.98, -1.48, 1.34, .66, '#5fc6ff'); text('圣诞快乐', 4.65, -1.14, .24, '#ffffff'); glow(4.65, -1.1, 1.5, 1, '#5fc6ff66');
+      for (let y = 0; y < rows + 2; y++) for (let x = -2; x < 8; x++) box(x, y, 1.01, 1.01, ['#c9d6e2', '#d3dfe9', '#bfcdda', '#dbe5ee'][R() * 4 | 0]); for (let i = 0; i < 6; i++) box(.3 + i * .95, 1.6, .5, 2.8, '#eef4f9aa'); for (const x of [1.3, 4.4]) { line([[x, 0], [x + .15, rows + 2]], '#8b9caecc', .12); line([[x + .42, 0], [x + .57, rows + 2]], '#8b9caecc', .12); }
+      for (let i = 0; i < 24; i++) dot(R() * 6, R() * rows, .1, .05, '#93a4b588', R() * 3); for (let i = 0; i < 130; i++) dot(lx + R() * W, ty + R() * (p.H), .02 + R() * .035, .02 + R() * .035, '#ffffffcc'); box(lx, 0, W, rows + 2, '#0c1a3466'); glow(1, .6, 2.2, 1.6, '#ff7a9a55'); glow(4.8, .6, 2.2, 1.6, '#6fc8ff55');
+    },
+    /* 夜里的电车：两排座位，吊环 */
+    train: p => {
+      const { box, line, dot, glow, rows, R, lx, W } = p; back(p, '#20262b', '#14191d', '#3b464d'); box(1.9, -1.4, 2.2, 1.4, '#6c7a82'); box(2.05, -1.25, .92, 1.25, '#8fa0a8'); box(3.03, -1.25, .92, 1.25, '#8fa0a8'); for (const x of [2.18, 3.16]) box(x, -1.1, .66, .55, '#0b1420'); for (let i = 0; i < 7; i++) { const x = lx + .1 + i * .95; line([[x, -1.7], [x, -1.35]], '#c9d2d6', .02); p.g.beginPath(); p.g.arc(x, -1.26, .1, 0, 7); p.g.strokeStyle = '#eef3f5'; p.g.lineWidth = .035; p.g.stroke(); }
+      for (let y = 0; y < rows + 2; y++) for (let x = -2; x < 8; x++) { box(x, y, 1.01, 1.01, '#5b666c'); for (let i = 0; i < 5; i++) dot(x + R(), y + R(), .02, .02, '#7c888e'); } line([[2, 0], [2, rows + 2]], '#d9b23c', .05); line([[4, 0], [4, rows + 2]], '#d9b23c', .05);
+      for (const s of [-1.05, 6.05]) { box(s, 0, 1, rows + 2, '#1f6b4a'); for (let y = 0; y < rows + 2; y += .8) { box(s + .05, y + .04, .9, .72, '#2a8560'); box(s + .05, y + .04, .9, .1, '#3ca078'); } } for (let y = 1; y < rows; y += 2) glow(3, y, 3.2, .9, '#f2fbff33');
+    },
+    /* 便利店和超市的货架 */
+    shop: p => {
+      const { box, line, glow, text, rows, R, lx, W } = p; back(p, '#d8ded8', '#e6ece7', '#c9d3cd'); box(lx, -1.62, W, .34, '#2f8f5b'); box(lx, -1.36, W, .1, '#e2572e'); text('24小时', 3, -1.47, .2, '#ffffff'); for (let k = 0; k < 3; k++) { const y = -1.12 + k * .36; box(lx, y + .28, W, .05, '#8d9992'); for (let x = lx; x < 7; x += .2) box(x, y + .02 + R() * .06, .17, .24, ['#d84a3a', '#e8b23a', '#3a7bd8', '#54a858', '#e9e4d6', '#a85ac0'][R() * 6 | 0]); }
+      tiles(p, ['#c9d0ca', '#d2d9d3', '#c0c8c2', '#cdd4ce'], .01); for (const s of [-1.02, 6.04]) for (let y = 0; y < rows + 2; y += .9) { box(s, y, 1, .84, '#93a09a'); for (let i = 0; i < 4; i++) box(s + .06 + i * .23, y + .1, .19, .3, ['#d84a3a', '#e8b23a', '#3a7bd8', '#54a858', '#e27ab0'][R() * 5 | 0]); for (let i = 0; i < 4; i++) box(s + .06 + i * .23, y + .48, .19, .28, ['#e8b23a', '#54a858', '#a85ac0', '#e9e4d6'][R() * 4 | 0]); }
+      for (let y = .5; y < rows; y += 1.8) { box(.8, y, 4.4, .12, '#ffffffaa'); glow(3, y, 3.4, .8, '#ffffff55'); } box(lx, p.ty, W, p.H, '#0a141444');
+    },
+    /* 舞台和一排排红座位 */
+    stage: p => {
+      const { box, line, dot, poly, glow, rows, R, lx, W, ty } = p; back(p, '#1a0c0e', '#0a0507', '#2a0f14'); for (let i = 0; i < 18; i++) { const x = lx + i * (W / 18); box(x, ty, W / 18 - .02, -ty - .15, i & 1 ? '#7a1722' : '#8f1f2b'); } box(lx, -.2, W, .24, '#5a3a22'); dot(3, -.45, .05, .05, '#c9ced4'); line([[3, -.42], [3, -.02]], '#8b9298', .03);
+      for (let y = 0; y < 2; y++) for (let x = -2; x < 8; x += .5) box(x + .01, y + .01, .48, .98, ['#7c5533', '#87603b', '#70492b'][R() * 3 | 0]); for (let y = 2; y < rows + 2; y++) { box(lx, y, W, 1, '#1d1012'); for (let x = -1; x < 7; x += .5) { box(x + .05, y + .16, .4, .5, '#9c2331'); box(x + .05, y + .16, .4, .12, '#c03544'); box(x + .05, y + .62, .4, .2, '#6b1621'); } }
+      for (const [x, c] of [[1.4, '#fff3c0'], [4.6, '#c0e4ff']]) { poly([[x, ty], [x - .9, 2], [x + .9, 2]], c + '22'); glow(x, 1.2, 1.2, .8, c + '66'); } line([[lx, 2], [7, 2]], '#d8a24a', .06);
+    },
+    /* 黑墙里头：没有人的街，墙顶到天上 */
+    wall: p => {
+      const { box, line, poly, dot, glow, rows, R, lx, W, ty } = p; back(p, '#191420', '#120a1e', '#4a2148'); box(lx, ty, W, -ty - .3, p.ramp(0, ty, 0, 0, '#050308', '#0d0716')); for (let i = 0; i < 40; i++) { const x = lx + R() * W; line([[x, ty], [x + (R() - .5) * .2, -.3]], ['#1c0f2c', '#2b1640', '#0a0512'][i % 3], .03 + R() * .08); } glow(3, -.35, 5, .5, '#b05ad066');
+      for (let i = 0; i < 9; i++) { const x = lx + i * .8, h = .35 + R() * .6; poly([[x, 0], [x, -h], [x + .3, -h - R() * .2], [x + .5, -h + .15], [x + .7, -h], [x + .7, 0]], '#0b0810'); }
+      tiles(p, ['#38333f', '#3e3946', '#322d39', '#443e4c'], .01, 1, 1); for (let i = 0; i < 16; i++) { let x = R() * 6, y = R() * rows; const P = [[x, y]]; for (let k = 0; k < 5; k++) P.push([x += (R() - .5) * .8, y += (R() - .5) * .8]); line(P, '#120e18', .035); } for (let i = 0; i < 40; i++) poly([[0, 0], [.12, .02], [.08, .11]].map(([a, b]) => [a + (i * 37 % 60) / 10, b + (i * 53 % (rows * 10)) / 10]), '#5a5266'); box(.5, 2.2, 5, .12, '#d6cfa844'); box(.5, 3.6, 5, .12, '#d6cfa844');
+      box(-.7, 1.4, .6, 1.2, '#4d5f7a'); box(-.62, 1.5, .44, .3, '#1a2230'); dot(6.4, 4.2, .4, .2, '#2a2533'); glow(3, 3, 4, 3.4, '#a050c81f');
+    },
+    /* 澡堂：白瓷砖，热气，墙上画着山 */
+    bath: p => {
+      const { box, line, poly, dot, glow, rows, R, lx, W } = p; back(p, '#2a4a55', '#8fc4d6', '#bfe2ea'); poly([[.8, -.25], [3, -1.5], [5.2, -.25]], '#4a7bb0'); poly([[2.35, -1.13], [3, -1.5], [3.65, -1.13], [3.35, -1.02], [3, -1.16], [2.65, -1.02]], '#f4fbff'); box(lx, -.28, W, .3, '#e6f1f1'); for (let i = 0; i < 9; i++) line([[lx + i * .8, -.35], [lx + .4 + i * .8, -.4]], '#5f9a6a', .06);
+      tiles(p, ['#d9e6e6', '#e2eded', '#cfdddd', '#dce9e9'], .012, .5, .5); box(-1.2, 0, 1.14, rows + 2, '#3fa0b8'); box(6.06, 0, 1.2, rows + 2, '#3fa0b8'); for (let i = 0; i < 24; i++) line([[-1 + R() * .8, R() * rows], [-.8 + R() * .7, R() * rows]], '#a8e4ee66', .03); for (const [x, y] of [[.6, .5], [5.2, 1.1], [.9, 4.6]]) { dot(x, y, .2, .15, '#e2b23a'); dot(x, y - .02, .15, .1, '#f4cf6a'); }
+      for (let i = 0; i < 16; i++) glow(R() * 6, R() * rows, .8 + R(), .5 + R() * .6, '#ffffff33'); box(lx, p.ty, W, p.H, '#0a203033');
+    },
+    /* 石头路，两排灯笼，尽头一道鸟居 */
+    shrine: p => {
+      const { box, line, dot, glow, rows, R, lx, W, ty } = p; back(p, '#131a14', '#070b12', '#1b2a2a'); for (let i = 0; i < 12; i++) { const x = lx + R() * W; dot(x, -.5 - R() * .8, .5 + R() * .5, .5 + R() * .4, ['#0d1712', '#122019', '#16281f'][i % 3]); } box(1.75, -1.35, .2, 1.4, '#b8321f'); box(4.05, -1.35, .2, 1.4, '#b8321f'); box(1.35, -1.5, 3.3, .2, '#8e2415'); box(1.35, -1.52, 3.3, .07, '#1a1412'); box(1.6, -1.1, 2.8, .13, '#b8321f'); box(2.85, -1.3, .3, .24, '#3a2a14');
+      for (let i = 0; i < 200; i++) dot(-1 + R() * 8, R() * (rows + 1), .05 + R() * .12, .04 + R() * .07, ['#4a5048', '#555b52', '#3f453e'][i % 3], R() * 3); for (let y = 0; y < rows + 2; y++) for (let x = 1; x < 5; x++) box(x + .03, y + .03, .94, .94, ['#7b8078', '#858a82', '#71766e'][R() * 3 | 0]);
+      for (let y = .4; y < rows; y += 1.7) for (const x of [-.12, 6.1]) { box(x - .1, y + .3, .22, .5, '#6d736b'); box(x - .2, y - .05, .42, .36, '#ffd98a'); box(x - .26, y - .14, .54, .1, '#565c55'); glow(x, y + .1, 1.1, .9, '#ffb95a66'); }
+    },
+    /* 大坑：碎楼板，钢筋，还在冒烟 */
+    crater: p => {
+      const { box, line, poly, dot, glow, rows, R, lx, W } = p; back(p, '#17161a', '#0a0a10', '#3a2a2a'); skyline(p, -.02, '#120f14', '#ff9a4a', 10); glow(3, -.2, 4.5, .8, '#ff7a3a55'); for (let i = 0; i < 8; i++) glow(lx + R() * W, -.8 - R(), .7, 1, '#6a606a44');
+      tiles(p, ['#3d3b3e', '#454346', '#363437', '#4a484a'], 0); for (let i = 0; i < 34; i++) { const x = -.6 + R() * 7, y = R() * (rows + 1), k = .16 + R() * .4; poly([[x, y], [x + k, y - k * .4], [x + k * 1.3, y + k * .3], [x + k * .4, y + k * .6]], ['#5f5b5d', '#6d696a', '#4f4b4d'][i % 3]); poly([[x, y], [x + k * .4, y + k * .6], [x + k * .36, y + k * .78], [x - .02, y + .12]], '#2a282b'); } for (let i = 0; i < 14; i++) { const x = R() * 6, y = R() * rows; line([[x, y], [x + .3 * (R() - .5), y - .3 - R() * .3]], '#8a5a3a', .03); }
+      for (let i = 0; i < 12; i++) dot(R() * 6, R() * rows, .05, .04, '#ff8a3a'); glow(1.2, 4.6, 1.4, 1, '#ff7a2a44'); glow(5, 1.4, 1.3, 1, '#ff7a2a33');
+    },
+    /* 摩天轮、庙会、游乐园的空场 */
+    fair: p => {
+      const { box, line, dot, glow, rows, R, lx, W, g } = p; back(p, '#1c1a2a', '#0a0b1e', '#2c2450'); g.save(); g.translate(4.1, -.85); g.strokeStyle = '#ff7ab8'; g.lineWidth = .045; g.beginPath(); g.arc(0, 0, .82, 0, 7); g.stroke(); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; line([[0, 0], [Math.cos(a) * .82, Math.sin(a) * .82]], '#7ab8ff', .02); dot(Math.cos(a) * .82, Math.sin(a) * .82, .09, .09, ['#ffd25a', '#6ff0c0', '#ff7a7a'][i % 3]); } g.restore(); line([[4.1, -.85], [3.6, .05]], '#c8c8e0', .05); line([[4.1, -.85], [4.6, .05]], '#c8c8e0', .05); glow(4.1, -.85, 1.6, 1.4, '#ff7ab855');
+      for (let i = 0; i < 9; i++) { const x = lx + i * .36; if (x > 2.9) break; box(x, -.75, .35, .22, i & 1 ? '#f2f2f2' : '#e0483e'); } box(lx, -.54, 3.1, .56, '#3a2c44'); glow(1.2, -.3, 1.8, .7, '#ffcf6a77');
+      tiles(p, ['#4a4560', '#514b68', '#443f58', '#57516f'], .01, 1, 1); for (let i = 0; i < 40; i++) dot(R() * 6, R() * rows, .05, .035, ['#ffd25a', '#ff7ab8', '#7ab8ff', '#6ff0c0'][i % 4], R() * 3); for (let i = 0; i < 12; i++) { const x = lx + i * .62; dot(x, -1.6 + Math.sin(i) * .08, .05, .06, ['#ffd25a', '#ff7a7a', '#6ff0c0'][i % 3]); glow(x, -1.6, .3, .3, '#ffd25a66'); }
+      glow(1.5, 1.4, 2.2, 1.6, '#ffb85a2e'); glow(4.8, 3.8, 2.2, 1.8, '#ff7ab826');
+    },
+  });
+}
 </script>
 <script>
 /* fx.js */
@@ -25102,7 +26087,7 @@ const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parse
 const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, hold: 800 }, { n: '瞬间', ms: 0, hold: 60 }];
 const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
 // RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
-const RULE = 67, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
+const RULE = 68, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
 
 // 这几个转盘接在上一个后面自己转，不用再点
 const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield', 'gain']);
@@ -25118,16 +26103,17 @@ const stale = j => !!j?.st?.rd && j.st.rd.v !== 3;
 const redo = () => { if (S.on && stale(S.base)) { S.base = S.hero && !S.hero.st ? S.hero : null; S.on = false; S.picks = []; } newChar.boon = S.on ? null : S.boon; newChar.wish = S.on ? '' : S.wish || ''; return now = replay(S.base, S.picks, S.on); };
 // 记下一步再重放。这一步要是走不通就撤掉，局面留在原处，后面的操作不会跟着堵死
 const advance = id => { S.picks.push(id); try { redo(); } catch (e) { S.picks.pop(); throw e; } };
-const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(k === KEY ? shelve(v) : v)); } catch {} };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(k === KEY ? tuck(v) : v)); } catch {} };
 // 读过的章节单独放一处，走到下一章才写一回，往后每点一下只写眼下这一章。放不下就照老样子整份存
 let shelf = '';
-function shelve(v) {
+// 这两个原来叫 shelve，和锻造收咒具的那个同名，把它盖掉了，做完一件咒具就卡死
+function tuck(v) {
   const B = v.base, H = B?.st?.ch; if (!H || H.length < 2) return v; const old = H.slice(0, -1), id = [v.id, old.length, hash(old.map(h => h.p.length + (h.p[h.p.length - 1]?.t || '')).join('|'))].join('.');
   if (id !== shelf) try { localStorage.setItem(KEY + '-ch', JSON.stringify({ id, ch: old })); shelf = id; } catch { shelf = ''; return v; }
   return { ...v, base: { ...B, st: { ...B.st, ch: H.slice(-1), chx: id } } };
 }
 // 读回来的时候拼上。对不上号的（比如另开了一个窗口）就把前面几章的字空着，别的都不受影响
-function unshelve(v) {
+function untuck(v) {
   const st = v?.base?.st; if (!st?.chx) return v; let X = null; try { X = JSON.parse(localStorage.getItem(KEY + '-ch')); } catch {}
   const old = X?.id === st.chx ? X.ch : st.path.slice(0, Math.max(0, st.i)).map(id => ({ id, date: NODES[id].date, n: NODES[id].n, p: [] })); if (X?.id === st.chx) shelf = X.id; st.ch = [...old, ...st.ch]; delete st.chx; return v;
 }
@@ -27384,6 +28370,7 @@ const naraPlaces={
 function naraPlace(c){
  const st=c?.st,id=st?.ev?.id;
  if(st?.sim)return Object.hasOwn(naraPlaces,c.battleScene)?c.battleScene:'';
+ if(st?.rd){const s=groundOf(c);return Object.hasOwn(naraPlaces,s)?s:'';}
  const chapter=st?.path?.[st.i];
  if(chapter==='edo2'&&['d8','d9','d10','d11','d13'].includes(id))return id;
  if(chapter==='edo3'&&['d14','d17','d18'].includes(id))return id;
@@ -27454,13 +28441,13 @@ function nightStreet(){
     road=document.createElement('canvas');road.id='night-street';road.setAttribute('aria-hidden','true');stage.prepend(road);
   }
   // 每处背景一个文件，在 src/scenes/ 里。没下完先画夜雨路口，到了马上换
-  const fq=now?.c?.st?.fight,rows=fq?.rows||6,mood=sceneMood(fq),scene=naraPlace(now?.c),gate=!!scene,draw=Parts.scenes[scene];
+  const fq=now?.c?.st?.fight,rows=fq?.rows||6,mood=sceneMood(fq),scene=naraPlace(now?.c),gate=!!scene,draw=Parts.scenes[scene],spot=fq?.qi&&PLACES[QI[fq.qi]?.scene]?QI[fq.qi].scene:!gate&&now?.c?.st?.rd?groundOf(now.c):'';
   if(gate&&!draw)Parts.place(scene)?.then(ok=>{if(ok&&arena)nightStreet()});
   stage.classList.toggle('long',rows>6);
   stage.classList.toggle('south-gate',gate);
   const w=stage.clientWidth,h=stage.clientHeight,d=Math.min(2,devicePixelRatio||1);
   const foot=innerWidth>=920?60:46;
-  const key=[w,h,d,foot,scene,!!draw,rows,mood].join();
+  const key=[w,h,d,foot,scene,!!draw,rows,mood,spot].join();
   if(!w||h<160||road.dataset.size===key)return;
   const extra=gate?Math.min(108,Math.max(40,Math.floor((h-330)*.30))):0;
   const {side,tall,left,top:baseTop}=boardRect(w,h-extra,foot,rows),top=baseTop+extra;
@@ -27471,7 +28458,7 @@ function nightStreet(){
   const g=road.getContext('2d'),sx=(side+3)/6,sy=sx;
   g.scale(d,d);
   if(draw){draw(g,w,h,left-1.5,top+21.5,side+3,foot===60?78:62,scene);return}
-  if(fq?.qi&&PLACES[QI[fq.qi]?.scene]){paintScene(g,w,h,left-1.5,top+21.5,side+3,tall+3,QI[fq.qi].scene,mood);return}
+  if(PLACES[spot]){paintScene(g,w,h,left-1.5,top+21.5,side+3,tall+3,spot,mood);return}
   g.fillStyle='#101b25';g.fillRect(0,0,w,h);
   g.save();g.translate(left-1.5,top+21.5);g.scale(sx,sy);
   let seed=371;
@@ -27752,7 +28739,7 @@ function lift(src, make) {
 function start(d) {
   const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   PAST = read(KEY + '-past') || [];
-  const mine = d?.v === 5 ? d : d?.picks ? null : unshelve(read(KEY)); if (mine) return open(mine);
+  const mine = d?.v === 5 ? d : d?.picks ? null : untuck(read(KEY)); if (mine) return open(mine);
   const v4 = d?.v === 4 ? d : d?.picks ? null : read(KEY4), past4 = read(KEY4 + '-past') || [];
   if (v4 && (v4.base || v4.picks?.length || past4.length)) return lift('old4.js', () => moveV4(v4, past4));
   const v3 = d?.v === 3 ? d : d?.picks ? null : read(KEY3), past3 = read(KEY3 + '-past') || [];

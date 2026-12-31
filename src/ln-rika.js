@@ -369,7 +369,7 @@ Object.assign(EV, {
       { id: 'mum', go: '在问号那儿填上乙骨忧太的爸爸妈妈', d: '第二天乙骨忧太的妈妈给他打电话，说昨天夜里梦见有个小姑娘来送请帖，送完站在门口不走，问阿姨能不能帮她梳个头。她说她梳了，醒过来梳子上缠着几根很黑的长头发。乙骨忧太握着电话，半天没有出声。', set: { yuta_ok: '+1' }, up: ['ctl', 1] },
       { id: 'back', go: '把自己的格子挪到最后一排', d: W => '半夜你的格子又回到了头一排，底下添了一行小字，不许逃。' + (W.side === 'curse' ? '你从来不穿鞋，早上起来两只脚上多了一双小红皮鞋，鞋带系在一起，系得死死的，你一步一步蹦着走了三天。' : '你的两只鞋鞋带系在了一起，系得死死的，拿剪子都剪不开，你光着脚去便利店买拖鞋，拖鞋刚拿到手里，也系在了一起。'), up: ['body', 1] },
     ] },
-  rika_mag: { of: 'rika', wake: 'rika_ward.bite rika_ward.marry', after: [8, 30], n: '全东京的婚礼杂志', w: 3, side: 'school free user zenin gojo kamo folk', if: W => W.rika === 'yuta' && ['school', 'run', 'abroad'].includes(W.yuta),
+  rika_mag: { of: 'rika', wake: 'rika_ward.bite rika_ward.marry', after: [8, 30], n: '全东京的婚礼杂志', w: 3, side: 'school free user zenin gojo kamo folk', if: W => W.rika === 'yuta' && ['school', 'run'].includes(W.yuta),
     d: '便利店的婚礼杂志一夜之间全没有了，全东京都没有了。乙骨忧太在枕头底下摸出来三十七本，每一本上新娘的脸都让人拿蜡笔涂掉，画成了同一个小女孩。他抱着那一摞来找你，问你，这个该怎么还。',
     pick: [
       { id: 'pay', go: '陪他一家一家去还钱', d: '你们还了一晚上的钱。走到第二十家，店员指指橱窗，橱窗里那件婚纱的裙摆上有一排小小的黑手印，从下往上，一直爬到了头纱。店员说奇怪，昨天还没有，可是挺好看的，今天有三个人要订这个花样。', set: { yuta_ok: '+1' }, up: ['ctl', 1] },

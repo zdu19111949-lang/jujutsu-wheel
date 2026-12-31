@@ -467,6 +467,7 @@ function goPlan(c, o) {
 const YIELD_NO = ['你练得很勤，可是没什么效果。', '折腾了这么久，还是原来的水平。', '道理你都明白，手上就是跟不上。', '这段时间没有练出什么名堂。'], YIELD_FLAT = ['可惜实力没有跟着涨上去。', '过后再试，和从前没有什么两样。', '热闹是热闹，本事没什么长进。'];
 // 一件事做完，还有时间就接着安排
 function spent(c, quiet) {
+  if (c.st.rd) return ownDone(c);
   const st = c.st; if (st.rest) quiet = 1; st.gain = null; st.fight = null; st.ev = null; if (st.ph === 'over') return; if (c.gut) c.gut--; if (!quiet && !st.molt && !st.shell && roam(c)) return;
   const nx = --st.days > 0 ? 'daily' : st.next || 'who'; if (!quiet && !st.hurt && bumps(c)) { st.resume = nx; st.ph = 'meet'; } else st.ph = nx;
 }
@@ -510,7 +511,7 @@ function pickList(c) {
 }
 const ASK = c => { const id = c.st.path[c.st.i], q = PICK[id] || PICK_OWN[id]; if (here(c) === NODES.geto && flagged(c, 'geto')) return '这个夏天你想做什么？'; return typeof q === 'string' ? q : q[c.st.side]; };
 function foeOf(c, id) {
-  let f = FOE[id];
+  let f = FOE[id]; if (c.st?.ev?.lift) f = { ...f, b: f.b + c.st.ev.lift };
   // 古代碰见的宿傩，还有冰里刚走出来的那个，都还没有跟五条悟打过
   if (id === 'sukunaW' && c.st?.rd?.day && c.st.rd.day < dayNo('2018-12-20')) f = { ...f, n: '宿傩', nm: '宿傩' };
   if (id === 'kenjaku' && !inGeto(c)) f = { ...f, b: 2.5, a: ['抬手压下重力，你整个人陷进了地板', '展开没有外壳的领域，四周的楼一起往下塌', '用上一具身体留下的术式，逼得你退到了墙角'] };
@@ -670,7 +671,7 @@ function lost(c) {
   if (f.kill === 0) meet(c, st.later); else holdGrudge(c, (f.foes.find(u => u.hp > 0) || f.foes[0]).id);
   if (st.ev.arc) { st.saga[st.ev.arc] = { k: 9, at: -9 }; note(c, '这件事就这么断了。'); }
   if (st.ev.pays && st.rel[st.ev.pays]) { st.rel[st.ev.pays].lv = 1; }
-  if (st.ev.rite && st.ev.rite !== 'mahoraga') { note(c, `${SK[st.ev.rite].n}钻回了影子里，下次还得从头打过。`); turn(c); st.fight = f; return; }
+  if (st.ev.rite && (st.ev.rite !== 'mahoraga' || st.rd)) { if (st.rd) st.hurt = 1; note(c, `${SK[st.ev.rite].n}钻回了影子里，下次还得从头打过。`); turn(c); st.fight = f; return; }
   // 开了窍就不用再转落败之后那一转
   const woke = awaken(c);
   if (woke && f.kill !== 0) note(c, '对手以为你已经断气了，转身走远。你撑着地站了起来。');

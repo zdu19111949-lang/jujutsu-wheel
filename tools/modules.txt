@@ -54,7 +54,10 @@ ln-folk.js 2
 ln-king.js 2
 ln-ken.js 2
 ln-loot.js 2
+ln-fights.js 2
 ln-old.js 2
+ln-spar.js 2
+ln-cull.js 2
 ln-nara.js 2
 ln-heian.js 2
 ln-sengoku.js 2
@@ -65,6 +68,7 @@ feats.js 2
 ln-feats.js 2
 realm.js 1
 scene.js 2
+places.js 2
 fx.js 1
 artfx.js 2
 ground.js 2

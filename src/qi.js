@@ -42,10 +42,10 @@ function qiDo(K, f, id, log) {
   if (o.spin) { const L = o.spin(f).filter(q => q.k > 0), b = L.reduce((a, q) => q.k > a.k ? q : a); const said = o.done(K, f, b.id, x, hits, e, cell); e.full = said ? 1 : 0; e.d = said || o.d; if (log) log.push({ ...e, s: mark(f) }); return apFinish(K, f, log, false); } { const said = o.run(K, f, cell, x, hits, e); e.full = said ? 1 : 0; e.d = said || o.d || ''; } if (log) log.push({ ...e, s: mark(f) }); return apFinish(K, f, log, false);
 }
 // 救下来的人赶不赶得到：第三轮、第五轮对手动手以前转一回
-function skyStake(K, f) { if (!f.sky || f.r < 3 || f.skyN > (f.r < 5 ? 0 : 1)) return null; const L = f.pals.filter(u => u.sky && u.off); if (!L.length) return null; return { t: '谁赶来了', n: '有人来了', d: '街那头传过来一阵脚步声', k: 'ward', L: slots([...L.map(u => ({ id: 'sky_' + u.id, n: u.nm, k: Math.min(4, Math.floor(9 / L.length)), t: 12 })), { id: 'sky_', n: '还没有人来', k: Math.max(3, 12 - L.length * Math.min(4, Math.floor(9 / L.length))), t: 4, rest: 1 }]) }; }
+function skyStake(K, f) { if (!f.sky || f.r < 3 || f.skyN > (f.r < 5 ? 0 : 1)) return null; const L = f.pals.filter(u => u.sky && u.off); if (!L.length) return null; return { t: '谁赶来了', n: '有人来了', mute: 1, d: '街那头传过来一阵脚步声', k: 'ward', L: slots([...L.map(u => ({ id: 'sky_' + u.id, n: u.nm, k: Math.min(4, Math.floor(9 / L.length)), t: 12 })), { id: 'sky_', n: '还没有人来', k: Math.max(3, 12 - L.length * Math.min(4, Math.floor(9 / L.length))), t: 4, rest: 1 }]) }; }
 function skyLand(K, f, got, log) {
   f.skyN = (f.skyN || 0) + 1; f.fate = ''; const id = got.slice(4), i = f.pals.findIndex(u => u.id === id && u.off); if (i < 0) { if (log) log.push({ by: '', k: 'note', n: '', t: 4, x: [], hits: [], pop: [], d: '脚步声从街口过去了，是一个跑着躲雪的人。', s: mark(f) }); return; }
-  const u = f.pals[i], no = taken(f), cell = [...adjacentTiles(f.cell), ...battleTiles.slice().reverse()].find(q => !no.has(q) && !rockAt(f, q)); u.off = 0; u.hp = u.keep ?? u.hpM; u.cell = cell ?? u.cell; if (log) log.push({ by: 'pal', i, n: '赶来了', d: COMING[id], k: 'ward', t: 12, x: [], hits: [], pop: [], s: mark(f) });
+  const u = f.pals[i], no = taken(f), cell = [...adjacentTiles(f.cell), ...battleTiles.slice().reverse()].find(q => !no.has(q) && !rockAt(f, q)); u.off = 0; u.hp = u.keep ?? u.hpM; u.cell = cell ?? u.cell; if (log) log.push({ by: 'pal', i, mute: 1, n: '赶来了', d: COMING[id].replace(/。$/, ''), k: 'ward', t: 12, x: [], hits: [], pop: [], s: mark(f) });
 }
 // 盘停了，照停下的那一格往下走
 function qiSpun(K, f, a, got, log) {

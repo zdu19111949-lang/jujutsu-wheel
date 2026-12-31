@@ -971,6 +971,8 @@ function newFight(c, id, e, crew = []) {
   const mates = e.kill === 0 ? [] : matesOf(c, e, ids), D = e.kill === 0 || e.solo ? [] : dollsOut(c), pals = [...mates.map(a => newPal(a, H, e.full)), ...D.map(d => newDoll(c, d, H))], crowd = mates.length + sum(D.map(d => .25 * clamp(worth(dollLv(c, d)) / worth(c.power), .1, 1))), thin = thinOf(ids.map(x => fpow(foeOf(c, x)))), foes = ids.map((_, i) => newFoe(c, ids, i, H, 1)), ease = soften(c), two = id === 'sukunaT'; if (two) second(c, e, foes, H, 1); if (ease) for (const u of foes) if (FOE[u.id].who === 'sukuna') { u.F -= .35 * ease; u.hpM = Math.round(u.hpM * (1 - .06 * ease)); if (!u.off) u.hp = u.hpM; }
   // 剧情里身边有厉害的人分担，对手落到你头上的那一份就轻：头一个数是出手轻多少，后一个数是血剩几成
   if (e.soft) { const u = foes[0]; u.F -= e.soft[0]; u.hpM = u.hp = Math.round(u.hpM * e.soft[1]); }
+  // 新宿决战：对面一个人扛一屋子人，多出一招，血也厚
+  if (e.more) foes[0].m += e.more; if (e.tough) for (const u of foes) u.hp = u.hpM = Math.round(u.hpM * e.tough);
   if (e.cut) { const u = foes[0]; u.F -= e.tire || 0; u.hp = Math.round(u.hpM * e.cut); u.ce = Math.round(u.ceM * (.35 + .65 * e.cut)); }
   const hpM = Math.round(bulk(c.power, S.body, S.out, S.cap, blendOf(c).mid) * H * MINE * (c.art?.id==="shadow"?.92:1)), ceM = Math.round(tank(S.cap) * (1 + sum(guardsOf(c).filter((g, i, L) => !g.wear || !L.some((x, j) => j < i && x.k === g.k)).map(g => g.ring || 0))));
   // 普通战斗由玩家开场。咒灵被多人围猎时，敌方只抢开局第一招。
@@ -2114,7 +2116,7 @@ function stake(K, f, s, log) {
   if (s === 'w') { const w = f.wild; if (!(w?.hp > 0) || !foesUp(f).length) return 0; const {t,o}=wildPlan(K,f); return wildBane(K, f, t, o) && wildHit(K, f, t, o) ? wait({ k: 'bane', on: t.me ? '你' : t.p !== undefined ? f.pals[t.p].nm : f.foes[t.i].nm }, raise({ by: 'wild' })) : 0; }
   if (s[0] === 'p') { const i = +s.slice(1), p = f.pals[i]; if (!palOk(f, i) || !p.learn || !foesUp(f).length) return 0; retarget(f); const o = palPick(K, f, p), L = o.n === EXOR && !palStride(f,p,aimAt(f),o)?.wait ? aims(K, f, o,p,palStride(f,p,aimAt(f),o)?.cell).filter(j => isFiend(f.foes[j].id) && !palStop(f, p, o, f.foes[j])) : []; return L.length ? wait({ k: 'bane', on: listOf(L.map(j => f.foes[j].nm)) }, raise({ by: 'pal', i })) : 0; }
   const [a, b] = s.slice(1).split('>'), i = +a, u = f.foes[i]; if (!(u.hp > 0)) return 0;
-  if (f.qi && qiOf(f).foe) { const z = skyStake(K, f) || qiOf(f).stake?.(K, f, i); return z ? wait({ k: 'qi', i, t: z.t, L: z.L, say: z.say }, { by: 'foe', i, n: z.n, d: z.d, k: z.k || 'hit', t: 12 }) : 0; }
+  if (f.qi && qiOf(f).foe) { const z = skyStake(K, f) || qiOf(f).stake?.(K, f, i); return z ? wait({ k: 'qi', i, t: z.t, L: z.L, say: z.say }, { by: 'foe', i, ...(z.mute ? { mute: 1 } : {}), n: z.n, d: z.d, k: z.k || 'hit', t: 12 }) : 0; }
   const {o,to,step}=enemyDecision(K,f,i,b),p=to==='w'?f.wild:f.pals[to];
   if (o.dom && f.dom) return wait({ k: 'clash', i }, { by: 'foe', i, n: o.n, d: o.d, k: 'dom', t: o.t }, i);
   if (o.n !== EXOR || approachPlan(f,u,p||f,o)?.wait) return 0; const zone=hostileArea(f,i,o,to,step), L = [...(zone.hit.includes(f) && !submerged(f) && K.curse && onMe(K, f, i, o) ? ['你'] : []), ...zone.hit.filter(q=>q!==f&&isFiend(q.id)).map(q => q.nm)];
