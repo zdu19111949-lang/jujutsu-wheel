@@ -289,12 +289,19 @@ function lmEnter(c, id) {
 }
 // 一路推到要去的那个现代节点。中间跳过去的节点，那几件大事也挨个有个结果
 function lmWalk(c, id) {
-  lmRun(c, LM.mod); const L = [], at = c.st.w.r.length; for (const n of LM.seq) { const N = LM.N[n]; if (N.a < LM.mod) continue; if (n === id) { lmRun(c, N.bg ? N.b + 1 : N.a); break; } lmRun(c, N.b + 1); lmBefore(c, n, L); }
-  const seen = new Set(c.st.path.slice(0, c.st.i)), M = lmMine(lmPast(c)), to = LM.N[id].a; if (c.st.w.r.length > at) for (const h of lmPast(c)) if (!h.run && h.t >= LM.mod && h.t < to && h.i && !seen.has(lmNodeOf(h.k))) { const K = LM.K[h.k], w = K.w[h.i]; if (!K.h && !w.h && !w.x && !h.by) L.push({ t: `${LM.S[h.t][2]}年，${lmSay(h)}`, v: (K.i ?? 1) * 2 + hash([c.st.seed, h.id].join()) % 100 / 60 + (M.has(h.id) ? 3 : 0), at: h.t, me: M.has(h.id) }); }
+  const from = lmOpen(c).t, told = new Set(c.st.heard || []); lmRun(c, LM.mod); const L = [], at = c.st.w.r.length; for (const n of LM.seq) { const N = LM.N[n]; if (N.a < LM.mod) continue; if (n === id) { lmRun(c, N.bg ? N.b + 1 : N.a); break; } lmRun(c, N.b + 1); lmBefore(c, n, L); }
+  const seen = new Set(c.st.path.slice(0, c.st.i)), M = lmMine(lmPast(c)), to = LM.N[id].a; if (c.st.w.r.length > at || !c.st.heard) for (const h of lmPast(c)) if (!h.run && h.t >= LM.mod && h.t < to && h.i && !seen.has(lmNodeOf(h.k)) && !told.has(h.id)) { const K = LM.K[h.k], w = K.w[h.i]; if (!K.h && !w.h && !w.x && !h.by) L.push({ t: `${LM.S[h.t][2]}年，${lmSay(h)}`, v: (K.i ?? 1) * 2 + hash([c.st.seed, h.id].join()) % 100 / 60 + (M.has(h.id) ? 3 : 0), at: h.t, me: M.has(h.id), id: h.id, old: h.t < from }); }
   lmTell(c, L);
 }
 function lmMiss(c, ids) { if (!webOn(c) || c.st.web.pre === 1) return; const L = []; for (const n of ids) lmBefore(c, n, L); lmTell(c, L); }
-const lmTell = (c, L) => { if (L.length) c.st.missed = L.sort((a, b) => b.v - a.v).slice(0, 3).sort((a, b) => a.at - b.at).map(x => [x.t, x.me ? 1 : 0]); };
+// 每件旧事只说一回。头一回说三件，往后有新的说新的，没听过的大事隔一阵提一件
+const HEARD = ['闲下来的时候，有人跟你说起从前的一件事。', '有件旧事，到这时候才传到你耳朵里。', '一桌人吃饭，有人提起了一件从前的事。', '你翻旧报纸的时候，看见了一件早就过去的事。', '有个上了年纪的人喝多了，跟你说起一件旧事。'];
+function lmTell(c, L) {
+  const st = c.st, by = (a, b) => b.v - a.v; if (!L.length) return; let T, h = '';
+  if (!st.heard) { T = L.sort(by).slice(0, 3); h = st.reborn ? '你睡着的那些年里，有几件事没有照原来的样子走。' : '在你之前的那几年里，有几件事没有照原来的样子走。'; }
+  else { const old = L.filter(x => x.old && x.v > 5).sort(by).slice(0, 1); T = [...L.filter(x => !x.old).sort(by).slice(0, 2), ...old]; if (old.length && T.length < 2) h = HEARD[hash([st.seed, old[0].id].join()) % HEARD.length]; }
+  if (!T.length) return; (st.heard ||= []).push(...T.map(x => x.id).filter(Boolean)); st.missed = [...(h ? [[h, 0]] : []), ...T.sort((a, b) => a.at - b.at).map(x => [x.t, x.me ? 1 : 0])];
+}
 // 世界走没走到现代
 const lmDone = c => c.st.w.t === '.' || lmOpen(c).t > LM.mod;
 const lmIntro = (c, id) => { if (!lmOn(c)) return ''; const s = lmOpen(c); if (LM.N[id] && !LM.N[id].bg) { for (const [L, t] of lmText(id).in) if (lmAll(s, L)) return t; return ''; } return lmRule(c, 'in', id + ':' + c.st.side)?.[1] || lmRule(c, 'in', id)?.[1] || ''; };
@@ -342,7 +349,7 @@ const lmAdd = (c, id) => { const L = lmOn(c) && lmDone(c) && LM.C.add?.[id]; if 
 const lmFate = c => { if (!lmOn(c) || !c.st.w.v || !lmDone(c) || !LM.C.fate) return []; const s = lmOpen(c); return Object.values(LM.C.fate).map(L => L.find(x => lmHas(c, s, x[0]))).filter(Boolean).map(x => x[1]); };
 // 走进现代的节点，看得见当年留下来的什么。先说你带出来的，最多两句
 function lmSaid(c, id) {
-  if (!lmOn(c) || !lmDone(c)) return; if (c.st.missed?.length) { note(c, c.st.reborn ? '你睡着的那些年里，有几件事没有照原来的样子走。' : '在你之前的那几年里，有几件事没有照原来的样子走。'); for (const [t, me] of c.st.missed) note(c, t, me ? 'web' : ''); } delete c.st.missed; if (!LM.C.say[id]) return; const s = lmOpen(c), M = lmMine(lmPast(c)), seen = new Set(), L = [];
+  if (!lmOn(c) || !lmDone(c)) return; for (const [t, me] of c.st.missed || []) note(c, t, me ? 'web' : ''); delete c.st.missed; if (!LM.C.say[id]) return; const s = lmOpen(c), M = lmMine(lmPast(c)), seen = new Set(), L = [];
   for (const [C, t, g] of LM.C.say[id]) { if (g && seen.has(g) || !lmHas(c, s, C)) continue; if (g) seen.add(g); const me = C.some(x => x[0] === '@' && x[1] === 'reborn' || x[0] !== '@' && lmHer(M, lmRef(s, x))); L.push({ t, v: (me ? 10 : 0) + hash([c.st.seed, t].join()) % 100 / 50, me }); }
   for (const x of L.sort((a, b) => b.v - a.v).slice(0, 2)) note(c, x.t, x.me ? 'web' : '');
 }

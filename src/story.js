@@ -501,7 +501,7 @@ function pickList(c) {
   // 只有这个世界才有的事排在最前面，最多两件，挤掉最平常的
   const mine = old.filter(e => fresh.has(e.id)).slice(0, 2), sorted = old.filter(e => !fresh.has(e.id)); if (!PICK[id] && !mine.length) return null;
   const L = [...mine, ...sorted.slice(0, 4 - mine.length)], calm = sorted.find(e => !e.foe && !e.own); if (calm && !L.includes(calm)) L.push(calm); else if (sorted[4 - mine.length]) L.push(sorted[4 - mine.length]);
-  return L.length > 1 ? all.filter(e => L.includes(e)).map(e => lazy({ ...e, s: '', go: e.go || GO[e.id] || e.n, where: mine.includes(e) ? '因果' : '' }, () => hint(c, e))) : null;
+  return L.length > 1 ? [...mine, ...all.filter(e => L.includes(e) && !mine.includes(e))].map(e => lazy({ ...e, s: '', go: e.go || GO[e.id] || e.n, where: mine.includes(e) ? '因果' : '' }, () => hint(c, e))) : null;
 }
 const ASK = c => { const id = c.st.path[c.st.i], q = PICK[id] || PICK_OWN[id]; if (here(c) === NODES.geto && flagged(c, 'geto')) return '这个夏天你想做什么？'; return typeof q === 'string' ? q : q[c.st.side]; };
 function foeOf(c, id) {
