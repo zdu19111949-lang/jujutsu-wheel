@@ -97,7 +97,7 @@ function compile() {
       if (l[0] === '~') { const m = l.match(/^~\s*(?:if:(\S+)\s+)?(.+)$/); if (!m) return bad('开头的话写法不对'); T[node].in.push([m[1] ? all(m[1]) : [], m[2]]); return; }
       if (l[0] === '#') {
         K = W.K[ix.K[l.match(/^#\s*(\w+)/)[1]]]; const N = W.N[node], sl = n => { const k = W.S.findIndex((s, q) => q >= N.a && q <= N.b && s[0] === n); if (k < 0) bad('没有这个时段 ' + n); return k; };
-        K.s = sl(K.sl); K.e = K.s; K.p = get('PL', K.pl); for (const x of K.o.split(/\s+/).filter(Boolean)) { if (x === 'hush') K.h = 1; else if (x.startsWith('until:')) K.e = sl(x.slice(6)); else if (x.startsWith('tell:')) K.r = x.slice(5); else if (x.startsWith('w:')) K.i = +x.slice(2); else bad('事件头多了 ' + x); }
+        K.s = sl(K.sl); K.e = K.s; K.p = get('PL', K.pl); for (const x of K.o.split(/\s+/).filter(Boolean)) { if (x === 'hush') K.h = 1; else if (x === 'side') K.z = 1; else if (x.startsWith('until:')) K.e = sl(x.slice(6)); else if (x.startsWith('tell:')) K.r = x.slice(5); else if (x.startsWith('w:')) K.i = +x.slice(2); else bad('事件头多了 ' + x); }
         T[node].s[K.id] = [K.t, {}, []]; on = ''; return;
       }
       if (l[0] === '=') {
@@ -137,7 +137,7 @@ function compile() {
   for (const k of setF) for (const t of ['P', 'G', 'Q', 'K', 'IT', 'IN', 'PL']) if (ix[t][k] !== undefined && t !== 'PL' && t !== 'IN' && t !== 'IT') err.push(`标记 ${k} 和别的东西重名`);
   for (const [k, w] of askF) if (!setF.has(k)) err.push(`${w} 没有任何事会留下 ${k}`);
   // 去掉只给人看的字段，把零散的空字段省掉
-  const K = W.K.map(k => ({ id: k.id, s: k.s, e: k.e, p: k.p, ...(k.h ? { h: 1 } : {}), ...(k.r ? { r: k.r } : {}), ...(k.i !== undefined ? { i: k.i } : {}), w: k.w.map(w => ({ k: w.k, v: w.v, ...(w.m?.length ? { m: w.m } : {}), ...(w.n?.length ? { n: w.n } : {}), ...(w.b?.length ? { b: w.b } : {}), ...(w.e?.length ? { e: w.e } : {}), ...(w.h ? { h: 1 } : {}), ...(w.z ? { z: 1 } : {}), ...(w.v <= 0 && !w.m?.length && !w.n?.length && !w.b?.length && !w.e?.length ? { x: 1 } : {}) })), a: k.a.map(a => Object.fromEntries(Object.entries(a).filter(([, v]) => !(Array.isArray(v) && !v.length)))) }));
+  const K = W.K.map(k => ({ id: k.id, s: k.s, e: k.e, p: k.p, ...(k.h ? { h: 1 } : {}), ...(k.z ? { z: 1 } : {}), ...(k.r ? { r: k.r } : {}), ...(k.i !== undefined ? { i: k.i } : {}), w: k.w.map(w => ({ k: w.k, v: w.v, ...(w.m?.length ? { m: w.m } : {}), ...(w.n?.length ? { n: w.n } : {}), ...(w.b?.length ? { b: w.b } : {}), ...(w.e?.length ? { e: w.e } : {}), ...(w.h ? { h: 1 } : {}), ...(w.z ? { z: 1 } : {}), ...(w.v <= 0 && !w.m?.length && !w.n?.length && !w.b?.length && !w.e?.length ? { x: 1 } : {}) })), a: k.a.map(a => Object.fromEntries(Object.entries(a).filter(([, v]) => !(Array.isArray(v) && !v.length)))) }));
   const rules = { v: 1, P: W.P, PL: W.PL, G: W.G, IT: W.IT, IN: W.IN.map(x => [x[0], x[1], x[2], x[3]]), Q: W.Q, F: W.F, S: W.S, N: W.N, FR: W.FR, X: W.X, C: W.C, K };
   return { rules, text: T, err };
 }

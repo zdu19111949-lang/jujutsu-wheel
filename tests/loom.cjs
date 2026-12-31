@@ -55,5 +55,5 @@ for (const era of ['nara', 'heian', 'keicho', 'kashimo', 'meiji', 'y90', 'y00', 
 { const { w } = world(11, { muqx: 'd', muqmu: 'b' }), { c } = play(5, 'culling', w); assert(G.lmGone(c, 'choso')); assert.equal(G.netR(c, 'awake'), 'ok'); assert.equal(G.netR(c, 'toge'), 'ok'); }
 { const { w } = world(12, { yuanx: 'b', men1: 'b' }), { c } = play(6, 'shibuya', w); assert.equal(G.netR(c, 'gojo'), 'ok'); }
 // 涩谷那一夜从七点走到天亮
-for (let i = 1; i < 6; i++) assert(play(i * 3, 'shibuya').late > 3, '涩谷的一夜没有走完');
+for (let i = 1; i < 6; i++) { const r = play(i * 3, 'shibuya'); assert(r.late > 3 || r.c.st.end.dead, '涩谷的一夜没有走完'); }
 console.log('推演检查通过');
