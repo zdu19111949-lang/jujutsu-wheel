@@ -121,7 +121,9 @@ test('直线贯穿不打侧面，扇形有方向，追踪最多三人，领域�
  const zone=n=>castArea(f,f,{n,base:1},u,units);
  assert.deepEqual(zone('穿血').hit.map(q=>q.cell),[14,15,17]);
  assert.deepEqual(zone('大水').hit.map(q=>q.cell),[14,15,20]);
- assert.equal(zone('火砾虫').hit.length,3);
+ // 追几个人看咒操：准一级起三个，弱特起四个
+ f.st={...f.st,ctl:7};assert.equal(zone('火砾虫').hit.length,3);
+ f.st={...f.st,ctl:9};assert.equal(zone('火砾虫').hit.length,4);
  assert.equal(castArea(f,f,{dom:1},u,units).hit.length,5);
  assert(!castArea(f,f,{n:'压顶'},units[1],units).legal);
 });

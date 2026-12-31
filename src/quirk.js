@@ -78,8 +78,8 @@ const lessAP = (f, n) => { f.apLoss = clamp((f.apLoss || 0) + n, -2, 3); };
 function quirkHit(K, f, s, t, v, o, x, pop, i) {
   if (!v || t.hp <= 0 || s.hp <= 0) return; const q = qk(s), d = DEED[o.n], hero = t === f, nm = hero ? '你' : t.nm, foe = f.foes.includes(s), n = quirkOf(s)?.[1];
   const heal = h => { h = Math.min(s.hpM - s.hp, Math.round(h * cureBuff(s))); if (h > 0) { s.hp += h; x.push(`${s.nm}回了${h}血`); } }, cry = () => pop.push([quirkEye(f, t), n]);
-  const rob = () => { if (hero) { lessAP(f, 1); x.push('你的1点行动点被偷走了，下一轮少1点'); } else if (!foe) { lessAP(f, -1); x.push('偷来1点行动点，下一轮给你用'); } }, pin = () => pinDown(f, t, x);
-  if (d === '推' || d === '拉') shiftCell(f, s, t, d === '推', x); if (d === '钉') pin(); if (d === '吸') heal(v * .3); if (d === '快' && !foe && !hero) { lessAP(f, -1); x.push('下一轮你多1点行动点'); } if (d === '偷' && !(q.steal && s.qs !== f.r)) rob();
+  const rob = () => { if (hero) { lessAP(f, 1); x.push('你的1点行动点被偷走了，下一轮少1点'); } else if (!foe) { lessAP(f, -1); x.push('偷来1点行动点，下一轮给你用'); } }, pin = () => pinDown(f, t, x), S = foeStats(s.jar || s.id) || evenStats(s.lv || s.F || 1);
+  if (d === '推' || d === '拉') shoveBy(f, s, t, d === '推', deedV(S, d, o.way), x); if (d === '钉') pinDown(f, t, x, deedV(S, d, o.way)); if (d === '吸') heal(v * (deedV(S, d, o.way) + .1)); if (d === '快' && !foe && !hero) { lessAP(f, -1); x.push('下一轮你多1点行动点'); } if (d === '偷' && !(q.steal && s.qs !== f.r)) rob();
   if (q.steal && s.qs !== f.r) { s.qs = f.r; rob(); cry(); }
   if (q.devour) { const id = Object.keys(t.bf || {}).find(id => AIL[id].good); if (id) { delete t.bf[id]; x.push(`${nm}身上的${AIL[id].n}被吃掉了`); cry(); heal(s.hpM * (foe ? .1 : .15)); } else { const b = setBuff(f, t, 'crack'); if (b) x.push(nm + b); } }
   if (q.drain) { const e = Math.min(t.ce || 0, Math.round((t.ceM || 0) * .06)); if (e) { t.ce -= e; if (!foe && f.ceM) f.ce = Math.min(f.ceM, f.ce + e); x.push(`${nm}被吸走了${e}咒力`); } heal(s.hpM * .04); }

@@ -167,7 +167,8 @@ function raise(c, id, n = 1) {
   const a = c.stats[k], b = n > 0 ? Math.min(a + n, MAX) : a > 1 ? Math.max(a + n, 1) : a;
   if (a === b) return '';
   c.stats[k] = b; c.st.ups[k] = (c.st.ups[k] || 0) + b - a;
-  return `${pre}${nameOf(k)}从${lvn(k, a)}${b > a ? '升到' : '掉到'}了${lvn(k, b)}`;
+  const more = b > a && typeof growNews === 'function' ? growNews(c, k, a, b) : '';
+  return `${pre}${nameOf(k)}从${lvn(k, a)}${b > a ? '升到' : '掉到'}了${lvn(k, b)}${more ? '，' + more : ''}`;
 }
 function apply(c, up) {
   const got = Object.keys(up || {}).map(k => raise(c, k, up[k])).filter(Boolean).map((t, i) => i ? t.replace(/^天与咒缚把练出来的/, '') : t);

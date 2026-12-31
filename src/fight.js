@@ -523,7 +523,7 @@ function apInfo(K, f, o) {
   const route=contactMove(o)?walkPath(f,f,aimAt(f)):[];
   const walk=route?.length||0;
   const moveFee=walk&&f.movedRound===f.r?1:0;
-  if (cost > 1 && linked(f, o)) cost--;
+  if (cost > 1 && linked(f, o)) cost = Math.max(1, cost - atStep(f.st, 'after', knackOf(o).after, 1));
   const full = cost, ready = f.apCharge?.id === o.id && f.apCharge.r === f.r;
   if (ready) cost = Math.max(1, cost - f.apCharge.paid);
   const charge = !walk && cost > 6 && cost > apLeft(f);
@@ -654,7 +654,7 @@ function apFinish(K,f,log,skip,count=true,front=[]){
 function apSpecial(K, f, o, log, a) {
   let d, recalled;
   if (o.pass) {
-    f.apCarry = Math.min(f.apBank === f.r ? 3 : 1, apLeft(f)); f.ap = 0;
+    f.apCarry = Math.min(f.apBank === f.r ? f.apBankN || 3 : 1, apLeft(f)); f.ap = 0;
     d = '结束行动，留下' + (f.apCarry > 1 ? CN[f.apCarry].replace('二', '两') : '一') + '点给下一轮';
   } else if (o.recall) {
     if(!f.chooseRecall)f.recallRound = f.r;
@@ -908,7 +908,7 @@ function takeStep(K,f,o,log){
 }
 
 function kit(c) {
-  c.st.fight.bodyTier=c.stats.body; if (hasJar(c)) c.st.fight.jar ||= { ...c.jar };
+  c.st.fight.bodyTier=c.stats.body; c.st.fight.st={body:c.stats.body,fight:c.stats.fight,out:c.stats.out,cap:c.stats.cap,ctl:c.stats.ctl,eff:c.stats.eff}; if (hasJar(c)) c.st.fight.jar ||= { ...c.jar };
   settleCells(c.st.fight);
   const f = c.st.fight, mine = myMoves(c), lv = rctLv(c), pk = {};
   return { mine, jar: hasJar(c) ? { g: c.grade, late: jarLate(c), max: jarMax(c.stats.ctl || 1), sim: !!c.st.sim } : null, film: (m => m[0] && m[1] ? { m0: m[0], m1: m[1] } : null)(['二十四帧', '冻结一秒'].map(n => mine.find(o => o.ar === 'frame' && o.n0 === n))), shadowRate:SWELL(c.stats.out||1)*thrift(c), stock: hasArt(c, 'shadow') ? fuseStock(c) : [], practice: c.apPractice || {}, on: { ...Object.fromEntries(fieldSteps(f).map(o=>[o.id,o])), ...Object.fromEntries(mine.map(o => [o.id, o])), apEnd: { id:'apEnd', pass:1, n:'结束行动' } }, fire: mine.find(o => o.fire)?.base || 0, boost: c.st.ev?.boost || 1, curse: c.kind.id === 'curse', zero: noCE(c), tune: tuneOf(c), cores: coresOf(c), sp: Math.max(value(c, 'rush', 1), c.art && !noCE(c) ? value(c, 'm0', 1) : 0), tr: c.trait?.id, volts: c.trait?.id === 'thunder' ? 1 : 0, bolt: c.trait?.id === 'thunder' ? Math.round(value(c, 'haunt', 5.5) * favorOf(c, 'ce')) : 0, revive: { soulbody: .4, spare: .5 }[c.trait?.id] || 0, ceGen: ({ bound: .3, core: .15 }[c.trait?.id] || 0) + tuneOf(c).ce, hpGen: c.trait?.id === 'fairy' ? .1 : 0, rika: c.trait?.id === 'haunt' ? value(c, 'haunt', 2.4) : 0, favor: favorMap(c), nimble: noCE(c) ? DODGE * frame(c) : 0, fixN: fixOf(lv), rt: lv ? c.rt : '', regen: lv ? regenOf(lv, c.rt) : 0, amber: hasArt(c, 'amber'), last: hasArt(c, 'amber') && !endless(c), blood: bleeds(c), makeCost: Math.round(9 * SWELL(blendOf(c).C) * thrift(c)), pow: c.power, dot: dotOf(c.power),
@@ -1048,11 +1048,24 @@ function castSpec(f,u,o){
   if(DEED[o.n0||o.n]==='预')return ['late',5,1];
   if(o.sweep)return ['pulse',1];
   if(contactMove(o))return ['melee',1];
-  return castPatterns[o.n0||o.n]||(o.wide?['burst',4,1]:['single',5]);
+  return widen(f,u,castPatterns[o.n0||o.n]||(o.wide?['burst',4,1]:['single',5]));
+}
+// 范围也跟着六维长：扇形、周身、贯穿看咒强，能追几个人看咒操，三乘三到了超特就是五乘五
+function widen(f,u,p){
+  const [k,r,b]=p,S=u===f||SK[u.id]?f.st:foeStats(u.jar||u.id);if(!S)return p;
+  const o=stepOf(S.out),c=stepOf(S.ctl);
+  return k==='fan'?[k,clamp(r-1+o,2,5)]:k==='pulse'?[k,clamp(r-1+o,1,3)]:k==='ray'?[k,clamp(r-1+o,3,5)]:k==='seek'?[k,r,Math.max(2,b-1+c)]:k==='burst'&&o>2?[k,r,2]:p;
+}
+const spanSay=([kind,r,b])=>({global:'全场',meteor:'下轮末 5×5',late:'下轮末 3×3',burst:r+'格内 · '+(b>1?'5×5':'3×3'),fan:'扇形 '+r+'格',ray:'贯穿 '+r+'格',pulse:'周身 '+r+'格',seek:r+'格内追踪'+b+'人',single:'单体 '+r+'格',melee:'近身'}[kind]);
+// 再往上一档，范围变成什么样
+function spanNext(f,o){
+  const now=spanSay(castSpec(f,f,o)),L=[];
+  for(const w of ['out','ctl'])for(let n=stepOf(f.st?.[w]);n<3;n++){const g={...f,st:{...f.st,[w]:STEPS[n]}},t=spanSay(castSpec(g,g,o));if(t!==now){L.push(WHICH[w]+'到'+TIER[STEPS[n]]+'打'+t);break}}
+  return L;
 }
 function castArea(f,u,o,target,units,origin=u.cell){
   const [kind,r,b]=castSpec(f,u,o),center=target.cell,gap=cellGap(origin,center);
-  const label={global:'全场',meteor:'下轮末 5×5',late:'下轮末 3×3',burst:r+'格内 · 3×3',fan:'扇形 '+r+'格',ray:'贯穿 '+r+'格',pulse:'周身 '+r+'格',seek:r+'格内追踪'+b+'人',single:'单体 '+r+'格',melee:'近身'}[kind];
+  const label=spanSay([kind,r,b]);
   const legal=kind==='melee'&&u.id!=='mahoraga'||gap<=r;
   let cells=[];
   if(legal){
@@ -1860,7 +1873,7 @@ function foeAct(K, f, i, to, log, fall) {
   const step=choice.step;
   if(K.forecast&&e)e.trace=forecastIntent(f,i,o,to,step);
 
-  for (const j in u.cd) if (u.cd[j]) u.cd[j]--; u.float=0;
+  for (const j in u.cd) if (u.cd[j]) u.cd[j]--; if(u.float)u.float--;
   if(step!=null){
     const from=u.cell;strideTo(f,u,step);
     if(o!==enemyWait)x.push(u.nm+'调整了位置');quirkWalk(K,f,u,from,cellGap(from,step),x);
@@ -2413,7 +2426,7 @@ function menu(c, K, f) {
     if(contactMove(o))tip.push(ap.walk?'近身攻击，自动接近'+ap.walk+'格'+(ap.moveFee?'，已含再移动1点':''):'近身攻击');
     if(o.pull||o.n0==='苍')tip.push('向自己拉近一格，近身或受阻时不移动');
     if(o.n0==='赫')tip.push('击退一格，边缘或受阻时不移动');
-    if(DEED[o.n0||o.n])tip.push(DEED_SAY[DEED[o.n0||o.n]]);if(o.slam)tip.push('没有地方退就多砸三成');if(o.over)tip.push('把贴身的人扔到你身后那一格');if(o.behind)tip.push('打完落在对手身后那一格');if(o.feed)tip.push('对手'+feeds[o.feed][0]+'的时候重三成半');if(o.quirk0)tip.push(o.quirk0);tip.push(...knackSay(o));
+    const trick=[],next=[];if(DEED[o.n0||o.n]){const [a,b]=deedSay(DEED[o.n0||o.n],f.st,o.way);trick.push(a);if(b)next.push(b)}if(o.slam)trick.push('没有地方退就多砸三成');if(o.over)trick.push('把贴身的人扔到你身后那一格');if(o.behind)trick.push('打完落在对手身后那一格');if(o.feed)trick.push('对手'+feeds[o.feed][0]+'的时候重三成半');if(o.quirk0)tip.push(o.quirk0);trick.push(...knackSay(o, f.st));if(knackOf(o))next.push(...growNext(f.st,knackOf(o)));if(o.base&&!o.dom)next.push(...spanNext(f,o));
     if (ap.charge) tip.push('本轮蓄力，下轮补足点数再点同一招。受到单次25%最大生命伤害或改用其他耗点招式会中断');
     if(SK[o.join])tip.push('每轮维持'+(inDen(f,'shadow')?0:shadowFee(K,{id:o.join,hun:o.join==='k_dog'&&(K.hun||f.hun)})*summonCount(K,f,o))+'咒力，嵌合暗翳庭内免费');
     if (o.recall) tip.push('每轮可收回一种式神，再次召唤仍需支付咒力和行动点');
@@ -2421,7 +2434,7 @@ function menu(c, K, f) {
       const hit = i ? power1(K, f, { ...o, base: Math.round(o.base * m) }, u, n) : raw;
       return Math.min(hit, top) + Math.min(boltOf(K, f, o, Math.min(hit, top)), topOf(u));
     });
-    L.push({ ap, knack: knackTag(K, f, o, u), zone:o.base?area.cells:[],range:o.base?area.label:"",count:n,summon:summonCount(K,f,o), chantBlue:o.n0==='苍', risk: o.wild && !wallUp(f) ? 1 : 0, fuseAsk: o.fuseAsk, ask: o.uzu ? 'uzu' : o.jarOut ? 'out' : o.film ? 'film' : '', id: o.id, way: wayNow(f, o), n: o.n, t: o.t, w: 1, val: Math.min(raw, top) + Math.min(boltOf(K, f, o, Math.min(raw, top)), topOf(u)), cost, off, tip: tip.join('，'), up, k: o.k, held: o.hold && f.hold ? 1 : 0, tie: !off && tied(f, o) ? 1 : 0, lvl: o.lvl, domainPower: o.dom ? (o.inv === 1.2 ? 1.5 : o.inv ? 2 : 1) : 0, s: nick(o.n), g: groupOf(o), all, one: !!o.base && !all, pay: off || !q ? '' : q.life ? '命' : q.make ? '造血' : '袋', tag: off ? '' : tagOf(K, f, o, ch), volt: ch && u.volt < VOLT ? `电荷+${Math.min(ch, VOLT - u.volt)}${full ? '，电麻' : ''}` : '' });
+    L.push({ ap, knack: knackTag(K, f, o, u), trick: trick.join('，'), next: next.join('，'), zone:o.base?area.cells:[],range:o.base?area.label:"",count:n,summon:summonCount(K,f,o), chantBlue:o.n0==='苍', risk: o.wild && !wallUp(f) ? 1 : 0, fuseAsk: o.fuseAsk, ask: o.uzu ? 'uzu' : o.jarOut ? 'out' : o.film ? 'film' : '', id: o.id, way: wayNow(f, o), n: o.n, t: o.t, w: 1, val: Math.min(raw, top) + Math.min(boltOf(K, f, o, Math.min(raw, top)), topOf(u)), cost, off, tip: tip.join('，'), up, k: o.k, held: o.hold && f.hold ? 1 : 0, tie: !off && tied(f, o) ? 1 : 0, lvl: o.lvl, domainPower: o.dom ? (o.inv === 1.2 ? 1.5 : o.inv ? 2 : 1) : 0, s: nick(o.n), g: groupOf(o), all, one: !!o.base && !all, pay: off || !q ? '' : q.life ? '命' : q.make ? '造血' : '袋', tag: off ? '' : tagOf(K, f, o, ch), volt: ch && u.volt < VOLT ? `电荷+${Math.min(ch, VOLT - u.volt)}${full ? '，电麻' : ''}` : '' });
   }
   L.push(...fieldSteps(f));
   L.push(...petOrders(K,f));

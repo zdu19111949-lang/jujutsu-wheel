@@ -38,10 +38,16 @@ deeds('钉', '早绳 足络 式神牵制 落帐 抓踝 缠手 毒触手 赤缚 �
 deeds('吸', '咒之种子 供花 虫潮 撕咬 噬魂');
 deeds('快', '加快节奏 闪身 叠加加速 急转');
 deeds('预', '数三声');
-const DEED_SAY = { 推: '顶开一格，背后有人或者到了边上就顶不动', 拉: '拽近一格', 钉: '钉在原地，下一轮走不了路，同一个人隔三轮才能再钉一回', 吸: '打掉的血有两成补给自己', 偷: '偷来1点行动点，下一轮用', 快: '下一轮多1点行动点', 预: '先在他脚下划出红圈，下一轮结束才落下来，比平常重一半，他走出去就落空' };
+// 顶多远、拽多近、多久能再钉一回、吸几成，也按六维分四档。拿身子打的招看体质和体术，靠咒力的看咒强和咒操
+const DEED_UP = { 推: ['out', [1, 1, 2, 3]], 拉: ['ctl', [1, 1, 2, 3]], 钉: ['ctl', [4, 3, 3, 2]], 吸: ['eff', [.15, .2, .3, .4]] }, deedBy = (d, way) => { const w = DEED_UP[d][0]; return way === 'body' ? { out: 'body', ctl: 'fight', eff: 'body' }[w] : w; };
+const deedV = (S, d, way) => DEED_UP[d][1][S ? stepOf(S[deedBy(d, way)]) : 1];
+const deedSay = (d, S, way) => { const say = v => ({ 推: () => `顶开${two(v)}格，背后有人或者到了边上就顶不动`, 拉: () => `拽近${two(v)}格`, 钉: () => `钉在原地，下一轮走不了路，同一个人隔${two(v)}轮才能再钉一回`, 吸: () => `打掉的血有${breakOf(v)}补给自己` })[d]?.() || DEED_SAY[d]; if (!DEED_UP[d]) return [DEED_SAY[d], '']; const v = deedV(S, d, way), t = stepOf(S?.[deedBy(d, way)]); let n = t + 1; while (n < 4 && DEED_UP[d][1][n] === v) n++; return [say(v), n < 4 ? `${WHICH[deedBy(d, way)]}到${TIER[STEPS[n - 1]]}${{ 推: x => `顶开${two(x)}格`, 拉: x => `拽近${two(x)}格`, 钉: x => `隔${two(x)}轮就能再钉`, 吸: x => `补${breakOf(x)}` }[d](DEED_UP[d][1][n])}` : '']; };
+const DEED_SAY = { 偷: '偷来1点行动点，下一轮用', 快: '下一轮多1点行动点', 预: '先在他脚下划出红圈，下一轮结束才落下来，比平常重一半，他走出去就落空' };
 Object.assign(DEED_TIP, { 快: '下轮多1行动点' });
+// 一口气顶开或者拽近好几格，只写一句到了哪儿
+function shoveBy(f, a, u, push, n, x) { if (n < 2) return shiftCell(f, a, u, push, x); const t = [], was = u.cell; for (let i = 0; i < n; i++) shiftCell(f, a, u, push, t); if (u.cell !== was) x.push(`${u === f ? '你' : u.nm}被${push ? '震退' : '拽'}到了${push ? cellGap(a.cell, u.cell) + '格外' : '跟前'}`, ...t.filter(s => !/被击退|被拉近/.test(s))); }
 // 钉过一回，隔三轮才能再钉
-const pinDown = (f, t, x) => { if ((t.pinAt ?? -9) > f.r - 3) return false; t.pinAt = f.r; t.pinUntil = Math.max(t.pinUntil || 0, f.r + 1); x.push(`${t === f ? '你' : t.nm}被钉在了原地，下一轮走不了路`); return true; };
+const pinDown = (f, t, x, gap = 3) => { if ((t.pinAt ?? -9) > f.r - gap) return false; t.pinAt = f.r; t.pinUntil = Math.max(t.pinUntil || 0, f.r + 1); x.push(`${t === f ? '你' : t.nm}被钉在了原地，下一轮走不了路`); return true; };
 // 从头顶蹬过去：落在你身后跟他对着的那一格，占着就算了
 function tossOver(f, u, x) {
   const n = boardSize, X = 2 * (f.cell % n) - u.cell % n, Y = 2 * Math.floor(f.cell / n) - Math.floor(u.cell / n), to = Y * n + X; if (cellGap(f.cell, u.cell) > 1 || X < 0 || Y < 0 || X >= n || Y >= n || busyCells(f).has(to)) return;
@@ -54,10 +60,10 @@ function slipBehind(f, u, x) {
 }
 // 你打中以后
 function deedMine(K, f, o, H, x) {
-  const d = DEED[o.n0 || o.n]; let got = 0; if (d === '快') { if (f.robR !== f.r) { f.robR = f.r; lessAP(f, -1); x.push('脚下快了起来，下一轮多1点行动点'); } }
+  const d = DEED[o.n0 || o.n], V = DEED_UP[d] ? deedV(f.st, d, o.way) : 0; let got = 0; if (d === '快') { if (f.robR !== f.r) { f.robR = f.r; lessAP(f, -1); x.push('脚下快了起来，下一轮多1点行动点'); } }
   for (const h of H) {
     const u = f.foes[h.i]; if (!h.v || h.stop || !u || u.hp <= 0) continue; const at = u.cell;
-    if (d === '推' || d === '拉') shiftCell(f, f, u, d === '推', x); if (o.over) tossOver(f, u, x); if (o.behind) slipBehind(f, u, x); if (d === '钉') pinDown(f, u, x); if (d === '吸') got += h.v * .2;
+    if (d === '推' || d === '拉') shoveBy(f, f, u, d === '推', V, x); if (o.over) tossOver(f, u, x); if (o.behind) slipBehind(f, u, x); if (d === '钉') pinDown(f, u, x, V); if (d === '吸') got += h.v * V;
     if (o.slam && u.cell === at) { const e = hurtFoe(u, Math.round(h.v * .3)); if (e) { h.chase = (h.chase || 0) + e; x.push(`没有地方退，${u.nm}砸在了硬处，又掉了${e}血`); } }
   }
   if (got) { const h = Math.min(f.hpM - f.hp, Math.round(got * cureBuff(f))); if (h > 0) { f.hp += h; x.push(`你补回来${h}血`); } }
