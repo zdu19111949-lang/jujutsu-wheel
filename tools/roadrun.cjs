@@ -1,6 +1,6 @@
 // 新剧情空跑：随便点，报每件事碰到几局、有没有卡住、哪里缺字、哪种结果没有人反应
 // node tools/roadrun.cjs 40 [show] [best] [plasma|finger|…]
-const L=require('./load.cjs'),S=require('./simhero.cjs'),fs=require('fs');const g=L((process.env.DUMMY?fs.readFileSync(process.env.DUMMY,'utf8'):'')+`;({FOE,WHO,QI,LNS,EV,PLOT,WISH,WORDS,mindInit,revive,snap,startStory,storyNext,finish,seek,lone,hash,rdOf,wOf,rdFront,dayStr,groundOf})`);
+const L=require('./load.cjs'),S=require('./simhero.cjs'),fs=require('fs');const g=L((process.env.DUMMY?fs.readFileSync(process.env.DUMMY,'utf8'):'')+`;({FOE,WHO,QI,LNS,EV,PLOT,WISH,WORDS,mindInit,revive,snap,startStory,storyNext,finish,seek,lone,hash,rdOf,wOf,rdFront,dayStr,groundOf,renew})`);
 module.exports={g,S};
 function play(seed,o={}){
   const kind=o.kind||['sorcerer','human','curse','sorcerer'][seed%4],h=S.hero(seed,o.era||'plasma',kind),c=g.revive(JSON.parse(JSON.stringify(h)));c.road=1;delete c.web;g.startStory(c);let s=g.storyNext(c),n=0,ft=0,r=(seed*7919)%2147483647;const R=()=>(r=r*16807%2147483647)/2147483647,log=[],seen={},big={};
