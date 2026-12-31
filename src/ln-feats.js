@@ -56,7 +56,18 @@
     { id: 'rich', n: '小有积蓄', d: '手里攒了十五份赏钱', ok: W => (W.gold || 0) > 14 },
     { id: 'every', n: '一个都不少', d: '那些叫得出名字的人，到最后一个都没有死', ok: (W, R, c, E) => !lost(W) && good(E) },
     { id: 'alone', n: '名单上全是灰的', d: '叫得出名字的人死了十个以上，你还活着', ok: (W, R, c, E) => lost(W) > 9 && good(E) },
+    /* 从古代过来 */
+    { id: 'o_ken', n: '等一下，后来呢', d: '还在古代，羂索就让你一脚踩死了', ok: W => !!W.oldken },
+    { id: 'o_pact', n: '草鞋还合脚', d: '在古代画了押，2018 年醒过来，活着走出了新宿决战', ok: (W, R, c, E) => W.via === 'pact' && good(E) },
+    { id: 'o_live', n: '你活得挺久啊', d: '从古代一年一年活到了新宿决战以后', ok: (W, R, c, E) => W.via === 'live' && good(E) },
+    { id: 'o_heir', n: '祖上传下来的箱子', d: '接着祖宗那辈子往下走，活着走出了新宿决战', ok: (W, R, c, E) => W.via === 'heir' && good(E) },
+    { id: 'o_skin', n: '借出去的身子', d: '羂索穿着你从前那副身子坐电车，你把它抢了回来', ok: W => W.skin === 'back' },
+    { id: 'o_spear', n: '灯又亮了', d: '短矛在你家放了一千多年，甚尔没有拿到手', ok: (W, R) => R.past.includes('na_spear.me') && W.spear !== 'toji' },
+    { id: 'o_naga', n: '山川异域', d: '长屋王跟着你家过了一千多年', ok: done('na_eye.me') },
+    { id: 'o_ship', n: '从后门走了', d: '本能寺着火那天，信长坐船去了西边', ok: done('se_honno.ship') },
     /* 困难才有 */
+    hard({ id: 'h_old', n: '活了两辈子', d: '困难，从古代开局，活着走出了新宿决战', ok: (W, R, c, E) => !!W.old && good(E) }),
+    hard({ id: 'h_oken', n: '后来没有了', d: '困难，还在古代，羂索就让你一脚踩死了', ok: W => !!W.oldken }),
     hard({ id: 'h_any', n: '看手势就够了', d: '困难，活着走出新宿决战', ok: (W, R, c, E) => good(E) }),
     hard({ id: 'h_king', n: '那个位子', d: '困难，一个人站在新宿大路口，站到了最后', ok: done('xm_king.stand') }),
     hard({ id: 'h_suk', n: '四只手都放下了', d: '困难，打赢了宿傩', ok: done('xm_sukuna.book', 'xm_sukuna.head', 'xm_sukuna.hold', 'xm_sukuna.yback', 'xm_sukuna.mback') }),

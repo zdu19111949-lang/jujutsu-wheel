@@ -1403,7 +1403,7 @@ function big(top, text, tier, low) { const [a, b, i] = $('grade').children; a.te
 const eraWord = c => { const W = c.st?.rd?.w; return W?.old && OLD[W.old] ? OLD[W.old].n + { pact: '睡到2018年', heir: '，后人', live: '活到现在' }[W.via] : c.era.n; };
 // 年一半，几月几日一半。古代的年头只有三位数
 const dayHalf = t => { const i = t.indexOf('年') + 1; return [t.slice(0, i), t.slice(i).trim()]; };
-function roadDay() { const D = S.on && now.c?.st?.rd?.day; if (!D) return; const [d, b] = $('when').children, [y, m] = dayHalf(dayCN(D, 1)); d.textContent = y; b.textContent = m; }
+function roadDay() { const c = now.c, D = S.on && c?.road ? c.st?.rd?.day : null, [d, b] = $('when').children; if (D === null) return; if (!D) { d.textContent = c.era.date; b.textContent = c.era.n; return; } const [y, m] = dayHalf(dayCN(D, 1)); d.textContent = y; b.textContent = m; }
 // 每个时间节点的天色和天际线
 function place() {
   const st = now.c.st, id = st && st.i >= 0 ? st.path[st.i] : now.c.era ? pathOf(now.c.era.id)[0] : '', n = Parts.whole() ? NODES[id] : null, g = $('stage');
