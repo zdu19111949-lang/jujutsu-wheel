@@ -30,7 +30,7 @@
     { id: 'knock2', n: '他敲门只敲两下', d: '夏油杰的尸首烧得干干净净，谁也没穿上', ok: done('ken_morgue.ash', 'ken_dig.ash') },
     { id: 'river', n: '先迈哪只脚', d: '与幸吉从水坝下走了出来', ok: done('mecha.live') },
     { id: 'worst', n: '最烂的片子', d: '吉野顺平活过了九月', ok: done('kawasaki.mom', 'kawasaki.boy') },
-    { id: 'box', n: '不是这个尾音', d: '10 月 31 日，五条悟没让那个盒子关住', ok: done('shibuya.kick', 'shibuya.see', 'shibuya_b.kick', 'shibuya_b.see', 'shibuya_g.mute') },
+    { id: 'box', n: '不是这个尾音', d: '10 月 31 日，五条悟没被狱门疆关住', ok: done('shibuya.kick', 'shibuya.see', 'shibuya_b.kick', 'shibuya_b.see', 'shibuya_g.mute') },
     { id: 'triple', n: '三倍加班费', d: '涩谷打过了，七海建人还活着', ok: W => W.shibuya === 'done' && W.nanami !== 'dead' },
     { id: 'hammer', n: '替我拿一下', d: '涩谷打过了，钉崎野蔷薇还站着', ok: W => W.shibuya === 'done' && W.nobara === 'live' },
     { id: 'button', n: '没缝完的那只', d: '夜蛾正道没死在那天', ok: done('yaga.save') },
