@@ -58,7 +58,7 @@ function roadStart(c) {
 const AFAR = { yuji: ['plain'], yuta: ['home'], gojo: ['gone'], tsumiki: ['yorozu'] };
 // 走上某一枝：说场面，记后果，再看接着干什么。big 是大盘刚停下的那一格，它的后果 plotDone 已经记过了
 function rdStep(c, n, big) {
-  const R = rdOf(c), W = wOf(c); rdSay(c, n.d); if (!big) { if (n.set) { const s = setOf_(W, n.set); if (Object.keys(s).some(k => k in W0 && W[k] !== s[k])) W.far++; worldSet(W, n.set, R.day); } worldLie(W, n.lie); worldKnow(W, n.know); n.f?.(W, c); } if (n.tell) worldTell(W, n.tell); if (n.days) R.extra += n.days; if (n.up) rdGain(c, n.up); rdLoot(c, n); if (n.hurt) c.st.hurt = 1; if (n.heal) c.st.hurt = 0; if (n.wake === 1 && RD_ANY.wake) R.q.push('~wake');
+  const R = rdOf(c), W = wOf(c); rdSay(c, n.d); if (!big) { if (n.set) { const s = setOf_(W, n.set); if (Object.keys(s).some(k => k in W0 && W[k] !== s[k])) W.far++; worldSet(W, n.set, R.day); } worldLie(W, n.lie); worldKnow(W, n.know); n.f?.(W, c); } if (n.tell) worldTell(W, n.tell); if (n.days) R.extra += n.days; if (n.up) rdWin(c, n.up); rdLoot(c, n); if (n.hurt) c.st.hurt = 1; if (n.heal) c.st.hurt = 0; if (n.wake === 1 && RD_ANY.wake) R.q.push('~wake');
   if (n.end) return rdEnd(c, n.end);
   if (n.out && typeof n.out === 'string') return rdLand(c, n.out);
   if (n.fight) { R.ph = 'fought'; const e0 = txt(n.fight, c), e = { ...e0, ally: (e0.ally || []).filter(id => id && !W.dead[id] && !['dead', 'sealed', 'sukuna', 'down', 'none'].includes(W[id]) && !AFAR[id]?.includes(W[id])) }; if (PLOT[R.big]?.last && R.at[0][0] === '@' && !e.solo) {
@@ -84,8 +84,22 @@ function rdLoot(c, n) {
   if (!n.gear) return; const G = rollGear(c, ...[n.gear].flat()), drop = g => { c.gear.splice(c.gear.indexOf(g), 1); note(c, `你把${g.n}留在了家里。`); }; sortGear(c);
   const same = onBody(G) ? c.gear.filter(g => g.k === G.k) : []; if (same.length > 1) drop(same[same.length - 1]); if (c.gear.length > GEAR_MAX) drop(c.gear[c.gear.length - 1]);
 }
+// 够分量的长进转一张盘定：涨哪一样，多涨一级还是差一口气，还是当场悟出一招。名气不转，当场就记。零碎的一级直接涨
+const FAME_UP = (c, loud) => { if (!loud) return; wOf(c).fame += loud; note(c, loud > 1 ? '这件事很多人都在传，你的名气大了不少。' : '这件事传了出去，你的名气大了一点。', 'up'); };
+function rdWin(c, [stats, n, loud]) { if (n < 2 && !loud) return rdGain(c, [stats, n]); (rdOf(c).gain ||= []).push([stats, n, loud ? 1 : 0]); FAME_UP(c, loud); }
+const ALL6 = ['body', 'out', 'ctl', 'cap', 'eff', 'fight'], winOf = (c, stats) => { const L = (stats === '*' ? ALL6 : stats.split(' ')).filter(k => canUp(c, k)); return L.length ? L : ['body', 'fight'].filter(k => canUp(c, k)); };
+// 有人看见的事盘上没有白忙的那一格；天赋高的开窍那一格宽一格
+function gainList(c, [stats, n, loud]) {
+  const S = winOf(c, stats), more = 1 + (c.stats.gift > 7 ? 1 : 0), less = loud ? 0 : 2, art = highList(c).length ? 1 : 0, each = Math.max(1, Math.floor((12 - more - less - art) / S.length)), t = [5, 7, 8, 9, 10][Math.min(4, n)];
+  return slots([...S.map(k => ({ id: 's' + k, n: nameOf(k), val: '+' + n, k: each, t })), { id: 'more', n: '开了窍', k: more, t: 13, white: 1 }, ...(art ? [{ id: 'art', n: '悟出一招', k: 1, t: 12, white: 1 }] : []), ...(less ? [{ id: 'less', n: '差一口气', k: less, t: 3 }] : [])]);
+}
+function gainTake(c, [stats, n], id) {
+  const S = winOf(c, stats), one = S[Math.floor(tick(c, 'win', R0(c)) * S.length)]; if (id[0] === 's') return apply(c, { [id.slice(1)]: n });
+  if (id === 'less') return apply(c, { [one]: Math.max(1, n - 1) }); if (id === 'more') { note(c, '你忽然想通了一件事，浑身上下都轻了。', 'up'); return apply(c, Object.fromEntries(S.slice(0, 3).map(k => [k, k === S[0] ? n + 1 : n > 1 ? n - 1 : 1]))); }
+  const q = highList(c)[0]; if (q) { learn(c, q.id); note(c, `你当场悟出了一招，学会了${q.n}。`, 'up'); } apply(c, { [one]: n });
+}
 // 本事怎么涨：没人知道的事涨一级，有人说出去的涨两到三级，名气跟着涨
-function rdGain(c, [stats, n, loud]) { const W = wOf(c), L = (stats === '*' ? ['body', 'out', 'ctl', 'cap', 'eff', 'fight'] : stats.split(' ')).filter(k => canUp(c, k)); if (L.length) apply(c, { [L[Math.floor(tick(c, 'up', R0(c)) * L.length)]]: n }); if (loud) { W.fame += loud; note(c, loud > 1 ? '这件事很多人都在传，你的名气大了不少。' : '这件事传了出去，你的名气大了一点。', 'up'); } }
+function rdGain(c, [stats, n, loud]) { const L = (stats === '*' ? ['body', 'out', 'ctl', 'cap', 'eff', 'fight'] : stats.split(' ')).filter(k => canUp(c, k)); if (L.length) apply(c, { [L[Math.floor(tick(c, 'up', R0(c)) * L.length)]]: n }); FAME_UP(c, loud); }
 const R0 = c => rdOf(c).at.join() + c.st.ch[c.st.ch.length - 1].p.length;
 
 /* ---------- 你救下来的人 ---------- */
@@ -128,8 +142,11 @@ function rdGo(c) {
 const rdNews = (c, t) => { if (c.st.ch.length) for (const x of [txt(t, c)].flat().filter(Boolean)) note(c, `${dayCN(rdOf(c).day)}，${x}`); };
 function rdAway(c, p) { const R = rdOf(c), W = wOf(c), { o, of } = plotDone(W, p, outOf(p, W, null).id, R.day, null); if (o.far) rdNews(c, o.far); rdAfter(c, p, o, of); }
 const sideOk = (c, e) => !e.side || e.side.split(' ').includes(wOf(c).side);
+// 不够十二格就挨个添，谁都不独占
+const even12 = L => { for (let i = 0, n = sum(L.map(o => o.k)); n < 12; i++, n++) L[i % L.length].k++; return L; };
 // 空着的日子里有几件能干的就摆几件。找上门的不摆，直接来
 const evFits = (c, e) => { const R = rdOf(c), W = wOf(c); return !R.seen[e.id] && !e.wake && (!e.win || dayNo(e.win[0]) <= R.day && R.day <= dayNo(e.win[1])) && sideOk(c, e) && (!e.if || e.if(W, c)); };
+const DAILY_N = { hunt: '祓咒灵', train: '练功', ask: '打听', road: '出门', see: '看人', sleep: '养伤', shop: '买咒具' };
 const DAILY6 = [['~hunt', '接一单祓除咒灵的活'], ['~train', '找个地方练功'], ['~ask', '找人打听'], ['~road', '出门走一趟'], ['~see', '去看一个熟人']];
 // 普通人不去祓咒灵，咒灵去抢地盘
 const DAILY_AS = { folk: { '~hunt': 0, '~train': '去练练身体' }, curse: { '~hunt': '去抢别的咒灵的地盘', '~train': '找个没人的地方长长本事', '~see': '去找一只认得的咒灵' } }, dailyGo = (c, id) => id === '~sleep' ? '躺下来养伤' : id === '~shop' ? '拿攒下的赏钱去买件咒具' : DAILY_AS[wOf(c).side]?.[id] ?? DAILY6.find(x => x[0] === id)[1];
@@ -138,7 +155,10 @@ function rdOffer(c, gap) {
   if (call && R.called !== R.n - 1 && tick(c, 'call') < .5) { R.called = R.n; return rdBegin(c, call); }
   const L = [], lines = new Set, top = 1 + Math.floor(tick(c, 'many') * 3); for (const e of all.filter(e => !e.call).sort((a, b) => v(b) - v(a))) { if (L.length >= top) break; if (e.of && lines.has(e.of)) continue; if (e.of) lines.add(e.of); L.push(e.id); }
   const D = DAILY6.map(x => x[0]).filter(id => dailyGo(c, id)), d = Math.floor(tick(c, 'daily') * D.length); if (st.hurt) L.push('~sleep'); if ((W.gold || 0) > 3 && W.side !== 'curse' && L.length < 4) L.push('~shop'); L.push(D[d]); if (L.length < 3) L.push(D[(d + 2) % D.length]);
-  R.deal = L.slice(0, 5); R.big = ''; R.ph = 'pick';
+  // 一回自己挑，一回转到什么是什么。转的那一回多摆两件
+  if ((R.flip = R.flip ? 0 : 1)) { R.deal = L.slice(0, 5); R.ph = 'pick'; }
+  else { for (const e of all.filter(e => !e.call && !L.includes(e.id)).sort((a, b) => v(b) - v(a)).slice(0, 2)) L.unshift(e.id); R.deal = L.slice(0, 7); R.ph = 'deal'; }
+  R.big = '';
 }
 function rdBegin(c, e) { const R = rdOf(c); R.seen[e.id] = 1; R.big = ''; rdPage(c, e.n); R.at = [e.id]; rdStep(c, e); }
 // 12 月 24 日。条件够的里头最大的当主场，第二大的打到一半撞进来
@@ -156,12 +176,14 @@ function roadEnter(c) {
 // 这一局跟原作不一样的地方：结果改了的，压根没有发生的。玩家没有听说过的（quiet）不列
 const roadDiff = c => { const W = wOf(c); return Object.values(PLOT).filter(p => p.book && !p.last && !p.quiet).flatMap(p => { const d = W.done[p.id]; return d === 'book' ? [] : [d ? `${p.n}：${p.out.find(o => o.id === d)?.n || '变了样'}` : `${p.n}：没有发生`]; }); };
 // 收场：名字、说法、颜色，都由决战那张大盘的格子给
-function rdEnd(c, E) { const R = rdOf(c); R.ended = 1; c.st.ph = 'road'; if (!c.st.ch.length) rdPage(c, '新宿决战'); finale(c, txt(E.n, c) || '天亮了', txt(E.d, c) || '', txt(E.t, c) ?? 8, E.dead ? 1 : 0); }
+function rdEnd(c, E) { const R = rdOf(c); R.ended = 1; for (const g of R.gain || []) rdGain(c, [g[0], g[1]]); R.gain = []; c.st.ph = 'road'; if (!c.st.ch.length) rdPage(c, '新宿决战'); finale(c, txt(E.n, c) || '天亮了', txt(E.d, c) || '', txt(E.t, c) ?? 8, E.dead ? 1 : 0); }
 const RD_HARD = [{ id: 'n', n: '正常', go: '正常', h: '有辅助：对手下一步画出来，能替你出招，一盘棋能倒回三次', t: 6, w: 1 }, { id: 'h', n: '困难', go: '困难', h: '没有辅助：只看得见对手的手势，走错了不能倒回，队友倒下就是死了', t: 11, w: 1 }, { id: 'x', n: '地狱', go: '地狱', h: '还没有做好', off: '还没有做好', t: 13, w: 0 }];
 function roadNext(c) {
   mindInit(); const st = c.st, R = rdOf(c), W = wOf(c);
   const spin = (t, L, go, x = {}) => ({ key: 'rd', fix: 1, title: t, btn: x.btn || '转', ms: .95, ask: L.map(o => o.note).filter(Boolean).join('，') + (L.some(o => o.note) ? '。' : ''), ...(x.chain ? { chain: 420 } : {}), list: L.map(o => ({ id: o.id, n: o.n, s: o.s || o.n, t: o.t ?? 7, w: o.k, k: o.k, white: o.white || o.odd || 0, bad: o.bad || 0 })), put: o => go(o.id) });
   const choose = (q, P, go) => ({ key: 'ev', head: '', title: '怎么办', btn: '怎么办', ms: .7, ask: '', askPick: q, list: P, pick: P, put: go }), dress = (o, i) => { const s = o.n || txt(o.go, c).slice(0, 7); return { ...o, n: s, s, go: txt(o.go, c), h: txt(o.h, c) || '', t: o.t || [6, 11, 8, 5, 9][i % 5], w: 1 }; };
+  const dayGo = id => { const e = EV[id], x = Math.max(1, Math.round((e?.days ?? 1) * since(PACE, R.day) * (.8 + .4 * tick(c, 'days', id)))); if (e) rdBegin(c, e); else { R.at = [id]; R.big = ''; rdPage(c, DAILY_N[id.slice(1)]); rdStep(c, rdRoot(c, id)); } R.pass = x; };
+  if (R.gain?.length) return { ...spin('长进在哪儿', gainList(c, R.gain[0]), id => gainTake(c, R.gain.shift(), id), { btn: '长进在哪儿' }), key: 'gain', chain: 1100, ms: .8, list: gainList(c, R.gain[0]).map(o => ({ ...o, w: o.k, s: o.n })) };
   const stop = (n, go) => ({ key: 'hold', pause: 1, title: n, btn: n, ask: '', list: [{ id: 'ok', n, w: 1, k: 1, t: 6 }], put: go });
   for (let guard = 0; guard < 60; guard++) switch (R.ph) {
     case 'hard': return { key: 'ev', must: 1, head: '难度', title: '选难度', btn: '选难度', ms: .7, ask: '', askPick: '难度差在打架上。选哪一档？', list: RD_HARD.filter(o => !o.off), pick: RD_HARD, put: o => {
@@ -171,7 +193,8 @@ function roadNext(c) {
     case 'gone': R.ph = 'go'; rdGo(c); if (st.end) return null; if (st.ph !== 'road') return storyNext(c); break;
     case 'hold': return stop('往下走', () => { R.ph = 'gone'; st.fight = null; });
     case 'door': { const p = PLOT[R.big], P = [{ id: 'go', go: p.door.go || '过去看看', n: '过去' }, { id: 'no', go: p.door.no || '不去', n: '不去' }].map(dress); return choose(txt(p.door.q, c) || '你去不去？', P, o => { if (o.id === 'go') { R.pre = st.ch.pop().p; st.path.pop(); st.i--; R.t = p.n; st.ph = 'turn'; } else { st.ch[st.ch.length - 1].n = p.n; rdAway(c, p); R.big = ''; R.ph = 'go'; } }); }
-    case 'pick': { const P = R.deal.map(id => EV[id] ? { id, n: EV[id].n, go: EV[id].go, h: EV[id].h } : { id, n: { hunt: '祓咒灵', train: '练功', ask: '打听', road: '出门', see: '看人', sleep: '养伤', shop: '买咒具' }[id.slice(1)], go: dailyGo(c, id), ...(id === '~shop' ? { h: `手里攒了${W.gold > 10 ? W.gold : CN[W.gold]}份赏钱` } : {}) }).map(dress); return { ...choose('你想干什么？', P, o => { const e = EV[o.id], x = Math.max(1, Math.round((e?.days ?? 1) * since(PACE, R.day) * (.8 + .4 * tick(c, 'days', o.id)))); if (e) rdBegin(c, e); else { R.at = [o.id]; R.big = ''; rdPage(c, o.n); rdStep(c, rdRoot(c, o.id)); } R.pass = x; }), title: '先干什么', btn: '先干什么', head: '这阵子' }; }
+    case 'deal': return { ...spin('这阵子碰上什么', even12(R.deal.map((id, i) => ({ id, n: EV[id]?.n || DAILY_N[id.slice(1)], k: EV[id] && (EV[id].w || 1) > 1.4 ? 2 : 1, t: EV[id] ? [6, 11, 8, 9, 5, 10, 7][i % 7] : 4 }))), id => dayGo(id), { btn: '碰上什么', chain: 1 }), key: 'deal', chain: 500, ask: '这几天空着，转到什么就去干什么。' };
+    case 'pick': { const P = R.deal.map(id => EV[id] ? { id, n: EV[id].n, go: EV[id].go, h: EV[id].h } : { id, n: DAILY_N[id.slice(1)], go: dailyGo(c, id), ...(id === '~shop' ? { h: `手里攒了${W.gold > 10 ? W.gold : CN[W.gold]}份赏钱` } : {}) }).map(dress); return { ...choose('你想干什么？', P, o => dayGo(o.id)), title: '先干什么', btn: '先干什么', head: '这阵子' }; }
     case 'pan': { const n = rdNode(c), p = PLOT[R.big]; if (n.pan === 'out') return spin(txt(p.t, c) || p.n, rdSize(c, p.out), id => rdLand(c, id), { btn: '转大盘' }); const own = typeof n.pan === 'string' ? n : { ...n.pan, mod: n.mod || n.pan.mod }, x = panOf(c, own); if (n.pan.L) x.L = R.pan ? rdSize(c, x.L) : slots(x.L); return spin(x.t, x.L, id => { R.at.push(id); rdStep(c, rdNode(c)); if (R.ph === 'next' && typeof n.pan === 'string') rdUsual(c, n.pan, id, n); }, { chain: !st.say.length }); }
     case 'ask': { const n = rdNode(c), L = n.pick.filter(o => !o.if || o.if(W, c)).map(dress); return choose(txt(n.q, c) || '你怎么办？', L, o => { if (R.ken && o.way) kenHabit(R.ken, o.way); R.at.push(o.id); rdStep(c, rdNode(c)); }); }
     // 打完一场。决战打完头一场，第二大的那条线撞进来，办完再接着走

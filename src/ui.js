@@ -18,10 +18,10 @@ const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parse
 const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, hold: 800 }, { n: '瞬间', ms: 0, hold: 60 }];
 const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
 // RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
-const RULE = 66, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
+const RULE = 67, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
 
 // 这几个转盘接在上一个后面自己转，不用再点
-const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield']);
+const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield', 'gain']);
 
 // base 是上一个存档点，每进一个时间节点存一次；picks 是那之后的结果；hero 是刚抽完属性的样子，重走剧情从这里开始
 let S = { v: 5, base: null, hero: null, id: 0, picks: [], on: false, auto: false, spd: 0 }, PAST = [];
@@ -250,7 +250,7 @@ function press() {
   if (now.step?.key === 'bout') return phase === 'ready' ? spin() : bout();
   if (!now.step) return ending(true);
   if (now.step.card) return card();
-  if (now.step.pause) { advance('ok'); keep(); last = ''; chained = false; return show(); }
+  if (now.step.pause) { advance('ok'); keep(); last = ''; chained = false; show(); if (now.step?.chain && phase === 'ready') timer = setTimeout(press, S.auto ? 60 : now.step.chain); return; }
   if (now.step.key === 'act') { const f = now.c.st.fight; $('pick').className = ''; return phase === 'done' && last !== 'act' && f.log.length ? perform(f.s0, f.log) : offer(); }
   const ask = now.step.pick && !S.auto;
   if (phase === 'ready') return ask ? offer() : spin();
@@ -2157,9 +2157,9 @@ function ending(fresh) {
   $('combo').innerHTML = (bl.length ? `<h2>开局天赋</h2><p>${fated(c) ? '无下限和十种影法术直接到手，天赋全开' : bl.join('、')}</p>` : '') + (c.combos.length ? '<h2>联动</h2>' + c.combos.map(x => `<p><b>${esc(x.n)}</b>${esc(x.d)}</p>`).join('') : '');
   if (fresh && !calm.matches && (st ? st.end.t : c.grade) >= 10) burst(st ? st.end.t : c.grade);
 }
-// 新剧情的结局页：各条线走到了哪一步，拿到什么成就，要不要放进纪念堂
+// 新剧情的结局页：各条线走到了哪一步，拿到什么成就，这一局要不要存下来
 function hallEnd(c) {
-  const R = c.st.rd, box = $('deeds'), L = rdFront(c, 11), F = R.fed ? [] : featNew(c); R.fed = 1;
+  const R = c.st.rd, box = $('deeds'), L = rdFront(c, 12).filter(id => id !== 'day'), F = R.fed ? [] : featNew(c); R.fed = 1;
   let h = `<h2>这一局有谁在动</h2><ul class="lines">${L.map(id => `<li><span>${esc(LNS[id].n)}</span><s><i style="width:${R.ln[id] * 20}%"></i></s></li>`).join('') || '<li>谁都没有动</li>'}</ul>`;
   const D = roadDiff(c); h += `<h2>跟原作不一样的地方</h2>${D.length ? `<ul>${D.slice(0, 12).map(x => `<li>${esc(x)}</li>`).join('')}${D.length > 12 ? `<li>还有${D.length - 12}处</li>` : ''}</ul>` : '<p>一处都没有，原作里的事一件不差地发生了一遍。</p>'}`;
   if (F.length) h += `<h2>新成就</h2><ul>${F.map(f => `<li><b>${esc(f.n)}</b>，${esc(f.d)}</li>`).join('')}</ul>`;

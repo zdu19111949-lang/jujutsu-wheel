@@ -4,7 +4,7 @@
   const NAMED = ['riko', 'gojo', 'geto', 'haibara', 'shoko', 'yaga', 'nanami', 'utahime', 'meimei', 'yuki', 'yuta', 'maki', 'mai', 'toge', 'panda', 'megumi', 'tsumiki', 'yuji', 'nobara', 'mecha', 'junpei', 'naobito', 'choso', 'higuruma', 'takaba'], lost = W => NAMED.filter(k => W.dead[k]).length, good = E => E && !E.dead && (E.t ?? 8) > 5;
   FEATS.push(
     /* 新宿决战 */
-    { id: 'eve', n: '平安夜', d: '每一条线都让你拦下了，那天新宿谁都没有来，大家出来吃了顿饭', ok: done('xm_none.late', 'xm_none.call') },
+    { id: 'eve', n: '圣诞夜', d: '每一条线都让你拦下了，那天新宿谁都没有来，大家出来吃了顿饭', ok: done('xm_none.late', 'xm_none.call') },
     { id: 'megumi', n: '几点了', d: '新宿决战，把伏黑惠从宿傩手里叫了回来', ok: done('xm_sukuna.book') },
     { id: 'meal', n: '有糖没有', d: '宿傩吃完你做的饭，自己走了', ok: done('xm_sukuna.fed') },
     { id: 'tenant', n: '房客', d: '宿傩拿走了你的身子，你又拿了回来', ok: done('xm_sukuna.mback') },
@@ -17,7 +17,7 @@
     { id: 'light', n: '红绿灯底下', d: '大家怕出来的那一只缩成了小孩那么大，住了下来', ok: done('xm_fear.small') },
     { id: 'fifty', n: '人活五十年', d: '第六天魔王在新宿跳完了那支舞', ok: done('xm_nobu.dance') },
     { id: 'throne', n: '站着的那个', d: '一个人站在新宿大路口，把来找你的人全打倒了', ok: done('xm_king.stand') },
-    { id: 'suguru', n: '第二回平安夜', d: '第二次百鬼夜行，夏油杰自己把黑球放下了', ok: done('xm_geto.drop') },
+    { id: 'suguru', n: '第二回圣诞夜', d: '第二次百鬼夜行，夏油杰自己把黑球放下了', ok: done('xm_geto.drop') },
     { id: 'satoru', n: '他把手放下了', d: '新宿决战对面是五条悟，他听见了那句话', ok: done('xm_gojo.stop') },
     { id: 'door', n: '纸门后头', d: '新宿决战，把总监部那扇纸门拉到了底', ok: done('xm_gov.door') },
     { id: 'four', n: '四个空杯子', d: '漏瑚他们四个占新宿的那一场，你打赢了', ok: done('xm_jogo.beat', 'xm_jogo.talk') },
@@ -40,7 +40,7 @@
     { id: 'early', n: '不想知道后来', d: '没有等到新宿决战，羂索就死了', ok: (W, R) => W.ken === 'dead' && !R.past.some(k => /^xm_/.test(k) && k.endsWith('.dead')) },
     { id: 'keys', n: '一格一格敞着', d: '五条悟带着你满日本找，打中了', ok: done('ken_chase.hit') },
     { id: 'tale5', n: '后来呢', d: '一局里给天元讲过五回故事', ok: W => (W.tale || 0) > 4 },
-    { id: 'red', n: '红皮鞋', d: '没有等到平安夜，里香就走了', ok: (W, R) => W.rika === 'gone' && !R.past.includes('parade.book') && !R.past.some(k => k.startsWith('xm_rika')) },
+    { id: 'red', n: '红皮鞋', d: '没有等到圣诞夜，里香就走了', ok: (W, R) => W.rika === 'gone' && !R.past.includes('parade.book') && !R.past.some(k => k.startsWith('xm_rika')) },
     { id: 'pole', n: '绳子不够长', d: '巡夜的人绑狗卷棘那天，你也站了过去', ok: done('folk_watch.pole') },
     { id: 'pine', n: '长出来一棵松树', d: '第六天魔王还没有走到新宿，就让你钉了回去', ok: done('nobu_castle.hold', 'nobu_hachi.hold') },
     /* 你是谁，怎么过来的 */
