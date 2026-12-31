@@ -9,7 +9,7 @@ const unwoken = (c, id) => webOn(c) && netOut(c, id) || id === 'kenjaku' && noBr
 // 这个节点里有人正在别处打仗，喊不来也托不了。事件里写好了和你一起上的不算。涩谷那晚五条悟先被拖在地下五层，后来进了狱门疆，没被封住才腾得出手
 const tiedUp = (c, id) => { const at = c.st.path[c.st.i]; return at === 'shinjuku' ? ['gojo', 'sukuna', 'kashimo'].includes(id) : at === 'shibuya' && id === 'gojo' && !flagged(c, 'gojofree') && !lifeOk(c, 'gojo'); };
 const orderOf = id => MODERN.indexOf(id === 'november' ? 'culling' : id);
-// 羂索眼下用的是不是夏油杰的身体：要等平安夜过去，夏油杰又真的死在了那一晚
+// 羂索眼下用的是不是夏油杰的身体：要等圣诞夜过去，夏油杰又真的死在了那一晚
 const inGeto = c => webOn(c) && netRec(c, 'geto18')?.r === 'no' || !flagged(c, 'geto') && !flagged(c, 'getobody') && orderOf(c.st.path[c.st.i]) > MODERN.indexOf('parade');
 // 羂索没有戏了。还没走到死灭回游的话，那个节点换成另外一个十一月，五条悟也不会被封印
 function brainGone(c, how) {
@@ -91,7 +91,7 @@ function retold(c, id) {
   const st = c.st, s = st.side, B = noBrain(c), host = flagged(c, 'host') ? '你' : '虎杖悠仁';
   if (webOn(c)) { const t = netTold(c, id); if (t) return t; }
   if (id === 'yuta' && saveG(c) && s === 'B') return '高专收了一个背着特级过咒怨灵的学生，悬赏单第二天就挂了出来，价钱高得没有人敢信。';
-  if (id === 'parade' && saveG(c)) return '夏油杰没有叛逃，这一年的平安夜却还是没能安静下来。盘星教剩下的人把多年囤积的咒灵一口气放进了新宿和京都。';
+  if (id === 'parade' && saveG(c)) return '夏油杰没有叛逃，这一年的圣诞夜却还是没能安静下来。盘星教剩下的人把多年囤积的咒灵一口气放进了新宿和京都。';
   if (id === 'november') return s === 'A' ? (st.brain === 'dead' ? '羂索已经死了，死灭回游没有发生。' : '羂索没有等到他要的身体，死灭回游没有发生。') + NODES.november.in.A : '';
   if (id === 'train' && st.calm && s !== 'C') return s === 'A' ? `里梅半夜搬空了忌库，把手指凑齐了。两面宿傩借${host}的身体醒过来一分钟，把最后一根手指塞进伏黑惠嘴里，换上了他的身体。五条悟和他约好12月24日在新宿决一死战。` : `里梅把手指凑齐了。两面宿傩借${host}的身体醒过来一分钟，换到了伏黑惠身上，又和五条悟约好12月24日在新宿决一死战。`;
   if (id === 'train' && flagged(c, 'gojofree') && s === 'A') return '五条悟没有被封印，宿傩却已经换上了伏黑惠的身体。双方约好12月24日在新宿决一死战，剩下的人只有一个月可以变强。';

@@ -132,7 +132,7 @@ function simResult(){
  $('score').innerHTML='<strong>'+(st.won?'胜利':'败北')+'</strong>第 '+Math.min(f.r,endOf(f))+' 轮　·　剩余生命 '+Math.max(0,f.hp)+' / '+f.hpM+'<br><br><button id="configure">调整阵容</button>';
  $('configure').onclick=simLobby;$('launch').textContent='原阵容再战';
 }
-const sceneNames={"home":"高专的电线杆和五重塔","nara1":"寺里日夜烧着烟","nara2":"大佛殿和还没拆脚手架的大佛","heian1":"城门和路边的牛车","heian2":"飞驒的山和山门","heian3":"神殿和篝火","edo1":"竹栅栏、旗子和天守阁","edo2":"海湾、松岛和帆船","edo3":"江户的町屋、火见橹和拱桥","meiji1":"洋楼、煤气灯和人力车","meiji2":"工厂的烟囱和蒸汽火车","pact":"坟地和枯树","birth":"五条家的门墙和远处的铁塔","plasma":"冲绳的海边","geto":"山里的旧村落","yuta":"小学的校舍和一棵樱花","parade":"平安夜的新宿和京都","finger":"塌了半面墙的高中和百叶箱","mahito":"电影院和河上的桥","event":"高专后山的林子和校舍","bridge":"八十八桥","shibuya":"109大楼、信号灯和高架电车","culling":"倒掉的楼和罩下来的结界","train":"没人的街和停着的电车","shinjuku":"被一刀斜着切开的高楼","modulo1":"停在头顶的船","modulo2":"山谷里比山还高的背影","modulo3":"断掉的高架和海面"};
+const sceneNames={"home":"高专的电线杆和五重塔","nara1":"寺里日夜烧着烟","nara2":"大佛殿和还没拆脚手架的大佛","heian1":"城门和路边的牛车","heian2":"飞驒的山和山门","heian3":"神殿和篝火","edo1":"竹栅栏、旗子和天守阁","edo2":"海湾、松岛和帆船","edo3":"江户的町屋、火见橹和拱桥","meiji1":"洋楼、煤气灯和人力车","meiji2":"工厂的烟囱和蒸汽火车","pact":"坟地和枯树","birth":"五条家的门墙和远处的铁塔","plasma":"冲绳的海边","geto":"山里的旧村落","yuta":"小学的校舍和一棵樱花","parade":"圣诞夜的新宿和京都","finger":"塌了半面墙的高中和百叶箱","mahito":"电影院和河上的桥","event":"高专后山的林子和校舍","bridge":"八十八桥","shibuya":"109大楼、信号灯和高架电车","culling":"倒掉的楼和罩下来的结界","train":"没人的街和停着的电车","shinjuku":"被一刀斜着切开的高楼","modulo1":"停在头顶的船","modulo2":"山谷里比山还高的背影","modulo3":"断掉的高架和海面"};
 const sceneRoute=$('sceneRoute');
 for(const era of ERAS)sceneRoute.add(new Option(era.n,era.id));
 function drawSceneBook(){

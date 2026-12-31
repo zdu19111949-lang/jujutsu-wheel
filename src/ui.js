@@ -2672,7 +2672,7 @@ function past(tab = 'save') {
   const L = openRuns(), H = PAST.filter(r => !r.p && !r.b && !playing(r)), D = PAST.filter(r => r.b).sort((a, b) => (b.at || b.id) - (a.at || a.id)), got = featList(), n = Object.keys(got).filter(k => FEATS.some(f => f.id === k)).length;
   $('past-b').innerHTML = tab === 'save' ? (L.map(open).join('') || '<p>还没有打到一半的局。剧情每走一步都会自动记下来，关掉网页再打开，还能接着打。</p>') + (H.length ? `<h3>抽好了还没开始的角色</h3>${H.map(drawn).join('')}` : '')
     : tab === 'done' ? D.map(done).join('') || '<p>打完一局会记在这里。</p>'
-    : `<h3>一共${FEATS.length}个，拿到了${n}个</h3><ul class="feats">${FEATS.map(f => `<li class="${got[f.id] ? 'got' : ''}${f.hard ? ' hard' : ''}"><b>${esc(f.n)}</b><small>${got[f.id] ? esc(f.d) + '，' + got[f.id] : f.hard ? '困难难度' : '还没有拿到'}</small></li>`).join('')}</ul>`;
+    : `<h3>一共${FEATS.length}个，拿到了${n}个</h3><p>手机竖着拿的时候，拿到一个，开始界面的楼上就亮一扇窗。</p><ul class="feats">${FEATS.map(f => `<li class="${got[f.id] ? 'got' : ''}${f.hard ? ' hard' : ''}"><b>${esc(f.n)}</b><small>${got[f.id] ? esc(f.d) + '，' + got[f.id] : f.hard ? '困难难度' : '还没有拿到'}</small></li>`).join('')}</ul>`;
   if (!$('past').open) { $('past').showModal(); $('past').scrollTop = 0; }
 }
 function sheet(c) {
@@ -2769,13 +2769,27 @@ const ro = new ResizeObserver(() => { const w = $('stage').clientWidth * 1e4 + $
 // 手上有打到一半的局，头一档就是继续；挑哪一档，大按钮就写哪一档的事。转盘拨到哪一格也算挑了哪一档
 const pending = () => S.on ? !now.c.st?.end : !!now.c.log?.length;
 // 离最后那一天还有多久
-const daysLeft = c => { const d = c.st?.rd?.day, n = d ? dayNo('2018-12-24') - d : 0; return n > 730 ? `离新宿决战还有${Math.round(n / 365.25)}年` : n > 0 ? `离新宿决战还有${n}天` : ''; };
+const daysLeft = c => { const d = c.st?.rd?.day, n = d ? dayNo('2018-12-24') - d : 0; return n > 730 ? `还有${Math.round(n / 365.25)}年` : n > 0 ? `还有${n}天` : ''; };
+// 故事停在哪一句。打架的流水账跳过去，太短的往前多带一句，引号要成对
+function lastLine(c) {
+  const A = c.st?.ch || [], n = (s, q) => s.split(q).length;
+  for (let i = A.length - 1; i >= 0 && i > A.length - 4; i--) for (let j = A[i].p.length - 1; j >= 0; j--) {
+    const t = A[i].p[j].t || ''; if (!t || /\d+血|^第.{1,3}轮|行动点|^这一次的对手/.test(t)) continue;
+    const S = t.match(/[^。！？]+[。！？]*[”’]?/g) || [t]; let s = S.pop(); while (S.length && ((S[S.length - 1] + s).length < 42 || n(s, '“') < n(s, '”'))) s = S.pop() + s; return s;
+  }
+  return '';
+}
+// 街上的大屏幕写什么，楼上亮几扇窗。拿到一个成就亮一扇，新亮的那几扇会闪几下
+function street() {
+  const c = now.c, left = pending() && S.on ? daysLeft(c) : ''; let n = 0, old = 0; try { n = Object.keys(JSON.parse(localStorage.getItem('jujutsu-feats')) || {}).length; old = +localStorage.getItem('jujutsu-lit') || 0; if (n !== old) localStorage.setItem('jujutsu-lit', n); } catch {}
+  Gate.street(left ? '离新宿决战' : '12月24日', left || '新宿决战', n, Math.min(n, old));
+}
 let LV = 0;
 function pickLevel(l) {
   LV = l; const on = pending(), run = l === 'go', o = LEVELS[l], b = $('start-go'), c = now.c;
   for (const x of $('start-lv').children) x.setAttribute('aria-pressed', x.dataset.lv === String(l));
-  const L = run ? [[S.on ? LEVELS[+isHard(c)].n : LEVELS[S.hard]?.n, whereAt(c, now.step)].filter(Boolean).join('　'), S.on ? daysLeft(c) : ''] : [o.k, o.off || !on ? '' : S.on ? '现在这一局会留在存档里，随时能接着打。' : now.step ? '抽到一半的这个角色不会留下来。' : '现在这个角色会留在存档里。'];
-  b.innerHTML = `<b>${run ? '继续游戏' : o.off ? '还没做好' : on ? '新开一局' : '开始游戏'}<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M1 1V23L19 13.5Q20 12 19 10.5Z" fill="currentColor"/></svg></b>${L.filter(Boolean).map(t => `<small>${esc(t)}</small>`).join('')}`;
+  const L = run ? [[S.on ? LEVELS[+isHard(c)].n : LEVELS[S.hard]?.n, whereAt(c, now.step)].filter(Boolean).join('　'), S.on ? lastLine(c) : ''] : [o.k, o.off || !on ? '' : S.on ? '现在这一局会留在存档里，随时能接着打。' : now.step ? '抽到一半的这个角色不会留下来。' : '现在这个角色会留在存档里。'];
+  b.innerHTML = `<b>${run ? '继续游戏' : o.off ? '还没做好' : on ? '新开一局' : '开始游戏'}<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M1 1V23L19 13.5Q20 12 19 10.5Z" fill="currentColor"/></svg></b>${L.filter(Boolean).map((t, i) => `<small class="${run && L[1] ? i ? 'hook' : 'dim' : i ? 'dim' : ''}">${esc(t)}</small>`).join('')}`;
   b.setAttribute('aria-disabled', !run && !!o.off); Gate.face(run ? S.on ? +isHard(c) : S.hard || 0 : l);
 }
 // stay：从别的页面退回来，刚才挑的那一档还留着
@@ -2784,7 +2798,7 @@ function ready(stay) {
   Gate.wake(); box.classList.remove('load'); box.classList.toggle('going', on);
   b.disabled = false; b.onclick = () => { if (Gate.busy) return; if (LV === 'go') return Gate.dive(() => box.close()); if (!LEVELS[LV].off) newRun(LV); };
   for (const id of ['start-save', 'start-past']) $(id).disabled = false; $('start-save').querySelector('i').textContent = n || '';
-  pickLevel(stay === true && (LV !== 'go' || on) ? LV : on ? 'go' : S.hard || 0);
+  pickLevel(stay === true && (LV !== 'go' || on) ? LV : on ? 'go' : S.hard || 0); street();
 }
 // 回到开始界面。手上这一局就停在这里
 function home() { shut(); if (S.auto) $('b-auto').onclick(); keep(); showTitleScreen(); ready(); }

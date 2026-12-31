@@ -11,7 +11,7 @@ const NET = [
   { id: 'geto', at: 'geto', p: .11, m: { riko: 1.7, haibara: 1, girls: .8 }, a: '夏油杰叛逃', b: '夏油杰没有叛逃' },
   { id: 'maki2', at: 'yuta', p: 0, a: '真希一直是四级', b: '真希升了二级' },
   { id: 'hakari', at: 'parade', p: .2, a: '秤金次被停学', b: '秤金次留在高专' },
-  { id: 'getoD', at: 'parade', p: .07, m: { riko: .6, haibara: .4 }, w: ['geto'], a: '夏油杰死在平安夜', b: '夏油杰活过平安夜' },
+  { id: 'getoD', at: 'parade', p: .07, m: { riko: .6, haibara: .4 }, w: ['geto'], a: '夏油杰死在圣诞夜', b: '夏油杰活过圣诞夜' },
   { id: 'body', at: 'parade', p: .1, w: ['getoD'], a: '夏油杰的遗体丢了', b: '夏油杰的遗体火化了' },
   { id: 'kbody', at: 'parade', w: ['geto', 'getoD', 'body'], sec: 'culling', a: '羂索换上夏油杰的身体', b: '羂索换了别人的身体' },
   { id: 'yujiF', at: 'finger', p: .12, a: '虎杖悠仁死过一次', b: '虎杖悠仁没有死' },

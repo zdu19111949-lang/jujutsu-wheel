@@ -28,7 +28,8 @@ const Gate = (() => {
   // 停下来，对正眼下这一格
   function settle() { const l = under(-rot); goal = rot + wrap(-MID[l] - rot, 120); if (l !== at) onpick?.(l); }
   // 眨一下，闭着的那一刻把眼珠换掉
-  function blink(swap) { if (still.matches) return swap?.(); wink = 1; run(); setTimeout(() => { swap?.(); wink = 0; run(); }, 120); }
+  // 眨眼的时候，照到路上的那道光也跟着灭一下
+  function blink(swap) { if (still.matches) return swap?.(); wink = 1; run(); $('.beam').animate([{ opacity: 1 }, { opacity: 0, offset: .3 }, { opacity: 0, offset: .55 }, { opacity: 1 }], 330); setTimeout(() => { swap?.(); wink = 0; run(); }, 120); }
   const mood = () => Object.assign(W, LOOK[at], { x: 0 });
   // 转到第 l 档，天色和眼睛都换过去
   function face(l) {
@@ -60,8 +61,9 @@ const Gate = (() => {
   function dive(done) {
     if (still.matches || !box.open || busy || !box.animate) return done(); busy = true; const [, , w] = mid(), r = ball.getBoundingClientRect(), d = dial.getBoundingClientRect(), X = r.left + r.width / 2, Y = r.top + r.height / 2, hole = $('.hole'), M = Math.hypot(innerWidth, innerHeight) * 1.1, A = [], play = (el, f, o) => A.push(el.animate(f, { fill: 'forwards', ...o }));
     if (at === 2) at = 0; Object.assign(W, { u: 1.24, l: 1.2, t: 0, x: 0, y: -3, s: 1.12 }); goal = null; vel = 1500; run();
-    play($('.foot'), [{ transform: 'none', opacity: 1 }, { transform: 'translateY(46px)', opacity: 0 }], { duration: 190, easing: 'ease-in' });
-    dial.style.transformOrigin = `${X - d.left}px ${Y - d.top}px`; play(dial, [{ transform: 'scale(1)' }, { transform: 'scale(.94)', offset: .22, easing: 'cubic-bezier(.7,0,.9,.5)' }, { transform: 'scale(6)' }], { duration: 640 });
+    const tall = getComputedStyle($('.town')).display !== 'none', big = Math.max(6, 2700 / d.width); for (const el of [$('h2'), $('.play'), ...box.querySelectorAll('.row>*')]) play(el, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(46px)', opacity: 0 }], { duration: 190, easing: 'ease-in' });
+    if (tall) { const B = $('.town').getBoundingClientRect(); $('.town').style.transformOrigin = `${X - B.left}px ${Y - B.top}px`; play($('.town'), [{ transform: 'none' }, { transform: 'scale(3.4)' }], { duration: 640, easing: 'cubic-bezier(.7,0,.9,.5)' }); play($('.beam'), [{ opacity: 1 }, { opacity: 0 }], { duration: 160 }); }
+    dial.style.transformOrigin = `${X - d.left}px ${Y - d.top}px`; play(dial, [{ transform: 'scale(1)' }, { transform: 'scale(.94)', offset: .22, easing: 'cubic-bezier(.7,0,.9,.5)' }, { transform: `scale(${big})` }], { duration: 640 });
     const from = w * .17 / 20; hole.style.left = X + 'px'; hole.style.top = Y + 'px'; play(hole, [{ scale: 0 }, { scale: from * .6, offset: .4, easing: 'cubic-bezier(.75,0,.95,.55)' }, { scale: M / 10 }], { duration: 640 });
     setTimeout(() => {
       const v = document.createElement('i'); v.style.cssText = 'position:fixed;inset:0;z-index:99;background:#000;pointer-events:none'; document.body.append(v); done();
@@ -69,5 +71,11 @@ const Gate = (() => {
       A.forEach(a => a.cancel()); dial.style.transformOrigin = ''; busy = false; vel = 0; goal = null; mood(); Object.assign(E, W); rot = -MID[at]; draw();
     }, 650);
   }
-  return { face, wake, dive, blink, get busy() { return busy; }, get dragged() { return performance.now() - dragged < 120; }, set onpick(f) { onpick = f; } };
+  // 竖着拿手机看到的那条街：大屏幕上的两行字，楼上亮着的窗。窗排好了次序，从下往上慢慢亮
+  const WIN = '246.5,322 106.5,322 223.5,322 124.5,322 77.5,322 246.5,300 116.5,311 223.5,311 90.5,322 69.5,322 106.5,311 290.5,300 215.5,322 124.5,289 223.5,300 215.5,300 290.5,322 106.5,300 266.5,289 266.5,300 254.5,311 53.5,300 61.5,322 90.5,300 254.5,289 238.5,267 116.5,322 246.5,278 53.5,289 274.5,311 282.5,322 90.5,256 69.5,289 98.5,322 238.5,311 254.5,300 98.5,278 106.5,289 274.5,267 238.5,278 298.5,289 69.5,278 53.5,278 298.5,311 77.5,311 274.5,256 77.5,278 266.5,267 266.5,256 98.5,289 266.5,278 254.5,278 290.5,245 266.5,212 282.5,300 290.5,289 61.5,289 246.5,267 61.5,300 274.5,234 290.5,267 53.5,311 282.5,289 298.5,256 53.5,234 53.5,245 69.5,234 274.5,212 298.5,234 61.5,256 282.5,278 298.5,267 290.5,223 274.5,245 282.5,212 282.5,245 282.5,223 69.5,245'.split(' ').map(p => p.split(','));
+  function street(a, b, n, old) {
+    const [t1, t2] = box.querySelectorAll('.g-say text'); t1.textContent = a; t2.textContent = b; t2.style.fontSize = b.length > 5 ? '14px' : '';
+    const d = L => L.map(([x, y]) => `M${x} ${y}h5v6.5h-5z`).join(''); $('.g-lit').innerHTML = `<path d="${d(WIN.slice(0, old))}"/><path class="g-now" d="${d(WIN.slice(old, n))}"/>`;
+  }
+  return { face, wake, dive, blink, street, get busy() { return busy; }, get dragged() { return performance.now() - dragged < 120; }, set onpick(f) { onpick = f; } };
 })();
