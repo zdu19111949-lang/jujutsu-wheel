@@ -38,7 +38,7 @@ function hopStep(c, spin, stop) {
 // 从古代到现代。签了约的 2018 年 11 月 2 日醒，前面十二年照改过的世界自己走完；后人和一直活着的从 2006 年 6 月 1 日接着玩
 function rdHop(c, how, id) {
   const R = rdOf(c), W = wOf(c), st = c.st, a = dayNo('2006-06-01'), to = how === 'pact' ? dayNo('2018-11-02') : a, gap = Math.round(2006 - yearAt(R.day)), h = OLD[W.era].home, list = b => BRANCH[c.kind.id].list.find(o => o.id === b);
-  W.old = W.era; W.era = ''; W.via = how; W.fame0 = W.fame; W.fame = Math.floor(W.fame / (how === 'pact' ? 1 : how === 'live' ? 2 : 4)); for (const k of ['met', 'friend', 'nudge', 'aid', 'car', 'horse', 'master', 'roof', 'noted']) delete W[k];
+  W.old = W.era; W.era = ''; W.via = how; if (W.ken === 'dead') W.oldken = 1; W.fame0 = W.fame; W.fame = Math.floor(W.fame / (how === 'pact' ? 1 : how === 'live' ? 2 : 4)); for (const k of ['met', 'friend', 'nudge', 'aid', 'car', 'horse', 'master', 'roof', 'noted']) delete W[k];
   // 他喂过药的那副身子，人一死他就来收走了
   W.skin = W.skin === 'fed' && how !== 'live' && W.ken !== 'dead' ? 'ken' : '';
   // 他记得你。换成后人，他要重新认
@@ -56,6 +56,9 @@ function rdHop(c, how, id) {
   if (to > a) R.plan = worldRun(W, a, to); else R.plan = {};
   st.hurt = 0; st.fight = null; Object.assign(R, { cal: [], q: [], gain: [], hop: '', big: '', t: '', at: [], opened: 0, day: to, from: to, pass: 0, extra: 0, ph: 'go' }); R.n++; st.aged = undefined; HERE_C = null; st.ph = 'turn';
 }
+
+// 结局页上列一列古代那辈子办了什么
+const oldDeeds = c => { const W = wOf(c); return W.old ? Object.values(PLOT).filter(p => p.old === W.old && W.done[p.id]).map(p => `${p.n}：${p.out.find(o => o.id === W.done[p.id])?.n || '过去了'}`) : []; };
 
 /* ---------- 古代平常盘上的字 ---------- */
 const RD_OLD = {

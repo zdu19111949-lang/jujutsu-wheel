@@ -2168,6 +2168,7 @@ function ending(fresh) {
 function hallEnd(c) {
   const R = c.st.rd, box = $('deeds'), L = rdFront(c, 12).filter(id => id !== 'day'), F = R.fed ? [] : featNew(c); R.fed = 1;
   let h = `<h2>这一局有谁在动</h2><ul class="lines">${L.map(id => `<li><span>${esc(LNS[id].n)}</span><s><i style="width:${R.ln[id] * 20}%"></i></s></li>`).join('') || '<li>谁都没有动</li>'}</ul>`;
+  const O = oldDeeds(c); if (O.length) h += `<h2>${esc(OLD[wOf(c).old].n)}那辈子</h2><ul>${O.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
   const D = roadDiff(c); h += `<h2>跟原作不一样的地方</h2>${D.length ? `<ul>${D.slice(0, 12).map(x => `<li>${esc(x)}</li>`).join('')}${D.length > 12 ? `<li>还有${D.length - 12}处</li>` : ''}</ul>` : '<p>一处都没有，原作里的事一件不差地发生了一遍。</p>'}`;
   if (F.length) h += `<h2>新成就</h2><ul>${F.map(f => `<li><b>${esc(f.n)}</b>，${esc(f.d)}</li>`).join('')}</ul>`;
   h += `<h2>记录</h2><div class="acts"><span class="kept">这一局已经记下来了。</span><button class="plain" data-look>翻翻以前的</button><button class="plain" data-drop>不留这一局</button></div>`;
