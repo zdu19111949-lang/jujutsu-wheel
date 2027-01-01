@@ -226,9 +226,9 @@ const POOL = {
   S: { all: 's3 s2 s1', nara: 'onmyo sohei', heian: 'onmyo kebii fuji1 raiko gokyo jstar', edo: 'kukuru hei ninja guard', meiji: 'kukuru hei kamoG batto warden', now: 'warden', 89: 'guard kukuru hei gaku naobito', '06': 'kukuru nobu jinichi ogi naobito gaku meimei', 17: 'kukuru nobu choju ranta jinichi ogi naoya naobito gaku meimei nanami kusakabe todo ino yuki', late: 'meimei kusakabe ino hazenoki hari charles yuki yuta', Z: 'tsurugi yuka' },
   Z: { edo: 'kukuru hei', meiji: 'kukuru hei', 89: 'kukuru hei naobito', '06': 'kukuru nobu hei jinichi ogi naobito', 17: 'kukuru nobu choju ranta jinichi ogi naoya naobito' },
 };
-const eraKey = c => { const p = c.st.path, id = p[c.st.i] === 'pact' ? p[c.st.i - 1] || 'edo1' : p[c.st.i]; return (/^(nara|heian|edo|meiji)/.exec(id) || [])[1] || (/^modulo/.test(id) ? 'Z' : ['birth', 'y90'].includes(id) ? '89' : ['plasma', 'geto', 'y00', 'y08'].includes(id) ? '06' : ['culling', 'november', 'train', 'shinjuku'].includes(id) ? 'late' : '17'); };
+const eraKey = c => { const p = c.st.path, id = p[c.st.i] === 'pact' ? p[c.st.i - 1] || 'edo1' : p[c.st.i]; return (/^sengoku/.test(id) ? 'edo' : (/^(nara|heian|edo|meiji)/.exec(id) || [])[1]) || (/^modulo/.test(id) ? 'Z' : ['birth', 'y90'].includes(id) ? '89' : ['plasma', 'geto', 'y00', 'y08'].includes(id) ? '06' : ['culling', 'november', 'train', 'shinjuku'].includes(id) ? 'late' : '17'); };
 function poolOf(c, k) {
-  const e = eraKey(c), P = k === 'H' ? POOL.D : POOL[k] || POOL.K, take = x => (P[x] || '').split(' ').filter(Boolean);
+  const e = eraKey(c), P = k === 'H' ? POOL.D : POOL[k] || POOL.K, take = x => (P[x] || '').split(' ').filter(x => x && !(x === 'maou' && /^sengoku/.test(c.st.path[c.st.i])));
   return [...take('all'), ...(/^[a-z]+$/.test(e) && e !== 'late' ? [] : take('now')), ...take(e), ...(k === 'H' ? ['noname'] : []), ...(k === 'C' ? ['fly'] : [])];
 }
 

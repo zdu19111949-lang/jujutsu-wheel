@@ -70,7 +70,7 @@ for (const [id, by] of Object.entries({ naobito: { fisher: 1.4 }, nanami: { tunn
 function planEnter(c, id) {
   if (webOn(c)) return; const M = c.st.mind ||= {};
   for (const F of PLANS) {
-    const P = F.plan, i = P.at.indexOf(id); if (i < 0 || F.id in M || noBrain(c) && /^geto_|^riko_h/.test(F.id) || P.if && !P.if(c)) continue;
+    const P = F.plan, i = P.at.indexOf(id); if (i < 0 || F.id in M || noBrain(c) && /^geto_|^riko_h|^you_h/.test(F.id) || P.if && !P.if(c)) continue;
     const r = k => hash([c.st.seed, F.id, k].join()) % 1000 / 1000; if (P.p !== undefined && !(F.id + '?' in M)) M[F.id + '?'] = r('p') < P.p ? 1 : 0; if (M[F.id + '?'] === 0) continue;
     const left = P.at.slice(i).filter(x => c.st.path.indexOf(x) >= c.st.i).length; if (left > 1 && r(id) > 1 / left) continue; M[F.id] = id;
     if (F.s.includes(c.st.side)) note(c, P.why, 'web');

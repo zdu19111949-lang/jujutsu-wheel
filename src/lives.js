@@ -240,7 +240,7 @@ const chance = (c, F, L, top) => clamp(1 / (1 + Math.exp(-(L + leadOf(c, F) - F.
 const VS = { toji0: 'naobito', riko: 'toji', kuroi: 'toji', toji: 'gojo', getoD: 'gojo', body: 'kenjaku geto', yujiF: 'sukuna', nagi: 'kenjaku mahito junpei', junpei: 'mahito', guards: 'mahito', mecha: 'mahito kenjaku', bros: 'yuji megumi nobara', nanami: 'mahito', nobara: 'mahito', gojo: 'kenjaku mahito jogo hanami', naobito: 'jogo', toge: 'sukuna', todo: 'mahito', girls2: 'sukuna', jogo: 'sukuna', hanami: 'gojo', dagon: 'toji', mahito: 'kenjaku yuji', yaga: 'gakuganji', mai: 'naoya naobito', tsumiki: 'yorozu sukuna megumi', hana: 'sukuna megumi', yuki: 'kenjaku choso tengen', naoya: 'maki', gojo24: 'sukuna', kashimo24: 'sukuna', choso24: 'sukuna yuji', kenjaku24: 'yuta', yorozu: 'sukuna uraume', mother: 'kenjaku', youth: 'kashimo kenjaku', hoshi: 'tengen', nine: 'kenjaku', girls: 'geto', haibara: 'nanami', mole: 'kenjaku mahito', miwa: 'kenjaku' };
 // 去帮忙的熟人：不能是自己也正在出事的那几个
 function helper(c, F, talk) {
-  const busy = new Set([...atRisk(c, 1).flatMap(x => [x.who, ...(x.with || [])]), F.who, ...(VS[F.id] || '').split(' ')]);
+  const busy = new Set([...atRisk(c, 1).flatMap(x => [x.who, ...(x.with || [])]), F.who, 'kenjaku', ...(VS[F.id] || '').split(' ')]);
   return castOf(c).filter(id => good(c, id) && !busy.has(id) && !(nightOn(c) && c.st.night.out.includes(id)) && !tiedUp(c, id) && (talk || !HAND[id])).map(id => ({ id, L: Math.min(allyLv(c, id), c.power + 3) - .6 + .4 * (c.st.rel[id].lv - 1) })).sort((a, b) => b.L - a.L)[0];
 }
 function waysOf(c, F) {
@@ -288,7 +288,7 @@ function fatalStep(c) {
   const L = [{ id: 'yes', n: F.soft || w === 'talk' ? '说动了' : '救下来了', t: 12, w: p * (tough ? 70 : 100) }, tough && { id: 'yes2', n: '救下来了，你受了伤', s: '你受了伤', t: 9, w: p * 30 }, { id: 'no', n: F.soft || w === 'talk' ? '没有说动' : '没赶上', t: 3, w: (1 - p) * (tough ? 60 : d ? 50 : 100) }, tough && { id: 'no2', n: '没赶上，你也受了伤', s: '也受了伤', t: 1, w: (1 - p) * 40 }, d && { id: 'no3', n: `没赶上，${d.n}散了架`, s: '散了架', t: 1, w: (1 - p) * 50 }].filter(o => o && o.w > 0);
   return { key: 'fatal', title: F.go, btn: '看结果', ms: .7, ask: '', list: L, put: o => {
     const ok = o.id[0] === 'y', say = w === 'talk' ? [F.say[ok ? 0 : 1]] : me ? WAY.me : d ? WAY.doll : F.soft ? WAY.tell : WAY.pal;
-    note(c, say1(c, say).replace('{d}', nm) + sayOf(c, ok ? F.ok : F.no)); (st.life ||= {})[F.id] = ok ? 'ok' : 'no';
+    note(c, say1(c, say).replace('{d}', nm) + sayOf(c, ok ? F.ok : F.no)); (st.life ||= {})[F.id] = ok ? 'ok' : 'no'; if (!ok) F.hit?.(c);
     if (ok) { if (!F.quiet && F.flag) flag(c, F.flag); if (F.tag) st.tags.add('f:' + F.tag); if (F.also && !lifeOk(c, F.also)) { const A = LIFE[F.also]; st.life[A.id] = 'ok'; flag(c, A.flag); if (A.who) thank(c, A.who); } for (const q of [F.who, ...(F.with || [])]) if (q && WHO[q]) thank(c, q, F.quiet, F.tie); }
     if (o.id === 'yes2' || o.id === 'no2') { st.hurt = 1; note(c, '你自己也受了重伤，得躺一阵子。', 'down'); } if (o.id === 'no3') (st.wreck ||= []).push(d.u);
     if (nightOn(c)) { if (me || w === 'talk') return nightNext(c); st.ph = 'night'; return; }
@@ -312,7 +312,7 @@ function neverCame(c, e) {
 }
 function settleLives(c) {
   if (c.st.pre) { const st = c.st, e = st.pre; st.life ||= {}; for (const F of riskNow(c)) { st.life[F.id] = 'no'; note(c, (st.seen['sc_' + F.id] ? '' : sceneOf(c, F)) + sayOf(c, F.no)); } st.pre = st.hands = st.tried = st.risk = null; return doEvent(c, e); }
-  const st = c.st, L = riskNow(c); st.life ||= {}; if (webOn(c)) { netSettle(c, L); st.hands = st.tried = st.risk = null; return turn(c); } for (const F of atRisk(c, 1)) st.life[F.id] = 'no'; for (const F of L) note(c, sayOf(c, F.no)); st.hands = st.tried = st.risk = null; turn(c);
+  const st = c.st, L = riskNow(c); st.life ||= {}; if (webOn(c)) { netSettle(c, L); st.hands = st.tried = st.risk = null; return turn(c); } for (const F of atRisk(c, 1)) st.life[F.id] = 'no'; for (const F of L) { note(c, sayOf(c, F.no)); F.hit?.(c); } st.hands = st.tried = st.risk = null; turn(c);
 }
 // 走到新的节点，听到那些人的消息
 function echoes(c, id) {

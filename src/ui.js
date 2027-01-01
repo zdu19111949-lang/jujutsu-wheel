@@ -2414,7 +2414,8 @@ function naraPlace(c){
  const st=c?.st,id=st?.ev?.id;
  if(st?.sim)return Object.hasOwn(naraPlaces,c.battleScene)?c.battleScene:'';
  if(st?.rd){const s=groundOf(c);return Object.hasOwn(naraPlaces,s)?s:'';}
- const chapter=st?.path?.[st.i];
+ const chapter=st?.path?.[st.i],own=typeof NODES==='undefined'?'':NODES[chapter]?.ev?.find(e=>e.id===id)?.place;
+ if(own&&Object.hasOwn(naraPlaces,own))return own;
  if(chapter==='edo2'&&['d8','d9','d10','d11','d13'].includes(id))return id;
  if(chapter==='edo3'&&['d14','d17','d18'].includes(id))return id;
  if(chapter==='birth'&&['b1','b4','b6','b7'].includes(id))return id;
@@ -2430,10 +2431,10 @@ function naraPlace(c){
  return commonPlace(st,chapter,id);
 }
 // 没有专门画过的遭遇，从同一个年代的景里挑一处。咒灵和人各有常去的地方，现代多半还是夜里的路口
-const COMMON={nara:['n11 n2','n5 southGate'],heian:['e7 e1','e19 e4'],edo:['d17 d6 d14','d5 d18'],meiji:['i11 i5','i5 i3'],now:['','']};
+const COMMON={nara:['n11 n2','n5 southGate'],heian:['e7 e1','e19 e4'],sengoku:['d17 d6','d5 mw1'],edo:['d17 d6 d14','d5 d18'],meiji:['i11 i5','i5 i3'],now:['','']};
 function commonPlace(st,chapter='',id){
  const foe=st?.fight?.foes?.[0]?.id||[].concat(st?.ev?.foe||[])[0];if(!id||!foe)return '';
- const age=/^(nara|heian|edo|meiji)\d/.exec(chapter)?.[1]||'now';
+ const age=/^(nara|heian|sengoku|edo|meiji)\d/.exec(chapter)?.[1]||'now';
  if(foe==='umi')return age==='now'?'p9':'d13';if(foe==='dojo')return 'd10';
  const L=COMMON[age][typeof isFiend==='function'&&!isFiend(foe)?1:0].split(' ');let h=7;for(const q of chapter+id+(st.days??''))h=(h*31+q.charCodeAt(0))>>>0;
  return L[h%L.length];
