@@ -18,7 +18,7 @@
 | 挑咒灵的窗口、图鉴、排动作的界面 | src/picker.js |
 | 打斗动画和领域的底子 | src/fx.js、src/realm.js |
 | 头像 | pic/编号.webp，一人一张，256×256。换图直接换文件 |
-| 模拟器预设和开局 | src/sim-extra.js · simChar、syncDuel，仅模拟器 |
+| 模拟器预设、开局和选人页上的招式范围 | src/sim-extra.js · simChar、syncDuel、drawSpans，仅模拟器 |
 | 评级、流程 | src/engine.js、src/story.js · storyNext |
 | 剧情数据 | src/nodes.js、daily.js、arcs.js、lives.js、web.js |
 | 新剧情 | src/mind.js 想，road.js 走，ln-*.js 一条线一份，写法见 docs/road.md，进度见 docs/story-progress.md |
