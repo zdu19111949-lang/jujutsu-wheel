@@ -60,10 +60,11 @@ function swimNode(c, id) {
 }
 
 /* ---------- 自己的手艺 ---------- */
-// 战斗那一版的手艺全在 planList 里：调伏式神、打咒具、做咒骸、收咒灵、钻研、教徒弟。出任务、串门这些新剧情有自己的，不要
+// 战斗那一版的手艺全在 planList 里：打咒具、做咒骸、收咒灵、钻研、教徒弟。出任务、串门这些新剧情有自己的，不要
+// 调伏式神不藏在手艺里头，自己单占一条，没收齐的时候回回都摆出来
 const OWN_NO = new Set('job spar phys ce visit stroll track ghost kid molt prep rumor mendscar arc'.split(' '));
 const ownSide = c => { const s = wOf(c).side; c.st.side = s === 'user' || s === 'curse' ? 'B' : s === 'folk' ? 'C' : 'A'; };
-const ownList = c => { ownSide(c); return planList(c).filter(o => o && !OWN_NO.has(o.id) && (o.via === 'job' ? o.id === 'tame' || o.id === 'jhunt' : !OWN_NO.has(o.via))); };
+const ownList = c => { ownSide(c); return planList(c).filter(o => o && !OWN_NO.has(o.id) && (o.via === 'job' ? o.id === 'jhunt' : !OWN_NO.has(o.via))); }, tameOf = c => { ownSide(c); return planList(c).find(o => o && o.id === 'tame'); };
 // 手艺忙完，回到日历上
 function ownDone(c) { const st = c.st; st.gain = null; st.fight = null; st.ev = null; st.batch = 0; st.back = ''; if (st.ph === 'over') return; if (c.gut) c.gut--; rdOf(c).ph = 'next'; st.ph = 'road'; }
 function ownGo(c, o) { rdOf(c).ph = 'next'; c.st.back = ''; goPlan(c, o.id === 'tame' ? { ...o, ev: { ...o.ev, kill: 1, big: 0 } } : o); }
