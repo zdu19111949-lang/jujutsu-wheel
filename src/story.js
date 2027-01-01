@@ -272,7 +272,7 @@ function enter(c) {
   if (c.st.rd) return roadEnter(c);
   const st = c.st; if (st.i >= 0) planLeft(c, st.path[st.i]); st.i++; const id = st.path[st.i], n = NODES[id]; catchUp(c, id); lmEnter(c, id);
   if (bleeds(c)) c.bag = Math.max(bagOf(c), BAG);
-  st.ch.push({ id, date: n.date, n: n.n, p: [] }); wokeUp(c, n);
+  st.ch.push({ id, date: n.date, n: n.n, p: [] }); chapMark(c); wokeUp(c, n);
   const yr = +(/\d{4}/.exec(n.date) || [0])[0];
   if (c.branch.id === 'student' && !n.old) { if (!st.from) st.from = yr; else if (yr - st.from > 3) { c.branch = { id: 'alum', n: '高专术师', t: 7, d: '从高专毕业之后留下来接任务的正式术师。' }; note(c, '这些年里你从高专毕业，留下来当了正式的术师。'); } }
   if (st.i === 0) { firstLine(c, id, n); gotHeir(c); } else { older(c); regrow(c); schooled(c, n); }
@@ -707,7 +707,7 @@ const FORM_OF = { curse: 'K', corpse: 'P' };
 const SEAL = {
   curse: { h: '用结界封起来，到死灭回游再放出来，接着往下走', d: '你点了头。他在你的巢穴外面布下一层又一层的结界，你听着他的脚步声越走越远，慢慢睡了过去。', no: '留在这个年代', nd: '你说你哪里也不去。他也不勉强，撑开伞走进雨里，后来再也没有来过。' },
   corpse: { h: '封进箱子，到死灭回游再拆开，接着往下走', d: '你点了头。他把你放进一只木箱，封条一张一张贴了上去，你最后看见的是他额头上那道缝合线。', no: '留在这个年代' },
-  flesh: { h: '在死灭回游里受肉醒来，接着往下走', d: '你点了头。他把手按在你的额头上，你最后听见的是檐角的雨声。', no: '在这个年代过完一生', nd: '你说活一辈子就够了。他也不勉强，撑开伞走进雨里，后来再也没有来过。' },
+  flesh: { h: '在死灭回游里受肉醒来，接着往下走', d: '你点了头。他把手按在你的额头上，你最后听见的是檐角的雨声。', no: '在这个年代过完一生', nd: '你说活一辈子就够了。他也不勉强，撑开伞走进雨里，说你要是改了主意，他还会再来一次。' },
 };
 const sealOf = c => ({ ...SEAL.flesh, ...SEAL[c.kind.id] });
 // 不会老死的那几种，可以一直活着，自己走到后面的年代：咒灵、咒骸，还有天元那样的不死和羂索那样的换脑
@@ -715,11 +715,11 @@ const foreverOf = c => c.kind.id === 'curse' || c.kind.id === 'corpse' ? c.kind.
 // 寿数：一出生就定下来的，体质好、会反转术式的人活得久一些，延寿能把它拉长几倍。身体里住着别人的不算
 const lifeSpan = c => {
   if (foreverOf(c)) return Infinity; if (!flesh(c) || c.age === undefined || c.branch?.id === 'vessel') return 0;
-  const h = hash('寿' + c.log.slice(0, 9).map(l => l.o.id).join()), l = labLv(c, 'life'); if (l) return l > 1 ? 900 + h % 26 * 10 : 300 + h % 8 * 10;
-  const n = (oldAge(c) ? 56 : 74) + h % 20 + Math.round(Math.max(0, (c.stats.body || 0) - 5) * 1.5) + (owns(c, 'rct') ? 12 : 0); return Math.max(n, Math.floor(c.age) + 4 + h % 9);
+  const h = hash('寿' + c.log.slice(0, 9).map(l => l.o.id).join()), l = labLv(c, 'life'); x = c.st?.lived || 0; if (l) return x + (l > 1 ? 900 + h % 26 * 10 : 300 + h % 8 * 10);
+  const n = (oldAge(c) ? 56 : 74) + h % 20 + Math.round(Math.max(0, (c.stats.body || 0) - 5) * 1.5) + (owns(c, 'rct') ? 12 : 0); return x + Math.max(n, Math.floor(c.age) + 4 + h % 9);
 };
 // 真正活过的年头，封在咒物里睡过去的那些年不算
-const trueAge = (c, y) => { if (c.st.rd) { const R = c.st.rd; return c.st.i < 0 || !R.from ? c.age : c.age + (y ?? yearAt(R.day)) - yearAt(R.from); } const p = c.st.path, k = c.st.reborn ? p.lastIndexOf('culling') : -1, now = y ?? whenOf(c); return c.age + (k > 0 ? WHEN[p.slice(0, k).filter(id => WHEN[id]).pop()] - WHEN[p[0]] + now - WHEN.culling : now - WHEN[p[0]]); };
+const trueAge = (c, y) => { if (c.st.rd) { const R = c.st.rd; return c.st.i < 0 || !R.from ? c.age : c.age + (y ?? yearAt(R.day)) - yearAt(R.from); } const p = c.st.path, k = c.st.reborn ? p.lastIndexOf('culling') : -1, now = y ?? whenOf(c); return c.age + (c.st.lived || 0) + (k > 0 ? WHEN[p.slice(0, k).filter(id => WHEN[id]).pop()] - WHEN[p[0]] + now - WHEN.culling : now - WHEN[p[0]]); };
 // 靠自己能活到后面的哪些年代
 const reachEras = c => { const L = laterEras(c), s = lifeSpan(c); return s === Infinity ? L : s ? L.filter(e => trueAge(c, e.y) <= s) : []; };
 const formOf = c => foreverOf(c) || (reachEras(c).length ? 'long' : ''), spanText = c => { const s = lifeSpan(c); return s === Infinity ? '不会老死' : s && c.st?.reborn ? s - trueAge(c) < 1 ? '到头了' : `还能活${Math.floor(s - trueAge(c))}年` : s ? `能活到${s > 129 ? '约' : ''}${Math.max(s, Math.ceil(c.st ? trueAge(c) : c.age))}岁` : ''; };
@@ -807,8 +807,8 @@ function pactList(c) {
 function pact(c, o) {
   const st = c.st; note(c, o.d); apply(c, o.up);
   if (o.id === 'no' || o.id === 'pass') { toEnd(c); return; }
-  st.reborn = 1; c.branch = c.kind.id === 'curse' ? { id: 'ancient', n: '解封的古代咒灵', s: '古代', t: 10 } : { id: 'ancient', n: c.kind.id === 'corpse' ? '解封的古代咒骸' : '受肉的古代术师', t: 10 };
-  st.path = [...st.path, ...REBORN]; if (st.side === 'A') st.side = 'C'; st.hurt = 0; st.ph = 'turn';
+  const a = flesh(c) && c.age !== undefined ? trueAge(c) : 0; st.reborn = 1; c.branch = c.kind.id === 'curse' ? { id: 'ancient', n: '解封的古代咒灵', s: '古代', t: 10 } : { id: 'ancient', n: c.kind.id === 'corpse' ? '解封的古代咒骸' : '受肉的古代术师', t: 10 };
+  st.path = [...st.path, ...REBORN]; if (st.side === 'A') st.side = 'C'; st.hurt = 0; st.ph = 'turn'; if (a) st.lived = Math.max(0, a - trueAge(c, WHEN.culling));
 }
 // 决战前最后一个月怎么过
 function monthList(c) {
@@ -831,7 +831,7 @@ function jumpEra(c) {
   const seen = new Set(st.path.slice(0, st.i + 1)); st.path = [...st.path.slice(0, st.i + 1), ...pathOf(st.to).filter(id => id === 'pact' || !seen.has(id))]; st.ph = 'turn';
 }
 function storyNext(c) {
-  nameNow(c); callGhosts(c); if (!c.shiki && hasArt(c, 'shadow')) c.shiki = ['k_dog']; if (!c.jar && hasJar(c) && c.grade) c.jar = jarSeed(c);
+  nameNow(c); chapStep(c); callGhosts(c); if (!c.shiki && hasArt(c, 'shadow')) c.shiki = ['k_dog']; if (!c.jar && hasJar(c) && c.grade) c.jar = jarSeed(c);
   // 身上每多一道刻印咒操加两级，还没给过的在这里补上
   const less = c.st.end ? 0 : (c.arts?.length || 0) - (c.arted || 0); if (less > 0) { c.arted = c.arts.length; if (!c.heaven && c.stats.ctl) { c.stats.ctl = Math.min(TIER.length - 1, c.stats.ctl + 2 * less); finish(c); } }
   const st = c.st;
@@ -863,6 +863,7 @@ function storyNext(c) {
     case 'way': case 'bet': return betStep(c);
     case 'haggle': return { key: 'ev', title: '讨价还价', btn: '谈得怎么样', ms: .85, ask: '你提了三个条件，他正在考虑。', list: [
       { ...pactList(c).find(o => o.id === 'deal'), n: '谈成了', w: 52, t: 10 }, { ...pactList(c).find(o => o.id === 'sign'), n: '各退一步', w: 28, t: 6 }, { id: 'sour', n: '谈崩了', w: 20, t: 2, d: '他听完你的第三个条件，摇了摇头，说只有原来的那一份，签不签都随你。' }], put: o => { if (o.id !== 'sour') return pact(c, o); note(c, o.d); st.sour = 1; st.ph = 'pact'; } };
+    case 'last': return lastStep(c);
     case 'pact': { const L = pactList(c).filter(o => o.id !== 'deal' || !st.sour); return { key: 'ev', title: '羂索的契约', btn: '怎么选', ask: formOf(c) ? '签了就封到死灭回游，不签也能自己一直活下去。' : '签下去，下次睁眼就是死灭回游。', askPick: foreverOf(c) ? '签了就封到死灭回游，不签也能自己一直活下去。你怎么选？' : formOf(c) ? `签下去，下次睁眼就是死灭回游。不签的话，你${spanText(c)}，够自己走到${reachEras(c).pop().n}。你怎么选？` : `签下去，下次睁眼就是死灭回游。${lifeSpan(c) ? `不签的话，你${spanText(c)}，等不到后面的年代。` : ''}你怎么选？`, list: L, pick: [
       formOf(c) && { ...L.find(o => o.id === 'live'), go: foreverOf(c) ? '不签，自己一直活下去' : '不签，靠自己活下去', h: foreverOf(c) ? '活到后面哪个年代由你挑，中间这些年也会长本事' : `还剩${Math.max(1, Math.round(lifeSpan(c) - trueAge(c)))}年寿命，活到哪个年代由你挑` },
       { ...L.find(o => o.id === 'sign'), go: '签下契约', h: sealOf(c).h + (c.st.seen.ken_eye ? '。他盯了你很多年，封起来以前会先替你把身体养好，咒总量会涨' : '') },
@@ -884,7 +885,7 @@ function storyNext(c) {
     case 'daily': {
       if (st.hurt) return { key: 'daily', title: '养伤', btn: '养伤', ms: .6, ask: '上一战伤得太重，这段时间只能躺着。', list: (HURT_X[c.kind.id] || HURT).map(o => ({ ...o })), put: o => { note(c, o.d); st.hurt = 0; apply(c, o.up); spent(c, 1); } };
       if (st.rest) { const L = restPlans(c); return { key: 'daily', head: '余生', title: '余生', btn: '做点什么', ms: .6, ask: '', askPick: `你${Math.round(trueAge(c))}岁，打算做什么？${st.days > 1 ? `还能安排${('零一两三四五六七八九'[st.days] || st.days)}次。` : ''}`, list: L, pick: L, put: o => { if (o.via === 'idle') { note(c, '你什么都没有做，每天晒太阳，看街上的人来来往往。'); return spent(c); } if (o.via === 'sci') { st.ph = 'sci'; return; } goPlan(c, o); } }; }
-      const nx = NODES[st.path[st.i + 1]], when = st.next !== 'turn' ? '大事发生之前还有一点时间，你打算做什么？' : nx.pact ? '往后的日子还长，你打算做什么？' : `下一个时间节点是${nx.date}的${nx.n}，在那之前你打算做什么？`;
+      const nx = NODES[st.path[st.i + 1]], when = st.next !== 'turn' ? '大事发生之前还有一点时间，你打算做什么？' : nx.pact ? '往后的日子还长，你打算做什么？' : `下一个时间节点是${nx.date}，${chapName(c, st.path[st.i + 1])}。在那之前你打算做什么？`;
       return { key: 'daily', head: '平时日常', title: '平时日常', btn: '平时日常', ms: .6, ask: '', pick: planList(c), dense: planList(c).length > 7 ? 1 : 0, askPick: when + (st.days > 1 ? `还能安排${('零一两三四五六七八九'[st.days] || st.days)}次。` : ''), list: lifeList(c), put: o => {
         if (sealLuck(c)) st.odd = o.via === 'sealed' ? 0 : (st.odd || 0) + 1;
         if (canWake(c)) st.dream = (st.dream || 0) + 1;
@@ -1035,7 +1036,7 @@ function storyNext(c) {
     case 'after': {
       const curse = c.kind.id === 'curse', key = n.ship ? (curse ? 'Zcurse' : 'Z') : n.old ? (curse ? 'curse' : 'old') : curse ? 'curse' : st.side;
       const span = lifeSpan(c), fin = span && span !== Infinity && restLeft(c) < 1, age = Math.round(trueAge(c)), P = pupilsOf(c), labs = sum(Object.values(c.lab || {}));
-      const L = st.lostW ? [{ id: 'lost', n: '宿傩的东京', w: 1, t: 4, d: NET_LOST[curse ? 'curse' : st.side] }] : [...AFTER[key].filter(o => (!o.need || o.need.some(f => st.flags.includes(f))) && !(o.many && saved(c).filter(F => !(webOn(c) && simmed(c, F.id))).length < o.many)),
+      const L = st.lostW ? [{ id: 'lost', n: '宿傩的东京', w: 1, t: 4, d: NET_LOST[curse ? 'curse' : st.side] }] : [...AFTER[key].filter(o => (!o.if || o.if(c)) && (!o.need || o.need.some(f => st.flags.includes(f))) && !(o.many && saved(c).filter(F => !(webOn(c) && simmed(c, F.id))).length < o.many)),
         labs > 2 && { id: 'zlab', n: '研究了一辈子', w: 14 * labs, t: 12, d: '你留下来的笔记装了满满三大箱，后来的术师做实验之前都要先翻一遍。' },
         (P.length || st.heirs) && st.taught > 1 && { id: 'zpup', n: '桃李满天下', w: 16 * st.taught, t: 11, d: `${P.length ? pupNames(c) + (P.length > 1 ? '后来都' : '后来也') + '收了自己的徒弟' : '你的徒弟都收了自己的徒弟'}，徒弟又收徒弟。你过寿那天，来道贺的人从院子里一直排到了街口。` }].filter(Boolean);
       return { key: 'after', title: '故事的后来', btn: '后来呢', ask: '该打的仗都打完了。', list: L.map(o => ({ ...o, d: flesh(c) && (ageNow(c) < 19 && o.y || ageNow(c) > 59 && ageNow(c) < 130 && o.o) || o.d })), put: o => { finale(c, o.n, o.d + (fin ? `你活到了${age}岁。` : ''), o.t); if (fin && st.end) st.end.over = 1; } };
@@ -1064,6 +1065,8 @@ function revive(j) {
   c.trait = byId(Object.values(TRAITS).flat(), c.trait); c.heaven = byId(HEAVEN, c.heaven); rebind(c);
   // 天与咒缚的身体是拿去换东西的，反转术式长不回来
   if (c.heaven) c.skills = c.skills.filter(s => !['rct', 'rctout', 'rev', 'repair'].includes(s.id));
+  // 试玩里有一版在现代也排过签约，那一版的存档把那一页拿掉，接着往下走
+  if (c.st?.path && !c.st.rd && typeof NODES !== 'undefined') for (let k; (k = c.st.path.findIndex(id => !NODES[id])) >= 0;) { const st = c.st; st.path.splice(k, 1); if (k > st.i) continue; st.ch.splice(k, 1); if (k === st.i) Object.assign(st, { ph: st.i ? 'daily' : 'turn', days: 1, next: 'turn', ev: null, fight: null }); st.i--; }
   // 天赋到妖孽就封顶
   if (c.over === 'gift') { c.over = ''; c.stats.gift = 12; } if (c.stats.gift > 12) c.stats.gift = 12; if (c.first?.gift > 12) c.first.gift = 12;
   if (c.lab?.life > 3) c.lab.life = 3; if (c.st?.ph === 'swap') c.st.ph = 'daily';

@@ -316,7 +316,7 @@ function offer() {
   const st = now.step, box = $('pick');
   if (st.key === 'act') return arms();
   const was = arena; set('pick'); panel(); if (was && !arena) paint(now.c); fall(); chained = false; $('cast').className = ''; $('hub').style.color = '';
-  $('ask').textContent = '你来选'; word(st.head || (S.on ? here(now.c).n || (now.c.st.rd ? st.title : '') : st.title), 8); if (S.on && now.c.st.rd && st.key === 'ev') { $('ask').textContent = here(now.c).date || '开局'; say([...now.c.st.say, { t: st.askPick, k: 'asking' }]); } else say([{ t: st.askPick }]); $('go').textContent = S.on && now.c.st.rd && st.key === 'ev' ? '让他自己决定' : '交给转盘'; if (st.must) $('go').style.visibility = 'hidden';
+  $('ask').textContent = '你来选'; word(st.head || (S.on ? chapNow(now.c).n || (now.c.st.rd ? st.title : '') : st.title), 8); if (S.on && now.c.st.rd && st.key === 'ev') { $('ask').textContent = here(now.c).date || '开局'; say([...now.c.st.say, { t: st.askPick, k: 'asking' }]); } else say([{ t: st.askPick }]); $('go').textContent = S.on && now.c.st.rd && st.key === 'ev' ? '让他自己决定' : '交给转盘'; if (st.must) $('go').style.visibility = 'hidden';
   if (st.key === 'order') return queue();
   box.className = st.dense ? 'dense' : '';
   const c = now.c, em = t => `<em class="em" style="color:${INK[t]}">${TIER[t]}</em>`;
@@ -1522,8 +1522,8 @@ function card() {
 function title(text) {
   const c = now.c, st = c.st, n = here(c);
   place(); set('card'); panel(); fall(); paint(c);
-  big(st.rd ? dayHalf(n.date)[0] : `时间节点 ${st.i + 1} / ${st.path.length}`, n.n || dayHalf(n.date)[1], 8, '');
-  $('ask').textContent = '时间来到'; word(st.rd ? n.n ? dayHalf(n.date)[1] : c.branch?.n || '' : n.date, 8); say(text); $('sr').textContent = `${n.date}，${n.n}`; $('go').textContent = now.step.btn; $('hub').style.color = '';
+  big(st.rd ? dayHalf(n.date)[0] : `时间节点 ${st.i + 1} / ${st.path.length}`, chapNow(c).n || n.n || dayHalf(n.date)[1], 8, '');
+  $('ask').textContent = '时间来到'; word(st.rd ? n.n ? dayHalf(n.date)[1] : c.branch?.n || '' : n.date, 8); say(text); $('sr').textContent = `${n.date}，${chapNow(c).n || n.n}`; $('go').textContent = now.step.btn; $('hub').style.color = '';
 }
 function burst(t) { const r = $('rays'); r.style.setProperty('--burst', FILL[t]); r.setAttribute('class', ''); r.getBoundingClientRect(); r.setAttribute('class', 'go'); }
 const quake = () => { const g = $('stage'); g.classList.remove('jolt'); g.getBoundingClientRect(); g.classList.add('jolt'); };
@@ -1549,7 +1549,12 @@ function place() {
   document.documentElement.classList.toggle('story', S.on);
   ['--sky', '--sky2', '--dot'].forEach((k, i) => n ? g.style.setProperty(k, n.sky[i]) : g.style.removeProperty(k));
   const town = id || 'home'; if (g.dataset.town !== town) { g.dataset.town = town; Town.draw($('town'), town); }
-  const [d, b] = $('when').children; d.textContent = n ? restNow(now.c) ? '大事之后' : n.date : ''; b.textContent = n ? restNow(now.c) ? '余生' : n.n : ''; roadDay();
+  topic(n); roadDay();
+}
+// 盘底下那行标题。改了什么，标题当场跟着换，换过的是金色
+function topic(n) {
+  const c = now.c, st = c.st, rest = n && restNow(c), h = n && st && st.i >= 0 && !rest ? chapNow(c) : null, t = n ? rest ? '余生' : h?.n || n.n : '', [d, b] = $('when').children;
+  d.textContent = n ? rest ? '大事之后' : n.date : ''; if (b.textContent !== t) { b.textContent = t; b.classList.toggle('turned', !!h?.alt && phase !== 'card'); } b.classList.toggle('alt', !!h?.alt);
 }
 function fall() {
   const c = now.c, H = $('stage').clientHeight;
@@ -1605,7 +1610,7 @@ const fighting = () => !!now.c.st?.fight && (now.step?.key === 'act' || now.step
 const foeHex = f => { const [b, o, t, a, e, g] = f.v; return { v: [o, t, a, e, g, b], c: '#FF3B30' }; };
 function panel() {
   const on = fighting() || phase === 'spin' && now.step?.key === 'foe', f = fighting();
-  $('town').hidden = !!f;
+  $('town').hidden = !!f; if (S.on && !f && Parts.whole() && now.c?.st?.i >= 0 && !now.c.st.rd) topic(here(now.c));
   if(f)nightStreet();
   $('facts').hidden = on; $('duel').hidden = !on; $('know').hidden = f; $('theirs').hidden = !f; if (f) $('kit').hidden = $('toys').hidden = $('belly').hidden = true;
   if (f !== arena) { arena = f; $('stage').classList.toggle('fight', f); if (!f) { gauge.was = null; field.key = ''; $('stage').classList.remove('team', 'mob', 'third'); document.documentElement.classList.remove('crowd'); draw(); realm(1); } globalThis.Handy?.stance(arena, now?.c?.st?.fight?.rows); }
@@ -2269,13 +2274,13 @@ function line(c) {
   if (phase === 'play' && box.dataset.id === String(S.id) && drawn.length) return;
   box.dataset.id = S.id;
   st.path.forEach((id, i) => {
-    const ch = st.ch[i], n = NODES[id], key = ch ? `${id}|${ch.p.length}|${ch.win}|${ch.flag}|${i === st.ch.length - 1 && phase !== 'end'}` : `${id}|${!!st.end}`;
+    const ch = st.ch[i], n = NODES[id], key = ch ? `${id}|${ch.n}|${ch.p.length}|${ch.win}|${ch.flag}|${i === st.ch.length - 1 && phase !== 'end'}` : `${id}|${!!st.end}|${chapName(c, id)}`;
     if (drawn[i] === key) return; drawn[i] = key;
     let li = box.children[i]; if (!li) { li = document.createElement('li'); box.append(li); }
     li.hidden = !ch && !!st.end;
-    if (!ch) { li.style.removeProperty('--c'); li.innerHTML = `<div class="wait"><b>${esc(n.n)}</b><small>${esc(n.date)}</small></div>`; return; }
+    if (!ch) { li.style.removeProperty('--c'); li.innerHTML = `<div class="wait"><b${chapName(c, id) === n.n ? '' : ' class="alt"'}>${esc(chapName(c, id))}</b><small>${esc(n.date)}</small></div>`; return; }
     li.style.setProperty('--c', ch.flag ? FILL[12] : ch.win === 1 ? BONE : ch.win === 0 ? FILL[10] : '#6D7288');
-    li.innerHTML = `<details${i === st.ch.length - 1 && phase !== 'end' ? ' open' : ''}><summary><b>${esc(ch.n)}</b><small>${esc(ch.date)}${ch.win === 1 ? '，胜' : ch.win === 0 ? '，负' : ''}</small></summary><div class="tale">${ch.p.map(p => `<p class="${p.k}">${esc(p.t)}</p>`).join('')}</div></details>`;
+    li.innerHTML = `<details${i === st.ch.length - 1 && phase !== 'end' ? ' open' : ''}><summary><b${ch.alt ? ' class="alt"' : ''}>${esc(ch.n)}</b><small>${esc(ch.date)}${ch.win === 1 ? '，胜' : ch.win === 0 ? '，负' : ''}</small></summary><div class="tale">${ch.p.map(p => `<p class="${p.k}">${esc(p.t)}</p>`).join('')}</div></details>`;
   });
   while (box.children.length > st.path.length) box.lastElementChild.remove();
   drawn.length = st.path.length;
@@ -2400,7 +2405,7 @@ function show() {
   if (roadPick(st)) { paint(c); offer(); return realm(1); }
   set('ready'); panel(); fall(); paint(c); realm(1); $('hub').style.color = '';
   if (!S.on && st.pick && !S.auto) return offer();
-  if (S.on) { const n = here(c); $('ask').textContent = st.card && !n ? '' : st.card ? n.date : restNow(c) ? `余生，${Math.round(trueAge(c))}岁` : n.n ? `${n.date}，${n.n}` : n.date; word(st.card ? n?.n || '开始剧情' : st.title); say(c.st.say); $('go').textContent = st.btn; return charms(); }
+  if (S.on) { const n = here(c); $('ask').textContent = st.card && !n ? '' : st.card ? n.date : restNow(c) ? `余生，${Math.round(trueAge(c))}岁` : n.n ? `${n.date}，${chapNow(c).n || n.n}` : n.date; word(st.card ? n?.n || '开始剧情' : st.title); say(c.st.say); $('go').textContent = st.btn; return charms(); }
   $('ask').textContent = `第 ${c.log.length + 1} 抽`; word(st.title); say([{ t: st.ask }]); $('go').textContent = '抽取'; charms();
 }
 

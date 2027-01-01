@@ -16,6 +16,20 @@ function pactSays(c) {
   return `${formOf(c) ? '许多年过去了。' : '许多年过去，你知道自己剩下的日子已经不多了。'}一个额头上有缝合线的人来找你，他叫羂索，${st.seen.ken_eye ? '从你小时候起就一直在等这一天' : '这些年里全天下的术师他都去见过一面'}。${end}`;
 }
 
+// 头一回没有签的人，老死之前他还会再来一次。只有古代的人才等得到
+const lastDue = c => !!(here(c).old || here(c).pact) && flesh(c) && !foreverOf(c) && !c.st.reborn && !c.st.seen.lastcall && !webOn(c) && !c.st.rd && whenOf(c) + restLeft(c) < 2018;
+function lastCall(c) {
+  const st = c.st; st.seen.lastcall = 1; st.ph = 'last';
+  note(c, `${Math.round(trueAge(c))}岁这一年，你病得下不了床。羂索推开门走了进来，又换了一张你没有见过的脸。他在床边坐下，说上次的话还算数，现在签也还来得及，下次睁开眼睛就是一个热闹得多的年代。`);
+}
+function lastStep(c) {
+  const st = c.st, L = [{ id: 'sign', n: '签下契约', t: 11, w: 50, go: '签下契约', h: '在死灭回游里受肉醒来，接着往下走' }, { id: 'no', n: '不签', t: 4, w: 50, go: '不签', h: '这辈子就过到这里' }];
+  return { key: 'ev', head: '羂索又来了', title: '羂索又来了', btn: '怎么选', ms: .85, ask: '', askPick: '这是最后一次机会，你签不签？', list: L, pick: L, put: o => {
+    if (o.id === 'sign') { pact(c, { id: 'sign', d: sealOf(c).d }); delete st.rest; delete st.end0; return; }
+    note(c, '你摇了摇头。他没有再劝，在床边陪你坐到了天亮，替你把窗户打开以后才走。'); const E = st.end0; if (E) return finale(c, E.n, E.d, E.t); st.ph = 'after';
+  } };
+}
+
 /* ---------- 在哪里调伏，有没有人看见 ---------- */
 // see 是十二格里有几格会让人看见。越偏的地方越没有人
 const TAME_SPOT = [
