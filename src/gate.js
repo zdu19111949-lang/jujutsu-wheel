@@ -4,8 +4,8 @@ const Gate = (() => {
   const box = globalThis.document?.getElementById?.('start'); if (!box) return {}; // 没有页面的时候（跑检查）什么也不用做
   const $ = s => box.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)');
   const spin = $('.spin'), pin = $('.g-pin'), dial = $('.dial'), hub = $('#start-eye'), ball = $('.g-ball'), edge = $('.g-edge'), shade = $('.g-shade'), lash = $('.g-lash'), brow = $('.g-brow'), almond = box.querySelectorAll('.g-almond');
-  // 一圈三组，每组正常、困难各占五十四度，地狱只有十二度。MID 是每一格正中间在哪
-  const MID = [0, 54, 87], wrap = (a, n) => ((a + n / 2) % n + n) % n - n / 2, under = a => { a = (a % 120 + 120) % 120; return a < 27 || a >= 93 ? 0 : a < 81 ? 1 : 2; };
+  // 一圈就三格，正常、困难、地狱平分，各占一百二十度。MID 是每一格正中间在哪
+  const MID = [0, 120, 240], wrap = (a, n) => ((a + n / 2) % n + n) % n - n / 2, under = a => Math.floor(((a + 60) % 360 + 360) % 360 / 120);
   // 眼睛的样子：u 上眼皮抬多高（负的就是闭上），l 下眼皮，t 往哪边斜，s 眼珠多大，x、y 往哪儿看
   const LOOK = [{ u: 1, l: 1, t: 0, s: 1, y: -3 }, { u: .64, l: .74, t: -9, s: .8, y: 1 }, { u: -.55, l: 1, t: 0, s: 1, y: -3 }];
   const E = { ...LOOK[2], x: 0 }, W = { ...E }, n1 = v => v.toFixed(1), EPS = { u: .004, l: .004, t: .05, s: .004, x: .05, y: .05 };
@@ -27,14 +27,14 @@ const Gate = (() => {
     draw(); if (go) { raf = requestAnimationFrame(tick); }
   }
   // 停下来，对正眼下这一格
-  function settle() { const l = under(-rot); goal = rot + wrap(-MID[l] - rot, 120); if (l !== at) onpick?.(l); }
+  function settle() { const l = under(-rot); goal = rot + wrap(-MID[l] - rot, 360); if (l !== at) onpick?.(l); }
   // 眨一下，闭着的那一刻把眼珠换掉
   // 眨眼的时候，照到路上的那道光也跟着灭一下
   function blink(swap) { if (still.matches) return swap?.(); wink = 1; run(); $('.beam').animate([{ opacity: 1 }, { opacity: 0, offset: .3 }, { opacity: 0, offset: .55 }, { opacity: 1 }], 330); setTimeout(() => { swap?.(); wink = 0; run(); }, 120); }
   const mood = () => Object.assign(W, LOOK[at], { x: 0 });
   // 转到第 l 档，天色和眼睛都换过去
   function face(l) {
-    at = l; box.dataset.at = l; if (!drag) { goal = rot + wrap(-MID[l] - rot, 120); vel = 0; }
+    at = l; box.dataset.at = l; if (!drag) { goal = rot + wrap(-MID[l] - rot, 360); vel = 0; }
     const eye = l === 1 ? '1' : '0', swap = () => { box.dataset.eye = eye; mood(); };
     if (l !== 2 && (box.dataset.eye || '0') !== eye && E.u > 0) blink(swap); else swap();
     if (still.matches) { Object.assign(E, W); rot = goal ?? rot; goal = null; draw(); } else run();
@@ -51,7 +51,7 @@ const Gate = (() => {
     const up = e => {
       if (drag?.id !== e.pointerId) return; const g = drag; drag = null; run();
       // 没拨动就是点了一下：点在哪一格就转到哪一格。点在眼睛上归别处管
-      if (g.d < 3) { goal = rot + wrap(-MID[at] - rot, 120); if (el === dial && e.type === 'pointerup') onpick?.(under(turn(e) + 90 - rot)); return; }
+      if (g.d < 3) { goal = rot + wrap(-MID[at] - rot, 360); if (el === dial && e.type === 'pointerup') onpick?.(under(turn(e) + 90 - rot)); return; }
       dragged = performance.now(); const v = performance.now() - g.t > 90 ? 0 : Math.max(-1300, Math.min(1300, g.v * 1.25)); if (Math.abs(v) > 100) vel = v; else settle();
     };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);

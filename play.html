@@ -37,7 +37,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #start .sky.h{background:radial-gradient(circle,rgba(0,0,0,.26) 1.6px,transparent 2px) 0 0/11px 11px,repeating-conic-gradient(from 4deg at 50% 38%,rgba(255,220,180,.09) 0 5deg,transparent 0 15deg),radial-gradient(circle at 50% 36%,#FF6A4D,#E8261F 34%,#9C0D18 66%,#4A0510)}
 #start .sky.x{background:radial-gradient(circle,rgba(0,0,0,.4) 1.6px,transparent 2px) 0 0/11px 11px,radial-gradient(circle at 50% 36%,#4A2A8C,#23104F 42%,#0C0620 72%)}
 #start .dial{position:absolute;left:var(--x);top:var(--y);width:var(--w);translate:-50% 0;overflow:visible;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}#start .dial:active{cursor:grabbing}
-#start .dial text{font:900 19px var(--big);text-anchor:middle;fill:#F6F2E6;stroke:#000;stroke-width:4.4px;paint-order:stroke;stroke-linejoin:round}#start .dial .x text{font-size:11px;stroke-width:3px;fill:#C9B8FF}
+#start .dial text{font:900 25px var(--big);text-anchor:middle;fill:#F6F2E6;stroke:#000;stroke-width:4.4px;paint-order:stroke;stroke-linejoin:round}#start .dial .x text{fill:#C9B8FF}
 #start .sn{fill:#3D66FF}#start .sh{fill:#FF3B30}#start .sx{fill:#2A1458}#start .ln{stroke:#000;stroke-width:1.8}#start .rim{fill:none;stroke:#F6F2E6;stroke-width:8}
 #start .g-iris{fill:url(#g-in)}#start .g-slit{display:none}#start[data-eye="1"] .g-iris{fill:url(#g-ih)}#start[data-eye="1"] .g-slit{display:block}#start[data-eye="1"] .g-round{display:none}#start .g-pin{transform-origin:0 -109px}
 #start.load .spin{animation:start-spin 16s linear infinite}@keyframes start-spin{to{transform:rotate(360deg)}}
@@ -197,6 +197,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #past-b .drawn{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:10px 12px}#past-b .drawn div{flex:1}#past-b .drawn b{display:block;font:900 17px/24px var(--big)}#past-b .drawn i{margin-left:8px;font-style:normal;font-size:14px}#past-b .drawn small{display:block;color:var(--dim);font-size:12.5px;line-height:18px}#past-b .drawn .plain{height:40px;padding:0 10px;font-size:14px;white-space:nowrap}#past-b .drawn [data-del]{border-color:transparent;padding:0 2px;color:var(--dim)}
 #tell .again{display:block;margin:12px 0 0}
 .fight :is(.unit.me,.pal) .face.lf{transform:scaleX(-1)}.fight .unit.foe .face.rf{transform:none}
+#wish-b{padding-bottom:20px}#wish-b h3{margin:20px 0 8px;font:900 19px/28px var(--big)}#wish .arts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#wish .arts button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px 8px;border:1px solid var(--line);border-radius:3px;background:#14151B;color:var(--bone);cursor:pointer}#wish .arts b{font:900 15px/22px var(--big);white-space:nowrap}
+#wish .arts svg{width:56px;height:31px}#wish .sh{fill:none;stroke:var(--c);stroke-width:3.5;stroke-linecap:round}#wish .op{transform:scaleY(0);transition:transform .22s cubic-bezier(.2,1.6,.4,1)}#wish [aria-pressed=true] .op{transform:none}#wish [aria-pressed=true] .sh{opacity:0}#wish .arts [aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+#wish-f{position:sticky;bottom:-32px;margin:0 -16px;padding:12px 16px 32px;background:#1A1B24;border-top:3px solid var(--c)}#wish-f[hidden]{display:none}#wish-f>b{font:900 22px/30px var(--big);color:var(--c)}#wish-f small{margin-left:10px;font-size:14px;color:var(--dim)}#wish-f p{margin:4px 0 12px;font-size:15px;line-height:1.6}#wish-f div{display:flex;gap:8px}#wish-f button{flex:1;min-height:48px;border:1px solid #555866;border-radius:3px;background:none;font:900 17px/24px var(--big);color:var(--bone);cursor:pointer}#wish-f button:first-child{border:0;background:#F6F2E6;color:#000}
 #news h3{display:flex;align-items:baseline;gap:10px;margin:22px 0 8px;font:900 24px/1.3 var(--big)}#news h3:first-child{margin-top:12px}#news h3 small{font:14px/1.3 "PingFang SC",system-ui,sans-serif;color:var(--dim)}#news ul{margin:0;padding:0;list-style:none}#news li{position:relative;padding:7px 0 7px 17px;border-top:1px solid var(--line);font-size:16px;line-height:1.55;text-wrap:pretty}#news li::before{content:"";position:absolute;left:2px;top:15px;width:7px;height:7px;background:var(--red);transform:rotate(45deg)}
 #past-b .feats{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}#past-b .feats li{border:1px solid #2c3038;border-radius:6px;padding:8px 10px;opacity:.55}#past-b .feats li.got{opacity:1;border-color:#a8843c;background:#201a0e}#past-b .feats li.got.hard{border-color:#7cc4dc;background:#0f1d23}#past-b .feats b,#past-b .feats small{display:block}#past-b .feats small{color:#a9a9b3;font-size:12px}.lines{list-style:none;padding:0;display:grid;gap:7px}.lines li{display:grid;grid-template-columns:8.5em 1fr;align-items:center;gap:10px}.lines s{height:9px;background:#23262d;border-radius:5px;overflow:hidden}.lines i{display:block;height:100%;background:linear-gradient(90deg,#8E5EF4,#FB3D3E)}.kept{align-self:center;color:var(--dim)}
 </style>
@@ -714,7 +717,7 @@ main{display:grid;grid-template-columns:52vw 1fr}
 <dialog closedby="none" id="start" class="load" data-at="0" aria-labelledby="start-h">
   <i class="sky n"></i><i class="sky h"></i><i class="sky x"></i><i class="halo"></i>
   <svg class="dial" viewBox="-104 -112 208 212" aria-hidden="true"><defs><pattern id="g-dot" width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2.2" cy="2.2" r="1.15" fill-opacity=".3"/></pattern><radialGradient id="g-in"><stop offset=".3" stop-color="#A8E8FF"/><stop offset=".62" stop-color="#2F5BFF"/><stop offset="1" stop-color="#0A1580"/></radialGradient><radialGradient id="g-ih"><stop offset=".3" stop-color="#FFC2A8"/><stop offset=".62" stop-color="#FF2A1F"/><stop offset="1" stop-color="#6E0008"/></radialGradient><linearGradient id="g-lit" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".34"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-opacity="0"/><stop offset="1" stop-opacity=".42"/></linearGradient><clipPath id="g-cut"><path class="g-almond" d="M-47 4.0C-31 18.3 -9 21.1 8 20.0C27 18.3 39 8.2 48 1.0C37 14.0 23 21.0 4 21.0C-17 21.0 -33 14.0 -47 4.0Z"/></clipPath></defs>
-    <circle cx="3" cy="5" r="101" fill-opacity=".4"/><circle r="101.5"/><g class="turn"><g class="spin"><path class="sn" d="M-41.3 -81.1A91 91 0 0 1 41.3 -81.1L25.9 -50.8A57 57 0 0 0 -25.9 -50.8ZM90.9 4.8A91 91 0 0 1 49.6 76.3L31.0 47.8A57 57 0 0 0 56.9 3.0ZM-49.6 76.3A91 91 0 0 1 -90.9 4.8L-56.9 3.0A57 57 0 0 0 -31.0 47.8Z"/><path class="sh" d="M41.3 -81.1A91 91 0 0 1 89.9 -14.2L56.3 -8.9A57 57 0 0 0 25.9 -50.8ZM49.6 76.3A91 91 0 0 1 -32.6 85.0L-20.4 53.2A57 57 0 0 0 31.0 47.8ZM-90.9 4.8A91 91 0 0 1 -57.3 -70.7L-35.9 -44.3A57 57 0 0 0 -56.9 3.0Z"/><path class="sx" d="M89.9 -14.2A91 91 0 0 1 90.9 4.8L56.9 3.0A57 57 0 0 0 56.3 -8.9ZM-32.6 85.0A91 91 0 0 1 -49.6 76.3L-31.0 47.8A57 57 0 0 0 -20.4 53.2ZM-57.3 -70.7A91 91 0 0 1 -41.3 -81.1L-25.9 -50.8A57 57 0 0 0 -35.9 -44.3Z"/><path d="M0-91A91 91 0 1 1-.1-91ZM0-79A79 79 0 1 0 .1-79Z" fill="url(#g-dot)" fill-rule="evenodd"/><path class="ln" d="M-25.9 -50.8L-41.3 -81.1M25.9 -50.8L41.3 -81.1M56.3 -8.9L89.9 -14.2M56.9 3.0L90.9 4.8M31.0 47.8L49.6 76.3M-20.4 53.2L-32.6 85.0M-31.0 47.8L-49.6 76.3M-56.9 3.0L-90.9 4.8M-35.9 -44.3L-57.3 -70.7"/><text transform="rotate(0)" y="-65.5">正常</text><text transform="rotate(54)" y="-65.5">困难</text><g class="x" transform="rotate(87)"><text y="-71">地</text><text y="-60.3">狱</text></g><text transform="rotate(120)" y="-65.5">正常</text><text transform="rotate(174)" y="-65.5">困难</text><g class="x" transform="rotate(207)"><text y="-71">地</text><text y="-60.3">狱</text></g><text transform="rotate(240)" y="-65.5">正常</text><text transform="rotate(294)" y="-65.5">困难</text><g class="x" transform="rotate(327)"><text y="-71">地</text><text y="-60.3">狱</text></g><circle class="rim" r="95.5"/><circle cx="5.0" cy="-95.4" r="2.1"/><circle cx="29.5" cy="-90.8" r="2.1"/><circle cx="52.0" cy="-80.1" r="2.1"/><circle cx="71.0" cy="-63.9" r="2.1"/><circle cx="85.1" cy="-43.4" r="2.1"/><circle cx="93.4" cy="-19.9" r="2.1"/><circle cx="95.4" cy="5.0" r="2.1"/><circle cx="90.8" cy="29.5" r="2.1"/><circle cx="80.1" cy="52.0" r="2.1"/><circle cx="63.9" cy="71.0" r="2.1"/><circle cx="43.4" cy="85.1" r="2.1"/><circle cx="19.9" cy="93.4" r="2.1"/><circle cx="-5.0" cy="95.4" r="2.1"/><circle cx="-29.5" cy="90.8" r="2.1"/><circle cx="-52.0" cy="80.1" r="2.1"/><circle cx="-71.0" cy="63.9" r="2.1"/><circle cx="-85.1" cy="43.4" r="2.1"/><circle cx="-93.4" cy="19.9" r="2.1"/><circle cx="-95.4" cy="-5.0" r="2.1"/><circle cx="-90.8" cy="-29.5" r="2.1"/><circle cx="-80.1" cy="-52.0" r="2.1"/><circle cx="-63.9" cy="-71.0" r="2.1"/><circle cx="-43.4" cy="-85.1" r="2.1"/><circle cx="-19.9" cy="-93.4" r="2.1"/></g></g><circle r="99.5" fill="url(#g-lit)"/><circle r="91.3" fill="none" stroke="#000" stroke-width="1.8"/>
+    <circle cx="3" cy="5" r="101" fill-opacity=".4"/><circle r="101.5"/><g class="turn"><g class="spin"><path class="sn" d="M-78.8 -45.5A91 91 0 0 1 78.8 -45.5L49.4 -28.5A57 57 0 0 0 -49.4 -28.5Z"/><path class="sh" d="M78.8 -45.5A91 91 0 0 1 0.0 91.0L0.0 57.0A57 57 0 0 0 49.4 -28.5Z"/><path class="sx" d="M0.0 91.0A91 91 0 0 1 -78.8 -45.5L-49.4 -28.5A57 57 0 0 0 0.0 57.0Z"/><path d="M0-91A91 91 0 1 1-.1-91ZM0-79A79 79 0 1 0 .1-79Z" fill="url(#g-dot)" fill-rule="evenodd"/><path class="ln" d="M49.4 -28.5L78.8 -45.5M0.0 57.0L0.0 91.0M-49.4 -28.5L-78.8 -45.5"/><g transform="rotate(0)"><text transform="rotate(-11)" y="-64.5">正</text><text transform="rotate(11)" y="-64.5">常</text></g><g transform="rotate(120)"><text transform="rotate(-11)" y="-64.5">困</text><text transform="rotate(11)" y="-64.5">难</text></g><g class="x" transform="rotate(240)"><text transform="rotate(-11)" y="-64.5">地</text><text transform="rotate(11)" y="-64.5">狱</text></g><circle class="rim" r="95.5"/><circle cx="5.0" cy="-95.4" r="2.1"/><circle cx="29.5" cy="-90.8" r="2.1"/><circle cx="52.0" cy="-80.1" r="2.1"/><circle cx="71.0" cy="-63.9" r="2.1"/><circle cx="85.1" cy="-43.4" r="2.1"/><circle cx="93.4" cy="-19.9" r="2.1"/><circle cx="95.4" cy="5.0" r="2.1"/><circle cx="90.8" cy="29.5" r="2.1"/><circle cx="80.1" cy="52.0" r="2.1"/><circle cx="63.9" cy="71.0" r="2.1"/><circle cx="43.4" cy="85.1" r="2.1"/><circle cx="19.9" cy="93.4" r="2.1"/><circle cx="-5.0" cy="95.4" r="2.1"/><circle cx="-29.5" cy="90.8" r="2.1"/><circle cx="-52.0" cy="80.1" r="2.1"/><circle cx="-71.0" cy="63.9" r="2.1"/><circle cx="-85.1" cy="43.4" r="2.1"/><circle cx="-93.4" cy="19.9" r="2.1"/><circle cx="-95.4" cy="-5.0" r="2.1"/><circle cx="-90.8" cy="-29.5" r="2.1"/><circle cx="-80.1" cy="-52.0" r="2.1"/><circle cx="-63.9" cy="-71.0" r="2.1"/><circle cx="-43.4" cy="-85.1" r="2.1"/><circle cx="-19.9" cy="-93.4" r="2.1"/></g></g><circle r="99.5" fill="url(#g-lit)"/><circle r="91.3" fill="none" stroke="#000" stroke-width="1.8"/>
     <circle r="57" fill="#07070F" stroke="#F6F2E6" stroke-width="4"/><circle r="59.6" fill="none" stroke="#000" stroke-width="1.8"/>
     <g transform="translate(0 -7)"><g class="lid"><path class="g-almond" d="M-47 4.0C-31 18.3 -9 21.1 8 20.0C27 18.3 39 8.2 48 1.0C37 14.0 23 21.0 4 21.0C-17 21.0 -33 14.0 -47 4.0Z" fill="#F6F2E6"/><g clip-path="url(#g-cut)"><g class="g-ball" transform="translate(0 -3)"><g class="look"><circle r="20.5"/><circle class="g-iris" r="18.4"/><path d="M9.6 2.0L17.6 3.7M9.0 4.0L14.8 6.6M6.6 7.3L10.8 12.0M4.9 8.5L9.0 15.6M1.0 9.7L1.9 17.9M-1.0 9.7L-1.7 16.1M-4.9 8.5L-8.1 14.0M-6.6 7.3L-12.0 13.4M-9.0 4.0L-16.4 7.3M-9.6 2.0L-15.8 3.4M-9.6 -2.0L-15.8 -3.4M-9.0 -4.0L-16.4 -7.3M-6.6 -7.3L-12.0 -13.4M-4.9 -8.5L-8.1 -14.0M-1.0 -9.7L-1.7 -16.1M1.0 -9.7L1.9 -17.9M4.9 -8.5L9.0 -15.6M6.6 -7.3L10.8 -12.0M9.0 -4.0L14.8 -6.6M9.6 -2.0L17.6 -3.7" stroke="#fff" stroke-opacity=".34" stroke-width="1.1"/><path d="M9.8 0.0L17.6 0.0M7.9 5.8L14.2 10.3M3.0 9.3L5.4 16.7M-3.0 9.3L-5.4 16.7M-7.9 5.8L-14.2 10.3M-9.8 0.0L-17.6 0.0M-7.9 -5.8L-14.2 -10.3M-3.0 -9.3L-5.4 -16.7M3.0 -9.3L5.4 -16.7M7.9 -5.8L14.2 -10.3" stroke="#000" stroke-opacity=".34" stroke-width="1.3"/><circle class="g-round" r="9.8"/><path class="g-slit" d="M0-15.5Q5.8 0 0 15.5Q-5.8 0 0-15.5Z"/><circle cx="7" cy="-8" r="4.5" fill="#fff"/><circle cx="-6.5" cy="8" r="2" fill="#fff"/></g><g class="six"><circle r="20.5" fill="#0B1266" stroke="#000" stroke-width="2.5"/><g transform="scale(1.18)"><path class="a" d="M0-15.5 2.6-6.3 11-11 6.3-2.6 15.5 0 6.3 2.6 11 11 2.6 6.3 0 15.5-2.6 6.3-11 11-6.3 2.6-15.5 0-6.3-2.6-11-11-2.6-6.3Z"/><path class="b" d="M0-10.5 1.8-3 7.4-7.4 3-1.8 10.5 0 3 1.8 7.4 7.4 1.8 3 0 10.5-1.8 3-7.4 7.4-3 1.8-10.5 0-3-1.8-7.4-7.4-1.8-3Z"/><circle r="4.6"/><circle r="1.7" fill="#fff"/></g></g></g><path class="g-shade" d="M-47 4.0C-31 18.3 -9 21.1 8 20.0C27 18.3 39 8.2 48 1.0L48-40H-47Z" transform="translate(0 7)" fill="#1A0F4A" fill-opacity=".38"/></g><path class="g-edge" d="M-47 4.0C-31 18.3 -9 21.1 8 20.0C27 18.3 39 8.2 48 1.0" fill="none" stroke="#F6F2E6" stroke-width="4.6" stroke-linecap="round"/><path class="g-lash" d="M-36 17-42 25M-21 24-25 33M-3 27-3 37M16 25 20 34M33 17 39 25" fill="none" stroke="#F6F2E6" stroke-width="3" stroke-linecap="round"/><path class="g-brow" d="M-30-29C-15-37 14-38 33-29" transform="translate(0 14)" fill="none" stroke="#F6F2E6" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/></g></g>
     <g class="g-pin"><path d="M-10.5-111H10.5L1.8-85.5Q0-83-1.8-85.5Z" fill="#E32A20" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/><path d="M-9-109.8H0V-85.5Q-.8-85.5-1.2-86.5Z" fill="#FF7A66"/></g></svg>
@@ -728,6 +731,8 @@ main{display:grid;grid-template-columns:52vw 1fr}
 </dialog>
 <!--title-->
 <script>
+// 玩家在 1.1 里的存档叫 jujutsu-wheel-5，头一回打开新版的时候接过来。手上那一局抄一份，原来的不动；打完的记录占地方，直接搬
+for (const t of ['', '-past']) try { const L = localStorage, O = 'jujutsu-wheel-5' + t, N = 'jujutsu-net-1' + t, v = L.getItem(O); if (v && !L.getItem(N)) { if (t) L.removeItem(O); try { L.setItem(N, v); } catch (e) { if (t) L.setItem(O, v); } } } catch {}
 // 先把开始界面亮出来，代码在后面一块块装，见 tools/boot.js。有没有打到一半的局先看一眼存档，按钮一露面就在该在的地方
 { const s = document.getElementById('start'), b = document.getElementById('start-go'); let g = 0; try { const v = JSON.parse(localStorage.getItem('jujutsu-net-1')); g = v && (v.on ? !v.base?.st?.end : v.at?.log?.length); } catch {} s.className = g ? 'load going' : 'load'; s.oncancel = e => e.preventDefault(); b.disabled = true; b.textContent = '正在加载'; s.tabIndex = -1; try { s.showModal(); s.focus(); } catch {} }
 </script>
@@ -13431,10 +13436,10 @@ const sideOk = (c, e) => !e.side || e.side.split(' ').includes(wOf(c).side);
 const even12 = L => { for (let i = 0, n = sum(L.map(o => o.k)); n < 12; i++, n++) L[i % L.length].k++; return L; };
 // 空着的日子里有几件能干的就摆几件。找上门的不摆，直接来
 const evFits = (c, e) => { const R = rdOf(c), W = wOf(c); return !R.seen[e.id] && !e.wake && inEra(W, e) && (!e.win || dayNo(e.win[0]) <= R.day && R.day <= dayNo(e.win[1])) && sideOk(c, e) && (!e.if || e.if(W, c)); };
-const DAILY_N = { hunt: '祓咒灵', train: '练功', ask: '打听', road: '出门', see: '看人', sleep: '养伤', shop: '买咒具', spar: '切磋', cull: '进结界', own: '自己的手艺', rule: '一百点' };
+const DAILY_N = { hunt: '祓咒灵', train: '练功', ask: '打听', road: '出门', see: '看人', sleep: '养伤', shop: '买咒具', spar: '切磋', cull: '进结界', own: '自己的手艺', tame: '调伏式神', rule: '一百点' };
 const DAILY6 = [['~hunt', '接一单祓除咒灵的活'], ['~train', '找个地方练功'], ['~ask', '找人打听'], ['~road', '出门走一趟'], ['~see', '去看一个熟人']];
 // 普通人不去祓咒灵，咒灵去抢地盘
-const DAILY_AS = { folk: { '~hunt': 0, '~train': '去练练身体' }, curse: { '~hunt': '去抢别的咒灵的地盘', '~train': '找个没人的地方长长本事', '~see': '去找一只认得的咒灵' } }, dailyGo = (c, id) => id === '~sleep' ? '躺下来养伤' : id === '~shop' ? '拿攒下的赏钱去买件咒具' : id === '~spar' ? sparList(c).length ? '找个能打的人切磋' : '' : id === '~cull' ? swimList(c).length ? '进结界里打一圈' : '' : id === '~own' ? ownList(c).length ? '关起门来忙自己的手艺' : '' : DAILY_AS[wOf(c).side]?.[id] ?? DAILY6.find(x => x[0] === id)[1];
+const DAILY_AS = { folk: { '~hunt': 0, '~train': '去练练身体' }, curse: { '~hunt': '去抢别的咒灵的地盘', '~train': '找个没人的地方长长本事', '~see': '去找一只认得的咒灵' } }, dailyGo = (c, id) => id === '~sleep' ? '躺下来养伤' : id === '~shop' ? '拿攒下的赏钱去买件咒具' : id === '~spar' ? sparList(c).length ? '找个能打的人切磋' : '' : id === '~cull' ? swimList(c).length ? '进结界里打一圈' : '' : id === '~tame' ? nextShiki(c) ? '调伏' + nextShiki(c).n : '' : id === '~own' ? ownList(c).length ? '关起门来忙自己的手艺' : '' : DAILY_AS[wOf(c).side]?.[id] ?? DAILY6.find(x => x[0] === id)[1];
 function rdOffer(c, gap) {
   const R = rdOf(c), W = wOf(c), st = c.st, all = Object.values(EV).filter(e => evFits(c, e)), v = e => (e.w || 1) * (.4 + tick(c, e.id)), call = all.filter(e => e.call).sort((a, b) => v(b) - v(a))[0];
   // 刚从古代过来的头一个月，上辈子动过的人和东西先找上门，最多三件
@@ -13442,9 +13447,10 @@ function rdOffer(c, gap) {
   if (back) { R.day += clamp(R.backs ? 2 + Math.floor(tick(c, 'back') * 3) : 1, 0, Math.max(0, gap - 1)); R.backs = (R.backs || 0) + 1; return rdBegin(c, back); }
   if (call && (W.era && call.of === 'ken' || R.called !== R.n - 1 && tick(c, 'call') < .5)) { R.called = R.n; return rdBegin(c, call); }
   const L = [], lines = new Set, top = 1 + Math.floor(tick(c, 'many') * 3); for (const e of all.filter(e => !e.call).sort((a, b) => v(b) - v(a))) { if (L.length >= top) break; if (e.of && lines.has(e.of)) continue; if (e.of) lines.add(e.of); L.push(e.id); }
+  if (dailyGo(c, '~tame')) L.push('~tame'); // 十影还有式神没收，回回都摆
   const D = DAILY6.map(x => x[0]).filter(id => dailyGo(c, id)), d = Math.floor(tick(c, 'daily') * D.length); if (st.hurt) L.push('~sleep'); if ((W.gold || 0) > 3 && W.side !== 'curse' && L.length < 4) L.push('~shop'); // 每回至少摆一场能真打的；有手艺的人隔三差五能关起门来忙自己的
   const F = ['~cull', ...(tick(c, 'fight') < .5 ? ['~hunt', '~spar'] : ['~spar', '~hunt'])].find(id => dailyGo(c, id)); if (F && L.length < 5) L.push(F);
-  if (L.length < 5 && tick(c, 'own') < (nextShiki(c) ? .8 : .55) && dailyGo(c, '~own')) L.push('~own'); if (L.length < 5 && !L.includes(D[d])) L.push(D[d]); if (L.length < 3) L.push(D[(d + 2) % D.length]);
+  if (L.length < 5 && tick(c, 'own') < .55 && dailyGo(c, '~own')) L.push('~own'); if (L.length < 5 && !L.includes(D[d])) L.push(D[d]); if (L.length < 3) L.push(D[(d + 2) % D.length]);
   // 一回自己挑，一回转到什么是什么。转的那一回多摆两件
   if ((R.flip = R.flip ? 0 : 1)) { R.deal = L.slice(0, 5); R.ph = 'pick'; }
   else { for (const e of all.filter(e => !e.call && !L.includes(e.id)).sort((a, b) => v(b) - v(a)).slice(0, 2)) L.unshift(e.id); R.deal = L.slice(0, 7); R.ph = 'deal'; }
@@ -13473,7 +13479,7 @@ function roadNext(c) {
   mindInit(); const st = c.st, R = rdOf(c), W = wOf(c);
   const spin = (t, L, go, x = {}) => ({ key: 'rd', fix: 1, title: t, btn: x.btn || '转', ms: .95, ask: L.map(o => o.note).filter(Boolean).join('，') + (L.some(o => o.note) ? '。' : ''), ...(x.chain ? { chain: 420 } : {}), list: L.map(o => ({ id: o.id, n: o.n, s: o.s || o.n, t: o.t ?? 7, w: o.k, k: o.k, white: o.white || o.odd || 0, bad: o.bad || 0 })), put: o => go(o.id) });
   const choose = (q, P, go) => ({ key: 'ev', head: '', title: '怎么办', btn: '怎么办', ms: .7, ask: '', askPick: q, list: P, pick: P, put: go }), dress = (o, i) => { const s = o.n || txt(o.go, c).slice(0, 7); return { ...o, n: s, s, go: txt(o.go, c), h: txt(o.h, c) || '', t: o.t || [6, 11, 8, 5, 9][i % 5], w: 1 }; };
-  const dayGo = id => { const e = EV[id], x = Math.max(1, Math.round((e?.days ?? (id === '~cull' ? .5 : 1)) * dayPace(c) * (.8 + .4 * tick(c, 'days', id)))); if (e) rdBegin(c, e); else { R.at = [id]; R.big = ''; R.prey = ''; if (id === '~hunt') { rdJob(c); if (panOf(c, { pan: 'hunt' }).L.some(o => o.white || o.odd)) R.at = ['~hunt0']; } rdPage(c, id === '~hunt' && R.at[0] === id ? R.job.n : DAILY_N[id.slice(1)]); if (id === '~spar' || id === '~cull') R.ph = 'whom'; else if (id === '~own') R.ph = 'own'; else rdStep(c, rdRoot(c, R.at[0])); } R.pass = x; };
+  const dayGo = id => { const e = EV[id], x = Math.max(1, Math.round((e?.days ?? (id === '~cull' ? .5 : 1)) * dayPace(c) * (.8 + .4 * tick(c, 'days', id)))); if (e) rdBegin(c, e); else { R.at = [id]; R.big = ''; R.prey = ''; if (id === '~hunt') { rdJob(c); if (panOf(c, { pan: 'hunt' }).L.some(o => o.white || o.odd)) R.at = ['~hunt0']; } rdPage(c, id === '~hunt' && R.at[0] === id ? R.job.n : id === '~tame' ? dailyGo(c, id) : DAILY_N[id.slice(1)]); if (id === '~spar' || id === '~cull') R.ph = 'whom'; else if (id === '~own') R.ph = 'own'; else if (id === '~tame') { const o = tameOf(c); if (o) ownGo(c, o); else R.ph = 'next'; } else rdStep(c, rdRoot(c, R.at[0])); } R.pass = x; };
   if (R.gain?.length) return { ...spin('长进在哪儿', gainList(c, R.gain[0]), id => gainTake(c, R.gain.shift(), id), { btn: '长进在哪儿' }), key: 'gain', chain: 1100, ms: .8, list: gainList(c, R.gain[0]).map(o => ({ ...o, w: o.k, s: o.n })) };
   const stop = (n, go) => ({ key: 'hold', pause: 1, title: n, btn: n, ask: '', list: [{ id: 'ok', n, w: 1, k: 1, t: 6 }], put: go });
   for (let guard = 0; guard < 60; guard++) switch (R.ph) {
@@ -13485,8 +13491,8 @@ function roadNext(c) {
     // 古代那辈子过完了，跳到现代
     case 'hop': return hopStep(c, spin, stop);
     case 'door': { const p = PLOT[R.big], P = [{ id: 'go', go: p.door.go || '过去看看', n: '过去' }, { id: 'no', go: p.door.no || '不去', n: '不去' }].map(dress); return choose(txt(p.door.q, c) || '你去不去？', P, o => { if (o.id === 'go') { R.pre = st.ch.pop().p; st.path.pop(); st.i--; R.t = p.n; st.ph = 'turn'; } else { st.ch[st.ch.length - 1].n = p.n; rdAway(c, p); R.big = ''; R.ph = 'go'; } }); }
-    case 'deal': return { ...spin('这阵子碰上什么', even12(R.deal.map((id, i) => ({ id, n: EV[id]?.n || DAILY_N[id.slice(1)], k: EV[id] && (EV[id].w || 1) > 1.4 ? 2 : 1, t: EV[id] ? [6, 11, 8, 9, 5, 10, 7][i % 7] : 4 }))), id => dayGo(id), { btn: '碰上什么', chain: 1 }), key: 'deal', chain: 500, ask: '这几天空着，转到什么就去干什么。' };
-    case 'pick': { const P = R.deal.map(id => EV[id] ? { id, n: EV[id].n, go: EV[id].go, h: EV[id].h } : { id, n: DAILY_N[id.slice(1)], go: dailyGo(c, id), ...(id === '~shop' ? { h: `手里攒了${W.gold > 10 ? W.gold : CN[W.gold]}份赏钱` } : {}) }).map(dress); return { ...choose('你想干什么？', P, o => dayGo(o.id)), title: '先干什么', btn: '先干什么', head: '这阵子' }; }
+    case 'deal': return { ...spin('这阵子碰上什么', even12(R.deal.map((id, i) => ({ id, n: EV[id]?.n || DAILY_N[id.slice(1)], k: id === '~tame' || EV[id] && (EV[id].w || 1) > 1.4 ? 2 : 1, t: EV[id] ? [6, 11, 8, 9, 5, 10, 7][i % 7] : id === '~tame' ? 12 : 4 }))), id => dayGo(id), { btn: '碰上什么', chain: 1 }), key: 'deal', chain: 500, ask: '这几天空着，转到什么就去干什么。' };
+    case 'pick': { const P = R.deal.map(id => EV[id] ? { id, n: EV[id].n, go: EV[id].go, h: EV[id].h } : { id, n: DAILY_N[id.slice(1)], go: dailyGo(c, id), ...(id === '~shop' ? { h: `手里攒了${W.gold > 10 ? W.gold : CN[W.gold]}份赏钱` } : id === '~tame' ? { h: tameOf(c)?.h, t: 12 } : {}) }).map(dress); return { ...choose('你想干什么？', P, o => dayGo(o.id)), title: '先干什么', btn: '先干什么', head: '这阵子' }; }
     // 接了活，先转一盘碰上什么，再定亲手打还是转过去
     case 'quarry': return spin('碰上什么', preyList(c), id => { R.prey = id; R.ph = 'ask'; }, { btn: '看看是什么' });
     // 今天谁有空，这一片站着谁
@@ -17896,10 +17902,11 @@ function swimNode(c, id) {
 }
 
 /* ---------- 自己的手艺 ---------- */
-// 战斗那一版的手艺全在 planList 里：调伏式神、打咒具、做咒骸、收咒灵、钻研、教徒弟。出任务、串门这些新剧情有自己的，不要
+// 战斗那一版的手艺全在 planList 里：打咒具、做咒骸、收咒灵、钻研、教徒弟。出任务、串门这些新剧情有自己的，不要
+// 调伏式神不藏在手艺里头，自己单占一条，没收齐的时候回回都摆出来
 const OWN_NO = new Set('job spar phys ce visit stroll track ghost kid molt prep rumor mendscar arc'.split(' '));
 const ownSide = c => { const s = wOf(c).side; c.st.side = s === 'user' || s === 'curse' ? 'B' : s === 'folk' ? 'C' : 'A'; };
-const ownList = c => { ownSide(c); return planList(c).filter(o => o && !OWN_NO.has(o.id) && (o.via === 'job' ? o.id === 'tame' || o.id === 'jhunt' : !OWN_NO.has(o.via))); };
+const ownList = c => { ownSide(c); return planList(c).filter(o => o && !OWN_NO.has(o.id) && (o.via === 'job' ? o.id === 'jhunt' : !OWN_NO.has(o.via))); }, tameOf = c => { ownSide(c); return planList(c).find(o => o && o.id === 'tame'); };
 // 手艺忙完，回到日历上
 function ownDone(c) { const st = c.st; st.gain = null; st.fight = null; st.ev = null; st.batch = 0; st.back = ''; if (st.ph === 'over') return; if (c.gut) c.gut--; rdOf(c).ph = 'next'; st.ph = 'road'; }
 function ownGo(c, o) { rdOf(c).ph = 'next'; c.st.back = ''; goPlan(c, o.id === 'tame' ? { ...o, ev: { ...o.ev, kill: 1, big: 0 } } : o); }
@@ -26626,8 +26633,8 @@ const Gate = (() => {
   const box = globalThis.document?.getElementById?.('start'); if (!box) return {}; // 没有页面的时候（跑检查）什么也不用做
   const $ = s => box.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)');
   const spin = $('.spin'), pin = $('.g-pin'), dial = $('.dial'), hub = $('#start-eye'), ball = $('.g-ball'), edge = $('.g-edge'), shade = $('.g-shade'), lash = $('.g-lash'), brow = $('.g-brow'), almond = box.querySelectorAll('.g-almond');
-  // 一圈三组，每组正常、困难各占五十四度，地狱只有十二度。MID 是每一格正中间在哪
-  const MID = [0, 54, 87], wrap = (a, n) => ((a + n / 2) % n + n) % n - n / 2, under = a => { a = (a % 120 + 120) % 120; return a < 27 || a >= 93 ? 0 : a < 81 ? 1 : 2; };
+  // 一圈就三格，正常、困难、地狱平分，各占一百二十度。MID 是每一格正中间在哪
+  const MID = [0, 120, 240], wrap = (a, n) => ((a + n / 2) % n + n) % n - n / 2, under = a => Math.floor(((a + 60) % 360 + 360) % 360 / 120);
   // 眼睛的样子：u 上眼皮抬多高（负的就是闭上），l 下眼皮，t 往哪边斜，s 眼珠多大，x、y 往哪儿看
   const LOOK = [{ u: 1, l: 1, t: 0, s: 1, y: -3 }, { u: .64, l: .74, t: -9, s: .8, y: 1 }, { u: -.55, l: 1, t: 0, s: 1, y: -3 }];
   const E = { ...LOOK[2], x: 0 }, W = { ...E }, n1 = v => v.toFixed(1), EPS = { u: .004, l: .004, t: .05, s: .004, x: .05, y: .05 };
@@ -26649,14 +26656,14 @@ const Gate = (() => {
     draw(); if (go) { raf = requestAnimationFrame(tick); }
   }
   // 停下来，对正眼下这一格
-  function settle() { const l = under(-rot); goal = rot + wrap(-MID[l] - rot, 120); if (l !== at) onpick?.(l); }
+  function settle() { const l = under(-rot); goal = rot + wrap(-MID[l] - rot, 360); if (l !== at) onpick?.(l); }
   // 眨一下，闭着的那一刻把眼珠换掉
   // 眨眼的时候，照到路上的那道光也跟着灭一下
   function blink(swap) { if (still.matches) return swap?.(); wink = 1; run(); $('.beam').animate([{ opacity: 1 }, { opacity: 0, offset: .3 }, { opacity: 0, offset: .55 }, { opacity: 1 }], 330); setTimeout(() => { swap?.(); wink = 0; run(); }, 120); }
   const mood = () => Object.assign(W, LOOK[at], { x: 0 });
   // 转到第 l 档，天色和眼睛都换过去
   function face(l) {
-    at = l; box.dataset.at = l; if (!drag) { goal = rot + wrap(-MID[l] - rot, 120); vel = 0; }
+    at = l; box.dataset.at = l; if (!drag) { goal = rot + wrap(-MID[l] - rot, 360); vel = 0; }
     const eye = l === 1 ? '1' : '0', swap = () => { box.dataset.eye = eye; mood(); };
     if (l !== 2 && (box.dataset.eye || '0') !== eye && E.u > 0) blink(swap); else swap();
     if (still.matches) { Object.assign(E, W); rot = goal ?? rot; goal = null; draw(); } else run();
@@ -26673,7 +26680,7 @@ const Gate = (() => {
     const up = e => {
       if (drag?.id !== e.pointerId) return; const g = drag; drag = null; run();
       // 没拨动就是点了一下：点在哪一格就转到哪一格。点在眼睛上归别处管
-      if (g.d < 3) { goal = rot + wrap(-MID[at] - rot, 120); if (el === dial && e.type === 'pointerup') onpick?.(under(turn(e) + 90 - rot)); return; }
+      if (g.d < 3) { goal = rot + wrap(-MID[at] - rot, 360); if (el === dial && e.type === 'pointerup') onpick?.(under(turn(e) + 90 - rot)); return; }
       dragged = performance.now(); const v = performance.now() - g.t > 90 ? 0 : Math.max(-1300, Math.min(1300, g.v * 1.25)); if (Math.abs(v) > 100) vel = v; else settle();
     };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
@@ -29574,6 +29581,18 @@ hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 /* ---------- 开始界面和公告 ---------- */
 // 最新的写在最前面，版本号和日期跟着第一条走。写给玩家看，一条说一件事，点三下大眼睛那个不写
 const PATCH_NOTES = [
+  { v: '2.0', d: '2027.01.01', l: [
+    '剧情整个重写了，从开局那年一天天往下走，一直走到新宿决战🧐',
+    '五条悟、夏油杰、羂索他们都会自己拿主意，没人插手就照原作走，你改了一处，后面跟着全变',
+    '从古代开局能过完一辈子，那时候改掉的事到了现代还算数',
+    '新宿决战有十五种，对手是谁看你这一局怎么走，救下来的人那天会赶来帮忙',
+    '开局先挑难度，困难只看得到对手的手势，也不能倒回',
+    '正常难度随时能存好几份档，大事开始前还会自动存一份',
+    '空下来的日子能接活、找人切磋，攒够了钱去买咒具',
+    '加了七十八个成就',
+    '开始界面重画了，手机和电脑各一套',
+    '1.1 里没打完的那一局还在，打开就能接着玩',
+  ] },
   { v: '1.2', d: '2026.12.31', l: [
     '打仗换成六乘六的棋盘，走位、距离、地形全都算数🧐',
     '每一招都有自己的打法，能铺火、结冰、立墙、埋雷、换位、打断',
