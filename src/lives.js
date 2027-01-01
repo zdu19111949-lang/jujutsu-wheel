@@ -180,10 +180,10 @@ const LIVES = [
     echo: { heian2: '从罗生门跟着你的那个下人听说要讨伐宿傩，把行李收拾好，说什么也要跟你一起去。' } },
   { id: 'uro', n: '乌鹭亨子', who: 'uro', at: 'heian2', s: 'AC', lv: 11, t: 9, talk: 1, say: ['你连夜把藤原家的打算告诉了她。', '乌鹭亨子不信藤原家会这样对她。'], was: '替藤原家顶罪，被处死', go: '去给乌鹭亨子报信', flag: '替乌鹭亨子躲过了藤原家的刀', now: '逃出了平安京', later: '乌鹭亨子在陆奥的山里住了下来，一辈子没有再替人卖命。',
     d: '讨伐宿傩的队伍死伤惨重，藤原家要找人担罪，挑中了日月星进队的乌鹭亨子。官府的人已经到了她家门口。',
-    ok: '乌鹭亨子连夜离开了平安京，藤原家对外说她死在了山里。', no: '乌鹭亨子被处死了。行刑之前，她把藤原家每个人的名字都念了一遍。' },
+    ok: '乌鹭亨子连夜离开了平安京，藤原家对外说她死在了山里。', no: '乌鹭亨子被处死了。行刑的前一天夜里，羂索去牢里见过她，问她想不想在一千年以后再活一回。' },
   { id: 'yorozu', n: '万', who: 'yorozu', at: 'heian3', s: 'ABC', lv: 12.5, t: 10, was: '扑到宿傩身上，死在大殿里', go: '把万拽出大殿', flag: '把万从新尝祭上拽了出来', now: '回会津去了', later: '万回到会津，接着研究她的虫铠。',
     d: '万冲进大殿，扑到了宿傩身上。里梅脸色都变了，满屋子的冰刃对准了她的后背。',
-    ok: '万被人拽出了大殿，冰刃扎进了柱子里。她的背上只划了一道口子。', no: '里梅的冰和宿傩的斩击一起落到万身上，她死在了大殿中间。' },
+    ok: '万被人拽出了大殿，冰刃扎进了柱子里。她的背上只划了一道口子。', no: '里梅的冰和宿傩的斩击一起落到万身上，她死在了大殿中间。等人都散了以后，是羂索把她的遗体带走的。' },
   { id: 'heads', n: '两位家主', who: 'gojoE', with: ['zeninE'], at: 'edo1', s: 'AC', lv: 13, t: 11, not: ['d1'], was: '在御前比武里同归于尽', go: '冲进场子里拉开两位家主', flag: '救下了御前比武的两位家主', now: '住在同一间屋子里养伤', back: 'edo2', later: '两位家主年年约在一起下棋，两家的小辈也跟着走动了起来。',
     d: '禅院家主把魔虚罗叫了出来，五条家主的无下限被劈开了。两个人都已经站不稳，谁也不肯认输。',
     ok: '两位家主都活了下来，躺在同一间屋子里养了半年的伤。', no: '两位家主同归于尽，五条家和禅院家从此结了仇。' },
@@ -218,6 +218,8 @@ const UNDO = { geto: ['geto_h', 'geto_h2'], getoD: ['geto_u'], riko: ['riko2', '
 const lifeOk = (c, id) => { const F = LIFE[id], st = c.st; return !!st && !undone(c, id) && (st.life?.[id] === 'ok' || !!F.flag && st.flags.includes(F.flag)); }, lifeAt = (c, F, at) => F.plan ? c.st.mind?.[F.id] === at : F.at === at || F.or === at;
 // 在这个节点里没能救下来的人，往后这段日子就见不着了
 const lostNow = (c, id) => { const st = c.st, at = st.path[st.i]; return LIVES.some(F => lifeAt(c, F, at) && !F.stay && st.life?.[F.id] === 'no' && (F.who === id || !!F.with?.includes(id))); };
+// 古代死了的人，那一辈子里就见不着了。被羂索做成咒物的，要等到死灭回游才会再站起来
+const goneOld = (c, id) => !!NODES[c.st.path[c.st.i]]?.old && LIVES.some(F => F.who === id && !F.stay && c.st.life?.[F.id] === 'no' && NODES[F.at]?.old);
 // 已经死了的人，平时的小事里也不会再出现
 const BURIED = 'riko kuroi toji haibara getoD junpei nagi mecha nanami nobara naobito jogo hanami dagon mahito haruta yaga mai tsumiki yuki naoya girls2 riko2 geto_h geto_h2 riko_h geto_u mai2'.split(' '), buried = (c, id) => netDead(c, id) || BURIED.some(k => c.st.life?.[k] === 'no' && LIFE[k].who === id);
 // 没管成的这些事，人都还在，结局里不能说成没能救下来。虎杖悠仁那回自己又活了过来，真希跟真依一起出了禅院家也就不用再提推荐信
@@ -238,10 +240,12 @@ const leadOf = (c, F) => sum(Object.keys(F.by || {}).filter(x => lifeOk(c, x)).m
 const chance = (c, F, L, top) => clamp(1 / (1 + Math.exp(-(L + leadOf(c, F) - F.lv) / 1.3)), .03, top);
 // 要去拦的就是这些人，不能托他们自己去
 const VS = { toji0: 'naobito', riko: 'toji', kuroi: 'toji', toji: 'gojo', getoD: 'gojo', body: 'kenjaku geto', yujiF: 'sukuna', nagi: 'kenjaku mahito junpei', junpei: 'mahito', guards: 'mahito', mecha: 'mahito kenjaku', bros: 'yuji megumi nobara', nanami: 'mahito', nobara: 'mahito', gojo: 'kenjaku mahito jogo hanami', naobito: 'jogo', toge: 'sukuna', todo: 'mahito', girls2: 'sukuna', jogo: 'sukuna', hanami: 'gojo', dagon: 'toji', mahito: 'kenjaku yuji', yaga: 'gakuganji', mai: 'naoya naobito', tsumiki: 'yorozu sukuna megumi', hana: 'sukuna megumi', yuki: 'kenjaku choso tengen', naoya: 'maki', gojo24: 'sukuna', kashimo24: 'sukuna', choso24: 'sukuna yuji', kenjaku24: 'yuta', yorozu: 'sukuna uraume', mother: 'kenjaku', youth: 'kashimo kenjaku', hoshi: 'tengen', nine: 'kenjaku', girls: 'geto', haibara: 'nanami', mole: 'kenjaku mahito', miwa: 'kenjaku' };
+// 特级咒灵和宿傩那边的，只肯帮自己人，不会去救人
+const OWN_KIND = new Set(['jogo', 'hanami', 'dagon', 'mahito', 'uraume', 'sukuna', 'haruta', 'juzo']);
 // 去帮忙的熟人：不能是自己也正在出事的那几个
 function helper(c, F, talk) {
   const busy = new Set([...atRisk(c, 1).flatMap(x => [x.who, ...(x.with || [])]), F.who, 'kenjaku', ...(VS[F.id] || '').split(' ')]);
-  return castOf(c).filter(id => good(c, id) && !busy.has(id) && !(nightOn(c) && c.st.night.out.includes(id)) && !tiedUp(c, id) && (talk || !HAND[id])).map(id => ({ id, L: Math.min(allyLv(c, id), c.power + 3) - .6 + .4 * (c.st.rel[id].lv - 1) })).sort((a, b) => b.L - a.L)[0];
+  return castOf(c).filter(id => good(c, id) && !busy.has(id) && !(OWN_KIND.has(id) && !OWN_KIND.has(F.who)) && !(nightOn(c) && c.st.night.out.includes(id)) && !tiedUp(c, id) && (talk || !HAND[id])).map(id => ({ id, L: Math.min(allyLv(c, id), c.power + 3) - .6 + .4 * (c.st.rel[id].lv - 1) })).sort((a, b) => b.L - a.L)[0];
 }
 function waysOf(c, F) {
   const st = c.st, H = st.hands, out = [], pct = p => Math.round(p * 100) + '%', r = F.who && st.rel[F.who], add = (id, n, go, p, t, x) => out.push({ id, n, go, p, t, w: 1 + p * 9, h: `${pct(p)}能成${x || ''}`, ...(id === 'me' ? { me: 1 } : {}) });
@@ -316,12 +320,12 @@ function neverCame(c, e) {
   for (const id of L) { const F = LIFE[id]; if (st.life?.[id] || lifeOk(c, id) || lmSkip(c, F) || F.saw?.some(x => st.seen['ev_' + x]) || F.if && !F.if(c) || F.game && st.calm) continue; if (webOn(c)) { netLife(c, id, 'ok'); netPut(c, id, 'ok', 'me'); } else (st.life ||= {})[id] = 'ok'; if (R.includes(id)) note(c, NOT_NOW[id]); }
 }
 function settleLives(c) {
-  if (c.st.pre) { const st = c.st, e = st.pre; st.life ||= {}; for (const F of riskNow(c)) { st.life[F.id] = 'no'; note(c, (st.seen['sc_' + F.id] ? '' : sceneOf(c, F)) + sayOf(c, F.no)); } st.pre = st.hands = st.tried = st.risk = null; return doEvent(c, e); }
-  const st = c.st, L = riskNow(c); st.life ||= {}; if (webOn(c)) { netSettle(c, L); st.hands = st.tried = st.risk = null; return turn(c); } for (const F of atRisk(c, 1)) st.life[F.id] = 'no'; for (const F of L) { note(c, sayOf(c, F.no)); F.hit?.(c); } st.hands = st.tried = st.risk = null; turn(c);
+  if (c.st.pre) { const st = c.st, e = st.pre; st.life ||= {}; for (const F of riskNow(c)) { st.life[F.id] = 'no'; note(c, lostSay(c, F)); } st.pre = st.hands = st.tried = st.risk = null; return doEvent(c, e); }
+  const st = c.st, L = riskNow(c); st.life ||= {}; if (webOn(c)) { netSettle(c, L); st.hands = st.tried = st.risk = null; return turn(c); } for (const F of atRisk(c, 1)) st.life[F.id] = 'no'; for (const F of L) { note(c, lostSay(c, F)); F.hit?.(c); } st.hands = st.tried = st.risk = null; turn(c);
 }
 // 走到新的节点，听到那些人的消息
 function echoes(c, id) {
-  const st = c.st, of = F => F.echo?.[id] || id === 'november' && F.echo?.culling; for (const F of saved(c).map(F => lmLife(c, F))) if (of(F) && !(webOn(c) && simmed(c, F.id) && ['yaga', 'bros', 'toji0'].includes(F.id)) && !st.seen['echo_' + F.id + id]) { st.seen['echo_' + F.id + id] = 1; note(c, of(F), 'rel'); if (F.id === 'yaga') sewUp(c, 4); if (F.id === 'bros' && !st.rel.choso) bond(c, 'choso', 'debt'); }
+  const st = c.st, of = F => F.echo?.[id] || id === 'november' && F.echo?.culling; for (const F of saved(c).map(F => lmLife(c, F))) if (of(F) && !(F.plan && !F.s.includes(st.side)) && !(webOn(c) && simmed(c, F.id) && ['yaga', 'bros', 'toji0'].includes(F.id)) && !st.seen['echo_' + F.id + id]) { st.seen['echo_' + F.id + id] = 1; note(c, of(F), 'rel'); if (F.id === 'yaga') sewUp(c, 4); if (F.id === 'bros' && !st.rel.choso) bond(c, 'choso', 'debt'); }
 }
 // 津美纪和来栖华都还在，宿傩在新宿就没那么难打
 const soften = c => c.st.path[c.st.i] === 'shinjuku' ? ['tsumiki', 'hana', 'bath'].filter(x => lifeOk(c, x)).length : 0;

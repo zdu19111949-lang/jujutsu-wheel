@@ -26,7 +26,7 @@ const BOONS = [
   { id: 'rct', f: 'rice', n: '天生反转', d: '生下来就会反转术式，学不了的改成体质涨2级', how: '2007年夏天，灰原雄从乡下活着回来了' }, { id: 'rare', f: 'cage', n: '骨骼惊奇', d: '特级和相传术式的格子大两倍，没有术式的改成体质涨2级', how: '2007年那个村子里，夏油杰没动手' },
   { id: 'finer', f: 'worst', n: '不落俗套', d: '寻常术式的格子全换成强力术式，没有术式的改成体术涨2级', how: '吉野顺平活过了2018年9月' }, { id: 'bound', f: 'sisters', n: '天与咒缚', d: '生下来就有天与咒缚，咒力和身体只留一头。咒灵和咒骸改成体质涨2级', how: '禅院家的咒灵坑里，真希和真依一起活着出来' },
   { id: 'charm', f: 'triple', n: '人见人爱', d: '认识的人多半愿意帮你，大事里常常多一个人来帮忙', how: '涩谷打过了，七海建人还活着' }, { id: 'twin', f: 'early', n: '刻印松动', d: '开局更容易抽到多个术式', how: '没等到新宿决战，额头上有缝合线的那个人就死了' },
-  { id: 'heir', f: 'o_pact', f1: 'o_heir', n: '传家宝', d: '一开局手里就有一件一级咒具', how: '从古代开局，在契约上画了押，2018年醒过来，活着走出新宿决战' },
+  { id: 'heir', f: 'o_heir', n: '传家宝', d: '一开局手里就有一件一级咒具', how: '从古代开局，活到羂索来签约的那一年' },
   { id: 'see', f: 'h_any', lv: 1, n: '看穿', d: '困难里也看得到对手下一步要干什么', how: '困难难度，活着走出新宿决战' }, { id: 'back', f: 'h_lose', lv: 1, n: '回头路', d: '困难里每打一场也能倒回一次', how: '困难难度，打输过三场，还是活着走出新宿决战' },
   { id: 'past', f: 'h_old', n: '上辈子学过', d: '开局多会两个技巧', how: '困难难度，从古代开局，活着走出新宿决战' }, { id: 'peak', f: 'h_suk', n: '破格', d: '抽属性的盘上多出强特、超特和超特之上三格', how: '困难难度，打赢宿傩' },
   // 行李：藏着的困难成就换来的，不算天赋，只能带一件。写了 rd 的两件只在按日子走的局里有用
@@ -41,7 +41,7 @@ const BOONS = [
 const FEAT_KEY = 'jujutsu-feats', featList = () => { try { return JSON.parse(localStorage.getItem(FEAT_KEY)) || {}; } catch { return {}; } };
 // 眼下能挑哪些天赋：头六个，加上成就换来的。old 是新版以前就打通过的老玩家，原来那些都留给他
 const OLD_BOON = new Set(['own', 'bias', 'late', 'rct', 'twin', 'rare', 'finer', 'flash', 'multi', 'charm', 'cicada']);
-const boonOpen = (b, got, old) => !b.gone && (!b.f || !!got[b.f] || !!got[b.f1] || !!old && OLD_BOON.has(b.id)), offerOf = (hard, old, got = featList()) => BOONS.filter(b => !b.bag && boonOpen(b, got, old) && (b.lv === undefined || b.lv === hard));
+const boonOpen = (b, got, old) => !b.gone && (!b.f || !!got[b.f] || !!old && OLD_BOON.has(b.id)), offerOf = (hard, old, got = featList()) => BOONS.filter(b => !b.bag && boonOpen(b, got, old) && (b.lv === undefined || b.lv === hard));
 // 开局能带几个：三个起，成就满二十五个多一个，满五十个再多一个
 // 成就换来的底子，不占天赋的位置：哪一项练到过超特+5，往后开局那一项高一级；评级到过超特+1、+3、+5、+7，各多给一级，给谁由转盘定
 const PLUS_ONE = { m_body: 'body', m_out: 'out', m_ctl: 'ctl', m_cap: 'cap', m_eff: 'eff', m_fight: 'fight' }, PLUS_ANY = ['g1', 'g3', 'g5', 'g7'];
