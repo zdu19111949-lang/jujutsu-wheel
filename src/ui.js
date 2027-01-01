@@ -12,6 +12,8 @@ const GREY = ['#8C8E9B', '#8C8E9B', '#9DA0B0', '#B0B3C5', '#C2C6D9', '#D2D7EA', 
 // 眼睛外面那一圈刻度
 const LASH = Array.from({ length: 24 }, (_, i) => { const a = i / 24 * TAU, q = i % 2 ? 41.5 : 38.5; return `M${(Math.cos(a) * q).toFixed(1)} ${(Math.sin(a) * q).toFixed(1)}L${(Math.cos(a) * 44).toFixed(1)} ${(Math.sin(a) * 44).toFixed(1)}`; }).join('');
 // 眼睛的颜色跟着档位走，只有六眼永远是蓝的，宿傩永远是红的
+// 转到术式的时候，转盘中间的眼睛换成它的样子
+const hubGem = id => { const h = $('hub'), on = !!id && Gems.has(id); if (on) $('hub-gem').innerHTML = Gems.iris(id); h.classList.toggle('gemmed', on); };
 const iris = (t, who = '') => /^gojo|^eyes$/.test(who) ? '#1AA7F5' : /^sukuna/.test(who) ? '#D4122B' : t > 12 ? '#F0A400' : t > 11 ? '#F2AE1C' : FILL[Math.max(4, t)];
 // 几种颜色揉到一起再往深里压，压深的时候颜色跟着变浓，不发灰
 const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parseInt(h.slice(i, i + 2), 16))) / L.length / 255) ** 2.2 * k * 255).toString(16).padStart(2, '0')).join('');
@@ -210,9 +212,10 @@ function land(st, s, o, own) {
   const c = now.c, next = now.step, l = S.on ? null : c.log[at], tail = c.log[c.log.length - 1];
   if (!next) S.on ? sealTale() : sealHero();
   keep(); if (st.key === 'era') place(); set('done'); landed = performance.now(); mark1(s); panel(); paint(c, st); realm(); clearTimeout(land.t); land.t = setTimeout(prep, 90);
-  $('hub').style.color = iris(t);
+  $('hub').style.color = iris(t); hubGem('');
   // 抽到的档次里只有一个术式时会直接给出，这里就显示那个术式
   const x = !S.on && tail !== l && /art$/.test(tail.key) ? tail.o : o;
+  if (!S.on && (st.key === 'art' || x !== o)) hubGem(x.id);
   $('ask').textContent = own ? '你选了' : (x === o ? st.title : `抽中${o.n}`) + (S.on ? '' : `，概率 ${pct(s.size)}`); word(x.go || tag(x), st.stat ? INK[x.t || t] : x.t || t); $('sr').textContent = tag(x);
   const text = S.on ? c.st.say : [{ t: tellOf(x, c) }, ...(l.shift ? [{ t: l.shift, k: 'up' }] : [])];
   if (text.length || own || st.key === 'meet') say(text, more);
@@ -2957,30 +2960,33 @@ const PATCH_NOTES = [
 }
 /* ---------- 点三下大眼睛：眼睛醒过来，挑一局的生得术式 ---------- */
 {
-  const box = $('start'), hit = $('start-eye'), cv = $('start-fx'), still = matchMedia('(prefers-reduced-motion:reduce)'), GROUPS = ['clan', 'special', 'origin', 'strong', 'common'], shade = id => TINT[id] || '#A9BBFF';
-  const lid = id => `<svg viewBox="-38 -20 76 42" aria-hidden="true"><path class="sh" d="M-34 0C-20 13 20 13 34 0M-20 9-24 16M0 11V19M20 9 24 16"/><g class="op"><path d="M-34 0C-20-19 20-19 34 0C20 19-20 19-34 0Z" fill="#F6F2E6"/><circle r="13" fill="${shade(id)}" stroke="#000" stroke-width="2.5"/><path d="M0-10 3 0 0 10-3 0Z"/></g></svg>`;
+  const box = $('start'), hit = $('start-eye'), cv = $('start-fx'), still = matchMedia('(prefers-reduced-motion:reduce)'), GROUPS = ['clan', 'special', 'origin', 'strong', 'common'], shade = Gems.hue, six = box.querySelector('.six');
   let taps = 0, tm = 0, busyEye = false, want = '';
   const mine = () => (now?.c?.tier === undefined && !S.on ? S.wish : '') || nextWish.get();
-  const badge = () => { const a = artById(mine()); $('start-wish').textContent = a ? a.n : ''; box.style.setProperty('--iris', a ? shade(a.id) : '#5CEBFF'); };
+  const badge = () => { const a = artById(mine()); $('start-wish').textContent = a ? a.n : ''; box.style.setProperty('--iris', a ? shade(a.id) : '#5CEBFF');
+    // 挑好的术式一直在大眼睛里，光也是它的颜色
+    if (a) { box.style.setProperty('--gem', Gems.glow(a.id)); six.innerHTML = Gems.iris(a.id); box.classList.add('awake'); } else { box.style.removeProperty('--gem'); six.innerHTML = Gems.six(); } };
   const early = () => !S.on && now?.c?.tier === undefined;
   const untouched = () => !S.on && !S.base && !S.picks.length && !S.boon;
   function list() {
-    $('wish-b').innerHTML = GROUPS.map(t => `<h3>${ART_TIERS[t].n}</h3><div class="arts">${artsIn(t).map(a => `<button data-art="${a.id}" style="--c:${shade(a.id)}" aria-pressed="${a.id === want}">${lid(a.id)}<b>${a.n}</b></button>`).join('')}</div>`).join(''); foot();
+    let i = 0; $('wish-b').innerHTML = GROUPS.map(t => `<h3>${ART_TIERS[t].n}</h3><div class="arts">${artsIn(t).map(a => `<button data-art="${a.id}" style="--c:${shade(a.id)};--g:${Gems.glow(a.id)};--i:${Math.min(16, i++)}" aria-pressed="${a.id === want}">${Gems.eye(a.id, t[0])}<b>${a.n}</b></button>`).join('')}</div>`).join(''); foot();
   }
   function foot() {
-    const a = artById(want), f = $('wish-f'); f.hidden = !a; if (!a) return; f.style.setProperty('--c', shade(a.id));
-    f.innerHTML = `<b>${a.n}</b><small>${a.by || ''}</small><p>${a.d}</p><div>${early() ? (untouched() ? '<button data-do="now">就要它</button>' : '<button data-do="now">这一局就用</button><button data-do="new">重新开一局</button>') : `<button data-do="new">重新开一局</button><button data-do="keep">留到下一局</button>`}${mine() === a.id ? '<button data-do="off">不要了</button>' : ''}</div>`;
+    const a = artById(want), f = $('wish-f'); f.hidden = !a; if (!a) return; f.style.setProperty('--c', shade(a.id)); f.style.setProperty('--g', Gems.glow(a.id));
+    f.innerHTML = `<div class="who">${Gems.eye(a.id, 'f')}<span><b>${a.n}</b><small>${a.by || ''}</small></span></div><p>${a.d}</p><div class="do">${early() ? (untouched() ? '<button data-do="now">就要它</button>' : '<button data-do="now">这一局就用</button><button data-do="new">重新开一局</button>') : `<button data-do="new">重新开一局</button><button data-do="keep">留到下一局</button>`}${mine() === a.id ? '<button data-do="off">不要了</button>' : ''}</div>`;
   }
   $('wish-b').onclick = e => { const b = e.target.closest('[data-art]'); if (!b) return; want = b.dataset.art; $('wish-b').querySelectorAll('[data-art]').forEach(x => x.setAttribute('aria-pressed', x === b)); foot(); };
   $('wish-f').onclick = e => {
     const d = e.target.closest('[data-do]')?.dataset.do; if (!d) return;
-    if (d === 'off') { nextWish.set(''); if (early()) { S.wish = undefined; redo(); keep(); show(); } want = ''; }
+    if (d === 'off') { box.classList.remove('awake'); nextWish.set(''); if (early()) { S.wish = undefined; redo(); keep(); show(); } want = ''; }
     else if (d === 'now') { nextWish.set(''); S.wish = want; redo(); keep(); show(); }
     else { nextWish.set(want); if (d === 'new') anew(); }
     // 挑完回到开始界面，接着挑难度
     badge(); $('wish').close(); ready(true);
   };
-  const openWish = () => { want = mine(); list(); const w = $('wish'); w.showModal(); w.scrollTop = 0; if (!still.matches) { const r = hit.getBoundingClientRect(), x = r.left + r.width / 2 - w.getBoundingClientRect().left, y = r.top + r.height / 2; w.animate([{ clipPath: `circle(0 at ${x}px ${y}px)` }, { clipPath: `circle(150% at ${x}px ${y}px)` }], { duration: 520, easing: 'cubic-bezier(.3,0,.2,1)' }); } };
+  // 没挑中的眼睛隔一会儿有一只眨一下
+  let winks = 0; const wink = () => { if (!$('wish').open) { clearInterval(winks); winks = 0; return; } const B = [...$('wish-b').querySelectorAll('[aria-pressed=false]')].filter(b => { const r = b.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }), b = B[Math.floor(Math.random() * B.length)]; if (!b) return; b.classList.add('bl'); setTimeout(() => b.classList.remove('bl'), 130); };
+  const openWish = () => { want = mine(); list(); if (!still.matches) { const b = $('wish-b'); b.classList.add('in'); setTimeout(() => b.classList.remove('in'), 900); winks ||= setInterval(wink, 700); } const w = $('wish'); w.showModal(); w.scrollTop = 0; if (!still.matches) { const r = hit.getBoundingClientRect(), x = r.left + r.width / 2 - w.getBoundingClientRect().left, y = r.top + r.height / 2; w.animate([{ clipPath: `circle(0 at ${x}px ${y}px)` }, { clipPath: `circle(150% at ${x}px ${y}px)` }], { duration: 520, easing: 'cubic-bezier(.3,0,.2,1)' }); } };
   // 闭眼，表盘倒着转起来，四周的光全被吸进去，猛地睁开，最后钻进瞳孔里
   function openEye() {
     busyEye = true; box.dataset.tap = ''; if (still.matches) { box.classList.add('awake'); busyEye = false; return openWish(); }
@@ -2992,9 +2998,10 @@ const PATCH_NOTES = [
     const lidA = box.querySelector('.lid').animate([{ transform: 'none', offset: 0 }, { transform: 'scaleY(.04)', offset: .06 }, { transform: 'scaleY(.04)', offset: OPEN - .012, easing: 'cubic-bezier(.1,1.5,.4,1)' }, { transform: 'scale(1.42)', offset: OPEN + .05 }, { transform: 'scale(1.22)', offset: OPEN + .14 }, { transform: 'scale(1.22)', offset: 1 }], { duration: T });
     const spinA = box.querySelector('.turn').animate([{ transform: 'none', offset: 0 }, { transform: 'none', offset: .12, easing: 'cubic-bezier(.7,0,.9,.6)' }, { transform: 'rotate(-1080deg)', offset: OPEN, easing: 'cubic-bezier(.1,.7,.3,1)' }, { transform: 'rotate(-1440deg)', offset: 1 }], { duration: T });
     const camA = box.querySelector('.dial').animate([0, .1, .2, .3, .4, .46, OPEN].map((t, i) => ({ transform: `translate(${i % 2 ? i * 1.3 : -i * 1.3}px,${i % 3 ? -i : i}px) scale(${1 - .02 * i})`, offset: t })).concat([{ transform: 'scale(1.14)', offset: OPEN + .03 }, { transform: 'none', offset: OPEN + .14 }, { transform: 'none', offset: .8, easing: 'cubic-bezier(.7,0,1,.6)' }, { transform: 'scale(2.6)', offset: 1 }]), { duration: T });
+    const lampA = [...box.querySelectorAll('.e-lit, .g-aura')].map(e => e.animate([{ opacity: 1, offset: 0 }, { opacity: 0, offset: .05 }, { opacity: 0, offset: OPEN - .01 }, { opacity: 1, offset: OPEN + .015 }, { opacity: 1, offset: 1 }], { duration: T }));
     const t0 = performance.now(); let opened = false;
     const tick = t => {
-      const p = Math.min(1, (t - t0) / T); if (!box.open) { [lidA, spinA, camA].forEach(a => a.cancel()); cv.hidden = true; busyEye = false; return; }
+      const p = Math.min(1, (t - t0) / T); if (!box.open) { [lidA, spinA, camA, ...lampA].forEach(a => a.cancel()); cv.hidden = true; busyEye = false; return; }
       if (p >= OPEN && !opened) { opened = true; box.classList.add('awake'); }
       g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
       const dark = p < OPEN ? .82 * sg(p, .02, .2) : 0; if (dark) { g.globalAlpha = dark; g.fillStyle = '#04040C'; g.beginPath(); g.rect(0, 0, W, H); g.arc(X, Y, R * 1.9, 0, TAU, true); g.fill(); g.globalAlpha = 1; }
