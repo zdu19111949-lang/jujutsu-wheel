@@ -130,6 +130,6 @@ const oneHit = p => p[0] === 'single' || p[0] === 'melee', fromName = n => SCOPE
 const scopeOf = o => foeShape[o.n0 || o.n] ??= (p => o.wide && oneHit(p) ? ['burst', 3, 1] : p)((FOE_SCOPE.find(r => r[0].test(o.d || '')) || [0, ['single', 4]])[1]);
 // 冲过去以后停在人跟前，挑离自己最近的空格
 function lunge(f, a, t) {
-  if (pinnedHere(f, a) || cellGap(a.cell, t.cell) < 2) return; const busy = busyCells(f);
+  if (t?.cell === undefined || a.cell === undefined || pinnedHere(f, a) || cellGap(a.cell, t.cell) < 2) return; const busy = busyCells(f);
   const c = adjacentTiles(t.cell).filter(v => !busy.has(v)).sort((v, w) => cellGap(v, a.cell) - cellGap(w, a.cell) || manhattan6(v, a.cell) - manhattan6(w, a.cell))[0]; if (c !== undefined) a.cell = c;
 }

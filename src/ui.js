@@ -27,6 +27,8 @@ const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield:
 
 // base 是上一个存档点，每进一个时间节点存一次；picks 是那之后的结果；hero 是刚抽完属性的样子，重走剧情从这里开始
 let S = { v: 5, base: null, hero: null, id: 0, picks: [], on: false, auto: false, spd: 0 }, PAST = [];
+// 新开的局走哪一种剧情：平常照时间节点走，old 记成 2 才是一天一天过。成就页照这个收起眼下拿不到的
+const byDay = () => S.old === 2;
 let now, segs = [], rim = BONE, ang = 0, phase = 'ready', raf = 0, timer = 0, jump = false, landed = 0, last = '', chained = false, arena = false, deep = false, view = null;
 
 // 点醒开始界面那只眼睛挑好的术式，只管一局。这一局已经转过术式的话，先记着留给下一局
@@ -1461,7 +1463,7 @@ function begin() {
   // 同一个角色重走剧情另记一条，上一次的结局还留着
   const again = PAST.some(r => r.id === S.id && (r.b || r.p)); if (again) { S.id = Date.now(); logRun({ id: S.id, h: S.hero, b: null }); }
   // 难度在开始界面挑过了就直接开场。重走一遍的时候重新问
-  const G = pickGhosts(PAST, S.id), road = S.old === 2 && roadReady(S.hero); S.base = { ...S.hero, ...(G.length ? { ghosts: G } : {}), ...(road ? { road: 1 } : { web: S.net === 1 ? S.picks.length + 1 : 0 }), ...(S.hard === undefined || road && again ? {} : { hard: S.hard }) }; S.picks = []; S.on = true; last = ''; chained = false; $('hist').open = false; redo(); card(); }
+  const G = pickGhosts(PAST, S.id), road = byDay() && roadReady(S.hero); S.base = { ...S.hero, ...(G.length ? { ghosts: G } : {}), ...(road ? { road: 1 } : { web: S.net === 1 ? S.picks.length + 1 : 0 }), ...(S.hard === undefined || road && again ? {} : { hard: S.hard }) }; S.picks = []; S.on = true; last = ''; chained = false; $('hist').open = false; redo(); card(); }
 // 换时间节点：帐整个落下来，写上这一章的名字
 function card() {
   advance('go'); last = 'turn'; chained = false; S.base = snap(now.c); S.picks = []; keep(); landed = performance.now();
@@ -2242,7 +2244,7 @@ function ending(fresh) {
     { const T = lmFate(c); if (T.length) $('deeds').innerHTML += `<h2>这个世界后来</h2><ul class="later">${T.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`; }
     // 因为你才走成这样的事，从早到晚挑几件
     if (webOn(c) && st.w) { const B = lmBook(c).L.filter(e => e.mine && !e.dull && e.st !== 'me'), k = Math.min(6, B.length), P = Array.from({ length: k }, (_, i) => B[k < 2 ? 0 : Math.round(i * (B.length - 1) / (k - 1))]); if (k) $('deeds').innerHTML += `<h2>你牵出来的</h2><ul>${P.map(e => `<li>${esc(e.date)}，${esc(e.nm)}</li>`).join('')}</ul><div class="acts"><button class="plain" data-cause>${B.length > k ? `一共${B.length}件，从头看一遍` : '看看前因后果'}</button></div>`; }
-    if (st.rd?.v === 3) hallEnd(c);
+    if (!st.rd || st.rd.v === 3) hallEnd(c);
   } else {
     big('综合评定', n, INK[c.grade], '');
     $('ask').textContent = `穿越到${c.era.date}`; word(c.era.n, c.era.t); say([{ t: c.heaven?.id === 'zero' && c.grade >= 9 ? GRADE_ZERO : (GRADE_D[c.grade] || GRADE_OVER)[curse ? 1 : 0] }]); $('deeds').innerHTML = '';
@@ -2253,14 +2255,14 @@ function ending(fresh) {
   $('combo').innerHTML = (bl.length ? `<h2>开局天赋</h2><p>${fated(c) ? '无下限和十种影法术直接到手，天赋全开' : bl.join('、')}</p>` : '') + (c.combos.length ? '<h2>联动</h2>' + c.combos.map(x => `<p><b>${esc(x.n)}</b>${esc(x.d)}</p>`).join('') : '');
   if (fresh && !calm.matches && (st ? st.end.t : c.grade) >= 10) burst(st ? st.end.t : c.grade);
 }
-// 新剧情的结局页：各条线走到了哪一步，拿到什么成就，这一局要不要存下来
+// 结局页：拿到什么成就，这一局要不要存下来。一天一天走的局还有各条线走到了哪一步
 function hallEnd(c) {
-  const R = c.st.rd, box = $('deeds'), L = rdFront(c, 12).filter(id => id !== 'day'), F = (c.st.won9 || []).map(id => FEATS.find(f => f.id === id)).filter(Boolean);
-  let h = (c.mine ? '' : wonList(F, isHard(c))) + `<h2>这一局有谁在动</h2><ul class="lines">${L.map(id => `<li><span>${esc(LNS[id].n)}</span><s><i style="width:${R.ln[id] * 20}%"></i></s></li>`).join('') || '<li>谁都没有动</li>'}</ul>`;
+  const R = c.st.rd, box = $('deeds'), L = R ? rdFront(c, 12).filter(id => id !== 'day') : [], F = (c.st.won9 || []).map(id => FEATS.find(f => f.id === id)).filter(Boolean);
+  let h = c.mine ? '' : wonList(F, isHard(c)); if (R) { h += `<h2>这一局有谁在动</h2><ul class="lines">${L.map(id => `<li><span>${esc(LNS[id].n)}</span><s><i style="width:${R.ln[id] * 20}%"></i></s></li>`).join('') || '<li>谁都没有动</li>'}</ul>`;
   const O = oldDeeds(c); if (O.length) h += `<h2>${esc(OLD[wOf(c).old].n)}那辈子</h2><ul>${O.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
-  const D = roadDiff(c); h += `<h2>跟原作不一样的地方</h2>${D.length ? `<ul>${D.slice(0, 12).map(x => `<li>${esc(x)}</li>`).join('')}${D.length > 12 ? `<li>还有${D.length - 12}处</li>` : ''}</ul>` : '<p>一处都没有，原作里的事一件不差地发生了一遍。</p>'}`;
-  h += `<h2>记录</h2><div class="acts"><span class="kept">这一局已经记下来了。</span><button class="plain" data-look>翻翻以前的</button><button class="plain" data-drop>不留这一局</button></div>`;
-  box.innerHTML = h + box.innerHTML; box.querySelector('[data-look]').onclick = () => past('done');
+  const D = roadDiff(c); h += `<h2>跟原作不一样的地方</h2>${D.length ? `<ul>${D.slice(0, 12).map(x => `<li>${esc(x)}</li>`).join('')}${D.length > 12 ? `<li>还有${D.length - 12}处</li>` : ''}</ul>` : '<p>一处都没有，原作里的事一件不差地发生了一遍。</p>'}`; }
+  const keep9 = `<h2>记录</h2><div class="acts"><span class="kept">这一局已经记下来了。</span><button class="plain" data-look>翻翻以前的</button><button class="plain" data-drop>不留这一局</button></div>`;
+  box.innerHTML = R ? h + keep9 + box.innerHTML : h + box.innerHTML + keep9; box.querySelector('[data-look]').onclick = () => past('done');
   box.querySelector('[data-drop]').onclick = e => { const b = e.target; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '再点一下就删掉'; return; } PAST = PAST.filter(r => r.id !== S.id); keepPast(); b.parentElement.innerHTML = '<span class="kept">删掉了。</span>'; };
 }
 // 结局页上这一局新拿到的成就，连着换来的天赋，再挑三个下回可以去拿的
@@ -2293,7 +2295,7 @@ function endow() {
   if (S.auto) timer = setTimeout(press, SPEED[S.spd].ms ? 900 : 60);
 }
 // 刚拿到的成就从顶上落下来一条，几个一起拿到就挨个来。点一下收走
-const boonBy = id => BOONS.find(b => b.f === id && !b.gone), WON = [];
+const boonBy = id => BOONS.find(b => (b.f === id || b.f1 === id) && !b.gone), WON = [];
 // 一个成就换来什么，写成一句
 const giftOf = id => { const b = boonBy(id); return b ? `${b.bag ? '行李' : '天赋'}「${b.n}」，${b.d}` : PLUS_ONE[id] ? `开局${nameOf(PLUS_ONE[id])}高一级` : PLUS_ANY.includes(id) ? '开局多给一级，给哪一项由转盘定' : ''; };
 function award() { if (!S.on || !now?.c?.st || typeof featNew !== 'function') return; for (const f of featNew(now.c)) WON.push(f); if (WON.length && !award.on) tipWon(); }
@@ -2705,9 +2707,9 @@ function past(tab = 'save') {
 // 成就分开摆：正常才有、困难才有、都能拿。能换天赋的排前头，写清楚怎么拿；别的没拿到只给名字
 function featPage(got, n) {
   const G = [['正常才有', f => f.lv === 0], ['困难才有', f => f.lv === 1 && !f.hid], ['困难里藏着的', f => !!f.hid], ['哪个难度都能拿', f => f.lv === undefined]], next = FEAT_STEP.find(x => n < x), how = f => f.hid || boonBy(f.id)?.how || (giftOf(f.id) ? f.d : '');
-  const row = f => { const g = got[f.id], b = giftOf(f.id), hid = f.hid && !g; return `<li class="${[g && 'got', b && 'gift', f.lv === 1 && 'hard'].filter(Boolean).join(' ')}"><b>${hid ? '？？？' : esc(f.n)}</b><small>${g ? esc(f.d) + '，' + g : how(f) || '还没有拿到'}</small>${hid ? '<i>换来一件行李</i>' : b ? `<i>${g ? '换来' : '能换'}${b}</i>` : ''}</li>`; };
-  return `<h3>一共${FEATS.length}个，拿到了${n}个</h3><p class="fbar"><s><i style="width:${Math.min(100, n / (next || FEATS.length) * 100)}%"></i></s>${next ? `满${next}个，开局能多带一个天赋` : `开局能带${TEN[boonMax(got)]}个天赋`}</p>`
-    + G.map(([t, is]) => { const L = FEATS.filter(is), k = L.filter(f => got[f.id]).length, w = f => (giftOf(f.id) ? 0 : 2) + (got[f.id] ? 0 : 1); return `<h3>${t}　<span>${k}/${L.length}</span></h3><ul class="feats">${L.map((f, i) => [f, i]).sort((a, b) => w(a[0]) - w(b[0]) || a[1] - b[1]).map(x => row(x[0])).join('')}</ul>`; }).join('');
+  const A = FEATS.filter(f => got[f.id] || !(byDay() ? f.st : f.rd)), row = f => { const g = got[f.id], b = giftOf(f.id), hid = f.hid && !g; return `<li class="${[g && 'got', b && 'gift', f.lv === 1 && 'hard'].filter(Boolean).join(' ')}"><b>${hid ? '？？？' : esc(f.n)}</b><small>${g ? esc(f.d) + '，' + g : how(f) || '还没有拿到'}</small>${hid ? '<i>换来一件行李</i>' : b ? `<i>${g ? '换来' : '能换'}${b}</i>` : ''}</li>`; };
+  return `<h3>一共${A.length}个，拿到了${n}个</h3><p class="fbar"><s><i style="width:${Math.min(100, n / (next || A.length) * 100)}%"></i></s>${next ? `满${next}个，开局能多带一个天赋` : `开局能带${TEN[boonMax(got)]}个天赋`}</p>`
+    + G.map(([t, is]) => { const L = A.filter(is), k = L.filter(f => got[f.id]).length, w = f => (giftOf(f.id) ? 0 : 2) + (got[f.id] ? 0 : 1); return `<h3>${t}　<span>${k}/${L.length}</span></h3><ul class="feats">${L.map((f, i) => [f, i]).sort((a, b) => w(a[0]) - w(b[0]) || a[1] - b[1]).map(x => row(x[0])).join('')}</ul>`; }).join('');
 }
 function sheet(c) {
   const t = id => lvn(id, c.stats[id]);
