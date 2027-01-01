@@ -7,10 +7,15 @@ const KILLED = '提前杀掉了羂索', noBrain = c => !!c.st?.brain;
 const SLEEP = new Set('higuruma takaba hana kashimo ryu uro yorozu kogane reggie hazenoki amai charles'.split(' '));
 const unwoken = (c, id) => webOn(c) && netOut(c, id) || id === 'kenjaku' && noBrain(c) || !!c.st?.calm && SLEEP.has(id);
 // 这个节点里有人正在别处打仗，喊不来也托不了。事件里写好了和你一起上的不算。涩谷那晚五条悟先被拖在地下五层，后来进了狱门疆，没被封住才腾得出手
-const tiedUp = (c, id) => { const at = c.st.path[c.st.i]; return at === 'shinjuku' ? ['gojo', 'sukuna', 'kashimo'].includes(id) : at === 'shibuya' && id === 'gojo' && !flagged(c, 'gojofree') && !lifeOk(c, 'gojo'); };
+// 那一年还是小孩子的，叫不来帮忙
+const KID_AT = { birth: 'toji', y90: 'toji gojo', y00: 'gojo riko', y08: 'megumi tsumiki maki mai yuta toge yuji nobara' };
+const tiedUp = (c, id) => { const at = c.st.path[c.st.i]; return (KID_AT[at] || '').split(' ').includes(id) || at === 'shinjuku' ? ['gojo', 'sukuna', 'kashimo'].includes(id) : at === 'shibuya' && id === 'gojo' && !flagged(c, 'gojofree') && !lifeOk(c, 'gojo'); };
 const orderOf = id => MODERN.indexOf(id === 'november' ? 'culling' : id);
 // 羂索眼下用的是不是夏油杰的身体：要等圣诞夜过去，夏油杰又真的死在了那一晚
 const inGeto = c => webOn(c) && netRec(c, 'geto18')?.r === 'no' || !flagged(c, 'geto') && !flagged(c, 'getobody') && orderOf(c.st.path[c.st.i]) > MODERN.indexOf('parade');
+// 没有夏油杰的身体，他手上就没有咒灵，用的是上一具身体留下来的重力
+const KEN_BARE = [['羂索把剩下的咒灵都放了出来，堵在你们中间', '羂索撑开了重力，把隧道的顶压塌了一半，石头堵在你们中间'], ['羂索把剩下的咒灵都放了出来', '羂索撑开了重力，四周的石柱一根接一根地断了'], ['羂索收起咒灵', '羂索收起重力']];
+const bareKen = (c, t) => t && t.includes('咒灵') && t.includes('羂索') && !inGeto(c) ? KEN_BARE.reduce((s, [a, b]) => s.replace(a, b), t) : t;
 // 羂索没有戏了。还没走到死灭回游的话，那个节点换成另外一个十一月，五条悟也不会被封印
 function brainGone(c, how) {
   const st = c.st; if (st.brain || how === 'out' && webOn(c)) return; st.brain = how; if (how === 'dead') { delete st.rel.kenjaku; lmDead(c, 'kenjaku'); }
@@ -90,6 +95,7 @@ function evsOf(c) {
 function retold(c, id) {
   const st = c.st, s = st.side, B = noBrain(c), host = flagged(c, 'host') ? '你' : '虎杖悠仁';
   if (webOn(c)) { const t = netTold(c, id); if (t) return t; }
+  if (id === 'pact') return pactSays(c);
   if (id === 'yuta' && saveG(c) && s === 'B') return '高专收了一个背着特级过咒怨灵的学生，悬赏单第二天就挂了出来，价钱高得没有人敢信。';
   if (id === 'parade' && saveG(c)) return '夏油杰没有叛逃，这一年的圣诞夜却还是没能安静下来。盘星教剩下的人把多年囤积的咒灵一口气放进了新宿和京都。';
   if (id === 'november') return s === 'A' ? (st.brain === 'dead' ? '羂索已经死了，死灭回游没有发生。' : st.seen.won_sn26 ? '羂索没有收到真人的术式，死灭回游没有发生。' + (st.box ? '他丢下的狱门疆落在了高专手里，大家想了半个月办法，把五条悟放了出来。' : '') : '羂索没有等到他要的身体，死灭回游没有发生。') + NODES.november.in.A : '';

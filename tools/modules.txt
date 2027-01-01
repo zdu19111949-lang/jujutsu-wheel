@@ -15,6 +15,8 @@ strolls.js 2
 lives.js 2
 hidden.js 2
 plans.js 2
+more.js 2
+eye.js 2
 web.js 1
 night.js 2
 cicada.js 2

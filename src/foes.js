@@ -32,6 +32,7 @@ const FMOVE = {
   bayer: ['2贴身|不声不响地贴到你身后', '2碎柱|一掌拍碎了你面前的水泥柱', '3七连击|一口气打出七拳，每一拳都落在同一个地方'],
   toji: ['3天逆鉾|用天逆鉾破开了你的防御', '2万里锁|甩出万里锁，刀尖从你背后绕了回来', '2无声|贴到你身前，连脚步声都没有，刀已经抵在了你的喉咙上', '3游云|抡起游云，一棍把你连人带墙打飞了出去', '4释魂刀|抽出释魂刀，一刀切在了你的灵魂上'],
   tojiY: ['2无声|从你背后走过来，你连脚步声都没有听见', '2扫帚柄|拿一根扫帚柄敲在你手腕上，你的刀掉了', '3抡人|抓住你的脚踝，把你抡起来砸在了墙上', '1打哈欠|打了个哈欠，侧身让过了你最重的一下'],
+  tojiM: ['2无声|从你背后走过来，你连脚步声都没有听见', '3万里锁|甩出锁链，刀尖从你背后绕了回来', '3游云|抡起游云，一棍把你连人带墙打飞了出去', '4释魂刀|抽出释魂刀，一刀切在了你的灵魂上'],
   tojiO: ['3天逆鉾|用天逆鉾破开了你的防御', '2踩墙|踩着墙绕到你头顶上，刀尖已经落了下来', '3游云|抡起游云，一棍把你连人带墙打飞了出去', '4释魂刀|抽出释魂刀，一刀切在了你的灵魂上', '1看表|看了一眼表，说他还得赶回去接人'],
   maiK: ['2玉犬|两只手叠成狗头的样子，影子里扑出来两条狗', '3第七发子弹|举着枪瞄准你，枪还没有响，鵺先从你背后撞了过来', '2脱兔|放出一大群兔子，你连她站在哪里都看不见', '1换弹|躲在满象后面，一发一发地往枪里压子弹'],
   maiZ: ['4长枪|隔着三堵墙开了一枪，墙上留下一个手指粗的洞', '3满屋子的刀|一挥手，半空中多出来几十把刀，全冲着你落了下来', '3连发|一口气打空了十一颗子弹，枪枪冲着关节', '1擦眼镜|拿袖子擦了擦口袋里的那副眼镜'],
@@ -226,9 +227,9 @@ const POOL = {
   S: { all: 's3 s2 s1', nara: 'onmyo sohei', heian: 'onmyo kebii fuji1 raiko gokyo jstar', edo: 'kukuru hei ninja guard', meiji: 'kukuru hei kamoG batto warden', now: 'warden', 89: 'guard kukuru hei gaku naobito', '06': 'kukuru nobu jinichi ogi naobito gaku meimei', 17: 'kukuru nobu choju ranta jinichi ogi naoya naobito gaku meimei nanami kusakabe todo ino yuki', late: 'meimei kusakabe ino hazenoki hari charles yuki yuta', Z: 'tsurugi yuka' },
   Z: { edo: 'kukuru hei', meiji: 'kukuru hei', 89: 'kukuru hei naobito', '06': 'kukuru nobu hei jinichi ogi naobito', 17: 'kukuru nobu choju ranta jinichi ogi naoya naobito' },
 };
-const eraKey = c => { const p = c.st.path, id = p[c.st.i] === 'pact' ? p[c.st.i - 1] || 'edo1' : p[c.st.i]; return (/^(nara|heian|edo|meiji)/.exec(id) || [])[1] || (/^modulo/.test(id) ? 'Z' : ['birth', 'y90'].includes(id) ? '89' : ['plasma', 'geto', 'y00', 'y08'].includes(id) ? '06' : ['culling', 'november', 'train', 'shinjuku'].includes(id) ? 'late' : '17'); };
+const eraKey = c => { const p = c.st.path, id = p[c.st.i] === 'pact' ? p[c.st.i - 1] || 'edo1' : p[c.st.i]; return (/^sengoku/.test(id) ? 'edo' : (/^(nara|heian|edo|meiji)/.exec(id) || [])[1]) || (/^modulo/.test(id) ? 'Z' : ['birth', 'y90'].includes(id) ? '89' : ['plasma', 'geto', 'y00', 'y08'].includes(id) ? '06' : ['culling', 'november', 'train', 'shinjuku'].includes(id) ? 'late' : '17'); };
 function poolOf(c, k) {
-  const e = eraKey(c), P = k === 'H' ? POOL.D : POOL[k] || POOL.K, take = x => (P[x] || '').split(' ').filter(Boolean);
+  const e = eraKey(c), P = k === 'H' ? POOL.D : POOL[k] || POOL.K, take = x => (P[x] || '').split(' ').filter(x => x && !(x === 'maou' && /^sengoku/.test(c.st.path[c.st.i])));
   return [...take('all'), ...(/^[a-z]+$/.test(e) && e !== 'late' ? [] : take('now')), ...take(e), ...(k === 'H' ? ['noname'] : []), ...(k === 'C' ? ['fly'] : [])];
 }
 

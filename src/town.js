@@ -215,6 +215,7 @@ const Town = (() => {
       { d: 'M30 30Q50 6 108 4Q170 4 194 24V40Q148 56 80 48Q42 44 30 30Z' + 'M84 48l6 11h36l5-10Z' + P([190, 58], [150, 62], [140, 70], [152, 72], [146, 78], [190, 76]) + P([164, 74], [178, 74], [176, 127], [166, 127]) + 'M0 104q12-9 24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0V127H0Z' + P([46, 104], [54, 86], [64, 88], [70, 104]) + P([96, 104], [104, 92], [112, 104]), w: win(52, 28, 9, 4, 6, 1, 18, 1) },
     ],
   };
+  S.sengoku1 = S.sengoku2 = S.edo1;
   const svg = (o, side) => `<svg class="${side}" viewBox="0 0 190 125">${o.d.split(/(?=M)/).map(d => `<path d="${d}"/>`).join('')}${o.l ? `<path d="${o.l}" fill="none" stroke="#000" stroke-width="1.6"/>` : ''}${o.w ? `<path d="${o.w}" fill="#F6F2E6"/>` : ''}</svg>`;
   // 画在画布上：有的安卓手机会把 SVG 里的黑色改成灰的，画布上的颜色它不动
   const cv = (o, side) => { const e = document.createElement('canvas'), k = 5, g = (e.width = 190 * k, e.height = 126 * k, e.className = side, e.getContext('2d')); g.scale(k, k); g.fillStyle = g.strokeStyle = '#000'; for (const d of o.d.split(/(?=M)/)) g.fill(new Path2D(d)); if (o.l) { g.lineWidth = 1.6; g.stroke(new Path2D(o.l)); } if (o.w) { g.fillStyle = '#F6F2E6'; g.fill(new Path2D(o.w)); } return e; };

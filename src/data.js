@@ -576,6 +576,6 @@ const COMBOS = [
 // 走完一个时代之后接到哪里
 const MODERN = ['birth', 'y90', 'y00', 'plasma', 'geto', 'y08', 'yuta', 'parade', 'finger', 'mahito', 'event', 'bridge', 'shibuya', 'culling', 'train', 'shinjuku'];
 const PATH = {
-  nara: ['nara1', 'nara2', 'pact'], heian: ['heian1', 'heian2', 'heian3', 'pact'], sengoku: ['edo1', 'pact'], keicho: ['edo1', 'edo2', 'pact'], kashimo: ['edo2', 'edo3', 'pact'], meiji: ['meiji1', 'meiji2', 'pact'],
+  nara: ['nara1', 'nara2', 'pact'], heian: ['heian1', 'heian2', 'heian3', 'pact'], sengoku: ['sengoku1', 'sengoku2', 'pact'], keicho: ['edo1', 'edo2', 'pact'], kashimo: ['edo2', 'edo3', 'pact'], meiji: ['meiji1', 'meiji2', 'pact'],
   modulo: ['modulo1', 'modulo2', 'modulo3'],
 };
