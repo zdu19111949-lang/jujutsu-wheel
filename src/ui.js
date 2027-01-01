@@ -325,7 +325,7 @@ function offer() {
     return `<button data-i="${i}">${o.where ? `<span class="where">${o.where}</span>` : ''}${q?.risk > 1 ? `<span class="risk">${q.risk > 2 ? '九死一生' : '可能会死'}</span>` : ''}<b>${esc(o.go || o.n)}</b><small>${q ? `${q.more ? `${'零一两三四五六七八九'[q.more] || q.more}个对手里挑　${em(q.lo)}${q.hi > q.lo ? '到' + em(q.hi) : ''}` : `对上${esc(q.n)}　${em(q.t)}`}${q.sneak ? '　偷袭' : ''}${h ? '　' + esc(h) : ''}` : st.key === 'foe' ? em(o.t) : esc(h)}</small></button>`;
   }).join('');
   if (c.st?.ph === 'way') { staying = 0; box.insertAdjacentHTML('beforeend', '<button class="stay" data-stay aria-pressed="false">以后都这么打，别再问了</button>'); }
-  if (st.clock) box.insertAdjacentHTML('afterbegin', `<div class="clock"><ol>${NIGHT_S.map((t, i) => `<li class="${i < st.clock.k ? 'past' : i === st.clock.k ? 'now' : ''}">${t}</li>`).join('')}</ol><p>你在${st.clock.at}${st.clock.f ? '，' + st.clock.f : ''}</p></div>`);
+  if (st.clock) box.insertAdjacentHTML('afterbegin', `<div class="clock"><ol>${(st.clock.S || NIGHT_S).map((t, i) => `<li class="${i < st.clock.k ? 'past' : i === st.clock.k ? 'now' : ''}">${t}</li>`).join('')}</ol><p>你在${st.clock.at}${st.clock.f ? '，' + st.clock.f : ''}</p></div>`);
 }
 // 打宿傩的出场顺序：点谁就排到谁后面，也能用箭头一格一格挪
 // 正常难度一盘棋能倒回三次，退到这一轮刚开始的时候；这一轮还没动过就退到上一轮
@@ -1463,7 +1463,7 @@ function begin() {
   // 同一个角色重走剧情另记一条，上一次的结局还留着
   const again = PAST.some(r => r.id === S.id && (r.b || r.p)); if (again) { S.id = Date.now(); logRun({ id: S.id, h: S.hero, b: null }); }
   // 难度在开始界面挑过了就直接开场。重走一遍的时候重新问
-  const G = pickGhosts(PAST, S.id), road = byDay() && roadReady(S.hero); S.base = { ...S.hero, ...(G.length ? { ghosts: G } : {}), ...(road ? { road: 1 } : { web: S.net === 1 ? S.picks.length + 1 : 0 }), ...(S.hard === undefined || road && again ? {} : { hard: S.hard }) }; S.picks = []; S.on = true; last = ''; chained = false; $('hist').open = false; redo(); card(); }
+  const G = pickGhosts(PAST, S.id), road = byDay() && roadReady(S.hero); S.base = { ...S.hero, ...(G.length ? { ghosts: G } : {}), ...(road ? { road: 1 } : { web: 0 }), ...(S.hard === undefined || road && again ? {} : { hard: S.hard }) }; S.picks = []; S.on = true; last = ''; chained = false; $('hist').open = false; redo(); card(); }
 // 换时间节点：帐整个落下来，写上这一章的名字
 function card() {
   advance('go'); last = 'turn'; chained = false; S.base = snap(now.c); S.picks = []; keep(); landed = performance.now();
@@ -2208,7 +2208,7 @@ function ties(c) {
   if (phase === 'play') return;
   const l = kin(c), n = c.st ? lastOf(c).filter(o => o.ok && !(webOn(c) && simmed(c, o.F.id))).length : 0; const web = webOn(c) && (Object.keys(c.st.web.r).length || c.st.w?.r.length); $('ties').hidden = !l.length && !n && !web;
   $('ties').children[1].innerHTML = l.map(r => `<li${WHO[r.id].n.length + r.b.n.length > 8 ? ' style="grid-column:1/-1"' : ''}><b>${thumb(r.id)}${esc(WHO[r.id].n)}</b><span style="color:${r.b.c}">${r.b.n}${r.b.g && r.lv > 1 ? `<i>${'●'.repeat(r.lv)}</i>` : ''}</span></li>`).join('');
-  $('b-webs').hidden = !web;
+  $('b-webs').hidden = $('b-net').hidden = !web;
   $('b-folk').textContent = n ? `交情和命运，已经改了${n === 2 ? '两' : cn2(n)}个人的命` : '交情和命运';
 }
 // 时间轴：走过的能展开看，没走到的先列着
@@ -2745,7 +2745,6 @@ $('b-home').onclick = () => home();
 for (const [b, page] of [['b-save', () => past('save')], ['b-odds', odds], ['b-past', () => past('done')], ['b-rct', mendPage], ['b-net', netPage], ['b-face', facesOpen]]) $(b).onclick = () => { shut(); when(page)(); }; $('b-webs').onclick = netPage;
 // 打架的规矩：每次问、都自己打、都用转盘，下一架开始算
 $('b-way').onclick = () => { S.way = ((S.way || 0) + 1) % 3; keep(); label(); };
-$('b-mode').onclick = () => { S.net = S.net === 0 ? 1 : 0; keep(); label(); if (S.on) { $('b-mode').textContent = '下一局生效'; setTimeout(label, 1400); } };
 for (const [id, page] of [['toys', dollPage], ['kit', gearPage], ['belly', () => Picker.book()]]) { $(id).onclick = when(page); $(id).onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); when(page)(); } }; } $('b-folk').onclick = folkPage;
 for (const id of ['r-rct', 'd-rct']) { $(id).onclick = when(mendPage); $(id).onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); when(mendPage)(); } }; }
 $('b-menu').onclick = () => { if (S.auto) return $('b-auto').onclick(); $('menu').hidden = false; $('b-menu').setAttribute('aria-expanded', true); };
@@ -2799,7 +2798,7 @@ $('pick').onpointerdown = e => {
 };
 $('pick').onpointerup = $('pick').onpointercancel = $('pick').onpointerleave = () => clearTimeout(hold);
 $('pick').oncontextmenu = e => { if (e.target.closest('.deck')) e.preventDefault(); };
-function label() { $('b-way').textContent = '打架 ' + ['每次问', '自己打', '转盘'][S.way || 0]; $('b-mode').textContent = S.net === 0 ? '剧情 原来' : '剧情 演算'; $('b-menu').textContent = S.auto ? '停下' : '菜单'; $('b-menu').classList.toggle('run', S.auto); $('b-auto').textContent = S.auto ? '自动 开' : '自动 关'; $('b-auto').setAttribute('aria-pressed', S.auto); $('b-spd').textContent = '速度 ' + SPEED[S.spd].n; }
+function label() { $('b-way').textContent = '打架 ' + ['每次问', '自己打', '转盘'][S.way || 0]; $('b-menu').textContent = S.auto ? '停下' : '菜单'; $('b-menu').classList.toggle('run', S.auto); $('b-auto').textContent = S.auto ? '自动 开' : '自动 关'; $('b-auto').setAttribute('aria-pressed', S.auto); $('b-spd').textContent = '速度 ' + SPEED[S.spd].n; }
 
 // picker.js 在另一个文件里，要用到这边的东西都从 Desk 拿
 globalThis.Desk = { get now() { return now; }, get phase() { return phase; }, get view() { return view; }, set view(v) { view = v; }, esc, deck, form, choose, chooseSpawn, redeck: () => deck(), hush: () => clearTimeout(timer), art: id => { loadFaces(); const k = faceId(id); return FACE[k] || FACE0[k] || ''; }, face: id => { const s = faceOf(id); return s && drew(s) ? s : ''; }, ink: t => INK[t], gauge, realm, field, pop, blow, quake, flashy, word };

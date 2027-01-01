@@ -156,7 +156,7 @@ function jarAdvise(K, f) {
 function jarHome(c, f) { if (!f.jar) return; f.fresh = [...new Set(f.eaten || [])].filter(id => !(id in (c.jar || {}))); c.jar = { ...f.jar }; }
 // 本来要伤在他手上的人，往后碰不到他了
 function jarSpare(c, w, nm) {
-  const st = c.st, at = st.path[st.i], L = LIVES.filter(F => VS[F.id]?.split(' ').includes(w) && (F.at === at || F.or === at) && !st.life?.[F.id] && !(webOn(c) && netRec(c, F.id)) && VS[F.id].split(' ').every(x => jarHas(c.jar, x)) && (webOn(c) ? netLive(c, F) : !F.if || F.if(c))); if (!L.length) return;
+  const st = c.st, at = st.path[st.i], L = LIVES.filter(F => VS[F.id]?.split(' ').includes(w) && lifeAt(c, F, at) && !st.life?.[F.id] && !(webOn(c) && netRec(c, F.id)) && VS[F.id].split(' ').every(x => jarHas(c.jar, x)) && (webOn(c) ? netLive(c, F) : !F.if || F.if(c))); if (!L.length) return;
   for (const F of L) { netLife(c, F.id, 'ok'); if (webOn(c)) netPut(c, F.id, 'ok', 'me', { t: `${nm}被你收走以后，${F.n}没有再碰上他。` }); } note(c, `${listOf(L.map(F => F.n))}后来没有碰上${nm}，${L.length > 1 ? '都' : ''}没有出事。`);
 }
 // 收下了谁，写在胜负那句话后面

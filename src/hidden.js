@@ -92,7 +92,7 @@ function retold(c, id) {
   if (webOn(c)) { const t = netTold(c, id); if (t) return t; }
   if (id === 'yuta' && saveG(c) && s === 'B') return '高专收了一个背着特级过咒怨灵的学生，悬赏单第二天就挂了出来，价钱高得没有人敢信。';
   if (id === 'parade' && saveG(c)) return '夏油杰没有叛逃，这一年的圣诞夜却还是没能安静下来。盘星教剩下的人把多年囤积的咒灵一口气放进了新宿和京都。';
-  if (id === 'november') return s === 'A' ? (st.brain === 'dead' ? '羂索已经死了，死灭回游没有发生。' : '羂索没有等到他要的身体，死灭回游没有发生。') + NODES.november.in.A : '';
+  if (id === 'november') return s === 'A' ? (st.brain === 'dead' ? '羂索已经死了，死灭回游没有发生。' : st.seen.won_sn26 ? '羂索没有收到真人的术式，死灭回游没有发生。' + (st.box ? '他丢下的狱门疆落在了高专手里，大家想了半个月办法，把五条悟放了出来。' : '') : '羂索没有等到他要的身体，死灭回游没有发生。') + NODES.november.in.A : '';
   if (id === 'train' && st.calm && s !== 'C') return s === 'A' ? `里梅半夜搬空了忌库，把手指凑齐了。两面宿傩借${host}的身体醒过来一分钟，把最后一根手指塞进伏黑惠嘴里，换上了他的身体。五条悟和他约好12月24日在新宿决一死战。` : `里梅把手指凑齐了。两面宿傩借${host}的身体醒过来一分钟，换到了伏黑惠身上，又和五条悟约好12月24日在新宿决一死战。`;
   if (id === 'train' && flagged(c, 'gojofree') && s === 'A') return '五条悟没有被封印，宿傩却已经换上了伏黑惠的身体。双方约好12月24日在新宿决一死战，剩下的人只有一个月可以变强。';
   if (!B) return '';
@@ -104,12 +104,12 @@ function retold(c, id) {
   return '';
 }
 // 先前的存档里夏油杰没有叛逃、羂索却还在的，从下一个节点开始也照新的来
-const catchUp = (c, id) => { const at = orderOf(id); if (!webOn(c) && saveG(c) && at > MODERN.indexOf('geto') && at <= MODERN.indexOf('shibuya')) brainGone(c, 'out'); };
+const catchUp = (c, id) => { const at = orderOf(id); if (!webOn(c) && saveG(c) && !kenGot(c) && at === MODERN.indexOf('shibuya')) brainGone(c, 'out'); };
 // 走到新的节点，把羂索的去向说清楚
 function onArrive(c, id) {
   const st = c.st, at = orderOf(id); if (at < 0) return;
-  if (st.brain === 'out' && at >= MODERN.indexOf('finger') && at <= MODERN.indexOf('shibuya') && !st.seen.waited) { st.seen.waited = 1; note(c, '有个额头带缝合线的人在高专外面转了好几年，一直没有等到他要的那具身体。从今年起，再也没有人见过他。'); }
-  if (id === 'november') { if (webOn(c) && netRec(c, 'hunt')?.by === 'sim') c.st.tags.add('f:gojofree'); else if (lmGone(c, 'gojo')) c.st.tags.add('f:gojofree'); else flag(c, '五条悟没有被封印'); }
+  if (st.brain === 'out' && at >= MODERN.indexOf('finger') && at <= MODERN.indexOf('shibuya') && !st.seen.waited) { st.seen.waited = 1; note(c, c.st.life?.geto_h ? '羂索两次出手都落了空，他要的身体一具都没有拿到。从这个月起，再也没有人见过他。' : '有个额头带缝合线的人在高专外面转了好几年，一直没有等到他要的那具身体。从今年起，再也没有人见过他。'); }
+  if (id === 'november') { if (webOn(c) && netRec(c, 'hunt')?.by === 'sim') c.st.tags.add('f:gojofree'); else if (lmGone(c, 'gojo')) c.st.tags.add('f:gojofree'); else if (!st.box) flag(c, '五条悟没有被封印'); }
 }
 
 /* ---------- 怀玉篇 ---------- */

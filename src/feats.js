@@ -17,7 +17,7 @@ const FIRST_KEY = {
 };
 function firstBook(c) {
   const st = c.st, F = st.flags || [], went = (st.path || []).slice(0, st.i + 1), live = id => lifeOk(c, id), dead = {}, home = live('geto18') || live('getoD') || live('geto') && st.life?.geto18 !== 'no', end = '了结了活了一千年的羂索', late = st.ch?.find(h => h.flag === end)?.id === 'shinjuku';
-  for (const L of LIVES) if (L.who && !STILL_HERE.has(L.id)) dead[L.who] = live(L.id) ? 0 : 1; if (home) dead.geto = 0;
+  for (const L of LIVES) if (L.who && !L.plan && !STILL_HERE.has(L.id)) dead[L.who] = live(L.id) ? 0 : 1; if (home) dead.geto = 0;
   return { past: [...went, ...F, ...F.map(f => FIRST_KEY[f]).filter(Boolean), ...(late ? ['xm_ken.dead'] : [])], ln: {}, seen: {}, w: { first: 1, dead, far: F.length, there: went.includes('shinjuku') ? 1 : 0, done: st.end && went.includes('shinjuku') && !(st.end.dead && went.at(-1) === 'shinjuku') ? 1 : 0, shibuya: went.includes('train') || went.includes('culling') ? 'done' : '',
     nanami: live('nanami') ? 'live' : 'dead', nobara: live('nobara') ? 'live' : 'hurt', gojo: dead.gojo ? 'dead' : 'live', geto: live('geto') && home ? 'stay' : '', ken: F.includes(end) ? 'dead' : '', duel: live('heads') ? 'peace' : '', side: c.kind?.id === 'curse' ? 'curse' : c.branch?.id === 'curser' ? 'user' : c.kind?.id === 'human' ? 'folk' : '',
     old: OLD_OF[c.era?.id] ? 1 : 0, via: !OLD_OF[c.era?.id] ? '' : st.reborn ? 'pact' : went.includes('culling') ? 'live' : '' } };
