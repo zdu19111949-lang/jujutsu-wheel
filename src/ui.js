@@ -1461,7 +1461,7 @@ function begin() {
   // 同一个角色重走剧情另记一条，上一次的结局还留着
   const again = PAST.some(r => r.id === S.id && (r.b || r.p)); if (again) { S.id = Date.now(); logRun({ id: S.id, h: S.hero, b: null }); }
   // 难度在开始界面挑过了就直接开场。重走一遍的时候重新问
-  const G = pickGhosts(PAST, S.id), road = S.old !== 1 && roadReady(S.hero); S.base = { ...S.hero, ...(G.length ? { ghosts: G } : {}), ...(road ? { road: 1 } : { web: S.net === 0 ? 0 : S.picks.length + 1 }), ...(S.hard === undefined || road && again ? {} : { hard: S.hard }) }; S.picks = []; S.on = true; last = ''; chained = false; $('hist').open = false; redo(); card(); }
+  const G = pickGhosts(PAST, S.id), road = S.old === 2 && roadReady(S.hero); S.base = { ...S.hero, ...(G.length ? { ghosts: G } : {}), ...(road ? { road: 1 } : { web: S.net === 1 ? S.picks.length + 1 : 0 }), ...(S.hard === undefined || road && again ? {} : { hard: S.hard }) }; S.picks = []; S.on = true; last = ''; chained = false; $('hist').open = false; redo(); card(); }
 // 换时间节点：帐整个落下来，写上这一章的名字
 function card() {
   advance('go'); last = 'turn'; chained = false; S.base = snap(now.c); S.picks = []; keep(); landed = performance.now();
