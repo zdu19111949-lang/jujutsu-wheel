@@ -74,12 +74,12 @@ Object.assign(PICK, { november: { A: '还差五根手指，你去哪边？', B: 
 PICK.geto = { A: '夏油杰进了山，五天没有回音，你怎么办？', B: '夏油杰开始招人了，你怎么办？', C: '村子出事之后，你想去哪里？' };
 Object.assign(GO, {
   p15: '去赛马场散心', p16: '把没人接的任务做完', g10: '陪夏油杰休假', g11: '去抢盘星教的货', g12: '去山脚的车站', h9: '去新宿开笼子', s16: '去地下五层帮五条悟',
-  v1: '去水库抢手指', v3: '去渔村看那口井', v4: '跟着五条悟特训', v5: '替虎杖悠仁压下提案', v6: '去神社拿手指', v7: '先把抢手指的人打跑', v8: '住进涩谷的废墟', v9: '去看看谁在敲窗户', v10: '打名片上的电话', v11: '去看那面塌掉的墙',
+  v1: '去水库抢手指', v3: '去渔村看那口井', v4: '跟着五条悟特训', v5: '替虎杖悠仁压下提案', v6: '去神社拿手指', v7: '先把抢手指的人打跑', v8: '住进涩谷封起来的街', v9: '去看看谁在敲窗户', v10: '打名片上的电话', v11: '去看那面塌掉的墙',
 });
 
 // 羂索不在了，提到他的那几件事换一种说法
 const RETOLD = {
-  m5: { d: '陀艮的领域里永远是夏天。漏瑚、花御和真人围着一张牌桌，漏瑚输急了把牌烧成了灰，又在日历上把10月31日圈了出来。', rel: { jogo: 1, dagon: 1 } },
+  m5: { d: '陀艮的领域里永远是夏天。漏瑚、花御和真人围着一张牌桌，漏瑚输急了把牌烧成了灰，真人从海里捞上来一箱酒，说往后谁输了谁喝。', rel: { jogo: 1, dagon: 1 } },
   r2: { d: '与幸吉拿到了完整的身体，代价是得一个人对付真人。你赶到水坝的时候，究极机械丸只剩下一条手臂，水面被炮火蒸出了一片大雾。', then: '' },
   s11: { d: '漏瑚要在地下五层把手指喂给虎杖悠仁，你的任务是让术师们下不去。', win: '等他们终于冲到地下五层，十根手指已经喂完了。漏瑚站在站台中间，朝你点了点头。' },
 };
@@ -99,9 +99,10 @@ function retold(c, id) {
   if (id === 'eve17') return eveSays(c);
   if (id === 'yuta' && saveG(c) && s === 'B') return '高专收了一个背着特级过咒怨灵的学生，悬赏单第二天就挂了出来，价钱高得没有人敢信。';
   if (id === 'parade' && saveG(c)) return '夏油杰没有叛逃，这一年的圣诞夜却还是没能安静下来。盘星教剩下的人把多年囤积的咒灵一口气放进了新宿和京都。';
-  if (id === 'november') return s === 'A' ? (st.brain === 'dead' ? '羂索已经死了，死灭回游没有发生。' : st.seen.won_sn26 ? '羂索没有收到真人的术式，死灭回游没有发生。' + (st.box ? '他丢下的狱门疆落在了高专手里，大家想了半个月办法，把五条悟放了出来。' : '') : '羂索没有等到他要的身体，死灭回游没有发生。') + NODES.november.in.A : '';
+  if (id === 'november') return s === 'A' ? (st.brain === 'dead' ? '羂索已经死了，死灭回游没有发生。' : st.seen.won_sn26 ? '羂索没有收到真人的术式，死灭回游没有发生。' + (st.box ? '他丢下的狱门疆落在了高专手里，大家想了半个月办法，把五条悟放了出来。' : '') : '羂索没有等到他要的身体，死灭回游没有发生。') + NODES.november.in.A : s === 'C' ? soberUp(c, NODES.november.in.C) : '';
   if (id === 'train' && st.calm && s !== 'C') return s === 'A' ? `里梅半夜搬空了忌库，把手指凑齐了。两面宿傩借${host}的身体醒过来一分钟，把最后一根手指塞进伏黑惠嘴里，换上了他的身体。五条悟和他约好12月24日在新宿决一死战。` : `里梅把手指凑齐了。两面宿傩借${host}的身体醒过来一分钟，换到了伏黑惠身上，又和五条悟约好12月24日在新宿决一死战。`;
   if (id === 'train' && flagged(c, 'gojofree') && s === 'A') return '五条悟没有被封印，宿傩却已经换上了伏黑惠的身体。双方约好12月24日在新宿决一死战，剩下的人只有一个月可以变强。';
+  if (id === 'shibuya' && drunkOn(c)) return drunkOpen(c);
   if (!B) return '';
   if (id === 'finger' && s === 'B') return '有个高中生吞下宿傩的手指还压住了他。漏瑚和花御坐在餐厅里，商量着怎么对付五条悟。';
   if (id === 'bridge' && s === 'B') return '真人把九相图塞进了三个活人嘴里。八十八桥底下还藏着一根手指，胀相的两个弟弟已经出发了。';
@@ -115,7 +116,7 @@ const catchUp = (c, id) => { const at = orderOf(id); if (!webOn(c) && saveG(c) &
 // 走到新的节点，把羂索的去向说清楚
 function onArrive(c, id) {
   const st = c.st, at = orderOf(id); if (at < 0) return;
-  if (st.brain === 'out' && at >= MODERN.indexOf('finger') && at <= MODERN.indexOf('shibuya') && !st.seen.waited) { st.seen.waited = 1; note(c, c.st.life?.geto_h ? '羂索两次出手都落了空，他要的身体一具都没有拿到。从这个月起，再也没有人见过他。' : '有个额头带缝合线的人在高专外面转了好几年，一直没有等到他要的那具身体。从今年起，再也没有人见过他。'); }
+  if (st.brain === 'out' && at >= MODERN.indexOf('finger') && at <= MODERN.indexOf('shibuya') && !st.seen.waited) { st.seen.waited = 1; if (id !== 'shibuya' || !drunkOn(c)) note(c, c.st.life?.geto_h ? '羂索两次出手都落了空，他要的身体一具都没有拿到。从这个月起，再也没有人见过他。' : '有个额头带缝合线的人在高专外面转了好几年，一直没有等到他要的那具身体。从今年起，再也没有人见过他。'); }
   if (id === 'november') { if (webOn(c) && netRec(c, 'hunt')?.by === 'sim') c.st.tags.add('f:gojofree'); else if (lmGone(c, 'gojo')) c.st.tags.add('f:gojofree'); else if (!st.box) flag(c, '五条悟没有被封印'); }
 }
 

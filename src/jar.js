@@ -156,7 +156,7 @@ function jarAdvise(K, f) {
 function jarHome(c, f) { if (!f.jar) return; f.fresh = [...new Set(f.eaten || [])].filter(id => !(id in (c.jar || {}))); c.jar = { ...f.jar }; }
 // 本来要伤在他手上的人，往后碰不到他了
 function jarSpare(c, w, nm) {
-  const st = c.st, at = st.path[st.i], L = LIVES.filter(F => VS[F.id]?.split(' ').includes(w) && lifeAt(c, F, at) && !st.life?.[F.id] && !(webOn(c) && netRec(c, F.id)) && VS[F.id].split(' ').every(x => jarHas(c.jar, x)) && (webOn(c) ? netLive(c, F) : !F.if || F.if(c))); if (!L.length) return;
+  if (nightOn(c) && c.st.night.drunk) return; const st = c.st, at = st.path[st.i], L = LIVES.filter(F => VS[F.id]?.split(' ').includes(w) && lifeAt(c, F, at) && !st.life?.[F.id] && !(webOn(c) && netRec(c, F.id)) && VS[F.id].split(' ').every(x => jarHas(c.jar, x)) && (webOn(c) ? netLive(c, F) : !F.if || F.if(c))); if (!L.length) return;
   for (const F of L) { netLife(c, F.id, 'ok'); if (webOn(c)) netPut(c, F.id, 'ok', 'me', { t: `${nm}被你收走以后，${F.n}没有再碰上他。` }); } note(c, `${listOf(L.map(F => F.n))}后来没有碰上${nm}，${L.length > 1 ? '都' : ''}没有出事。`);
 }
 // 收下了谁，写在胜负那句话后面
@@ -172,5 +172,6 @@ function jarTell(c, f) {
   jarWake(c);
 }
 // 对手里的咒灵全被你吞了，结尾就不能再写它们倒在地上
-const JAR_END = ['最后一颗黑球滑进了喉咙，周围一下子安静了下来。', '你把最后一颗黑球咽了下去，扶着墙干呕了半天。', '战场上什么都没有剩下，全在你的肚子里。'], JAR_WIN = [['疱疮神散成了黑灰', '疱疮神被你捏成黑球吞了下去'], ['特级咒灵化成了灰', '特级咒灵被你捏成黑球吞了下去'], ['陀艮倒在自己的沙滩上', '陀艮在自己的沙滩上被你捏成了一颗黑球'], ['漏瑚和花御都倒在了轨道上', '花御倒在了轨道上，漏瑚被你捏成了一颗黑球'], ['最后缩成一点火星，被你一脚踩灭了', '最后缩成一颗黑球，被你一口吞了下去'], ['真人的手被你齐腕斩断', '真人被你捏成了一颗黑球'], ['真人退走了', '真人进了你的肚子']];
+const JAR_END = ['最后一颗黑球滑进了喉咙，周围一下子安静了下来。', '你把最后一颗黑球咽了下去，扶着墙干呕了半天。', '战场上什么都没有剩下，全在你的肚子里。'], JAR_WIN = [['疱疮神散成了黑灰', '疱疮神被你捏成黑球吞了下去'], ['特级咒灵化成了灰', '特级咒灵被你捏成黑球吞了下去'], ['陀艮倒在自己的沙滩上', '陀艮在自己的沙滩上被你捏成了一颗黑球'], ['漏瑚和花御都倒在了轨道上', '花御倒在了轨道上，漏瑚被你捏成了一颗黑球'], ['最后缩成一点火星，被你一脚踩灭了', '最后缩成一颗黑球，被你一口吞了下去'], ['真人的手被你齐腕斩断', '真人被你捏成了一颗黑球'], ['真人退走了', '真人进了你的肚子'],
+  ['花御散成了一地花瓣', '花御被你捏成黑球吞了下去'], ['陀艮倒进了自己的海里', '陀艮被你捏成黑球吞了下去'], ['陀艮趴在沙子上散成了灰', '陀艮被你捏成黑球吞了下去'], ['风一吹就灭了', '被你捏成黑球吞了下去'], ['漏瑚的火灭了，马路', '漏瑚被你捏成黑球吞了下去，马路'], ['说完就散成了灰', '说完就被你捏成黑球吞了下去'], ['真人散成了灰', '真人进了你的肚子']];
 const jarEnd = (c, f, t) => { const L = f.foes.filter(u => u.off !== 1 && CURSED.has(u.id)); if (!L.length || !L.every(u => u.ate)) return t; return t ? JAR_WIN.reduce((s, [a, b]) => s.replace(a, b), t) : f.foes.some(u => u.off !== 1 && !u.ate) ? '' : say1(c, JAR_END); };

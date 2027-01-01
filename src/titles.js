@@ -28,7 +28,7 @@ const RENAME = {
   mahito: [KEN_DEAD, [KEN_MISS, '羂索扑了个空'], [T => T.l('junpei') || T.f('救下了吉野顺平'), '幼鱼得救'], [T => T.l('nagi'), '吉野凪活了下来'], [T => T.l('shrine'), '抢先拿到的手指'], [T => T.l('tunnel'), '末班车平安到站']],
   event: [KEN_DEAD, [T => T.l('you_h'), '保住自己的身体'], [KEN_MISS, '羂索扑了个空'], [T => T.l('mole'), '与幸吉成了内应'], [T => T.l('sendai'), '回仙台救人'], [T => T.l('shrine'), '抢先拿到的手指'], [T => T.l('fisher'), '渔村的人都搬走了'], [T => T.l('guards'), '忌库里的两个看守']],
   bridge: [KEN_DEAD, [T => T.l('you_h'), '保住自己的身体'], [KEN_MISS, '羂索扑了个空'], [T => T.l('mecha') || T.f('救下了与幸吉'), '与幸吉活了下来'], [T => T.l('bros') || T.f('带着坏相和血涂活着离开了八十八桥'), '三兄弟都活着'], ONE_MORE_KING, [T => T.l('north'), '虎杖悠仁逃过处刑'], [T => T.l('fisher'), '渔村的人都搬走了'], [T => T.l('tunnel'), '末班车平安到站']],
-  shibuya: [[T => T.f(KILLED), '羂索死在涩谷'], [T => T.f('五条悟没有被封印') || T.l('gojo'), '五条悟走出涩谷'], [T => T.f('抢在羂索前面祓除了真人'), '抢在羂索前面'], [T => T.f('在涩谷挡住了十五根手指的宿傩'), '挡住宿傩的十五根手指'], [T => T.f('在涩谷倒戈，替术师挡下了一路'), '在涩谷倒戈'], [T => T.l('nanami') && T.l('nobara'), '七海和钉崎都活着'], [T => T.l('nanami') || T.f('救下了七海建人'), '七海建人活着回来'], [T => T.l('nobara') || T.f('没让真人碰到钉崎野蔷薇'), '钉崎野蔷薇没有倒下'], [T => T.l('jogo', 'hanami', 'dagon', 'mahito'), '从涩谷救走咒灵'], [T => noBrain(T.c), '没有羂索的涩谷']],
+  shibuya: [[T => T.f(DRUNK_ALL.got), '一晚收了四只特级'], [T => T.f(DRUNK_ALL.beat), '一个人打完四只特级'], [T => T.f(DRUNK_ALL.home), '把醉鬼全扛回了家'], [T => T.f('在涩谷打退了五条悟'), '打退五条悟'], [T => drunkOn(T.c), '漏瑚和真人喝大了'], [T => T.f(KILLED), '羂索死在涩谷'], [T => T.f('五条悟没有被封印') || T.l('gojo'), '五条悟走出涩谷'], [T => T.f('抢在羂索前面祓除了真人'), '抢在羂索前面'], [T => T.f('在涩谷挡住了十五根手指的宿傩'), '挡住宿傩的十五根手指'], [T => T.f('在涩谷倒戈，替术师挡下了一路'), '在涩谷倒戈'], [T => T.l('nanami') && T.l('nobara'), '七海和钉崎都活着'], [T => T.l('nanami') || T.f('救下了七海建人'), '七海建人活着回来'], [T => T.l('nobara') || T.f('没让真人碰到钉崎野蔷薇'), '钉崎野蔷薇没有倒下'], [T => T.l('jogo', 'hanami', 'dagon', 'mahito'), '从涩谷救走咒灵'], [T => noBrain(T.c), '没有羂索的涩谷']],
   culling: [[T => T.f(KILLED), '死灭回游停了下来'], [T => T.l('yuki') || T.f('九十九由基活了下来，天元没有被带走'), '天元没有被带走'], [T => T.l('tsumiki'), '津美纪醒了过来'], [T => T.l('mai'), '真希和真依都活着'], [T => T.l('yaga'), '夜蛾正道逃过处刑'], [T => T.st.reborn, '醒在死灭回游']],
   november: [[T => T.l('mai'), '真希和真依都活着'], [T => T.f('从里梅手里抢回了一根宿傩的手指'), '抢回一根手指']],
   train: [[T => T.l('mai2'), '真依活了下来'], [T => T.l('bath'), '守住京都的忌库']],
@@ -47,7 +47,7 @@ function chapName(c, id, now) {
   return (R.find(([is]) => is(T)) || [0, n])[1];
 }
 // 放进“为……做准备”里读不顺的，换个说法
-const chapPrep = (c, id) => { const n = chapName(c, id); return n === '玉未折' ? '2007年的夏天' : n; };
+const chapPrep = (c, id) => { const n = chapName(c, id); return n === '玉未折' ? '2007年的夏天' : id === 'shibuya' && drunkOn(c) ? '万圣夜' : n; };
 // 每走一步看一眼：这个节点的标题该不该换
 function chapStep(c) {
   const st = c.st, h = st.ch?.[st.ch.length - 1], id = st.path?.[st.i]; if (!h || h.id !== id || st.rd || !NODES[id]) return; const n = chapName(c, id, 1); if (h.n === n) { if (NODES[id].swap) h.alt = 1; return; }

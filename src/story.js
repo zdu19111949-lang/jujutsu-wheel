@@ -492,7 +492,7 @@ const owed = (c, e) => !!e.owed && lifeOk(c, e.owed), spared = (c, e) => !!e.saf
 // 这件事要不要动手，多半对上谁
 function rival(c, e) {
   if (!e?.foe || spared(c, e)) return null;
-  const l = foeList(c, e), top = l.reduce((x, y) => y.w > x.w ? y : x); return { n: top.n + (top.id === 'sukunaT' ? '，打完还有原身' : ''), t: top.t, more: l.length > 1 ? l.length : 0, lo: Math.min(...l.map(o => o.t)), hi: Math.max(...l.map(o => o.t)), sneak: !!e.boost, risk: e.job && !e.solo && !e.deadly ? 0 : e.kill ?? 1 };
+  const l = foeList(c, e), top = l.reduce((x, y) => y.w > x.w ? y : x); return { n: top.n + (top.id === 'sukunaT' ? '，打完还有原身' : ''), t: top.t, more: l.length > 1 ? l.length : 0, lo: Math.min(...l.map(o => o.t)), hi: Math.max(...l.map(o => o.t)), sneak: !!e.boost, risk: e.held || e.job && !e.solo && !e.deadly ? 0 : e.kill ?? 1 };
 }
 // 打宿傩的时候自己排第几个上，越往后他身上的伤越多
 const orderList = c => queueOf(c).map((q, i) => { const e = { ...here(c).ev.find(e => e.id === 'x1'), ...q.e, id: q.id, w: Math.exp(-(((q.lv - c.power) / 2.2) ** 2)) + .02 }; return lazy({ ...e, at: i, go: q.n, n: q.n, s: q.s, t: q.t }, () => ''); });
@@ -554,7 +554,7 @@ function growList(c) {
   const m = Math.exp(.18 * clamp(f.F - c.power, -2, 3)) * knack(c, .21) * (Object.values(st.rel).some(r => r.k === 'mentor') ? 1.2 : 1);
   const hard = hardOf(c);
   const high = highList(c).length, tool = toolList(c).length;
-  const l = GROW.map(o => ({ ...o, w: o.w[col] * (o.id === 'none' ? (f.flash ? .15 : 1) * (nightOn(c) ? Math.max(1, st.night.f) : 1) * (st.ev?.job && st.won ? .4 : 1) : o.id === 'skill' ? m : m * hard) * (o.id === 'two' || o.id === 'leap' ? knack(c, .1) : 1) * (o.id === 'skill' && f.flash ? 1.8 : 1) })).filter(o => o.id === 'none' || (o.id === 'skill' ? high : o.id === 'two' ? up > 1 : up > 0));
+  const l = GROW.map(o => ({ ...o, w: o.w[col] * (o.id === 'none' ? (f.flash ? .15 : 1) * (nightOn(c) ? st.night.drunk ? .35 : Math.max(1, st.night.f) : 1) * (st.ev?.job && st.won ? .4 : 1) : o.id === 'skill' ? m : m * hard) * (o.id === 'two' || o.id === 'leap' ? knack(c, .1) : 1) * (o.id === 'skill' && f.flash ? 1.8 : 1) })).filter(o => o.id === 'none' || (o.id === 'skill' ? high : o.id === 'two' ? up > 1 : up > 0));
   const a = st.won && !st.ev?.job && sealLuck(c) && prize(c)?.a; if (a) l.push({ id: 'steal', art: a.id, n: `夺到${a.n}`, s: '夺术式', t: 13, w: sum(l.map(o => o.w)) * sealLuck(c) * 1.6 });
   if (tool) l.push({ id: 'tool', n: '得到特级咒具', s: '特级咒具', t: 12, w: (c.heaven && c.heaven.id !== 'force' ? 13 : 5) * (st.won ? 1 : .4) });
   return l;
@@ -600,7 +600,7 @@ function special(c, fx) {
 }
 function doEvent(c, e) {
   const st = c.st; if (beforeYou(c, e)) return; if (e.rite) { if (!st.spot) { st.ph = 'spot'; return; } st.spot = ''; } if (st.invite && !e.job && e.foe && st.inviteAt === st.i && !tiedUp(c, st.invite) && !e.foe.some(x => FOE[x].who === st.invite)) { e = { ...e, ally: [st.invite, ...(e.ally || []).filter(x => x !== st.invite)] }; st.invite = ''; }
-  st.ev = e; st.seen[e.id] = st.seen['ev_' + e.id] = 1; let d = e.d;
+  st.ev = e; st.seen[e.id] = st.seen['ev_' + e.id] = 1; let d = soberUp(c, e.d);
   if (flagged(c, 'host')) { if (e.id === 'c9') d = '总监部恢复了你的死刑，禅院直哉抢着来领这份功劳，在废弃的楼群里截住了你们。'; if (e.id === 'k2') d = d.replace('狗卷棘的喉咙已经喊出了血', '宿傩在你体内笑出了声'); }
   if (e.id === 't2' && flagged(c, 'gojofree')) d = d.replace('五条悟从狱门疆里出来之后，先去了一趟总监部', '涩谷的事一结束，五条悟就去了一趟总监部');
   note(c, d);
@@ -673,6 +673,8 @@ function lost(c) {
   const st = c.st, f = st.fight; st.won = 0; st.loss++; if (!st.ev.job) st.ch[st.ch.length - 1].win = 0;
   // 被自己叫出来的魔虚罗一拳打死，没有落败之后那一转。有备用身体的人还能换一具
   if (f.doom && c.art?.id !== 'brain' && c.trait?.id !== 'spare') { const nm = foeOf(c, (f.foes.find(u => u.hp > 0) || f.foes[0]).id).nm; return finale(c, '死在自己的影子手里', `魔虚罗收回拳头，转身朝${nm}走了过去。${c.kind.id === 'curse' ? '你的身体从胸口开始散成了黑灰。' : '你倒在自己的影子里，再也没有站起来。'}`, 2, 1); }
+  // 旁边有人看着，输了也伤不着
+  if (st.ev.held && f.kill !== 0) { note(c, st.ev.lose || F_(c, say1(c, TALK.down))); jarTell(c, f); awaken(c); st.ph = 'grow'; return; }
   note(c, F_(c, say1(c, f.kill === 0 ? TALK.sparLose : TALK.down))); jarTell(c, f);
   if (f.kill === 0) meet(c, st.later); else holdGrudge(c, (f.foes.find(u => u.hp > 0) || f.foes[0]).id);
   if (st.ev.arc) { st.saga[st.ev.arc] = { k: 9, at: -9 }; note(c, '这件事就这么断了。'); }
@@ -1025,7 +1027,7 @@ function storyNext(c) {
     case 'fate': return { key: 'fate', title: '落败之后', btn: '落败之后', ms: .85, ask: ['', '对手没有赶尽杀绝的意思。', '对手没打算留活口。', '在这种对手面前，活下来就是本事。'][f.kill], list: fateList(c), put: o => fate(c, o) };
     case 'grow': return { key: 'grow', title: '战后有没有提升', btn: '战后提升', ms: .8, ask: '', list: growList(c), put: o => {
       st.got = []; st.leap = o.id === 'leap' ? 1 : 0; st.more = o.id === 'two' ? 2 : 1;
-      if (o.id === 'none') { note(c, say1(c, st.won ? TALK.noWin : st.fight?.kill === 0 ? TALK.noSpar : TALK.noLose)); return turn(c); }
+      if (o.id === 'none') { note(c, say1(c, st.won ? TALK.noWin : st.fight?.kill === 0 ? TALK.noSpar : st.ev?.held ? TALK.heldLose : TALK.noLose)); return turn(c); }
       if (o.id === 'steal') { const x = prize(c); note(c, `${foeOf(c, x.id).n}倒下的时候，他的刻印顺着你们相碰的手，烙进了你的身体。`); gainArt(c, x.a.id); return turn(c); }
       if (o.id === 'skill') st.say.push({ t: '刚才那一战里，你隐约摸到了一样从来没用过的东西。', k: '' });
       if (o.id === 'tool') st.say.push({ t: '打扫战场的时候，你在废墟里看见了一件没有主人的兵器。', k: '' });

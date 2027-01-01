@@ -246,7 +246,9 @@ function holdGrudge(c, id) {
   if (/^(k_|ghost)/.test(id) || CURSED.has(id) && !FOE[id].who || id === 'mahoraga' || c.st.ev?.rite) return; const f = c.st.fight, K = kit(c), top = Object.keys(f.used || {}).filter(k => K.on[k]?.base).sort((a, b) => f.used[b] - f.used[a])[0]; if (!top) return;
   const G = c.st.grudge ||= {}, k = grudgeKey(id), was = G[k]; G[k] = { id, mv: top, n: K.on[top].n, lv: Math.min(3, (was?.lv || 0) + 1), old: here(c).old ? 1 : 0, at: c.st.i }; note(c, `${foeOf(c, id).nm}记住了你的${K.on[top].n}。`, 'rel');
 }
-const avengers = c => Object.values(c.st.grudge || {}).filter(g => FOE[g.id] && !!here(c).old === !!g.old && !here(c).ship && !(FOE[g.id].who && (good(c, FOE[g.id].who) || buried(c, FOE[g.id].who) || unwoken(c, FOE[g.id].who))) && fpow(FOE[g.id]) < c.power + 2.5 && fpow(FOE[g.id]) > c.power - 3 && g.at >= c.st.i - 2);
+// 漏瑚他们几个过了涩谷那一晚多半就不在了，进了你肚子的也不会再来找你
+const pastIt = (c, w) => jarHas(c.jar, w) || KIN.has(w) && !lifeOk(c, w) && (!!c.st.night?.done || orderOf(c.st.path[c.st.i]) > MODERN.indexOf('shibuya'));
+const avengers = c => Object.values(c.st.grudge || {}).filter(g => FOE[g.id] && !!here(c).old === !!g.old && !here(c).ship && !(FOE[g.id].who && (good(c, FOE[g.id].who) || buried(c, FOE[g.id].who) || unwoken(c, FOE[g.id].who) || pastIt(c, FOE[g.id].who))) && fpow(FOE[g.id]) < c.power + 2.5 && fpow(FOE[g.id]) > c.power - 3 && g.at >= c.st.i - 2);
 // 羂索盯上你身边的人
 const snatchable = c => !here(c).old && c.st.side !== 'B' && !noBrain(c) && !c.st.calm && c.power >= 9 && !c.st.seen.snatch && ['event', 'bridge', 'culling', 'train'].includes(c.st.path[c.st.i]) && Object.keys(c.st.rel).some(id => good(c, id) && !HAND[id] && id !== 'gojo');
 function snatchStep(c) {

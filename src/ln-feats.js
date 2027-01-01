@@ -7,6 +7,10 @@
   FEATS.push(
     /* 新宿决战 */
     { id: 'bells', now: 1, n: '一只也没有落下来', d: '百鬼夜行没有发生，2017年的圣诞夜什么事都没有出', ok: been('eve17') },
+    { id: 'drunk', now: 1, n: '是谁先提的', d: '羂索不在，漏瑚和真人喝多了，自己跑去涩谷找五条悟', ok: (W, R, c) => !!c.st.night?.drunk },
+    { id: 'snack', now: 1, n: '下酒菜', d: '涩谷那一晚，四只喝醉的特级咒灵全进了你的肚子', ok: (W, R, c) => c.st.flags.includes(DRUNK_ALL.got) },
+    { id: 'sober', now: 1, n: '醒酒', d: '涩谷那一晚，一个人打倒了四只喝醉的特级咒灵', ok: (W, R, c) => c.st.flags.includes(DRUNK_ALL.beat) },
+    { id: 'taxi', now: 1, n: '代驾', d: '涩谷那一晚，把四只喝醉的特级咒灵全扛回了家', ok: (W, R, c) => c.st.flags.includes(DRUNK_ALL.home) },
     { id: 'eve', now: 1, n: '日历翻过去了', d: '死灭回游没有发生，十一月安安静静地过完了', ok: been('november') },
     { id: 'megumi', now: 1, n: '几点了', d: '新宿决战，打赢了占着伏黑惠身体的宿傩', ok: won('x2', 'x14', 'x13') },
     { id: 'meal', now: 1, n: '刀工不错', d: '平安年间，你切的肉上了宿傩的桌子', ok: saw('e11') },
