@@ -18,8 +18,12 @@ plans.js 2
 more.js 2
 eye.js 2
 titles.js 2
+eve17.js 2
 web.js 1
 night.js 2
+drunk.js 2
+meanwhile.js 2
+tame.js 2
 cicada.js 2
 cores.js 2
 vows.js 2
@@ -85,5 +89,6 @@ handy.js 2
 saves.js 1
 glance.js 2
 gate.js 1
+irises.js 1
 make.js 1
 ui.js 1

@@ -35,15 +35,15 @@ const PLANS = [
     n: '佐佐木和井口', s: 'AC', lv: 9, t: 7, kin: ['yuji'], was: '被真人改造成怪物', go: '赶去仙台', flag: '在仙台救下了虎杖悠仁的学姐和学长', now: '还在仙台上学', later: '佐佐木和井口考上了同一所大学，又在里面办了一个灵异社。',
     d: '虎杖悠仁从前的学姐佐佐木和学长井口正在灵异社里翻旧杂志。真人推开门，说他也想加入。',
     ok: '真人还没有碰到他们，就被打出了窗外。佐佐木第二天给虎杖悠仁打电话，说社里来过一个怪人。', no: '虎杖悠仁回到仙台，认出了那两个怪物身上的校服。从那天起，他每天都练到站不起来。' },
-  { id: 'shrine', plan: { at: ['mahito', 'event'], p: .5, why: '漏瑚要在涩谷叫醒两面宿傩，让他来当咒灵的王。十根手指还没有凑齐，他正在一座山一座山地找。' },
+  { id: 'shrine', plan: { at: ['mahito', 'event'], p: .5, why: c => `漏瑚要${noBrain(c) ? '' : '在涩谷'}叫醒两面宿傩，让他来当咒灵的王。十根手指还没有凑齐，他正在一座山一座山地找。` },
     n: '神社的祖孙', s: 'AC', lv: 11, t: 8, was: '和神社一起被漏瑚烧掉', go: '赶去山里的神社', flag: '抢在漏瑚前面拿到了一根手指', now: '搬到山下住了', later: '老宫司在山下重新盖了一座小神社，里面什么都没有供。', echo: { shibuya: '漏瑚少拿到一根手指，宿傩就算在涩谷醒过来，也待不了那么久。' },
     d: '有一根宿傩的手指供在山里的神社，守着它的只有老宫司和他的孙女。漏瑚已经走到了石阶底下，两边的树全着了火。',
     ok: '老宫司把手指交给了高专，带着孙女从后山下来了。漏瑚扑了个空，把整座神社烧成了灰。', no: '山火烧了三天三夜，祖孙两个都没有下来，手指也不见了。' },
-  { id: 'tunnel', plan: { at: ['mahito', 'bridge'], p: .5, why: '真人要带一千个改造人去涩谷，人数还差得远，最近每天夜里都在地铁里抓人。' },
+  { id: 'tunnel', plan: { at: ['mahito', 'bridge'], p: .5, why: c => noBrain(c) ? '真人想看看一千个改造人站在一起是什么样子，人数还差得远，最近每天夜里都在地铁里抓人。' : '真人要带一千个改造人去涩谷，人数还差得远，最近每天夜里都在地铁里抓人。' },
     n: '末班车上的人', s: 'AC', lv: 10.5, t: 7, kin: ['nanami'], was: '被真人做成改造人', go: '进隧道去救人', flag: '把末班车上的人从真人手里救了出来', now: '都平安回了家', later: '末班车的司机调去开白天的车，每次进隧道以前都要先按一声喇叭。', echo: { shibuya: '真人带来的改造人比他打算的少了一批，七海建人那边轻松了不少。' },
     d: '末班车开进隧道以后就没有再出来，车上有六十多个人。真人坐在铁轨上，正一个一个地把他们叫下车。',
     ok: '六十多个人顺着铁轨跑了出来，最后一个是司机。真人换了一条线路，再也没有抓到过这么多人。', no: '末班车第二天停在了车库里，车厢里全是血，一个人都没有。' },
-  { id: 'fisher', plan: { at: ['event', 'bridge'], p: .55, why: '陀艮还没有长成。漏瑚要在10月31日以前让它吃饱，给它挑了一个海边的渔村。' },
+  { id: 'fisher', plan: { at: ['event', 'bridge'], p: .55, why: c => `陀艮还没有长成。漏瑚要${noBrain(c) ? '' : '在10月31日以前'}让它吃饱，给它挑了一个海边的渔村。` },
     n: '渔村的人', s: 'AC', lv: 9.5, t: 7, was: '全被陀艮吃掉', go: '去渔村把人撤上山', flag: '把渔村的人从陀艮嘴边撤了出来', now: '都搬到了山上', later: '渔村的人每年十月都往高专寄一箱鱼干。', echo: { shibuya: '陀艮没有吃饱，到了涩谷还没有完全长成。' },
     d: '渔村里一个星期少了十一个人，海水每天夜里都会漫上码头。陀艮趴在海底下，等着今晚的大潮。',
     ok: '全村四十多个人连夜搬上了山。天亮的时候码头已经沉进海里，陀艮没有吃饱，掉头游走了。', no: '大潮退下去以后，渔村里一个人都没有了。' },
@@ -73,10 +73,10 @@ function planEnter(c, id) {
     const P = F.plan, i = P.at.indexOf(id); if (i < 0 || F.id in M || noBrain(c) && /^geto_|^riko_h|^you_h/.test(F.id) || P.if && !P.if(c)) continue;
     const r = k => hash([c.st.seed, F.id, k].join()) % 1000 / 1000; if (P.p !== undefined && !(F.id + '?' in M)) M[F.id + '?'] = r('p') < P.p ? 1 : 0; if (M[F.id + '?'] === 0) continue;
     const left = P.at.slice(i).filter(x => c.st.path.indexOf(x) >= c.st.i).length; if (left > 1 && r(id) > 1 / left) continue; M[F.id] = id;
-    if (F.s.includes(c.st.side)) note(c, P.why, 'web');
+    if (F.s.includes(c.st.side)) note(c, sayOf(c, P.why), 'web');
   }
 }
 // 站在另一边的时候看不见这些事，它们照样出结果：多半办成了
 function planLeft(c, id) { const st = c.st; for (const F of PLANS) if (st.mind?.[F.id] === id && !st.life?.[F.id]) (st.life ||= {})[F.id] = hash([st.seed, F.id].join()) % 100 < 70 ? 'no' : 'ok'; }
 // 羂索手里有没有他要的身体。一具都没有拿到，他就退出去了
-const kenGot = c => ['geto_h', 'geto_h2', 'riko_h'].some(k => c.st.life?.[k] === 'no');
+const kenGot = c => ['geto_h', 'geto_h2', 'geto_f', 'riko_h'].some(k => c.st.life?.[k] === 'no');

@@ -246,12 +246,14 @@ function holdGrudge(c, id) {
   if (/^(k_|ghost)/.test(id) || CURSED.has(id) && !FOE[id].who || id === 'mahoraga' || c.st.ev?.rite) return; const f = c.st.fight, K = kit(c), top = Object.keys(f.used || {}).filter(k => K.on[k]?.base).sort((a, b) => f.used[b] - f.used[a])[0]; if (!top) return;
   const G = c.st.grudge ||= {}, k = grudgeKey(id), was = G[k]; G[k] = { id, mv: top, n: K.on[top].n, lv: Math.min(3, (was?.lv || 0) + 1), old: here(c).old ? 1 : 0, at: c.st.i }; note(c, `${foeOf(c, id).nm}记住了你的${K.on[top].n}。`, 'rel');
 }
-const avengers = c => Object.values(c.st.grudge || {}).filter(g => FOE[g.id] && !!here(c).old === !!g.old && !here(c).ship && !(FOE[g.id].who && (good(c, FOE[g.id].who) || buried(c, FOE[g.id].who) || unwoken(c, FOE[g.id].who))) && fpow(FOE[g.id]) < c.power + 2.5 && fpow(FOE[g.id]) > c.power - 3 && g.at >= c.st.i - 2);
+// 漏瑚他们几个过了涩谷那一晚多半就不在了，进了你肚子的也不会再来找你
+const pastIt = (c, w) => jarHas(c.jar, w) || KIN.has(w) && !lifeOk(c, w) && (!!c.st.night?.done || orderOf(c.st.path[c.st.i]) > MODERN.indexOf('shibuya'));
+const avengers = c => Object.values(c.st.grudge || {}).filter(g => FOE[g.id] && !!here(c).old === !!g.old && !here(c).ship && !(FOE[g.id].who && (good(c, FOE[g.id].who) || buried(c, FOE[g.id].who) || unwoken(c, FOE[g.id].who) || pastIt(c, FOE[g.id].who))) && fpow(FOE[g.id]) < c.power + 2.5 && fpow(FOE[g.id]) > c.power - 3 && g.at >= c.st.i - 2);
 // 羂索盯上你身边的人
 const snatchable = c => !here(c).old && c.st.side !== 'B' && !noBrain(c) && !c.st.calm && c.power >= 9 && !c.st.seen.snatch && ['event', 'bridge', 'culling', 'train'].includes(c.st.path[c.st.i]) && Object.keys(c.st.rel).some(id => good(c, id) && !HAND[id] && id !== 'gojo');
 function snatchStep(c) {
   const st = c.st, id = Object.keys(st.rel).filter(x => good(c, x) && !HAND[x] && x !== 'gojo').sort((a, b) => st.rel[b].lv - st.rel[a].lv)[0], n = WHO[id]?.n || '他', L = [{ id: 'go', n: '去救人', go: `去救${n}`, t: 11, w: 60, h: '要打一场，赢了交情会更深' }, { id: 'no', n: '不去', go: '看穿是圈套，不去', t: 4, w: 30, h: `${n}会受伤，交情也会变淡` }];
-  return { key: 'snatch', head: '羂索盯上了你', title: '羂索盯上了你', btn: '怎么办', ms: .7, ask: '', askPick: `${['geto', 'getoD', 'body', 'geto_h', 'geto_h2', 'geto_u', 'riko_h', 'you_h', 'mecha', 'mole'].some(x => lifeOk(c, x)) ? '你坏过羂索的事，他一直记着。' : '你越来越能打，羂索不想让你插手接下来的事。'}他派人截住了${n}，又特地让你知道地方，就等着你一个人过去。你怎么办？`, list: L, pick: L, put: o => {
+  return { key: 'snatch', head: '羂索盯上了你', title: '羂索盯上了你', btn: '怎么办', ms: .7, ask: '', askPick: `${['geto', 'getoD', 'body', 'geto_h', 'geto_h2', 'geto_u', 'geto_f', 'riko_h', 'you_h', 'mecha', 'mole'].some(x => lifeOk(c, x)) ? '你坏过羂索的事，他一直记着。' : '你越来越能打，羂索不想让你插手接下来的事。'}他派人截住了${n}，又特地让你知道地方，就等着你一个人过去。你怎么办？`, list: L, pick: L, put: o => {
     st.seen.snatch = 1; if (o.id === 'go') return pathJob(c, { id: 'snatch', n: '去救' + n, foe: [near(c, 'D', .8)], pays: id, d: `你赶到约定的仓库，${n}被绑在柱子上，看守的人慢慢站了起来。`, win: `你解开绳子，${n}活动了一下手腕，说下一次轮到自己来救你。` });
     if (st.rel[id]) st.rel[id].lv = 1; note(c, `${n}自己逃了出来，在医院躺了两个月，后来见到你只点了点头。`, 'down'); spent(c);
   } };
@@ -326,11 +328,21 @@ const restLeft = c => { const s = lifeSpan(c); return s === Infinity ? s : s ? M
 const canOutlive = c => { const e = c.st?.end; return !!e && !e.dead && !e.over && e.n !== '天元' && restLeft(c) >= 1; };
 // 把已经写好的结局先收起来，从那一天接着活。j 是存成数据的角色
 function outlive(j) { const st = j.st, P = st.ch[st.ch.length - 1].p; if (P.length && P[P.length - 1].t === st.end.d) P.pop(); st.end0 = st.end; delete st.end; st.ph = st.next = 'rest'; if (st.rest?.at !== st.i) st.rest = { at: st.i, y: 0 }; st.say = []; st.fight = st.ev = null; st.back = st.then = ''; st.hurt = 0; return j; }
+// 说出来的岁数：满几岁说几岁
+const fullYears = c => Math.floor(trueAge(c) + 1e-6);
 // 一次花几年：寿数分成十份，延寿以后一份也跟着变长
 const restStride = c => { const s = lifeSpan(c), l = restLeft(c), R = c.st.rest; if (s === Infinity) return 100; if (R.of !== s) { R.of = s; R.s = Math.max(1, Math.ceil(l / 10)); } return Math.min(R.s, l); };
+// 新宿那一仗最后是怎么赢的。自己打完的不用再说，没有上场或者上去输了的，也得知道宿傩后来怎么样
+function lastWord(c) {
+  const st = c.st; if (webOn(c) || st.path[st.i] !== 'shinjuku' || st.seen.lastWord) return; st.seen.lastWord = 1;
+  if (st.flags.some(f => SUK_WON.includes(f)) || ['x10', 'x11', 'x12', 'x13'].some(id => evWon(c, id))) return;
+  const host = flagged(c, 'host'), nail = `天黑以前，钉崎野蔷薇${st.life?.nobara === 'no' ? '在医院里醒了过来，' : ''}把钉子敲进了最后一根手指。宿傩僵住的那一下，${host ? '乙骨忧太和禅院真希一起' : '虎杖悠仁一拳'}把他从伏黑惠的身体里打了出来。`;
+  const away = st.side === 'C' || evWon(c, 'x8');
+  note(c, (away ? '新宿那边的事，是你后来才听说的。' : '') + nail + (st.side === 'B' ? '宿傩散成了一地的灰，高专的人赢了这一仗。' + (away ? '' : '你趁他们忙着救人，离开了新宿。') : (host ? '宿傩散成了一地的灰。' : '他问宿傩要不要再回到自己身体里，宿傩没有答应，散成了一地的灰。') + (evWon(c, 'x3') ? '里梅听见那边没了声音，坐在雪里再也没有动。' : '') + '伏黑惠睁开了眼睛，这一仗打完了。'));
+}
 // 大事都办完了：寿数还没用完就接着过日子，用完了才说后来怎么样
 function toEnd(c) {
-  const st = c.st; st.fight = st.ev = null; if (st.rest || restLeft(c) < 1) { st.ph = st.rest && restLeft(c) >= 1 ? 'rest' : 'after'; return; }
+  const st = c.st; lastWord(c); st.fight = st.ev = null; if (st.rest || restLeft(c) < 1) { st.ph = st.rest && restLeft(c) >= 1 ? 'rest' : 'after'; return; }
   st.rest = { at: st.i, y: 0 }; st.ph = st.next = 'rest'; st.hurt = 0; note(c, '该办的事都办完了，往后的日子都是你自己的。');
 }
 // 咒灵在余生里要么接着活动，要么找地方睡过去。本事大、又闹得凶的，会像宿傩一样被一群强者围剿
@@ -354,29 +366,29 @@ function siege(c) {
   pathJob(c, { id: 'siege' + k, n: '围剿', foe: [foe[0]], gang: foe.slice(1), kill: 2, deadly: 1, d: `你闹得太大了。叫得上名号的高手放下了彼此的过节，从几个方向一起围了上来，帐一层套着一层。来的是${names}。`, win: '最后一个对手倒下的时候，帐碎成了黑色的雨。往后很长一段日子，没有人敢再提要祓除你。' });
 }
 function restStep(c) {
-  const st = c.st, l = restLeft(c), age = Math.round(trueAge(c)), E0 = st.end0; delete st.yearLab;
+  const st = c.st, l = restLeft(c), age = fullYears(c), span = lifeSpan(c), left = l === Infinity ? l : Math.max(1, span - age), E0 = st.end0; delete st.yearLab;
   if (l < 1) { if (lastDue(c)) lastCall(c); else st.ph = 'after'; return storyNext(c); }
   // 上一段日子已经活到了后面的年代，直接接上那边的剧情
   if (st.rest.to) { st.to = st.rest.to; st.gapY = Math.max(1, st.rest.gap); note(c, `你一直活到了${byId(ERAS, { id: st.to }).n}。`, 'up'); jumpEra(c); return storyNext(c); }
-  const nx = canLive(c) && reachEras(c).reduce((a, b) => b.y < a.y ? b : a), w0 = restStride(c), meet = nx && nx.y - whenOf(c) <= w0 ? nx : null, y = meet ? Math.max(1, Math.round(nx.y - whenOf(c))) : w0, far = canLive(c) && !isK(c), L = [{ id: 'go', n: '接着活', t: 11, w: 60, go: `再花${y === 100 ? '一百' : y === 2 ? '两' : CN[y] || y}年${meet ? `，走到${meet.n}` : ''}`, h: `先转${l === Infinity ? meet ? '这些年' : '这一百年' : '今年'}有没有特殊事件，再安排做什么${meet ? `，过完就到${meet.n}了` : ''}` }, far && { id: 'live', n: '活到后面的年代', s: '后面的年代', t: 13, w: 20, go: '活到后面的年代', h: `够你走到${reachEras(c).pop().n}` }, { id: 'stop', n: E0 || l === Infinity ? '就过到这里' : '过完这辈子', t: 5, w: 20, go: E0 || l === Infinity ? '就过到这里' : '把剩下的日子过完', h: E0 ? `结局还是${E0.n}` : l === Infinity ? '看看故事的后来' : `一直过到${age + l}岁，看看故事的后来` }].filter(Boolean);
+  const nx = canLive(c) && reachEras(c).reduce((a, b) => b.y < a.y ? b : a), w0 = restStride(c), meet = nx && nx.y - whenOf(c) <= w0 ? nx : null, y = meet ? Math.max(1, Math.round(nx.y - whenOf(c))) : w0, far = canLive(c) && !isK(c), L = [{ id: 'go', n: '接着活', t: 11, w: 60, go: `再花${y === 100 ? '一百' : y === 2 ? '两' : CN[y] || y}年${meet ? `，走到${meet.n}` : ''}`, h: `先转${l === Infinity ? meet ? '这些年' : '这一百年' : '今年'}有没有特殊事件，再安排做什么${meet ? `，过完就到${meet.n}了` : ''}` }, far && { id: 'live', n: '活到后面的年代', s: '后面的年代', t: 13, w: 20, go: '活到后面的年代', h: `够你走到${reachEras(c).pop().n}` }, { id: 'stop', n: E0 || l === Infinity ? '就过到这里' : '过完这辈子', t: 5, w: 20, go: E0 || l === Infinity ? '就过到这里' : '把剩下的日子过完', h: E0 ? `结局还是${E0.n}` : l === Infinity ? '看看故事的后来' : `一直过到${age + left}岁，看看故事的后来` }].filter(Boolean);
   if (isK(c)) {
     L[0] = { ...L[0], n: '继续活动', go: `继续活动，再过${y}年${meet ? `，走到${meet.n}` : ''}`, h: c.power >= SIEGE_POW ? `传闻会越来越大。你已经够强了，再这么闹下去会招来围剿${(c.fame || 0) >= SIEGE_FAME ? '，眼下随时可能' : ''}` : '有特殊事件和研究可做，传闻也会越来越大' };
     L.splice(1, 0, { id: 'sleep', n: '休眠', t: 6, w: 30, go: `休眠${y}年${meet ? `，醒来就是${meet.n}` : ''}`, h: '什么事都不会发生，传闻淡下去，醒来涨一级' });
   }
-  return { key: 'rest', head: '余生', title: '余生', btn: '剩下的日子', ms: .6, ask: '', askPick: isK(c) ? `你的名声是${c.fame || 0}。接着闹，还是睡一觉？` : l === Infinity ? '你不会老死，日子还长着。' : `你${age}岁了，还能活${l}年。`, list: L, pick: L, put: o => {
-    if (o.id === 'live') { st.ph = 'live'; return; } if (o.id === 'stop') { if (E0 && !lastDue(c)) { finale(c, E0.n, E0.d, E0.t); return; } if (l !== Infinity) { st.rest.y += l; pupilsAge(c, l); } if (lastDue(c)) return lastCall(c); st.ph = 'after'; return; } st.rest.y += y; if (!meet) pupilsAge(c, y); if (meet) { st.rest.to = meet.id; st.rest.gap = st.rest.y; }
+  return { key: 'rest', head: '余生', title: '余生', btn: '剩下的日子', ms: .6, ask: '', askPick: isK(c) ? `你的名声是${c.fame || 0}。接着闹，还是睡一觉？` : l === Infinity ? '你不会老死，日子还长着。' : `你${age}岁了，还能活${left}年。`, list: L, pick: L, put: o => {
+    if (o.id === 'live') { st.ph = 'live'; return; } if (o.id === 'stop') { if (E0 && !lastDue(c)) { finale(c, E0.n, E0.d, E0.t); return; } if (l !== Infinity) { st.rest.y += span - trueAge(c); pupilsAge(c, l); } if (lastDue(c)) return lastCall(c); st.ph = 'after'; return; } st.rest.y += l !== Infinity && !meet && y >= l ? span - trueAge(c) : y; if (!meet) pupilsAge(c, y); if (meet) { st.rest.to = meet.id; st.rest.gap = st.rest.y; }
     if (o.id === 'sleep') { c.fame = Math.max(0, (c.fame || 0) - 2); note(c, `你找了个没人找得到的地方睡下，一睡就是${y}年。外面怕你的话传着传着就没人信了。`); ageUp(c, 'one', y); st.ph = 'rest'; return; }
     if (isK(c)) { c.fame = (c.fame || 0) + 1; if (siegeDue(c)) return siege(c); }
     st.ph = 'year'; } };
 }
 function yearStep(c) {
   const st = c.st, k = canLab(c) ? 60 : 48; const T = (st.rest && restLeft(c) === Infinity ? st.rest.to ? '这些年' : '这一百年' : '今年') + '有没有特殊事件'; return { key: 'year', title: T, btn: T, ms: .7, ask: '有的话，能多出几次做研究的工夫。', list: [{ id: 'yes', n: '有', t: 12, w: k }, { id: 'no', n: '没有', t: 3, w: 100 - k }], put: o => {
-    if (!st.rest) { st.ph = 'daily'; return; } if (o.id === 'yes') { st.ph = 'yearwhat'; return; } note(c, `到${Math.round(trueAge(c))}岁为止，日子和往年没有什么两样。`); st.days = restLeft(c) === Infinity ? 2 : 1; st.next = 'rest'; st.ph = 'daily'; } };
+    if (!st.rest) { st.ph = 'daily'; return; } if (o.id === 'yes') { st.ph = 'yearwhat'; return; } note(c, `到${fullYears(c)}岁为止，日子和往年没有什么两样。`); st.days = restLeft(c) === Infinity ? 2 : 1; st.next = 'rest'; st.ph = 'daily'; } };
 }
 function yearWhat(c) {
   const st = c.st, A = c.kind.id === 'curse' ? YEARS.curse : [...YEARS[here(c).old ? 'old' : 'now'], ...YEARS.any], F = A.filter(e => e.id !== st.rest?.was && !(e.note && !canStudy(c)) && !(e.pupil && !canTake(c))), list = F.filter(e => !st.seen[e.id]);
   return { key: 'yearwhat', title: '特殊事件', btn: '看是什么事', ms: .7, ask: '', list: list.length ? list : F.length ? F : A.filter(e => !e.note && !e.pupil), put: o => {
-    if (!st.rest) { st.ph = 'daily'; return; } st.seen[o.id] = 1; st.rest.was = o.id; note(c, `${Math.round(trueAge(c))}岁那年，${o.d}`); if (o.note && canStudy(c)) { const s = learn(c, 'science'); note(c, `你照着笔记一页一页地试，学会了${s.n}。`, 'up'); } if (o.pupil) { const L = pupilPool(c); gainPupil(c, L[hash([st.seed, 'pu'].join()) % L.length]); }
+    if (!st.rest) { st.ph = 'daily'; return; } st.seen[o.id] = 1; st.rest.was = o.id; note(c, `${fullYears(c)}岁那年，${o.d}`); if (o.note && canStudy(c)) { const s = learn(c, 'science'); note(c, `你照着笔记一页一页地试，学会了${s.n}。`, 'up'); } if (o.pupil) { const L = pupilPool(c); gainPupil(c, L[hash([st.seed, 'pu'].join()) % L.length]); }
     const y = o.y + (restLeft(c) === Infinity ? 1 : 0); st.days = y; st.yearLab = st.i; st.next = 'rest'; note(c, `能多安排${y === 2 ? '两' : CN[y]}次${canLab(c) ? '，这段时间做实验更容易成' : ''}。`, 'up'); st.ph = 'daily'; } };
 }
 // 余生里能做的事：做实验、练功、造东西，不会的可以自己学。剧情里的大事都过去了，不再出任务

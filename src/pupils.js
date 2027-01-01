@@ -104,10 +104,11 @@ function pupilTeach(c, done = spent) {
 }
 // 日子一年一年过去，徒弟自己也在练，也会老。你活得太久，就得送走他们
 function pupilsAge(c, y) {
-  const st = c.st, now = whenOf(c); for (const id of pupilsOf(c)) {
+  const st = c.st, now = whenOf(c), old = []; for (const id of pupilsOf(c)) {
     const q = st.pup[id], r = st.rel[id]; if (now - q.y < 58) { if (y > 0) q.g += Math.min(2.5, y * .12); continue; }
-    note(c, now - q.y > 110 && r.lv < 2 ? `${WHO[id].n}早就不在了。` : r.lv > 1 ? `${WHO[id].n}活到了八十多岁，走之前把你教的东西写成一本册子，传给了自己的徒弟。` : `${WHO[id].n}已经老死了，你去送了最后一程。`); delete st.rel[id]; if (r.lv > 1) st.heirs = (st.heirs || 0) + 1;
+    if (r.lv > 1) old.push(WHO[id].n); else note(c, now - q.y > 110 ? `${WHO[id].n}早就不在了。` : `${WHO[id].n}已经老死了，你去送了最后一程。`); delete st.rel[id]; if (r.lv > 1) st.heirs = (st.heirs || 0) + 1;
   }
+  if (old.length) note(c, old.length > 1 ? `${listOf(old)}都活到了八十多岁，走之前把你教的东西写成了册子，传给了各自的徒弟。` : `${old[0]}活到了八十多岁，走之前把你教的东西写成一本册子，传给了自己的徒弟。`);
 }
 // 隔了很多年再走进剧情，流派还传着的话，徒孙会找上门来
 function heirCome(c) {

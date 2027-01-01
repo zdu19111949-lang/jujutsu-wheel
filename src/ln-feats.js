@@ -6,6 +6,11 @@
   const NAMED = ['riko', 'gojo', 'geto', 'haibara', 'shoko', 'yaga', 'nanami', 'utahime', 'meimei', 'yuki', 'yuta', 'maki', 'mai', 'toge', 'panda', 'megumi', 'tsumiki', 'yuji', 'nobara', 'mecha', 'junpei', 'naobito', 'choso', 'higuruma', 'takaba'], lost = W => NAMED.filter(k => W.dead[k]).length, good = E => E && !E.dead && (E.t ?? 8) > 5, out = (W, E) => good(E) && (!W.first || !!W.done);
   FEATS.push(
     /* 新宿决战 */
+    { id: 'bells', now: 1, n: '一只也没有落下来', d: '百鬼夜行没有发生，2017年的圣诞夜什么事都没有出', ok: been('eve17') },
+    { id: 'drunk', now: 1, n: '是谁先提的', d: '羂索不在，漏瑚和真人喝多了，自己跑去涩谷找五条悟', ok: (W, R, c) => !!c.st.night?.drunk },
+    { id: 'snack', now: 1, n: '下酒菜', d: '涩谷那一晚，四只喝醉的特级咒灵全进了你的肚子', ok: (W, R, c) => c.st.flags.includes(DRUNK_ALL.got) },
+    { id: 'sober', now: 1, n: '醒酒', d: '涩谷那一晚，一个人打倒了四只喝醉的特级咒灵', ok: (W, R, c) => c.st.flags.includes(DRUNK_ALL.beat) },
+    { id: 'taxi', now: 1, n: '代驾', d: '涩谷那一晚，把四只喝醉的特级咒灵全扛回了家', ok: (W, R, c) => c.st.flags.includes(DRUNK_ALL.home) },
     { id: 'eve', now: 1, n: '日历翻过去了', d: '死灭回游没有发生，十一月安安静静地过完了', ok: been('november') },
     { id: 'megumi', now: 1, n: '几点了', d: '新宿决战，打赢了占着伏黑惠身体的宿傩', ok: won('x2', 'x14', 'x13') },
     { id: 'meal', now: 1, n: '刀工不错', d: '平安年间，你切的肉上了宿傩的桌子', ok: saw('e11') },
@@ -15,7 +20,7 @@
     { id: 'veil', now: 1, n: '十分钟', d: '乙骨转学那年，一个人拦住了失控的里香', ok: won('y3') },
     { id: 'noise', n: '大树底下', d: '走进薨星宫，和天元融为一体', ok: (W, R, c, E) => E?.n === '天元' },
     { id: 'twelve', now: 1, n: '这一单不划算', d: '2006年，打赢了伏黑甚尔', ok: won('p3', 'p10', 'p12', 'p13', 'p14') },
-    { id: 'half', now: 1, n: '隧道顶上的洞', d: '羂索来抢夏油杰的身体，被你拦住了', ok: kept('geto_h', 'geto_u') },
+    { id: 'half', now: 1, n: '隧道顶上的洞', d: '羂索来抢夏油杰的身体，被你拦住了', ok: kept('geto_h', 'geto_u', 'geto_f') },
     { id: 'light', now: 1, n: '新邻居', d: '2086年的东京决斗，你打赢了', ok: won('z1', 'z2', 'z7', 'z8') },
     { id: 'fifty', now: 1, n: '人活五十年', d: '本能寺那天夜里，第六天魔王刚站起来就被你祓除了', ok: won('sk9') },
     { id: 'throne', now: 1, n: '站着的那个', d: '当着五条悟的面和宿傩争第一，你赢了', ok: won('x13') },

@@ -1,6 +1,6 @@
 // 每个节点的标题跟着你改了什么走。从上往下看，头一条对得上的就是它的名字，都对不上还叫原来的名字
 // T.f 这个节点里新添了哪条大事记，T.l 这个节点里救下了谁，T.st 是眼下的情形。还没走到的节点只看眼下的情形，所以前面的事一改，后面的标题当场就变
-const KEN_MISS = T => T.l('geto_h', 'geto_h2', 'geto_u', 'riko_h'), KEN_DEAD = [T => T.f(KILLED), '提前杀掉羂索'], ONE_MORE_KING = [T => T.f('在本能寺祓除了第六天魔王', '在安土城祓除了第六天魔王', '在本能寺祓除了刚出生的第六天魔王'), '祓除第六天魔王'];
+const KEN_MISS = T => T.l('geto_h', 'geto_h2', 'geto_u', 'geto_f', 'riko_h'), KEN_DEAD = [T => T.f(KILLED), '提前杀掉羂索'], ONE_MORE_KING = [T => T.f('在本能寺祓除了第六天魔王', '在安土城祓除了第六天魔王', '在本能寺祓除了刚出生的第六天魔王'), '祓除第六天魔王'];
 const RENAME = {
   nara1: [[T => T.f('在天平年间提前祓除了疱疮的咒灵', '吃掉了疱疮的咒灵'), '提前结束的天花'], [T => T.l('fusa'), '藤原房前病好了']],
   nara2: [[T => T.l('hoshi'), '逃走的星浆体']],
@@ -21,13 +21,14 @@ const RENAME = {
   plasma: [KEN_DEAD, [T => T.f('身为星浆体，活过了同化的期限'), '活过期限的星浆体'], [T => T.l('riko') || T.f('救下了天内理子'), '天内理子活了下来'], [T => T.l('toji'), '伏黑甚尔活了下来'], [T => T.l('kuroi'), '黑井美里活了下来'], [T => T.c.trait?.id === 'plasma', '你就是星浆体']],
   geto: [KEN_DEAD, [T => saveG(T.c), '玉未折'], [T => T.f('跟着夏油杰离开了高专'), '跟夏油杰走'], [T => T.l('haibara') || T.f('救下了灰原雄'), '灰原雄活着回来'], [T => T.l('girls'), '离开山村的两个女孩'], [T => T.l('megu'), '伏黑惠没有被卖掉']],
   y08: [KEN_DEAD, [T => T.l('kanamori'), '从盘星教救出金森']],
-  yuta: [KEN_DEAD, [T => T.l('riko2'), '又救了天内理子一次'], [T => T.l('maki2'), '真希升上了二级']],
-  parade: [KEN_DEAD, [T => T.l('getoD'), '夏油杰活过圣诞夜'], [T => T.f('护着夏油杰从高专活着离开'), '夏油杰逃出高专'], [T => T.l('body'), '夏油杰的葬礼'], [T => saveG(T.c), '盘星教的圣诞夜'], [T => T.l('hakari'), '秤金次没有停学'], [T => T.f('赶在百鬼夜行以前把人劝出了新宿'), '提前走空的新宿']],
+  eve17: [[T => T.f('陪乙骨忧太送走了里香'), '里香走的那一夜']],
+  yuta: [KEN_DEAD, [T => T.l('war17'), '夏油杰当场被抓'], [T => T.l('war17b'), '夏油杰收了手'], [T => T.l('riko2'), '又救了天内理子一次'], [T => T.l('maki2'), '真希升上了二级']],
+  parade: [KEN_DEAD, [T => T.l('getoD'), '夏油杰活过圣诞夜'], [T => T.f('护着夏油杰从高专活着离开'), '夏油杰逃出高专'], [T => T.l('body'), '夏油杰的葬礼'], [T => T.l('hakari'), '秤金次没有停学'], [T => T.f('赶在百鬼夜行以前把人劝出了新宿'), '提前走空的新宿']],
   finger: [KEN_DEAD, [T => T.f('代替虎杖悠仁成了宿傩的容器'), '你吞下了手指'], [KEN_MISS, '羂索扑了个空'], [T => T.l('yujiF') || T.f('少年院那天没有让虎杖悠仁死掉'), '虎杖悠仁没有死'], [T => T.l('okazaki'), '活着走出少年院']],
   mahito: [KEN_DEAD, [KEN_MISS, '羂索扑了个空'], [T => T.l('junpei') || T.f('救下了吉野顺平'), '幼鱼得救'], [T => T.l('nagi'), '吉野凪活了下来'], [T => T.l('shrine'), '抢先拿到的手指'], [T => T.l('tunnel'), '末班车平安到站']],
   event: [KEN_DEAD, [T => T.l('you_h'), '保住自己的身体'], [KEN_MISS, '羂索扑了个空'], [T => T.l('mole'), '与幸吉成了内应'], [T => T.l('sendai'), '回仙台救人'], [T => T.l('shrine'), '抢先拿到的手指'], [T => T.l('fisher'), '渔村的人都搬走了'], [T => T.l('guards'), '忌库里的两个看守']],
   bridge: [KEN_DEAD, [T => T.l('you_h'), '保住自己的身体'], [KEN_MISS, '羂索扑了个空'], [T => T.l('mecha') || T.f('救下了与幸吉'), '与幸吉活了下来'], [T => T.l('bros') || T.f('带着坏相和血涂活着离开了八十八桥'), '三兄弟都活着'], ONE_MORE_KING, [T => T.l('north'), '虎杖悠仁逃过处刑'], [T => T.l('fisher'), '渔村的人都搬走了'], [T => T.l('tunnel'), '末班车平安到站']],
-  shibuya: [[T => T.f(KILLED), '羂索死在涩谷'], [T => T.f('五条悟没有被封印') || T.l('gojo'), '五条悟走出涩谷'], [T => T.f('抢在羂索前面祓除了真人'), '抢在羂索前面'], [T => T.f('在涩谷挡住了十五根手指的宿傩'), '挡住宿傩的十五根手指'], [T => T.f('在涩谷倒戈，替术师挡下了一路'), '在涩谷倒戈'], [T => T.l('nanami') && T.l('nobara'), '七海和钉崎都活着'], [T => T.l('nanami') || T.f('救下了七海建人'), '七海建人活着回来'], [T => T.l('nobara') || T.f('没让真人碰到钉崎野蔷薇'), '钉崎野蔷薇没有倒下'], [T => T.l('jogo', 'hanami', 'dagon', 'mahito'), '从涩谷救走咒灵'], [T => noBrain(T.c), '没有羂索的涩谷']],
+  shibuya: [[T => T.f(DRUNK_ALL.got), '一晚收了四只特级'], [T => T.f(DRUNK_ALL.beat), '一个人打完四只特级'], [T => T.f(DRUNK_ALL.home), '把醉鬼全扛回了家'], [T => T.f('在涩谷打退了五条悟'), '打退五条悟'], [T => drunkOn(T.c), '漏瑚和真人喝大了'], [T => T.f(KILLED), '羂索死在涩谷'], [T => T.f('五条悟没有被封印') || T.l('gojo'), '五条悟走出涩谷'], [T => T.f('抢在羂索前面祓除了真人'), '抢在羂索前面'], [T => T.f('在涩谷挡住了十五根手指的宿傩'), '挡住宿傩的十五根手指'], [T => T.f('在涩谷倒戈，替术师挡下了一路'), '在涩谷倒戈'], [T => T.l('nanami') && T.l('nobara'), '七海和钉崎都活着'], [T => T.l('nanami') || T.f('救下了七海建人'), '七海建人活着回来'], [T => T.l('nobara') || T.f('没让真人碰到钉崎野蔷薇'), '钉崎野蔷薇没有倒下'], [T => T.l('jogo', 'hanami', 'dagon', 'mahito'), '从涩谷救走咒灵'], [T => noBrain(T.c), '没有羂索的涩谷']],
   culling: [[T => T.f(KILLED), '死灭回游停了下来'], [T => T.l('yuki') || T.f('九十九由基活了下来，天元没有被带走'), '天元没有被带走'], [T => T.l('tsumiki'), '津美纪醒了过来'], [T => T.l('mai'), '真希和真依都活着'], [T => T.l('yaga'), '夜蛾正道逃过处刑'], [T => T.st.reborn, '醒在死灭回游']],
   november: [[T => T.l('mai'), '真希和真依都活着'], [T => T.f('从里梅手里抢回了一根宿傩的手指'), '抢回一根手指']],
   train: [[T => T.l('mai2'), '真依活了下来'], [T => T.l('bath'), '守住京都的忌库']],
@@ -46,11 +47,11 @@ function chapName(c, id, now) {
   return (R.find(([is]) => is(T)) || [0, n])[1];
 }
 // 放进“为……做准备”里读不顺的，换个说法
-const chapPrep = (c, id) => { const n = chapName(c, id); return n === '玉未折' ? '2007年的夏天' : n; };
+const chapPrep = (c, id) => { const n = chapName(c, id); return n === '玉未折' ? '2007年的夏天' : id === 'shibuya' && drunkOn(c) ? '万圣夜' : n; };
 // 每走一步看一眼：这个节点的标题该不该换
 function chapStep(c) {
-  const st = c.st, h = st.ch?.[st.ch.length - 1], id = st.path?.[st.i]; if (!h || h.id !== id || st.rd || !NODES[id]) return; const n = chapName(c, id, 1); if (h.n === n) return;
-  h.n = n; if (n === NODES[id].n) delete h.alt; else h.alt = 1;
+  const st = c.st, h = st.ch?.[st.ch.length - 1], id = st.path?.[st.i]; if (!h || h.id !== id || st.rd || !NODES[id]) return; const n = chapName(c, id, 1); if (h.n === n) { if (NODES[id].swap) h.alt = 1; return; }
+  h.n = n; if (n === NODES[id].n && !NODES[id].swap) delete h.alt; else h.alt = 1;
 }
 const chapNow = c => { const st = c.st, h = st?.ch?.[st.ch.length - 1]; return h && h.id === st.path[st.i] && !st.rd ? h : { n: here(c)?.n || '' }; };
 

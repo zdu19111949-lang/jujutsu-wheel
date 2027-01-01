@@ -219,5 +219,6 @@ const Town = (() => {
   const svg = (o, side) => `<svg class="${side}" viewBox="0 0 190 125">${o.d.split(/(?=M)/).map(d => `<path d="${d}"/>`).join('')}${o.l ? `<path d="${o.l}" fill="none" stroke="#000" stroke-width="1.6"/>` : ''}${o.w ? `<path d="${o.w}" fill="#F6F2E6"/>` : ''}</svg>`;
   // 画在画布上：有的安卓手机会把 SVG 里的黑色改成灰的，画布上的颜色它不动
   const cv = (o, side) => { const e = document.createElement('canvas'), k = 5, g = (e.width = 190 * k, e.height = 126 * k, e.className = side, e.getContext('2d')); g.scale(k, k); g.fillStyle = g.strokeStyle = '#000'; for (const d of o.d.split(/(?=M)/)) g.fill(new Path2D(d)); if (o.l) { g.lineWidth = 1.6; g.stroke(new Path2D(o.l)); } if (o.w) { g.fillStyle = '#F6F2E6'; g.fill(new Path2D(o.w)); } return e; };
+  S.eve17 = S.parade;
   return { draw: (box, id) => { const s = S[id] || S.home; box.replaceChildren(document.createElement('i'), cv(s[0], 'l'), cv(s[1], 'r')); }, has: id => id in S, html: id => { const s = S[id] || S.home; return svg(s[0], 'l') + svg(s[1], 'r'); }, all: Object.keys(S) };
 })();

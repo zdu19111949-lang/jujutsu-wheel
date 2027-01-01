@@ -20,7 +20,7 @@ function pactSays(c) {
 const lastDue = c => !!(here(c).old || here(c).pact) && flesh(c) && !foreverOf(c) && !c.st.reborn && !c.st.seen.lastcall && !webOn(c) && !c.st.rd && whenOf(c) + restLeft(c) < 2018;
 function lastCall(c) {
   const st = c.st; st.seen.lastcall = 1; st.ph = 'last';
-  note(c, `${Math.round(trueAge(c))}岁这一年，你病得下不了床。羂索推开门走了进来，又换了一张你没有见过的脸。他在床边坐下，说上次的话还算数，现在签也还来得及，下次睁开眼睛就是一个热闹得多的年代。`);
+  note(c, `${fullYears(c)}岁这一年，你病得下不了床。羂索推开门走了进来，又换了一张你没有见过的脸。他在床边坐下，说上次的话还算数，现在签也还来得及，下次睁开眼睛就是一个热闹得多的年代。`);
 }
 function lastStep(c) {
   const st = c.st, L = [{ id: 'sign', n: '签下契约', t: 11, w: 50, go: '签下契约', h: '在死灭回游里受肉醒来，接着往下走' }, { id: 'no', n: '不签', t: 4, w: 50, go: '不签', h: '这辈子就过到这里' }];
