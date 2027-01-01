@@ -28,7 +28,7 @@ const LIVES = [
     d: c => lifeOk(c, 'girls') ? '夏油杰走进山里的村子，看见一只空木笼，笼子边上的血还没有干。村民说里面本来关着两个妖怪。他站在村口抬起了手，天上的咒灵越聚越多。' : '夏油杰在山里的村子看见两个被关在木笼里的孩子，村民说她们是妖怪。他站在村口抬起了手，天上的咒灵越聚越多。',
     ok: c => lifeOk(c, 'girls') ? '夏油杰把手放了下来，转身下了山，回到高专以后请了一个月的假。' : '夏油杰把手放了下来。他撬开木笼，牵着两个孩子下了山，回到高专以后请了一个月的假。', no: c => `村子里一百一十二个人都死了。夏油杰${lifeOk(c, 'girls') ? '一个人' : '带着两个孩子'}离开，从此成了总监部通缉的诅咒师。`,
     echo: { finger: '夏油杰在高专带一年级，虎杖悠仁入学的头一天，他请全班吃了荞麦面。', shibuya: '夏油杰守在涩谷的地铁口，用咒灵把改造人一群一群地拦了回去。', shinjuku: '夏油杰和五条悟一起去了新宿，两个人在车上还在争谁先上。' } },
-  { id: 'girls', n: '菜菜子和美美子', stay: 1, who: 'nanako', at: 'geto', s: 'BC', lv: 7, t: 7, if: c => !lifeOk(c, 'geto') && !c.st.life?.geto, was: '跟着夏油杰长大，后来死在涩谷', go: '半夜去撬开那只木笼', flag: '把菜菜子和美美子带出了村子', now: '住在一户普通人家', later: '菜菜子和美美子考上了东京的高中，放学以后常去原宿吃可丽饼。',
+  { id: 'girls', n: '菜菜子和美美子', stay: 1, who: 'nanako', at: 'geto', s: 'BC', lv: 7, t: 7, saw: ['g9', 'g5', 'gx1'], if: c => !lifeOk(c, 'geto') && !c.st.life?.geto, was: '跟着夏油杰长大，后来死在涩谷', go: '半夜去撬开那只木笼', flag: '把菜菜子和美美子带出了村子', now: '住在一户普通人家', later: '菜菜子和美美子考上了东京的高中，放学以后常去原宿吃可丽饼。',
     d: '两个小女孩被村里人关在木笼里，脸上都是伤。夏油杰要过几天才会走到这个村子。',
     ok: '菜菜子和美美子被带出了山，住进了一户没有孩子的人家。两个人头一个星期天天往枕头底下藏饭团。', no: '村里人给木笼换了新锁，又派了两个人守着。几天以后，夏油杰走进了这个村子。' },
 
@@ -54,12 +54,12 @@ const LIVES = [
     d: '冈崎正的妈妈在少年院门口等消息。里面还困着五个人，整栋楼都成了咒灵的生得领域。',
     ok: '冈崎正是被背出来的，断了两条腿，人还清醒。他妈妈跟着救护车去了医院。', no: '大家只找到了冈崎正的上半身。虎杖悠仁想把他带回去交给他妈妈，没有来得及。' },
 
-  { id: 'nagi', n: '吉野凪', who: 'nagi', at: 'mahito', s: 'ABC', lv: 8, t: 7, talk: 1, say: ['你给吉野凪打了电话，让她今晚把窗户锁好，什么东西都别碰。', '吉野凪以为你是推销的，挂了你的电话。'], also: 'junpei', if: c => !lifeOk(c, 'junpei'), was: '被宿傩的手指引来的咒灵杀死', go: '去吉野家收走那根手指', flag: '救下了吉野凪', now: '好好活着', back: 'event', later: '吉野凪把烟戒了，过年的时候请高专的人去家里吃了一顿火锅。',
+  { id: 'nagi', n: '吉野凪', who: 'nagi', at: 'mahito', s: 'ABC', lv: 8, t: 7, talk: 1, say: ['你给吉野凪打了电话，让她今晚把窗户锁好，什么东西都别碰。', '吉野凪以为你是推销的，挂了你的电话。'], also: 'junpei', saw: ['m2', 'm4'], if: c => !lifeOk(c, 'junpei'), was: '被宿傩的手指引来的咒灵杀死', go: '去吉野家收走那根手指', flag: '救下了吉野凪', now: '好好活着', back: 'event', later: '吉野凪把烟戒了，过年的时候请高专的人去家里吃了一顿火锅。',
     d: '有人把一根宿傩的手指放进了吉野顺平家。他妈妈趴在饭桌上睡着了，附近的咒灵正顺着味道往这边聚。',
     ok: '那根手指被收走了，吉野凪一觉睡到天亮。顺平没有再去找真人，过了一个星期，他自己跑到高专来，问能不能学怎么对付咒灵。', no: '吉野顺平回到家，客厅里都是血。他抱着妈妈坐了一夜，天亮以后去了学校。' },
   { id: 'junpei', n: '吉野顺平', who: 'junpei', at: 'mahito', s: 'ABC', lv: 10.5, t: 10, talk: 1, say: ['你赶在真人前面把他叫出了教学楼，让他先听你把话说完。', '你提前找到吉野顺平，他说自己的事自己会处理。'], shuts: 'nagi', was: '被真人改造，死在虎杖面前', go: '抢在真人前面拉住吉野顺平', flag: '救下了吉野顺平', now: '转进了高专', later: '吉野顺平毕业以后去拍恐怖片，虎杖悠仁每一部都去电影院看。',
     d: '虎杖悠仁在里樱高校的走廊里劝住了吉野顺平，叫他一起去高专。真人走下楼梯，朝顺平的肩膀伸出了手。',
-    ok: '真人的手没有碰到顺平。虎杖悠仁背着他跑出了学校，过了一个星期，他办了转学手续。', no: '真人把吉野顺平变成了一只怪物。虎杖悠仁求宿傩救他，宿傩没有答应。',
+    ok: '真人的手没有碰到顺平。虎杖悠仁背着他跑出了学校，过了一个星期，他办了转学手续。', no: c => flagged(c, 'host') ? '真人把吉野顺平变成了一只怪物。虎杖悠仁抱着他喊了很久，谁也救不回来。' : '真人把吉野顺平变成了一只怪物。虎杖悠仁求宿傩救他，宿傩没有答应。',
     echo: { event: '吉野顺平转进了高专一年级，交流会那天坐在场边替大家记分。' } },
 
   { id: 'mole', nb: { say: ['你把知道的都摆到了桌上，又答应他不告诉别人。', '你刚提到真人的名字，他就不说话了。'], was: '替真人递消息，最后被灭口', flag: '说动了与幸吉反过来骗真人', now: '成了安在真人身边的内应', d: '与幸吉躺在地下室的浴缸里，浑身缠着绷带，见不得一点光。他拿高专的消息和真人换一具健康的身体，离交货还有一个月。', ok: '与幸吉把和真人的交易说了出来。他答应接着递消息，不过往后递出去的有一半是假的。' }, n: '与幸吉', stay: 1, tie: 'debt', who: 'mecha', at: 'event', s: 'A', lv: 9, t: 8, talk: 1, say: ['你把知道的都摆到了桌上，又答应他不告诉别人。', '你刚提到羂索的名字，他就不说话了。'], soft: 1, was: '替羂索递消息，最后被灭口', go: '去地下室找与幸吉谈谈', flag: '说动了与幸吉反过来骗羂索', now: '成了安在羂索身边的内应',
@@ -128,7 +128,7 @@ const LIVES = [
     d: '总监部说夜蛾正道唆使五条悟和夏油杰引起了涩谷事变，判了他死刑。乐岩寺嘉伸带人堵住了他，要他交出制作突变咒骸的方法。',
     ok: '夜蛾正道躲进了天元的结界，胖达守在入口，没有让一个人进去。', no: '夜蛾正道临死前把方法告诉了乐岩寺。胖达赶到的时候，他已经没有了呼吸。',
     echo: { train: '夜蛾正道托胖达带给你一本图纸，里面写着他做咒骸的全部心得。' } },
-  { id: 'mai', n: '禅院真依', who: 'mai', at: 'culling', or: 'november', s: 'AC', lv: 11, t: 10, by: { naobito: 1.4 }, saw: ['c6'], was: '把命留给真希', go: '闯进禅院家的咒灵坑', flag: '把真希和真依一起带出了禅院家', now: '在医院养伤', back: 'train', later: '真依在京都开了一间射击馆，真希每个月都去，枪法一直没有长进。',
+  { id: 'mai', n: '禅院真依', who: 'mai', at: 'culling', or: 'november', s: 'AC', lv: 11, t: 10, by: { naobito: 1.4 }, saw: ['c6', 'c4'], was: '把命留给真希', go: '闯进禅院家的咒灵坑', flag: '把真希和真依一起带出了禅院家', now: '在医院养伤', back: 'train', later: '真依在京都开了一间射击馆，真希每个月都去，枪法一直没有长进。',
     d: '禅院扇砍伤了自己的两个女儿，把她们扔进了关咒灵的坑。真依抱着昏过去的真希，打算把自己的命也给她。',
     ok: '真希和真依都被救了出来。真依住了三个星期的院，真希把病房当成了训练场。', no: '真依给真希留下一把刀，死在了坑里。真希提着那把刀走出来，一夜之间灭掉了禅院家。' },
   { id: 'tsumiki', n: '伏黑津美纪', who: 'tsumiki', at: 'culling', s: 'AC', lv: 13, t: 12, by: { hana: .8 }, saw: ['c14'], was: '身体被万占着，死在宿傩手里', go: '去找伏黑津美纪', flag: '把津美纪的身体抢了回来', now: '回到了自己的身体里', back: 'train', later: '伏黑津美纪回去把高中念完了，每天早上给惠做便当。',
@@ -221,7 +221,9 @@ const lostNow = (c, id) => { const st = c.st, at = st.path[st.i]; return LIVES.s
 // 古代死了的人，那一辈子里就见不着了。被羂索做成咒物的，要等到死灭回游才会再站起来
 const goneOld = (c, id) => !!NODES[c.st.path[c.st.i]]?.old && LIVES.some(F => F.who === id && !F.stay && c.st.life?.[F.id] === 'no' && NODES[F.at]?.old);
 // 已经死了的人，平时的小事里也不会再出现
-const BURIED = 'riko kuroi toji haibara getoD junpei nagi mecha nanami nobara naobito jogo hanami dagon mahito haruta yaga mai tsumiki yuki naoya girls2 riko2 geto_h geto_h2 riko_h geto_u mai2'.split(' '), buried = (c, id) => netDead(c, id) || BURIED.some(k => c.st.life?.[k] === 'no' && LIFE[k].who === id);
+const BURIED = 'riko kuroi toji haibara getoD junpei nagi mecha nanami nobara naobito jogo hanami dagon mahito haruta yaga mai tsumiki yuki naoya girls2 riko2 geto_h geto_h2 riko_h geto_u mai2 gojo24 kashimo24 choso24'.split(' '), buried = (c, id) => netDead(c, id) || BURIED.some(k => c.st.life?.[k] === 'no' && LIFE[k].who === id);
+// 人物关系里标出来：剧情里已经死了的人。昏迷、受伤、断了手的都还在
+const passed = (c, id) => netDead(c, id) || BURIED.some(k => c.st.life?.[k] === 'no' && LIFE[k].who === id && !STILL_HERE.has(k));
 // 没管成的这些事，人都还在，结局里不能说成没能救下来。虎杖悠仁那回自己又活了过来，真希跟真依一起出了禅院家也就不用再提推荐信
 const STILL_HERE = new Set(['toji0', 'girls', 'maki2', 'body', 'hakari', 'mole', 'nobara', 'gojo', 'toge', 'todo', 'miwa', 'hana', 'plan', 'genin', 'nine', 'panda86', 'yuji86']), moot = (c, id) => id === 'yujiF' || id === 'maki2' && lifeOk(c, 'mai');
 const saved = c => LIVES.filter(F => lifeOk(c, F.id));
@@ -245,6 +247,8 @@ const OWN_KIND = new Set(['jogo', 'hanami', 'dagon', 'mahito', 'uraume', 'sukuna
 // 去帮忙的熟人：不能是自己也正在出事的那几个
 function helper(c, F, talk) {
   const busy = new Set([...atRisk(c, 1).flatMap(x => [x.who, ...(x.with || [])]), F.who, 'kenjaku', ...(VS[F.id] || '').split(' ')]);
+  // 宿傩占着虎杖悠仁身体的那一段，托不了他
+  if (eveOn(c) && nightOn(c) && c.st.night.k === 2 && sukUp(c)) busy.add('yuji');
   return castOf(c).filter(id => good(c, id) && !busy.has(id) && !(OWN_KIND.has(id) && !OWN_KIND.has(F.who)) && !(nightOn(c) && c.st.night.out.includes(id)) && !tiedUp(c, id) && (talk || !HAND[id])).map(id => ({ id, L: Math.min(allyLv(c, id), c.power + 3) - .6 + .4 * (c.st.rel[id].lv - 1) })).sort((a, b) => b.L - a.L)[0];
 }
 function waysOf(c, F) {
@@ -269,7 +273,7 @@ const openLives = c => riskNow(c).filter(F => !c.st.tried?.includes(F.id) && way
 
 /* ---------- 伸手 ---------- */
 function meddleStep(c) {
-  const st = c.st, L = openLives(c).map(F => { const W = waysOf(c, F), best = W.reduce((a, b) => b.p > a.p ? b : a); return { id: F.id, n: F.n, s: F.n.slice(0, 6), go: F.go, t: F.t, w: 2 + 8 * best.p, h: `${F.plan ? `没有人管的话，${F.n}会` : `${F.n}原本会`}${F.was}。${best.go}有${Math.round(best.p * 100)}%能成${c.known?.includes(F.id) ? '，上一世你见过这件事' : ''}` }; });
+  const st = c.st, L = openLives(c).map(F => { const W = waysOf(c, F), best = W.reduce((a, b) => b.p > a.p ? b : a); return { id: F.id, n: F.n, s: F.n.slice(0, 7), go: F.go, t: F.t, w: 2 + 8 * best.p, h: `${F.plan ? `没有人管的话，${F.n}会` : `${F.n}原本会`}${F.was}。${best.go}有${Math.round(best.p * 100)}%能成${c.known?.includes(F.id) ? '，上一世你见过这件事' : ''}` }; });
   L.push({ id: '-', n: '不再插手', go: '不再插手', t: 3, w: 4, h: '剩下的人照原来的路走' });
   return { key: 'meddle', head: st.pre ? '轮到你之前' : st.tried?.length ? '还来得及管谁' : '还有人要出事', title: '还来得及管谁', btn: '看看还有谁要出事', ms: .6, ask: '', list: L, pick: L, askPick: st.tried?.length ? '你手上还腾得出人，还要管谁？' : (st.pre ? '他们都排在你前面，等你上场就晚了。' : `${here(c).n}这边还有人会出事，`) + (dollsOut(c).length || castOf(c).some(id => good(c, id) && !HAND[id]) ? '你可以自己去，也可以派人去。' : '你一个人只来得及管一个。'), put: o => { if (o.id === '-') return settleLives(c); st.whose = o.id; const k = 'sc_' + o.id; if (!st.seen[k]) { st.seen[k] = 1; jot(c, (st.tried?.length ? '' : '另一头，') + sceneOf(c, lifeFor(c, LIFE[o.id]))); } st.ph = 'how'; } };
 }

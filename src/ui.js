@@ -2212,9 +2212,18 @@ const kin = c => c.st ? Object.keys(c.st.rel).map(id => ({ id, ...c.st.rel[id], 
 function ties(c) {
   if (phase === 'play') return;
   const l = kin(c), n = c.st ? lastOf(c).filter(o => o.ok && !(webOn(c) && simmed(c, o.F.id))).length : 0; const web = webOn(c) && (Object.keys(c.st.web.r).length || c.st.w?.r.length); $('ties').hidden = !l.length && !n && !web;
-  $('ties').children[1].innerHTML = l.map(r => `<li${WHO[r.id].n.length + r.b.n.length > 8 ? ' style="grid-column:1/-1"' : ''}><b>${thumb(r.id)}${esc(WHO[r.id].n)}</b><span style="color:${r.b.c}">${r.b.n}${r.b.g && r.lv > 1 ? `<i>${'●'.repeat(r.lv)}</i>` : ''}</span></li>`).join('');
+  $('ties').children[1].innerHTML = l.map(r => `<li${WHO[r.id].n.length + r.b.n.length > 8 ? ' style="grid-column:1/-1"' : ''}><b>${thumb(r.id)}${esc(WHO[r.id].n)}</b><span style="color:${r.b.c}">${r.b.n}${passed(c, r.id) ? '<i class="late">已故</i>' : r.b.g && r.lv > 1 ? `<i>${'●'.repeat(r.lv)}</i>` : ''}</span></li>`).join('');
   $('b-webs').hidden = $('b-net').hidden = !web;
   $('b-folk').textContent = n ? `交情和命运，已经改了${n === 2 ? '两' : cn2(n)}个人的命` : '交情和命运';
+}
+// 一仗里每一轮谁掉了多少血，平时收起来，点开才看
+const isRound = p => !p.k && /^第[一二三四五六七八九十百]+轮，/.test(p.t);
+function chapTale(P) {
+  let h = ''; for (let i = 0; i < P.length; i++) {
+    if (!isRound(P[i])) { h += `<p class="${P[i].k}">${esc(P[i].t)}</p>`; continue; }
+    let j = i; while (j < P.length && isRound(P[j])) j++;
+    h += `<details class="rounds"><summary>这一仗打了${j - i === 2 ? '两' : cn2(j - i)}轮，看每一轮</summary>${P.slice(i, j).map(p => `<p>${esc(p.t)}</p>`).join('')}</details>`; i = j - 1;
+  } return h;
 }
 // 时间轴：走过的能展开看，没走到的先列着
 let drawn = [];
@@ -2232,7 +2241,7 @@ function line(c) {
     li.hidden = !ch && !!st.end;
     if (!ch) { li.style.removeProperty('--c'); li.innerHTML = `<div class="wait"><b${chapName(c, id) === n.n && !n.swap ? '' : ' class="alt"'}>${esc(chapName(c, id))}</b><small>${esc(n.date)}</small></div>`; return; }
     li.style.setProperty('--c', ch.flag ? FILL[12] : ch.win === 1 ? BONE : ch.win === 0 ? FILL[10] : '#6D7288');
-    li.innerHTML = `<details${i === st.ch.length - 1 && phase !== 'end' ? ' open' : ''}><summary><b${ch.alt ? ' class="alt"' : ''}>${esc(ch.n)}</b><small>${esc(ch.date)}${ch.win === 1 ? '，胜' : ch.win === 0 ? '，负' : ''}</small></summary><div class="tale">${ch.p.map(p => `<p class="${p.k}">${esc(p.t)}</p>`).join('')}</div></details>`;
+    li.innerHTML = `<details${i === st.ch.length - 1 && phase !== 'end' ? ' open' : ''}><summary><b${ch.alt ? ' class="alt"' : ''}>${esc(ch.n)}</b><small>${esc(ch.date)}${ch.win === 1 ? '，胜' : ch.win === 0 ? '，负' : ''}</small></summary><div class="tale">${chapTale(ch.p)}</div></details>`;
   });
   while (box.children.length > st.path.length) box.lastElementChild.remove();
   drawn.length = st.path.length;
@@ -2255,7 +2264,7 @@ function ending(fresh) {
     $('ask').textContent = `穿越到${c.era.date}`; word(c.era.n, c.era.t); say([{ t: c.heaven?.id === 'zero' && c.grade >= 9 ? GRADE_ZERO : (GRADE_D[c.grade] || GRADE_OVER)[curse ? 1 : 0] }]); $('deeds').innerHTML = '';
   }
   // 没活完的寿数还能接着花
-  if (st && !st.rd && canOutlive(c)) { const l = restLeft(c), box = $('pick'); box.className = ''; box.hidden = false; box.innerHTML = `<button data-live><b>接着活下去</b><small>${l === Infinity ? '你不会老死，日子还长着，可以接着研究' : `${Math.round(trueAge(c))}岁，还能活${l}年，可以拿来接着研究`}</small></button>`; box.firstChild.onclick = () => { if (phase !== 'end') return; busy(); scrollTo({ top: 0 }); S.base = outlive(snap(now.c)); S.picks = []; S.on = true; redo(); keep(); show(); press(); }; }
+  if (st && !st.rd && canOutlive(c)) { const l = restLeft(c), box = $('pick'); box.className = ''; box.hidden = false; box.innerHTML = `<button data-live><b>接着活下去</b><small>${l === Infinity ? '你不会老死，日子还长着，可以接着研究' : `${fullYears(c)}岁，还能活${Math.max(1, lifeSpan(c) - fullYears(c))}年，可以拿来接着研究`}</small></button>`; box.firstChild.onclick = () => { if (phase !== 'end') return; busy(); scrollTo({ top: 0 }); S.base = outlive(snap(now.c)); S.picks = []; S.on = true; redo(); keep(); show(); press(); }; }
   const bl = BOONS.filter(b => blessed(c, b.id)).map(b => b.n);
   $('combo').innerHTML = (bl.length ? `<h2>开局天赋</h2><p>${fated(c) ? '无下限和十种影法术直接到手，天赋全开' : bl.join('、')}</p>` : '') + (c.combos.length ? '<h2>联动</h2>' + c.combos.map(x => `<p><b>${esc(x.n)}</b>${esc(x.d)}</p>`).join('') : '');
   if (fresh && !calm.matches && (st ? st.end.t : c.grade) >= 10) burst(st ? st.end.t : c.grade);
@@ -2357,7 +2366,7 @@ function show() {
   if (roadPick(st)) { paint(c); offer(); return realm(1); }
   set('ready'); panel(); fall(); paint(c); realm(1); $('hub').style.color = '';
   if (!S.on && st.pick && !S.auto) return offer();
-  if (S.on) { const n = here(c); $('ask').textContent = st.card && !n ? '' : st.card ? n.date : restNow(c) ? `余生，${Math.round(trueAge(c))}岁` : n.n ? `${n.date}，${chapNow(c).n || n.n}` : n.date; word(st.card ? n?.n || '开始剧情' : st.title); say(c.st.say); $('go').textContent = st.btn; return charms(); }
+  if (S.on) { const n = here(c); $('ask').textContent = st.card && !n ? '' : st.card ? n.date : restNow(c) ? `余生，${fullYears(c)}岁` : n.n ? `${n.date}，${chapNow(c).n || n.n}` : n.date; word(st.card ? n?.n || '开始剧情' : st.title); say(c.st.say); $('go').textContent = st.btn; return charms(); }
   $('ask').textContent = `第 ${c.log.length + 1} 抽`; word(st.title); say([{ t: st.ask }]); $('go').textContent = '抽取'; charms();
 }
 

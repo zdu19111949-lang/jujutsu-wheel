@@ -114,7 +114,7 @@ function nightItems(c) {
   return out;
 }
 const nightDuel = (c, F) => { const id = NIGHT_DUEL[F.id], T = tags(c), e = id && !c.st.hurt && evsOf(c).find(e => e.id === id); return e && !gone(c, e, T) && fits(c, { ...e, lv: e.lv && [e.lv[0] - 1.5, 99] }, T) ? { ...e, ally: e.ally?.filter(q => !c.st.night.out.includes(q)) } : null; };
-const nightLast = N => N.f > 1 ? `今晚打了${CN[N.f] || N.f}场` : N.f ? '今晚打了一场' : '';
+const nightLast = N => N.f > 1 ? `今晚打了${(CN[N.f] || String(N.f)).replace('二', '两')}场` : N.f ? '今晚打了一场' : '';
 const nightTire = N => N.drunk ? Math.min(.24, .08 * N.f) : Math.min(.4, .13 * N.f);
 function nightStart(c) {
   const st = c.st, drunk = drunkOn(c); kidAway(c); st.tried = []; st.risk = null; st.hands = { me: 1, doll: [], pal: 1 };
@@ -130,7 +130,7 @@ function nightStep(c) {
   const far = x => x.g ? `要绕远路，${T[k + 1]}才到` : '';
   const L = I.map(x => {
     const where = NIGHT_AT[x.at], spec = x.e && nightSpec(x.id, c);
-    if (x.F) { const W = waysOf(c, x.F), b = W.reduce((a, b) => b.p > a.p ? b : a); return { id: x.id, n: x.F.n, s: x.F.n.slice(0, 6), go: x.F.go, t: x.F.t, w: 4 + 8 * b.p, where, h: [`${x.F.n}原本会${x.F.was}`, far(x)].filter(Boolean).join('。') }; }
+    if (x.F) { const W = waysOf(c, x.F), b = W.reduce((a, b) => b.p > a.p ? b : a); return { id: x.id, n: x.F.n, s: x.F.n.slice(0, 7), go: x.F.go, t: x.F.t, w: 4 + 8 * b.p, where, h: [`${x.F.n}原本会${x.F.was}`, far(x)].filter(Boolean).join('。') }; }
     return lazy({ ...x.e, id: x.id, go: x.e.go || GO[x.id] || x.e.n, where }, () => [hint(c, !x.e.foe && N.calm ? { ...x.e, up: null } : x.e), spec[4], far(x)].filter(Boolean).join('。'));
   });
   const heal = st.hurt && (st.side === 'A' || c.kind.id === 'curse' || rctLv(c));

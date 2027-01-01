@@ -71,13 +71,15 @@ NODES.november = {
   ],
 };
 Object.assign(PICK, { november: { A: '还差五根手指，你去哪边？', B: '地图上圈了五个地方，你先去哪里？', C: '最近怪事越来越多，你怎么办？' } });
-PICK.geto = { A: '夏油杰进了山，五天没有回音，你怎么办？', B: '夏油杰开始招人了，你怎么办？', C: '村子出事之后，你想去哪里？' };
+PICK.geto = { A: '夏油杰进了山，五天没有回音，你怎么办？', B: '高专那个特级进了山，五天没有消息，你怎么办？', C: '失踪的人越来越多，你想去哪里？' };
 Object.assign(GO, {
   p15: '去赛马场散心', p16: '把没人接的任务做完', g10: '陪夏油杰休假', g11: '去抢盘星教的货', g12: '去山脚的车站', h9: '去新宿开笼子', s16: '去地下五层帮五条悟',
   v1: '去水库抢手指', v3: '去渔村看那口井', v4: '跟着五条悟特训', v5: '替虎杖悠仁压下提案', v6: '去神社拿手指', v7: '先把抢手指的人打跑', v8: '住进涩谷封起来的街', v9: '去看看谁在敲窗户', v10: '打名片上的电话', v11: '去看那面塌掉的墙',
 });
 
 // 羂索不在了，提到他的那几件事换一种说法
+// 宿傩的容器是你的时候，追杀的也是你
+const HOSTED = { c9: { n: '追杀容器', go: '躲开来领功劳的人', d: '总监部查出宿傩醒在你的身体里，判了你死刑。禅院直哉抢着来领这份功劳，在废弃的楼群里截住了你。', win: '禅院直哉断了两根肋骨，被人抬了回去。你的死刑还在，敢来领这份功劳的人却一个都没有了。' } };
 const RETOLD = {
   m5: { d: '陀艮的领域里永远是夏天。漏瑚、花御和真人围着一张牌桌，漏瑚输急了把牌烧成了灰，真人从海里捞上来一箱酒，说往后谁输了谁喝。', rel: { jogo: 1, dagon: 1 } },
   r2: { d: '与幸吉拿到了完整的身体，代价是得一个人对付真人。你赶到水坝的时候，究极机械丸只剩下一条手臂，水面被炮火蒸出了一片大雾。', then: '' },
@@ -88,7 +90,7 @@ const GONE_G = new Set(['h3', 'h4', 'h5', 'h6', 'g2', 'g5', 'g7', 'g9', 'y5', 'y
 // 这个节点眼下有哪些事
 function evsOf(c) {
   const st = c.st, star = here(c) === NODES.plasma && st.camp;
-  const L = [...here(c).ev, ...lmAdd(c, st.path[st.i])].filter(e => (!e.if || e.if(c)) && !(star && ['p10', 'p11'].includes(e.id))).map(({ if: _, ...e }) => noBrain(c) && RETOLD[e.id] ? { ...e, ...RETOLD[e.id] } : e);
+  const L = [...here(c).ev, ...lmAdd(c, st.path[st.i])].filter(e => (!e.if || e.if(c)) && !(star && ['p10', 'p11'].includes(e.id))).map(({ if: _, ...e }) => noBrain(c) && RETOLD[e.id] ? { ...e, ...RETOLD[e.id] } : flagged(c, 'host') && HOSTED[e.id] ? { ...e, ...HOSTED[e.id] } : e);
   return webOn(c) ? netEvs(c, L) : L;
 }
 // 节点开头的话
@@ -98,11 +100,14 @@ function retold(c, id) {
   if (id === 'pact') return pactSays(c);
   if (id === 'eve17') return eveSays(c);
   if (id === 'yuta' && saveG(c) && s === 'B') return '高专收了一个背着特级过咒怨灵的学生，悬赏单第二天就挂了出来，价钱高得没有人敢信。';
+  if (id === 'finger' && s !== 'C' && !flagged(c, 'host') && tags(c).has('trait:vessel')) return '仙台的一所高中里放着一根两面宿傩的手指，封条让学生揭开了，附近的咒灵正在往那边挤。';
   if (id === 'parade' && saveG(c)) return '夏油杰没有叛逃，这一年的圣诞夜却还是没能安静下来。盘星教剩下的人把多年囤积的咒灵一口气放进了新宿和京都。';
   if (id === 'november') return s === 'A' ? (st.brain === 'dead' ? '羂索已经死了，死灭回游没有发生。' : st.seen.won_sn26 ? '羂索没有收到真人的术式，死灭回游没有发生。' + (st.box ? '他丢下的狱门疆落在了高专手里，大家想了半个月办法，把五条悟放了出来。' : '') : '羂索没有等到他要的身体，死灭回游没有发生。') + NODES.november.in.A : s === 'C' ? soberUp(c, NODES.november.in.C) : '';
   if (id === 'train' && st.calm && s !== 'C') return s === 'A' ? `里梅半夜搬空了忌库，把手指凑齐了。两面宿傩借${host}的身体醒过来一分钟，把最后一根手指塞进伏黑惠嘴里，换上了他的身体。五条悟和他约好12月24日在新宿决一死战。` : `里梅把手指凑齐了。两面宿傩借${host}的身体醒过来一分钟，换到了伏黑惠身上，又和五条悟约好12月24日在新宿决一死战。`;
   if (id === 'train' && flagged(c, 'gojofree') && s === 'A') return '五条悟没有被封印，宿傩却已经换上了伏黑惠的身体。双方约好12月24日在新宿决一死战，剩下的人只有一个月可以变强。';
   if (id === 'shibuya' && drunkOn(c)) return drunkOpen(c);
+  if (id === 'culling' && s === 'A' && flagged(c, 'host')) return NODES.culling.in.A.replace('总监部又重新判了虎杖悠仁死刑。', '总监部查出宿傩醒在你的身体里，判了你死刑。');
+  if (id === 'culling' && s === 'B' && lifeOk(c, 'mahito')) return '羂索找到真人，答应不动他的命，只借他的术式用一次，发动了死灭回游。日本多出十个结界，杀一个术师五分，杀一个普通人一分，攒够一百分就能添一条自己的规则。';
   if (!B) return '';
   if (id === 'finger' && s === 'B') return '有个高中生吞下宿傩的手指还压住了他。漏瑚和花御坐在餐厅里，商量着怎么对付五条悟。';
   if (id === 'bridge' && s === 'B') return '真人把九相图塞进了三个活人嘴里。八十八桥底下还藏着一根手指，胀相的两个弟弟已经出发了。';
