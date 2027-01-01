@@ -36,6 +36,7 @@ ken.js 2
 qi.js 2
 xmas.js 2
 boards.js 2
+bet.js 2
 fight.js 2
 mind.js 2
 ln-world.js 2
@@ -77,4 +78,5 @@ handy.js 2
 saves.js 1
 glance.js 2
 gate.js 1
+make.js 1
 ui.js 1

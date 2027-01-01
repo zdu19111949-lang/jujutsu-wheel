@@ -4,7 +4,8 @@
 const BRIEF = ['era', 'kind', 'clan', 'art', 'lost', 'trait', 'heaven'];
 // 每走进一个时间节点之前记一份。长的描述不记，读回来的时候再按编号找
 function remember(c) {
-  if (!blessed(c, 'cicada')) return; const st = c.st, k = st.i + 1, at = st.i, { past, log, combos, st: _, ...x } = c, { ch, say, fight, ev, ...s } = st;
+  // 新的剧情另有一套（road.js 的 rdMark），这里的一份会把前面的都再装一遍，越滚越大
+  if (!blessed(c, 'cicada') || c.st.rd) return; const st = c.st, k = st.i + 1, at = st.i, { past, log, combos, st: _, ...x } = c, { ch, say, fight, ev, ...s } = st;
   const j = JSON.parse(JSON.stringify({ ...x, st: { ...s, tags: [...st.tags] } })); for (const f of BRIEF) if (j[f]) j[f] = { id: j[f].id, n: j[f].n, t: j[f].t };
   j.skills = j.skills.map(({ id, n, t, p, free, s }) => ({ id, n, t, p, free, s })); st.i = k; const a = ageText(c); st.i = at;
   c.past = [...(past || []).slice(0, k), { id: st.path[k], a, g: gradeThen(c, k), j }];

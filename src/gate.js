@@ -4,12 +4,12 @@ const Gate = (() => {
   const box = globalThis.document?.getElementById?.('start'); if (!box) return {}; // 没有页面的时候（跑检查）什么也不用做
   const $ = s => box.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)');
   const spin = $('.spin'), pin = $('.g-pin'), dial = $('.dial'), hub = $('#start-eye'), ball = $('.g-ball'), edge = $('.g-edge'), shade = $('.g-shade'), lash = $('.g-lash'), brow = $('.g-brow'), almond = box.querySelectorAll('.g-almond');
-  // 一圈就三格，正常、困难、地狱平分，各占一百二十度。MID 是每一格正中间在哪
-  const MID = [0, 120, 240], wrap = (a, n) => ((a + n / 2) % n + n) % n - n / 2, under = a => Math.floor(((a + 60) % 360 + 360) % 360 / 120);
+  // 一圈四格，正常、困难、地狱、自定平分，各占九十度。MID 是每一格正中间在哪
+  const MID = [0, 90, 180, 270], wrap = (a, n) => ((a + n / 2) % n + n) % n - n / 2, under = a => Math.floor(((a + 45) % 360 + 360) % 360 / 90);
   // 眼睛的样子：u 上眼皮抬多高（负的就是闭上），l 下眼皮，t 往哪边斜，s 眼珠多大，x、y 往哪儿看
-  const LOOK = [{ u: 1, l: 1, t: 0, s: 1, y: -3 }, { u: .64, l: .74, t: -9, s: .8, y: 1 }, { u: -.55, l: 1, t: 0, s: 1, y: -3 }];
+  const LOOK = [{ u: 1, l: 1, t: 0, s: 1, y: -3 }, { u: .64, l: .74, t: -9, s: .8, y: 1 }, { u: -.55, l: 1, t: 0, s: 1, y: -3 }, { u: 1.12, l: 1.12, t: 0, s: 1.1, y: -3 }];
   const E = { ...LOOK[2], x: 0 }, W = { ...E }, n1 = v => v.toFixed(1), EPS = { u: .004, l: .004, t: .05, s: .004, x: .05, y: .05 };
-  let at = 0, rot = 0, vel = 0, goal = null, tip = 0, raf = 0, last = 0, drag = null, dragged = -1e9, busy = false, wink = 0, rest = 0, onpick = null, awake = false;
+  let at = 0, rot = 0, vel = 0, goal = null, tip = 0, raf = 0, last = 0, drag = null, dragged = -1e9, busy = false, wink = 0, rest = 0, onpick = null, awake = false, gold = false;
   function draw() {
     const { u, l, t, s, x, y } = E, a = 4 - t * .5, b = 1 + t * .9, U = `M-47 ${n1(a)}C-31 ${n1(a - u * 26)} -9 ${n1(a - u * 31)} 8 ${n1(a - u * 29 + t * .6)}C27 ${n1(a - u * 26 + t)} 39 ${n1(b - u * 13)} 48 ${n1(b)}`, D = `${U}C37 ${n1(b + l * 13)} 23 ${n1(a + l * 17)} 4 ${n1(a + l * 17)}C-17 ${n1(a + l * 17)} -33 ${n1(a + l * 10)} -47 ${n1(a)}Z`;
     for (const p of almond) p.setAttribute('d', D); edge.setAttribute('d', U); shade.setAttribute('d', U + 'L48-40H-47Z');
@@ -35,7 +35,7 @@ const Gate = (() => {
   // 转到第 l 档，天色和眼睛都换过去
   function face(l) {
     at = l; box.dataset.at = l; if (!drag) { goal = rot + wrap(-MID[l] - rot, 360); vel = 0; }
-    const eye = l === 1 ? '1' : '0', swap = () => { box.dataset.eye = eye; mood(); };
+    const eye = l === 1 ? '1' : l === 3 || gold ? '3' : '0', swap = () => { box.dataset.eye = eye; mood(); };
     if (l !== 2 && (box.dataset.eye || '0') !== eye && E.u > 0) blink(swap); else swap();
     if (still.matches) { Object.assign(E, W); rot = goal ?? rot; goal = null; draw(); } else run();
   }
@@ -78,5 +78,5 @@ const Gate = (() => {
     const [t1, t2] = box.querySelectorAll('.g-say text'); t1.textContent = a; t2.textContent = b; t2.style.fontSize = b.length > 5 ? '14px' : '';
     const d = L => L.map(([x, y]) => `M${x} ${y}h5v6.5h-5z`).join(''); $('.g-lit').innerHTML = `<path d="${d(WIN.slice(0, old))}"/><path class="g-now" d="${d(WIN.slice(old, n))}"/>`;
   }
-  return { face, wake, dive, blink, street, get busy() { return busy; }, get dragged() { return performance.now() - dragged < 120; }, set onpick(f) { onpick = f; } };
+  return { face, wake, dive, blink, street, get busy() { return busy; }, get dragged() { return performance.now() - dragged < 120; }, set onpick(f) { onpick = f; }, set gold(v) { gold = v; } };
 })();

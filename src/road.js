@@ -83,6 +83,8 @@ function rdStep(c, n, big) {
     if (blessed(c, 'charm') && R.at[0][0] === '@' && !e.solo && !e.qi && e.kill !== 0 && tick(c, 'charm') < .75) { const no = [...e.ally, ...(e.foe || []).concat(e.gang || []).map(k => FOE[k]?.who)], id = sparList(c).map(o => o.id).filter(k => WHO[k] && !no.includes(k)).sort((a, b) => tick(c, 'charm', a) - tick(c, 'charm', b))[0]; if (id) { e.ally.push(id); e.mates = (e.mates || 3) + 1; rdSay(c, `${WHO[id].n}听说了这件事，也跟着你一起来了。`); } }
     // 决战那天对面不会比你弱
     if (PLOT[R.big]?.last && !e.lift && !e.qi) { const x = finalLift(c, e), m = (e.ally || []).length, one = (e.foe || []).length + (e.gang || []).length < 2; if (x > 0) e.lift = x; if (!e.solo && m) { e.tough = 1.05 + .1 * Math.min(5, m); if (one && m > 1) e.more = c.st.hard && m > 3 ? 2 : 1; } if (x > 1.5 && !R.lifted) { R.lifted = 1; rdSay(c, '对面看了你一眼，把一直收着的那一份力气也拿了出来。'); } }
+    // 带着旧照片的人：那两个都还在、都没站到对面，就一块儿来。来的人不算进对面要拿出多少力气里
+    if (blessed(c, 'b_photo') && PLOT[R.big]?.last && !e.qi && !e.solo && W.gojo === 'live' && ['stay', 'hide'].includes(W.geto)) { const no = [...(e.foe || []), ...(e.gang || [])].map(k => FOE[k]?.who), add = ['gojo', 'geto'].filter(k => !no.includes(k) && !e.ally.includes(k)); if (add.length > 1 || add.length && e.ally.some(k => k === 'gojo' || k === 'geto')) { e.ally = [...add, ...e.ally]; e.mates = (e.mates || 3) + add.length; rdSay(c, '五条悟和夏油杰从街那头一块儿走了过来，一个人手里拎着一罐汽水。'); } }
     // 带着徒弟的，人手不够的时候徒弟跟着上
     if (!e.solo && e.kill !== 0 && !e.qi && e.ally.length < 2) { const u = pupilsOf(c).sort((a, b) => c.st.pup[b].g - c.st.pup[a].g)[0]; if (u) e.ally = [...e.ally, u]; }
     // 这几句先换成字再存，存档里放不下函数
@@ -105,21 +107,27 @@ function rdLoot(c, n) {
   const same = onBody(G) ? c.gear.filter(g => g.k === G.k) : []; if (same.length > 1) drop(same[same.length - 1]); if (c.gear.length > GEAR_MAX) drop(c.gear[c.gear.length - 1]);
 }
 // 够分量的长进转一张盘定：涨哪一样，多涨一级还是差一口气，还是当场悟出一招。名气不转，当场就记。零碎的一级直接涨
-const FAME_UP = (c, loud) => { if (!loud) return; wOf(c).fame += loud; note(c, loud > 1 ? '这件事很多人都在传，你的名气大了不少。' : '这件事传了出去，你的名气大了一点。', 'up'); };
+const FAME_UP = (c, loud) => { if (!loud) return; if (blessed(c, 'b_card') && tick(c, 'card', wOf(c).fame, R0(c)) < .5) { note(c, '这件事传了出去，传话的人说不清是谁干的。'); return; } wOf(c).fame += loud; note(c, loud > 1 ? '这件事很多人都在传，你的名气大了不少。' : '这件事传了出去，你的名气大了一点。', 'up'); };
 function rdWin(c, up) { const U = typeof up === 'function' ? up(wOf(c), c) : up; if (!U) return; const [stats, n, loud] = U; if (n < 2 && !loud) return rdGain(c, [stats, n]); (rdOf(c).gain ||= []).push([stats, n, loud ? 1 : 0]); FAME_UP(c, loud); }
 const ALL6 = ['body', 'out', 'ctl', 'cap', 'eff', 'fight'], winOf = (c, stats) => { const L = (stats === '*' ? ALL6 : stats.split(' ')).filter(k => canUp(c, k)); return L.length ? L : ['body', 'fight'].filter(k => canUp(c, k)); };
+// 练到超特往上的那一项越来越难涨，盘上让出地方给最落后的两项，不然一个人会只长一样本事
+function winFor(c, stats) {
+  const A = winOf(c, stats), v = k => c.stats[k] || 0, hot = k => v(k) < 12 ? 1 : Math.max(.25, .8 - (v(k) - 12) * .2), gap = A.length ? 1 - Math.min(...A.map(hot)) : 0; if (!gap) return A.map(k => [k, 1]);
+  const low = ALL6.filter(k => canUp(c, k) && !A.includes(k) && v(k) < Math.max(...A.map(v)) - 2).sort((a, b) => v(a) - v(b)).slice(0, 2); return [...A.map(k => [k, hot(k)]), ...low.map(k => [k, gap * (low.length > 1 ? .7 : 1.2)])];
+}
+const winPick = (L, x) => { if (!L.length) return ''; x *= sum(L.map(o => o[1])); for (const [k, w] of L) if ((x -= w) < 0) return k; return L[L.length - 1][0]; };
 // 有人看见的事盘上没有白忙的那一格；天赋高的开窍那一格宽一格
 function gainList(c, [stats, n, loud]) {
-  const S = winOf(c, stats), more = 1 + (c.stats.gift > 7 ? 1 : 0) + (blessed(c, 'late') ? 2 : 0), less = loud ? 0 : 2, art = highList(c).length ? 1 : 0, each = Math.max(1, Math.floor((12 - more - less - art) / S.length)), t = [5, 7, 8, 9, 10][Math.min(4, n)];
-  return slots([...S.map(k => ({ id: 's' + k, n: nameOf(k), val: '+' + n, k: each, t })), { id: 'more', n: '开了窍', k: more, t: 13, white: 1 }, ...(art ? [{ id: 'art', n: '悟出一招', k: 1, t: 12, white: 1 }] : []), ...(less ? [{ id: 'less', n: '差一口气', k: less, t: 3 }] : [])]);
+  const S = winFor(c, stats), more = 1 + (c.stats.gift > 7 ? 1 : 0) + (blessed(c, 'late') ? 2 : 0), less = loud ? 0 : 2, art = highList(c).length ? 1 : 0, all = 12 - more - less - art, tot = sum(S.map(o => o[1])), t = [5, 7, 8, 9, 10][Math.min(4, n)];
+  return slots([...S.map(([k, w]) => ({ id: 's' + k, n: nameOf(k), val: '+' + n, k: Math.max(1, Math.round(all * w / tot)), t })), { id: 'more', n: '开了窍', k: more, t: 13, white: 1 }, ...(art ? [{ id: 'art', n: '悟出一招', k: 1, t: 12, white: 1 }] : []), ...(less ? [{ id: 'less', n: '差一口气', k: less, t: 3 }] : [])]);
 }
 function gainTake(c, [stats, n], id) {
-  const S = winOf(c, stats), one = S[Math.floor(tick(c, 'win', R0(c)) * S.length)]; if (id[0] === 's') return apply(c, { [id.slice(1)]: n });
+  const Z = winFor(c, stats), S = Z.map(o => o[0]), one = winPick(Z, tick(c, 'win', R0(c))); if (!one) return; if (id[0] === 's') return apply(c, { [id.slice(1)]: n });
   if (id === 'less') return apply(c, { [one]: Math.max(1, n - 1) }); if (id === 'more') { note(c, '你忽然想通了一件事，浑身上下都轻了。', 'up'); return apply(c, Object.fromEntries(S.slice(0, 3).map(k => [k, k === S[0] ? n + 1 : n > 1 ? n - 1 : 1]))); }
   const q = highList(c)[0]; if (q) { learn(c, q.id); note(c, `你当场悟出了一招，学会了${q.n}。`, 'up'); } apply(c, { [one]: n });
 }
 // 本事怎么涨：没人知道的事涨一级，有人说出去的涨两到三级，名气跟着涨
-function rdGain(c, [stats, n, loud]) { const L = (stats === '*' ? ['body', 'out', 'ctl', 'cap', 'eff', 'fight'] : stats.split(' ')).filter(k => canUp(c, k)); if (L.length) apply(c, { [L[Math.floor(tick(c, 'up', R0(c)) * L.length)]]: n }); FAME_UP(c, loud); }
+function rdGain(c, [stats, n, loud]) { if ((stats === '*' ? ALL6 : stats.split(' ')).some(k => canUp(c, k))) apply(c, { [winPick(winFor(c, stats), tick(c, 'up', R0(c)))]: n }); FAME_UP(c, loud); }
 const R0 = c => rdOf(c).at.join() + c.st.ch[c.st.ch.length - 1].p.length;
 
 /* ---------- 你救下来的人 ---------- */
@@ -276,6 +284,6 @@ function rdUsual(c, pan, id, n) {
 }
 // 下完一盘棋回来：把棋盘最后的样子记给大盘
 function roadFought(c, w) {
-  const st = c.st, R = rdOf(c), f = st.fight, e = st.ev; f.over = 1; const P = qiPan(f); if (P) R.pan = P.map(o => ({ id: o.id, k: o.k })); R.win = w > 0 ? 1 : 0; R.hp = f.hp / f.hpM; R.qs = f.qs || {}; st.wins += w > 0 ? 1 : 0; st.loss += w > 0 ? 0 : 1; st.won = w > 0 ? 1 : 0;
+  const st = c.st, R = rdOf(c), f = st.fight, e = st.ev; f.over = 1; const P = f.bet ? null : qiPan(f); if (P) R.pan = P.map(o => ({ id: o.id, k: o.k })); R.win = w > 0 ? 1 : 0; R.hp = f.hp / f.hpM; R.qs = f.qs || {}; st.wins += w > 0 ? 1 : 0; st.loss += w > 0 ? 0 : 1; st.won = w > 0 ? 1 : 0;
   const said = w > 0 ? e.win : e.lose; rdSay(c, w > 0 && said ? jarEnd(c, f, said) || said : said ?? F_(c, say1(c, w > 0 ? TALK.end : TALK.down))); jarTell(c, f); if (w < 0 && f.kill !== 0) { st.hurt = 1; if (awaken(c)) note(c, '你撑着地又站了起来。'); } dollsBack(c, w, f); if (st.hard) for (const u of f.pals || []) if (u.hp <= 0 && !u.off && !wOf(c).dead[u.id]) { if (isPupil(u.id)) { delete st.rel[u.id]; delete st.pup?.[u.id]; } if (u.id in W0) worldSet(wOf(c), { [u.id]: 'dead' }, R.day); else wOf(c).dead[u.id] = Math.floor(yearAt(R.day)); wOf(c).far++; note(c, `${u.nm}没有再站起来。`, 'down'); } e.done?.(wOf(c), c, w, f.qs || {}); st.ev = null; st.ph = 'road';
 }

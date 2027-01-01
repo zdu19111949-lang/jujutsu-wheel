@@ -242,7 +242,7 @@ const CLASS = {
   2018: { 15: ['一', 'yuji megumi nobara'], 16: ['二', 'maki toge panda'], 17: ['二', 'maki toge panda'], 18: ['三', 'hakari kirara'] },
 };
 // 传家宝：一开局手里就有一件一级咒具
-const gotHeir = c => { if (blessed(c, 'heir') && !c.gear?.length) rollGear(c, 4); };
+const gotHeir = c => { if (blessed(c, 'heir') && !c.gear?.length) rollGear(c, 4); if (blessed(c, 'b_blade')) c.gear = [...(c.gear || []), { n: '释魂刀', g: 5, k: 'blade', m: 1, b: 1, s: 0, q: ['soul'] }]; };
 function firstLine(c, id, n) {
   const st = c.st, r = n.old && ROLE[c.branch.id], key = c.era?.id === 'sengoku' ? 'sengoku' : id.replace(/\d/, ''), role = r ? c.sex === 'f' && r.f?.[key] || r.any || r[key] || '四处云游的术师' : '', a = Math.floor(c.age); st.aged = a;
   if (c.age === undefined) { st.aged = undefined; return role && note(c, `你是${role}。`); }
@@ -852,12 +852,13 @@ function storyNext(c) {
   }
   // 会反转术式或者能再生的，抽一次特性
   if (!c.rt && ['daily', 'who', 'ev', 'month'].includes(st.ph) && rctLv(c)) return { key: 'rt', title: `${rctName(c)}的特性`, btn: '抽特性', ms: .9, ask: '', list: RT.filter(t => t.id !== 'brain' || c.art).map(t => ({ ...t, n: byKind(c, t) })), put: o => { c.rt = o.id; note(c, `你的${rctName(c)}有了自己的特性，${o.n}。${o.d}`, 'up'); } };
-  while (st.wreck?.length && !['act', 'bout', 'fate', 'over', 'cicada'].includes(st.ph)) { const s = wreckStep(c); if (s) return s; }
+  while (st.wreck?.length && !['act', 'bout', 'fate', 'over', 'cicada', 'way', 'bet'].includes(st.ph)) { const s = wreckStep(c); if (s) return s; }
   const own = pathStep(c); if (own) return own;
   const n = here(c), f = st.fight;
   switch (st.ph) {
     case 'turn': return { key: 'turn', card: 1, title: '', ask: '', btn: st.woke ? '睁开眼睛' : st.i < 0 ? '开始剧情' : st.rd ? '往下走' : '下个节点', list: [{ id: 'go', n: '', w: 1, t: 5 }], put: () => { remember(c); enter(c); } };
     case 'cicada': return cicadaStep(c);
+    case 'way': case 'bet': return betStep(c);
     case 'haggle': return { key: 'ev', title: '讨价还价', btn: '谈得怎么样', ms: .85, ask: '你提了三个条件，他正在考虑。', list: [
       { ...pactList(c).find(o => o.id === 'deal'), n: '谈成了', w: 52, t: 10 }, { ...pactList(c).find(o => o.id === 'sign'), n: '各退一步', w: 28, t: 6 }, { id: 'pass', n: '谈崩了', w: 20, t: 2, d: '他听完你的第三个条件，把契约折起来塞回袖子里，说还有别人排着队，转身就走了。' }], put: o => pact(c, o) };
     case 'look': return { key: 'ev', title: '他看不看得上你', btn: '他怎么说', ms: .85, ask: '', list: [{ ...pactList(c).find(o => o.id === 'sign'), n: '他收下了你', w: 45, t: 10 }, { id: 'pass', n: '他没看上你', w: 55, t: 3, d: '他看了你两眼，摇摇头走了。' }], put: o => pact(c, o) };

@@ -4,7 +4,7 @@
 const FEATS = [];
 // 打架时候的事，打完一场记一笔。w 是输赢
 function didFight(c, f, w) {
-  if (!f || f.kill === 0) return; const D = c.st.did ||= {}, big = c.st.ev?.big && !c.st.sim; if ((f.sparkN || 0) > (D.spark || 0)) D.spark = f.sparkN; if (w <= 0) return;
+  if (!f || f.kill === 0) return; if (!f.bet) c.st.hands9 = (c.st.hands9 || 0) + 1; else return; const D = c.st.did ||= {}, big = c.st.ev?.big && !c.st.sim; if ((f.sparkN || 0) > (D.spark || 0)) D.spark = f.sparkN; if (w <= 0) return;
   if (big && !f.bled) D.clean = 1; if (f.hp / f.hpM < .1) D.last = 1; if (f.opened) D.den = 1; if ((f.rew || 0) > 2) D.rew = 1;
   if (Math.max(...f.foes.map(u => FOE[u.id] ? foeGrade(u.id) : 0)) - c.grade > 1) D.up = 1;
 }

@@ -2626,8 +2626,10 @@ function startFight(c, id) {
   const wall = f.foes.find(u => u.wall), wheel = f.foes.find(u => u.learn && !u.off);
   if (wall) note(c, `${wall.nm}的无下限一直撑着，等他术式熔断，不然只有领域和专门破术式的招碰得到他。`); if (wheel) note(c, '魔虚罗会适应。式神用同一类招打它，第二下只剩四成，第三下起就打不动了，分身也算。' + (c.kind.id === 'curse' ? '它的退魔之剑专克咒灵，砍中你要转一次盘。' : ''));
   if (f.two) note(c, f.ten ? '宿傩头上悬着法阵，挨过的招再打就没那么疼。魔虚罗活着的话，他换回原身以后还能接着用十种影法术。' + (c.kind.id === 'curse' ? '退魔之剑专克咒灵，砍中你要转一次盘。' : '') : '魔虚罗已经被五条悟的茈打碎了，别的式神他还叫得出来。他还会换回原身再打一场。');
-  st.ph = 'act'; const K = kit(c), log = []; K.dice = luckOf(c); K.spin = 1; const w = flow(K, f, log); tellLog(c, K, log); if (w === 2) st.ph = 'bout'; else if (w) settleFight(c, w);
+  // 下棋还是转盘，先问一句；一直用转盘的人直接转
+  if (betAsks(c)) { if (c.way === 2) betOn(c); else st.ph = 'way'; } else fightOn(c);
 }
+function fightOn(c) { const st = c.st, f = st.fight; st.ph = 'act'; const K = kit(c), log = []; K.dice = luckOf(c); K.spin = 1; const w = flow(K, f, log); tellLog(c, K, log); if (w === 2) st.ph = 'bout'; else if (w) settleFight(c, w); }
 const FAV = { rush: 'fight', throw: 'fight', punch: 'out', bite: 'body', fist: 'body', flash: 'out', flashg: 'out', mend: 'ctl', out: 'ctl', aid: 'ctl', domain: 'ctl', open: 'ctl' };
 function doMove(c, key) {
   const [id, at, ritual, spots] = key.split('@'), f = c.st.fight; f.log = [];

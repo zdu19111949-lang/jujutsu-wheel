@@ -47,6 +47,9 @@ for f in order:
     for n in sorted(leaks(s)):
         for g in seen.get(n,[]):
             if g!=f and re.search(r'^(?:async )?function\*? +'+re.escape(n)+r'\b',open(b+g).read(),re.M): bad+=1; print(n,f,'里的会盖掉',g,'里的，改名')
+# 没有包在大括号里的文件，同名就是真的撞了，后下的那个把先下的盖掉
+own={f for f in order if re.search(r'^\{$',open(b+f).read(),re.M)}
 for n,l in seen.items():
-    if len(l)>1: print(n,l,'各管各的，不要紧')
+    if len([f for f in l if f not in own])>1: bad+=1; print(n,l,'真的撞了，改名')
+    elif len(l)>1: print(n,l,'各管各的，不要紧')
 print('会互相盖掉的',bad,'个')

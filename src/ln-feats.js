@@ -79,6 +79,12 @@
     { id: 'o_rod', n: '练好了再来', d: '鹿紫云一把那张纸撕了，死在了自己的年代', ok: done('ed_kashi.tear') },
     { id: 'o_jar', n: '敲玻璃的声音', d: '从寺里抱走了第一个瓶子，隔了一百多年，他从瓶子里出来跟你做了一家人', ok: (W, R) => R.past.includes('me_jars.one') && !!(R.seen.me_m_out || R.seen.me_m_out2) },
     { id: 'o_nine', n: '九兄弟', d: '那个女人没走进寺里，她的孩子一个都没进瓶子', ok: done('me_door.out') },
+    /* 练到了哪一步。这几个换来的是开局的底子，写在 engine.js 的 PLUS_ONE 和 PLUS_ANY */
+    { id: 'g1', n: '跟他们一般高', d: '活着打完，评级到了超特+1，五条悟和两面宿傩也就站在这里', ok: (W, R, c, E) => c.grade > 12 && good(E) },
+    { id: 'g3', n: '低头找人说话', d: '活着打完，评级到了超特+3', ok: (W, R, c, E) => c.grade > 14 && good(E) },
+    { id: 'g5', n: '天花板得重新装', d: '活着打完，评级到了超特+5', ok: (W, R, c, E) => c.grade > 16 && good(E) },
+    { id: 'g7', n: '山顶上风大', d: '活着打完，评级到了超特+7', ok: (W, R, c, E) => c.grade > 18 && good(E) },
+    ...[['m_body', 'body', '蚊子咬的', '体质'], ['m_out', 'out', '轻轻一下', '咒强'], ['m_ctl', 'ctl', '穿针', '咒操'], ['m_cap', 'cap', '还没用完', '咒总量'], ['m_eff', 'eff', '省着花', '咒效'], ['m_fight', 'fight', '还没看清', '体术']].map(([id, k, n, t]) => ({ id, n, d: `打完的时候，${t}练到了超特+5`, ok: (W, R, c, E) => !!E && c.stats[k] > 16 })),
     /* 正常才有 */
     easy({ id: 'n_end', n: '雪停了', d: '正常，活着走出新宿决战', ok: (W, R, c, E) => R.w.done && good(E) }),
     easy({ id: 'n_none', n: '落子无悔', d: '正常，一次都没倒回，也没读过档，活着走出了新宿决战', ok: (W, R, c, E) => R.w.done && !c.st.backs && good(E) }),
@@ -98,5 +104,11 @@
     hard({ id: 'h_folk', n: '社长来了', d: '困难，没有术式的普通人，活着走出了新宿决战', ok: (W, R, c, E) => c.kind?.id === 'human' && good(E) }),
     hard({ id: 'h_eve', n: '死得很有排场', d: '困难，那天新宿谁都没来', ok: done('xm_none.late', 'xm_none.call') }),
     hard({ id: 'h_fist', n: '一下都没打着', d: '困难，一架都没输过，走到了新宿决战以后', ok: (W, R, c, E) => !c.st.loss && c.st.wins > 2 && good(E) }),
+    /* 困难里藏着的。没拿到的时候只给一句提示，换来的是行李，写在 engine.js 的 BOONS 里带 bag 的那几样 */
+    hard({ id: 'x_card', hid: '一整局下来，没有一个人听说过你。', n: '您哪位', d: '困难，名气一点都没有，活着走出了新宿决战', ok: (W, R, c, E) => W.fame < 1 && good(E) }),
+    hard({ id: 'x_blade', hid: '身上什么术式都没有的人，也赢过他一回。', n: '空手来的', d: '困难，没有术式的普通人，打赢了宿傩，活着走了出来', ok: (W, R, c, E) => c.kind?.id === 'human' && !c.art && ['book', 'head', 'hold', 'yback', 'mback'].some(k => R.past.includes('xm_sukuna.' + k)) && good(E) }),
+    hard({ id: 'x_photo', hid: '到最后那天，他们两个还在一块儿。', n: '还是两罐', d: '困难，五条悟和夏油杰都好好地走到了最后，谁都没有离开高专', ok: (W, R, c, E) => W.gojo === 'live' && W.geto === 'stay' && good(E) }),
+    hard({ id: 'x_box', hid: '从大佛还没开眼的时候一直走到新宿，一架都没有输。', n: '活得够久了', d: '困难，从奈良一年一年活到了新宿决战以后，一架都没有输过', ok: (W, R, c, E) => W.via === 'live' && W.old === 'nara' && !c.st.loss && good(E) }),
+    hard({ id: 'x_coin', hid: '一颗棋子都没有动过，全交给了转盘。', n: '全靠手气', d: '困难，赢了八架，每一架都是转盘定的，活着走出了新宿决战', ok: (W, R, c, E) => !c.st.hands9 && c.st.wins > 7 && good(E) }),
   );
 }
