@@ -2836,8 +2836,8 @@ function pickLevel(l) {
   for (const x of $('start-lv').children) x.setAttribute('aria-pressed', x.dataset.lv === String(l));
   const L = run ? [[S.on ? LEVELS[+isHard(c)].n : LEVELS[S.hard]?.n, whereAt(c, now.step)].filter(Boolean).join('　'), S.on ? lastLine(c) : ''] : [o.k, o.off ? '' : !on ? nextGift(l) : S.on ? '现在这一局会留在存档里，随时能接着打。' : now.step ? '抽到一半的这个角色不会留下来。' : '现在这个角色会留在存档里。'];
   b.innerHTML = `<b>${run ? '继续游戏' : o.off ? '还没做好' : on ? '新开一局' : '开始游戏'}<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M1 1V23L19 13.5Q20 12 19 10.5Z" fill="currentColor"/></svg></b>${L.filter(Boolean).map((t, i) => `<small class="${run && L[1] ? i ? 'hook' : 'dim' : i ? 'dim' : ''}">${esc(t)}</small>`).join('')}`;
-  // 换了一档，卡片上的字从右边一行一行滑进来
-  if (was !== l && $('start').open && !matchMedia('(prefers-reduced-motion:reduce)').matches) [...b.children].forEach((x, i) => x.animate?.([{ opacity: 0, transform: 'translateX(22px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: i * 45, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'backwards' }));
+  // 点着换的时候，卡片上的字从右边一行一行滑进来；用手拨的时候换得快，就直接换
+  if (was !== l && $('start').open && !Gate.moving && !matchMedia('(prefers-reduced-motion:reduce)').matches) [...b.children].forEach((x, i) => x.animate?.([{ opacity: 0, transform: 'translateX(12px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: i * 45, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'backwards' }));
   b.setAttribute('aria-disabled', !run && !!o.off); Gate.face(run ? S.on ? +isHard(c) : S.hard || 0 : l);
 }
 // stay：从别的页面退回来，刚才挑的那一档还留着
@@ -2845,7 +2845,7 @@ function ready(stay) {
   const box = $('start'), b = $('start-go'), on = pending(), n = openRuns().length;
   Gate.gold = BOONS.filter(b => b.bag).every(b => featList()[b.f]); Gate.wake(); box.classList.remove('load'); box.classList.toggle('going', on);
   b.disabled = false; b.onclick = () => { if (Gate.busy) return; if (LV === 'go') return Gate.dive(() => box.close()); if (!LEVELS[LV].off) newRun(LV); };
-  $('start-make').disabled = false; $('start-make').onclick = () => Gate.busy || (Gate.calm(), makeOpen());
+  $('start-make').disabled = false; $('start-make').onclick = () => Gate.busy || makeOpen();
   for (const id of ['start-save', 'start-past']) $(id).disabled = false; $('start-save').querySelector('i').textContent = n || '';
   pickLevel(stay === true && (LV !== 'go' || on) ? LV : on ? 'go' : S.hard || 0); street();
 }
@@ -2966,7 +2966,7 @@ const PATCH_NOTES = [
   const mine = () => (now?.c?.tier === undefined && !S.on ? S.wish : '') || nextWish.get();
   const badge = () => { const a = artById(mine()); $('start-wish').textContent = a ? a.n : ''; box.style.setProperty('--iris', a ? shade(a.id) : '#5CEBFF');
     // 挑好的术式一直在大眼睛里，光也是它的颜色
-    if (a) { box.style.setProperty('--gem', Gems.glow(a.id)); six.innerHTML = Gems.iris(a.id); box.classList.add('awake'); } else { box.style.removeProperty('--gem'); six.innerHTML = Gems.six(); } };
+    if (a) { box.style.setProperty('--gem', Gems.glow(a.id)); six.innerHTML = Gems.iris(a.id); box.classList.add('awake'); } else { box.style.removeProperty('--gem'); six.innerHTML = Gems.six(); } Gate.stir?.(); };
   const early = () => !S.on && now?.c?.tier === undefined;
   const untouched = () => !S.on && !S.base && !S.picks.length && !S.boon;
   function list() {
@@ -2990,7 +2990,7 @@ const PATCH_NOTES = [
   const openWish = () => { want = mine(); list(); if (!still.matches) { const b = $('wish-b'); b.classList.add('in'); setTimeout(() => b.classList.remove('in'), 900); winks ||= setInterval(wink, 700); } const w = $('wish'); w.showModal(); w.scrollTop = 0; if (!still.matches) { const r = hit.getBoundingClientRect(), x = r.left + r.width / 2 - w.getBoundingClientRect().left, y = r.top + r.height / 2; w.animate([{ clipPath: `circle(0 at ${x}px ${y}px)` }, { clipPath: `circle(150% at ${x}px ${y}px)` }], { duration: 520, easing: 'cubic-bezier(.3,0,.2,1)' }); } };
   // 闭眼，表盘倒着转起来，四周的光全被吸进去，猛地睁开，最后钻进瞳孔里
   function openEye() {
-    Gate.calm(); busyEye = true; box.dataset.tap = ''; if (still.matches) { box.classList.add('awake'); busyEye = false; return openWish(); }
+    busyEye = true; box.dataset.tap = ''; if (still.matches) { box.classList.add('awake'); Gate.stir(); busyEye = false; return openWish(); }
     const T = 2900, g = cv.getContext('2d'), k = Math.min(1.5, devicePixelRatio || 1), W = box.clientWidth, H = box.clientHeight, o = box.getBoundingClientRect(), r = hit.getBoundingClientRect(), X = r.left - o.left + r.width / 2, Y = r.top - o.top + r.height / 2, R = r.width / 2, M = Math.hypot(W, H), TAU = Math.PI * 2;
     cv.width = W * k; cv.height = H * k; cv.hidden = false;
     let s0 = 77; const rnd = () => (s0 = s0 * 16807 % 2147483647) / 2147483647, sg = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a))), out = q => 1 - (1 - q) ** 3, at = (l, a) => [X + Math.cos(a) * l, Y + Math.sin(a) * l];
@@ -3003,7 +3003,7 @@ const PATCH_NOTES = [
     const t0 = performance.now(); let opened = false;
     const tick = t => {
       const p = Math.min(1, (t - t0) / T); if (!box.open) { [lidA, spinA, camA, ...lampA].forEach(a => a.cancel()); cv.hidden = true; busyEye = false; return; }
-      if (p >= OPEN && !opened) { opened = true; box.classList.add('awake'); }
+      if (p >= OPEN && !opened) { opened = true; box.classList.add('awake'); Gate.stir(); }
       g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
       const dark = p < OPEN ? .82 * sg(p, .02, .2) : 0; if (dark) { g.globalAlpha = dark; g.fillStyle = '#04040C'; g.beginPath(); g.rect(0, 0, W, H); g.arc(X, Y, R * 1.9, 0, TAU, true); g.fill(); g.globalAlpha = 1; }
       if (p > .12 && p < OPEN) { const q = sg(p, .12, OPEN); for (const [a, d, v, c] of LINES) { const u = (q * q * 5 * v + d) % 1, l = R * 1.1 + (M * .72) * (1 - u) ** 1.5, len = (18 + 120 * q) * (.4 + u), a1 = a + u * .7, w = (1 + 4.5 * u) * (.4 + q); g.globalAlpha = Math.min(1, u * 5) * q ** .5; poly([at(l + len, a1 - .06), at(l, a1 + w / l), at(l - 6, a1), at(l, a1 - w / l)], c < .16 ? '#FF3B30' : c < .55 ? '#5CEBFF' : '#F6F2E6'); } g.globalAlpha = 1; }
