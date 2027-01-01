@@ -404,7 +404,7 @@ function planList(c) {
     ...pupilPlans(c),
     lazy({ id: 'job', n: '出任务', t: 7, via: 'job', ev: e, go: { A: old ? '接一件差事' : '出任务', B: '接一单活', K: '出去觅食', C: '去闹鬼的地方看看' }[k] }, () => ''),
     sp && lazy({ id: 'spar', n: '切磋', t: 7, via: 'job', ev: se, go: `找${WHO[sp.w].n}切磋` }, () => ''),
-    nextShiki(c) && lazy({ id: 'tame', n: '调伏' + nextShiki(c).n, t: 12, via: 'job', ev: riteEv(c), go: '调伏' + nextShiki(c).n }, () => `十种式神里的第${CN[tamedOf(c).length + 1]}种，打赢了它就归你`),
+    c.st.rd && nextShiki(c) && lazy({ id: 'tame', n: '调伏' + nextShiki(c).n, t: 12, via: 'job', ev: riteEv(c), go: '调伏' + nextShiki(c).n }, () => `十种式神里的第${CN[tamedOf(c).length + 1]}种，打赢了它就归你`),
     canWake(c) && { id: 'wakey', n: '觉醒术式', t: 12, via: 'wakey', p: tryRate(c), go: '试着觉醒术式', h: `这次有${Math.round(tryRate(c) * 100)}%的机会，不成下次更高` },
     ...pathPlans(c),
     P.length && { id: 'phys', n: '练身体', t: 7, via: 'drill', go: k === 'K' ? '磨利爪牙' : '苦练拳脚', h: '体质或体术' },
@@ -444,7 +444,6 @@ function lifeList(c) {
   const l = some(c, [...dailyList(c), ...(K ? [] : [...DRILL.phys, ...(bodyOnly(c) ? [] : DRILL.ce)]).filter(e => canUp(c, gainOf(e))).map(e => ({ ...e, mark: markOf(e), t: 6, w: 4 * (c.st.seen[e.id] ? .3 : 1) }))], 8), W = sum(l.map(o => o.w));
   for (const o of pathPlans(c)) if (o.via !== 'ghost') l.push({ ...o, s: o.n.slice(0, 5), w: W * (o.via === 'rumor' ? .5 : o.via === 'molt' ? .6 : o.via === 'arc' ? .16 : .1), d: '' });
   if (canWake(c)) l.push({ id: 'wake', n: '觉醒术式', s: '觉醒', w: W * wakeRate(c), t: 12, via: 'wake', d: '' });
-  if (nextShiki(c)) l.push({ id: 'tame', n: '调伏' + nextShiki(c).n, w: W * .3, t: 11, via: 'job', ev: riteEv(c), d: '' });
   if (owns(c, 'smith')) l.push({ id: 'forge', n: '制作咒具', w: W * .2, t: 9, via: 'forge', d: '' });
   if (canSew(c) && ((c.dolls?.length || 0) < DOLL_MAX || wrecks(c).length)) l.push({ id: 'sew', n: '制作咒骸', w: W * .12, t: 8, via: 'sew', d: '' });
   for (const o of jarPlans(c)) l.push({ ...o, s: o.id === 'haul' ? '收咒灵' : o.n.slice(2, 7), w: W * (o.id === 'haul' ? .2 : .14), d: '' });
@@ -627,6 +626,7 @@ function turn(c) {
   // 刚调伏完一只，还有力气的话接着来
   if (st.ev?.rite && st.won && nextShiki(c)) { st.then = 'rite'; st.ev = null; st.fight = null; st.ph = 'more'; return; }
   if (st.prizeG) { const g = st.prizeG; st.prizeG = 0; st.resume = '@'; st.fight = null; return found(c, g); }
+  if (st.ev?.rite) return riteOver(c);
   if (st.ev?.job) return spent(c);
   if (st.ev?.then && st.won) { st.then = st.ev.then; st.ev = null; st.fight = null; st.ph = 'more'; return; }
   st.fight = null; if (st.ph === 'over') return; if (nightOn(c)) return nightTurn(c); afterCamp(c);
@@ -860,6 +860,7 @@ function storyNext(c) {
   // 会反转术式或者能再生的，抽一次特性
   if (!c.rt && ['daily', 'who', 'ev', 'month'].includes(st.ph) && rctLv(c)) return { key: 'rt', title: `${rctName(c)}的特性`, btn: '抽特性', ms: .9, ask: '', list: RT.filter(t => t.id !== 'brain' || c.art).map(t => ({ ...t, n: byKind(c, t) })), put: o => { c.rt = o.id; note(c, `你的${rctName(c)}有了自己的特性，${o.n}。${o.d}`, 'up'); } };
   while (st.wreck?.length && !['act', 'bout', 'fate', 'over', 'cicada', 'way', 'bet'].includes(st.ph)) { const s = wreckStep(c); if (s) return s; }
+  if (riteDue(c)) return riteAsk(c);
   const own = pathStep(c); if (own) return own;
   const n = here(c), f = st.fight;
   switch (st.ph) {
@@ -1024,7 +1025,7 @@ function storyNext(c) {
     case 'bout': return { key: 'bout', ...(f.ask.k === 'qi' ? { fix: 1 } : {}), title: f.ask.k === 'qi' ? f.ask.t : { bane: '退魔之剑', maul: '魔虚罗先朝你来了' }[f.ask.k] || '领域对抗', btn: '转盘', ms: .55, ask: boutAsk(c), list: boutList(c), put: o => goOn(c, o.id) };
     case 'more': {
       const rite = st.then === 'rite', e = rite ? { ...riteEv(c), go: '接着调伏' + nextShiki(c).n, ask: `还有力气的话，可以接着去调伏${nextShiki(c).n}。`, no: '你把式神收回影子里，回去睡了一觉。' } : THEN[st.then].brain ? brainEv(c, THEN[st.then]) : THEN[st.then], stop = { id: 'stop', n: rite ? '今天就到这里' : e.stop || '见好就收', w: 30, t: 5, go: rite ? '今天就到这里' : e.stop || '见好就收', h: rite || e.stop ? '' : '这一战已经够写进历史了' };
-      return { key: 'ev', head: e.n, title: e.n, btn: '接着打吗', ms: .6, ask: rite || e.brain ? '' : '还有一个人在等着你。', askPick: bareKen(c, e.ask), list: [{ ...e, w: 70 }, stop], pick: [lazy({ ...e, go: e.go }, () => hint(c, e)), stop], put: o => { st.then = ''; if (o.id === 'stop') { note(c, e.no); st.ev = null; return rite ? spent(c) : turn(c); } if (rite) st.spot = 'same'; doEvent(c, o); } };
+      return { key: 'ev', head: e.n, title: e.n, btn: rite ? '还调不调伏' : '接着打吗', ms: .6, ...(rite ? { tens: 1 } : {}), ask: rite || e.brain ? '' : '还有一个人在等着你。', askPick: bareKen(c, e.ask), list: [{ ...e, w: 70 }, stop], pick: [lazy({ ...e, go: e.go }, () => hint(c, e)), stop], put: o => { st.then = ''; if (o.id === 'stop') { note(c, e.no); st.ev = null; return rite ? riteOver(c) : turn(c); } if (rite) st.spot = 'same'; doEvent(c, o); } };
     }
     case 'fate': return { key: 'fate', title: '落败之后', btn: '落败之后', ms: .85, ask: ['', '对手没有赶尽杀绝的意思。', '对手没打算留活口。', '在这种对手面前，活下来就是本事。'][f.kill], list: fateList(c), put: o => fate(c, o) };
     case 'grow': return { key: 'grow', title: '战后有没有提升', btn: '战后提升', ms: .8, ask: '', list: growList(c), put: o => {

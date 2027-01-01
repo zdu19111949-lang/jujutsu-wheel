@@ -23,6 +23,7 @@ web.js 1
 night.js 2
 drunk.js 2
 meanwhile.js 2
+tame.js 2
 cicada.js 2
 cores.js 2
 vows.js 2
