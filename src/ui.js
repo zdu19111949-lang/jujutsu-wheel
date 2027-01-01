@@ -2227,7 +2227,7 @@ function line(c) {
     if (drawn[i] === key) return; drawn[i] = key;
     let li = box.children[i]; if (!li) { li = document.createElement('li'); box.append(li); }
     li.hidden = !ch && !!st.end;
-    if (!ch) { li.style.removeProperty('--c'); li.innerHTML = `<div class="wait"><b${chapName(c, id) === n.n ? '' : ' class="alt"'}>${esc(chapName(c, id))}</b><small>${esc(n.date)}</small></div>`; return; }
+    if (!ch) { li.style.removeProperty('--c'); li.innerHTML = `<div class="wait"><b${chapName(c, id) === n.n && !n.swap ? '' : ' class="alt"'}>${esc(chapName(c, id))}</b><small>${esc(n.date)}</small></div>`; return; }
     li.style.setProperty('--c', ch.flag ? FILL[12] : ch.win === 1 ? BONE : ch.win === 0 ? FILL[10] : '#6D7288');
     li.innerHTML = `<details${i === st.ch.length - 1 && phase !== 'end' ? ' open' : ''}><summary><b${ch.alt ? ' class="alt"' : ''}>${esc(ch.n)}</b><small>${esc(ch.date)}${ch.win === 1 ? '，胜' : ch.win === 0 ? '，负' : ''}</small></summary><div class="tale">${ch.p.map(p => `<p class="${p.k}">${esc(p.t)}</p>`).join('')}</div></details>`;
   });

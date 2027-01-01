@@ -137,11 +137,12 @@ const sceneRoute=$('sceneRoute');
 for(const era of ERAS)sceneRoute.add(new Option(era.n,era.id));
 function drawSceneBook(){
   const route=sceneRoute.value;
-  const ids=route?pathOf(route):Object.keys(NODES).filter(id=>id!=='november');
+  const ids=route?pathOf(route):Object.keys(NODES).filter(id=>!NODES[id].swap);
   if(ids.includes('culling'))ids.splice(ids.indexOf('culling')+1,0,'november');
+  if(ids.includes('parade'))ids.splice(ids.indexOf('parade')+1,0,'eve17');
   $('sceneCards').innerHTML=ids.map(id=>{
     const node=NODES[id],name=sceneNames[id]||'沿用高专的电线杆和五重塔';
-    return '<article><div aria-hidden="true" style="background:linear-gradient('+node.sky[0]+','+node.sky[1]+')">'+Town.html(id)+'</div><b>'+(id==='november'?'<em>回游未发生</em>':'')+node.n+'</b><small>'+node.date+'<br>'+name+'</small></article>';
+    return '<article><div aria-hidden="true" style="background:linear-gradient('+node.sky[0]+','+node.sky[1]+')">'+Town.html(id)+'</div><b>'+(id==='november'?'<em>回游未发生</em>':id==='eve17'?'<em>百鬼夜行未发生</em>':'')+node.n+'</b><small>'+node.date+'<br>'+name+'</small></article>';
   }).join('');
 }
 $('sceneBook').ontoggle=()=>{if($('sceneBook').open)drawSceneBook()};

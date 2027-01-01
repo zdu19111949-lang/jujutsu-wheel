@@ -73,10 +73,10 @@ function planEnter(c, id) {
     const P = F.plan, i = P.at.indexOf(id); if (i < 0 || F.id in M || noBrain(c) && /^geto_|^riko_h|^you_h/.test(F.id) || P.if && !P.if(c)) continue;
     const r = k => hash([c.st.seed, F.id, k].join()) % 1000 / 1000; if (P.p !== undefined && !(F.id + '?' in M)) M[F.id + '?'] = r('p') < P.p ? 1 : 0; if (M[F.id + '?'] === 0) continue;
     const left = P.at.slice(i).filter(x => c.st.path.indexOf(x) >= c.st.i).length; if (left > 1 && r(id) > 1 / left) continue; M[F.id] = id;
-    if (F.s.includes(c.st.side)) note(c, P.why, 'web');
+    if (F.s.includes(c.st.side)) note(c, sayOf(c, P.why), 'web');
   }
 }
 // 站在另一边的时候看不见这些事，它们照样出结果：多半办成了
 function planLeft(c, id) { const st = c.st; for (const F of PLANS) if (st.mind?.[F.id] === id && !st.life?.[F.id]) (st.life ||= {})[F.id] = hash([st.seed, F.id].join()) % 100 < 70 ? 'no' : 'ok'; }
 // 羂索手里有没有他要的身体。一具都没有拿到，他就退出去了
-const kenGot = c => ['geto_h', 'geto_h2', 'riko_h'].some(k => c.st.life?.[k] === 'no');
+const kenGot = c => ['geto_h', 'geto_h2', 'geto_f', 'riko_h'].some(k => c.st.life?.[k] === 'no');

@@ -222,7 +222,7 @@ function castOf(c) {
   if (c.st.calm && orderOf(id) >= MODERN.indexOf('train')) for (const q of { A: ['yuki'], C: ['yuji', 'ijichi'] }[c.st.side] || []) if (!own.includes(q)) own.push(q);
   for (const F of LIVES) if (F.back && F.who && lifeOk(c, F.id) && WHEN[id] >= WHEN[F.back] && !n.old === !NODES[F.back].old && !n.ship === !NODES[F.back].ship) for (const q of [F.who, ...(F.with || [])]) if (!own.includes(q)) own.push(q);
   if (webOn(c) && c.st.side !== 'B') for (const F of LIVES) { const b = BACK[F.flag]; if (b && simmed(c, F.id) && lifeOk(c, F.id) && orderOf(id) >= MODERN.indexOf(b[1]) && !own.includes(b[0])) own.push(b[0]); }
-  if (owns(c, 'golem') && c.st.side !== 'B' && !own.includes('yaga') && (['plasma', 'geto', 'yuta', 'parade', 'finger', 'mahito', 'event', 'bridge', 'shibuya'].includes(id) || lifeOk(c, 'yaga') && ['culling', 'november', 'train', 'shinjuku'].includes(id))) own.push('yaga');
+  if (owns(c, 'golem') && c.st.side !== 'B' && !own.includes('yaga') && (['plasma', 'geto', 'yuta', 'parade', 'eve17', 'finger', 'mahito', 'event', 'bridge', 'shibuya'].includes(id) || lifeOk(c, 'yaga') && ['culling', 'november', 'train', 'shinjuku'].includes(id))) own.push('yaga');
   for (const q of Object.keys(c.st.rel)) if (/^ghost/.test(q) && WHO[q] || isPupil(q)) own.push(q);
   for (const [q, old] of Object.entries(c.st.follow || {})) if (good(c, q) && !!n.old === !!old && !buried(c, q) && !own.includes(q)) own.push(q);
   return own.filter(q => !aloof(c, q) && !unwoken(c, q) && !(q === 'geto' && c.st.side === 'B' && flagged(c, 'geto')) && !(c.st.life && (lostNow(c, q) || goneOld(c, q))));
@@ -241,6 +241,7 @@ const CLASS = {
   yuta: { 15: ['一', 'maki toge panda yuta'], 16: ['一', 'maki toge panda yuta'], 17: ['二', 'hakari kirara'], 18: ['三', ''] }, parade: { 15: ['一', 'maki toge panda yuta'], 16: ['一', 'maki toge panda yuta'], 17: ['二', 'hakari kirara'], 18: ['三', ''] },
   2018: { 15: ['一', 'yuji megumi nobara'], 16: ['二', 'maki toge panda'], 17: ['二', 'maki toge panda'], 18: ['三', 'hakari kirara'] },
 };
+CLASS.eve17 = CLASS.parade;
 // 传家宝：一开局手里就有一件一级咒具
 const gotHeir = c => { if (blessed(c, 'heir') && !c.gear?.length) rollGear(c, 4); if (blessed(c, 'b_blade')) c.gear = [...(c.gear || []), { n: '释魂刀', g: 5, k: 'blade', m: 1, b: 1, s: 0, q: ['soul'] }]; };
 function firstLine(c, id, n) {
@@ -375,7 +376,7 @@ function studyBase(c) {
 // 能陪你切磋的人：交情好、眼下就在附近，挑他这个年份的样子
 const FORM = {
   gojo: n => ['birth', 'plasma'].includes(n) ? 'gojo06' : 'gojo', geto: n => ({ plasma: 'geto06', geto: 'geto07' })[n] || 'geto17', nanami: n => ['plasma', 'geto'].includes(n) ? 'nanamiY' : 'nanami',
-  maki: (n, c) => ['yuta', 'parade'].includes(n) ? 'maki17' : ['culling', 'train', 'shinjuku'].includes(n) && !(c && lifeOk(c, 'mai')) ? 'makiZ' : 'maki18', yuta: n => n === 'yuta' ? 'yuta17' : 'yuta',
+  maki: (n, c) => ['yuta', 'parade', 'eve17'].includes(n) ? 'maki17' : ['culling', 'train', 'shinjuku'].includes(n) && !(c && lifeOk(c, 'mai')) ? 'makiZ' : 'maki18', yuta: n => n === 'yuta' ? 'yuta17' : 'yuta',
   yuji: n => ['finger', 'mahito'].includes(n) ? 'yujiA' : ['train', 'shinjuku'].includes(n) ? 'yujiC' : 'yujiB', megumi: n => ['finger', 'mahito'].includes(n) ? 'megumi' : 'megumiB', nobara: n => ['finger', 'mahito'].includes(n) ? 'nobara' : 'nobaraA',
   mahito: n => n === 'shibuya' ? 'mahitoB' : 'mahitoA', kenjaku: () => null, sukuna: () => null, hakari: () => null,
 };
@@ -775,7 +776,7 @@ const YEAR = { nara2: 752, heian3: 1000, sengoku2: 1582, edo2: 1612, edo3: 1625,
 const restOf = c => c.st.rest && c.st.rest.at === c.st.i ? c.st.rest.y : 0;
 const yearOf = c => { for (let i = c.st.i; i >= 0; i--) if (YEAR[c.st.path[i]]) return YEAR[c.st.path[i]] + restOf(c); return 2086 + restOf(c); };
 // 每个节点具体是哪一年，用来算年纪。羂索的契约写的是许多年以后，算多过了十二年
-const WHEN = { nara1: 737, nara2: 752, heian1: 994, heian2: 997, heian3: 1000, sengoku1: 1571.7, sengoku2: 1582.5, edo1: 1605, edo2: 1612, edo3: 1625, meiji1: 1870, meiji2: 1890, birth: 1989.93, y90: 1991.3, y00: 2000.1, plasma: 2006.5, geto: 2007.7, y08: 2008.3, yuta: 2017.3, parade: 2017.98, finger: 2018.45, november: 2018.87, mahito: 2018.7, event: 2018.72, bridge: 2018.8, shibuya: 2018.83, culling: 2018.87, train: 2018.93, shinjuku: 2018.98, modulo1: 2086.3, modulo2: 2086.55, modulo3: 2086.8 };
+const WHEN = { nara1: 737, nara2: 752, heian1: 994, heian2: 997, heian3: 1000, sengoku1: 1571.7, sengoku2: 1582.5, edo1: 1605, edo2: 1612, edo3: 1625, meiji1: 1870, meiji2: 1890, birth: 1989.93, y90: 1991.3, y00: 2000.1, plasma: 2006.5, geto: 2007.7, y08: 2008.3, yuta: 2017.3, parade: 2017.98, eve17: 2017.98, finger: 2018.45, november: 2018.87, mahito: 2018.7, event: 2018.72, bridge: 2018.8, shibuya: 2018.83, culling: 2018.87, train: 2018.93, shinjuku: 2018.98, modulo1: 2086.3, modulo2: 2086.55, modulo3: 2086.8 };
 const whenOf = c => { if (c.st.rd?.day) return yearAt(c.st.rd.day); const p = c.st.path; for (let i = c.st.i, more = 0; i >= 0; i--) { if (WHEN[p[i]]) return WHEN[p[i]] + more + restOf(c); more = 12; } return WHEN[p[0]]; };
 const spanOf = c => { const p = c.st ? c.st.path : pathOf(c.era.id), L = p.filter(id => WHEN[id]); return Math.max(...L.map(id => WHEN[id])) - WHEN[L[0]] + (p.includes('pact') ? 12 : 0); };
 const laterEras = c => ERAS.filter(e => e.y > yearOf(c) + 1);
@@ -831,7 +832,7 @@ function jumpEra(c) {
   const seen = new Set(st.path.slice(0, st.i + 1)); st.path = [...st.path.slice(0, st.i + 1), ...pathOf(st.to).filter(id => id === 'pact' || !seen.has(id))]; st.ph = 'turn';
 }
 function storyNext(c) {
-  nameNow(c); chapStep(c); callGhosts(c); if (!c.shiki && hasArt(c, 'shadow')) c.shiki = ['k_dog']; if (!c.jar && hasJar(c) && c.grade) c.jar = jarSeed(c);
+  nameNow(c); eveSwap(c); chapStep(c); callGhosts(c); if (!c.shiki && hasArt(c, 'shadow')) c.shiki = ['k_dog']; if (!c.jar && hasJar(c) && c.grade) c.jar = jarSeed(c);
   // 身上每多一道刻印咒操加两级，还没给过的在这里补上
   const less = c.st.end ? 0 : (c.arts?.length || 0) - (c.arted || 0); if (less > 0) { c.arted = c.arts.length; if (!c.heaven && c.stats.ctl) { c.stats.ctl = Math.min(TIER.length - 1, c.stats.ctl + 2 * less); finish(c); } }
   const st = c.st;

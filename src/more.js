@@ -281,7 +281,8 @@ Object.assign(NODES.train.in, {
 // 羂索没有按原来的路拿到夏油杰的身体，他后来是怎么办的
 function kenSays(c, id) {
   const st = c.st; if (webOn(c) || noBrain(c)) return;
-  if (id === 'finger' && st.path.indexOf('parade') >= 0 && flagged(c, 'getobody') && !lifeOk(c, 'getoD')) note(c, '夏油杰的遗体已经烧成了灰，羂索等了十年的那具身体没有了。他换了一张谁都不认识的脸，去找漏瑚和真人合作，说他有办法封住五条悟。', 'web');
+  if (id === 'finger' && st.path.indexOf('parade') >= 0 && flagged(c, 'getobody') && !lifeOk(c, 'getoD') && !freeG(c)) note(c, '夏油杰的遗体已经烧成了灰，羂索等了十年的那具身体没有了。他换了一张谁都不认识的脸，去找漏瑚和真人合作，说他有办法封住五条悟。', 'web');
+  if (['event', 'bridge'].includes(id) && (lifeOk(c, 'geto_u') || lifeOk(c, 'geto_f')) && !st.seen.kenface) { st.seen.kenface = 1; note(c, '羂索没有拿到夏油杰的身体。他换了一张谁都不认识的脸，继续跟漏瑚和真人商量怎么封住五条悟。', 'web'); }
   if (id === 'shibuya' && st.life?.riko_h === 'no') note(c, '羂索已经换上了天内理子的身体。今晚他要拿这张脸，换五条悟愣住的那一下。', 'web');
   else if (id === 'shibuya' && !inGeto(c)) note(c, '羂索没有夏油杰的身体，拿不出能让五条悟愣住的东西，就打算用站台上的几千个普通人来换那一分钟。', 'web');
 }

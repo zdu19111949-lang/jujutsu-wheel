@@ -10,7 +10,7 @@ const unwoken = (c, id) => webOn(c) && netOut(c, id) || id === 'kenjaku' && noBr
 // 那一年还是小孩子的，叫不来帮忙
 const KID_AT = { birth: 'toji', y90: 'toji gojo', y00: 'gojo riko', y08: 'megumi tsumiki maki mai yuta toge yuji nobara' };
 const tiedUp = (c, id) => { const at = c.st.path[c.st.i]; return (KID_AT[at] || '').split(' ').includes(id) || at === 'shinjuku' ? ['gojo', 'sukuna', 'kashimo'].includes(id) : at === 'shibuya' && id === 'gojo' && !flagged(c, 'gojofree') && !lifeOk(c, 'gojo'); };
-const orderOf = id => MODERN.indexOf(id === 'november' ? 'culling' : id);
+const orderOf = id => MODERN.indexOf({ november: 'culling', eve17: 'parade' }[id] || id);
 // 羂索眼下用的是不是夏油杰的身体：要等圣诞夜过去，夏油杰又真的死在了那一晚
 const inGeto = c => webOn(c) && netRec(c, 'geto18')?.r === 'no' || !flagged(c, 'geto') && !flagged(c, 'getobody') && orderOf(c.st.path[c.st.i]) > MODERN.indexOf('parade');
 // 没有夏油杰的身体，他手上就没有咒灵，用的是上一具身体留下来的重力
@@ -52,7 +52,7 @@ Object.assign(PACK, { s16: { jogo: ['hanami'] }, y9: { maki17: ['panda', 'toge']
 
 // 死灭回游没有发生，十一月大家都在找剩下的手指
 NODES.november = {
-  date: '2018年11月', n: '最后五根手指', sky: ['#12263F', '#4C7FA8', '#CFE3F2'],
+  date: '2018年11月', n: '最后五根手指', swap: 1, sky: ['#12263F', '#4C7FA8', '#CFE3F2'],
   in: { A: '两面宿傩的手指还差五根没有找到，里梅在找，高专也在找。', B: '里梅摊开一张地图，上面圈了五个地方，说两面宿傩的手指还差这五根。', C: '涩谷塌了半个区，新闻里说是煤气爆炸。你住的城市里，最近半夜总有人在挖东西。' },
   cast: { A: ['yuji', 'megumi', 'maki', 'panda', 'toge', 'yuta', 'todo', 'gojo', 'yuki', 'ijichi', 'shoko', 'kusakabe', 'ino', 'miwa', 'momo', 'mai', 'kamoN', 'hakari', 'choso'], B: ['uraume', 'naoya'], C: ['yuji', 'ijichi', 'kusakabe'] },
   ev: [
@@ -96,6 +96,7 @@ function retold(c, id) {
   const st = c.st, s = st.side, B = noBrain(c), host = flagged(c, 'host') ? '你' : '虎杖悠仁';
   if (webOn(c)) { const t = netTold(c, id); if (t) return t; }
   if (id === 'pact') return pactSays(c);
+  if (id === 'eve17') return eveSays(c);
   if (id === 'yuta' && saveG(c) && s === 'B') return '高专收了一个背着特级过咒怨灵的学生，悬赏单第二天就挂了出来，价钱高得没有人敢信。';
   if (id === 'parade' && saveG(c)) return '夏油杰没有叛逃，这一年的圣诞夜却还是没能安静下来。盘星教剩下的人把多年囤积的咒灵一口气放进了新宿和京都。';
   if (id === 'november') return s === 'A' ? (st.brain === 'dead' ? '羂索已经死了，死灭回游没有发生。' : st.seen.won_sn26 ? '羂索没有收到真人的术式，死灭回游没有发生。' + (st.box ? '他丢下的狱门疆落在了高专手里，大家想了半个月办法，把五条悟放了出来。' : '') : '羂索没有等到他要的身体，死灭回游没有发生。') + NODES.november.in.A : '';
