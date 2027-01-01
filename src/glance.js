@@ -38,7 +38,7 @@ globalThis.Glance = (() => {
   // 长说明是逗号接起来的一串，范围、人数、行动点在别的地方有了就不再说一遍，招的种类和属性单拎出来做小牌子
   function facts(o) {
     const chips = [], rest = [];
-    // 分好段的说明：打中会怎样放前面，范围右边画着了就只留要先走几格，剩下的放后面
+    // 分好段的说明：打中会怎样放前面，范围右边画着了就不再说，剩下的放后面
     if (o.tips) {
       const [does, reach, mind] = o.tips.map(t => (t || '').split('。').filter(Boolean)), R = [...(o.pet != null ? reach : (reach || []).slice(1)), ...(mind || [])];
       for (const t of R) /^算(体|咒|混合)招$/.test(t) ? chips.push(t.slice(1)) : rest.push(t); return { chips, main: does.length ? does.join('。') + '。' : '', rest: rest.length ? rest.join('。') + '。' : '' };
@@ -61,18 +61,19 @@ globalThis.Glance = (() => {
   }
   // 范围小图照着眼下的棋盘画：淡的是够得着的格子，亮的是打得到的格子，够不着就用虚线画出本来会打到哪
   function chart(f, o, S) {
-    const me = o.pet != null ? f.pals[o.pet].cell : f.cell, kind = o.span?.[0], way = kind === 'pulse' ? [] : o.ap?.route || [], end = o.from ?? way.at(-1) ?? me, aim = aimAt(f), hid = aim?.veil;
+    const me = o.pet != null ? f.pals[o.pet].cell : f.cell, kind = o.span?.[0], end = o.from ?? me, aim = aimAt(f), hid = aim?.veil;
     let reach = [], hit = o.hits || o.zone || [], far = [], name = (o.range || '').replace(/^单点 (\d)格$/, '$1格内一个人').replace(/^单点 (\d)~(\d)格$/, '隔$1到$2格打一个').replace(/^近身$/, '贴着身打').replace(' · ', '，');
     if (o.span) {
-      if (kind !== 'pulse' && kind !== 'global') reach = battleTiles.filter(j => j !== end && inSpan(f, o.span, end, j));
-      if (!hit.length && kind === 'global') hit = battleTiles; if (!hit.length && aim && !hid) far = spanCells(f, o.span, end, aim.cell, { n: o.n }, aim, []); name ||= '全场';
+      if (kind !== 'global' && (kind !== 'pulse' || !hit.length)) reach = battleTiles.filter(j => j !== end && inSpan(f, o.span, end, j));
+      // 从自己身上打出去的招，够不着的时候只画够得着哪儿；落在他那边的，用虚线画出本来会打到哪
+      if (!hit.length && kind === 'global') hit = battleTiles; if (!hit.length && aim && !hid && !['pulse', 'ring', 'arc', 'fan', 'wave', 'ray', 'rush'].includes(kind)) far = spanCells(f, o.span, end, aim.cell, { n: o.n }, aim, []); name ||= '全场';
     } else if (o.cells) { hit = o.cells; name = '在这几格里选'; }
     else if (o.on === 'spawn') { reach = summonSlots(f); name = '选一格放下'; }
     else if (o.on === 'pal') { hit = f.pals.filter(p => p.hp > 0 && !p.off).map(p => p.cell); name = '对队友'; }
     else if (o.on === 'pack') { hit = packOf(f).map(i => f.pals[i].cell); name = '场上的式神'; }
     else if (o.ask === 'film') { reach = battleTiles.filter(j => j !== me); hit = []; name = '走到哪打到哪'; }
     else { hit = [me]; name = '对自己'; }
-    const H = new Set(hit), R = new Set(reach), F = new Set(far), at = i => [i % 6 * 20 + 10, Math.floor(i / 6) * 20 + 10], P = way.length > 1 ? way : o.line?.length ? [me, ...o.line] : end !== me ? [me, end] : [];
+    const H = new Set(hit), R = new Set(reach), F = new Set(far), at = i => [i % 6 * 20 + 10, Math.floor(i / 6) * 20 + 10], P = o.line?.length ? [me, ...o.line] : end !== me ? [me, end] : [];
     let g = battleTiles.map(i => { const [x, y] = at(i), wall = f.land?.[i] && lineAt(f, i); return `<rect x="${x - 9}" y="${y - 9}" width="18" height="18" fill="${wall ? '#4b4640' : H.has(i) ? '#3fd0b7' : R.has(i) ? '#24504c' : '#23212a'}"${H.has(i) ? ' stroke="#9dffec"' : F.has(i) ? ' stroke="#ff9a90" stroke-dasharray="3 2"' : ''}/>`; }).join('');
     if (P.length) g += `<polyline points="${P.map(i => at(i).join()).join(' ')}" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="1 3.4" stroke-linecap="round"/><circle cx="${at(end)[0]}" cy="${at(end)[1]}" r="6.5" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="3 2"/>`;
     for (const a of fieldUnits(f)) {

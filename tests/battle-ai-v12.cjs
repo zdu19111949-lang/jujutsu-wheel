@@ -103,12 +103,19 @@ test('式神独立走位，无法穿越占位',()=>{
  const before=stepsLeft(f,f);assert(!strideMap(f,f,2).has(14));
  doMove(c,'walk_p0_8');assert.equal(p.cell,8);assert.equal(stepsLeft(f,f),before);assert.equal(p.stepsUsed,1);
 });
-test('首次走满后仍可花一点移动，近战追击同价',()=>{
- const {c,f}=duel();c.stats.body=5;const before=f.ap;
+test('够不着就放不出来，走近了才行；走满以后还能花一点再走',()=>{
+ const {c,f,u}=duel();c.stats.body=5;const before=f.ap;
  doMove(c,'walk_me_14');assert.equal(f.ap,before);
- const K=kit(c),m=K.mine.find(o=>contactMove(o)&&!block(K,f,o)&&apInfo(K,f,o).cost<before);
- assert(m);const a=apInfo(K,f,m);assert.equal(a.moveFee,1);
- assert.equal(a.walk,1);doMove(c,m.id);assert.equal(f.ap,before-a.cost);assert.equal(walkAllowance(f,f),0);
+ const K=kit(c),m=K.mine.find(o=>contactMove(o)&&apInfo(K,f,o).cost<before-1);
+ assert(m);assert.equal(block(K,f,m),'还差1格');
+ doMove(c,'walk_me_15');assert.equal(f.ap,before-1);assert.equal(walkAllowance(f,f),0);
+ const k=kit(c),cost=apInfo(k,f,k.on[m.id]).cost;assert.equal(block(k,f,k.on[m.id]),'');doMove(c,m.id);assert.equal(f.ap,before-1-cost);
+});
+test('替我出招会先走近再打',()=>{
+ const {c,f,u}=duel();f.cell=13;u.cell=16;u.hp=1;
+ const K=kit(c);K.mine=K.mine.filter(o=>contactMove(o)&&block(K,f,o)==='还差2格');assert(K.mine.length);
+ const id=advise(K,f);assert(id.startsWith('walk_me_'),id);doMove(c,id);assert.equal(cellGap(f.cell,u.cell),1);
+ const k=kit(c);k.mine=k.mine.filter(contactMove);assert(!block(k,f,k.on[advise(k,f).split('@')[0]]));
 });
 test('最后一点移动直接结束回合，式神独立计费',()=>{
  const {c,K,f}=duel();const p=K.recruit('k_dog');p.cell=14;f.pals=[p];f.ap=1;
@@ -156,13 +163,12 @@ test('失控魔虚罗不强制全体锁敌，旧队列也能优先击杀近身�
  f.saves=1;assert.deepEqual(enemyDecision(K,f,0,'w'),enemyDecision(K,f,0));
  f.saves=0;assert.equal(enemyDecision(K,f,0,'w').to,undefined);
 });
-test('玩家火山口：预览与命中相同，切换目标重算，够不着先走过去，走不动就放不了',()=>{
+test('玩家火山口：预览与命中相同，切换目标重算，够不着就放不出来',()=>{
  const {f,c,K,u}=duel('nanami','volcano');f.cell=12;u.cell=14;
  f.foes.push({...u,cell:15},{...u,cell:17});K.foes.push(K.foes[0],K.foes[0]);
  const o=K.mine.find(o=>o.n0==='火山口');assert(o);
  const info=menu(c,K,f).find(m=>m.id===o.id);assert.equal(info.count,2);
- assert.deepEqual(aims(K,f,o),[0,1]);f.at=2;assert.equal(block(K,f,o),'');assert.equal(apInfo(K,f,o).walk,1);
- f.pinUntil=f.r;assert(block(K,f,o).includes('束缚'));delete f.pinUntil;f.at=0;
+ assert.deepEqual(aims(K,f,o),[0,1]);f.at=2;assert.equal(block(K,f,o),'还差1格');f.at=0;
  const log=[];take1(K,f,o.id,log);assert.deepEqual(log[0].hits.map(h=>h.i),[0,1]);
 });
 test('满象以自身为起点，水扇与压顶范围独立',()=>{

@@ -6,7 +6,7 @@
 //   seek 追踪，自己找最近的几个
 // 定形状的规矩：动作是什么样，格子就是什么样。拳头贴着打，刀横着扫，枪和炮走直线，浪和火往前铺，天上掉下来的砸成十字或者一片。
 // 能隔着整个棋盘点名的只留给原作里真做得到的那几招：共鸣、乌鸦的眼睛、瞬间移动、从影子里钻出来。
-// 够不着的时候人会自己先走过去，一轮头一回走动不花行动点，所以射程短不等于用不了，是要想好站哪儿
+// 够不着就放不出来，要自己先走过去。一轮头一回走动不花行动点，所以射程短不等于用不了，是要想好站哪儿
 const SCOPE = {}, spans = (p, names) => { for (const n of names.split(' ')) SCOPE[n] = p; };
 /* 贴着打 */
 spans(['melee', 1], '伞盖 灵龟 硬吃重击 贴身换拳 以伤换伤 攒下的运气 读分镜 七比三 钝面 降下拳师 加快节奏 冻结一秒 捌 加重一拳 触碰 吐槽 没事人 死不了 烂生刀 大奖 幻兽琥珀 偷袭 迳庭拳 拔刀 宿傩的斩击 天逆鉾');
@@ -79,7 +79,7 @@ const SPAN_CELLS = {
 // 站在 a 打得到 c 上的人吗。贴身、外圈、太近打不着的都在这里看
 const NEEDS_LINE = new Set(['single', 'ray', 'rush', 'wave']);
 const inSpan = (f, [k, r, b, m], a, c) => { const g = cellGap(a, c); return (k === 'ring' ? g === r : g <= (k === 'melee' || k === 'arc' ? 1 : r) && g >= (m || 0)) && (!f.land || !NEEDS_LINE.has(k) || sightLine(f, a, c)); };
-// 够不着就先走几步，走到哪一格打得到他。走得少的优先，这一轮走得到的格子里多罩住一个人抵多走一步，一样的就挑离他远的、不在红圈里的
+// 对手、队友和「替我出招」够不着的时候该走到哪一格。玩家自己的招不走这里，够不着就是放不出来。走得少的优先，这一轮走得到的格子里多罩住一个人抵多走一步，一样的就挑离他远的、不在红圈里的
 const crowdOf = (f, u) => f.foes.includes(u) ? [...(submerged(f) ? [] : [f]), ...palsUp(f).map(i => f.pals[i]), ...(f.wild?.hp > 0 ? [f.wild] : [])] : foesUp(f).map(i => f.foes[i]);
 function spanPath(f, u, t, sp) {
   if (inSpan(f, sp, u.cell, t.cell)) return []; const prev = new Map(), D = strideMap(f, u, 36, prev), foe = f.foes.includes(u), all = oneHit(sp) ? [] : crowdOf(f, u), lim = all.length > 1 ? (u === f ? walkAllowance(f, f) : stepsLeft(f, u)) : 0; let end, low = 1e9;
@@ -101,8 +101,6 @@ const SPAN_NAME = {
   global: () => '全场', meteor: () => '下轮末 5×5', late: () => '下轮末 3×3', melee: () => '近身', arc: () => '横扫 3格', single: (r, b, m) => `单点 ${m > 1 ? m + '~' + r : r}格`, rush: r => `冲锋 ${r}格`, ray: r => `直线 ${r}格`, wave: r => `宽浪 ${r}格`, fan: r => `扇形 ${r}格`,
   row: (r, b) => `横排 ${b}格`, cross: (r, b) => `${r > 1 ? r + '格内 · ' : ''}${b > 1 ? '大' : ''}十字`, burst: (r, b) => `${r}格内 · ${b > 1 ? '5×5' : '3×3'}`, pulse: r => `周身 ${r}格`, ring: r => `外圈 ${r}格`, seek: (r, b) => `${r}格内追踪${b}人`,
 };
-// 牌角上还要写先走几格的时候，只留形状两个字
-const spanShort = ([k, r, b]) => k === 'burst' ? b > 1 ? '5×5' : '3×3' : k === 'seek' ? '追踪' : k === 'cross' ? '十字' : SPAN_NAME[k](r, b).split(' ')[0];
 const SPAN_TELL = {
   global: () => '打场上所有的人', meteor: () => '砸中一大片', late: () => '打三乘三的一片，下一轮结束才发作', melee: () => '贴着身打，只打选中的那一个', arc: () => '横着扫过去，打面前三格', single: (r, b, m) => `${two(r)}格之内，只打选中的那一个${m > 1 ? `，隔得不到${two(m)}格反而打不着` : ''}`,
   rush: r => `一路冲过去，最远${two(r)}格，路上碰到的都挨一下，停在他跟前`, ray: r => `直着打穿${two(r)}格，一条线上的人都挨打`, wave: r => `三格宽的一道往前推${two(r)}格`, fan: r => `从身前铺开${two(r)}格`, row: (r, b) => `${two(r)}格之内，打他左右那一排，一共${two(b)}格`,
