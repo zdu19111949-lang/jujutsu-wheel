@@ -26,7 +26,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 :focus-visible{outline:0}.keys :focus-visible{outline:3px solid var(--sky2);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #duo .unit.me{pointer-events:auto;cursor:pointer}
-#menu #ver{display:grid;place-content:center;text-align:center;background:#000;color:#8a8d9b;font-size:11.5px;line-height:16px}
+#menu #ver{grid-column:1/-1;display:grid;place-content:center;min-height:26px;text-align:center;background:#000;color:#8a8d9b;font-size:11.5px;line-height:16px}
 /* ---- 开始界面：转盘上的格子就是难度。横着和电脑上是大转盘，手机竖着是新宿的街，见最后那一段 ---- */
 /* --H 屏幕多高，--h 标题多高，--g 大按钮多高，--f 从屏幕底到标题顶，--w 转盘多大，--x --y 转盘画在哪 */
 #start{--H:100vh;--h:min(22.8vw,95px);--g:92px;--f:calc(160px + var(--g) + var(--h));--w:min(135vw,calc((var(--H) - var(--f) - 12px)*1.5),720px);--x:50%;--y:calc((var(--H) - var(--f) - var(--w)*.66)/2);--c:#F6F2E6;--k:#000;--t:#141B63;--a:#1A2AB8;--b:#0C1470;width:100%;max-width:none;display:none;padding:0;overflow:hidden;background:#000}
@@ -197,7 +197,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .story .end #when,.story .card #when{display:none}
 .tool{position:absolute;right:2px;bottom:1px;min-width:52px;height:46px;padding:0 13px;font-size:15px;line-height:46px;white-space:nowrap}.tool.run{color:#FF7A70}
 #menu{position:absolute;z-index:3;inset:auto 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#3A3C48;border-top:1px solid #3A3C48;animation:rise .16s}
-#menu[hidden]{display:none}#menu button{height:50px;background:#000;font-size:15px}#menu button:active{background:#262834}
+#menu[hidden]{display:none}/* 手机上菜单贴着屏幕底边，转盘那块缩得再矮，最上面一排也点得到 */@media(max-width:919px){#menu{position:fixed;z-index:40;padding-bottom:env(safe-area-inset-bottom)}}#menu button{height:50px;background:#000;font-size:15px}#menu button:active{background:#262834}
 @keyframes rise{from{transform:translateY(100%)}}
 #name{position:absolute;left:14px;top:8px;margin:0;font:900 17px/28px var(--big)}
 #b-auto[aria-pressed=true]{color:#FF7A70}
