@@ -58,7 +58,7 @@ function young(c, id) {
     delete G.s.gift; j.skills = sk.slice(0, Math.max(skillsAt(G, a), sk.filter(born).length)); if (a0 - a > .5) j.grown = G;
   }
   j.want = j.skills.length; j.first = { ...j.stats };
-  j.st = { path: old ? [...OLDEN.filter(x => AGE_KEY(x) === AGE_KEY(id) && WHEN[x] >= WHEN[id]), 'pact'] : MODERN.slice(MODERN.indexOf(id)), i: -1, ph: 'turn', side: 'A', rel: {}, flags: [], tags: [], ups: {}, seen: {}, hurt: 0, wins: 0, loss: 0, used: [], seed: hash(h.st.seed + id), end: null, reborn: 0 };
+  j.st = { path: old ? [...OLDEN.filter(x => AGE_KEY(x) === AGE_KEY(id) && WHEN[x] >= WHEN[id]), 'pact'] : oathIn(h, MODERN.slice(MODERN.indexOf(id))), i: -1, ph: 'turn', side: 'A', rel: {}, flags: [], tags: [], ups: {}, seen: {}, hurt: 0, wins: 0, loss: 0, used: [], seed: hash(h.st.seed + id), end: null, reborn: 0 };
   return j;
 }
 // 回到小时候的人，往后长一岁算一岁，原来那份本事跟着长回来

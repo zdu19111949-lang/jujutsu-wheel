@@ -75,7 +75,7 @@ const tenSays = c => here(c).old ? '你会十种影法术的事传进了禅院�
 /* ---------- 羂索要的是你的身体 ---------- */
 // 夏油杰没有叛逃，羂索两边都落了空，名单上的人就轮到了
 {
-  const F = { id: 'you_h', plan: { at: ['event', 'bridge'], p: .8, if: c => !!c.st.seen.ken_eye && lifeOk(c, 'geto') && !kenGot(c) && !['riko_h', 'geto_h2'].some(k => c.st.mind?.[k] === c.st.path[c.st.i]) && (c.art || c.kind.id === 'sorcerer') && !['curse', 'corpse'].includes(c.kind.id), why: '夏油杰没有叛逃，羂索等了十年也没有等到那具身体。他翻开从前那张名单，这一次挑中了你。' },
+  const F = { id: 'you_h', plan: { at: ['event', 'bridge'], p: .8, if: c => !!c.st.seen.ken_eye && !bound(c) && lifeOk(c, 'geto') && !kenGot(c) && !['riko_h', 'geto_h2'].some(k => c.st.mind?.[k] === c.st.path[c.st.i]) && (c.art || c.kind.id === 'sorcerer') && !['curse', 'corpse'].includes(c.kind.id), why: '夏油杰没有叛逃，羂索等了十年也没有等到那具身体。他翻开从前那张名单，这一次挑中了你。' },
     n: '你的身体', s: 'ABC', lv: 11.5, t: 13, stay: 1, kin: ['gojo', 'geto'], was: '被羂索夺走', go: '守在家里等羂索上门', flag: '从羂索手里保住了自己的身体', now: '还是你自己的', later: '',
     d: '后半夜，屋子外面的结界一层一层灭了下去。羂索从走廊那头走过来，说他会尽量轻一点，这具身体他还要用很久。',
     ok: '你把羂索从走廊一直逼退到了院子里。五条悟从天上落下来的时候他已经走了，地上只留下一截断掉的缝合线。', no: '羂索的手已经按在了你的额头上，五条悟踢开门冲了进来。你的命保住了，可是那只手抽走了你一大截咒力，再也没有长回来。',

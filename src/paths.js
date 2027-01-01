@@ -230,7 +230,7 @@ const prepFriends = (c, at) => castOf(c).filter(id => good(c, id) && !HAND[id] &
 function prepStep(c) {
   const q = comingFoes(c), P = prepFriends(c, q.at).sort((a, b) => allyLv(c, b) - allyLv(c, a)).slice(0, 2);
   const L = [...q.L.map(id => ({ id: 'f' + id, n: '查' + foeOf(c, id).nm, s: foeOf(c, id).nm.slice(0, 5), go: `查清${foeOf(c, id).nm}的底细`, t: clamp(foeGrade(id), 3, 13), w: 10, h: `评级${TIER[clamp(foeGrade(id), 1, MAX)]}` })), ...(c.st.invite ? [] : P.map(id => ({ id: 'p' + id, n: '约' + WHO[id].n, go: `约${WHO[id].n}到时候一起上`, t: 8, w: 6, h: '大事那一仗他会站在你身边' })))];
-  return { key: 'prep', head: '做准备', title: '做准备', btn: '准备什么', ms: .6, ask: '', dense: L.length > 6 ? 1 : 0, askPick: `${q.n.n}那边，你可能会碰上这些人。先准备哪一样？`, list: L, pick: L, put: o => {
+  return { key: 'prep', head: '做准备', title: '做准备', btn: '准备什么', ms: .6, ask: '', dense: L.length > 6 ? 1 : 0, askPick: `${chapPrep(c, c.st.path[q.at])}那边，你可能会碰上这些人。先准备哪一样？`, list: L, pick: L, put: o => {
     const id = o.id.slice(1), st = c.st; if (o.id[0] === 'p') { st.invite = id; st.inviteAt = q.at; note(c, `你去找${WHO[id].n}，把事情说了一遍，${WHO[id].n}答应到时候和你一起去。`, 'rel'); return spent(c); } st.scout = { id, at: q.at }; st.ph = 'intel';
   } };
 }
@@ -248,7 +248,7 @@ function holdGrudge(c, id) {
 }
 const avengers = c => Object.values(c.st.grudge || {}).filter(g => FOE[g.id] && !!here(c).old === !!g.old && !here(c).ship && !(FOE[g.id].who && (good(c, FOE[g.id].who) || buried(c, FOE[g.id].who) || unwoken(c, FOE[g.id].who))) && fpow(FOE[g.id]) < c.power + 2.5 && fpow(FOE[g.id]) > c.power - 3 && g.at >= c.st.i - 2);
 // 羂索盯上你身边的人
-const snatchable = c => !here(c).old && c.st.side !== 'B' && !noBrain(c) && !c.st.calm && c.power >= 9 && !c.st.seen.snatch && ['event', 'bridge', 'culling', 'train'].includes(c.st.path[c.st.i]) && Object.keys(c.st.rel).some(id => good(c, id) && !HAND[id] && id !== 'gojo');
+const snatchable = c => !bound(c) && !here(c).old && c.st.side !== 'B' && !noBrain(c) && !c.st.calm && c.power >= 9 && !c.st.seen.snatch && ['event', 'bridge', 'culling', 'train'].includes(c.st.path[c.st.i]) && Object.keys(c.st.rel).some(id => good(c, id) && !HAND[id] && id !== 'gojo');
 function snatchStep(c) {
   const st = c.st, id = Object.keys(st.rel).filter(x => good(c, x) && !HAND[x] && x !== 'gojo').sort((a, b) => st.rel[b].lv - st.rel[a].lv)[0], n = WHO[id]?.n || '他', L = [{ id: 'go', n: '去救人', go: `去救${n}`, t: 11, w: 60, h: '要打一场，赢了交情会更深' }, { id: 'no', n: '不去', go: '看穿是圈套，不去', t: 4, w: 30, h: `${n}会受伤，交情也会变淡` }];
   return { key: 'snatch', head: '羂索盯上了你', title: '羂索盯上了你', btn: '怎么办', ms: .7, ask: '', askPick: `${['geto', 'getoD', 'body', 'geto_h', 'geto_h2', 'geto_u', 'riko_h', 'you_h', 'mecha', 'mole'].some(x => lifeOk(c, x)) ? '你坏过羂索的事，他一直记着。' : '你越来越能打，羂索不想让你插手接下来的事。'}他派人截住了${n}，又特地让你知道地方，就等着你一个人过去。你怎么办？`, list: L, pick: L, put: o => {
@@ -355,7 +355,7 @@ function siege(c) {
 }
 function restStep(c) {
   const st = c.st, l = restLeft(c), age = Math.round(trueAge(c)), E0 = st.end0; delete st.yearLab;
-  if (l < 1) { st.ph = 'after'; return storyNext(c); }
+  if (l < 1) { if (lastDue(c)) lastCall(c); else st.ph = 'after'; return storyNext(c); }
   // 上一段日子已经活到了后面的年代，直接接上那边的剧情
   if (st.rest.to) { st.to = st.rest.to; st.gapY = Math.max(1, st.rest.gap); note(c, `你一直活到了${byId(ERAS, { id: st.to }).n}。`, 'up'); jumpEra(c); return storyNext(c); }
   const nx = canLive(c) && reachEras(c).reduce((a, b) => b.y < a.y ? b : a), w0 = restStride(c), meet = nx && nx.y - whenOf(c) <= w0 ? nx : null, y = meet ? Math.max(1, Math.round(nx.y - whenOf(c))) : w0, far = canLive(c) && !isK(c), L = [{ id: 'go', n: '接着活', t: 11, w: 60, go: `再花${y === 100 ? '一百' : y === 2 ? '两' : CN[y] || y}年${meet ? `，走到${meet.n}` : ''}`, h: `先转${l === Infinity ? meet ? '这些年' : '这一百年' : '今年'}有没有特殊事件，再安排做什么${meet ? `，过完就到${meet.n}了` : ''}` }, far && { id: 'live', n: '活到后面的年代', s: '后面的年代', t: 13, w: 20, go: '活到后面的年代', h: `够你走到${reachEras(c).pop().n}` }, { id: 'stop', n: E0 || l === Infinity ? '就过到这里' : '过完这辈子', t: 5, w: 20, go: E0 || l === Infinity ? '就过到这里' : '把剩下的日子过完', h: E0 ? `结局还是${E0.n}` : l === Infinity ? '看看故事的后来' : `一直过到${age + l}岁，看看故事的后来` }].filter(Boolean);
@@ -364,7 +364,7 @@ function restStep(c) {
     L.splice(1, 0, { id: 'sleep', n: '休眠', t: 6, w: 30, go: `休眠${y}年${meet ? `，醒来就是${meet.n}` : ''}`, h: '什么事都不会发生，传闻淡下去，醒来涨一级' });
   }
   return { key: 'rest', head: '余生', title: '余生', btn: '剩下的日子', ms: .6, ask: '', askPick: isK(c) ? `你的名声是${c.fame || 0}。接着闹，还是睡一觉？` : l === Infinity ? '你不会老死，日子还长着。' : `你${age}岁了，还能活${l}年。`, list: L, pick: L, put: o => {
-    if (o.id === 'live') { st.ph = 'live'; return; } if (o.id === 'stop') { if (E0) { finale(c, E0.n, E0.d, E0.t); return; } if (l !== Infinity) { st.rest.y += l; pupilsAge(c, l); } st.ph = 'after'; return; } st.rest.y += y; if (!meet) pupilsAge(c, y); if (meet) { st.rest.to = meet.id; st.rest.gap = st.rest.y; }
+    if (o.id === 'live') { st.ph = 'live'; return; } if (o.id === 'stop') { if (E0 && !lastDue(c)) { finale(c, E0.n, E0.d, E0.t); return; } if (l !== Infinity) { st.rest.y += l; pupilsAge(c, l); } if (lastDue(c)) return lastCall(c); st.ph = 'after'; return; } st.rest.y += y; if (!meet) pupilsAge(c, y); if (meet) { st.rest.to = meet.id; st.rest.gap = st.rest.y; }
     if (o.id === 'sleep') { c.fame = Math.max(0, (c.fame || 0) - 2); note(c, `你找了个没人找得到的地方睡下，一睡就是${y}年。外面怕你的话传着传着就没人信了。`); ageUp(c, 'one', y); st.ph = 'rest'; return; }
     if (isK(c)) { c.fame = (c.fame || 0) + 1; if (siegeDue(c)) return siege(c); }
     st.ph = 'year'; } };
@@ -410,7 +410,7 @@ function pathPlans(c) {
     yagaHere(c) && sewLv(c) < 5 && { id: 'yaga', n: '跟夜蛾学艺', t: 9, via: 'yaga', go: '跟夜蛾正道学做咒骸', h: sewXp(c) < yagaCap(c) ? `手艺是${CRAFT[sewLv(c)]}，交情够他往下教` : `手艺是${CRAFT[sewLv(c)]}，交情再深一层他才肯往下教` },
     d && { id: 'kid', n: '陪' + d.n, t: 7, via: 'kid', go: `陪${d.n}待一天`, h: `亲近${'●'.repeat(clamp(c.love ?? 3, 0, 5))}，没人陪他会走` },
     badScars(c).length && !canRegrow(c) && castOf(c).includes('shoko') && { id: 'mendscar', n: '找家入治伤', t: 8, via: 'mendscar', go: '找家入硝子治伤', h: `治${SCARS[badScars(c)[0].k].n}，不一定能好` },
-    q && !(st.intel?.at === q.at && !prepFriends(c, q.at).length) && { id: 'prep', n: '做准备', t: 8, via: 'prep', go: `为${q.n.n}做准备`, h: '查清对手的底细，或者约人一起上' },
+    q && !(st.intel?.at === q.at && !prepFriends(c, q.at).length) && { id: 'prep', n: '做准备', t: 8, via: 'prep', go: `为${chapPrep(c, c.st.path[q.at])}做准备`, h: '查清对手的底细，或者约人一起上' },
     G.length && { id: 'ghost', n: '从前的角色', t: 12, via: 'ghost', go: '打听从前的角色', h: G.map(g => g.n).join('、') },
     ...arcPlans(c),
   ].filter(Boolean);
