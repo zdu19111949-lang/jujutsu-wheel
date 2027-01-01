@@ -225,9 +225,10 @@ function comingFoes(c) {
   const T = tags(c), cnt = {}; for (const e of n.ev) if (e.foe && (!e.s || e.s.includes(st.side)) && fits(c, { ...e, lv: null }, T)) for (const f of e.foe) if (!(FOE[f].who && (good(c, FOE[f].who) || lmGone(c, FOE[f].who)))) cnt[f] = (cnt[f] || 0) + (e.big ? 3 : 1);
   const L = Object.keys(cnt).sort((a, b) => Math.abs(fpow(FOE[a]) - c.power - 1) - cnt[a] - (Math.abs(fpow(FOE[b]) - c.power - 1) - cnt[b])).slice(0, 5); return L.length ? { at, n, L } : null;
 }
-const prepFriends = c => castOf(c).filter(id => good(c, id) && !HAND[id] && !tiedUp(c, id));
+// 到时候自己也抽不开身的，约不来
+const prepFriends = (c, at) => castOf(c).filter(id => good(c, id) && !HAND[id] && !tiedUp(c, id) && !(({ shibuya: ['gojo'], shinjuku: ['gojo', 'kashimo'] })[c.st.path[at]] || []).includes(id));
 function prepStep(c) {
-  const q = comingFoes(c), P = prepFriends(c).sort((a, b) => allyLv(c, b) - allyLv(c, a)).slice(0, 2);
+  const q = comingFoes(c), P = prepFriends(c, q.at).sort((a, b) => allyLv(c, b) - allyLv(c, a)).slice(0, 2);
   const L = [...q.L.map(id => ({ id: 'f' + id, n: '查' + foeOf(c, id).nm, s: foeOf(c, id).nm.slice(0, 5), go: `查清${foeOf(c, id).nm}的底细`, t: clamp(foeGrade(id), 3, 13), w: 10, h: `评级${TIER[clamp(foeGrade(id), 1, MAX)]}` })), ...(c.st.invite ? [] : P.map(id => ({ id: 'p' + id, n: '约' + WHO[id].n, go: `约${WHO[id].n}到时候一起上`, t: 8, w: 6, h: '大事那一仗他会站在你身边' })))];
   return { key: 'prep', head: '做准备', title: '做准备', btn: '准备什么', ms: .6, ask: '', dense: L.length > 6 ? 1 : 0, askPick: `${q.n.n}那边，你可能会碰上这些人。先准备哪一样？`, list: L, pick: L, put: o => {
     const id = o.id.slice(1), st = c.st; if (o.id[0] === 'p') { st.invite = id; st.inviteAt = q.at; note(c, `你去找${WHO[id].n}，把事情说了一遍，${WHO[id].n}答应到时候和你一起去。`, 'rel'); return spent(c); } st.scout = { id, at: q.at }; st.ph = 'intel';
@@ -250,8 +251,8 @@ const avengers = c => Object.values(c.st.grudge || {}).filter(g => FOE[g.id] && 
 const snatchable = c => !here(c).old && c.st.side !== 'B' && !noBrain(c) && !c.st.calm && c.power >= 9 && !c.st.seen.snatch && ['event', 'bridge', 'culling', 'train'].includes(c.st.path[c.st.i]) && Object.keys(c.st.rel).some(id => good(c, id) && !HAND[id] && id !== 'gojo');
 function snatchStep(c) {
   const st = c.st, id = Object.keys(st.rel).filter(x => good(c, x) && !HAND[x] && x !== 'gojo').sort((a, b) => st.rel[b].lv - st.rel[a].lv)[0], n = WHO[id]?.n || '他', L = [{ id: 'go', n: '去救人', go: `去救${n}`, t: 11, w: 60, h: '要打一场，赢了交情会更深' }, { id: 'no', n: '不去', go: '看穿是圈套，不去', t: 4, w: 30, h: `${n}会受伤，交情也会变淡` }];
-  return { key: 'snatch', head: '羂索盯上了你', title: '羂索盯上了你', btn: '怎么办', ms: .7, ask: '', askPick: `羂索留意你有一阵子了。他派人截住了${n}，又特地让你知道地方。你怎么办？`, list: L, pick: L, put: o => {
-    st.seen.snatch = 1; if (o.id === 'go') return pathJob(c, { id: 'snatch', n: '去救' + n, foe: [near(c, 'D', .8)], pays: id, d: `你赶到约定的仓库，${n}被绑在柱子上，看守的人慢慢站了起来。`, win: `你解开绳子，${n}活动了一下手腕，说这笔账得一起找羂索要。` });
+  return { key: 'snatch', head: '羂索盯上了你', title: '羂索盯上了你', btn: '怎么办', ms: .7, ask: '', askPick: `${['geto', 'getoD', 'body', 'geto_h', 'geto_h2', 'geto_u', 'riko_h', 'you_h', 'mecha', 'mole'].some(x => lifeOk(c, x)) ? '你坏过羂索的事，他一直记着。' : '你越来越能打，羂索不想让你插手接下来的事。'}他派人截住了${n}，又特地让你知道地方，就等着你一个人过去。你怎么办？`, list: L, pick: L, put: o => {
+    st.seen.snatch = 1; if (o.id === 'go') return pathJob(c, { id: 'snatch', n: '去救' + n, foe: [near(c, 'D', .8)], pays: id, d: `你赶到约定的仓库，${n}被绑在柱子上，看守的人慢慢站了起来。`, win: `你解开绳子，${n}活动了一下手腕，说下一次轮到自己来救你。` });
     if (st.rel[id]) st.rel[id].lv = 1; note(c, `${n}自己逃了出来，在医院躺了两个月，后来见到你只点了点头。`, 'down'); spent(c);
   } };
 }
@@ -409,7 +410,7 @@ function pathPlans(c) {
     yagaHere(c) && sewLv(c) < 5 && { id: 'yaga', n: '跟夜蛾学艺', t: 9, via: 'yaga', go: '跟夜蛾正道学做咒骸', h: sewXp(c) < yagaCap(c) ? `手艺是${CRAFT[sewLv(c)]}，交情够他往下教` : `手艺是${CRAFT[sewLv(c)]}，交情再深一层他才肯往下教` },
     d && { id: 'kid', n: '陪' + d.n, t: 7, via: 'kid', go: `陪${d.n}待一天`, h: `亲近${'●'.repeat(clamp(c.love ?? 3, 0, 5))}，没人陪他会走` },
     badScars(c).length && !canRegrow(c) && castOf(c).includes('shoko') && { id: 'mendscar', n: '找家入治伤', t: 8, via: 'mendscar', go: '找家入硝子治伤', h: `治${SCARS[badScars(c)[0].k].n}，不一定能好` },
-    q && !(st.intel?.at === q.at && !prepFriends(c).length) && { id: 'prep', n: '做准备', t: 8, via: 'prep', go: `为${q.n.n}做准备`, h: '查清对手的底细，或者约人一起上' },
+    q && !(st.intel?.at === q.at && !prepFriends(c, q.at).length) && { id: 'prep', n: '做准备', t: 8, via: 'prep', go: `为${q.n.n}做准备`, h: '查清对手的底细，或者约人一起上' },
     G.length && { id: 'ghost', n: '从前的角色', t: 12, via: 'ghost', go: '打听从前的角色', h: G.map(g => g.n).join('、') },
     ...arcPlans(c),
   ].filter(Boolean);

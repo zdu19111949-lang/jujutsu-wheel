@@ -178,7 +178,7 @@ function apply(c, up) {
 
 /* ---------- 记事 ---------- */
 const SOBER = [['请你喝了一罐啤酒', '请你喝了一罐汽水'], ['递给你一根烟', '递给你一张名片']];
-function note(c, text, k = '') { if (text) { text = lmSwap(c, text); if (flesh(c) && ageNow(c) < 20) for (const [a, b] of SOBER) text = text.replace(a, b); c.st.ch[c.st.ch.length - 1].p.push({ t: text, k }); c.st.say.push({ t: text, k }); } }
+function note(c, text, k = '') { if (text) { text = bareKen(c, lmSwap(c, text)); if (flesh(c) && ageNow(c) < 20) for (const [a, b] of SOBER) text = text.replace(a, b); c.st.ch[c.st.ch.length - 1].p.push({ t: text, k }); c.st.say.push({ t: text, k }); } }
 function flag(c, f) { if (!c.st.flags.includes(f)) { c.st.flags.push(f); c.st.ch[c.st.ch.length - 1].flag = f; note(c, `大事记添了一笔，${f}。`, 'flag'); if (FLAG_ID[f]) c.st.tags.add('f:' + FLAG_ID[f]); if (FLAG_ID[f] === 'geto' && webOn(c)) brainGone(c, 'out'); if (f === KILLED) brainGone(c, 'dead'); } }
 function learn(c, id, free = 1) { const s = SKILLS.find(s => s.id === id) || TOOLS.find(s => s.id === id); if (!owns(c, id)) c.skills.push({ ...s, free }); return s; }
 function bond(c, id, k) { if (aloof(c, id)) return; const r = c.st.rel[id]; if (!r) c.st.rel[id] = { k, lv: 1 }; else if (BOND[r.k].g) { if (hash([c.st.seed, c.st.i, c.st.say.length, id].join()) % 100 < 50) r.lv = Math.min(3, r.lv + 1); } else if (['dislike', 'hunt'].includes(r.k)) r.k = 'rival'; }
@@ -281,7 +281,7 @@ function enter(c) {
   let t = typeof n.in === 'string' ? (st.path.indexOf(id) < st.i && n.again) || (x && n['in' + x]) || n.in : (st.reborn && ((x && n.in['R' + x]) || n.in.R)) || n.in[st.side];
   t = lmIntro(c, id) || retold(c, id) || t;
   if (id === 'yuta' && flagged(c, 'geto') && st.side === 'A' && !lmIntro(c, id)) t += '夏油杰也来看他，隔着窗户和五条悟争论里香到底算不算特级。';
-  if (st.i) jarPass(c, id); note(c, t); lmSaid(c, id); if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); clanEye(c, id); echoes(c, id); afterEv(c, id); planEnter(c, id); nightEcho(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
+  if (st.i) jarPass(c, id); note(c, t); lmSaid(c, id); if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); clanEye(c, id); echoes(c, id); afterEv(c, id); kenSays(c, id); planEnter(c, id); nightEcho(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
   st.fresh = 1; st.month = 0; st.fight = null; st.ev = null; const first = !st.i || st.land; st.land = 0; st.days = !first || n.pact ? 0 : lmNode(c) ? 1 : PRE[id] ?? 2; st.next = id === 'train' ? 'month' : 'who';
   // 中间那三个年代只挑往哪边去，不再另外安排日子
   if (!first && QUICK.has(id) || id === 'shibuya' && !webOn(c)) st.next = 'ev';
@@ -598,7 +598,7 @@ function special(c, fx) {
   if (fx === 'twin') { const T = c.stats.gift; c.stats.gift = Math.min(12, T + 2); if (c.stats.gift > T) note(c, `天赋从${GIFT[T]}升到了${GIFT[c.stats.gift]}。`, 'up'); apply(c, { body: 1, fight: 1, out: 1, cap: 1 }); }
 }
 function doEvent(c, e) {
-  const st = c.st; if (beforeYou(c, e)) return; if (e.rite) { if (!st.spot) { st.ph = 'spot'; return; } st.spot = ''; } if (st.invite && !e.job && e.foe && st.inviteAt === st.i && !e.foe.some(x => FOE[x].who === st.invite)) { e = { ...e, ally: [st.invite, ...(e.ally || []).filter(x => x !== st.invite)] }; st.invite = ''; }
+  const st = c.st; if (beforeYou(c, e)) return; if (e.rite) { if (!st.spot) { st.ph = 'spot'; return; } st.spot = ''; } if (st.invite && !e.job && e.foe && st.inviteAt === st.i && !tiedUp(c, st.invite) && !e.foe.some(x => FOE[x].who === st.invite)) { e = { ...e, ally: [st.invite, ...(e.ally || []).filter(x => x !== st.invite)] }; st.invite = ''; }
   st.ev = e; st.seen[e.id] = st.seen['ev_' + e.id] = 1; let d = e.d;
   if (flagged(c, 'host')) { if (e.id === 'c9') d = '总监部恢复了你的死刑，禅院直哉抢着来领这份功劳，在废弃的楼群里截住了你们。'; if (e.id === 'k2') d = d.replace('狗卷棘的喉咙已经喊出了血', '宿傩在你体内笑出了声'); }
   if (e.id === 't2' && flagged(c, 'gojofree')) d = d.replace('五条悟从狱门疆里出来之后，先去了一趟总监部', '涩谷的事一结束，五条悟就去了一趟总监部');
@@ -831,7 +831,7 @@ function jumpEra(c) {
   const seen = new Set(st.path.slice(0, st.i + 1)); st.path = [...st.path.slice(0, st.i + 1), ...pathOf(st.to).filter(id => id === 'pact' || !seen.has(id))]; st.ph = 'turn';
 }
 function storyNext(c) {
-  callGhosts(c); if (!c.shiki && hasArt(c, 'shadow')) c.shiki = ['k_dog']; if (!c.jar && hasJar(c) && c.grade) c.jar = jarSeed(c);
+  nameNow(c); callGhosts(c); if (!c.shiki && hasArt(c, 'shadow')) c.shiki = ['k_dog']; if (!c.jar && hasJar(c) && c.grade) c.jar = jarSeed(c);
   // 身上每多一道刻印咒操加两级，还没给过的在这里补上
   const less = c.st.end ? 0 : (c.arts?.length || 0) - (c.arted || 0); if (less > 0) { c.arted = c.arts.length; if (!c.heaven && c.stats.ctl) { c.stats.ctl = Math.min(TIER.length - 1, c.stats.ctl + 2 * less); finish(c); } }
   const st = c.st;
@@ -975,18 +975,18 @@ function storyNext(c) {
       return { key: 'who', title: seek ? '认识了谁' : st.twice ? '又遇到了谁' : '这段时间遇到谁', btn: seek ? '看认识了谁' : st.twice ? '还遇到了谁' : '人物关系', ms: .55, chain: seek ? 380 : 0, ask: '', list: L, put: o => {
         if (o.id === '-') { if (seek) { st.visit = 0; note(c, '你在外面转了一天，谁都没有遇到。'); return spent(c, 1); } if (!st.twice) note(c, '这段时间你一直独来独往。'); st.ph = 'ev'; return; }
         st.who = o.id; const w = WHO[o.id];
-        note(c, st.rel[o.id] || st.ch.some(h => h.p.some(p => p.t === lmSwap(c, w.m))) ? say1(c, AGAIN).replace('{n}', w.n) : w.m); st.ph = 'bond';
+        const m = metLine(c, o.id); note(c, st.rel[o.id] || st.ch.some(h => h.p.some(p => p.t === lmSwap(c, m))) ? say1(c, !st.rel[o.id] ? AGAIN_NO : BOND[st.rel[o.id].k].g || st.rel[o.id].k === 'use' ? AGAIN : AGAIN_BAD).replace('{n}', w.n) : m); st.ph = 'bond';
       } };
     }
     case 'bond': {
       if (isPupil(st.who) && st.rel[st.who]?.k === 'pupil') return pupilTeach(c, parted); const id = st.who, w = WHO[id], r = st.rel[id], cross = st.side !== 'B' ? DARK.has(id) : !(NODES[st.path[st.i]].cast.B || []).includes(id);
       if (r && BOND[r.k].g && r.lv >= 3 && !st.seen['max_' + id]) return masterStep(c, id);
-      const L = !r ? Object.keys(BOND).filter(k => BOND[k][cross ? 'x' : 'w'] && (BOND[k].side || st.side) === st.side && !(BOND[k].junior && w.p * 4 + 3.4 > c.power)).map(k => ({ id: k, n: BOND[k].n, t: BOND[k].t, w: BOND[k][cross ? 'x' : 'w'] * (id === 'naoya' && k === 'dislike' ? 3 : 1) * (blessed(c, 'charm') ? { friend: 2.5, partner: 1.8, mentor: 1.8, dislike: .3, nemesis: .2, hunt: .2 }[k] || 1 : 1) }))
+      const L = !r ? Object.keys(BOND).filter(k => BOND[k][cross ? 'x' : 'w'] && (BOND[k].side || st.side) === st.side && !(BOND[k].junior && w.p * 4 + 3.4 > c.power) && !(CIVIL.has(id) && CIVIL_NO.has(k))).map(k => ({ id: k, n: BOND[k].n, t: BOND[k].t, w: BOND[k][cross ? 'x' : 'w'] * (id === 'naoya' && k === 'dislike' ? 3 : 1) * (blessed(c, 'charm') ? { friend: 2.5, partner: 1.8, mentor: 1.8, dislike: .3, nemesis: .2, hunt: .2 }[k] || 1 : 1) }))
         : BOND[r.k].g || r.k === 'use' ? BOND_NEXT.filter(o => r.lv < 3 || !o.id.startsWith('up')).map(o => ({ ...o, w: o.id === 'down' && r.lv >= 3 ? st.follow?.[id] !== undefined ? 0 : 3 : o.w * (blessed(c, 'charm') ? { up: 1.5, up2: 1.3, down: .3 }[o.id] || 1 : 1) })).filter(o => o.w > 0) : [{ id: 'peace', n: '和解', w: blessed(c, 'charm') ? 90 : 40, t: 7 }, { id: 'same', n: '还是老样子', w: 34, t: 4 }, { id: 'worse', n: '仇更深了', w: 26, t: 2 }];
       if (!r) L.push({ id: 'none', n: '没什么交情', t: 3, w: sum(L.map(o => o.w)) * .5 });
       const tell = l => say1(c, l).replace(/\{n\}/g, w.n);
       const inv = r && (BOND[r.k].g || r.k === 'use') && r.lv < 3; return { key: 'bond', title: inv ? `邀${w.n}一起` : `和${w.n}的关系`, btn: inv ? '邀约一起' : '看关系', ms: .6, ask: r ? `你们现在是${BOND[r.k].as}。` : '', list: L, put: o => {
-        if (o.id === 'none') { note(c, `你和${w.n}打了个照面，没说上几句话。`); return parted(c); }
+        if (o.id === 'none') { note(c, '说完这几句，你们就各自忙去了。'); return parted(c); }
         if (!r) { const b = BOND[o.id]; st.rel[id] = { k: o.id, lv: 1 }; note(c, tell(o.id === 'mentor' && w.p * 4 + 3.4 <= c.power ? b.low : b.d)); note(c, o.id === 'fan' ? `${w.n}把你当成了榜样。` : o.id === 'hunt' ? `${w.n}盯上了你。` : `和${w.n}成了${b.as}。`, 'rel'); return parted(c); }
         if (inv) note(c, say1(c, INVITE).replace(/\{n\}/g, w.n));
         if (o.id[0] === 'u') { deepen(r); if (o.id === 'up2') deepen(r); note(c, `你和${w.n}的交情${o.id === 'up2' ? '一下子深了两层' : '又深了一层'}，现在是${BOND[r.k].as}。`, 'rel'); if (r.lv >= 3 && !st.seen['max_' + id]) return void heart(c, id); return parted(c); }
@@ -1018,7 +1018,7 @@ function storyNext(c) {
     case 'bout': return { key: 'bout', ...(f.ask.k === 'qi' ? { fix: 1 } : {}), title: f.ask.k === 'qi' ? f.ask.t : { bane: '退魔之剑', maul: '魔虚罗先朝你来了' }[f.ask.k] || '领域对抗', btn: '转盘', ms: .55, ask: boutAsk(c), list: boutList(c), put: o => goOn(c, o.id) };
     case 'more': {
       const rite = st.then === 'rite', e = rite ? { ...riteEv(c), go: '接着调伏' + nextShiki(c).n, ask: `还有力气的话，可以接着去调伏${nextShiki(c).n}。`, no: '你把式神收回影子里，回去睡了一觉。' } : THEN[st.then].brain ? brainEv(c, THEN[st.then]) : THEN[st.then], stop = { id: 'stop', n: rite ? '今天就到这里' : e.stop || '见好就收', w: 30, t: 5, go: rite ? '今天就到这里' : e.stop || '见好就收', h: rite || e.stop ? '' : '这一战已经够写进历史了' };
-      return { key: 'ev', head: e.n, title: e.n, btn: '接着打吗', ms: .6, ask: rite || e.brain ? '' : '还有一个人在等着你。', askPick: e.ask, list: [{ ...e, w: 70 }, stop], pick: [lazy({ ...e, go: e.go }, () => hint(c, e)), stop], put: o => { st.then = ''; if (o.id === 'stop') { note(c, e.no); st.ev = null; return rite ? spent(c) : turn(c); } if (rite) st.spot = 'same'; doEvent(c, o); } };
+      return { key: 'ev', head: e.n, title: e.n, btn: '接着打吗', ms: .6, ask: rite || e.brain ? '' : '还有一个人在等着你。', askPick: bareKen(c, e.ask), list: [{ ...e, w: 70 }, stop], pick: [lazy({ ...e, go: e.go }, () => hint(c, e)), stop], put: o => { st.then = ''; if (o.id === 'stop') { note(c, e.no); st.ev = null; return rite ? spent(c) : turn(c); } if (rite) st.spot = 'same'; doEvent(c, o); } };
     }
     case 'fate': return { key: 'fate', title: '落败之后', btn: '落败之后', ms: .85, ask: ['', '对手没有赶尽杀绝的意思。', '对手没打算留活口。', '在这种对手面前，活下来就是本事。'][f.kill], list: fateList(c), put: o => fate(c, o) };
     case 'grow': return { key: 'grow', title: '战后有没有提升', btn: '战后提升', ms: .8, ask: '', list: growList(c), put: o => {
