@@ -142,7 +142,7 @@ const foeGrade = id => ({ g4: 2, g3: 3, g2: 5 })[FOE[id].like || id] || gradeOf(
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const good = (c, id) => { const r = c.st.rel[id]; return r && BOND[r.k].g; };
 const owns = (c, id) => c.skills.some(s => s.id === id);
-const flagged = (c, f) => c.st.tags.has('f:' + f);
+const UNFLAG = { geto: 'geto', getobody: 'getoD' }, flagged = (c, f) => c.st.tags.has('f:' + f) && !(UNFLAG[f] && undone(c, UNFLAG[f]));
 
 /* ---------- 属性升降 ---------- */
 // 超特往上还有加一加二，没有封顶这回事，只是一级比一级难
@@ -179,7 +179,7 @@ function apply(c, up) {
 /* ---------- 记事 ---------- */
 const SOBER = [['请你喝了一罐啤酒', '请你喝了一罐汽水'], ['递给你一根烟', '递给你一张名片']];
 function note(c, text, k = '') { if (text) { text = lmSwap(c, text); if (flesh(c) && ageNow(c) < 20) for (const [a, b] of SOBER) text = text.replace(a, b); c.st.ch[c.st.ch.length - 1].p.push({ t: text, k }); c.st.say.push({ t: text, k }); } }
-function flag(c, f) { if (!c.st.flags.includes(f)) { c.st.flags.push(f); c.st.ch[c.st.ch.length - 1].flag = f; note(c, `大事记添了一笔，${f}。`, 'flag'); if (FLAG_ID[f]) c.st.tags.add('f:' + FLAG_ID[f]); if (FLAG_ID[f] === 'geto') brainGone(c, 'out'); if (f === KILLED) brainGone(c, 'dead'); } }
+function flag(c, f) { if (!c.st.flags.includes(f)) { c.st.flags.push(f); c.st.ch[c.st.ch.length - 1].flag = f; note(c, `大事记添了一笔，${f}。`, 'flag'); if (FLAG_ID[f]) c.st.tags.add('f:' + FLAG_ID[f]); if (FLAG_ID[f] === 'geto' && webOn(c)) brainGone(c, 'out'); if (f === KILLED) brainGone(c, 'dead'); } }
 function learn(c, id, free = 1) { const s = SKILLS.find(s => s.id === id) || TOOLS.find(s => s.id === id); if (!owns(c, id)) c.skills.push({ ...s, free }); return s; }
 function bond(c, id, k) { if (aloof(c, id)) return; const r = c.st.rel[id]; if (!r) c.st.rel[id] = { k, lv: 1 }; else if (BOND[r.k].g) { if (hash([c.st.seed, c.st.i, c.st.say.length, id].join()) % 100 < 50) r.lv = Math.min(3, r.lv + 1); } else if (['dislike', 'hunt'].includes(r.k)) r.k = 'rival'; }
 // 古代的场面里不出现玻璃和火车
@@ -218,7 +218,7 @@ function fits(c, e, T = tags(c)) {
 const here = c => c.st.rd ? rdHere(c) : NODES[c.st.path[c.st.i]];
 function castOf(c) {
   const id = c.st.path[c.st.i], n = NODES[id], own = [...(n.cast?.[c.st.side] || [])];
-  if (c.st.side !== 'B') for (const f of c.st.flags) { const b = BACK[f]; if (b && orderOf(id) >= MODERN.indexOf(b[1]) && !own.includes(b[0])) own.push(b[0]); }
+  if (c.st.side !== 'B') for (const f of c.st.flags) { const b = BACK[f]; if (b && !(LIFE[b[0]] && undone(c, b[0])) && orderOf(id) >= MODERN.indexOf(b[1]) && !own.includes(b[0])) own.push(b[0]); }
   if (c.st.calm && orderOf(id) >= MODERN.indexOf('train')) for (const q of { A: ['yuki'], C: ['yuji', 'ijichi'] }[c.st.side] || []) if (!own.includes(q)) own.push(q);
   for (const F of LIVES) if (F.back && F.who && lifeOk(c, F.id) && WHEN[id] >= WHEN[F.back] && !n.old === !NODES[F.back].old && !n.ship === !NODES[F.back].ship) for (const q of [F.who, ...(F.with || [])]) if (!own.includes(q)) own.push(q);
   if (webOn(c) && c.st.side !== 'B') for (const F of LIVES) { const b = BACK[F.flag]; if (b && simmed(c, F.id) && lifeOk(c, F.id) && orderOf(id) >= MODERN.indexOf(b[1]) && !own.includes(b[0])) own.push(b[0]); }
@@ -270,7 +270,7 @@ function older(c) {
 }
 function enter(c) {
   if (c.st.rd) return roadEnter(c);
-  const st = c.st; st.i++; const id = st.path[st.i], n = NODES[id]; catchUp(c, id); lmEnter(c, id);
+  const st = c.st; if (st.i >= 0) planLeft(c, st.path[st.i]); st.i++; const id = st.path[st.i], n = NODES[id]; catchUp(c, id); lmEnter(c, id);
   if (bleeds(c)) c.bag = Math.max(bagOf(c), BAG);
   st.ch.push({ id, date: n.date, n: n.n, p: [] }); wokeUp(c, n);
   const yr = +(/\d{4}/.exec(n.date) || [0])[0];
@@ -281,10 +281,10 @@ function enter(c) {
   let t = typeof n.in === 'string' ? (st.path.indexOf(id) < st.i && n.again) || (x && n['in' + x]) || n.in : (st.reborn && ((x && n.in['R' + x]) || n.in.R)) || n.in[st.side];
   t = lmIntro(c, id) || retold(c, id) || t;
   if (id === 'yuta' && flagged(c, 'geto') && st.side === 'A' && !lmIntro(c, id)) t += '夏油杰也来看他，隔着窗户和五条悟争论里香到底算不算特级。';
-  if (st.i) jarPass(c, id); note(c, t); lmSaid(c, id); if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); echoes(c, id); nightEcho(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
+  if (st.i) jarPass(c, id); note(c, t); lmSaid(c, id); if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); echoes(c, id); planEnter(c, id); nightEcho(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
   st.fresh = 1; st.month = 0; st.fight = null; st.ev = null; const first = !st.i || st.land; st.land = 0; st.days = !first || n.pact ? 0 : lmNode(c) ? 1 : PRE[id] ?? 2; st.next = id === 'train' ? 'month' : 'who';
   // 中间那三个年代只挑往哪边去，不再另外安排日子
-  if (!first && QUICK.has(id)) st.next = 'ev';
+  if (!first && QUICK.has(id) || id === 'shibuya' && !webOn(c)) st.next = 'ev';
   st.ph = n.pact ? 'pact' : st.days ? 'daily' : st.next;
 }
 

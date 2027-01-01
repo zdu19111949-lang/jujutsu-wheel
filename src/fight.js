@@ -972,7 +972,7 @@ function newFight(c, id, e, crew = []) {
   // 剧情里身边有厉害的人分担，对手落到你头上的那一份就轻：头一个数是出手轻多少，后一个数是血剩几成
   if (e.soft) { const u = foes[0]; u.F -= e.soft[0]; u.hpM = u.hp = Math.round(u.hpM * e.soft[1]); }
   // 新宿决战：对面一个人扛一屋子人，多出一招，血也厚
-  if (e.more) foes[0].m += e.more; if (e.tough) for (const u of foes) u.hp = u.hpM = Math.round(u.hpM * e.tough);
+  if (e.more) foes[0].m += e.more; if (e.tough) for (const u of foes) { u.hpM = Math.round(u.hpM * e.tough); if (!u.off) u.hp = u.hpM; }
   if (e.cut) { const u = foes[0]; u.F -= e.tire || 0; u.hp = Math.round(u.hpM * e.cut); u.ce = Math.round(u.ceM * (.35 + .65 * e.cut)); }
   const hpM = Math.round(bulk(c.power, S.body, S.out, S.cap, blendOf(c).mid) * H * MINE * (c.art?.id==="shadow"?.92:1)), ceM = Math.round(tank(S.cap) * (1 + sum(guardsOf(c).filter((g, i, L) => !g.wear || !L.some((x, j) => j < i && x.k === g.k)).map(g => g.ring || 0))));
   // 普通战斗由玩家开场。咒灵被多人围猎时，敌方只抢开局第一招。
@@ -2552,7 +2552,7 @@ function plans(K, f) {
   if (qiOf(f)?.foe) { const A = qiAims(f); return f.foes.map((u, i) => { const a = A[i]; return a && !dim(f) ? { nm: u.nm, n: a.n, to: a.to || '', val: 0, quiet: 0, qi: 1, sign: a.sign, zone: a.cells || [], step: a.go !== undefined && a.go !== u.cell ? a.go : null } : { nm: u.nm, n: a ? SIGN[a.sign] : qiOf(f)?.short || '看他的手', sign: a?.sign, quiet: 1, to: '', zone: [] }; }); }
   const q = f.q.filter(s => s[0] === 'f' && f.foes[+s[1]].hp > 0), then = lineup(cloneF(f)).filter(s => s[0] === 'f');
   const L = f.foes.map((u, i) => {
-    if(u.hp<=0)return null;
+    if(u.hp<=0||u.off)return null;
     const mine=s=>parseInt(s.slice(1),10)===i,s=q.find(mine)||then.find(mine);
     const g=cloneF(f),v=g.foes[i];
     if(!q.some(mine)){g.r++;g.evade=0;if(v.burn)v.burn--}
@@ -2579,7 +2579,7 @@ function plans(K, f) {
   return L;
 }
 const pctS = p => (p < .1 ? (p * 100).toFixed(1) : Math.round(p * 100)) + '%';
-const listOf = l => l.length > 1 ? l.slice(0, -1).join('、') + '和' + l[l.length - 1] : l[0];
+const listOf = L => { const l = [...L].sort((a, b) => /和/.test(a) - /和/.test(b)), z = l.at(-1); return l.length > 1 ? l.slice(0, -1).join('、') + (l.some(x => /和/.test(x)) ? '，还有' : '和') + z : l[0]; };
 const UNIT = id => CURSED.has(id) ? '只' : '个';
 // 一伙人怎么称呼：一样的合起来数，不一样的挨个念名字
 function gangName(c, ids, key = 'n') { const cnt = {}; ids.forEach(x => cnt[x] = (cnt[x] || 0) + 1); return listOf(Object.keys(cnt).map(x => (cnt[x] > 1 ? '零一两三'[cnt[x]] + UNIT(x) : '') + foeOf(c, x)[key])); }
