@@ -2830,21 +2830,22 @@ function street() {
   const c = now.c, left = pending() && S.on ? daysLeft(c) : ''; let n = 0, old = 0; try { n = Object.keys(JSON.parse(localStorage.getItem('jujutsu-feats')) || {}).length; old = +localStorage.getItem('jujutsu-lit') || 0; if (n !== old) localStorage.setItem('jujutsu-lit', n); } catch {}
   Gate.street(left ? '离新宿决战' : '12月24日', left || '新宿决战', n, Math.min(n, old));
 }
-// 开始界面上能挑的：三档难度，再加一个自己定人物
-const MODES = [...LEVELS, { n: '自定', k: '时代、身份、术式、属性都自己挑，不算成就。', make: 1 }];
 let LV = 0;
 function pickLevel(l) {
-  LV = l; const on = pending(), run = l === 'go', o = MODES[l], b = $('start-go'), c = now.c;
+  const was = LV; LV = l; const on = pending(), run = l === 'go', o = LEVELS[l], b = $('start-go'), c = now.c;
   for (const x of $('start-lv').children) x.setAttribute('aria-pressed', x.dataset.lv === String(l));
-  const L = run ? [[S.on ? LEVELS[+isHard(c)].n : LEVELS[S.hard]?.n, whereAt(c, now.step)].filter(Boolean).join('　'), S.on ? lastLine(c) : ''] : [o.k, o.off || o.make ? '' : !on ? nextGift(l) : S.on ? '现在这一局会留在存档里，随时能接着打。' : now.step ? '抽到一半的这个角色不会留下来。' : '现在这个角色会留在存档里。'];
-  b.innerHTML = `<b>${run ? '继续游戏' : o.off ? '还没做好' : o.make ? '自定人物' : on ? '新开一局' : '开始游戏'}<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M1 1V23L19 13.5Q20 12 19 10.5Z" fill="currentColor"/></svg></b>${L.filter(Boolean).map((t, i) => `<small class="${run && L[1] ? i ? 'hook' : 'dim' : i ? 'dim' : ''}">${esc(t)}</small>`).join('')}`;
+  const L = run ? [[S.on ? LEVELS[+isHard(c)].n : LEVELS[S.hard]?.n, whereAt(c, now.step)].filter(Boolean).join('　'), S.on ? lastLine(c) : ''] : [o.k, o.off ? '' : !on ? nextGift(l) : S.on ? '现在这一局会留在存档里，随时能接着打。' : now.step ? '抽到一半的这个角色不会留下来。' : '现在这个角色会留在存档里。'];
+  b.innerHTML = `<b>${run ? '继续游戏' : o.off ? '还没做好' : on ? '新开一局' : '开始游戏'}<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M1 1V23L19 13.5Q20 12 19 10.5Z" fill="currentColor"/></svg></b>${L.filter(Boolean).map((t, i) => `<small class="${run && L[1] ? i ? 'hook' : 'dim' : i ? 'dim' : ''}">${esc(t)}</small>`).join('')}`;
+  // 换了一档，卡片上的字从右边一行一行滑进来
+  if (was !== l && $('start').open && !matchMedia('(prefers-reduced-motion:reduce)').matches) [...b.children].forEach((x, i) => x.animate?.([{ opacity: 0, transform: 'translateX(22px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: i * 45, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'backwards' }));
   b.setAttribute('aria-disabled', !run && !!o.off); Gate.face(run ? S.on ? +isHard(c) : S.hard || 0 : l);
 }
 // stay：从别的页面退回来，刚才挑的那一档还留着
 function ready(stay) {
   const box = $('start'), b = $('start-go'), on = pending(), n = openRuns().length;
   Gate.gold = BOONS.filter(b => b.bag).every(b => featList()[b.f]); Gate.wake(); box.classList.remove('load'); box.classList.toggle('going', on);
-  b.disabled = false; b.onclick = () => { if (Gate.busy) return; if (LV === 'go') return Gate.dive(() => box.close()); if (MODES[LV].make) return makeOpen(); if (!MODES[LV].off) newRun(LV); };
+  b.disabled = false; b.onclick = () => { if (Gate.busy) return; if (LV === 'go') return Gate.dive(() => box.close()); if (!LEVELS[LV].off) newRun(LV); };
+  $('start-make').disabled = false; $('start-make').onclick = () => Gate.busy || (Gate.calm(), makeOpen());
   for (const id of ['start-save', 'start-past']) $(id).disabled = false; $('start-save').querySelector('i').textContent = n || '';
   pickLevel(stay === true && (LV !== 'go' || on) ? LV : on ? 'go' : S.hard || 0); street();
 }
@@ -2853,7 +2854,7 @@ function home() { shut(); if (S.auto) $('b-auto').onclick(); keep(); showTitleSc
 // 下一个能换到的天赋，写在开始按钮底下
 const nextGift = l => { const b = boonsLeft(l)[0]; return b ? `天赋「${b.n}」：${b.how.replace(/^(正常|困难)难度，/, '')}` : ''; };
 // 自己定人物。定好了直接进剧情，手上没打完的那一局照旧停进存档
-function makeOpen() { Maker.open({ ink: INK, esc, who, art: artOf, trait: traitOf, sex: sexText, age: ageText, hard: S.hard === 1 ? 1 : 0, start: makeGo }); }
+function makeOpen() { Maker.open({ ink: INK, esc, who, art: artOf, trait: traitOf, sex: sexText, age: ageText, hard: LV === 1 || LV === 'go' && S.hard === 1 ? 1 : 0, start: makeGo }); }
 function makeGo(c, hard) {
   // 剧情那一半代码还没到齐就先等着，在按钮上写下到哪了
   const b = $('make-go'), say = t => { b.textContent = t; }; if (!Parts.whole('go', () => { say('开始剧情'); if ($('make').open) makeGo(c, hard); }, p => say(p < 0 ? '断了，再点一下' : `剧情下载中 ${p}%`))) return;
@@ -2910,7 +2911,7 @@ titleScreen.addEventListener('keydown', e => {
   if (e.key === 'Escape') return e.preventDefault(); if (e.target !== titleScreen && !e.target.closest('#start-lv') || $('start-go').disabled) return;
   // 键盘：左右键拨转盘，回车开始
   if (e.key === 'Enter' && e.target === titleScreen) return $('start-go').click();
-  const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], L = pending() ? ['go', 0, 1, 2, 3] : [0, 1, 2, 3]; if (d) { pickLevel(L[(L.indexOf(LV) + d + L.length) % L.length]); e.preventDefault(); }
+  const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], L = pending() ? ['go', 0, 1, 2] : [0, 1, 2]; if (d) { pickLevel(L[(L.indexOf(LV) + d + L.length) % L.length]); e.preventDefault(); }
 });
 function showTitleScreen() {
   if (!titleScreen.open) { titleScreen.tabIndex = -1; titleScreen.showModal(); titleScreen.focus(); }
@@ -2989,7 +2990,7 @@ const PATCH_NOTES = [
   const openWish = () => { want = mine(); list(); if (!still.matches) { const b = $('wish-b'); b.classList.add('in'); setTimeout(() => b.classList.remove('in'), 900); winks ||= setInterval(wink, 700); } const w = $('wish'); w.showModal(); w.scrollTop = 0; if (!still.matches) { const r = hit.getBoundingClientRect(), x = r.left + r.width / 2 - w.getBoundingClientRect().left, y = r.top + r.height / 2; w.animate([{ clipPath: `circle(0 at ${x}px ${y}px)` }, { clipPath: `circle(150% at ${x}px ${y}px)` }], { duration: 520, easing: 'cubic-bezier(.3,0,.2,1)' }); } };
   // 闭眼，表盘倒着转起来，四周的光全被吸进去，猛地睁开，最后钻进瞳孔里
   function openEye() {
-    busyEye = true; box.dataset.tap = ''; if (still.matches) { box.classList.add('awake'); busyEye = false; return openWish(); }
+    Gate.calm(); busyEye = true; box.dataset.tap = ''; if (still.matches) { box.classList.add('awake'); busyEye = false; return openWish(); }
     const T = 2900, g = cv.getContext('2d'), k = Math.min(1.5, devicePixelRatio || 1), W = box.clientWidth, H = box.clientHeight, o = box.getBoundingClientRect(), r = hit.getBoundingClientRect(), X = r.left - o.left + r.width / 2, Y = r.top - o.top + r.height / 2, R = r.width / 2, M = Math.hypot(W, H), TAU = Math.PI * 2;
     cv.width = W * k; cv.height = H * k; cv.hidden = false;
     let s0 = 77; const rnd = () => (s0 = s0 * 16807 % 2147483647) / 2147483647, sg = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a))), out = q => 1 - (1 - q) ** 3, at = (l, a) => [X + Math.cos(a) * l, Y + Math.sin(a) * l];
