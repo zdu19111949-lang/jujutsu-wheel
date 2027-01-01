@@ -38,7 +38,7 @@ const foeName=k=>FOE[k].nm||FOE[k].n, faceUrl=k=>window.NPC_FACES[({mahitoC:'mah
 function selectList(id,keys,name,val){$(id).replaceChildren(...keys.map(k=>new Option(name(k),k,false,k===val)))}
 // 每一种术式都能挑出来试，有头像的排在前面
 selectList('dArt',[...Object.keys(portraits),...Object.keys(MOVES).filter(k=>!portraits[k]&&artById(k)?.n&&k!=='amber'),'amber'],k=>artById(k).n,choice.art);
-selectList('dLv',[6,7,8,9,10,11,12,13],k=>TIER[k],choice.lv);
+selectList('dLv',Array.from({length:14},(_,i)=>i+2),k=>TIER[k],choice.lv);
 function tiles(id,keys,name,click){
  for(const k of keys){const b=document.createElement('button'),im=new Image();im.src=faceUrl(k);im.alt='';b.append(im,name(k));b.dataset.key=k;b.onclick=()=>{click(k);syncDuel()};$(id).append(b)}
 }
@@ -77,6 +77,23 @@ for(const [key,name] of Object.entries(duelAxes)){
  sel.onchange=()=>{$('buildChoice').value='自定义';syncDuel()};
 }
 $('buildChoice').onchange=()=>syncDuel();
+// 招式范围：眼下这个术式、这个对手的每一招打得到哪几格，格子跟战场上用的是同一份
+let spanTab='me';
+function spanPic(f,span,o,foe){
+ const [k,r,b,m]=span,c=(x,y)=>y*6+x,own=['pulse','ring','melee','arc'].includes(k),row=['ray','rush','wave','fan'].includes(k),d=Math.max(1,m||1,Math.min(r,3)),me=own?c(2,3):row?c(0,3):c(0,4),to=k==='ring'?c(2+r,3):own?c(3,3):row?c(2,3):c(d,4-Math.min(d,2)),
+  more=k==='seek'?[c(1,2),c(4,2),c(3,4),c(5,3),c(2,1)].filter(j=>j!==to&&cellGap(me,j)<=r):[],units=[to,...more].map(cell=>({cell})),H=new Set(spanCells(f,span,me,to,{n:o.n},units[0],units)),at=j=>[j%6*20+10,Math.floor(j/6)*20+10];
+ const dot=(j,t,ink,bg)=>{const [x,y]=at(j);return `<circle cx="${x}" cy="${y}" r="8" fill="${bg}" stroke="#121016"/>`+(t?`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${ink}">${t}</text>`:'')};
+ let g='';for(let j=0;j<36;j++){const [x,y]=at(j);g+=`<rect x="${x-9}" y="${y-9}" width="18" height="18" fill="${H.has(j)?foe?'#e2503f':'#3fd0b7':'#2a2830'}"/>`}
+ return `<svg viewBox="0 0 120 120" aria-hidden="true">${g}${more.map(j=>dot(j,'','','#ff8a7d')).join('')}${foe?dot(to,'你','#121016','#f6f2e6')+dot(me,'他','#fff','#7a1712'):dot(to,'','','#ff5b4d')+dot(me,'你','#121016','#f6f2e6')}</svg>`;
+}
+function drawSpans(){
+ const foe=spanTab==='foe',c=simChar({...choice}),f=c.st.fight,K=kit(c),u=f.foes[0],seen=new Set(),G=[];
+ const put=(t,L,who)=>{const A=L.filter(o=>o.base&&!o.dom&&!o.relic&&!seen.has((who.id||'')+o.n)&&seen.add((who.id||'')+o.n));if(A.length)G.push((t?`<h4>${t}</h4>`:'')+A.map(o=>{const s=castSpec(f,who,o);return `<div>${spanPic(f,s,o,foe)}<span><strong>${o.n}</strong>${spanSay(s)}</span></div>`}).join(''))};
+ if(foe)put('',K.foes[0].his,u);
+ else{const M=[...K.mine].sort((a,b)=>rankOf(a)-rankOf(b));put('术式',M.filter(o=>o.tech),f);if(choice.art==='shadow')for(const id of choice.shiki){const p=K.recruit(id);if(p)put(p.nm,K.pal(p),p)}put('拳脚和别的',M.filter(o=>!o.tech),f)}
+ $('spanGrid').innerHTML=G.join('');$('spanMe').setAttribute('aria-pressed',!foe);$('spanFoe').setAttribute('aria-pressed',foe);
+}
+$('spanMe').onclick=()=>{spanTab='me';drawSpans()};$('spanFoe').onclick=()=>{spanTab='foe';drawSpans()};
 function syncDuel(){
  const p=choice;
  const title=$('buildChoice').value,values=duelBuilds[title],auto=title===buildNames[0];
@@ -99,6 +116,7 @@ function syncDuel(){
  for(const b of $('enemies').children)b.setAttribute('aria-pressed',p.foe===b.dataset.key);
  moreFoes.value=enemies.includes(p.foe)?'':p.foe;{const q=quirkTell({id:p.foe});traitRead.textContent=q?q.n+'。'+q.d+'。':''}
  $('tip').textContent=!auto?'试验面板仅用于模拟器。六维可单独修改，评级随术式、技巧和数值重算。':p.art==='shadow'?'十影侧重咒总量和咒操。点召唤牌，再选周围标「召」的格子。':'六维按所选评级折算，包含术式和技巧加成。战斗中可在菜单开启自动出招。';
+ drawSpans();
 }
 $('ritualPreset').onclick=()=>{
  Object.assign(choice,{art:'shadow',lv:10,foe:'mahoraga',ally:'',group:false,shiki:spirits.filter(q=>q.id!=='mahoraga').map(q=>q.id)});

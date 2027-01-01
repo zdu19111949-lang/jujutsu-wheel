@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>对战模拟器 · v1.2</title>
+<title>咒术回战 对战模拟器</title>
 <meta name="description" content="《咒术回战》同人转盘小游戏。先转时代，再转身份、术式和属性，然后从那个年代开始剧情，战斗里每一招都自己挑。免费，非官方。">
 <meta property="og:title" content="咒术回战转盘">
 <meta property="og:description" content="《咒术回战》同人转盘小游戏。先转时代，再转身份、术式和属性，然后从那个年代开始剧情，战斗里每一招都自己挑。免费，非官方。">
@@ -188,7 +188,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #simArena .foot{position:sticky;bottom:0;padding:8px 0;background:linear-gradient(transparent,#0c0c14 75%)}
 #simArena #score{text-align:center;padding:22px;font-size:18px}
 #simArena #score strong{display:block;font-size:38px;color:#e6d3ff}
-#simArena[hidden],#simArena [hidden],#b-save,#b-past,#b-home,#b-odds,#b-net,#b-face,#b-mode,#ver{display:none!important}
+#simArena[hidden],#simArena [hidden],#b-save,#b-past,#b-home,#b-odds,#b-net,#b-webs,#b-face,#b-way,#ver{display:none!important}
 @media(max-width:720px){#simArena .tiles{grid-template-columns:repeat(5,1fr)}#simArena .panel{padding:10px}#simArena .tiles button{font-size:11px}#simArena button,#simArena select{padding:6px 4px;font-size:12px}#simArena .top{font-size:16px}#simArena .tiles img{max-width:40px}}
 </style>
 <style>/* 自由对战 · 印刷网点与对页 */
@@ -252,7 +252,7 @@ body #simArena{--paper:#f4efdf;--cinnabar:#fa4434;--border:#454343;--display:"So
 }
 </style>
 <div id="simArena"><div class="wrap">
-<header><div class="inkTitle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#db3426" d="M2 2L46 1 47 46 1 47Z"/><path d="M4 24Q24 3 44 24Q24 45 4 24Z" fill="#f8eddd"/><path d="M10 9L14 17M24 6V14M38 9L34 17M10 39L14 31M24 42V34M38 39L34 31" stroke="#161311" stroke-width="3"/><circle cx="24" cy="24" r="10" fill="#151313"/><circle cx="24" cy="24" r="5" fill="#d93222"/><circle cx="22" cy="22" r="2" fill="#fff"/></svg>对战模拟器</div><small>自由对战<span>V 1.2</span></small></header>
+<header><div class="inkTitle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#db3426" d="M2 2L46 1 47 46 1 47Z"/><path d="M4 24Q24 3 44 24Q24 45 4 24Z" fill="#f8eddd"/><path d="M10 9L14 17M24 6V14M38 9L34 17M10 39L14 31M24 42V34M38 39L34 31" stroke="#161311" stroke-width="3"/><circle cx="24" cy="24" r="10" fill="#151313"/><circle cx="24" cy="24" r="5" fill="#d93222"/><circle cx="22" cy="22" r="2" fill="#fff"/></svg>对战模拟器</div><small>自由对战<span>V 2</span></small></header>
 <div class="top"><div><img id="myPic"><span id="myName"></span></div><em>战</em><div><img id="oppPic"><span id="oppName"></span></div></div>
 <div id="score" class="panel" hidden></div>
 <div id="config">
@@ -267,9 +267,20 @@ body #simArena{--paper:#f4efdf;--cinnabar:#fa4434;--border:#454343;--display:"So
 #simArena #profile output{color:#9eeee5;font-weight:700;font-size:13px}
 @media(max-width:740px){#simArena #profile #axesGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
-<div class="panel" id="profile"><div class="row"><b>六维预设</b><select id="buildChoice" aria-label="六维预设"></select><output id="buildRead"></output></div><div id="axesGrid"></div><small>体质 1–5 走 1 格，6–9 走 2 格，10 起走 3 格。首次免费，第二次移动花 1 行动点。金色格显示费用，「敌」是敌方预计落点，「近」是近战落点。</small></div>
+<div class="panel" id="profile"><div class="row"><b>六维预设</b><select id="buildChoice" aria-label="六维预设"></select><output id="buildRead"></output></div><div id="axesGrid"></div><small>体质 1 到 5 每轮走 1 格，6 到 9 走 2 格，10 以上走 3 格。一轮里头一次走不花行动点，再走要花 1 点，金色的格子就是要花的。招式够不着的时候放不出来，牌上写着还差几格。「敌」是他待会儿要站的地方，「近」是你贴身打要站的地方。</small></div>
 <div class="panel" id="shPanel"><div class="row"><b id="owned"></b><div><button id="onlyDog">仅玉犬</button> <button id="comboSet">水雷连携</button> <button id="fullSet">全部调伏</button></div></div><button id="ritualPreset" style="width:100%;padding:9px;margin:6px 0;color:#9fe8ec;border:1px solid #446366;background:#122226">标特调伏魔虚罗 · 九种式神</button><div class="tiles" id="spirits"></div></div>
 <div class="panel"><div class="row"><b>选择对手</b><label><input type="checkbox" id="dGang"> 敌方增援两只二级咒灵</label></div><div class="tiles" id="enemies"></div></div>
+<div class="panel" id="spanPanel"><div class="row"><b>招式范围</b><div><button id="spanMe" aria-pressed="true">我的</button> <button id="spanFoe" aria-pressed="false">对手的</button></div></div><div id="spanGrid"></div><small>照上面选的术式、六维和对手画的，六维一改，形状跟着变。</small></div>
+<style>
+#spanGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px;margin:12px 0 10px}
+#spanGrid h4{grid-column:1/-1;margin:4px 0 -6px;font:700 13px/1.5 system-ui;color:#bfb9ae}
+#spanGrid svg{display:block;width:100%;max-width:150px}
+#spanGrid strong{display:block;font:900 16px/1.4 var(--display);color:var(--paper)}
+#spanGrid span{display:block;margin-top:4px;font:12.5px/1.45 system-ui;color:#c9c2b5}
+#simArena #spanPanel button{min-height:36px;padding:5px 14px}
+#simArena #spanMe[aria-pressed=true]{border-color:#7eb7bd;background:#22383d}
+#simArena #spanFoe[aria-pressed=true]{border-color:#fc6251;background:#5a1d19}
+</style>
 <div class="panel"><label for="battleScene"><b>战斗场景</b></label><select id="battleScene"><option value="southGate">奈良 · 东大寺南门（752年）</option><option value="street">现代 · 夜雨路口</option></select><small id="sceneIntro">守大佛　想吃香火的东西从四面八方爬向大佛，南门归你守。</small></div>
 <small id="tip"></small>
 <details id="sceneBook"><summary>时代与场景图鉴　·　16 个开局 / 28 个剧情节点</summary>
@@ -10645,19 +10656,19 @@ function betDone(c, id) {
 // 够不着就放不出来，要自己先走过去。一轮头一回走动不花行动点，所以射程短不等于用不了，是要想好站哪儿
 const SCOPE = {}, spans = (p, names) => { for (const n of names.split(' ')) SCOPE[n] = p; };
 /* 贴着打 */
-spans(['melee', 1], '伞盖 灵龟 硬吃重击 贴身换拳 以伤换伤 攒下的运气 读分镜 七比三 钝面 降下拳师 加快节奏 冻结一秒 捌 加重一拳 触碰 吐槽 没事人 死不了 烂生刀 大奖 幻兽琥珀 偷袭 迳庭拳 拔刀 宿傩的斩击 天逆鉾');
+spans(['melee', 1], '伞盖 灵龟 硬吃重击 贴身换拳 以伤换伤 攒下的运气 读分镜 七比三 钝面 降下拳师 加快节奏 冻结一秒 捌 加重一拳 触碰 吐槽 没事人 死不了 烂生刀 大奖 幻兽琥珀 偷袭 迳庭拳 拔刀 宿傩的斩击 天逆鉾 领域展延 打中灵魂');
 /* 面前三格 */
 spans(['arc', 1], '踏拍 刀上换术式 改变自身 法槌 简易领域 落花之情 游云');
 /* 隔几格点一个。后面的数是最近要隔多远 */
 spans(['single', 2], '毒触手 续刃 扭转天空 带到半空 处刑人之剑');
-spans(['single', 3], '定住伤口 缠手 假拍 冰墙 起舞 影缚 赤缚 随手的结界 急转 反转外放');
-spans(['single', 4], '两天一夜 獬豸 抓踝 朽 完整仪式 拍手 爆炸吧 假想怨灵 现学现用 没收 抹消术式 咒之种子 棺木 剪刀');
+spans(['single', 3], '定住伤口 缠手 假拍 冰墙 起舞 影缚 赤缚 随手的结界 急转 反转外放 改造出来的帮手');
+spans(['single', 4], '完整咒词 式神牵制 当场立下束缚 两天一夜 獬豸 抓踝 朽 完整仪式 拍手 爆炸吧 假想怨灵 现学现用 没收 抹消术式 咒之种子 棺木 剪刀');
 spans(['single', 4, 0, 2], '收绳 双式神');
 spans(['single', 5, 0, 2], '高空索敌 第七发子弹 苍·牵引');
 spans(['single', 5], '共鸣 死死盯住 标星 闪身 影中突袭 落雷 千年的眼力');
 /* 一路撞过去，路上的都挨一下 */
 spans(['rush', 2], '麒麟 一次放空 收尾大格');
-spans(['rush', 3], '推进器重拳 虫铠 咒具抢攻');
+spans(['rush', 3], '推进器重拳 虫铠 咒具抢攻 咒骸助阵');
 spans(['rush', 4], '扫帚俯冲 俯冲 二十四帧');
 spans(['rush', 5], '降下暴君 叠加加速 雷速');
 /* 一条线 */
@@ -10682,10 +10693,10 @@ spans(['cross', 4, 1], '直瀑');
 spans(['cross', 5, 1], '开');
 /* 三乘三的一片 */
 spans(['burst', 2, 1], '瓦落瓦落');
-spans(['burst', 3, 1], '杂物齐飞 断臂 液态金属 重压');
+spans(['burst', 3, 1], '杂物齐飞 断臂 液态金属 重压 落帐');
 spans(['burst', 4, 1], '火山口 鸦群 拳雨 簪 绞杀 苍 洒下的光 邪去侮之梯 前一具身体的术式 磁暴 万雷 自制咒具 神武解');
 /* 自己身边 */
-spans(['pulse', 1], '大声喝住');
+spans(['pulse', 1], '大声喝住 弥虚葛笼');
 spans(['pulse', 2], '独奏 超新星 黑洞 反重力 漫才舞台 提问 放出恐惧');
 /* 自己找人 */
 spans(['seek', 4, 3], '飞钉 连拍 火砾虫');
@@ -10695,7 +10706,7 @@ spans(['seek', 5, 4], '翅王 追踪弹 死累累涌军');
 const ART_SCOPE = {};
 for (const [p, ids] of [[['rush', 4], 'tsukumo hair seance frame'], [['rush', 3], 'miracle gpen'], [['single', 4], 'orizuki freeze solo pox'], [['single', 5, 0, 2], 'crow doll'], [['single', 5], 'warp'], [['wave', 4], 'beast melody spirit tide roach'], [['fan', 3], 'glare flame ice sky speech copy'], [['row', 4, 3], 'hands flora gamble'],
   [['burst', 4, 1], 'fists track ladder brain infinity'], [['burst', 3, 1], 'ratio build'], [['cross', 4, 1], 'bomb receipt volcano'], [['seek', 4, 3], 'straw boogie rot star5'], [['ray', 5], 'puppetry blast blood shrine soul'], [['arc', 1], 'hakuna court reverse undying'], [['pulse', 2], 'mass gravity amber comic ask shadow']]) for (const id of ids.split(' ')) ART_SCOPE[id] = p;
-const artScope = o => { const p = ART_SCOPE[o.sg]; if (!p || o.id === 'ext') return p; if (o.id === 'rev') return ['pulse', 1]; const [k, r, b, m] = p; return k === 'arc' ? ['pulse', 1] : k === 'pulse' ? [k, 3] : ['burst', 'cross'].includes(k) ? [k, r, 2] : k === 'row' ? [k, r, 5] : k === 'seek' ? [k, 5, b + 2] : k === 'single' ? ['burst', r, 1] : [k, Math.min(5, r + 1), b, m]; };
+const artScope = o => { const p = ART_SCOPE[o.sg]; if (!p || !['ext', 'rev', 'max'].includes(o.id)) return; if (o.id === 'rev') return ['pulse', 1]; if (o.id !== 'max') return p; const [k, r, b, m] = p; return k === 'arc' ? ['pulse', 1] : k === 'pulse' ? [k, 3] : ['burst', 'cross'].includes(k) ? [k, r, 2] : k === 'row' ? [k, r, 5] : k === 'seek' ? [k, 5, b + 2] : k === 'single' ? ['burst', r, 1] : [k, Math.min(5, r + 1), b, m]; };
 // 冲过去的招都落在他跟前
 knacks({ dash: 1 }, '麒麟 一次放空 收尾大格 虫铠 咒具抢攻 二十四帧 叠加加速 雷速');
 // 手里拿的是什么兵器，就是什么打法
@@ -30823,7 +30834,7 @@ const foeName=k=>FOE[k].nm||FOE[k].n, faceUrl=k=>window.NPC_FACES[({mahitoC:'mah
 function selectList(id,keys,name,val){$(id).replaceChildren(...keys.map(k=>new Option(name(k),k,false,k===val)))}
 // 每一种术式都能挑出来试，有头像的排在前面
 selectList('dArt',[...Object.keys(portraits),...Object.keys(MOVES).filter(k=>!portraits[k]&&artById(k)?.n&&k!=='amber'),'amber'],k=>artById(k).n,choice.art);
-selectList('dLv',[6,7,8,9,10,11,12,13],k=>TIER[k],choice.lv);
+selectList('dLv',Array.from({length:14},(_,i)=>i+2),k=>TIER[k],choice.lv);
 function tiles(id,keys,name,click){
  for(const k of keys){const b=document.createElement('button'),im=new Image();im.src=faceUrl(k);im.alt='';b.append(im,name(k));b.dataset.key=k;b.onclick=()=>{click(k);syncDuel()};$(id).append(b)}
 }
@@ -30862,6 +30873,23 @@ for(const [key,name] of Object.entries(duelAxes)){
  sel.onchange=()=>{$('buildChoice').value='自定义';syncDuel()};
 }
 $('buildChoice').onchange=()=>syncDuel();
+// 招式范围：眼下这个术式、这个对手的每一招打得到哪几格，格子跟战场上用的是同一份
+let spanTab='me';
+function spanPic(f,span,o,foe){
+ const [k,r,b,m]=span,c=(x,y)=>y*6+x,own=['pulse','ring','melee','arc'].includes(k),row=['ray','rush','wave','fan'].includes(k),d=Math.max(1,m||1,Math.min(r,3)),me=own?c(2,3):row?c(0,3):c(0,4),to=k==='ring'?c(2+r,3):own?c(3,3):row?c(2,3):c(d,4-Math.min(d,2)),
+  more=k==='seek'?[c(1,2),c(4,2),c(3,4),c(5,3),c(2,1)].filter(j=>j!==to&&cellGap(me,j)<=r):[],units=[to,...more].map(cell=>({cell})),H=new Set(spanCells(f,span,me,to,{n:o.n},units[0],units)),at=j=>[j%6*20+10,Math.floor(j/6)*20+10];
+ const dot=(j,t,ink,bg)=>{const [x,y]=at(j);return `<circle cx="${x}" cy="${y}" r="8" fill="${bg}" stroke="#121016"/>`+(t?`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${ink}">${t}</text>`:'')};
+ let g='';for(let j=0;j<36;j++){const [x,y]=at(j);g+=`<rect x="${x-9}" y="${y-9}" width="18" height="18" fill="${H.has(j)?foe?'#e2503f':'#3fd0b7':'#2a2830'}"/>`}
+ return `<svg viewBox="0 0 120 120" aria-hidden="true">${g}${more.map(j=>dot(j,'','','#ff8a7d')).join('')}${foe?dot(to,'你','#121016','#f6f2e6')+dot(me,'他','#fff','#7a1712'):dot(to,'','','#ff5b4d')+dot(me,'你','#121016','#f6f2e6')}</svg>`;
+}
+function drawSpans(){
+ const foe=spanTab==='foe',c=simChar({...choice}),f=c.st.fight,K=kit(c),u=f.foes[0],seen=new Set(),G=[];
+ const put=(t,L,who)=>{const A=L.filter(o=>o.base&&!o.dom&&!o.relic&&!seen.has((who.id||'')+o.n)&&seen.add((who.id||'')+o.n));if(A.length)G.push((t?`<h4>${t}</h4>`:'')+A.map(o=>{const s=castSpec(f,who,o);return `<div>${spanPic(f,s,o,foe)}<span><strong>${o.n}</strong>${spanSay(s)}</span></div>`}).join(''))};
+ if(foe)put('',K.foes[0].his,u);
+ else{const M=[...K.mine].sort((a,b)=>rankOf(a)-rankOf(b));put('术式',M.filter(o=>o.tech),f);if(choice.art==='shadow')for(const id of choice.shiki){const p=K.recruit(id);if(p)put(p.nm,K.pal(p),p)}put('拳脚和别的',M.filter(o=>!o.tech),f)}
+ $('spanGrid').innerHTML=G.join('');$('spanMe').setAttribute('aria-pressed',!foe);$('spanFoe').setAttribute('aria-pressed',foe);
+}
+$('spanMe').onclick=()=>{spanTab='me';drawSpans()};$('spanFoe').onclick=()=>{spanTab='foe';drawSpans()};
 function syncDuel(){
  const p=choice;
  const title=$('buildChoice').value,values=duelBuilds[title],auto=title===buildNames[0];
@@ -30884,6 +30912,7 @@ function syncDuel(){
  for(const b of $('enemies').children)b.setAttribute('aria-pressed',p.foe===b.dataset.key);
  moreFoes.value=enemies.includes(p.foe)?'':p.foe;{const q=quirkTell({id:p.foe});traitRead.textContent=q?q.n+'。'+q.d+'。':''}
  $('tip').textContent=!auto?'试验面板仅用于模拟器。六维可单独修改，评级随术式、技巧和数值重算。':p.art==='shadow'?'十影侧重咒总量和咒操。点召唤牌，再选周围标「召」的格子。':'六维按所选评级折算，包含术式和技巧加成。战斗中可在菜单开启自动出招。';
+ drawSpans();
 }
 $('ritualPreset').onclick=()=>{
  Object.assign(choice,{art:'shadow',lv:10,foe:'mahoraga',ally:'',group:false,shiki:spirits.filter(q=>q.id!=='mahoraga').map(q=>q.id)});

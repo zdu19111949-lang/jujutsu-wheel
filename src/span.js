@@ -9,19 +9,19 @@
 // 够不着就放不出来，要自己先走过去。一轮头一回走动不花行动点，所以射程短不等于用不了，是要想好站哪儿
 const SCOPE = {}, spans = (p, names) => { for (const n of names.split(' ')) SCOPE[n] = p; };
 /* 贴着打 */
-spans(['melee', 1], '伞盖 灵龟 硬吃重击 贴身换拳 以伤换伤 攒下的运气 读分镜 七比三 钝面 降下拳师 加快节奏 冻结一秒 捌 加重一拳 触碰 吐槽 没事人 死不了 烂生刀 大奖 幻兽琥珀 偷袭 迳庭拳 拔刀 宿傩的斩击 天逆鉾');
+spans(['melee', 1], '伞盖 灵龟 硬吃重击 贴身换拳 以伤换伤 攒下的运气 读分镜 七比三 钝面 降下拳师 加快节奏 冻结一秒 捌 加重一拳 触碰 吐槽 没事人 死不了 烂生刀 大奖 幻兽琥珀 偷袭 迳庭拳 拔刀 宿傩的斩击 天逆鉾 领域展延 打中灵魂');
 /* 面前三格 */
 spans(['arc', 1], '踏拍 刀上换术式 改变自身 法槌 简易领域 落花之情 游云');
 /* 隔几格点一个。后面的数是最近要隔多远 */
 spans(['single', 2], '毒触手 续刃 扭转天空 带到半空 处刑人之剑');
-spans(['single', 3], '定住伤口 缠手 假拍 冰墙 起舞 影缚 赤缚 随手的结界 急转 反转外放');
-spans(['single', 4], '两天一夜 獬豸 抓踝 朽 完整仪式 拍手 爆炸吧 假想怨灵 现学现用 没收 抹消术式 咒之种子 棺木 剪刀');
+spans(['single', 3], '定住伤口 缠手 假拍 冰墙 起舞 影缚 赤缚 随手的结界 急转 反转外放 改造出来的帮手');
+spans(['single', 4], '完整咒词 式神牵制 当场立下束缚 两天一夜 獬豸 抓踝 朽 完整仪式 拍手 爆炸吧 假想怨灵 现学现用 没收 抹消术式 咒之种子 棺木 剪刀');
 spans(['single', 4, 0, 2], '收绳 双式神');
 spans(['single', 5, 0, 2], '高空索敌 第七发子弹 苍·牵引');
 spans(['single', 5], '共鸣 死死盯住 标星 闪身 影中突袭 落雷 千年的眼力');
 /* 一路撞过去，路上的都挨一下 */
 spans(['rush', 2], '麒麟 一次放空 收尾大格');
-spans(['rush', 3], '推进器重拳 虫铠 咒具抢攻');
+spans(['rush', 3], '推进器重拳 虫铠 咒具抢攻 咒骸助阵');
 spans(['rush', 4], '扫帚俯冲 俯冲 二十四帧');
 spans(['rush', 5], '降下暴君 叠加加速 雷速');
 /* 一条线 */
@@ -46,10 +46,10 @@ spans(['cross', 4, 1], '直瀑');
 spans(['cross', 5, 1], '开');
 /* 三乘三的一片 */
 spans(['burst', 2, 1], '瓦落瓦落');
-spans(['burst', 3, 1], '杂物齐飞 断臂 液态金属 重压');
+spans(['burst', 3, 1], '杂物齐飞 断臂 液态金属 重压 落帐');
 spans(['burst', 4, 1], '火山口 鸦群 拳雨 簪 绞杀 苍 洒下的光 邪去侮之梯 前一具身体的术式 磁暴 万雷 自制咒具 神武解');
 /* 自己身边 */
-spans(['pulse', 1], '大声喝住');
+spans(['pulse', 1], '大声喝住 弥虚葛笼');
 spans(['pulse', 2], '独奏 超新星 黑洞 反重力 漫才舞台 提问 放出恐惧');
 /* 自己找人 */
 spans(['seek', 4, 3], '飞钉 连拍 火砾虫');
@@ -59,7 +59,7 @@ spans(['seek', 5, 4], '翅王 追踪弹 死累累涌军');
 const ART_SCOPE = {};
 for (const [p, ids] of [[['rush', 4], 'tsukumo hair seance frame'], [['rush', 3], 'miracle gpen'], [['single', 4], 'orizuki freeze solo pox'], [['single', 5, 0, 2], 'crow doll'], [['single', 5], 'warp'], [['wave', 4], 'beast melody spirit tide roach'], [['fan', 3], 'glare flame ice sky speech copy'], [['row', 4, 3], 'hands flora gamble'],
   [['burst', 4, 1], 'fists track ladder brain infinity'], [['burst', 3, 1], 'ratio build'], [['cross', 4, 1], 'bomb receipt volcano'], [['seek', 4, 3], 'straw boogie rot star5'], [['ray', 5], 'puppetry blast blood shrine soul'], [['arc', 1], 'hakuna court reverse undying'], [['pulse', 2], 'mass gravity amber comic ask shadow']]) for (const id of ids.split(' ')) ART_SCOPE[id] = p;
-const artScope = o => { const p = ART_SCOPE[o.sg]; if (!p || o.id === 'ext') return p; if (o.id === 'rev') return ['pulse', 1]; const [k, r, b, m] = p; return k === 'arc' ? ['pulse', 1] : k === 'pulse' ? [k, 3] : ['burst', 'cross'].includes(k) ? [k, r, 2] : k === 'row' ? [k, r, 5] : k === 'seek' ? [k, 5, b + 2] : k === 'single' ? ['burst', r, 1] : [k, Math.min(5, r + 1), b, m]; };
+const artScope = o => { const p = ART_SCOPE[o.sg]; if (!p || !['ext', 'rev', 'max'].includes(o.id)) return; if (o.id === 'rev') return ['pulse', 1]; if (o.id !== 'max') return p; const [k, r, b, m] = p; return k === 'arc' ? ['pulse', 1] : k === 'pulse' ? [k, 3] : ['burst', 'cross'].includes(k) ? [k, r, 2] : k === 'row' ? [k, r, 5] : k === 'seek' ? [k, 5, b + 2] : k === 'single' ? ['burst', r, 1] : [k, Math.min(5, r + 1), b, m]; };
 // 冲过去的招都落在他跟前
 knacks({ dash: 1 }, '麒麟 一次放空 收尾大格 虫铠 咒具抢攻 二十四帧 叠加加速 雷速');
 // 手里拿的是什么兵器，就是什么打法

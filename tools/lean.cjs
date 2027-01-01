@@ -98,7 +98,7 @@ function offline(h,sim){
   h=fill(h,'code',(loom&&!sim?loom+'\n':'')+all.join('\n'));
   h=once(h,'href="tools/icon180.png"',`href="${data('tools/icon180.png','image/png')}"`);
   h=h.replace('<script>',()=>`<script>window.NPC_FACES=${faces}</script><script>`);
-  if(sim){h=fill(h,'title',null);h=once(h,'<title>咒术回战转盘</title>','<title>对战模拟器 · v1.2</title>');h=once(h,'<body>\n','<body>'+read('tools/duel.html'));}
+  if(sim){h=fill(h,'title',null);h=once(h,'<title>咒术回战转盘</title>','<title>咒术回战 对战模拟器</title>');h=once(h,'<body>\n','<body>'+read('tools/duel.html'));}
   if(/(?:src|href)="(?!data:|#)[^"$]+"/.test(h.replace(/<script>[\s\S]*?<\/script>/g,'')))throw Error('离线版还引用着别的文件');
   return h;
 }

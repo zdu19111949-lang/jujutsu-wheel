@@ -25,7 +25,7 @@
 #simArena .foot{position:sticky;bottom:0;padding:8px 0;background:linear-gradient(transparent,#0c0c14 75%)}
 #simArena #score{text-align:center;padding:22px;font-size:18px}
 #simArena #score strong{display:block;font-size:38px;color:#e6d3ff}
-#simArena[hidden],#simArena [hidden],#b-save,#b-past,#b-home,#b-odds,#b-net,#b-face,#b-mode,#ver{display:none!important}
+#simArena[hidden],#simArena [hidden],#b-save,#b-past,#b-home,#b-odds,#b-net,#b-webs,#b-face,#b-way,#ver{display:none!important}
 @media(max-width:720px){#simArena .tiles{grid-template-columns:repeat(5,1fr)}#simArena .panel{padding:10px}#simArena .tiles button{font-size:11px}#simArena button,#simArena select{padding:6px 4px;font-size:12px}#simArena .top{font-size:16px}#simArena .tiles img{max-width:40px}}
 </style>
 <style>/* 自由对战 · 印刷网点与对页 */
@@ -89,7 +89,7 @@ body #simArena{--paper:#f4efdf;--cinnabar:#fa4434;--border:#454343;--display:"So
 }
 </style>
 <div id="simArena"><div class="wrap">
-<header><div class="inkTitle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#db3426" d="M2 2L46 1 47 46 1 47Z"/><path d="M4 24Q24 3 44 24Q24 45 4 24Z" fill="#f8eddd"/><path d="M10 9L14 17M24 6V14M38 9L34 17M10 39L14 31M24 42V34M38 39L34 31" stroke="#161311" stroke-width="3"/><circle cx="24" cy="24" r="10" fill="#151313"/><circle cx="24" cy="24" r="5" fill="#d93222"/><circle cx="22" cy="22" r="2" fill="#fff"/></svg>对战模拟器</div><small>自由对战<span>V 1.2</span></small></header>
+<header><div class="inkTitle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#db3426" d="M2 2L46 1 47 46 1 47Z"/><path d="M4 24Q24 3 44 24Q24 45 4 24Z" fill="#f8eddd"/><path d="M10 9L14 17M24 6V14M38 9L34 17M10 39L14 31M24 42V34M38 39L34 31" stroke="#161311" stroke-width="3"/><circle cx="24" cy="24" r="10" fill="#151313"/><circle cx="24" cy="24" r="5" fill="#d93222"/><circle cx="22" cy="22" r="2" fill="#fff"/></svg>对战模拟器</div><small>自由对战<span>V 2</span></small></header>
 <div class="top"><div><img id="myPic"><span id="myName"></span></div><em>战</em><div><img id="oppPic"><span id="oppName"></span></div></div>
 <div id="score" class="panel" hidden></div>
 <div id="config">
@@ -104,9 +104,20 @@ body #simArena{--paper:#f4efdf;--cinnabar:#fa4434;--border:#454343;--display:"So
 #simArena #profile output{color:#9eeee5;font-weight:700;font-size:13px}
 @media(max-width:740px){#simArena #profile #axesGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
-<div class="panel" id="profile"><div class="row"><b>六维预设</b><select id="buildChoice" aria-label="六维预设"></select><output id="buildRead"></output></div><div id="axesGrid"></div><small>体质 1–5 走 1 格，6–9 走 2 格，10 起走 3 格。首次免费，第二次移动花 1 行动点。金色格显示费用，「敌」是敌方预计落点，「近」是近战落点。</small></div>
+<div class="panel" id="profile"><div class="row"><b>六维预设</b><select id="buildChoice" aria-label="六维预设"></select><output id="buildRead"></output></div><div id="axesGrid"></div><small>体质 1 到 5 每轮走 1 格，6 到 9 走 2 格，10 以上走 3 格。一轮里头一次走不花行动点，再走要花 1 点，金色的格子就是要花的。招式够不着的时候放不出来，牌上写着还差几格。「敌」是他待会儿要站的地方，「近」是你贴身打要站的地方。</small></div>
 <div class="panel" id="shPanel"><div class="row"><b id="owned"></b><div><button id="onlyDog">仅玉犬</button> <button id="comboSet">水雷连携</button> <button id="fullSet">全部调伏</button></div></div><button id="ritualPreset" style="width:100%;padding:9px;margin:6px 0;color:#9fe8ec;border:1px solid #446366;background:#122226">标特调伏魔虚罗 · 九种式神</button><div class="tiles" id="spirits"></div></div>
 <div class="panel"><div class="row"><b>选择对手</b><label><input type="checkbox" id="dGang"> 敌方增援两只二级咒灵</label></div><div class="tiles" id="enemies"></div></div>
+<div class="panel" id="spanPanel"><div class="row"><b>招式范围</b><div><button id="spanMe" aria-pressed="true">我的</button> <button id="spanFoe" aria-pressed="false">对手的</button></div></div><div id="spanGrid"></div><small>照上面选的术式、六维和对手画的，六维一改，形状跟着变。</small></div>
+<style>
+#spanGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px;margin:12px 0 10px}
+#spanGrid h4{grid-column:1/-1;margin:4px 0 -6px;font:700 13px/1.5 system-ui;color:#bfb9ae}
+#spanGrid svg{display:block;width:100%;max-width:150px}
+#spanGrid strong{display:block;font:900 16px/1.4 var(--display);color:var(--paper)}
+#spanGrid span{display:block;margin-top:4px;font:12.5px/1.45 system-ui;color:#c9c2b5}
+#simArena #spanPanel button{min-height:36px;padding:5px 14px}
+#simArena #spanMe[aria-pressed=true]{border-color:#7eb7bd;background:#22383d}
+#simArena #spanFoe[aria-pressed=true]{border-color:#fc6251;background:#5a1d19}
+</style>
 <div class="panel"><label for="battleScene"><b>战斗场景</b></label><select id="battleScene"><option value="southGate">奈良 · 东大寺南门（752年）</option><option value="street">现代 · 夜雨路口</option></select><small id="sceneIntro">守大佛　想吃香火的东西从四面八方爬向大佛，南门归你守。</small></div>
 <small id="tip"></small>
 <details id="sceneBook"><summary>时代与场景图鉴　·　16 个开局 / 28 个剧情节点</summary>
