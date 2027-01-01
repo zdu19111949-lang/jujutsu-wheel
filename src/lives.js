@@ -90,7 +90,7 @@ const LIVES = [
     d: '钉崎野蔷薇追着真人的分身跑进地铁站，迎面撞上的是本体。真人的手已经伸到了她脸上。',
     ok: '真人只碰到了她的头发。钉崎野蔷薇捡起锤子，和虎杖一起追了上去。', no: '钉崎野蔷薇的左眼炸开，人倒在了站台上。新田新用术式稳住了她的伤，没有人知道她什么时候能醒。' },
   { id: 'gojo', brain: 1, n: '五条悟', who: 'gojo', at: 'shibuya', s: 'AC', lv: 15.5, t: 12, by: { body: 1.2, getoD: 1.2, geto: 1.2 }, was: '被封进狱门疆', go: '去抢狱门疆', flag: '五条悟没有被封印', now: '没有被封印过',
-    d: c => c.st.life?.riko_h === 'no' ? '站台那头走过来的人是天内理子，额头上多了一圈缝合线。五条悟愣了一下，狱门疆就在这时候打开，把他咬在了中间。' : lifeOk(c, 'geto') || lifeOk(c, 'body') || lifeOk(c, 'getoD') ? '羂索把几千个普通人推上了站台，五条悟被他们围在中间。狱门疆在他脚边打开，把他咬住了。' : c.st.seen.warned ? '走过来的人长着夏油杰的脸，额头上就是你说过的那道缝合线。五条悟已经抬起了手，可是看着那张脸，他还是慢了半拍。狱门疆就在这时候打开，把他咬在了中间。' : '五条悟看见了夏油杰的脸，愣了一下。狱门疆就在这时候打开，把他咬在了中间。',
+    d: c => c.st.life?.riko_h === 'no' ? '站台那头走过来的人是天内理子，额头上多了一圈缝合线。五条悟愣了一下，狱门疆就在这时候打开，把他咬在了中间。' : lifeOk(c, 'geto') || lifeOk(c, 'body') || lifeOk(c, 'getoD') ? '羂索把几千个普通人推上了站台，五条悟被他们围在中间。狱门疆在他脚边打开，把他咬住了。' : '五条悟看见了夏油杰的脸，愣了一下。狱门疆就在这时候打开，把他咬在了中间。',
     ok: '狱门疆在合上之前被撞飞，掉到了铁轨底下。五条悟挣脱出来，让其他人都离开这一层。', no: '狱门疆合上了，五条悟被关在了里面。羂索把那个方块收进了袖子。' },
   { id: 'naobito', n: '禅院直毗人', who: 'naobito', at: 'shibuya', s: 'AC', lv: 12, t: 9, was: '被漏瑚烧成重伤，几天以后去世', go: '从火里拖出禅院直毗人', flag: '救下了禅院直毗人', now: '在家里养伤', back: 'culling', later: '禅院直毗人把家主的位子让给了伏黑惠，自己搬去温泉旅馆住。',
     d: '陀艮刚倒下，漏瑚就到了。禅院直毗人断了一条手臂，速度慢了一大半，漏瑚的手已经按在了他脸上。',
@@ -236,7 +236,7 @@ const sayOf = (c, x) => typeof x === 'function' ? x(c) : x, sceneOf = (c, F) => 
 
 /* ---------- 派谁去 ---------- */
 // 先前救下的人、和当事人的交情都会让这一回更容易。与幸吉活着，涩谷那一晚处处都能抢先一步
-const leadOf = (c, F) => sum(Object.keys(F.by || {}).filter(x => lifeOk(c, x)).map(x => F.by[x])) + (F.who && good(c, F.who) || (F.kin || []).some(x => good(c, x)) ? .7 : 0) + (F.at === 'shibuya' && F.s !== 'B' && lifeOk(c, 'mecha') ? .6 : 0) + (c.known?.includes(F.id) ? 1 : 0) + (F.id === 'gojo' && c.st.seen.warned ? 1.8 : 0) + .7 * nightPush(c, F.id);
+const leadOf = (c, F) => sum(Object.keys(F.by || {}).filter(x => lifeOk(c, x)).map(x => F.by[x])) + (F.who && good(c, F.who) || (F.kin || []).some(x => good(c, x)) ? .7 : 0) + (F.at === 'shibuya' && F.s !== 'B' && lifeOk(c, 'mecha') ? .6 : 0) + (c.known?.includes(F.id) ? 1 : 0) + .7 * nightPush(c, F.id);
 const chance = (c, F, L, top) => clamp(1 / (1 + Math.exp(-(L + leadOf(c, F) - F.lv) / 1.3)), .03, top);
 // 要去拦的就是这些人，不能托他们自己去
 const VS = { toji0: 'naobito', riko: 'toji', kuroi: 'toji', toji: 'gojo', getoD: 'gojo', body: 'kenjaku geto', yujiF: 'sukuna', nagi: 'kenjaku mahito junpei', junpei: 'mahito', guards: 'mahito', mecha: 'mahito kenjaku', bros: 'yuji megumi nobara', nanami: 'mahito', nobara: 'mahito', gojo: 'kenjaku mahito jogo hanami', naobito: 'jogo', toge: 'sukuna', todo: 'mahito', girls2: 'sukuna', jogo: 'sukuna', hanami: 'gojo', dagon: 'toji', mahito: 'kenjaku yuji', yaga: 'gakuganji', mai: 'naoya naobito', tsumiki: 'yorozu sukuna megumi', hana: 'sukuna megumi', yuki: 'kenjaku choso tengen', naoya: 'maki', gojo24: 'sukuna', kashimo24: 'sukuna', choso24: 'sukuna yuji', kenjaku24: 'yuta', yorozu: 'sukuna uraume', mother: 'kenjaku', youth: 'kashimo kenjaku', hoshi: 'tengen', nine: 'kenjaku', girls: 'geto', haibara: 'nanami', mole: 'kenjaku mahito', miwa: 'kenjaku' };
@@ -265,7 +265,7 @@ function waysOf(c, F) {
 }
 const riskNow = c => { const st = c.st, L = atRisk(c, 1).map(F => F.id); return (st.risk || []).filter(id => L.includes(id)).map(id => lifeFor(c, LIFE[id])); };
 const handsLeft = c => { const H = c.st.hands; return !!H && (H.me && (!c.st.hurt || riskNow(c).some(F => F.talk)) || dollsOut(c).some(d => !H.doll.includes(d.u)) || H.pal); };
-const openLives = c => riskNow(c).filter(F => !(F.id === 'yuki' && bound(c)) && !c.st.tried?.includes(F.id) && waysOf(c, F).length);
+const openLives = c => riskNow(c).filter(F => !c.st.tried?.includes(F.id) && waysOf(c, F).length);
 
 /* ---------- 伸手 ---------- */
 function meddleStep(c) {

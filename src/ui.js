@@ -319,8 +319,8 @@ function offer() {
   box.className = st.dense ? 'dense' : '';
   const c = now.c, em = t => `<em class="em" style="color:${INK[t]}">${TIER[t]}</em>`;
   box.innerHTML = st.pick.map((o, i) => {
-    const q = S.on && !o.off ? rival(c, o.ev || o) : null, h = o.h || o.date || '';
-    return `<button data-i="${i}"${o.off ? ' disabled' : ''}>${o.where ? `<span class="where">${o.where}</span>` : ''}${q?.risk > 1 ? `<span class="risk">${q.risk > 2 ? '九死一生' : '可能会死'}</span>` : ''}<b>${esc(o.go || o.n)}</b><small>${q ? `${q.more ? `${'零一两三四五六七八九'[q.more] || q.more}个对手里挑　${em(q.lo)}${q.hi > q.lo ? '到' + em(q.hi) : ''}` : `对上${esc(q.n)}　${em(q.t)}`}${q.sneak ? '　偷袭' : ''}${h ? '　' + esc(h) : ''}` : st.key === 'foe' ? em(o.t) : esc(h)}</small></button>`;
+    const q = S.on ? rival(c, o.ev || o) : null, h = o.h || o.date || '';
+    return `<button data-i="${i}">${o.where ? `<span class="where">${o.where}</span>` : ''}${q?.risk > 1 ? `<span class="risk">${q.risk > 2 ? '九死一生' : '可能会死'}</span>` : ''}<b>${esc(o.go || o.n)}</b><small>${q ? `${q.more ? `${'零一两三四五六七八九'[q.more] || q.more}个对手里挑　${em(q.lo)}${q.hi > q.lo ? '到' + em(q.hi) : ''}` : `对上${esc(q.n)}　${em(q.t)}`}${q.sneak ? '　偷袭' : ''}${h ? '　' + esc(h) : ''}` : st.key === 'foe' ? em(o.t) : esc(h)}</small></button>`;
   }).join('');
   if (c.st?.ph === 'way') { staying = 0; box.insertAdjacentHTML('beforeend', '<button class="stay" data-stay aria-pressed="false">以后都这么打，别再问了</button>'); }
   if (st.clock) box.insertAdjacentHTML('afterbegin', `<div class="clock"><ol>${(st.clock.S || NIGHT_S).map((t, i) => `<li class="${i < st.clock.k ? 'past' : i === st.clock.k ? 'now' : ''}">${t}</li>`).join('')}</ol><p>你在${st.clock.at}${st.clock.f ? '，' + st.clock.f : ''}</p></div>`);
@@ -1497,7 +1497,7 @@ function place() {
   const st = now.c.st, id = st && st.i >= 0 ? st.path[st.i] : now.c.era ? pathOf(now.c.era.id)[0] : '', n = Parts.whole() ? NODES[id] : null, g = $('stage');
   document.documentElement.classList.toggle('story', S.on);
   ['--sky', '--sky2', '--dot'].forEach((k, i) => n ? g.style.setProperty(k, n.sky[i]) : g.style.removeProperty(k));
-  const town = n?.town || id || 'home'; if (g.dataset.town !== town) { g.dataset.town = town; Town.draw($('town'), town); }
+  const town = id || 'home'; if (g.dataset.town !== town) { g.dataset.town = town; Town.draw($('town'), town); }
   topic(n); roadDay();
 }
 // 盘底下那行标题。改了什么，标题当场跟着换，换过的是金色

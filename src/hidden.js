@@ -10,7 +10,7 @@ const unwoken = (c, id) => webOn(c) && netOut(c, id) || id === 'kenjaku' && noBr
 // 那一年还是小孩子的，叫不来帮忙
 const KID_AT = { birth: 'toji', y90: 'toji gojo', y00: 'gojo riko', y08: 'megumi tsumiki maki mai yuta toge yuji nobara' };
 const tiedUp = (c, id) => { const at = c.st.path[c.st.i]; return (KID_AT[at] || '').split(' ').includes(id) || at === 'shinjuku' ? ['gojo', 'sukuna', 'kashimo'].includes(id) : at === 'shibuya' && id === 'gojo' && !flagged(c, 'gojofree') && !lifeOk(c, 'gojo'); };
-const orderOf = id => MODERN.indexOf({ november: 'culling', oath: 'bridge', oath2: 'shibuya' }[id] || id);
+const orderOf = id => MODERN.indexOf(id === 'november' ? 'culling' : id);
 // 羂索眼下用的是不是夏油杰的身体：要等圣诞夜过去，夏油杰又真的死在了那一晚
 const inGeto = c => webOn(c) && netRec(c, 'geto18')?.r === 'no' || !flagged(c, 'geto') && !flagged(c, 'getobody') && orderOf(c.st.path[c.st.i]) > MODERN.indexOf('parade');
 // 没有夏油杰的身体，他手上就没有咒灵，用的是上一具身体留下来的重力
@@ -19,7 +19,6 @@ const bareKen = (c, t) => t && t.includes('咒灵') && t.includes('羂索') && !
 // 羂索没有戏了。还没走到死灭回游的话，那个节点换成另外一个十一月，五条悟也不会被封印
 function brainGone(c, how) {
   const st = c.st; if (st.brain || how === 'out' && webOn(c)) return; st.brain = how; if (how === 'dead') { delete st.rel.kenjaku; lmDead(c, 'kenjaku'); }
-  st.path = st.path.filter((id, j) => j <= st.i || !NODES[id].now);
   const i = st.path.indexOf('culling', st.i + 1); if (i < 0) return;
   st.calm = 1; st.path = st.path.map((id, j) => j === i ? 'november' : id); st.tags.add('f:gojofree');
 }
@@ -96,7 +95,6 @@ function evsOf(c) {
 function retold(c, id) {
   const st = c.st, s = st.side, B = noBrain(c), host = flagged(c, 'host') ? '你' : '虎杖悠仁';
   if (webOn(c)) { const t = netTold(c, id); if (t) return t; }
-  if (NODES[id].now) return oathSays(c);
   if (id === 'pact') return pactSays(c);
   if (id === 'yuta' && saveG(c) && s === 'B') return '高专收了一个背着特级过咒怨灵的学生，悬赏单第二天就挂了出来，价钱高得没有人敢信。';
   if (id === 'parade' && saveG(c)) return '夏油杰没有叛逃，这一年的圣诞夜却还是没能安静下来。盘星教剩下的人把多年囤积的咒灵一口气放进了新宿和京都。';
@@ -183,7 +181,7 @@ const endBrain = (c, tail) => '羂索倒了下去，额头上的缝合线全部�
 // 眼下能腾出多少本事来跟他打：他急着脱身，出手没有平时重
 const brainSoft = c => [clamp((14.2 - c.power) * .5, 0, 2.6), .6];
 // 平时可以自己去找他。线索越攒越多，和他一伙的人找起来最容易
-const canTrack = c => { const at = orderOf(c.st.path[c.st.i]); return !bound(c) && at >= MODERN.indexOf('plasma') && at < MODERN.indexOf('shibuya') && !noBrain(c) && c.power >= 10; };
+const canTrack = c => { const at = MODERN.indexOf(c.st.path[c.st.i]); return at >= MODERN.indexOf('plasma') && at < MODERN.indexOf('shibuya') && !noBrain(c) && c.power >= 10; };
 const trackRate = c => clamp(.2 + .025 * ((c.stats.ctl || 0) - 6) + (good(c, 'kenjaku') ? .4 : 0) + (c.st.side === 'B' && orderOf(c.st.path[c.st.i]) >= MODERN.indexOf('finger') ? .3 : 0) + (lifeOk(c, 'mole') || lifeOk(c, 'mecha') ? .3 : 0) + (good(c, 'tengen') ? .1 : 0) + .1 * (c.st.clue || 0), .08, .95);
 const trackEv = c => ({ id: 'K2', n: '杀掉羂索', t: 12, foe: ['kenjaku'], big: 1, kill: 2, job: 1, deadly: 1, soft: brainSoft(c), flag: KILLED, d: c.st.side === 'B' && trackRate(c) > .45 ? '你跟着羂索走进了停车场。四周没有别人，你先动了手。' : '你顺着那道缝合线的传闻找过去，在一间停业的诊所里堵住了羂索。', win: endBrain(c), lose: SLIP });
 const trackStep = c => { const p = trackRate(c) * 100; return { key: 'track', title: '找没找到羂索', btn: '去找他', ms: .7, ask: '', list: [{ id: 'yes', n: '找到了', t: 12, w: p }, { id: 'no', n: '没找到', t: 2, w: 100 - p }], put: o => {

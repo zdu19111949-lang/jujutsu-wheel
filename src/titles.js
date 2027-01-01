@@ -1,7 +1,6 @@
 // 每个节点的标题跟着你改了什么走。从上往下看，头一条对得上的就是它的名字，都对不上还叫原来的名字
 // T.f 这个节点里新添了哪条大事记，T.l 这个节点里救下了谁，T.st 是眼下的情形。还没走到的节点只看眼下的情形，所以前面的事一改，后面的标题当场就变
 const KEN_MISS = T => T.l('geto_h', 'geto_h2', 'geto_u', 'riko_h'), KEN_DEAD = [T => T.f(KILLED), '提前杀掉羂索'], ONE_MORE_KING = [T => T.f('在本能寺祓除了第六天魔王', '在安土城祓除了第六天魔王', '在本能寺祓除了刚出生的第六天魔王'), '祓除第六天魔王'];
-const PACT_NAME = [[T => T.st.reborn || T.st.oath === 1, '和羂索立约'], [T => T.st.oath === 2 || T.st.rest || ['live', 'ages'].includes(T.st.ph), '拒绝羂索']];
 const RENAME = {
   nara1: [[T => T.f('在天平年间提前祓除了疱疮的咒灵', '吃掉了疱疮的咒灵'), '提前结束的天花'], [T => T.l('fusa'), '藤原房前病好了']],
   nara2: [[T => T.l('hoshi'), '逃走的星浆体']],
@@ -15,7 +14,7 @@ const RENAME = {
   edo3: [[T => T.f('赢过了四百年前的鹿紫云一'), '打赢鹿紫云一'], [T => T.l('youth'), '雷底下救回一个人']],
   meiji1: [[T => T.l('mother') || T.f('从加茂宪伦的寺院里救出了九相图的母亲'), '逃出寺院的母亲']],
   meiji2: [[T => T.l('nine'), '忌库里的一盏灯']],
-  pact: PACT_NAME, oath: [KEN_DEAD, ...PACT_NAME], oath2: [KEN_DEAD, ...PACT_NAME],
+  pact: [[T => T.st.reborn, '和羂索立约'], [T => T.st.rest || ['live', 'ages'].includes(T.st.ph), '拒绝羂索']],
   birth: [[T => T.l('toji0'), '带甚尔离开禅院家']],
   y90: [[T => T.l('toji0'), '带甚尔离开禅院家']],
   y00: [[T => T.f('在2000年打退了术师杀手'), '打退术师杀手'], [T => T.l('hotta'), '从甚尔手里救人']],
@@ -29,7 +28,7 @@ const RENAME = {
   event: [KEN_DEAD, [T => T.l('you_h'), '保住自己的身体'], [KEN_MISS, '羂索扑了个空'], [T => T.l('mole'), '与幸吉成了内应'], [T => T.l('sendai'), '回仙台救人'], [T => T.l('shrine'), '抢先拿到的手指'], [T => T.l('fisher'), '渔村的人都搬走了'], [T => T.l('guards'), '忌库里的两个看守']],
   bridge: [KEN_DEAD, [T => T.l('you_h'), '保住自己的身体'], [KEN_MISS, '羂索扑了个空'], [T => T.l('mecha') || T.f('救下了与幸吉'), '与幸吉活了下来'], [T => T.l('bros') || T.f('带着坏相和血涂活着离开了八十八桥'), '三兄弟都活着'], ONE_MORE_KING, [T => T.l('north'), '虎杖悠仁逃过处刑'], [T => T.l('fisher'), '渔村的人都搬走了'], [T => T.l('tunnel'), '末班车平安到站']],
   shibuya: [[T => T.f(KILLED), '羂索死在涩谷'], [T => T.f('五条悟没有被封印') || T.l('gojo'), '五条悟走出涩谷'], [T => T.f('抢在羂索前面祓除了真人'), '抢在羂索前面'], [T => T.f('在涩谷挡住了十五根手指的宿傩'), '挡住宿傩的十五根手指'], [T => T.f('在涩谷倒戈，替术师挡下了一路'), '在涩谷倒戈'], [T => T.l('nanami') && T.l('nobara'), '七海和钉崎都活着'], [T => T.l('nanami') || T.f('救下了七海建人'), '七海建人活着回来'], [T => T.l('nobara') || T.f('没让真人碰到钉崎野蔷薇'), '钉崎野蔷薇没有倒下'], [T => T.l('jogo', 'hanami', 'dagon', 'mahito'), '从涩谷救走咒灵'], [T => noBrain(T.c), '没有羂索的涩谷']],
-  culling: [[T => T.f(KILLED), '死灭回游停了下来'], [T => T.l('yuki') || T.f('九十九由基活了下来，天元没有被带走'), '天元没有被带走'], [T => T.l('tsumiki'), '津美纪醒了过来'], [T => T.l('mai'), '真希和真依都活着'], [T => T.l('yaga'), '夜蛾正道逃过处刑'], [T => T.st.reborn, '醒在死灭回游'], [T => T.st.oath === 1, '约定的日子']],
+  culling: [[T => T.f(KILLED), '死灭回游停了下来'], [T => T.l('yuki') || T.f('九十九由基活了下来，天元没有被带走'), '天元没有被带走'], [T => T.l('tsumiki'), '津美纪醒了过来'], [T => T.l('mai'), '真希和真依都活着'], [T => T.l('yaga'), '夜蛾正道逃过处刑'], [T => T.st.reborn, '醒在死灭回游']],
   november: [[T => T.l('mai'), '真希和真依都活着'], [T => T.f('从里梅手里抢回了一根宿傩的手指'), '抢回一根手指']],
   train: [[T => T.l('mai2'), '真依活了下来'], [T => T.l('bath'), '守住京都的忌库']],
   shinjuku: [[T => T.f('在新宿正面打赢了全盛的两面宿傩', '在新宿接连打赢了五条悟和两面宿傩'), '新的诅咒之王'], [T => T.f('和五条悟联手打赢了全盛的两面宿傩'), '和五条悟一起打赢'], [T => T.f('代替五条悟战胜了全盛的两面宿傩'), '你替五条悟打赢了'], [T => T.f('亲手终结了两面宿傩'), '你终结了宿傩'], [T => T.f('在最后关头从背后捅了宿傩一刀'), '背后的一刀'], [T => T.f('让两面宿傩活到了最后'), '宿傩打赢了'], [T => T.f('了结了活了一千年的羂索'), '了结羂索'], [T => T.f('在新宿正面打赢了五条悟'), '打赢五条悟'], [T => T.l('gojo24'), '五条悟活了下来'], [T => T.l('kenjaku24'), '羂索逃过一刀'], [T => T.f('守住了八千个人的避难所'), '八千个人的避难所'], [T => T.l('choso24'), '胀相活了下来'], [T => T.l('kashimo24'), '鹿紫云一活了下来'], [T => T.l('uraume24'), '带里梅离开新宿']],
@@ -43,7 +42,7 @@ const NOTHING = () => false;
 function chapName(c, id, now) {
   const R = RENAME[id], n = NODES[id].n; if (!R || webOn(c) || c.st.rd) return n;
   const st = c.st, t = now && st.t0?.i === st.i ? st.t0 : null, F = t ? st.flags.slice(t.f) : [], L = t ? saved(c).map(x => x.id).filter(x => !t.l.includes(x)) : [];
-  const T = { c, st: now ? st : { oath: st.oath, reborn: st.reborn }, f: F.length ? (...a) => a.some(x => F.includes(x)) : NOTHING, l: L.length ? (...a) => a.some(x => L.includes(x)) : NOTHING };
+  const T = { c, st: now ? st : { reborn: st.reborn }, f: F.length ? (...a) => a.some(x => F.includes(x)) : NOTHING, l: L.length ? (...a) => a.some(x => L.includes(x)) : NOTHING };
   return (R.find(([is]) => is(T)) || [0, n])[1];
 }
 // 放进“为……做准备”里读不顺的，换个说法
@@ -67,7 +66,7 @@ const MORE_ENDS = {
     { id: 'gun', n: '真依的射击馆', w: 30, t: 8, if: c => lifeOk(c, 'mai') && notLost(c, 'mai2'), d: '真依在京都开了一间射击馆，真希每个月都去，枪法一直没有长进。你是店里的第一个会员，墙上挂着你打得最差的那张靶纸，真依每次路过都要笑一遍。' },
   ],
   B: [
-    { id: 'ken', n: '下一次热闹', w: 40, t: 10, if: c => kenLeft(c), d: '羂索又换了一具身体，每隔几年就来找你喝一次茶。他说下一次热闹还早，叫你别急，临走的时候总要看一眼你的气色，像在看一棵自己种的树。' },
+    { id: 'ken', n: '下一次热闹', w: 40, t: 10, if: c => lifeOk(c, 'kenjaku24'), d: '羂索又换了一具身体，每隔几年就来找你喝一次茶。他说下一次热闹还早，叫你别急，临走的时候总要看一眼你的气色，像在看一棵自己种的树。' },
     { id: 'fuji', n: '富士山的火山口', w: 44, t: 11, if: c => lifeOk(c, 'jogo') && lifeOk(c, 'hanami'), d: '漏瑚住进了富士山的火山口，花御在山脚下种了一大片花。每年万圣夜它们都叫你上去坐一晚，漏瑚还在念叨他那片荒野，花御就在旁边一直点头。' },
     { id: 'ice', n: '里梅的料理店', w: 36, t: 9, if: c => lifeOk(c, 'uraume24'), d: '里梅在京都开了一家料理店，一天只接待一桌客人，每个月头一天那一桌都留给你。店里最里面的位子从来不让人坐，桌上永远摆着一副干净的碗筷。' },
   ],

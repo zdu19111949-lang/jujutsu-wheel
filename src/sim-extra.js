@@ -137,7 +137,7 @@ const sceneRoute=$('sceneRoute');
 for(const era of ERAS)sceneRoute.add(new Option(era.n,era.id));
 function drawSceneBook(){
   const route=sceneRoute.value;
-  const ids=route?pathOf(route):Object.keys(NODES).filter(id=>id!=='november'&&!NODES[id].now);
+  const ids=route?pathOf(route):Object.keys(NODES).filter(id=>id!=='november');
   if(ids.includes('culling'))ids.splice(ids.indexOf('culling')+1,0,'november');
   $('sceneCards').innerHTML=ids.map(id=>{
     const node=NODES[id],name=sceneNames[id]||'沿用高专的电线杆和五重塔';

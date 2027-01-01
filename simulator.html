@@ -629,7 +629,7 @@ dd.sm{font-size:15px}dd.xs{font-size:13px}
 #line summary::-webkit-details-marker{display:none}
 #line summary b,#line .wait b{font:900 18px/44px var(--big)}
 #line small{font-size:13px;color:var(--dim);margin-left:auto;white-space:nowrap}
-#line .wait b{color:#6E717F}#line summary b.alt,#when b.alt{color:#F2C14E}#line .wait b.alt{color:#A98A45}#when b.turned{animation:turned .7s cubic-bezier(.2,.8,.2,1)}@keyframes turned{from{opacity:0;transform:translateY(9px)}}#pick button:disabled{opacity:.55;border-style:dashed}
+#line .wait b{color:#6E717F}#line summary b.alt,#when b.alt{color:#F2C14E}#line .wait b.alt{color:#A98A45}#when b.turned{animation:turned .7s cubic-bezier(.2,.8,.2,1)}@keyframes turned{from{opacity:0;transform:translateY(9px)}}
 .tale{padding:0 0 14px;font-size:15px;line-height:1.7;color:#C9CBD6}
 .tale p+p{margin-top:5px}
 #log{margin:0;padding:0;list-style:none}
@@ -1734,7 +1734,7 @@ const sexText = c => { const o = c.sex && c.kind && SEX[flesh(c) ? 'person' : c.
 const bandOf = a => BAND.find(b => a < b.to), rung = (L, y) => L.filter(o => o.y <= y + .01).pop();
 const ageK = c => c.age === undefined || !c.kind ? null : c.kind.id === 'curse' ? rung(AGE_CURSE, c.age).k : c.kind.id === 'corpse' ? rung(AGE_CORPSE, c.age).k : c.age > 129 ? (AGE_SOUL.find(o => c.era && o.at < c.era.y - c.age + 9 && o.at > c.era.y - c.age - 9) || AGE_SOUL[0]).k : bandOf(c.age).k;
 // 现在多大了：开局的年纪，加上从那以后过去的年数
-const livedOf = c => !c.st || c.st.i < 0 ? 0 : c.st.rd?.from ? Math.max(0, yearAt(c.st.rd.day) - yearAt(c.st.rd.from)) : Math.max(0, whenOf(c) - WHEN[c.st.path[0]] - (c.st.slept || 0)), ageNow = c => c.age === undefined ? undefined : c.still !== undefined && c.lab?.life > 1 ? c.still : c.age + livedOf(c);
+const livedOf = c => !c.st || c.st.i < 0 ? 0 : c.st.rd?.from ? Math.max(0, yearAt(c.st.rd.day) - yearAt(c.st.rd.from)) : Math.max(0, whenOf(c) - WHEN[c.st.path[0]]), ageNow = c => c.age === undefined ? undefined : c.still !== undefined && c.lab?.life > 1 ? c.still : c.age + livedOf(c);
 const ageText = (c, n = ageNow(c)) => n === undefined || !c.kind ? null : flesh(c) ? (n < 130 ? Math.floor(n + 1e-6) + '岁' : longFor(n).replace('年', '岁')) : n < .3 ? (c.kind.id === 'curse' ? '刚诞生' : '刚做好') : n < 1 ? '几个月' : n < 10 ? '几年' : n < 20 ? '十几年' : n < 100 ? '几十年' : longFor(n);
 function ageList(c) {
   const k = c.kind.id, b = c.branch.id, lived = livedOf(c);
@@ -4458,7 +4458,7 @@ const LIVES = [
     d: '钉崎野蔷薇追着真人的分身跑进地铁站，迎面撞上的是本体。真人的手已经伸到了她脸上。',
     ok: '真人只碰到了她的头发。钉崎野蔷薇捡起锤子，和虎杖一起追了上去。', no: '钉崎野蔷薇的左眼炸开，人倒在了站台上。新田新用术式稳住了她的伤，没有人知道她什么时候能醒。' },
   { id: 'gojo', brain: 1, n: '五条悟', who: 'gojo', at: 'shibuya', s: 'AC', lv: 15.5, t: 12, by: { body: 1.2, getoD: 1.2, geto: 1.2 }, was: '被封进狱门疆', go: '去抢狱门疆', flag: '五条悟没有被封印', now: '没有被封印过',
-    d: c => c.st.life?.riko_h === 'no' ? '站台那头走过来的人是天内理子，额头上多了一圈缝合线。五条悟愣了一下，狱门疆就在这时候打开，把他咬在了中间。' : lifeOk(c, 'geto') || lifeOk(c, 'body') || lifeOk(c, 'getoD') ? '羂索把几千个普通人推上了站台，五条悟被他们围在中间。狱门疆在他脚边打开，把他咬住了。' : c.st.seen.warned ? '走过来的人长着夏油杰的脸，额头上就是你说过的那道缝合线。五条悟已经抬起了手，可是看着那张脸，他还是慢了半拍。狱门疆就在这时候打开，把他咬在了中间。' : '五条悟看见了夏油杰的脸，愣了一下。狱门疆就在这时候打开，把他咬在了中间。',
+    d: c => c.st.life?.riko_h === 'no' ? '站台那头走过来的人是天内理子，额头上多了一圈缝合线。五条悟愣了一下，狱门疆就在这时候打开，把他咬在了中间。' : lifeOk(c, 'geto') || lifeOk(c, 'body') || lifeOk(c, 'getoD') ? '羂索把几千个普通人推上了站台，五条悟被他们围在中间。狱门疆在他脚边打开，把他咬住了。' : '五条悟看见了夏油杰的脸，愣了一下。狱门疆就在这时候打开，把他咬在了中间。',
     ok: '狱门疆在合上之前被撞飞，掉到了铁轨底下。五条悟挣脱出来，让其他人都离开这一层。', no: '狱门疆合上了，五条悟被关在了里面。羂索把那个方块收进了袖子。' },
   { id: 'naobito', n: '禅院直毗人', who: 'naobito', at: 'shibuya', s: 'AC', lv: 12, t: 9, was: '被漏瑚烧成重伤，几天以后去世', go: '从火里拖出禅院直毗人', flag: '救下了禅院直毗人', now: '在家里养伤', back: 'culling', later: '禅院直毗人把家主的位子让给了伏黑惠，自己搬去温泉旅馆住。',
     d: '陀艮刚倒下，漏瑚就到了。禅院直毗人断了一条手臂，速度慢了一大半，漏瑚的手已经按在了他脸上。',
@@ -4604,7 +4604,7 @@ const sayOf = (c, x) => typeof x === 'function' ? x(c) : x, sceneOf = (c, F) => 
 
 /* ---------- 派谁去 ---------- */
 // 先前救下的人、和当事人的交情都会让这一回更容易。与幸吉活着，涩谷那一晚处处都能抢先一步
-const leadOf = (c, F) => sum(Object.keys(F.by || {}).filter(x => lifeOk(c, x)).map(x => F.by[x])) + (F.who && good(c, F.who) || (F.kin || []).some(x => good(c, x)) ? .7 : 0) + (F.at === 'shibuya' && F.s !== 'B' && lifeOk(c, 'mecha') ? .6 : 0) + (c.known?.includes(F.id) ? 1 : 0) + (F.id === 'gojo' && c.st.seen.warned ? 1.8 : 0) + .7 * nightPush(c, F.id);
+const leadOf = (c, F) => sum(Object.keys(F.by || {}).filter(x => lifeOk(c, x)).map(x => F.by[x])) + (F.who && good(c, F.who) || (F.kin || []).some(x => good(c, x)) ? .7 : 0) + (F.at === 'shibuya' && F.s !== 'B' && lifeOk(c, 'mecha') ? .6 : 0) + (c.known?.includes(F.id) ? 1 : 0) + .7 * nightPush(c, F.id);
 const chance = (c, F, L, top) => clamp(1 / (1 + Math.exp(-(L + leadOf(c, F) - F.lv) / 1.3)), .03, top);
 // 要去拦的就是这些人，不能托他们自己去
 const VS = { toji0: 'naobito', riko: 'toji', kuroi: 'toji', toji: 'gojo', getoD: 'gojo', body: 'kenjaku geto', yujiF: 'sukuna', nagi: 'kenjaku mahito junpei', junpei: 'mahito', guards: 'mahito', mecha: 'mahito kenjaku', bros: 'yuji megumi nobara', nanami: 'mahito', nobara: 'mahito', gojo: 'kenjaku mahito jogo hanami', naobito: 'jogo', toge: 'sukuna', todo: 'mahito', girls2: 'sukuna', jogo: 'sukuna', hanami: 'gojo', dagon: 'toji', mahito: 'kenjaku yuji', yaga: 'gakuganji', mai: 'naoya naobito', tsumiki: 'yorozu sukuna megumi', hana: 'sukuna megumi', yuki: 'kenjaku choso tengen', naoya: 'maki', gojo24: 'sukuna', kashimo24: 'sukuna', choso24: 'sukuna yuji', kenjaku24: 'yuta', yorozu: 'sukuna uraume', mother: 'kenjaku', youth: 'kashimo kenjaku', hoshi: 'tengen', nine: 'kenjaku', girls: 'geto', haibara: 'nanami', mole: 'kenjaku mahito', miwa: 'kenjaku' };
@@ -4633,7 +4633,7 @@ function waysOf(c, F) {
 }
 const riskNow = c => { const st = c.st, L = atRisk(c, 1).map(F => F.id); return (st.risk || []).filter(id => L.includes(id)).map(id => lifeFor(c, LIFE[id])); };
 const handsLeft = c => { const H = c.st.hands; return !!H && (H.me && (!c.st.hurt || riskNow(c).some(F => F.talk)) || dollsOut(c).some(d => !H.doll.includes(d.u)) || H.pal); };
-const openLives = c => riskNow(c).filter(F => !(F.id === 'yuki' && bound(c)) && !c.st.tried?.includes(F.id) && waysOf(c, F).length);
+const openLives = c => riskNow(c).filter(F => !c.st.tried?.includes(F.id) && waysOf(c, F).length);
 
 /* ---------- 伸手 ---------- */
 function meddleStep(c) {
@@ -4712,7 +4712,7 @@ const unwoken = (c, id) => webOn(c) && netOut(c, id) || id === 'kenjaku' && noBr
 // 那一年还是小孩子的，叫不来帮忙
 const KID_AT = { birth: 'toji', y90: 'toji gojo', y00: 'gojo riko', y08: 'megumi tsumiki maki mai yuta toge yuji nobara' };
 const tiedUp = (c, id) => { const at = c.st.path[c.st.i]; return (KID_AT[at] || '').split(' ').includes(id) || at === 'shinjuku' ? ['gojo', 'sukuna', 'kashimo'].includes(id) : at === 'shibuya' && id === 'gojo' && !flagged(c, 'gojofree') && !lifeOk(c, 'gojo'); };
-const orderOf = id => MODERN.indexOf({ november: 'culling', oath: 'bridge', oath2: 'shibuya' }[id] || id);
+const orderOf = id => MODERN.indexOf(id === 'november' ? 'culling' : id);
 // 羂索眼下用的是不是夏油杰的身体：要等圣诞夜过去，夏油杰又真的死在了那一晚
 const inGeto = c => webOn(c) && netRec(c, 'geto18')?.r === 'no' || !flagged(c, 'geto') && !flagged(c, 'getobody') && orderOf(c.st.path[c.st.i]) > MODERN.indexOf('parade');
 // 没有夏油杰的身体，他手上就没有咒灵，用的是上一具身体留下来的重力
@@ -4721,7 +4721,6 @@ const bareKen = (c, t) => t && t.includes('咒灵') && t.includes('羂索') && !
 // 羂索没有戏了。还没走到死灭回游的话，那个节点换成另外一个十一月，五条悟也不会被封印
 function brainGone(c, how) {
   const st = c.st; if (st.brain || how === 'out' && webOn(c)) return; st.brain = how; if (how === 'dead') { delete st.rel.kenjaku; lmDead(c, 'kenjaku'); }
-  st.path = st.path.filter((id, j) => j <= st.i || !NODES[id].now);
   const i = st.path.indexOf('culling', st.i + 1); if (i < 0) return;
   st.calm = 1; st.path = st.path.map((id, j) => j === i ? 'november' : id); st.tags.add('f:gojofree');
 }
@@ -4798,7 +4797,6 @@ function evsOf(c) {
 function retold(c, id) {
   const st = c.st, s = st.side, B = noBrain(c), host = flagged(c, 'host') ? '你' : '虎杖悠仁';
   if (webOn(c)) { const t = netTold(c, id); if (t) return t; }
-  if (NODES[id].now) return oathSays(c);
   if (id === 'pact') return pactSays(c);
   if (id === 'yuta' && saveG(c) && s === 'B') return '高专收了一个背着特级过咒怨灵的学生，悬赏单第二天就挂了出来，价钱高得没有人敢信。';
   if (id === 'parade' && saveG(c)) return '夏油杰没有叛逃，这一年的圣诞夜却还是没能安静下来。盘星教剩下的人把多年囤积的咒灵一口气放进了新宿和京都。';
@@ -4885,7 +4883,7 @@ const endBrain = (c, tail) => '羂索倒了下去，额头上的缝合线全部�
 // 眼下能腾出多少本事来跟他打：他急着脱身，出手没有平时重
 const brainSoft = c => [clamp((14.2 - c.power) * .5, 0, 2.6), .6];
 // 平时可以自己去找他。线索越攒越多，和他一伙的人找起来最容易
-const canTrack = c => { const at = orderOf(c.st.path[c.st.i]); return !bound(c) && at >= MODERN.indexOf('plasma') && at < MODERN.indexOf('shibuya') && !noBrain(c) && c.power >= 10; };
+const canTrack = c => { const at = MODERN.indexOf(c.st.path[c.st.i]); return at >= MODERN.indexOf('plasma') && at < MODERN.indexOf('shibuya') && !noBrain(c) && c.power >= 10; };
 const trackRate = c => clamp(.2 + .025 * ((c.stats.ctl || 0) - 6) + (good(c, 'kenjaku') ? .4 : 0) + (c.st.side === 'B' && orderOf(c.st.path[c.st.i]) >= MODERN.indexOf('finger') ? .3 : 0) + (lifeOk(c, 'mole') || lifeOk(c, 'mecha') ? .3 : 0) + (good(c, 'tengen') ? .1 : 0) + .1 * (c.st.clue || 0), .08, .95);
 const trackEv = c => ({ id: 'K2', n: '杀掉羂索', t: 12, foe: ['kenjaku'], big: 1, kill: 2, job: 1, deadly: 1, soft: brainSoft(c), flag: KILLED, d: c.st.side === 'B' && trackRate(c) > .45 ? '你跟着羂索走进了停车场。四周没有别人，你先动了手。' : '你顺着那道缝合线的传闻找过去，在一间停业的诊所里堵住了羂索。', win: endBrain(c), lose: SLIP });
 const trackStep = c => { const p = trackRate(c) * 100; return { key: 'track', title: '找没找到羂索', btn: '去找他', ms: .7, ask: '', list: [{ id: 'yes', n: '找到了', t: 12, w: p }, { id: 'no', n: '没找到', t: 2, w: 100 - p }], put: o => {
@@ -5347,6 +5345,20 @@ function pactSays(c) {
   return `${formOf(c) ? '许多年过去了。' : '许多年过去，你知道自己剩下的日子已经不多了。'}一个额头上有缝合线的人来找你，他叫羂索，${st.seen.ken_eye ? '从你小时候起就一直在等这一天' : '这些年里全天下的术师他都去见过一面'}。${end}`;
 }
 
+// 头一回没有签的人，老死之前他还会再来一次。只有古代的人才等得到
+const lastDue = c => !!(here(c).old || here(c).pact) && flesh(c) && !foreverOf(c) && !c.st.reborn && !c.st.seen.lastcall && !webOn(c) && !c.st.rd && whenOf(c) + restLeft(c) < 2018;
+function lastCall(c) {
+  const st = c.st; st.seen.lastcall = 1; st.ph = 'last';
+  note(c, `${Math.round(trueAge(c))}岁这一年，你病得下不了床。羂索推开门走了进来，又换了一张你没有见过的脸。他在床边坐下，说上次的话还算数，现在签也还来得及，下次睁开眼睛就是一个热闹得多的年代。`);
+}
+function lastStep(c) {
+  const st = c.st, L = [{ id: 'sign', n: '签下契约', t: 11, w: 50, go: '签下契约', h: '在死灭回游里受肉醒来，接着往下走' }, { id: 'no', n: '不签', t: 4, w: 50, go: '不签', h: '这辈子就过到这里' }];
+  return { key: 'ev', head: '羂索又来了', title: '羂索又来了', btn: '怎么选', ms: .85, ask: '', askPick: '这是最后一次机会，你签不签？', list: L, pick: L, put: o => {
+    if (o.id === 'sign') { pact(c, { id: 'sign', d: sealOf(c).d }); delete st.rest; delete st.end0; return; }
+    note(c, '你摇了摇头。他没有再劝，在床边陪你坐到了天亮，替你把窗户打开以后才走。'); const E = st.end0; if (E) return finale(c, E.n, E.d, E.t); st.ph = 'after';
+  } };
+}
+
 /* ---------- 在哪里调伏，有没有人看见 ---------- */
 // see 是十二格里有几格会让人看见。越偏的地方越没有人
 const TAME_SPOT = [
@@ -5406,7 +5418,7 @@ const tenSays = c => here(c).old ? '你会十种影法术的事传进了禅院�
 /* ---------- 羂索要的是你的身体 ---------- */
 // 夏油杰没有叛逃，羂索两边都落了空，名单上的人就轮到了
 {
-  const F = { id: 'you_h', plan: { at: ['event', 'bridge'], p: .8, if: c => !!c.st.seen.ken_eye && !bound(c) && lifeOk(c, 'geto') && !kenGot(c) && !['riko_h', 'geto_h2'].some(k => c.st.mind?.[k] === c.st.path[c.st.i]) && (c.art || c.kind.id === 'sorcerer') && !['curse', 'corpse'].includes(c.kind.id), why: '夏油杰没有叛逃，羂索等了十年也没有等到那具身体。他翻开从前那张名单，这一次挑中了你。' },
+  const F = { id: 'you_h', plan: { at: ['event', 'bridge'], p: .8, if: c => !!c.st.seen.ken_eye && lifeOk(c, 'geto') && !kenGot(c) && !['riko_h', 'geto_h2'].some(k => c.st.mind?.[k] === c.st.path[c.st.i]) && (c.art || c.kind.id === 'sorcerer') && !['curse', 'corpse'].includes(c.kind.id), why: '夏油杰没有叛逃，羂索等了十年也没有等到那具身体。他翻开从前那张名单，这一次挑中了你。' },
     n: '你的身体', s: 'ABC', lv: 11.5, t: 13, stay: 1, kin: ['gojo', 'geto'], was: '被羂索夺走', go: '守在家里等羂索上门', flag: '从羂索手里保住了自己的身体', now: '还是你自己的', later: '',
     d: '后半夜，屋子外面的结界一层一层灭了下去。羂索从走廊那头走过来，说他会尽量轻一点，这具身体他还要用很久。',
     ok: '你把羂索从走廊一直逼退到了院子里。五条悟从天上落下来的时候他已经走了，地上只留下一截断掉的缝合线。', no: '羂索的手已经按在了你的额头上，五条悟踢开门冲了进来。你的命保住了，可是那只手抽走了你一大截咒力，再也没有长回来。',
@@ -5415,128 +5427,10 @@ const tenSays = c => here(c).old ? '你会十种影法术的事传进了禅院�
 }
 </script>
 <script>
-/* oath.js */
-// 羂索的契约。古代的人在自己那个年代走完的时候签，现代的人在涩谷之前签，只要没有被杀，他一定会来
-// st.oath 1 签了，2 没有签，3 签了以后他的计划没有成，约也就作废了。st.gifts 定金还有几样没有拿
-// 咒灵用不着他来封，死在半路上的人他也等不到，羂索自己先死了的那几局也不会有
-{
-  const N = { date: '2018年10月下旬', n: '羂索的契约', sky: ['#0E1430', '#3A4A86', '#AEBBE8'], pact: 1, now: 1, town: 'y08', in: {}, ev: [] };
-  NODES.oath = { ...N, cast: NODES.bridge.cast }; NODES.oath2 = { ...N, date: '2018年11月初', cast: NODES.culling.cast };
-}
-const nowPact = c => !!here(c)?.now, bound = c => c.st?.oath === 1 && !c.st.reborn && !noBrain(c);
-// 把他来的那一天排进后面的节点里。涩谷以后才开局的，排在死灭回游前面
-function oathIn(c, L) {
-  if (c.web || c.road || c.st?.reborn || c.st?.oath || c.kind?.id === 'curse' || ['vessel', 'ancient'].includes(c.branch?.id) && !(c.st && c.st.i >= 0)) return L;
-  const early = L.includes('bridge'), i = L.indexOf(early ? 'shibuya' : 'culling'); return i < 0 ? L : [...L.slice(0, i), early ? 'oath' : 'oath2', ...L.slice(i)];
-}
-
-/* ---------- 他怎么开口 ---------- */
-const TERMS = '纸上写着三条：他叫你的那天，你必须到场；从今天起你不能对他出手，他也不会对你出手；作为交换，他会让你比现在强得多。';
-// 坏过他的事的人，他也照样来
-const foiled = c => ['geto_h', 'geto_h2', 'geto_u', 'riko_h', 'you_h', 'mecha'].some(k => lifeOk(c, k)) || flagged(c, 'getobody');
-function oathSays(c) {
-  const st = c.st, late = st.path[st.i] === 'oath2', B = st.side === 'B', eye = st.seen.ken_eye, old = st.path.indexOf('pact') >= 0 && st.path.indexOf('pact') < st.i;
-  const who = old ? '羂索又换了一张脸，你还是一眼就认了出来。他说从前那句话到现在还算数。'
-    : B ? '羂索约你在一家快要打烊的餐厅见面。' : foiled(c) ? '羂索自己找上了门。你坏过他的事，他却一点也没有生气。'
-      : late ? '一个额头上有缝合线的人来找你，他就是涩谷那一晚的主谋，名字叫羂索。' : '你半夜回到家，门口的台阶上坐着一个人。他把帽檐压得很低，只露出额头上的一道缝合线，说他叫羂索。';
-  const why = late ? '他说死灭回游马上就要开始，全日本的术师都要进结界里互相打，他想在那之前先和你谈一笔。' : '他说下个月他要办一件大事，正在到处找能打的人。';
-  return who + (eye && !old ? '从你小时候起，他就一直在等你长大。' : '') + why + '说完，他把一张写好的纸推到了你面前。';
-}
-
-/* ---------- 签不签 ---------- */
-// 谁能替你把话带给五条悟：高专的人自己就能说，普通人要认识高专的人才行
-const canWarn = c => c.st.path[c.st.i] === 'oath' && c.st.side !== 'B' && !buried(c, 'gojo') && !lmGone(c, 'gojo') && (c.st.side === 'A' || ['gojo', 'ijichi', 'yuji', 'megumi', 'nanami', 'shoko', 'yaga', 'geto', 'kusakabe', 'maki', 'nobara', 'junpei'].some(q => good(c, q)));
-const OATH_YES = '你在纸上按了手印。他把纸折好收进袖子里，说到了那一天他会来叫你，今天先付一份定金。', OATH_DEAL = '你说定金要拿双份。他笑着答应了，说会谈价钱的人往往活得比较久。你在纸上按了手印。';
-function oathNo(c) {
-  const st = c.st; if (canWarn(c)) { st.seen.warned = 1; st.clue = (st.clue || 0) + 1; return '你把那张纸推了回去。他也不勉强，站起来就走了。第二天你把这件事告诉了五条悟，他听完以后没有再开玩笑，说他会留心额头上有缝合线的人。'; }
-  return st.side === 'B' ? '你说你不替别人卖命。他也不生气，把那张纸折好收了起来，说那就到时候见。' : '你把那张纸推了回去。他也不勉强，站起来就走了，说那就到时候见。';
-}
-function signOath(c, n, t) { const st = c.st; st.oath = 1; st.gifts = n; note(c, t); if (st.side === 'B') meet(c, { kenjaku: 1 }); st.ph = 'gift'; }
-function oathStep(c) {
-  const st = c.st, hit = c.power >= 10 && !st.hurt, B = st.side === 'B';
-  const L = [
-    { id: 'sign', n: '签下契约', t: 8, w: 50, go: '签下契约', h: '现在拿一份定金，死灭回游开始那天再涨一截，以后不能对羂索出手' },
-    tongue(c) > 1 && !st.sour && { id: 'deal', n: '讨价还价', t: 10, w: 20, go: '和他讨价还价', h: '谈成了定金拿双份，谈崩了就只有原来那一份' },
-    { id: 'no', n: '拒绝', t: 5, w: 24, go: '拒绝', h: canWarn(c) ? '什么都拿不到，你会把这件事告诉五条悟，涩谷那晚更容易救下他' : B ? '什么都拿不到，以后还能对他出手' : '什么都拿不到，以后照样能对他出手' },
-    hit && { id: 'hit', n: '对他动手', t: 12, w: 8, go: '当场对他动手', h: '和羂索打一场，赢了就没有死灭回游' },
-  ].filter(Boolean);
-  return { key: 'ev', head: '羂索的契约', title: '羂索的契约', btn: '怎么选', ms: .85, ask: '', askPick: TERMS + '你签不签？', list: L, pick: L, put: o => {
-    if (o.id === 'sign') return signOath(c, 1, OATH_YES);
-    if (o.id === 'deal') { st.ph = 'odeal'; return; }
-    st.oath = 2; if (o.id === 'no') { note(c, oathNo(c)); return turn(c); }
-    // 打完还有一天空闲，再往下走
-    st.days = 2; st.next = 'turn'; doEvent(c, { ...trackEv(c), id: 'K6', d: '你没有去接那张纸，抬手就打了过去。羂索往后退了两步，说他本来还挺喜欢你的。' });
-  } };
-}
-const oathDeal = c => ({ key: 'ev', title: '讨价还价', btn: '谈得怎么样', ms: .85, ask: '你说定金要拿双份，他正在考虑。', list: [{ id: 'yes', n: '谈成了', t: 10, w: 52 }, { id: 'mid', n: '只给一份', t: 6, w: 28 }, { id: 'sour', n: '谈崩了', t: 2, w: 20 }], put: o => {
-  if (o.id === 'yes') return signOath(c, 2, OATH_DEAL); if (o.id === 'mid') return signOath(c, 1, '他摇了摇头，说定金只能给一份。你想了想，还是在纸上按了手印。他把纸折好收进袖子里，说到了那一天他会来叫你。'); c.st.sour = 1; c.st.ph = 'pact'; note(c, '他听完以后摇了摇头，说只有原来的那一份，签不签都随你。');
-} });
-
-/* ---------- 定金 ---------- */
-const GIFTS = [
-  { id: 'cap', n: '咒力', s: '咒力', t: 9, w: 24, up: { cap: 1 }, d: '他把手按在你的肩膀上，往你身体里灌进来一大股咒力，到第二天早上也没有散掉。' },
-  { id: 'ctl', n: '指点', s: '指点', t: 9, w: 24, up: { ctl: 1 }, d: '他看你放了一次咒力，指出来两处毛病。你照着改了以后，同样的一招比从前省力得多。' },
-  { id: 'body', n: '身体', s: '身体', t: 8, w: 20, up: { body: 1 }, d: '他替你把身上的旧伤全治好了。第二天你一口气跑完了平时要歇三次的路。' },
-  { id: 'fight', n: '招式', s: '招式', t: 8, w: 14, up: { fight: 1 }, d: '他活了一千年，见过的流派比书上写的还多。他陪你拆了半个晚上的招，教会了你两手没有人用过的。' },
-  { id: 'gear', n: '一级咒具', s: '咒具', t: 11, w: 22, d: '他从袖子里抽出来一件咒具，说放在他那里也是落灰。' },
-];
-// 咒具要先收进包里，收好了再接着往下走
-const giftStep = c => ({ key: 'ev', title: '他给了什么定金', btn: '看看定金', ms: .8, ask: '', list: GIFTS.filter(g => g.id !== c.st.gift0 && (!g.up || canUp(c, Object.keys(g.up)[0]))), put: o => {
-  const st = c.st, more = --st.gifts > 0; note(c, o.d); st.gift0 = more ? o.id : '';
-  if (!o.up) { st.resume = more ? 'gift' : 'gifted'; return found(c, 4); }
-  apply(c, o.up); if (!more) turn(c);
-} });
-
-/* ---------- 到了那一天 ---------- */
-function oathDue(c, id) {
-  const st = c.st; if (webOn(c) || st.reborn) return;
-  if (id === 'shibuya' && st.seen.warned && !noBrain(c) && lifeOf(c, 'gojo')) note(c, '五条悟还记得你说过的那道缝合线。他进站以前告诉你，今晚要是看见那个人，他会先动手，再问话。', 'web');
-  if (st.oath !== 1) return;
-  if (id === 'shibuya' && !noBrain(c)) note(c, '今晚羂索也在涩谷。你和他立过约，不能对他出手。');
-  if (id === 'november') { st.oath = 3; note(c, '死灭回游没有开始，羂索也就没有来叫你。那张纸上的字一个接一个褪掉了，你和他的约到此为止。', 'web'); }
-  if (id !== 'culling') return;
-  note(c, '羂索来叫你了。你在纸上按过手印的那根手指烫得厉害，接着整个身体都像被人重新拧紧了一遍，他答应过的事没有骗你。', 'web');
-  if (noCE(c)) apply(c, { body: 1, fight: 1 });
-  else if (!c.art) { if (c.kind.id === 'human') special(c, 'awaken'); else { c.tier = undefined; c.art = undefined; apply(c, { out: 1 }); } }
-  else apply(c, { out: 1, ctl: 1 });
-  if (st.side === 'A') note(c, '薨星宫那一边要和羂索正面打，你和他立过约，去了也帮不上忙。');
-}
-// 五条悟这个时候还在不在
-const lifeOf = (c, q) => !buried(c, q) && !lmGone(c, q);
-// 签过约的人，碰上要和羂索动手的事只能看着
-const vsKen = e => !!e.foe?.some(f => FOE[f]?.who === 'kenjaku'), OATH_OFF = '你和羂索立过约，不能对他出手';
-
-/* ---------- 老死之前再来一次 ---------- */
-// 走完新宿以后他多半已经死在乙骨忧太手里，除非你保住了他的脑袋，或者他早早就收手不干了
-function kenLeft(c) {
-  const st = c.st; if (st.brain === 'dead' || st.seen.won_x4) return false; if (here(c).old || here(c).pact && !here(c).now) return true;
-  return st.path.slice(0, st.i + 1).includes('shinjuku') && (st.brain === 'out' || lifeOk(c, 'kenjaku24'));
-}
-const lastDue = c => flesh(c) && !foreverOf(c) && !c.st.reborn && !c.st.slept && !c.st.seen.lastcall && !here(c).ship && !webOn(c) && !c.st.rd && kenLeft(c) && whenOf(c) + restLeft(c) < (whenOf(c) < 1950 ? 2018 : 2086);
-function lastCall(c) {
-  const st = c.st, old = !WHEN[st.path[st.i]] || WHEN[st.path[st.i]] < 1900, a = Math.round(trueAge(c)); st.seen.lastcall = 1; st.ph = 'last';
-  note(c, `${a}岁这一年，你病得下不了床。` + (old ? '羂索推开门走了进来，又换了一张你没有见过的脸。他在床边坐下，说上次的话还算数，现在签也还来得及，下次睁开眼睛就是一个热闹得多的年代。' : '一个额头上有缝合线的人推开病房的门，他是羂索。' + (lifeOk(c, 'kenjaku24') ? '他说当年在剧场里是你保住了他的脑袋，这份人情他一直记着。' : st.oath === 3 ? '他说上次那张约没有用上，你的名字他还留着。' : '他说2018年那一次没有办成，他又准备了几十年。') + '他可以先把你做成咒物，等到再热闹起来的时候叫醒你。'));
-}
-function lastStep(c) {
-  const st = c.st, old = !WHEN[st.path[st.i]] || WHEN[st.path[st.i]] < 1900, L = [
-    { id: 'sign', n: '签下契约', t: 11, w: 50, go: '签下契约', h: old ? '在死灭回游里受肉醒来，接着往下走' : '一觉睡到2086年，接着往下走' },
-    { id: 'no', n: '不签', t: 4, w: 50, go: '不签', h: '这辈子就过到这里' }];
-  return { key: 'ev', head: '羂索又来了', title: '羂索又来了', btn: '怎么选', ms: .85, ask: '', askPick: '这是最后一次机会，你签不签？', list: L, pick: L, put: o => {
-    if (o.id === 'no') { note(c, '你摇了摇头。他没有再劝，在床边陪你坐到了天亮，替你把窗户打开以后才走。'); const E = st.end0; if (E) return finale(c, E.n, E.d, E.t); st.ph = 'after'; return; }
-    delete st.end0; if (old) { st.slept = -restOf(c); delete st.rest; return pact(c, { id: 'sign', d: sealOf(c).d }); }
-    const y = WHEN.modulo1 - whenOf(c); note(c, '你点了头。他把手按在你的额头上，你最后听见的是窗外的雨声。'); st.slept = (st.slept || 0) + y; st.to = 'modulo'; st.gapY = Math.round(y); jumpEra(c); st.hurt = 0;
-    c.branch = { id: 'ancient', n: `睡了${longFor(Math.max(10, y))}的术师`, t: 10 }; st.woken = 1;
-  } };
-}
-// 在2086年睁开眼睛
-function wakeNow(c) { const st = c.st; if (!st.woken) return; st.woken = 0; note(c, '你睁开眼睛，墙上的日历写着2086年。这具身体不是原来那一具，叫醒你的人也没有留下来。'); }
-</script>
-<script>
 /* titles.js */
 // 每个节点的标题跟着你改了什么走。从上往下看，头一条对得上的就是它的名字，都对不上还叫原来的名字
 // T.f 这个节点里新添了哪条大事记，T.l 这个节点里救下了谁，T.st 是眼下的情形。还没走到的节点只看眼下的情形，所以前面的事一改，后面的标题当场就变
 const KEN_MISS = T => T.l('geto_h', 'geto_h2', 'geto_u', 'riko_h'), KEN_DEAD = [T => T.f(KILLED), '提前杀掉羂索'], ONE_MORE_KING = [T => T.f('在本能寺祓除了第六天魔王', '在安土城祓除了第六天魔王', '在本能寺祓除了刚出生的第六天魔王'), '祓除第六天魔王'];
-const PACT_NAME = [[T => T.st.reborn || T.st.oath === 1, '和羂索立约'], [T => T.st.oath === 2 || T.st.rest || ['live', 'ages'].includes(T.st.ph), '拒绝羂索']];
 const RENAME = {
   nara1: [[T => T.f('在天平年间提前祓除了疱疮的咒灵', '吃掉了疱疮的咒灵'), '提前结束的天花'], [T => T.l('fusa'), '藤原房前病好了']],
   nara2: [[T => T.l('hoshi'), '逃走的星浆体']],
@@ -5550,7 +5444,7 @@ const RENAME = {
   edo3: [[T => T.f('赢过了四百年前的鹿紫云一'), '打赢鹿紫云一'], [T => T.l('youth'), '雷底下救回一个人']],
   meiji1: [[T => T.l('mother') || T.f('从加茂宪伦的寺院里救出了九相图的母亲'), '逃出寺院的母亲']],
   meiji2: [[T => T.l('nine'), '忌库里的一盏灯']],
-  pact: PACT_NAME, oath: [KEN_DEAD, ...PACT_NAME], oath2: [KEN_DEAD, ...PACT_NAME],
+  pact: [[T => T.st.reborn, '和羂索立约'], [T => T.st.rest || ['live', 'ages'].includes(T.st.ph), '拒绝羂索']],
   birth: [[T => T.l('toji0'), '带甚尔离开禅院家']],
   y90: [[T => T.l('toji0'), '带甚尔离开禅院家']],
   y00: [[T => T.f('在2000年打退了术师杀手'), '打退术师杀手'], [T => T.l('hotta'), '从甚尔手里救人']],
@@ -5564,7 +5458,7 @@ const RENAME = {
   event: [KEN_DEAD, [T => T.l('you_h'), '保住自己的身体'], [KEN_MISS, '羂索扑了个空'], [T => T.l('mole'), '与幸吉成了内应'], [T => T.l('sendai'), '回仙台救人'], [T => T.l('shrine'), '抢先拿到的手指'], [T => T.l('fisher'), '渔村的人都搬走了'], [T => T.l('guards'), '忌库里的两个看守']],
   bridge: [KEN_DEAD, [T => T.l('you_h'), '保住自己的身体'], [KEN_MISS, '羂索扑了个空'], [T => T.l('mecha') || T.f('救下了与幸吉'), '与幸吉活了下来'], [T => T.l('bros') || T.f('带着坏相和血涂活着离开了八十八桥'), '三兄弟都活着'], ONE_MORE_KING, [T => T.l('north'), '虎杖悠仁逃过处刑'], [T => T.l('fisher'), '渔村的人都搬走了'], [T => T.l('tunnel'), '末班车平安到站']],
   shibuya: [[T => T.f(KILLED), '羂索死在涩谷'], [T => T.f('五条悟没有被封印') || T.l('gojo'), '五条悟走出涩谷'], [T => T.f('抢在羂索前面祓除了真人'), '抢在羂索前面'], [T => T.f('在涩谷挡住了十五根手指的宿傩'), '挡住宿傩的十五根手指'], [T => T.f('在涩谷倒戈，替术师挡下了一路'), '在涩谷倒戈'], [T => T.l('nanami') && T.l('nobara'), '七海和钉崎都活着'], [T => T.l('nanami') || T.f('救下了七海建人'), '七海建人活着回来'], [T => T.l('nobara') || T.f('没让真人碰到钉崎野蔷薇'), '钉崎野蔷薇没有倒下'], [T => T.l('jogo', 'hanami', 'dagon', 'mahito'), '从涩谷救走咒灵'], [T => noBrain(T.c), '没有羂索的涩谷']],
-  culling: [[T => T.f(KILLED), '死灭回游停了下来'], [T => T.l('yuki') || T.f('九十九由基活了下来，天元没有被带走'), '天元没有被带走'], [T => T.l('tsumiki'), '津美纪醒了过来'], [T => T.l('mai'), '真希和真依都活着'], [T => T.l('yaga'), '夜蛾正道逃过处刑'], [T => T.st.reborn, '醒在死灭回游'], [T => T.st.oath === 1, '约定的日子']],
+  culling: [[T => T.f(KILLED), '死灭回游停了下来'], [T => T.l('yuki') || T.f('九十九由基活了下来，天元没有被带走'), '天元没有被带走'], [T => T.l('tsumiki'), '津美纪醒了过来'], [T => T.l('mai'), '真希和真依都活着'], [T => T.l('yaga'), '夜蛾正道逃过处刑'], [T => T.st.reborn, '醒在死灭回游']],
   november: [[T => T.l('mai'), '真希和真依都活着'], [T => T.f('从里梅手里抢回了一根宿傩的手指'), '抢回一根手指']],
   train: [[T => T.l('mai2'), '真依活了下来'], [T => T.l('bath'), '守住京都的忌库']],
   shinjuku: [[T => T.f('在新宿正面打赢了全盛的两面宿傩', '在新宿接连打赢了五条悟和两面宿傩'), '新的诅咒之王'], [T => T.f('和五条悟联手打赢了全盛的两面宿傩'), '和五条悟一起打赢'], [T => T.f('代替五条悟战胜了全盛的两面宿傩'), '你替五条悟打赢了'], [T => T.f('亲手终结了两面宿傩'), '你终结了宿傩'], [T => T.f('在最后关头从背后捅了宿傩一刀'), '背后的一刀'], [T => T.f('让两面宿傩活到了最后'), '宿傩打赢了'], [T => T.f('了结了活了一千年的羂索'), '了结羂索'], [T => T.f('在新宿正面打赢了五条悟'), '打赢五条悟'], [T => T.l('gojo24'), '五条悟活了下来'], [T => T.l('kenjaku24'), '羂索逃过一刀'], [T => T.f('守住了八千个人的避难所'), '八千个人的避难所'], [T => T.l('choso24'), '胀相活了下来'], [T => T.l('kashimo24'), '鹿紫云一活了下来'], [T => T.l('uraume24'), '带里梅离开新宿']],
@@ -5578,7 +5472,7 @@ const NOTHING = () => false;
 function chapName(c, id, now) {
   const R = RENAME[id], n = NODES[id].n; if (!R || webOn(c) || c.st.rd) return n;
   const st = c.st, t = now && st.t0?.i === st.i ? st.t0 : null, F = t ? st.flags.slice(t.f) : [], L = t ? saved(c).map(x => x.id).filter(x => !t.l.includes(x)) : [];
-  const T = { c, st: now ? st : { oath: st.oath, reborn: st.reborn }, f: F.length ? (...a) => a.some(x => F.includes(x)) : NOTHING, l: L.length ? (...a) => a.some(x => L.includes(x)) : NOTHING };
+  const T = { c, st: now ? st : { reborn: st.reborn }, f: F.length ? (...a) => a.some(x => F.includes(x)) : NOTHING, l: L.length ? (...a) => a.some(x => L.includes(x)) : NOTHING };
   return (R.find(([is]) => is(T)) || [0, n])[1];
 }
 // 放进“为……做准备”里读不顺的，换个说法
@@ -5602,7 +5496,7 @@ const MORE_ENDS = {
     { id: 'gun', n: '真依的射击馆', w: 30, t: 8, if: c => lifeOk(c, 'mai') && notLost(c, 'mai2'), d: '真依在京都开了一间射击馆，真希每个月都去，枪法一直没有长进。你是店里的第一个会员，墙上挂着你打得最差的那张靶纸，真依每次路过都要笑一遍。' },
   ],
   B: [
-    { id: 'ken', n: '下一次热闹', w: 40, t: 10, if: c => kenLeft(c), d: '羂索又换了一具身体，每隔几年就来找你喝一次茶。他说下一次热闹还早，叫你别急，临走的时候总要看一眼你的气色，像在看一棵自己种的树。' },
+    { id: 'ken', n: '下一次热闹', w: 40, t: 10, if: c => lifeOk(c, 'kenjaku24'), d: '羂索又换了一具身体，每隔几年就来找你喝一次茶。他说下一次热闹还早，叫你别急，临走的时候总要看一眼你的气色，像在看一棵自己种的树。' },
     { id: 'fuji', n: '富士山的火山口', w: 44, t: 11, if: c => lifeOk(c, 'jogo') && lifeOk(c, 'hanami'), d: '漏瑚住进了富士山的火山口，花御在山脚下种了一大片花。每年万圣夜它们都叫你上去坐一晚，漏瑚还在念叨他那片荒野，花御就在旁边一直点头。' },
     { id: 'ice', n: '里梅的料理店', w: 36, t: 9, if: c => lifeOk(c, 'uraume24'), d: '里梅在京都开了一家料理店，一天只接待一桌客人，每个月头一天那一桌都留给你。店里最里面的位子从来不让人坐，桌上永远摆着一副干净的碗筷。' },
   ],
@@ -5918,7 +5812,7 @@ function nightGap(c, to) {
 /* ---------- 眼下能做的事 ---------- */
 function nightItems(c) {
   const st = c.st, N = st.night, T = tags(c), out = [], fit = (lo, hi, at) => { const g = nightGap(c, at), k = N.k + g; return k >= lo && k <= hi ? { g, at, hi } : null; };
-  const pool = [...evsOf(c).filter(e => !e.hid && !gone(c, e, T)), ...(flagged(c, 'host') ? [HOST_RISE] : []), ...(L => eveOn(c) ? L : netEvs(c, L))(NIGHT_NEW.filter(e => !e.if || e.if(c)))].filter(e => !(bound(c) && vsKen(e)) && !st.seen['ev_' + e.id] && !(st.hurt && e.foe && e.id !== 's14') && fits(c, { ...e, lv: e.id === 's9' ? null : e.lv && [e.lv[0] - 1.5, 99] }, T));
+  const pool = [...evsOf(c).filter(e => !e.hid && !gone(c, e, T)), ...(flagged(c, 'host') ? [HOST_RISE] : []), ...(L => eveOn(c) ? L : netEvs(c, L))(NIGHT_NEW.filter(e => !e.if || e.if(c)))].filter(e => !st.seen['ev_' + e.id] && !(st.hurt && e.foe && e.id !== 's14') && fits(c, { ...e, lv: e.id === 's9' ? null : e.lv && [e.lv[0] - 1.5, 99] }, T));
   const R = atRisk(c, 1).filter(F => nightLife(c)[F.id] && !st.tried.includes(F.id) && (!['toge', 'girls2', 'jogo', 'haruta'].includes(F.id) || sukUp(c)) && !(F.id === 'miwa' && gojoOut(c)));
   for (const e of pool) {
     if (Object.values(NIGHT_DUEL).includes(e.id) || e.id === 's8' && !sukUp(c)) continue;
@@ -5929,10 +5823,10 @@ function nightItems(c) {
   const most = eveOn(c) ? Math.max(2, 6 - R.filter(F => nightLife(c)[F.id][0] === N.k).length) : 99; if (out.length > most) { const MUST = ['sn3', 'sn4', 's8', 's14', 'sn26', 's4'], v = x => (MUST.includes(x.id) ? 9 : 0) + hash([N.seed, N.k, x.id].join()) % 1000 / 1000; out.sort((a, b) => v(b) - v(a)); out.length = most; }
   for (const F of R) { const [k, at] = nightLife(c)[F.id], x = N.k === k ? { g: nightGap(c, at), at, hi: k } : null; if (x && waysOf(c, F).length) out.push({ ...x, id: 'L' + F.id, F }); }
   // 五条悟出来了，羂索正往隧道里跑
-  if (N.k === nightT(c).length - 1 && st.side === 'A' && gojoOut(c) && !noBrain(c) && !bound(c) && !st.hurt && !evWon(c, 's7')) out.push({ g: 0, at: 'tn', hi: 6, id: 'K4', e: { ...brainEv(c, THEN.K4), s: '' } });
+  if (N.k === nightT(c).length - 1 && st.side === 'A' && gojoOut(c) && !noBrain(c) && !st.hurt && !evWon(c, 's7')) out.push({ g: 0, at: 'tn', hi: 6, id: 'K4', e: { ...brainEv(c, THEN.K4), s: '' } });
   return out;
 }
-const nightDuel = (c, F) => { const id = NIGHT_DUEL[F.id], T = tags(c), e = id && !c.st.hurt && evsOf(c).find(e => e.id === id); return e && !(bound(c) && vsKen(e)) && !gone(c, e, T) && fits(c, { ...e, lv: e.lv && [e.lv[0] - 1.5, 99] }, T) ? { ...e, ally: e.ally?.filter(q => !c.st.night.out.includes(q)) } : null; };
+const nightDuel = (c, F) => { const id = NIGHT_DUEL[F.id], T = tags(c), e = id && !c.st.hurt && evsOf(c).find(e => e.id === id); return e && !gone(c, e, T) && fits(c, { ...e, lv: e.lv && [e.lv[0] - 1.5, 99] }, T) ? { ...e, ally: e.ally?.filter(q => !c.st.night.out.includes(q)) } : null; };
 const nightLast = N => N.f > 1 ? `今晚打了${CN[N.f] || N.f}场` : N.f ? '今晚打了一场' : '';
 const nightTire = N => Math.min(.4, .13 * N.f);
 function nightStart(c) {
@@ -6107,7 +6001,7 @@ function young(c, id) {
     delete G.s.gift; j.skills = sk.slice(0, Math.max(skillsAt(G, a), sk.filter(born).length)); if (a0 - a > .5) j.grown = G;
   }
   j.want = j.skills.length; j.first = { ...j.stats };
-  j.st = { path: old ? [...OLDEN.filter(x => AGE_KEY(x) === AGE_KEY(id) && WHEN[x] >= WHEN[id]), 'pact'] : oathIn(h, MODERN.slice(MODERN.indexOf(id))), i: -1, ph: 'turn', side: 'A', rel: {}, flags: [], tags: [], ups: {}, seen: {}, hurt: 0, wins: 0, loss: 0, used: [], seed: hash(h.st.seed + id), end: null, reborn: 0 };
+  j.st = { path: old ? [...OLDEN.filter(x => AGE_KEY(x) === AGE_KEY(id) && WHEN[x] >= WHEN[id]), 'pact'] : MODERN.slice(MODERN.indexOf(id)), i: -1, ph: 'turn', side: 'A', rel: {}, flags: [], tags: [], ups: {}, seen: {}, hurt: 0, wins: 0, loss: 0, used: [], seed: hash(h.st.seed + id), end: null, reborn: 0 };
   return j;
 }
 // 回到小时候的人，往后长一岁算一岁，原来那份本事跟着长回来
@@ -8073,7 +7967,7 @@ function holdGrudge(c, id) {
 }
 const avengers = c => Object.values(c.st.grudge || {}).filter(g => FOE[g.id] && !!here(c).old === !!g.old && !here(c).ship && !(FOE[g.id].who && (good(c, FOE[g.id].who) || buried(c, FOE[g.id].who) || unwoken(c, FOE[g.id].who))) && fpow(FOE[g.id]) < c.power + 2.5 && fpow(FOE[g.id]) > c.power - 3 && g.at >= c.st.i - 2);
 // 羂索盯上你身边的人
-const snatchable = c => !bound(c) && !here(c).old && c.st.side !== 'B' && !noBrain(c) && !c.st.calm && c.power >= 9 && !c.st.seen.snatch && ['event', 'bridge', 'culling', 'train'].includes(c.st.path[c.st.i]) && Object.keys(c.st.rel).some(id => good(c, id) && !HAND[id] && id !== 'gojo');
+const snatchable = c => !here(c).old && c.st.side !== 'B' && !noBrain(c) && !c.st.calm && c.power >= 9 && !c.st.seen.snatch && ['event', 'bridge', 'culling', 'train'].includes(c.st.path[c.st.i]) && Object.keys(c.st.rel).some(id => good(c, id) && !HAND[id] && id !== 'gojo');
 function snatchStep(c) {
   const st = c.st, id = Object.keys(st.rel).filter(x => good(c, x) && !HAND[x] && x !== 'gojo').sort((a, b) => st.rel[b].lv - st.rel[a].lv)[0], n = WHO[id]?.n || '他', L = [{ id: 'go', n: '去救人', go: `去救${n}`, t: 11, w: 60, h: '要打一场，赢了交情会更深' }, { id: 'no', n: '不去', go: '看穿是圈套，不去', t: 4, w: 30, h: `${n}会受伤，交情也会变淡` }];
   return { key: 'snatch', head: '羂索盯上了你', title: '羂索盯上了你', btn: '怎么办', ms: .7, ask: '', askPick: `${['geto', 'getoD', 'body', 'geto_h', 'geto_h2', 'geto_u', 'riko_h', 'you_h', 'mecha', 'mole'].some(x => lifeOk(c, x)) ? '你坏过羂索的事，他一直记着。' : '你越来越能打，羂索不想让你插手接下来的事。'}他派人截住了${n}，又特地让你知道地方，就等着你一个人过去。你怎么办？`, list: L, pick: L, put: o => {
@@ -9109,7 +9003,7 @@ function castOf(c) {
 // 从某个年代开始往后会经过哪些节点
 const pathOf = id => PATH[id] ? [...PATH[id]] : MODERN.slice(Math.max(0, MODERN.indexOf(id === 'shinjuku' ? 'train' : id)));
 function startStory(c) {
-  c.st = { path: oathIn(c, pathOf(c.era.id)), i: -1, ph: 'turn', side: sideOf(c), rel: {}, flags: [], tags: new Set(), ch: [], say: [], ups: {}, seen: {}, fight: null, hurt: 0, wins: 0, loss: 0, used: [], seed: hash(c.log.map(l => l.o.id).join() + (c.web ? c.web : '')), end: null, reborn: 0, ...(c.web ? { web: { r: {} } } : {}) };
+  c.st = { path: pathOf(c.era.id), i: -1, ph: 'turn', side: sideOf(c), rel: {}, flags: [], tags: new Set(), ch: [], say: [], ups: {}, seen: {}, fight: null, hurt: 0, wins: 0, loss: 0, used: [], seed: hash(c.log.map(l => l.o.id).join() + (c.web ? c.web : '')), end: null, reborn: 0, ...(c.web ? { web: { r: {} } } : {}) };
   if (c.web) c.st.w = lmNew(c.st.seed); if (c.road) roadStart(c);
 }
 // 开场先交代你是谁、多大了。高专学生按年级找得到同班同学
@@ -9149,7 +9043,7 @@ function enter(c) {
   if (c.st.rd) return roadEnter(c);
   const st = c.st; if (st.i >= 0) planLeft(c, st.path[st.i]); st.i++; const id = st.path[st.i], n = NODES[id]; catchUp(c, id); lmEnter(c, id);
   if (bleeds(c)) c.bag = Math.max(bagOf(c), BAG);
-  st.ch.push({ id, date: n.date, n: n.n, p: [] }); chapMark(c); wokeUp(c, n); wakeNow(c);
+  st.ch.push({ id, date: n.date, n: n.n, p: [] }); chapMark(c); wokeUp(c, n);
   const yr = +(/\d{4}/.exec(n.date) || [0])[0];
   if (c.branch.id === 'student' && !n.old) { if (!st.from) st.from = yr; else if (yr - st.from > 3) { c.branch = { id: 'alum', n: '高专术师', t: 7, d: '从高专毕业之后留下来接任务的正式术师。' }; note(c, '这些年里你从高专毕业，留下来当了正式的术师。'); } }
   if (st.i === 0) { firstLine(c, id, n); gotHeir(c); } else { older(c); regrow(c); schooled(c, n); }
@@ -9158,7 +9052,7 @@ function enter(c) {
   let t = typeof n.in === 'string' ? (st.path.indexOf(id) < st.i && n.again) || (x && n['in' + x]) || n.in : (st.reborn && ((x && n.in['R' + x]) || n.in.R)) || n.in[st.side];
   t = lmIntro(c, id) || retold(c, id) || t;
   if (id === 'yuta' && flagged(c, 'geto') && st.side === 'A' && !lmIntro(c, id)) t += '夏油杰也来看他，隔着窗户和五条悟争论里香到底算不算特级。';
-  if (st.i) jarPass(c, id); note(c, t); lmSaid(c, id); if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); clanEye(c, id); echoes(c, id); afterEv(c, id); kenSays(c, id); oathDue(c, id); planEnter(c, id); nightEcho(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
+  if (st.i) jarPass(c, id); note(c, t); lmSaid(c, id); if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); clanEye(c, id); echoes(c, id); afterEv(c, id); kenSays(c, id); planEnter(c, id); nightEcho(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
   st.fresh = 1; st.month = 0; st.fight = null; st.ev = null; const first = !st.i || st.land; st.land = 0; st.days = !first || n.pact ? 0 : lmNode(c) ? 1 : PRE[id] ?? 2; st.next = id === 'train' ? 'month' : 'who';
   // 中间那三个年代只挑往哪边去，不再另外安排日子
   if (!first && QUICK.has(id) || id === 'shibuya' && !webOn(c)) st.next = 'ev';
@@ -9178,7 +9072,7 @@ function dailyList(c) {
 // 前面的事改变之后，有些事不会再发生
 const gone = (c, e, T) => !!c.jar && !!e.foe?.length && e.foe.every(i => jarHas(c.jar, FOE[i].who)) || flagged(c, 'geto') && GONE_G.has(e.id) || noBrain(c) && GONE_B.has(e.id) || e.id === 's8' && flagged(c, 'host') || e.id === 'f1' && T.has('trait:vessel');
 // 两件大事之间隔得越久，能安排的事越多
-const SPAN = { y90: 1, y00: 0, plasma: 1, y08: 0, yuta: 1, geto: 1, mahito: 1, event: 1, bridge: 1, shibuya: 1, culling: 1, november: 1, train: 1, shinjuku: 1, pact: 1, oath: 0, oath2: 0 };
+const SPAN = { y90: 1, y00: 0, plasma: 1, y08: 0, yuta: 1, geto: 1, mahito: 1, event: 1, bridge: 1, shibuya: 1, culling: 1, november: 1, train: 1, shinjuku: 1, pact: 1 };
 // 刚穿越过来的那个节点，动手之前有多少空闲。有的一睁眼就是大事当天
 const QUICK = new Set(['y90', 'y00', 'y08']);
 const PRE = { birth: 0, parade: 0, shibuya: 0, train: 0, culling: 1 };
@@ -9356,7 +9250,7 @@ function parted(c) { const st = c.st; heart(c, st.who); if (st.visit) { st.visit
 const SEEK = ['你带着点心去找{n}，两个人一直聊到了天黑。', '你去的时候，{n}正好闲着。', '你帮{n}搬了一整天的东西，搬完一起坐在台阶上吃饭。', '你陪{n}跑了一趟腿，回来的路上说了很多话。', '你约{n}出来吃饭，到了付钱的时候，两个人抢了半天。'];
 function eventList(c) {
   const n = here(c), T = tags(c);
-  const l = evsOf(c).filter(e => !e.own && fits(c, e, T) && !gone(c, e, T) && !(bound(c) && vsKen(e))).map(e => ({ ...e, s: '', w: e.w * (e.flag ? 1.7 : 1) }));
+  const l = evsOf(c).filter(e => !e.own && fits(c, e, T) && !gone(c, e, T)).map(e => ({ ...e, s: '', w: e.w * (e.flag ? 1.7 : 1) }));
   if (n === NODES.shibuya && flagged(c, 'host')) l.push({ ...HOST_RISE });
   l.push(common(c));
   return l;
@@ -9389,7 +9283,7 @@ function pickList(c) {
   const L = [...mine, ...sorted.slice(0, 4 - mine.length)], calm = sorted.find(e => !e.foe && !e.own); if (calm && !L.includes(calm)) L.push(calm); else if (sorted[4 - mine.length]) L.push(sorted[4 - mine.length]);
   // 写好的不够四件，再添一件平常的任务
   const plain = L.length < 4 ? [common(c)] : [];
-  return L.length + plain.length > 1 ? [...mine, ...all.filter(e => L.includes(e) && !mine.includes(e)), ...plain].map(e => lazy({ ...e, s: '', go: e.go || GO[e.id] || e.n, where: mine.includes(e) ? '因果' : '', ...(bound(c) && vsKen(e) ? { off: 1 } : {}) }, () => bound(c) && vsKen(e) ? OATH_OFF : hint(c, e))) : null;
+  return L.length + plain.length > 1 ? [...mine, ...all.filter(e => L.includes(e) && !mine.includes(e)), ...plain].map(e => lazy({ ...e, s: '', go: e.go || GO[e.id] || e.n, where: mine.includes(e) ? '因果' : '' }, () => hint(c, e))) : null;
 }
 const ASK = c => { const id = c.st.path[c.st.i], q = PICK[id] || PICK_OWN[id]; if (here(c) === NODES.geto && flagged(c, 'geto')) return '这个夏天你想做什么？'; return typeof q === 'string' ? q : q[c.st.side]; };
 function foeOf(c, id) {
@@ -9502,13 +9396,13 @@ function turn(c) {
   if (st.ev?.rite && st.won && nextShiki(c)) { st.then = 'rite'; st.ev = null; st.fight = null; st.ph = 'more'; return; }
   if (st.prizeG) { const g = st.prizeG; st.prizeG = 0; st.resume = '@'; st.fight = null; return found(c, g); }
   if (st.ev?.job) return spent(c);
-  if (st.ev?.then && st.won && !(bound(c) && THEN[st.ev.then].brain)) { st.then = st.ev.then; st.ev = null; st.fight = null; st.ph = 'more'; return; }
+  if (st.ev?.then && st.won) { st.then = st.ev.then; st.ev = null; st.fight = null; st.ph = 'more'; return; }
   st.fight = null; if (st.ph === 'over') return; if (nightOn(c)) return nightTurn(c); afterCamp(c);
   if (lmNode(c)) { if (!lmTurn(c)) return; } else if (!st.meddled) {
     st.meddled = 1; kidAway(c); if (webOn(c)) netPre(c); st.risk = atRisk(c).map(F => F.id); st.tried = []; st.hands = { me: 1, doll: [], pal: 1 }; if (openLives(c).length) { st.ev = null; st.ph = 'meddle'; return; }
     if (webOn(c)) netSettle(c); st.life ||= {}; for (const F of atRisk(c, 1)) st.life[F.id] = 'no'; st.risk = st.tried = st.hands = null;
   }
-  if (morgueDue(c) && !bound(c)) { st.seen.k1 = 1; st.then = 'K1'; st.ev = null; st.ph = 'more'; return; }
+  if (morgueDue(c)) { st.seen.k1 = 1; st.then = 'K1'; st.ev = null; st.ph = 'more'; return; }
   if (st.rest && !st.path[st.i + 1]) { st.ev = null; st.ph = 'rest'; return; }
   if (!st.path[st.i + 1]) { if (webOn(c) && netLost(c)) { if (restLeft(c) < 1) return netFinale(c); st.lostW = 1; note(c, '两面宿傩占下了东京，没有人赶得走他。你离开了那里，在别处住了下来。'); } return toEnd(c); }
   st.ev = null; st.days = SPAN[st.path[st.i + 1]] ?? 2; st.next = 'turn'; st.ph = st.days ? 'daily' : 'turn';
@@ -9592,11 +9486,11 @@ const foreverOf = c => c.kind.id === 'curse' || c.kind.id === 'corpse' ? c.kind.
 // 寿数：一出生就定下来的，体质好、会反转术式的人活得久一些，延寿能把它拉长几倍。身体里住着别人的不算
 const lifeSpan = c => {
   if (foreverOf(c)) return Infinity; if (!flesh(c) || c.age === undefined || c.branch?.id === 'vessel') return 0;
-  const h = hash('寿' + c.log.slice(0, 9).map(l => l.o.id).join()), l = labLv(c, 'life'); if (l) return l > 1 ? 900 + h % 26 * 10 : 300 + h % 8 * 10;
-  const n = (oldAge(c) ? 56 : 74) + h % 20 + Math.round(Math.max(0, (c.stats.body || 0) - 5) * 1.5) + (owns(c, 'rct') ? 12 : 0); return Math.max(n, Math.floor(c.age) + 4 + h % 9);
+  const h = hash('寿' + c.log.slice(0, 9).map(l => l.o.id).join()), l = labLv(c, 'life'); x = c.st?.lived || 0; if (l) return x + (l > 1 ? 900 + h % 26 * 10 : 300 + h % 8 * 10);
+  const n = (oldAge(c) ? 56 : 74) + h % 20 + Math.round(Math.max(0, (c.stats.body || 0) - 5) * 1.5) + (owns(c, 'rct') ? 12 : 0); return x + Math.max(n, Math.floor(c.age) + 4 + h % 9);
 };
 // 真正活过的年头，封在咒物里睡过去的那些年不算
-const trueAge = (c, y) => trueAge0(c, y) - (c.st.slept || 0), trueAge0 = (c, y) => { if (c.st.rd) { const R = c.st.rd; return c.st.i < 0 || !R.from ? c.age : c.age + (y ?? yearAt(R.day)) - yearAt(R.from); } const p = c.st.path, k = c.st.reborn ? p.lastIndexOf('culling') : -1, now = y ?? whenOf(c); return c.age + (k > 0 ? WHEN[p.slice(0, k).filter(id => WHEN[id]).pop()] - WHEN[p[0]] + now - WHEN.culling : now - WHEN[p[0]]); };
+const trueAge = (c, y) => { if (c.st.rd) { const R = c.st.rd; return c.st.i < 0 || !R.from ? c.age : c.age + (y ?? yearAt(R.day)) - yearAt(R.from); } const p = c.st.path, k = c.st.reborn ? p.lastIndexOf('culling') : -1, now = y ?? whenOf(c); return c.age + (c.st.lived || 0) + (k > 0 ? WHEN[p.slice(0, k).filter(id => WHEN[id]).pop()] - WHEN[p[0]] + now - WHEN.culling : now - WHEN[p[0]]); };
 // 靠自己能活到后面的哪些年代
 const reachEras = c => { const L = laterEras(c), s = lifeSpan(c); return s === Infinity ? L : s ? L.filter(e => trueAge(c, e.y) <= s) : []; };
 const formOf = c => foreverOf(c) || (reachEras(c).length ? 'long' : ''), spanText = c => { const s = lifeSpan(c); return s === Infinity ? '不会老死' : s && c.st?.reborn ? s - trueAge(c) < 1 ? '到头了' : `还能活${Math.floor(s - trueAge(c))}年` : s ? `能活到${s > 129 ? '约' : ''}${Math.max(s, Math.ceil(c.st ? trueAge(c) : c.age))}岁` : ''; };
@@ -9652,7 +9546,7 @@ const YEAR = { nara2: 752, heian3: 1000, sengoku2: 1582, edo2: 1612, edo3: 1625,
 const restOf = c => c.st.rest && c.st.rest.at === c.st.i ? c.st.rest.y : 0;
 const yearOf = c => { for (let i = c.st.i; i >= 0; i--) if (YEAR[c.st.path[i]]) return YEAR[c.st.path[i]] + restOf(c); return 2086 + restOf(c); };
 // 每个节点具体是哪一年，用来算年纪。羂索的契约写的是许多年以后，算多过了十二年
-const WHEN = { nara1: 737, nara2: 752, heian1: 994, heian2: 997, heian3: 1000, sengoku1: 1571.7, sengoku2: 1582.5, edo1: 1605, edo2: 1612, edo3: 1625, meiji1: 1870, meiji2: 1890, birth: 1989.93, y90: 1991.3, y00: 2000.1, plasma: 2006.5, geto: 2007.7, y08: 2008.3, yuta: 2017.3, parade: 2017.98, finger: 2018.45, november: 2018.87, mahito: 2018.7, event: 2018.72, bridge: 2018.8, oath: 2018.815, shibuya: 2018.83, oath2: 2018.85, culling: 2018.87, train: 2018.93, shinjuku: 2018.98, modulo1: 2086.3, modulo2: 2086.55, modulo3: 2086.8 };
+const WHEN = { nara1: 737, nara2: 752, heian1: 994, heian2: 997, heian3: 1000, sengoku1: 1571.7, sengoku2: 1582.5, edo1: 1605, edo2: 1612, edo3: 1625, meiji1: 1870, meiji2: 1890, birth: 1989.93, y90: 1991.3, y00: 2000.1, plasma: 2006.5, geto: 2007.7, y08: 2008.3, yuta: 2017.3, parade: 2017.98, finger: 2018.45, november: 2018.87, mahito: 2018.7, event: 2018.72, bridge: 2018.8, shibuya: 2018.83, culling: 2018.87, train: 2018.93, shinjuku: 2018.98, modulo1: 2086.3, modulo2: 2086.55, modulo3: 2086.8 };
 const whenOf = c => { if (c.st.rd?.day) return yearAt(c.st.rd.day); const p = c.st.path; for (let i = c.st.i, more = 0; i >= 0; i--) { if (WHEN[p[i]]) return WHEN[p[i]] + more + restOf(c); more = 12; } return WHEN[p[0]]; };
 const spanOf = c => { const p = c.st ? c.st.path : pathOf(c.era.id), L = p.filter(id => WHEN[id]); return Math.max(...L.map(id => WHEN[id])) - WHEN[L[0]] + (p.includes('pact') ? 12 : 0); };
 const laterEras = c => ERAS.filter(e => e.y > yearOf(c) + 1);
@@ -9684,8 +9578,8 @@ function pactList(c) {
 function pact(c, o) {
   const st = c.st; note(c, o.d); apply(c, o.up);
   if (o.id === 'no' || o.id === 'pass') { toEnd(c); return; }
-  st.reborn = 1; c.branch = c.kind.id === 'curse' ? { id: 'ancient', n: '解封的古代咒灵', s: '古代', t: 10 } : { id: 'ancient', n: c.kind.id === 'corpse' ? '解封的古代咒骸' : '受肉的古代术师', t: 10 };
-  st.path = [...st.path, ...REBORN]; if (st.side === 'A') st.side = 'C'; st.hurt = 0; st.ph = 'turn';
+  const a = flesh(c) && c.age !== undefined ? trueAge(c) : 0; st.reborn = 1; c.branch = c.kind.id === 'curse' ? { id: 'ancient', n: '解封的古代咒灵', s: '古代', t: 10 } : { id: 'ancient', n: c.kind.id === 'corpse' ? '解封的古代咒骸' : '受肉的古代术师', t: 10 };
+  st.path = [...st.path, ...REBORN]; if (st.side === 'A') st.side = 'C'; st.hurt = 0; st.ph = 'turn'; if (a) st.lived = Math.max(0, a - trueAge(c, WHEN.culling));
 }
 // 决战前最后一个月怎么过
 function monthList(c) {
@@ -9705,7 +9599,7 @@ function jumpEra(c) {
   const st = c.st; delete st.rest; delete st.end0;
   st.age = (st.age || 0) + st.gapY; st.land = 1; st.hurt = 0; st.fight = null; st.ev = null;
   if (c.kind.id !== 'curse' && c.kind.id !== 'corpse' && (foreverOf(c) || labLv(c, 'life'))) c.branch = { id: 'ancient', n: `活了${longFor(st.age)}的术师`, t: 10 };
-  const seen = new Set(st.path.slice(0, st.i + 1)); st.path = [...st.path.slice(0, st.i + 1), ...oathIn(c, pathOf(st.to)).filter(id => id === 'pact' || !seen.has(id))]; st.ph = 'turn';
+  const seen = new Set(st.path.slice(0, st.i + 1)); st.path = [...st.path.slice(0, st.i + 1), ...pathOf(st.to).filter(id => id === 'pact' || !seen.has(id))]; st.ph = 'turn';
 }
 function storyNext(c) {
  if(c.st?.ph==='simEnd')return {key:'simEnd',list:[],btn:'再战'};
@@ -9741,11 +9635,8 @@ function storyNext(c) {
     case 'way': case 'bet': return betStep(c);
     case 'haggle': return { key: 'ev', title: '讨价还价', btn: '谈得怎么样', ms: .85, ask: '你提了三个条件，他正在考虑。', list: [
       { ...pactList(c).find(o => o.id === 'deal'), n: '谈成了', w: 52, t: 10 }, { ...pactList(c).find(o => o.id === 'sign'), n: '各退一步', w: 28, t: 6 }, { id: 'sour', n: '谈崩了', w: 20, t: 2, d: '他听完你的第三个条件，摇了摇头，说只有原来的那一份，签不签都随你。' }], put: o => { if (o.id !== 'sour') return pact(c, o); note(c, o.d); st.sour = 1; st.ph = 'pact'; } };
-    case 'gift': return giftStep(c);
-    case 'gifted': turn(c); return storyNext(c);
-    case 'odeal': return oathDeal(c);
     case 'last': return lastStep(c);
-    case 'pact': { if (nowPact(c)) return oathStep(c); const L = pactList(c).filter(o => o.id !== 'deal' || !st.sour); return { key: 'ev', title: '羂索的契约', btn: '怎么选', ask: formOf(c) ? '签了就封到死灭回游，不签也能自己一直活下去。' : '签下去，下次睁眼就是死灭回游。', askPick: foreverOf(c) ? '签了就封到死灭回游，不签也能自己一直活下去。你怎么选？' : formOf(c) ? `签下去，下次睁眼就是死灭回游。不签的话，你${spanText(c)}，够自己走到${reachEras(c).pop().n}。你怎么选？` : `签下去，下次睁眼就是死灭回游。${lifeSpan(c) ? `不签的话，你${spanText(c)}，等不到后面的年代。` : ''}你怎么选？`, list: L, pick: [
+    case 'pact': { const L = pactList(c).filter(o => o.id !== 'deal' || !st.sour); return { key: 'ev', title: '羂索的契约', btn: '怎么选', ask: formOf(c) ? '签了就封到死灭回游，不签也能自己一直活下去。' : '签下去，下次睁眼就是死灭回游。', askPick: foreverOf(c) ? '签了就封到死灭回游，不签也能自己一直活下去。你怎么选？' : formOf(c) ? `签下去，下次睁眼就是死灭回游。不签的话，你${spanText(c)}，够自己走到${reachEras(c).pop().n}。你怎么选？` : `签下去，下次睁眼就是死灭回游。${lifeSpan(c) ? `不签的话，你${spanText(c)}，等不到后面的年代。` : ''}你怎么选？`, list: L, pick: [
       formOf(c) && { ...L.find(o => o.id === 'live'), go: foreverOf(c) ? '不签，自己一直活下去' : '不签，靠自己活下去', h: foreverOf(c) ? '活到后面哪个年代由你挑，中间这些年也会长本事' : `还剩${Math.max(1, Math.round(lifeSpan(c) - trueAge(c)))}年寿命，活到哪个年代由你挑` },
       { ...L.find(o => o.id === 'sign'), go: '签下契约', h: sealOf(c).h + (c.st.seen.ken_eye ? '。他盯了你很多年，封起来以前会先替你把身体养好，咒总量会涨' : '') },
       tongue(c) > 1 && !st.sour && { id: 'deal', n: '讨价还价', t: 10, go: '和他讨价还价', h: '谈成了多拿两级属性，谈崩了就只剩原来那一份', via: 'haggle' },
@@ -9946,6 +9837,8 @@ function revive(j) {
   c.trait = byId(Object.values(TRAITS).flat(), c.trait); c.heaven = byId(HEAVEN, c.heaven); rebind(c);
   // 天与咒缚的身体是拿去换东西的，反转术式长不回来
   if (c.heaven) c.skills = c.skills.filter(s => !['rct', 'rctout', 'rev', 'repair'].includes(s.id));
+  // 试玩里有一版在现代也排过签约，那一版的存档把那一页拿掉，接着往下走
+  if (c.st?.path && !c.st.rd && typeof NODES !== 'undefined') for (let k; (k = c.st.path.findIndex(id => !NODES[id])) >= 0;) { const st = c.st; st.path.splice(k, 1); if (k > st.i) continue; st.ch.splice(k, 1); if (k === st.i) Object.assign(st, { ph: st.i ? 'daily' : 'turn', days: 1, next: 'turn', ev: null, fight: null }); st.i--; }
   // 天赋到妖孽就封顶
   if (c.over === 'gift') { c.over = ''; c.stats.gift = 12; } if (c.stats.gift > 12) c.stats.gift = 12; if (c.first?.gift > 12) c.first.gift = 12;
   if (c.lab?.life > 3) c.lab.life = 3; if (c.st?.ph === 'swap') c.st.ph = 'daily';
@@ -28455,8 +28348,8 @@ function offer() {
   box.className = st.dense ? 'dense' : '';
   const c = now.c, em = t => `<em class="em" style="color:${INK[t]}">${TIER[t]}</em>`;
   box.innerHTML = st.pick.map((o, i) => {
-    const q = S.on && !o.off ? rival(c, o.ev || o) : null, h = o.h || o.date || '';
-    return `<button data-i="${i}"${o.off ? ' disabled' : ''}>${o.where ? `<span class="where">${o.where}</span>` : ''}${q?.risk > 1 ? `<span class="risk">${q.risk > 2 ? '九死一生' : '可能会死'}</span>` : ''}<b>${esc(o.go || o.n)}</b><small>${q ? `${q.more ? `${'零一两三四五六七八九'[q.more] || q.more}个对手里挑　${em(q.lo)}${q.hi > q.lo ? '到' + em(q.hi) : ''}` : `对上${esc(q.n)}　${em(q.t)}`}${q.sneak ? '　偷袭' : ''}${h ? '　' + esc(h) : ''}` : st.key === 'foe' ? em(o.t) : esc(h)}</small></button>`;
+    const q = S.on ? rival(c, o.ev || o) : null, h = o.h || o.date || '';
+    return `<button data-i="${i}">${o.where ? `<span class="where">${o.where}</span>` : ''}${q?.risk > 1 ? `<span class="risk">${q.risk > 2 ? '九死一生' : '可能会死'}</span>` : ''}<b>${esc(o.go || o.n)}</b><small>${q ? `${q.more ? `${'零一两三四五六七八九'[q.more] || q.more}个对手里挑　${em(q.lo)}${q.hi > q.lo ? '到' + em(q.hi) : ''}` : `对上${esc(q.n)}　${em(q.t)}`}${q.sneak ? '　偷袭' : ''}${h ? '　' + esc(h) : ''}` : st.key === 'foe' ? em(o.t) : esc(h)}</small></button>`;
   }).join('');
   if (c.st?.ph === 'way') { staying = 0; box.insertAdjacentHTML('beforeend', '<button class="stay" data-stay aria-pressed="false">以后都这么打，别再问了</button>'); }
   if (st.clock) box.insertAdjacentHTML('afterbegin', `<div class="clock"><ol>${(st.clock.S || NIGHT_S).map((t, i) => `<li class="${i < st.clock.k ? 'past' : i === st.clock.k ? 'now' : ''}">${t}</li>`).join('')}</ol><p>你在${st.clock.at}${st.clock.f ? '，' + st.clock.f : ''}</p></div>`);
@@ -29634,7 +29527,7 @@ function place() {
   const st = now.c.st, id = st && st.i >= 0 ? st.path[st.i] : now.c.era ? pathOf(now.c.era.id)[0] : '', n = Parts.whole() ? NODES[id] : null, g = $('stage');
   document.documentElement.classList.toggle('story', S.on);
   ['--sky', '--sky2', '--dot'].forEach((k, i) => n ? g.style.setProperty(k, n.sky[i]) : g.style.removeProperty(k));
-  const town = n?.town || id || 'home'; if (g.dataset.town !== town) { g.dataset.town = town; Town.draw($('town'), town); }
+  const town = id || 'home'; if (g.dataset.town !== town) { g.dataset.town = town; Town.draw($('town'), town); }
   topic(n); roadDay();
 }
 // 盘底下那行标题。改了什么，标题当场跟着换，换过的是金色
@@ -31294,7 +31187,7 @@ const sceneRoute=$('sceneRoute');
 for(const era of ERAS)sceneRoute.add(new Option(era.n,era.id));
 function drawSceneBook(){
   const route=sceneRoute.value;
-  const ids=route?pathOf(route):Object.keys(NODES).filter(id=>id!=='november'&&!NODES[id].now);
+  const ids=route?pathOf(route):Object.keys(NODES).filter(id=>id!=='november');
   if(ids.includes('culling'))ids.splice(ids.indexOf('culling')+1,0,'november');
   $('sceneCards').innerHTML=ids.map(id=>{
     const node=NODES[id],name=sceneNames[id]||'沿用高专的电线杆和五重塔';

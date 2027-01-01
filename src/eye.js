@@ -16,6 +16,20 @@ function pactSays(c) {
   return `${formOf(c) ? '许多年过去了。' : '许多年过去，你知道自己剩下的日子已经不多了。'}一个额头上有缝合线的人来找你，他叫羂索，${st.seen.ken_eye ? '从你小时候起就一直在等这一天' : '这些年里全天下的术师他都去见过一面'}。${end}`;
 }
 
+// 头一回没有签的人，老死之前他还会再来一次。只有古代的人才等得到
+const lastDue = c => !!(here(c).old || here(c).pact) && flesh(c) && !foreverOf(c) && !c.st.reborn && !c.st.seen.lastcall && !webOn(c) && !c.st.rd && whenOf(c) + restLeft(c) < 2018;
+function lastCall(c) {
+  const st = c.st; st.seen.lastcall = 1; st.ph = 'last';
+  note(c, `${Math.round(trueAge(c))}岁这一年，你病得下不了床。羂索推开门走了进来，又换了一张你没有见过的脸。他在床边坐下，说上次的话还算数，现在签也还来得及，下次睁开眼睛就是一个热闹得多的年代。`);
+}
+function lastStep(c) {
+  const st = c.st, L = [{ id: 'sign', n: '签下契约', t: 11, w: 50, go: '签下契约', h: '在死灭回游里受肉醒来，接着往下走' }, { id: 'no', n: '不签', t: 4, w: 50, go: '不签', h: '这辈子就过到这里' }];
+  return { key: 'ev', head: '羂索又来了', title: '羂索又来了', btn: '怎么选', ms: .85, ask: '', askPick: '这是最后一次机会，你签不签？', list: L, pick: L, put: o => {
+    if (o.id === 'sign') { pact(c, { id: 'sign', d: sealOf(c).d }); delete st.rest; delete st.end0; return; }
+    note(c, '你摇了摇头。他没有再劝，在床边陪你坐到了天亮，替你把窗户打开以后才走。'); const E = st.end0; if (E) return finale(c, E.n, E.d, E.t); st.ph = 'after';
+  } };
+}
+
 /* ---------- 在哪里调伏，有没有人看见 ---------- */
 // see 是十二格里有几格会让人看见。越偏的地方越没有人
 const TAME_SPOT = [
@@ -75,7 +89,7 @@ const tenSays = c => here(c).old ? '你会十种影法术的事传进了禅院�
 /* ---------- 羂索要的是你的身体 ---------- */
 // 夏油杰没有叛逃，羂索两边都落了空，名单上的人就轮到了
 {
-  const F = { id: 'you_h', plan: { at: ['event', 'bridge'], p: .8, if: c => !!c.st.seen.ken_eye && !bound(c) && lifeOk(c, 'geto') && !kenGot(c) && !['riko_h', 'geto_h2'].some(k => c.st.mind?.[k] === c.st.path[c.st.i]) && (c.art || c.kind.id === 'sorcerer') && !['curse', 'corpse'].includes(c.kind.id), why: '夏油杰没有叛逃，羂索等了十年也没有等到那具身体。他翻开从前那张名单，这一次挑中了你。' },
+  const F = { id: 'you_h', plan: { at: ['event', 'bridge'], p: .8, if: c => !!c.st.seen.ken_eye && lifeOk(c, 'geto') && !kenGot(c) && !['riko_h', 'geto_h2'].some(k => c.st.mind?.[k] === c.st.path[c.st.i]) && (c.art || c.kind.id === 'sorcerer') && !['curse', 'corpse'].includes(c.kind.id), why: '夏油杰没有叛逃，羂索等了十年也没有等到那具身体。他翻开从前那张名单，这一次挑中了你。' },
     n: '你的身体', s: 'ABC', lv: 11.5, t: 13, stay: 1, kin: ['gojo', 'geto'], was: '被羂索夺走', go: '守在家里等羂索上门', flag: '从羂索手里保住了自己的身体', now: '还是你自己的', later: '',
     d: '后半夜，屋子外面的结界一层一层灭了下去。羂索从走廊那头走过来，说他会尽量轻一点，这具身体他还要用很久。',
     ok: '你把羂索从走廊一直逼退到了院子里。五条悟从天上落下来的时候他已经走了，地上只留下一截断掉的缝合线。', no: '羂索的手已经按在了你的额头上，五条悟踢开门冲了进来。你的命保住了，可是那只手抽走了你一大截咒力，再也没有长回来。',
