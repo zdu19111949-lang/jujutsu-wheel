@@ -1582,7 +1582,7 @@ const BOONS = [
   { id: 'rct', f: 'rice', n: '天生反转', d: '生下来就会反转术式，学不了的改成体质涨2级', how: '2007年夏天，灰原雄从乡下活着回来了' }, { id: 'rare', f: 'cage', n: '骨骼惊奇', d: '特级和相传术式的格子大两倍，没有术式的改成体质涨2级', how: '2007年那个村子里，夏油杰没动手' },
   { id: 'finer', f: 'worst', n: '不落俗套', d: '寻常术式的格子全换成强力术式，没有术式的改成体术涨2级', how: '吉野顺平活过了2018年9月' }, { id: 'bound', f: 'sisters', n: '天与咒缚', d: '生下来就有天与咒缚，咒力和身体只留一头。咒灵和咒骸改成体质涨2级', how: '禅院家的咒灵坑里，真希和真依一起活着出来' },
   { id: 'charm', f: 'triple', n: '人见人爱', d: '认识的人多半愿意帮你，大事里常常多一个人来帮忙', how: '涩谷打过了，七海建人还活着' }, { id: 'twin', f: 'early', n: '刻印松动', d: '开局更容易抽到多个术式', how: '没等到新宿决战，额头上有缝合线的那个人就死了' },
-  { id: 'heir', f: 'o_heir', n: '传家宝', d: '一开局手里就有一件一级咒具', how: '从古代开局，接着祖宗那辈子往下走，活着走出新宿决战' },
+  { id: 'heir', f: 'o_heir', n: '传家宝', d: '一开局手里就有一件一级咒具', how: '从古代开局，活到羂索来签约的那一年' },
   { id: 'see', f: 'h_any', lv: 1, n: '看穿', d: '困难里也看得到对手下一步要干什么', how: '困难难度，活着走出新宿决战' }, { id: 'back', f: 'h_lose', lv: 1, n: '回头路', d: '困难里每打一场也能倒回一次', how: '困难难度，打输过三场，还是活着走出新宿决战' },
   { id: 'past', f: 'h_old', n: '上辈子学过', d: '开局多会两个技巧', how: '困难难度，从古代开局，活着走出新宿决战' }, { id: 'peak', f: 'h_suk', n: '破格', d: '抽属性的盘上多出强特、超特和超特之上三格', how: '困难难度，打赢宿傩' },
   // 行李：藏着的困难成就换来的，不算天赋，只能带一件
@@ -21399,9 +21399,18 @@ function didFight(c, f, w) {
   if (Math.max(...f.foes.map(u => FOE[u.id] ? foeGrade(u.id) : 0)) - c.grade > 1) D.up = 1;
 }
 // 又拿到了哪几个。end 是打完了，全数一遍；平时只数自己动手的和自己在场的，别处发生的等打完再说，免得提前漏了底
-const NO_RD = { past: [], w: { dead: {} }, ln: {}, seen: {} }, featFits = (f, hard) => f.lv === undefined || f.lv === (hard ? 1 : 0);
+const featFits = (f, hard) => f.lv === undefined || f.lv === (hard ? 1 : 0);
+// 走第一版骨架的局没有按日子记的那本账，照着大事记和救下来的人拼一份一样的
+function plainRd(c) {
+  const st = c.st, p = st.path, S = st.seen || {}, won = (...L) => L.some(k => S['won_' + k]), been = id => p.includes(id) && p.indexOf(id) <= st.i, past = p.slice(0, st.i + 1).map(id => 'node.' + id), dead = {}, from = Math.max(0, MODERN.indexOf(p.find(id => MODERN.includes(id))));
+  for (const F of LIVES) if (F.who && (BURIED.includes(F.id) || ['gojo24', 'choso24'].includes(F.id)) && !lifeOk(c, F.id) && (st.life?.[F.id] === 'no' || !F.plan && MODERN.includes(F.at) && MODERN.indexOf(F.at) < from)) dead[F.who] = 1;
+  if (lifeOk(c, 'geto') || lifeOk(c, 'getoD')) delete dead.geto; if (won('x1', 'x1a', 'x1c', 'x1d', 'x1e', 'x2', 'x14', 'x13', 'x11')) past.push('xm_sukuna.head'); if (won('x4')) past.push('xm_ken.dead');
+  const old = (/^(nara|heian|sengoku|edo|meiji)/.exec(p[0]) || [])[1] || '', n = (st.flags || []).length, human = c.kind?.id === 'human';
+  return { past, ln: {}, seen: {}, w: { dead, far: n, fame: n + (c.fame || 0), shibuya: been('shibuya') && (p[st.i] !== 'shibuya' || st.end) ? 'done' : 0, nanami: dead.nanami ? 'dead' : 'live', nobara: st.life?.nobara === 'no' ? 'hurt' : 'live', ken: st.brain === 'dead' || won('x4') ? 'dead' : 'live', ken_on: S.ken_eye, side: c.kind?.id === 'curse' ? 'curse' : st.side === 'B' ? 'user' : human && !flagged(c, 'awaken') ? 'folk' : 'free',
+    cull: been('culling') ? 'on' : 0, old, via: !old || !p.some((id, i) => i <= st.i && MODERN.includes(id)) ? '' : st.reborn ? 'pact' : 'live', done: been('shinjuku') && st.end ? 1 : 0, gojo: dead.gojo ? 'dead' : 'live', geto: lifeOk(c, 'geto') ? 'stay' : 0 } };
+}
 function featNew(c, end) {
-  if (c.mine || c.st.sim) return []; const got = featList(), R = c.st.rd || NO_RD, k = c.st.lit, hard = isHard(c), out = []; c.st.lit = '';
+  if (c.mine || c.st.sim) return []; const got = featList(), R = c.st.rd || plainRd(c), k = c.st.lit, hard = isHard(c), out = []; c.st.lit = '';
   for (const f of FEATS) if (!got[f.id] && featFits(f, hard) && (end || f.now || k && f.ok.keys?.includes(k)) && f.ok(R.w, R, c, c.st.end)) { got[f.id] = new Date().toISOString().slice(0, 10); out.push(f); }
   if (out.length) { (c.st.won9 ||= []).push(...out.map(f => f.id)); try { localStorage.setItem(FEAT_KEY, JSON.stringify(got)); } catch {} } return out;
 }
@@ -21413,48 +21422,50 @@ const roadReady = c => { mindInit(); if (!Object.values(PLOT).some(b => b.last &
 // 成就。开头几条说清楚怎么认：done 是哪件大事出了哪个结果，不管玩家在不在场；ends 是新宿决战那一条
 {
   const done = (...L) => Object.assign((W, R) => L.some(k => R.past.includes(k)), { keys: L }), hard = o => ({ ...o, lv: 1 }), easy = o => ({ ...o, lv: 0 }), did = k => (W, R, c) => !!c.st.did?.[k];
+  // 走第一版骨架的局：打赢了哪一场、做过哪一件、救下了谁、走到过哪个节点
+  const won = (...L) => (W, R, c) => L.some(k => c.st.seen?.['won_' + k]), saw = (...L) => (W, R, c) => L.some(k => c.st.seen?.['ev_' + k]), kept = (...L) => (W, R, c) => L.some(k => lifeOk(c, k)), all = (...L) => (W, R, c) => L.every(k => lifeOk(c, k)), been = id => (W, R, c) => c.st.path.includes(id) && c.st.path.indexOf(id) <= c.st.i, good1 = (c, k) => BOND[c.st.rel[k]?.k]?.g, or = (a, b) => Object.assign((...x) => a(...x) || b(...x), { keys: a.keys });
   const NAMED = ['riko', 'gojo', 'geto', 'haibara', 'shoko', 'yaga', 'nanami', 'utahime', 'meimei', 'yuki', 'yuta', 'maki', 'mai', 'toge', 'panda', 'megumi', 'tsumiki', 'yuji', 'nobara', 'mecha', 'junpei', 'naobito', 'choso', 'higuruma', 'takaba'], lost = W => NAMED.filter(k => W.dead[k]).length, good = E => E && !E.dead && (E.t ?? 8) > 5;
   FEATS.push(
     /* 新宿决战 */
-    { id: 'eve', n: '圣诞夜', d: '每一条线都被你拦下了，那天新宿谁都没来，大家出来吃了顿饭', ok: done('xm_none.late', 'xm_none.call') },
-    { id: 'megumi', n: '几点了', d: '新宿决战，把伏黑惠从宿傩手里叫了回来', ok: done('xm_sukuna.book') },
-    { id: 'meal', n: '有糖没有', d: '宿傩吃完你做的饭，自己走了', ok: done('xm_sukuna.fed') },
-    { id: 'tenant', n: '房客', d: '宿傩拿走了你的身子，你又拿了回来', ok: done('xm_sukuna.mback') },
-    { id: 'after', n: '没有后来了', d: '新宿决战，一脚踩死了羂索', ok: done('xm_ken.dead', 'xm_truck.dead') },
-    { id: 'morning', n: '早上好', d: '一亿人合成的咒灵肚子里，羂索的刀没落下去', ok: done('xm_ken.stop') },
-    { id: 'veil', n: '白头纱', d: '里香在婚礼上自己松开了手', ok: done('xm_rika.go') },
-    { id: 'noise', n: '热闹', d: '天元走到了新宿，又坐了回去', ok: done('xm_tengen.home') },
-    { id: 'twelve', n: '十二年前没办完的事', d: '有人自己走到天元跟前，替她把 2006 年的事办完了', ok: done('xm_tengen.new') },
-    { id: 'half', n: '半步', d: '满街的人笑到大家怕出来的那一只散成了灰', ok: done('xm_fear.ash') },
-    { id: 'light', n: '红绿灯下', d: '大家怕出来的那一只缩成了小孩那么大，住了下来', ok: done('xm_fear.small') },
-    { id: 'fifty', n: '人活五十年', d: '第六天魔王在新宿跳完了那支舞', ok: done('xm_nobu.dance') },
-    { id: 'throne', n: '站着的那个', d: '一个人站在新宿大路口，把来找你的人全打倒了', ok: done('xm_king.stand') },
-    { id: 'suguru', n: '第二回圣诞夜', d: '第二次百鬼夜行，夏油杰自己把黑球放下了', ok: done('xm_geto.drop') },
-    { id: 'satoru', n: '他把手放下了', d: '新宿决战对面是五条悟，他听见了那句话', ok: done('xm_gojo.stop') },
-    { id: 'door', n: '纸门后面', d: '新宿决战，把总监部那扇纸门拉到了底', ok: done('xm_gov.door') },
-    { id: 'four', n: '四个空杯子', d: '漏瑚他们四个占新宿的那一场，你打赢了', ok: done('xm_jogo.beat', 'xm_jogo.talk') },
-    { id: 'frames', n: '二十四分之一秒', d: '新宿决战，禅院直哉没跑过两个姑娘', ok: done('xm_naoya.cut', 'xm_naoya.shot') },
+    { id: 'eve', now: 1, n: '日历翻过去了', d: '死灭回游没有发生，十一月安安静静地过完了', ok: been('november') },
+    { id: 'megumi', now: 1, n: '几点了', d: '新宿决战，打赢了占着伏黑惠身体的宿傩', ok: won('x2', 'x14', 'x13') },
+    { id: 'meal', now: 1, n: '刀工不错', d: '平安年间，你切的肉上了宿傩的桌子', ok: saw('e11') },
+    { id: 'tenant', now: 1, n: '房客', d: '宿傩拿走了你的身体，你又拿了回来', ok: won('s14') },
+    { id: 'after', now: 1, n: '没有后来了', d: '新宿决战那天，了结了羂索', ok: won('x4') },
+    { id: 'morning', now: 1, n: '用不着变成黑洞', d: '薨星宫底下打退了羂索，九十九由基活了下来', ok: or(won('c5'), kept('yuki')) },
+    { id: 'veil', now: 1, n: '十分钟', d: '乙骨转学那年，一个人拦住了失控的里香', ok: won('y3') },
+    { id: 'noise', n: '大树底下', d: '走进薨星宫，和天元融为一体', ok: (W, R, c, E) => E?.n === '天元' },
+    { id: 'twelve', now: 1, n: '这一单不划算', d: '2006年，打赢了伏黑甚尔', ok: won('p3', 'p10', 'p12', 'p13', 'p14') },
+    { id: 'half', now: 1, n: '隧道顶上的洞', d: '羂索来抢夏油杰的身体，被你拦住了', ok: kept('geto_h', 'geto_u') },
+    { id: 'light', now: 1, n: '新邻居', d: '2086年的东京决斗，你打赢了', ok: won('z1', 'z2', 'z7', 'z8') },
+    { id: 'fifty', now: 1, n: '人活五十年', d: '本能寺那天夜里，第六天魔王刚站起来就被你祓除了', ok: won('sk9') },
+    { id: 'throne', now: 1, n: '站着的那个', d: '当着五条悟的面和宿傩争第一，你赢了', ok: won('x13') },
+    { id: 'suguru', now: 1, n: '同路', d: '2007年的夏天，你跟着夏油杰一起下了山', ok: saw('g9') },
+    { id: 'satoru', now: 1, n: '那就你先来', d: '新宿决战，抢在宿傩前面打赢了五条悟', ok: won('x12') },
+    { id: 'door', now: 1, n: '这把椅子', d: '坐在总监部的椅子上，替人做过一回主', ok: saw('i9', 'p4', 'y4', 'f4', 'v5') },
+    { id: 'four', now: 1, n: '牌桌上一个不少', d: '漏瑚、花御、陀艮和真人都活着离开了涩谷', ok: all('jogo', 'hanami', 'dagon', 'mahito') },
+    { id: 'frames', now: 1, n: '二十四分之一秒', d: '樱岛上空，打下了变成咒灵的禅院直哉', ok: won('c4') },
     /* 把原作里的事改了 */
-    { id: 'turtle', n: '还没去过北海道', d: '天内理子没走进薨星宫，活过了 2006 年', ok: done('star.back', 'star.geto', 'gt_calm.back') },
-    { id: 'rice', n: '再添一碗', d: '灰原雄从乡下回来了', ok: done('haibara.live') },
-    { id: 'cage', n: '笼子是空的', d: '2007 年那个村子里，夏油杰没动手', ok: done('village.hold', 'village.ask') },
-    { id: 'stitch', n: '才缝了三针', d: '抢在推车前面，把夏油杰从巷子里背了出来', ok: done('body.save') },
-    { id: 'knock2', n: '他敲门只敲两下', d: '夏油杰的尸首烧得干干净净，谁也没穿上', ok: done('ken_morgue.ash', 'ken_dig.ash') },
-    { id: 'river', n: '先迈哪只脚', d: '与幸吉从水坝下走了出来', ok: done('mecha.live') },
-    { id: 'worst', n: '最烂的片子', d: '吉野顺平活过了九月', ok: done('kawasaki.mom', 'kawasaki.boy') },
-    { id: 'box', n: '不是这个尾音', d: '10 月 31 日，五条悟没被狱门疆关住', ok: done('shibuya.kick', 'shibuya.see', 'shibuya_b.kick', 'shibuya_b.see', 'shibuya_g.mute') },
+    { id: 'turtle', now: 1, n: '还没去过北海道', d: '天内理子没有去同化，活过了2006年', ok: or(done('star.back', 'star.geto', 'gt_calm.back'), kept('riko')) },
+    { id: 'rice', now: 1, n: '再添一碗', d: '2007年夏天，灰原雄活着回来了', ok: or(done('haibara.live'), kept('haibara')) },
+    { id: 'cage', now: 1, n: '笼子是空的', d: '2007年那个村子里，夏油杰没有动手', ok: or(done('village.hold', 'village.ask'), (W, R, c) => flagged(c, 'geto')) },
+    { id: 'stitch', now: 1, n: '才缝了三针', d: '圣诞夜，夏油杰没有死在巷子里', ok: or(done('body.save'), kept('getoD')) },
+    { id: 'knock2', now: 1, n: '一张空台子', d: '夏油杰的遗体烧得干干净净，羂索扑了个空', ok: or(done('ken_morgue.ash', 'ken_dig.ash'), kept('body')) },
+    { id: 'river', now: 1, n: '光着脚走到公路上', d: '与幸吉活着离开了水坝', ok: or(done('mecha.live'), kept('mecha')) },
+    { id: 'worst', now: 1, n: '最烂的片子', d: '吉野顺平活过了2018年9月', ok: or(done('kawasaki.mom', 'kawasaki.boy'), kept('junpei')) },
+    { id: 'box', now: 1, n: '愣住的那一下', d: '10月31日，五条悟没有被关进狱门疆', ok: or(done('shibuya.kick', 'shibuya.see', 'shibuya_b.kick', 'shibuya_b.see', 'shibuya_g.mute'), kept('gojo')) },
     { id: 'triple', n: '三倍加班费', d: '涩谷打过了，七海建人还活着', ok: W => W.shibuya === 'done' && W.nanami !== 'dead' },
     { id: 'hammer', n: '替我拿一下', d: '涩谷打过了，钉崎野蔷薇还站着', ok: W => W.shibuya === 'done' && W.nobara === 'live' },
-    { id: 'button', n: '没缝完的那只', d: '夜蛾正道没死在那天', ok: done('yaga.save') },
-    { id: 'sisters', n: '两个人都上来了', d: '禅院家的咒灵坑里，真希和真依一起活着出来', ok: done('zenin.both', 'zn_pit.both') },
-    { id: 'four2', n: '你把话讲完了', d: '当着全国的人，把看得见的那些东西讲清楚了', ok: W => !!W.plain },
-    { id: 'row7', n: '第七排', d: '漫才大赛决赛，全场都笑翻了', ok: done('ken_laugh.roar') },
+    { id: 'button', now: 1, n: '没缝完的那只', d: '总监部判了夜蛾正道死刑，他没有死', ok: or(done('yaga.save'), kept('yaga')) },
+    { id: 'sisters', now: 1, n: '两个人都上来了', d: '禅院家的咒灵坑里，真希和真依一起活着出来', ok: or(done('zenin.both', 'zn_pit.both'), kept('mai')) },
+    { id: 'four2', now: 1, n: '跟着我走', d: '涩谷那一晚，把几千个普通人带出了地下', ok: saw('s9') },
+    { id: 'row7', now: 1, n: '一半是假的', d: '说动了与幸吉，让他反过来骗羂索', ok: kept('mole') },
     { id: 'early', n: '不想知道后来', d: '没等到新宿决战，羂索就死了', ok: (W, R) => W.ken === 'dead' && !R.past.some(k => /^xm_/.test(k) && k.endsWith('.dead')) },
-    { id: 'keys', n: '一格一格敞着', d: '五条悟带着你满日本找，打中了', ok: done('ken_chase.hit') },
-    { id: 'tale5', n: '后来呢', d: '一局里给天元讲过五回故事', ok: W => (W.tale || 0) > 4 },
-    { id: 'red', n: '红皮鞋', d: '没等到圣诞夜，里香就走了', ok: (W, R) => W.rika === 'gone' && !R.past.includes('parade.book') && !R.past.some(k => k.startsWith('xm_rika')) },
-    { id: 'pole', n: '绳子不够长', d: '巡夜的人绑狗卷棘那天，你也站了过去', ok: done('folk_watch.pole') },
-    { id: 'pine', n: '长出来一棵松树', d: '第六天魔王还没走到新宿，就被你钉了回去', ok: done('nobu_castle.hold', 'nobu_hachi.hold') },
+    { id: 'keys', now: 1, n: '晚来一步', d: '涩谷的最后一刻，抢在羂索前面祓除了真人', ok: won('sn26') },
+    { id: 'tale5', now: 1, n: '人缘不错', d: '一局里和十个人有了交情', ok: (W, R, c) => Object.keys(c.st.rel || {}).filter(k => good1(c, k)).length > 9 },
+    { id: 'red', now: 1, n: '末班车到站', d: '把整趟末班车的人从真人手里救了出来', ok: kept('tunnel') },
+    { id: 'pole', now: 1, n: '别待在新宿', d: '赶在百鬼夜行以前，把认识的人都劝出了新宿', ok: saw('hx1') },
+    { id: 'pine', now: 1, n: '火灭了', d: '第六天魔王又站了起来，被你祓除了', ok: or(done('nobu_castle.hold', 'nobu_hachi.hold'), won('mw1', 'mw2')) },
     /* 自己动手打出来的，打完当场就给 */
     { id: 'spark2', now: 1, n: '连着两下', d: '一场仗里打出两次黑闪', ok: (W, R, c) => (c.st.did?.spark || 0) > 1 },
     { id: 'clean', now: 1, n: '衣服都没脏', d: '一滴血没掉，打赢了大事里的一场仗', ok: did('clean') },
@@ -21472,25 +21483,25 @@ const roadReady = c => { mindInit(); if (!Object.values(PLOT).some(b => b.last &
     { id: 'fist0', n: '一根手指头没动', d: '一架都没打，走到了新宿决战以后', ok: (W, R, c, E) => !c.st.wins && !c.st.loss && good(E) },
     { id: 'lose5', n: '又爬起来了', d: '一局里打输过五场，还是走到了最后', ok: (W, R, c, E) => c.st.loss > 4 && good(E) },
     { id: 'nobody', n: '查无此人', d: '名气一点都没有，走到了新宿决战以后', ok: (W, R, c, E) => W.fame < 1 && good(E) },
-    { id: 'rich', n: '小有积蓄', d: '手里攒了十五份赏钱', ok: W => (W.gold || 0) > 14 },
+    { id: 'rich', now: 1, n: '家底', d: '身上带着三件咒具', ok: (W, R, c) => (W.gold || 0) > 14 || (c.gear || []).length > 2 },
     { id: 'every', n: '一个都不少', d: '那些叫得出名字的人，到最后一个都没死', ok: (W, R, c, E) => !lost(W) && good(E) },
     { id: 'alone', n: '名单上全是灰的', d: '叫得出名字的人死了十个以上，你还活着', ok: (W, R, c, E) => lost(W) > 9 && good(E) },
     /* 从古代过来 */
-    { id: 'o_ken', n: '等一下，后来呢', d: '还在古代，羂索就被你一脚踩死了', ok: W => !!W.oldken },
+    { id: 'o_ken', now: 1, n: '等一下，后来呢', d: '还在古代，就打退了借着加茂宪伦身体的羂索', ok: or(W => !!W.oldken, won('i1')) },
     { id: 'o_pact', n: '草鞋还合脚', d: '在古代画了押，2018 年醒过来，活着走出了新宿决战', ok: (W, R, c, E) => W.via === 'pact' && good(E) },
     { id: 'o_live', n: '你活得挺久啊', d: '从古代一年一年活到了新宿决战以后', ok: (W, R, c, E) => W.via === 'live' && good(E) },
-    { id: 'o_heir', n: '祖上传下来的箱子', d: '接着祖宗那辈子往下走，活着走出了新宿决战', ok: (W, R, c, E) => W.via === 'heir' && good(E) },
-    { id: 'o_skin', n: '借出去的身子', d: '羂索穿着你从前那副身子坐电车，你把它抢了回来', ok: W => W.skin === 'back' },
-    { id: 'o_spear', n: '灯又亮了', d: '短矛在你家放了一千多年，甚尔没拿到手', ok: (W, R) => R.past.includes('na_spear.me') && W.spear !== 'toji' },
-    { id: 'o_naga', n: '山川异域', d: '长屋王跟着你家过了一千多年', ok: done('na_eye.me') },
-    { id: 'o_ship', n: '从后门走了', d: '本能寺着火那天，信长坐船去了西边', ok: done('se_honno.ship') },
-    { id: 'o_hunt', n: '里梅，添碗筷', d: '平安那年围剿两面宿傩，你们打赢了', ok: done('he_hunt.win') },
-    { id: 'o_meal', n: '坐中央线来的客人', d: '从冰里走出来的宿傩到了新宿，你给他摆了一桌饭', ok: done('xm_ice.fed') },
-    { id: 'o_peace', n: '两个小孩一口米缸', d: '五条家和禅院家在古代就和好了', ok: W => W.duel === 'peace' },
-    { id: 'o_held', n: '还差一口甜的', d: '石流龙那一炮，你接住了', ok: done('ed_ryu.held') },
-    { id: 'o_rod', n: '练好了再来', d: '鹿紫云一把那张纸撕了，死在了自己的年代', ok: done('ed_kashi.tear') },
-    { id: 'o_jar', n: '敲玻璃的声音', d: '从寺里抱走了第一个瓶子，隔了一百多年，他从瓶子里出来跟你做了一家人', ok: (W, R) => R.past.includes('me_jars.one') && !!(R.seen.me_m_out || R.seen.me_m_out2) },
-    { id: 'o_nine', n: '九兄弟', d: '那个女人没走进寺里，她的孩子一个都没进瓶子', ok: done('me_door.out') },
+    { id: 'o_heir', n: '他真的来了', d: '从古代开局，活到了羂索来签约的那一年', ok: (W, R, c, E) => W.via === 'heir' && good(E) || !!W.old && been('pact')(W, R, c) },
+    { id: 'o_skin', now: 1, n: '他会尽量轻一点', d: '羂索来要你的身体，你没有给', ok: or(W => W.skin === 'back', kept('you_h')) },
+    { id: 'o_spear', now: 1, n: '今天没有人付钱', d: '2000年，打退了还姓禅院的甚尔', ok: won('yb3', 'yb8') },
+    { id: 'o_naga', now: 1, n: '最后一个兄弟', d: '天平大疫那年，藤原房前活了下来', ok: kept('fusa') },
+    { id: 'o_ship', now: 1, n: '从后门走了', d: '本能寺着火那天，把森兰丸从后门背了出来', ok: kept('ranmaru') },
+    { id: 'o_hunt', now: 1, n: '里梅，添碗筷', d: '平安那年讨伐两面宿傩，你打赢了', ok: or(done('he_hunt.win'), won('e9')) },
+    { id: 'o_meal', now: 1, n: '敬你一杯', d: '新尝祭那天给宿傩敬酒，他动了手，你还站着', ok: won('e16') },
+    { id: 'o_peace', now: 1, n: '两家都在', d: '御前比武，两位家主都活了下来', ok: or(W => W.duel === 'peace', kept('heads')) },
+    { id: 'o_held', now: 1, n: '还差一口甜的', d: '打赢了石流龙，他说总算吃饱了', ok: or(done('ed_ryu.held'), won('d8')) },
+    { id: 'o_rod', now: 1, n: '雷停了', d: '打赢了鹿紫云一', ok: or(done('ed_kashi.tear'), won('d14')) },
+    { id: 'o_jar', now: 1, n: '留一盏灯', d: '九相图封进忌库那年，你给九个孩子留了一盏灯', ok: kept('nine') },
+    { id: 'o_nine', now: 1, n: '门开了一条缝', d: '九相图的母亲活着离开了寺院', ok: or(done('me_door.out'), kept('mother')) },
     /* 练到了哪一步。这几个换来的是开局的底子，写在 engine.js 的 PLUS_ONE 和 PLUS_ANY */
     { id: 'g1', n: '跟他们一般高', d: '活着打完，评级到了超特+1，五条悟和两面宿傩也就站在这里', ok: (W, R, c, E) => c.grade > 12 && good(E) },
     { id: 'g3', n: '低头找人说话', d: '活着打完，评级到了超特+3', ok: (W, R, c, E) => c.grade > 14 && good(E) },
@@ -21503,18 +21514,18 @@ const roadReady = c => { mindInit(); if (!Object.values(PLOT).some(b => b.last &
     easy({ id: 'n_back', now: 1, n: '再来一遍', d: '正常，一场仗把三次倒回全用光，最后打赢了', ok: did('rew') }),
     /* 困难才有 */
     hard({ id: 'h_old', n: '活了两辈子', d: '困难，从古代开局，活着走出了新宿决战', ok: (W, R, c, E) => !!W.old && good(E) }),
-    hard({ id: 'h_hunt', n: '三百多个人都看见了', d: '困难，平安那年围剿两面宿傩，你们打赢了', ok: done('he_hunt.win') }),
-    hard({ id: 'h_oken', n: '后来没有了', d: '困难，还在古代，羂索就被你一脚踩死了', ok: W => !!W.oldken }),
+    hard({ id: 'h_hunt', now: 1, n: '三百多个人都看见了', d: '困难，平安那年讨伐两面宿傩，你打赢了', ok: or(done('he_hunt.win'), won('e9')) }),
+    hard({ id: 'h_oken', now: 1, n: '后来没有了', d: '困难，还在古代，就打退了借着加茂宪伦身体的羂索', ok: or(W => !!W.oldken, won('i1')) }),
     hard({ id: 'h_any', n: '看手势就够了', d: '困难，活着走出新宿决战', ok: (W, R, c, E) => good(E) }),
     hard({ id: 'h_lose', n: '学乖了', d: '困难，打输过三场，还是活着走出了新宿决战', ok: (W, R, c, E) => c.st.loss > 2 && good(E) }),
-    hard({ id: 'h_king', n: '那个位子', d: '困难，一个人站在新宿大路口，站到了最后', ok: done('xm_king.stand') }),
+    hard({ id: 'h_king', now: 1, n: '那个位子', d: '困难，当着五条悟的面和宿傩争第一，你赢了', ok: won('x13') }),
     hard({ id: 'h_suk', n: '四只手都放下了', d: '困难，打赢了宿傩', ok: done('xm_sukuna.book', 'xm_sukuna.head', 'xm_sukuna.hold', 'xm_sukuna.yback', 'xm_sukuna.mback') }),
     hard({ id: 'h_ken', n: '他猜不到的那一个', d: '困难，羂索查到了你头上，还是你把他踩死的', ok: (W, R) => !!W.ken_on && W.ken === 'dead' }),
-    hard({ id: 'h_oku', n: '一亿个人替你说', d: '困难，从一亿人合成的咒灵肚子里走了出来', ok: done('xm_ken.stop', 'xm_ken.miss') }),
-    hard({ id: 'h_gojo', n: '叫了一声杰', d: '困难，新宿决战对面是五条悟，他没朝你抬手', ok: done('xm_gojo.stop', 'xm_gojo.name') }),
+    hard({ id: 'h_oku', now: 1, n: '台阶底下', d: '困难，薨星宫底下打退了羂索', ok: won('c5') }),
+    hard({ id: 'h_gojo', now: 1, n: '你先来的', d: '困难，新宿决战打赢了五条悟', ok: won('x12') }),
     hard({ id: 'h_every', n: '楼上那一整排桌子', d: '困难，叫得出名字的人一个都没死', ok: (W, R, c, E) => !lost(W) && good(E) }),
     hard({ id: 'h_folk', n: '社长来了', d: '困难，没有术式的普通人，活着走出了新宿决战', ok: (W, R, c, E) => c.kind?.id === 'human' && good(E) }),
-    hard({ id: 'h_eve', n: '死得很有排场', d: '困难，那天新宿谁都没来', ok: done('xm_none.late', 'xm_none.call') }),
+    hard({ id: 'h_eve', now: 1, n: '平平安安', d: '困难，死灭回游没有发生', ok: been('november') }),
     hard({ id: 'h_fist', n: '一下都没打着', d: '困难，一架都没输过，走到了新宿决战以后', ok: (W, R, c, E) => !c.st.loss && c.st.wins > 2 && good(E) }),
     /* 困难里藏着的。没拿到的时候只给一句提示，换来的是行李，写在 engine.js 的 BOONS 里带 bag 的那几样 */
     hard({ id: 'x_card', hid: '一整局下来，没有一个人听说过你。', n: '您哪位', d: '困难，名气一点都没有，活着走出了新宿决战', ok: (W, R, c, E) => W.fame < 1 && good(E) }),

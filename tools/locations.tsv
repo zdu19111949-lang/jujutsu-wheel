@@ -268,9 +268,10 @@ tenStep	eye.js	59
 tenSays	eye.js	73
 FEATS	feats.js	4
 didFight	feats.js	6
-NO_RD	feats.js	12
-featNew	feats.js	13
-roadReady	feats.js	19
+featFits	feats.js	12
+plainRd	feats.js	14
+featNew	feats.js	22
+roadReady	feats.js	28
 hue	fight.js	3
 BEND	fight.js	6
 worth	fight.js	7
