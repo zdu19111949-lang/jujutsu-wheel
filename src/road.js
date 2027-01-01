@@ -80,8 +80,12 @@ function rdStep(c, n, big) {
       const foes = (e.foe || []).concat(e.gang || []).map(k => FOE[k]?.who), L = cameTo(c, [...e.ally, ...foes]).slice(0, 5 - Math.min(3, e.ally.length)); e.ally = e.ally.slice(0, 3);
       if (L.length) { e.sky = e.qi ? L : []; e.mates = e.ally.length + L.length; e.ally = [...e.ally, ...L]; if (!e.qi) for (const id of L) rdSay(c, COMING[id]); }
     }
+    // 人见人爱：大事里常有一个熟人跟着来
+    if (blessed(c, 'charm') && R.at[0][0] === '@' && !e.solo && !e.qi && e.kill !== 0 && tick(c, 'charm') < .75) { const no = [...e.ally, ...(e.foe || []).concat(e.gang || []).map(k => FOE[k]?.who)], id = sparList(c).map(o => o.id).filter(k => WHO[k] && !no.includes(k)).sort((a, b) => tick(c, 'charm', a) - tick(c, 'charm', b))[0]; if (id) { e.ally.push(id); e.mates = (e.mates || 3) + 1; rdSay(c, `${WHO[id].n}听说了这件事，也跟着你一起来了。`); } }
     // 决战那天对面不会比你弱
     if (PLOT[R.big]?.last && !e.lift && !e.qi) { const x = finalLift(c, e), m = (e.ally || []).length, one = (e.foe || []).length + (e.gang || []).length < 2; if (x > 0) e.lift = x; if (!e.solo && m) { e.tough = 1.05 + .1 * Math.min(5, m); if (one && m > 1) e.more = c.st.hard && m > 3 ? 2 : 1; } if (x > 1.5 && !R.lifted) { R.lifted = 1; rdSay(c, '对面看了你一眼，把一直收着的那一份力气也拿了出来。'); } }
+    // 带着旧照片的人：那两个都还在、都没站到对面，就一块儿来。来的人不算进对面要拿出多少力气里
+    if (blessed(c, 'b_photo') && PLOT[R.big]?.last && !e.qi && !e.solo && W.gojo === 'live' && ['stay', 'hide'].includes(W.geto)) { const no = [...(e.foe || []), ...(e.gang || [])].map(k => FOE[k]?.who), add = ['gojo', 'geto'].filter(k => !no.includes(k) && !e.ally.includes(k)); if (add.length > 1 || add.length && e.ally.some(k => k === 'gojo' || k === 'geto')) { e.ally = [...add, ...e.ally]; e.mates = (e.mates || 3) + add.length; rdSay(c, '五条悟和夏油杰从街那头一块儿走了过来，一个人手里拎着一罐汽水。'); } }
     // 带着徒弟的，人手不够的时候徒弟跟着上
     if (!e.solo && e.kill !== 0 && !e.qi && e.ally.length < 2) { const u = pupilsOf(c).sort((a, b) => c.st.pup[b].g - c.st.pup[a].g)[0]; if (u) e.ally = [...e.ally, u]; }
     // 这几句先换成字再存，存档里放不下函数
@@ -89,7 +93,7 @@ function rdStep(c, n, big) {
   R.ph = n.pan ? 'pan' : n.pick ? 'ask' : 'next';
 }
 // 大事出了这个结果：先改世界，再说话
-function rdLand(c, id) { const R = rdOf(c), W = wOf(c), p = PLOT[R.big], { o, of } = plotDone(W, p, id, R.day, c); R.oc = o.id; rdAfter(c, p, o, of); R.at = ['@' + p.id, '!' + o.id]; R.acts = o.acts?.slice(); return rdStep(c, { ...o, out: null }, 1); }
+function rdLand(c, id) { const R = rdOf(c), W = wOf(c), p = PLOT[R.big], { o, of } = plotDone(W, p, id, R.day, c); R.oc = o.id; c.st.lit = p.id + '.' + o.id; rdAfter(c, p, o, of); R.at = ['@' + p.id, '!' + o.id]; R.acts = o.acts?.slice(); return rdStep(c, { ...o, out: null }, 1); }
 // 大事还没有完，翻到下一段
 function actGo(c, id) { const R = rdOf(c), a = ACT[id]; rdPage(c, txt(a.n, c)); a.f0?.(wOf(c), c); R.at = ['$' + id]; rdStep(c, a); }
 // 出过事以后：这条线往前一步，余波排到日历上
@@ -106,21 +110,27 @@ function rdLoot(c, n) {
   const same = onBody(G) ? c.gear.filter(g => g.k === G.k) : []; if (same.length > 1) drop(same[same.length - 1]); if (c.gear.length > GEAR_MAX) drop(c.gear[c.gear.length - 1]);
 }
 // 够分量的长进转一张盘定：涨哪一样，多涨一级还是差一口气，还是当场悟出一招。名气不转，当场就记。零碎的一级直接涨
-const FAME_UP = (c, loud) => { if (!loud) return; wOf(c).fame += loud; note(c, loud > 1 ? '这件事很多人都在传，你的名气大了不少。' : '这件事传了出去，你的名气大了一点。', 'up'); };
+const FAME_UP = (c, loud) => { if (!loud) return; if (blessed(c, 'b_card') && tick(c, 'card', wOf(c).fame, R0(c)) < .5) { note(c, '这件事传了出去，传话的人说不清是谁干的。'); return; } wOf(c).fame += loud; note(c, loud > 1 ? '这件事很多人都在传，你的名气大了不少。' : '这件事传了出去，你的名气大了一点。', 'up'); };
 function rdWin(c, up) { const U = typeof up === 'function' ? up(wOf(c), c) : up; if (!U) return; const [stats, n, loud] = U; if (n < 2 && !loud) return rdGain(c, [stats, n]); (rdOf(c).gain ||= []).push([stats, n, loud ? 1 : 0]); FAME_UP(c, loud); }
 const ALL6 = ['body', 'out', 'ctl', 'cap', 'eff', 'fight'], winOf = (c, stats) => { const L = (stats === '*' ? ALL6 : stats.split(' ')).filter(k => canUp(c, k)); return L.length ? L : ['body', 'fight'].filter(k => canUp(c, k)); };
+// 练到超特往上的那一项越来越难涨，盘上让出地方给最落后的两项，不然一个人会只长一样本事
+function winFor(c, stats) {
+  const A = winOf(c, stats), v = k => c.stats[k] || 0, hot = k => v(k) < 12 ? 1 : Math.max(.25, .8 - (v(k) - 12) * .2), gap = A.length ? 1 - Math.min(...A.map(hot)) : 0; if (!gap) return A.map(k => [k, 1]);
+  const low = ALL6.filter(k => canUp(c, k) && !A.includes(k) && v(k) < Math.max(...A.map(v)) - 2).sort((a, b) => v(a) - v(b)).slice(0, 2); return [...A.map(k => [k, hot(k)]), ...low.map(k => [k, gap * (low.length > 1 ? .7 : 1.2)])];
+}
+const winPick = (L, x) => { if (!L.length) return ''; x *= sum(L.map(o => o[1])); for (const [k, w] of L) if ((x -= w) < 0) return k; return L[L.length - 1][0]; };
 // 有人看见的事盘上没有白忙的那一格；天赋高的开窍那一格宽一格
 function gainList(c, [stats, n, loud]) {
-  const S = winOf(c, stats), more = 1 + (c.stats.gift > 7 ? 1 : 0), less = loud ? 0 : 2, art = highList(c).length ? 1 : 0, each = Math.max(1, Math.floor((12 - more - less - art) / S.length)), t = [5, 7, 8, 9, 10][Math.min(4, n)];
-  return slots([...S.map(k => ({ id: 's' + k, n: nameOf(k), val: '+' + n, k: each, t })), { id: 'more', n: '开了窍', k: more, t: 13, white: 1 }, ...(art ? [{ id: 'art', n: '悟出一招', k: 1, t: 12, white: 1 }] : []), ...(less ? [{ id: 'less', n: '差一口气', k: less, t: 3 }] : [])]);
+  const S = winFor(c, stats), more = 1 + (c.stats.gift > 7 ? 1 : 0) + (blessed(c, 'late') ? 2 : 0), less = loud ? 0 : 2, art = highList(c).length ? 1 : 0, all = 12 - more - less - art, tot = sum(S.map(o => o[1])), t = [5, 7, 8, 9, 10][Math.min(4, n)];
+  return slots([...S.map(([k, w]) => ({ id: 's' + k, n: nameOf(k), val: '+' + n, k: Math.max(1, Math.round(all * w / tot)), t })), { id: 'more', n: '开了窍', k: more, t: 13, white: 1 }, ...(art ? [{ id: 'art', n: '悟出一招', k: 1, t: 12, white: 1 }] : []), ...(less ? [{ id: 'less', n: '差一口气', k: less, t: 3 }] : [])]);
 }
 function gainTake(c, [stats, n], id) {
-  const S = winOf(c, stats), one = S[Math.floor(tick(c, 'win', R0(c)) * S.length)]; if (id[0] === 's') return apply(c, { [id.slice(1)]: n });
+  const Z = winFor(c, stats), S = Z.map(o => o[0]), one = winPick(Z, tick(c, 'win', R0(c))); if (!one) return; if (id[0] === 's') return apply(c, { [id.slice(1)]: n });
   if (id === 'less') return apply(c, { [one]: Math.max(1, n - 1) }); if (id === 'more') { note(c, '你忽然想通了一件事，浑身上下都轻了。', 'up'); return apply(c, Object.fromEntries(S.slice(0, 3).map(k => [k, k === S[0] ? n + 1 : n > 1 ? n - 1 : 1]))); }
   const q = highList(c)[0]; if (q) { learn(c, q.id); note(c, `你当场悟出了一招，学会了${q.n}。`, 'up'); } apply(c, { [one]: n });
 }
 // 本事怎么涨：没人知道的事涨一级，有人说出去的涨两到三级，名气跟着涨
-function rdGain(c, [stats, n, loud]) { const L = (stats === '*' ? ['body', 'out', 'ctl', 'cap', 'eff', 'fight'] : stats.split(' ')).filter(k => canUp(c, k)); if (L.length) apply(c, { [L[Math.floor(tick(c, 'up', R0(c)) * L.length)]]: n }); FAME_UP(c, loud); }
+function rdGain(c, [stats, n, loud]) { if ((stats === '*' ? ALL6 : stats.split(' ')).some(k => canUp(c, k))) apply(c, { [winPick(winFor(c, stats), tick(c, 'up', R0(c)))]: n }); FAME_UP(c, loud); }
 const R0 = c => rdOf(c).at.join() + c.st.ch[c.st.ch.length - 1].p.length;
 
 /* ---------- 你救下来的人 ---------- */
@@ -158,7 +168,7 @@ function rdGo(c) {
     const p = PLOT[nx.id]; if (!meets(W, p.need)) { plotMiss(W, p, R.day, c); if (p.miss?.far) rdNews(c, p.miss.far); continue; }
     const near = p.near ? p.near(W, c) : p.open ? 1 : 0; R.big = p.id; R.oc = '';
     if (near === 1 && p.door) { rdPage(c, ''); rdSay(c, p.door.d); R.ph = 'door'; return; }
-    if (near) { R.due = 1; R.t = p.n; st.ph = 'turn'; return; }
+    if (near) { R.due = 1; R.t = p.n; st.ph = 'turn'; rdMark(c); return; }
     rdAway(c, p);
   }
 }
@@ -194,11 +204,25 @@ function rdBegin(c, e) { const R = rdOf(c); R.seen[e.id] = 1; R.big = ''; rdPage
 function rdFinal(c) {
   const R = rdOf(c), W = wOf(c), F = Object.values(PLOT).filter(p => p.last && !p.old && meets(W, p.need)).map(p => ({ p, w: p.w?.(W, c) ?? 1 })).sort((a, b) => b.w - a.w), a = F[0]?.p;
   if (!a) return rdEnd(c, { n: '什么都没有来', d: '12 月 24 日的新宿下着雪，路口的大屏幕在放圣诞歌。你在那儿站到半夜，谁都没有来。', t: 9 });
-  R.big = a.id; R.hit = F[1]?.p.hit ? F[1].p.id : ''; R.oc = ''; R.due = 1; R.t = '新宿决战'; c.st.ph = 'turn';
+  R.big = a.id; R.hit = F[1]?.p.hit ? F[1].p.id : ''; R.oc = ''; R.due = 1; R.t = '新宿决战'; c.st.ph = 'turn'; rdMark(c);
+}
+/* ---------- 春秋必成 ---------- */
+// 带着它的人，每件大事翻牌之前记一份自己的样子，留最近的四份。正文不跟着记，只记到第几页
+function rdMark(c) {
+  if (!blessed(c, 'cicada')) return; const R = rdOf(c), { back, log, combos, ...x } = snap(c), p = x.st.ch.length; x.st.ch = []; x.st.say = [];
+  c.back = [...(back || []), { d: R.day, n: R.t, a: ageText(c), g: c.grade, p, s: saveBox.pack(JSON.stringify(x)) }].slice(-4);
+}
+const rdTimes = c => c.back.map((b, k) => ({ id: 'r' + k, k, n: b.n, go: b.n, t: clamp(b.g, 3, 13), w: 10, h: [dayCN(b.d), b.a, TIER[b.g]].filter(Boolean).join('，') }));
+// 回到那件大事开始之前。那以后写下的几页撕掉，拿到过的成就还在
+function rdBack(c, k) {
+  const b = c.back[k], { log, st, lives } = c, back = c.back.slice(0, k), at = rdOf(c).t || '半路上', x = revive({ ...JSON.parse(saveBox.unpack(b.s)), log });
+  for (const f of Object.keys(c)) delete c[f]; Object.assign(c, x, { back, lives: (lives || 0) + 1 }); Object.assign(c.st, { ch: st.ch.slice(0, b.p), backs: st.backs, did: st.did, won9: st.won9, woke: at }); finish(c);
+  c.st.say = [{ t: `春秋蝉带着你逆着光阴往回走，一路走回了${dayCN(b.d)}。`, k: 'up' }];
 }
 // 翻过牌面以后
 function roadEnter(c) {
-  const st = c.st, R = rdOf(c); R.due = 0; rdPage(c, R.t); if (R.pre) { st.ch[st.ch.length - 1].p.push(...R.pre); R.pre = null; } if (!R.big) st.ch[st.ch.length - 1].n = '开头'; st.fresh = 1; st.ph = 'road'; if (!R.opened) { R.opened = 1; firstLine(c, st.path[st.i], NODES[st.path[st.i]]); } else older(c);
+  const st = c.st, R = rdOf(c); R.due = 0; rdPage(c, R.t); if (R.pre) { st.ch[st.ch.length - 1].p.push(...R.pre); R.pre = null; } if (!R.big) st.ch[st.ch.length - 1].n = '开头'; st.fresh = 1; st.ph = 'road'; if (!R.opened) { R.opened = 1; firstLine(c, st.path[st.i], NODES[st.path[st.i]]); gotHeir(c); } else older(c);
+  if (st.woke) { note(c, `你睁开眼睛，又回到了${dayCN(R.day)}。上一世你死在${st.woke}，这件事只有你自己知道。`); st.woke = ''; st.flags = st.flags.filter(f => !f.startsWith('靠春秋蝉')); flag(c, `靠春秋蝉重活了${c.lives === 2 ? '两' : cn2(c.lives)}次`); }
   if (c.branch?.id === 'student' && R.day - R.from > 1300 && wOf(c).era) { c.branch = asIn(c, BRANCH.sorcerer.list.find(b => b.id === 'free')); note(c, '这些年里你出了师，自己接活了。'); }
   if (c.branch?.id === 'student' && R.day - R.from > 1300) { c.branch = { id: 'alum', n: '高专术师', t: 7, d: '从高专毕业之后留下来接任务的正式术师。' }; note(c, '这些年里你从高专毕业，留下来当了正式的术师。'); }
   if (!R.big) { if (R.say) { rdSay(c, R.say); R.say = ''; } else if (wOf(c).era) rdSay(c, OLD[wOf(c).era].open); R.ph = 'gone'; return; } R.at = ['@' + R.big]; wOf(c).nudge = wOf(c).aid = ''; PLOT[R.big].start?.(wOf(c), c); rdStep(c, rdRoot(c, R.at[0]));
@@ -223,7 +247,7 @@ function roadNext(c) {
     case 'hold': return stop('往下走', () => { R.ph = 'gone'; st.fight = null; });
     // 古代那辈子过完了，跳到现代
     case 'hop': return hopStep(c, spin, stop);
-    case 'door': { const p = PLOT[R.big], P = [{ id: 'go', go: p.door.go || '过去看看', n: '过去' }, { id: 'no', go: p.door.no || '不去', n: '不去' }].map(dress); return choose(txt(p.door.q, c) || '你去不去？', P, o => { if (o.id === 'go') { R.pre = st.ch.pop().p; st.path.pop(); st.i--; R.t = p.n; st.ph = 'turn'; } else { st.ch[st.ch.length - 1].n = p.n; rdAway(c, p); R.big = ''; R.ph = 'go'; } }); }
+    case 'door': { const p = PLOT[R.big], P = [{ id: 'go', go: p.door.go || '过去看看', n: '过去' }, { id: 'no', go: p.door.no || '不去', n: '不去' }].map(dress); return choose(txt(p.door.q, c) || '你去不去？', P, o => { if (o.id === 'go') { R.pre = st.ch.pop().p; st.path.pop(); st.i--; R.t = p.n; st.ph = 'turn'; rdMark(c); } else { st.ch[st.ch.length - 1].n = p.n; rdAway(c, p); R.big = ''; R.ph = 'go'; } }); }
     case 'deal': return { ...spin('这阵子碰上什么', even12(R.deal.map((id, i) => ({ id, n: EV[id]?.n || DAILY_N[id.slice(1)], k: id === '~tame' || EV[id] && (EV[id].w || 1) > 1.4 ? 2 : 1, t: EV[id] ? [6, 11, 8, 9, 5, 10, 7][i % 7] : id === '~tame' ? 12 : 4 }))), id => dayGo(id), { btn: '碰上什么', chain: 1 }), key: 'deal', chain: 500, ask: '这几天空着，转到什么就去干什么。' };
     case 'pick': { const P = R.deal.map(id => EV[id] ? { id, n: EV[id].n, go: EV[id].go, h: EV[id].h } : { id, n: DAILY_N[id.slice(1)], go: dailyGo(c, id), ...(id === '~shop' ? { h: `手里攒了${W.gold > 10 ? W.gold : CN[W.gold]}份赏钱` } : id === '~tame' ? { h: tameOf(c)?.h, t: 12 } : {}) }).map(dress); return { ...choose('你想干什么？', P, o => dayGo(o.id)), title: '先干什么', btn: '先干什么', head: '这阵子' }; }
     // 接了活，先转一盘碰上什么，再定亲手打还是转过去
@@ -249,7 +273,7 @@ function roadNext(c) {
     case 'done': {
       if (W.pts >= 100 && RD_ANY.rule && !R.q.includes('~rule')) { W.pts -= 100; R.q.push('~rule'); }
       const p = R.at[0]?.[0] === '@' ? PLOT[R.at[0].slice(1)] : null; if (p && !R.oc) { rdLand(c, outOf(p, W, c).id); if (R.ph !== 'next' || R.acts?.length) break; }
-      if (p?.last) { rdEnd(c, p.out.find(o => o.id === R.oc)?.end || {}); return null; } if ((p || R.at[0]?.[0] === '$') && st.hurt && !R.q.includes('~sleep')) R.q.push('~sleep');
+      if (p?.last) { rdEnd(c, p.out.find(o => o.id === R.oc)?.end || {}); return st.ph === 'cicada' ? storyNext(c) : null; } if ((p || R.at[0]?.[0] === '$') && st.hurt && !R.q.includes('~sleep')) R.q.push('~sleep');
       if (W.era && R.at[0] === oldDie(c) && !R.hop) { R.hop = 'heir'; R.ph = 'hop'; break; } const T = Math.min(...[mindNext(R.plan, endDay(c))?.on, ...R.cal.map(x => x.on), endDay(c)].filter(x => x >= R.day)); R.day = Math.min(T, R.day + (R.pass || 0) + Math.round((R.extra || 0) * dayPace(c))); R.pass = 0; R.extra = 0; R.hp = 0; R.big = ''; R.ph = 'go'; break;
     }
     default: return null;
@@ -267,6 +291,6 @@ function rdUsual(c, pan, id, n) {
 }
 // 下完一盘棋回来：把棋盘最后的样子记给大盘
 function roadFought(c, w) {
-  const st = c.st, R = rdOf(c), f = st.fight, e = st.ev; f.over = 1; const P = qiPan(f); if (P) R.pan = P.map(o => ({ id: o.id, k: o.k })); R.win = w > 0 ? 1 : 0; R.hp = f.hp / f.hpM; R.qs = f.qs || {}; st.wins += w > 0 ? 1 : 0; st.loss += w > 0 ? 0 : 1; st.won = w > 0 ? 1 : 0;
+  const st = c.st, R = rdOf(c), f = st.fight, e = st.ev; f.over = 1; const P = f.bet ? null : qiPan(f); if (P) R.pan = P.map(o => ({ id: o.id, k: o.k })); R.win = w > 0 ? 1 : 0; R.hp = f.hp / f.hpM; R.qs = f.qs || {}; st.wins += w > 0 ? 1 : 0; st.loss += w > 0 ? 0 : 1; st.won = w > 0 ? 1 : 0;
   const said = w > 0 ? e.win : e.lose; rdSay(c, w > 0 && said ? jarEnd(c, f, said) || said : said ?? F_(c, say1(c, w > 0 ? TALK.end : TALK.down))); jarTell(c, f); if (w < 0 && f.kill !== 0) { st.hurt = 1; if (awaken(c)) note(c, '你撑着地又站了起来。'); } dollsBack(c, w, f); if (st.hard) for (const u of f.pals || []) if (u.hp <= 0 && !u.off && !wOf(c).dead[u.id]) { if (isPupil(u.id)) { delete st.rel[u.id]; delete st.pup?.[u.id]; } if (u.id in W0) worldSet(wOf(c), { [u.id]: 'dead' }, R.day); else wOf(c).dead[u.id] = Math.floor(yearAt(R.day)); wOf(c).far++; note(c, `${u.nm}没有再站起来。`, 'down'); } e.done?.(wOf(c), c, w, f.qs || {}); st.ev = null; st.ph = 'road';
 }

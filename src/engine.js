@@ -13,29 +13,47 @@ const LEVELS = [
 // 这一局是不是困难。新剧情记在剧情里，老剧情记在人身上
 const isHard = c => !!(c.st?.rd ? c.st.hard : c.hard);
 
-// 开局天赋：开始之前选三个。luck 是能左右转盘的次数，up 是直接涨的属性
+// 开局天赋：开始之前先选三个，成就拿得多了还能多选。luck 是能左右转盘的次数，up 是直接涨的属性
+// 头六个谁都有，往下的拿成就换：f 是哪个成就，how 写怎么拿，lv 是只有哪个难度才给挑
 const BOONS = [
-  { id: 're', n: '后悔药', d: '转出来不满意就重转，一共3次', luck: { re: 3 } }, { id: 'own', n: '我命由我', d: '转完能把指针挪到想要的那一格，只有1次', luck: { own: 1 } },
-  { id: 'trim', n: '鸿运当头', d: '前4次抽属性，不会抽到三级以下', luck: { trim: 4 } }, { id: 'bias', n: '天道偏心', d: '前4次抽属性，一级以上的格子大一倍', luck: { bias: 4 } },
+  { id: 're', n: '后悔药', d: '转出来不满意就重转，一共3次', luck: { re: 3 } }, { id: 'trim', n: '鸿运当头', d: '前4次抽属性，不会抽到三级以下', luck: { trim: 4 } },
   { id: 'body', n: '铜皮铁骨', d: '体质和体术各涨2级', up: { body: 2, fight: 2 } }, { id: 'flow', n: '咒力如海', d: '咒强和咒总量各涨2级', up: { out: 2, cap: 2 } },
-  { id: 'fine', n: '心细如发', d: '咒操和咒效各涨2级', up: { ctl: 2, eff: 2 } }, { id: 'late', n: '大器晚成', d: '天赋往上跳3档，往后长得更快', up: { gift: 3 } },
-  { id: 'rct', n: '天生反转', d: '生下来就会反转术式，学不了的改成体质涨2级' }, { id: 'twin', n: '刻印松动', d: '开局更容易抽到多个术式，剧情里还有三条路能再得' },
-  { id: 'rare', n: '骨骼惊奇', d: '特级和相传术式的格子大两倍，没有术式的改成体质涨2级' }, { id: 'finer', n: '不落俗套', d: '寻常术式的格子全换成强力术式，没有术式的改成体术涨2级' },
+  { id: 'fine', n: '心细如发', d: '咒操和咒效各涨2级', up: { ctl: 2, eff: 2 } }, { id: 'tough', n: '命硬', d: '每打一场，有一次被打到断气也能咬着牙站住' },
+  { id: 'bias', f: 'n_end', n: '天道偏心', d: '前4次抽属性，一级以上的格子大一倍', how: '正常难度，活着走出新宿决战', luck: { bias: 4 } }, { id: 'own', f: 'n_none', n: '我命由我', d: '转完能把指针挪到想要的那一格，只有1次', how: '正常难度，一次都不倒回，也不读档，活着走出新宿决战', luck: { own: 1 } },
+  { id: 'late', f: 'n_back', n: '大器晚成', d: '天赋往上跳3档，长本事的盘上开窍多两格', how: '正常难度，一场仗把三次倒回全用光，最后打赢了', up: { gift: 3 } },
+  { id: 'flash', f: 'spark2', n: '黑闪眷顾', d: '生下来就练成了黑闪，拳脚和咒具打出黑闪的概率翻倍', how: '一场仗里打出两次黑闪' }, { id: 'first', f: 'clean', n: '抢先一步', d: '每打一场，头一轮多2点行动点', how: '一滴血没掉，打赢大事里的一场仗' },
+  { id: 'edge', f: 'last', n: '背水一战', d: '血剩三成以下的时候，出手重三成', how: '血剩不到一成，把那一场打赢了' }, { id: 'multi', f: 'den1', n: '一心多用', d: '每轮能多同时放一个术式，没有术式的改成体术涨2级', how: '开着自己的领域打赢一场' },
+  { id: 'rct', f: 'rice', n: '天生反转', d: '生下来就会反转术式，学不了的改成体质涨2级', how: '2007年夏天，灰原雄从乡下活着回来了' }, { id: 'rare', f: 'cage', n: '骨骼惊奇', d: '特级和相传术式的格子大两倍，没有术式的改成体质涨2级', how: '2007年那个村子里，夏油杰没动手' },
+  { id: 'finer', f: 'worst', n: '不落俗套', d: '寻常术式的格子全换成强力术式，没有术式的改成体术涨2级', how: '吉野顺平活过了2018年9月' }, { id: 'bound', f: 'sisters', n: '天与咒缚', d: '生下来就有天与咒缚，咒力和身体只留一头。咒灵和咒骸改成体质涨2级', how: '禅院家的咒灵坑里，真希和真依一起活着出来' },
+  { id: 'charm', f: 'triple', n: '人见人爱', d: '认识的人多半愿意帮你，大事里常常多一个人来帮忙', how: '涩谷打过了，七海建人还活着' }, { id: 'twin', f: 'early', n: '刻印松动', d: '开局更容易抽到多个术式', how: '没等到新宿决战，额头上有缝合线的那个人就死了' },
+  { id: 'heir', f: 'o_heir', n: '传家宝', d: '一开局手里就有一件一级咒具', how: '从古代开局，接着祖宗那辈子往下走，活着走出新宿决战' },
+  { id: 'see', f: 'h_any', lv: 1, n: '看穿', d: '困难里也看得到对手下一步要干什么', how: '困难难度，活着走出新宿决战' }, { id: 'back', f: 'h_lose', lv: 1, n: '回头路', d: '困难里每打一场也能倒回一次', how: '困难难度，打输过三场，还是活着走出新宿决战' },
+  { id: 'past', f: 'h_old', n: '上辈子学过', d: '开局多会两个技巧', how: '困难难度，从古代开局，活着走出新宿决战' }, { id: 'peak', f: 'h_suk', n: '破格', d: '抽属性的盘上多出强特、超特和超特之上三格', how: '困难难度，打赢宿傩' },
+  // 行李：藏着的困难成就换来的，不算天赋，只能带一件
+  { id: 'b_card', bag: 1, f: 'x_card', n: '空白名片', d: '名气涨得慢一半，传话的人说不清是谁干的' }, { id: 'b_blade', bag: 1, f: 'x_blade', n: '释魂刀', d: '一开局手里就有这把特级咒具，不管对手多硬都砍得进去' },
+  { id: 'b_photo', bag: 1, f: 'x_photo', n: '旧照片', d: '新宿决战那天，五条悟和夏油杰只要都还在，会一块儿来帮你' }, { id: 'b_box', bag: 1, f: 'x_box', n: '旧木箱', d: '开局抽属性，每一项都等于抽两回，留高的那一回' },
+  { id: 'b_coin', bag: 1, f: 'x_coin', n: '五百円硬币', d: '转盘定输赢的时候，没打过的那一格小三成' },
   // 这两个不再给人选，先前选过的那几局还留着
   { id: 'smith', gone: 1, n: '天生巧手', d: '生下来就会制作咒具，手艺从熟手起步，还带着一件二级咒具' }, { id: 'barrier', gone: 1, n: '天生结界', d: '生下来就会超级结界术，也更容易觉醒领域展开' },
-  { id: 'flash', n: '黑闪眷顾', d: '生下来就练成了黑闪，拳脚和咒具打出黑闪的概率翻倍' }, { id: 'multi', n: '一心多用', d: '每轮能多同时放一个术式，没有术式的改成体术涨2级' },
-  { id: 'tough', n: '命硬', d: '打输了更容易活下来' }, { id: 'charm', n: '人见人爱', d: '认识的人多半会变成朋友，很少结仇，打输了也更常有人来救' },
-  // wide 是占一整行的那种
-  { id: 'cicada', n: '春秋必成', d: '死后回到从前的任意节点，属性也变回去。第一次必成，之后35%起，每次少5%' },
+  { id: 'cicada', f: 'dead1', n: '春秋必成', d: '死后回到从前的大事开始之前，属性也变回去。第一次必成，之后35%起，每次少5%', how: '死过一回' },
 ];
-const OFFER = BOONS.filter(b => !b.gone).sort((a, b) => (a.id === 'cicada') - (b.id === 'cicada'));
+// 拿到过哪些成就，记在浏览器里。成就都有哪些写在 feats.js 和 ln-feats.js，那一半是后下的
+const FEAT_KEY = 'jujutsu-feats', featList = () => { try { return JSON.parse(localStorage.getItem(FEAT_KEY)) || {}; } catch { return {}; } };
+// 眼下能挑哪些天赋：头六个，加上成就换来的。old 是新版以前就打通过的老玩家，原来那些都留给他
+const OLD_BOON = new Set(['own', 'bias', 'late', 'rct', 'twin', 'rare', 'finer', 'flash', 'multi', 'charm', 'cicada']);
+const boonOpen = (b, got, old) => !b.gone && (!b.f || !!got[b.f] || !!old && OLD_BOON.has(b.id)), offerOf = (hard, old, got = featList()) => BOONS.filter(b => !b.bag && boonOpen(b, got, old) && (b.lv === undefined || b.lv === hard));
+// 开局能带几个：三个起，成就满二十五个多一个，满五十个再多一个
+// 成就换来的底子，不占天赋的位置：哪一项练到过超特+5，往后开局那一项高一级；评级到过超特+1、+3、+5、+7，各多给一级，给谁由转盘定
+const PLUS_ONE = { m_body: 'body', m_out: 'out', m_ctl: 'ctl', m_cap: 'cap', m_eff: 'eff', m_fight: 'fight' }, PLUS_ANY = ['g1', 'g3', 'g5', 'g7'];
+const plusOf = (got = featList()) => { const s = {}, n = PLUS_ANY.filter(f => got[f]).length; for (const f in PLUS_ONE) if (got[f]) s[PLUS_ONE[f]] = 1; return n || Object.keys(s).length ? { s, n } : null; };
+const FEAT_STEP = [25, 50], boonMax = (got = featList()) => 3 + FEAT_STEP.filter(n => Object.keys(got).length >= n).length;
 // 先前安排过的开局：头两道刻印定死是无下限和十种影法术。现在不再给了，正走着的那一局照旧
 // 开局前自己挑好的术式，只管出生时抽的那一回
 const wished = c => c.wish && !c.st ? ['common', 'strong', 'clan', 'special', 'origin'].find(t => artsIn(t).some(a => a.id === c.wish)) : '', artsIn = t => t === 'origin' ? Object.values(ARTS.origin) : ARTS[t];
 const FATE_ART = ['infinity', 'shadow'], fated = c => !!c.boon?.includes('pair');
 const blessed = (c, id) => !!c.boon?.includes(id), noRct = c => c.kind?.id === 'corpse' || !!c.heaven;
 // 天赋给的本事用不上的时候，改成涨体质或者体术
-const spareUp = (c, id) => id === 'body' ? 2 * [blessed(c, 'rct') && noRct(c), blessed(c, 'barrier') && noCE(c), blessed(c, 'flash') && noCE(c), blessed(c, 'rare') && !c.art].filter(Boolean).length : id === 'fight' && !c.art ? 2 * ['multi', 'finer'].filter(b => blessed(c, b)).length : 0;
+const spareUp = (c, id) => id === 'body' ? 2 * [blessed(c, 'bound') && !flesh(c), blessed(c, 'rct') && noRct(c), blessed(c, 'barrier') && noCE(c), blessed(c, 'flash') && noCE(c), blessed(c, 'rare') && !c.art].filter(Boolean).length : id === 'fight' && !c.art ? 2 * ['multi', 'finer'].filter(b => blessed(c, b)).length : 0;
 // 骨骼惊奇把稀有的档次撑大，不落俗套把寻常那一格并进强力里。多出来的刻印也照这个抽
 // 本源在咒灵那里本来就占四成，不算稀有，不跟着变大
 const RARE = ['special', 'clan'];
@@ -48,10 +66,10 @@ const noCE = c => c.heaven?.id === 'zero';
 function bless(c, id) {
   // 身上多一道刻印，咒操就多两级
   const more = id === 'ctl' && c.arts?.length && !c.heaven ? c.arts.length * 2 : 0; if (id === 'ctl') c.arted = c.arts?.length || 0; if (more && c.stats.ctl > 0) { const a = c.stats.ctl, b = Math.min(TIER.length - 1, a + more); c.stats.ctl = b; c.shift = { t: (c.shift?.t || '') + `多出来的刻印让${nameOf(id)}从${lvn(id, a)}升到${lvn(id, b)}。`, ups: { ...c.shift?.ups, ctl: (c.shift?.ups.ctl || 0) + b - a } }; }
-  const n = sum(BOONS.filter(b => blessed(c, b.id)).map(b => b.up?.[id] || 0)) + spareUp(c, id), a = c.stats[id];
+  const n = sum(BOONS.filter(b => blessed(c, b.id)).map(b => b.up?.[id] || 0)) + spareUp(c, id) + (c.plus?.s?.[id] || 0), a = c.stats[id];
   if (!n || !(a > 0) || c.heaven && id !== 'gift' && PACT[c.heaven.id].from.includes(id)) return;
   const b = Math.max(a, Math.min(id === 'gift' ? 12 : 14, a + n)); if (b === a) return; c.stats[id] = b;
-  const t = `开局天赋让${nameOf(id)}从${lvn(id, a)}升到${lvn(id, b)}。`; c.shift = { t: (c.shift?.t || '') + t, ups: { ...c.shift?.ups, [id]: (c.shift?.ups[id] || 0) + b - a } };
+  const t = `${n === c.plus?.s?.[id] ? '从前练出来的底子' : '开局天赋'}让${nameOf(id)}从${lvn(id, a)}升到${lvn(id, b)}。`; c.shift = { t: (c.shift?.t || '') + t, ups: { ...c.shift?.ups, [id]: (c.shift?.ups[id] || 0) + b - a } };
 }
 
 // 身处哪个大时段，1989年以后都算现代
@@ -87,7 +105,7 @@ const sexStep = c => ({ key: 'sex', title: '抽取性别', ask: { curse: '咒灵
 const ageStep = c => ({ key: 'age', title: c.kind.id === 'curse' ? '诞生了多久' : c.kind.id === 'corpse' ? '做好了多久' : '抽取年龄', ask: c.kind.id === 'curse' ? '活得越久咒力越厚，刚诞生的长得最快。' : c.kind.id === 'corpse' ? '用得越久越顺手，刚做好的学得最快。' : c.branch.id === 'vessel' ? '看看住在你身体里的那个人是哪一年死的。' : c.branch.id === 'student' && !oldAge(c) ? '高专的学生都在十五到十九岁之间。' : '年纪越轻长得越快，年纪越大手越稳，身子骨也越经不起折腾。', list: ageList(c), put: o => { c.age = Math.max(0, o.y - livedOf(c)); } });
 
 function newChar() {
-  return { boon: newChar.boon || [], ...(newChar.wish ? { wish: newChar.wish } : {}), raw: {}, pend: {}, shift: null, kind: null, branch: null, clan: undefined, tier: undefined, art: undefined, seals: undefined, xtier: null, lost: null, has: undefined, trait: undefined, heaven: undefined, stats: {}, want: undefined, skills: [], era: null, log: [] };
+  return { boon: newChar.boon || [], ...(newChar.plus ? { plus: newChar.plus } : {}), ...(newChar.wish ? { wish: newChar.wish } : {}), raw: {}, pend: {}, shift: null, kind: null, branch: null, clan: undefined, tier: undefined, art: undefined, seals: undefined, xtier: null, lost: null, has: undefined, trait: undefined, heaven: undefined, stats: {}, want: undefined, skills: [], era: null, log: [] };
 }
 
 // 某项属性受到的倾向，以及是谁造成的
@@ -162,7 +180,7 @@ function fixed(c, id) {
 function range(c, id) {
   let lo = c.trait?.min?.[id] || 1;
   if (c.trait?.id === 'eyes' && id === 'eff') lo = 10;
-  return [lo, 12];
+  return blessed(c, 'peak') ? [lo, 12] : [Math.min(lo, 9), 10];
 }
 
 function artKey(c) {
@@ -263,6 +281,8 @@ function skillName(c, s) {
   return x ? (s.raw || s.n) + '·' + x : s.n;
 }
 
+// 旧木箱：抽两回留高的那一回，等于每一格按「两回里最高的是它」来算大小
+const twoDraws = (c, L) => { if (!blessed(c, 'b_box')) return L; const all = sum(L.map(o => o.w)); let a = 0; return L.map(o => { const b = a + o.w / all, w = b * b - a * a; a = b; return { ...o, w: w * 100 }; }); };
 function nextStep(c) {
   if (!c.era) { const list = eraList(c).filter(o => !fated(c) || AGE[o.id] !== 'nara'); return { key: 'era', title: '抽取时代', ask: '先看你睁开眼睛的时候是哪一年，能当什么人要跟着时代走。', list, pick: list, dense: 1, head: '选择时代', askPick: '你想从什么时候开始？能当什么人要跟着时代走，不想挑就交给转盘。', put: o => c.era = o }; }
   if (!c.kind) return { key: 'kind', title: '抽取身份', ask: `你来到了${c.era.date}，再看你是人、是咒灵，还是一具人偶。`, list: kindList(c).filter(o => !fated(c) || o.id !== 'human'), put: o => c.kind = o };
@@ -298,6 +318,7 @@ function nextStep(c) {
       return { key: 'xart', title: `抽取第${nth}个生得术式`, ask: ART_TIERS[c.xtier].d, list: pool(c.xtier), put: o => { c.arts = [...(c.arts || []), o.id]; c.xtier = null; } };
     }
   }
+  if (c.has === undefined && blessed(c, 'bound') && flesh(c)) { c.has = true; c.trait = TRAITS.person.find(t => t.id === 'heaven'); }
   if (c.has === undefined) {
     const r = traitRate(c);
     return {
@@ -317,18 +338,23 @@ function nextStep(c) {
     const hint = [up.length && and(up) + '会把它往上推', down.length && and(down) + '会拖后腿'].filter(Boolean).join('，');
     return {
       key: s.id, stat: s, title: '抽取' + s.n, ask: s.ask + (c.heaven && s.id !== 'gift' ? (PACT[c.heaven.id].from.includes(s.id) ? `抽到多少，天与咒缚就自动转走多少。` : c.pend[s.id] ? `已经有${c.pend[s.id]}级从另一头转过来等着。` : '') : hint ? hint + '。' : ''),
-      list: STAT_W.map((w, i) => ({ id: i + 1, n: lvn(s.id, i + 1), w: w * Math.exp(k * ((i < 8 ? i : 7 + (i - 7) * .5) - 4)), t: i + 1, d: STAT_D[s.id][i] })).filter(o => o.id >= lo && o.id <= hi).concat(s.id === 'gift' ? [] : { id: 'over', n: '超特之上', s: '超特+', w: OVER_W * Math.exp(k * 5), t: 13, d: '超特已经装不下，再转一次看往上加几。' }),
+      list: twoDraws(c, [...STAT_W, ...(blessed(c, 'peak') ? STAT_PEAK : [])].map((w, i) => ({ id: i + 1, n: lvn(s.id, i + 1), w: w * Math.exp(k * ((i < 8 ? i : 7 + (i - 7) * .5) - 4)), t: i + 1, d: STAT_D[s.id][i] })).filter(o => o.id >= lo && o.id <= hi).concat(s.id === 'gift' || !blessed(c, 'peak') ? [] : { id: 'over', n: '超特之上', s: '超特+', w: OVER_W * Math.exp(k * 5), t: 13, d: '超特已经装不下，再转一次看往上加几。' })),
       put: o => { if (o.id === 'over') c.over = s.id; else { drawStat(c, s.id, o.id); bless(c, s.id); } },
     };
   }
+  // 评级走到过高处的人，往后开局多给几级，一级一级转
+  if ((c.plused || 0) < (c.plus?.n || 0)) {
+    const L = STATS.filter(s => s.id !== 'gift' && fixed(c, s.id) === undefined && c.stats[s.id] > 0 && c.stats[s.id] < 14 && !(c.heaven && PACT[c.heaven.id].from.includes(s.id))), up = id => lvn(id, c.stats[id] + 1); if (!L.length) c.plused = c.plus.n;
+    else return { key: 'plus', title: '多出来的一级给谁', ask: '你从前走得太远，这一回落地的时候，身上还留着一点底子。', list: L.map(s => ({ id: s.id, n: s.n, w: 1, t: c.stats[s.id] + 1, d: `${s.n}从${lvn(s.id, c.stats[s.id])}升到${up(s.id)}。` })), put: o => { c.stats[o.id]++; c.plused = (c.plused || 0) + 1; } };
+  }
   if (c.want === undefined) {
     const W = skillNW(c), top = Math.min(6, skillPool(c).length);
-    return { key: 'want', title: '能抽几个技巧', ask: '天赋越高，能抽到的技巧越多。', list: SKILL_N.map((o, n) => ({ ...o, id: n, w: W[n] })).filter(o => o.w > 0 && o.id <= top), put: o => c.want = o.id };
+    return { key: 'want', title: '能抽几个技巧', ask: '天赋越高，能抽到的技巧越多。', list: SKILL_N.map((o, n) => ({ ...o, id: n, w: W[n] })).filter(o => o.w > 0 && o.id <= top), put: o => c.want = o.id + (blessed(c, 'past') ? 2 : 0) };
   }
   const got = c.skills.filter(s => !s.free).length;
   if (got < c.want) {
     const pool = skillPool(c);
-    if (pool.length) return { key: 'skill', title: `抽取第${'一二三四五六'[got]}个技巧`, ask: '咒操和体术越高，高级技巧的格子越大，有些要先学会前一个才会出现。', list: pool.map(s => ({ ...s, raw: s.n, n: skillName(c, s), s: s.s || s.n })), put: o => c.skills.push(o) };
+    if (pool.length) return { key: 'skill', title: `抽取第${'一二三四五六七八'[got]}个技巧`, ask: '咒操和体术越高，高级技巧的格子越大，有些要先学会前一个才会出现。', list: pool.map(s => ({ ...s, raw: s.n, n: skillName(c, s), s: s.s || s.n })), put: o => c.skills.push(o) };
   }
   return null;
 }

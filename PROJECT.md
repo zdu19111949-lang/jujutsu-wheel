@@ -5,6 +5,8 @@
 | 任务 | 入口 |
 |---|---|
 | 十影、行动点、移动 | src/fight.js · shadowMoves、apInfo、strideMap、petOrders |
+| 转盘定输赢 | src/bet.js · betOdds、betPans、betTurn、betDone |
+| 自定人物 | src/make.js · Maker.build、Maker.open |
 | 战斗 AI 和预演 | src/fight.js · enemyDecision、advise、forecastRound、saferStep |
 | 伤害与结算 | src/fight.js · petDamage、foeAct、bell、settleFight |
 | 棋盘、提示 | src/ui.js · fieldBoard、intentPanel、deck |
