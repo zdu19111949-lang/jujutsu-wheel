@@ -100,7 +100,7 @@ const Fx = (() => {
   return {
     size() { const s = $('stage'), cv = $('fx'), w = s.clientWidth, h = s.clientHeight; if (!w || w === W && h === H) return; W = w; H = h; k = Math.min(1.5, devicePixelRatio || 1); cv.width = Math.round(W * k); cv.height = Math.round(H * k); g = cv.getContext('2d'); },
     // kind 是打法，from 和 to 是哪只眼睛打哪只眼睛，c 是颜色，z 是轻重
-    play(kind, from, to, c, z = 1, ms = 620, x) { if (calm.matches || !this.has(kind) && !DRAW[kind = kind === 'shadowGate' ? 'rise' : from === to ? 'ward' : 'hit']) return; this.size(); if (!W) return; const a = at(from), b = at(to); $('fx').hidden = false; live.push({ kind, from, to, a, b, c, z, x, s: seed = seed * 16807 % 2147483647, t0: performance.now(), ms }); if (!raf) raf = requestAnimationFrame(frame); },
+    play(kind, from, to, c, z = 1, ms = 620, x) { if (calm.matches || !this.has(kind) && !DRAW[kind = kind === 'shadowGate' ? 'rise' : from === to ? 'ward' : 'hit']) return; this.size(); if (!W) return; const a = at(from), b = at(to); $('fx').hidden = false; live.push({ kind, from, to, a, b, c, z, x, lit: this.lit, s: seed = seed * 16807 % 2147483647, t0: performance.now(), ms }); if (!raf) raf = requestAnimationFrame(frame); },
     // 这个画法下下来没有。没有就现在去下，这一下先拿通用的顶着
     has(kind) { if (DRAW[kind]) return true; Parts.look(kind); return false; },
     stop() { live = []; },
@@ -108,7 +108,7 @@ const Fx = (() => {
     set face(fn) { face = fn; }, warm(id) { picOf(id); },
     DRAW,
     // 各家术式的特效写在 src/fx/ 里，用的是同一套画笔。hide 是画的时候先把场上那张头像藏起来，0 是出手的 1 是挨打的
-    tools: { TAU, out, lerp, rng, seg, poly, star, boom, ring, dash, zig, line, fork, jolt, white, spin, beast, tape, slash, splat, rays, puff, crack, pool, night, aim, lunge, RIM, picOf, hasFace: id => !!face(id), hide(i, v = 1) { if (!cur || v <= 0) return; if (cur.hide) return cur.hide(i, v); const id = i ? cur.to : cur.from; dim.set(id, Math.min(1, Math.max(v, dim.get(id) || 0))); }, get g() { return g; }, get W() { return W; }, get H() { return H; } },
+    tools: { TAU, out, lerp, rng, seg, poly, star, boom, ring, dash, zig, line, fork, jolt, white, spin, beast, tape, slash, splat, rays, puff, crack, pool, night, aim, lunge, RIM, picOf, hasFace: id => !!face(id), hide(i, v = 1) { if (!cur || v <= 0) return; if (cur.hide) return cur.hide(i, v); const id = i ? cur.to : cur.from; dim.set(id, Math.min(1, Math.max(v, dim.get(id) || 0))); }, get g() { return g; }, get lit() { return !!cur?.lit; }, get W() { return W; }, get H() { return H; } },
     // 把某一帧画到别的画布上，做预览图用
     paint(ctx, w, h, kind, a, b, p, c, z, s, x, hide = () => {}) { const old = [g, W, H, side, cur]; g = ctx; W = w; H = h; cur = { hide }; g.save(); try { DRAW[kind](a, b, p, c, z, s, x); } finally { g.restore(); [g, W, H, side, cur] = old; } },
   };

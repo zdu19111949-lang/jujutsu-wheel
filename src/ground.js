@@ -26,6 +26,7 @@ const GROUND = (() => {
 .ground-layer b{position:absolute;right:1px;bottom:0;padding:0 3px;font:800 10px/13px system-ui;color:#fff;background:#090c14d9;border-radius:2px}
 @media(prefers-reduced-motion:no-preference){.ground-layer .fire svg{animation:ground-fire .9s ease-in-out infinite alternate;transform-origin:50% 95%}.ground-layer .water svg,.ground-layer .light svg,.ground-layer .miasma svg{animation:ground-sway 2.4s ease-in-out infinite alternate}@keyframes ground-fire{from{transform:scaleY(.93)}to{transform:scaleY(1.05) skewX(-2deg)}}@keyframes ground-sway{from{opacity:.82;transform:translateY(1px)}to{opacity:1;transform:translateY(-1px)}}}`;
   const pic = d => `<svg viewBox="0 0 60 60" aria-hidden="true">${d}</svg>`, at = c => `grid-area:${Math.floor(c / 6) + 1}/${c % 6 + 1}`;
+  let sheet;
   // v 是那一刻的样子。没有变就不重画
   function paint(stage, v) {
     let e = stage.querySelector('.ground-layer'); const T = v.turf || [], M = v.mines || [], W = v.walls || []; if (!e && !T.length && !M.length && !W.length) return;
@@ -39,5 +40,15 @@ const GROUND = (() => {
     const L = []; for (const by of ['foe', 'me']) for (const k of new Set((f.turf || []).filter(t => t.by === by).map(t => t.k))) L.push(`<span style="color:${by === 'me' ? '#8ff0d8' : '#ff9c8c'}">${by === 'me' ? '你的' : '他的'}${TURF[k].n}</span> ${TURF[k].d}`);
     if (f.walls?.length) L.push(`<span style="color:#8ff0d8">${f.walls[0].n}</span> 谁都走不过去，躲在后面挨远处的打只有一半`); if (f.mines?.length) L.push(`<span style="color:#8ff0d8">埋着的${f.mines[0].n}</span> 他踩上去就炸`); return L.join('<br>');
   }
-  return { paint, note };
+  // 一招打了哪几格：地从近到远亮一下，头像盖在上面。c 是格子，o 是从哪一格亮起
+  function lit(stage, { c, o }, tone, ms) {
+    if (!sheet) { sheet = document.createElement('style'); sheet.textContent = `#stage .swath{display:none;position:absolute;z-index:1;pointer-events:none;top:calc(var(--board-top) + 23px);left:var(--board-left);width:var(--board-size);height:var(--board-size);grid-template:repeat(6,1fr)/repeat(6,1fr);gap:3px}
+#stage.fight:not(.bout) .swath{display:grid}
+.swath i{min-width:0;min-height:0;border-radius:3px;background:var(--c);box-shadow:inset 0 0 0 2px #fff8;opacity:0;animation:swath var(--ms) ease-out both}
+@keyframes swath{0%{opacity:0;transform:scale(.55)}16%{opacity:.62;transform:none}60%{opacity:.5}100%{opacity:0;transform:none}}
+@media(prefers-reduced-motion:reduce){.swath i{animation:none;opacity:.5}}`; stage.append(sheet); }
+    const e = document.createElement('div'), far = Math.max(1, ...c.map(j => cellGap(o, j))); e.className = 'swath'; e.setAttribute('aria-hidden', 'true'); e.style.setProperty('--c', tone); e.style.setProperty('--ms', Math.round(ms * .72) + 'ms');
+    e.innerHTML = c.map(j => `<i style="${at(j)};animation-delay:${Math.round(cellGap(o, j) / far * ms * .28)}ms"></i>`).join(''); const under = stage.querySelector('.ground-layer') || stage.querySelector('.board-ink'); under ? under.after(e) : stage.prepend(e); setTimeout(() => e.remove(), ms + 40);
+  }
+  return { paint, note, lit };
 })();

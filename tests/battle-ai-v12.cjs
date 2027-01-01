@@ -156,12 +156,13 @@ test('失控魔虚罗不强制全体锁敌，旧队列也能优先击杀近身�
  f.saves=1;assert.deepEqual(enemyDecision(K,f,0,'w'),enemyDecision(K,f,0));
  f.saves=0;assert.equal(enemyDecision(K,f,0,'w').to,undefined);
 });
-test('玩家火山口：预览与命中相同，切换目标重算，超距禁止释放',()=>{
+test('玩家火山口：预览与命中相同，切换目标重算，够不着先走过去，走不动就放不了',()=>{
  const {f,c,K,u}=duel('nanami','volcano');f.cell=12;u.cell=14;
  f.foes.push({...u,cell:15},{...u,cell:17});K.foes.push(K.foes[0],K.foes[0]);
  const o=K.mine.find(o=>o.n0==='火山口');assert(o);
  const info=menu(c,K,f).find(m=>m.id===o.id);assert.equal(info.count,2);
- assert.deepEqual(aims(K,f,o),[0,1]);f.at=2;assert(block(K,f,o).includes('射程'));f.at=0;
+ assert.deepEqual(aims(K,f,o),[0,1]);f.at=2;assert.equal(block(K,f,o),'');assert.equal(apInfo(K,f,o).walk,1);
+ f.pinUntil=f.r;assert(block(K,f,o).includes('束缚'));delete f.pinUntil;f.at=0;
  const log=[];take1(K,f,o.id,log);assert.deepEqual(log[0].hits.map(h=>h.i),[0,1]);
 });
 test('满象以自身为起点，水扇与压顶范围独立',()=>{

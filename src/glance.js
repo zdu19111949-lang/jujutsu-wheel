@@ -62,9 +62,9 @@ globalThis.Glance = (() => {
   // 范围小图照着眼下的棋盘画：淡的是够得着的格子，亮的是打得到的格子，够不着就用虚线画出本来会打到哪
   function chart(f, o, S) {
     const me = o.pet != null ? f.pals[o.pet].cell : f.cell, kind = o.span?.[0], way = kind === 'pulse' ? [] : o.ap?.route || [], end = o.from ?? way.at(-1) ?? me, aim = aimAt(f), hid = aim?.veil;
-    let reach = [], hit = o.hits || o.zone || [], far = [], name = (o.range || '').replace(/^单体 (\d)格$/, '$1格内一个人').replace(/^近身$/, '贴着身打').replace(' · ', '，');
+    let reach = [], hit = o.hits || o.zone || [], far = [], name = (o.range || '').replace(/^单点 (\d)格$/, '$1格内一个人').replace(/^单点 (\d)~(\d)格$/, '隔$1到$2格打一个').replace(/^近身$/, '贴着身打').replace(' · ', '，');
     if (o.span) {
-      if (kind !== 'pulse' && kind !== 'global') reach = battleTiles.filter(j => j !== end && cellGap(end, j) <= (kind === 'melee' ? 1 : o.span[1]));
+      if (kind !== 'pulse' && kind !== 'global') reach = battleTiles.filter(j => j !== end && inSpan(f, o.span, end, j));
       if (!hit.length && kind === 'global') hit = battleTiles; if (!hit.length && aim && !hid) far = spanCells(f, o.span, end, aim.cell, { n: o.n }, aim, []); name ||= '全场';
     } else if (o.cells) { hit = o.cells; name = '在这几格里选'; }
     else if (o.on === 'spawn') { reach = summonSlots(f); name = '选一格放下'; }

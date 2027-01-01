@@ -18,9 +18,9 @@ const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parse
 const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, hold: 800 }, { n: '瞬间', ms: 0, hold: 60 }];
 const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
 // RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
-const RULE = 70, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
+const RULE = 71, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
 // 这几版的规则跟现在的存档对得上，不用换算
-const FITS = [59, 60, 61, 62, 63, 64, 69, RULE], Box = saveBox(KEY);
+const FITS = [59, 60, 61, 62, 63, 64, 69, 70, RULE], Box = saveBox(KEY);
 
 // 这几个转盘接在上一个后面自己转，不用再点
 const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield', 'gain']);
@@ -280,7 +280,7 @@ function say(list, more, max = 9) {
   while (box.childNodes.length > max) box.firstChild.remove();
 }
 // 抽到术式的时候说一声它擅长打一个还是打一群
-const reachOf = id => { const L = [...(MOVES[id] || []), ...(id === 'amber' ? BEAST : [])], w = L.filter(m => WIDE.has(m[0])).length; return !L.length ? '' : !w ? '招式都是冲着一个人去的。' : w === L.length ? '每一招都打得到一群人。' : w * 2 > L.length ? '打一群人比打一个人更拿手。' : '单打和群攻的招都有。'; };
+const reachOf = id => { const L = [...(MOVES[id] || []), ...(id === 'amber' ? BEAST : [])], w = L.filter(m => fromName(m[0]) ?? WIDE.has(m[0])).length; return !L.length ? '' : !w ? '招式都是冲着一个人去的。' : w === L.length ? '每一招都打得到一群人。' : w * 2 > L.length ? '打一群人比打一个人更拿手。' : '单打和群攻的招都有。'; };
 // 咒灵抽到幻兽琥珀，规矩和人不一样
 const tellOf = (o, c) => (o.by ? `${o.d}（${o.by}）` : o.d) + (Parts.whole() ? ARTX[o.id]?.t || (o.by ? reachOf(o.id) : '') : '') + (o.id === 'amber' && c?.kind?.id === 'curse' ? '不过你是咒灵，身体垮了还能再长回来，想开几次就开几次。' : '');
 // 手点：换盘途中、刚停下的一瞬间不响应，免得把下一抽也点掉
@@ -1146,8 +1146,8 @@ function deck() {
     const tag = document.createElement('div');
     tag.style.cssText = 'color:#CEB6FF;font-size:12px;line-height:16px;white-space:nowrap';
     tag.textContent = item.ap.charge ? (item.off ? '共需'+item.ap.full+'点' : '蓄力 '+left+' → '+(item.ap.full-left)+'点') :
-      (item.ap.ready ? '释放 ' : '') + item.points + '点' + (isMeteor(item)?' · 下轮末5×5':item.ap.walk&&item.span?.[0]!=='pulse' ? (item.ap.moveFee?' 含再移1点':' 接近'+item.ap.walk+'格') : item.extra ? ' · ' + AP_RITUAL[item.extra] : item.ap.rank ? ' · ' + item.ap.rank : '');
-    if(item.all&&!item.off&&!item.ap.charge&&!item.extra)tag.textContent=item.points+'点 · '+item.range;
+      (item.ap.ready ? '释放 ' : '') + item.points + '点' + (isMeteor(item)?' · 下轮末5×5':item.ap.walk ? (item.ap.moveFee?' 含再走1点':' 先走'+item.ap.walk+'格') : item.extra ? ' · ' + AP_RITUAL[item.extra] : item.ap.rank ? ' · ' + item.ap.rank : item.span && item.range && !item.all ? ' · ' + item.range : '');
+    if(item.all&&!item.off&&!item.ap.charge&&!item.extra)tag.textContent=item.points+'点 · '+(item.ap.walk?'走'+item.ap.walk+'格 · '+spanShort(item.span):item.range);
     if(item.ask&&!item.off&&!item.ap.charge)tag.textContent={film:'每8帧1点',out:'1到3点'}[item.ask]||tag.textContent;
     tag.style.fontSize='min(12px, 12cqi)';
     if (item.ap.charge) b.title='这一轮先把行动点放进去，下一轮补够了再放出来，咒力到那时候才扣';
@@ -1370,6 +1370,7 @@ function scene(e) {
   // 有专属画面的招，招名挪到上面去，别压着画面
   const aim = Math.max(0, H.findIndex(h => me ? h.i === e.at : e.by === 'foe' ? e.to === 'w' ? h.w : typeof e.to === 'number' ? h.p === e.to : h.me : 0)), got = x => x && Fx.has(x[0]) ? x : null, kin0 = got(artShown(f, e, src, ids[aim] || dst)), art = typeof kin0?.[1] === 'object' && kin0;
   const self = !ids.length, kin = kin0 || e.k !== 'dark' && e.k !== 'dom' && got(kinShown(f, e, H)), [mine, form2] = kin || !self && e.k !== 'dark' && e.k !== 'dom' && got(shownAs(f, e)) || [], kind = e.fx || (e.id === 'rest' ? 'ward' : mine || LOOK[e.k] || e.k), [run, land] = ArtFx.SHOWN[kind] || SHOWN[kind] || [700, 0];
+  Fx.lit = !!e.swath; if (e.swath && k) GROUND.lit($('stage'), e.swath, ours ? low || '#63f7db' : '#FF4A3D', Math.max(620, Math.min(run, 1100)) * k);
   blow(e.n, e.t, (ours ? 'me' : 'foe') + (PLAIN_LOOK.has(kind) ? '' : ' up')); on(src, 'cast'); (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 430));
   // 停在无下限前面的那些招：打不进去，只亮一圈
   const shut = H.filter(h => h.stop && h.cell === undefined).map(hitEye); if (shut.length) later(() => shut.forEach(id => { const m = H.find(h => hitEye(h) === id); Fx.play(m?.miss || m?.me && !e.s.hold ? 'ward' : 'halt', src, id, '', 1, 720 * k); pop(id, m?.miss || '碰不到', ' shut'); }), 260);
