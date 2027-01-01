@@ -37,6 +37,8 @@ const HABIT = {
   veil: ['看不出下一招要出什么', '谁都打不准，挨打少两成'],
   escort: ['手下还站着的时候，挨打少四成', '别的咒灵还站着的时候，挨打少四成'],
   flip: ['越重的招打上去越轻，越轻的反而越疼'],
+  volley: ['每轮结束，影子里的铁炮再响一排，和它站在同一行或者同一列的人都要挨一下', '每轮结束，影子里的铁炮再响一排，和它站在同一行或者同一列的对手都要挨一下'],
+  profane: ['正能量压不住它，退魔之剑砍上去只是普通一刀，反转外放一点用都没有'],
 };
 {
   const state = Object.fromEntries(Object.entries(AIL).map(([id, b]) => [b.n, id])), kind = { 斩: 'cut', 打: 'hit', 术: 'art' }, deed = new Set('推 拉 钉 吸 偷 预'.split(' ')), put = { 近: NEAR_BY, 远: FAR_BY, 群: WIDE_BY, 挡: SHIELD_BY };
@@ -55,6 +57,8 @@ const quirkOf = u => QUIRK_OF[quirkId(u.jar || u.id)] || null, qk = u => QSET[u.
 const quirkTell = (u, mine) => { const q = quirkOf(u); return q && { n: q[1], d: `${q[2]}。${q[0].split('+').map(m => HABIT[m][mine ? HABIT[m].length - 1 : 0]).join('。')}` }; };
 const quirkEye = (f, u) => u === f ? 'e-me' : f.foes.includes(u) ? 'e-f' + f.foes.indexOf(u) : 'e-p' + f.pals.indexOf(u);
 const quirkMates = (f, u) => (f.foes.includes(u) ? foesUp(f).map(i => f.foes[i]) : palsUp(f).map(i => f.pals[i])).filter(q => q !== u);
+// 铁炮只认直线：横着一行，竖着一列
+const inLine = (u, cell) => cell !== undefined && (colOf(cell) === colOf(u.cell) || rowOf(cell) === rowOf(u.cell));
 // 你的招有多重：拿一记拳脚当尺子。别人的看要缓几招
 const heftCd = o => o.cd > 1 ? 2.2 : o.cd ? 1.5 : 1, hitKey = (f, s, o) => (s === f ? 'me' : s.id) + o.id;
 
@@ -125,15 +129,22 @@ function quirkWalk(K, f, u, from, n, x) {
 }
 
 /* ---------- 一轮结束、倒下的时候 ---------- */
+const VOLLEY = .5;
 function quirkBell(K, f, rec) {
   for (const i of foesUp(f)) {
     const u = f.foes[i], q = qk(u), n = quirkOf(u)?.[1], say = (d, hits = [], y = [], t = 9, risen = 0) => rec({ by: 'foe', i, mute: 1, n, d, k: 'tick', t, x: y, risen }, hits); if (f.hp <= 0) return;
     if (q.latch && u.qn && !wallUp(f)) { const y = [], v = hurtMe(f, Math.max(1, Math.round(dotOf(u.F) * 1.3))); say(`${u.nm}还缠在你身上`, [{ me: 1, v }], y, 9, rose(f, y)); }
+    if (q.volley) {
+      const y = [], pop = [], hits = [], W = worth(u.F); if (inLine(u, f.cell) && !wallUp(f) && !submerged(f)) { const v = hurtMe(f, Math.max(1, Math.round(W * VOLLEY * soak(K, f, u)))); if (v) hits.push({ me: 1, v }); }
+      for (const j of palsUp(f)) { const p = f.pals[j]; if (!inLine(u, p.cell)) continue; hits.push({ p: j, v: wound(p, Math.max(1, Math.round(W * VOLLEY * .8 * K.foes[i].soft)), null, y, pop, 'e-p' + j, true) }); if (p.hp <= 0) fallen(f, p, y); }
+      if (hits.length) rec({ by: 'foe', i, mute: 1, n, d: `影子里的铁炮对着${u.nm}的那一行和那一列又响了一排`, k: 'tick', fx: 'gunfire', how: { n: 9, r: 2 }, ms: 1100, t: 11, x: y, pop, risen: rose(f, y) }, hits); if (f.hp <= 0) return;
+    }
     if (q.omen && f.r % 3 === 0) { if ((u.qh ?? u.hpM) - u.hp >= u.hpM * .1) say(`${u.nm}这一轮挨得太重，${n}没有应验`, [], [], 5); else say(`${n}应验在了你身上`, [{ me: 1, v: hurtMe(f, Math.min(f.hp - 1, Math.round(f.hpM * .1))) }]); }
     if (q.nurse) { const m = quirkMates(f, u).filter(w => w.hp < w.hpM).sort((a, b) => a.hp / a.hpM - b.hp / b.hpM)[0] || (quirkMates(f, u).length ? null : u), h = m ? Math.min(m.hpM - m.hp, Math.round(m.hpM * (m === u ? .03 : .08) * cureBuff(m))) : 0; if (h > 0) { m.hp += h; say(`${m === u ? '自己' : m.nm}的伤口合上了一些`, [], [`回了${h}血`], 5); } }
   }
   for (const i of palsUp(f)) {
     const p = f.pals[i], q = qk(p), n = quirkOf(p)?.[1], u = f.foes[q.latch ? p.qt : f.at], hit = (v, d) => rec({ by: 'pal', i, mute: 1, n, d, k: 'tick', t: 9 }, [{ i: f.foes.indexOf(u), v: hurtFoe(u, Math.max(1, Math.round(v))) }]);
+    if (q.volley) { const hits = foesUp(f).filter(j => inLine(p, f.foes[j].cell) && !walled(f.foes[j])).map(j => ({ i: j, v: hurtFoe(f.foes[j], Math.max(1, Math.round(worth(p.lv) * VOLLEY * .8))) })); if (hits.length) rec({ by: 'pal', i, mute: 1, n, d: `影子里的铁炮对着${p.nm}的那一行和那一列又响了一排`, k: 'tick', fx: 'gunfire', how: { n: 9, r: 2 }, ms: 1100, t: 11 }, hits); }
     if (q.latch && p.qn && u?.hp > 0) hit(dotOf(p.lv) * 1.3, `${p.nm}还缠在${u.nm}身上`); if (q.omen && f.r % 3 === 0 && u?.hp > 0) hit(Math.min(u.hpM * .06, dotOf(p.lv) * 3), `${n}应验在了${u.nm}身上`);
     if (q.nurse) { const m = [f, ...palsUp(f).map(j => f.pals[j]).filter(w => !isDoll(w))].sort((a, b) => a.hp / a.hpM - b.hp / b.hpM)[0], h = Math.min(m.hpM - m.hp, Math.round(m.hpM * (m === f ? .04 : .1))); if (h > 0) { m.hp += h; rec({ by: 'pal', i, mute: 1, n, d: `${m === f ? '你' : m.nm}的伤口合上了一些`, k: 'tick', fx: 'heal', t: 5, x: [`回了${h}血`] }, []); } }
   }
@@ -144,7 +155,7 @@ function quirkFall(K, f, log) {
   f.foes.forEach((u, i) => {
     const q = qk(u), n = quirkOf(u)?.[1], x = [], hits = [], pop = [['e-f' + i, n]], say = d => { if (log) log.push({ by: 'foe', i, mute: 1, n, d, k: 'tick', t: 9, x, hits, pop, s: mark(f) }); }; if (!n || u.off || u.ate) return;
     if (u.hp > 0) { if (q.split && !u.qd && u.hp * 2 <= u.hpM) { u.qd = 1; u.m++; x.push('往后每轮多出一招，每招只有六成半'); say(`${u.nm}断成了两截，各打各的`); } return; }
-    if (q.undying && !u.qd) { u.qd = 1; u.hp = Math.max(1, Math.round(u.hpM * .3)); u.bf = {}; u.dom = 0; say(`${u.nm}倒下去又站了起来`); retarget(f); return; }
+    if (q.undying && !u.qd) { u.qd = 1; u.hp = Math.max(1, Math.round(u.hpM * .3)); u.bf = {}; u.dom = 0; say(quirkOf(u)[3]?.up || `${u.nm}倒下去又站了起来`); retarget(f); return; }
     if (u.qf) return; u.qf = 1;
     if (q.burst) {
       const near = w => w.cell !== undefined && cellGap(w.cell, u.cell) < 2, W = worth(u.F);
@@ -159,7 +170,7 @@ function quirkFall(K, f, log) {
 // 你放出来的倒下。返回真的就是又站起来了
 function quirkGone(f, p, x) {
   const q = qk(p), n = quirkOf(p)?.[1]; if (!n) return false;
-  if (q.undying && !p.qd) { p.qd = 1; p.hp = Math.max(1, Math.round(p.hpM * .3)); x.push(`${p.nm}倒下去又站了起来`); return true; }
+  if (q.undying && !p.qd) { p.qd = 1; p.hp = Math.max(1, Math.round(p.hpM * .3)); x.push(quirkOf(p)[3]?.up || `${p.nm}倒下去又站了起来`); return true; }
   if (q.burst) for (const i of foesUp(f)) if (cellGap(f.foes[i].cell, p.cell) < 2) x.push(`${p.nm}炸开，${f.foes[i].nm}掉了${hurtFoe(f.foes[i], Math.max(1, Math.round(worth(p.lv) * .9)))}血`);
   if (q.bequest) for (const w of quirkMates(f, p)) if (w.jar) { w.qb = (w.qb || 0) + .25; x.push(`${w.nm}往后多打两成半`); }
   return false;
@@ -174,6 +185,6 @@ function quirkShow(u0, u, r, short) {
   const q = qk(u0), n = quirkOf(u0)?.[1]; if (!n || !(u.hp > 0)) return []; const L = [], k = u.qn || 0, W = '#FFD9A0', H = '#FF8A1E', B = '#A9BBFF', a = short ? n[0] : n, put = (t, c) => L.push([a + t, c]), ready = u.qr !== r;
   if (q.tempo) k === 2 ? put(short ? '重' : ' 下一招重', H) : put(`${k}/3`, W); if ((q.puff || q.sleep || q.boom) && k) put(short ? k : `${k}/3`, k > 1 ? H : W); if (q.latch && k) put(short ? '缠' : ' 缠着你', H);
   if (q.tide) put(r % 2 ? '涨' : '落', r % 2 ? H : B); if ((q.hide || q.mirror || q.blink) && ready) put('', B); if (q.omen) put(r % 3 ? `还有${3 - r % 3}轮` : short ? '应' : ' 本轮末', r % 3 ? W : H);
-  if (q.ask && r % 2) u.qz === r ? put(short ? '怒' : ' 发火了', H) : u.qa !== r && put('？', W); if (q.undying && !u.qd) put('', B); if (q.swell && r > 1) put(`+${Math.min(50, 8 * (r - 1))}%`, r > 4 ? H : W); if (u.qb) L.push([`+${Math.round(u.qb * 100)}%`, H]);
+  if (q.ask && r % 2) u.qz === r ? put(short ? '怒' : ' 发火了', H) : u.qa !== r && put('？', W); if (q.undying && !u.qd && !q.volley) put('', B); if (q.volley) put('', H); if (q.swell && r > 1) put(`+${Math.min(50, 8 * (r - 1))}%`, r > 4 ? H : W); if (u.qb) L.push([`+${Math.round(u.qb * 100)}%`, H]);
   return L;
 }

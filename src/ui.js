@@ -4,9 +4,11 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const TAU = Math.PI * 2, BONE = '#F6F2E6';
 // 每一档的颜色：格子底色、格子文字、面板文字。从深蓝一路升温，过了紫、玫红、红、橙，到超特是金色，超特之上越烧越白，最后烧成冰蓝
 const FILL = ['#292B31', '#2C344F', '#34437B', '#3953A8', '#3B64D8', '#457EEA', '#7074F2', '#8E5EF4', '#B74EED', '#F247A8', '#FB3D3E', '#FF8526', '#FDC42A', '#FEDF80', '#FCE9A8', '#FBF2D1', '#F8F7EE', '#E3F8FA', '#D1F7FD', '#BFF5FE', '#B0F1FF', '#A3EEFF'];
+FILL[11.5] = '#FFA328';
 const FILL2 = ['#1E2026', '#222842', '#2A376B', '#2F4797', '#3257C5', '#3B70D7', '#6467DE', '#8152E0', '#A743DA', '#DF3C9A', '#E73134', '#ED7815', '#ECB620', '#EED176', '#ECDB9D', '#EBE3C3', '#E9E8E0', '#D5E9EB', '#C3E7ED', '#B2E5EE', '#9FE3F1', '#8BE0F4'];
 const ON = ['#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#fff', '#000', '#000', '#000', '#000', '#000', '#000', '#000', '#000', '#000', '#000', '#000'];
 const INK = ['#8C8F99', '#9198AB', '#909DC5', '#89A0DA', '#80A2F3', '#81AEFA', '#9AA0FF', '#B495FF', '#CC90FF', '#FE83C1', '#FF635F', '#FFA05C', '#FFCD53', '#FEDF80', '#FCE9A8', '#FBF2D1', '#F8F7EE', '#E3F8FA', '#D1F7FD', '#BFF5FE', '#B0F1FF', '#A3EEFF'];
+INK[11.5] = '#FFB652';
 // 属性和评级按档位上色。别的名字一律是灰白，特级以上才带颜色，不然满屏都是彩字
 const GREY = ['#8C8E9B', '#8C8E9B', '#9DA0B0', '#B0B3C5', '#C2C6D9', '#D2D7EA', '#DEE4F5', '#EBF0FD', BONE], tint = t => typeof t === 'string' ? t : t > 8 ? INK[t] : GREY[t];
 // 眼睛外面那一圈刻度
@@ -867,6 +869,7 @@ function fieldBoard(f) {
   #stage .square.ox-move.lined{background:#ad7b283b;box-shadow:inset 0 0 0 1px #e7bc6c99}
   #stage .square.ox-move.lined>span{font-size:clamp(11px,3.2cqw,17px);color:#ffe0a3;text-shadow:0 1px 3px #000}
   #stage .square.ox-move.full-run{background:#b37c2c77;outline:2px solid #ffda87;outline-offset:-2px}
+  #stage .square.gunline{background-image:repeating-linear-gradient(45deg,#ffb75933 0 2px,transparent 2px 8px)}
   #stage .square.charge-track:not(.crater):after{content:'';position:absolute;inset:5px;border:1px dashed #ffce68aa;pointer-events:none}
   #stage .square .land.ox{background:#645021;border-color:#ffce68;top:auto;bottom:3px}
   #stage .square .land.lure{top:auto;bottom:2px;left:auto;right:2px;background:#51371c;border-color:#ffd990;color:#fff3af}
@@ -964,6 +967,9 @@ function fieldBoard(f) {
       if(center){b.classList.add('center');b.insertAdjacentHTML('beforeend','<b class="rockmark">'+list.filter(m=>m.cell===i).map(m=>!m.vent?'陨':m.o.n==='火山口'?'火':m.o.n[0]).join('/')+'</b>')}
     });
   }
+  // 三千铁炮：和它一行一列的格子，这一轮结束要挨枪
+  const guns=f.foes.filter(u=>u.hp>0&&!u.off&&qk(u).volley);
+  if(guns.length&&!placing)map.querySelectorAll('.square').forEach((b,i)=>{if(!guns.some(u=>u.cell!==i&&inLine(u,i)))return;b.classList.add('gunline');b.title=(b.title?b.title+' · ':'')+'本轮末会挨枪';b.setAttribute('aria-label',b.getAttribute('aria-label')+' · 本轮末会挨枪')});
   if(placing){
     const name=placing.count===2?(placing.spots.length?'玉犬·黑':'玉犬·白'):placing.name;
     map.querySelector('.mapline').innerHTML='<span class="map-unit"><span>'+esc(name)+'</span></span><strong>'+(placing.cells?'点亮着的格子':'点「召」落位 · '+(slots.length-placing.spots.length)+'格')+'</strong><button data-cancelspawn type="button">取消</button>';
@@ -1365,7 +1371,7 @@ function scene(e) {
     later(() => { show(); Fx.play('heal', 'e-me', 'e-me', '', 1.5, 900 * k); Fx.play('fix', 'e-me', 'e-me', '', 1, 900 * k); blow(c.kind.id === 'curse' ? '打不散' : '死里逃生', 8, ''); quake(); }, 1050); return 2000 * k;
   }
 
-  if (e.k === 'tick') { (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 200)); blow(e.n, e.t, ours ? 'me' : 'foe'); show(); hurt(); fx(e.fx || 'tick', e.c || (me ? '' : '#FF3B30'), z, 460); return 430 * k; }
+  if (e.k === 'tick') { (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 200)); blow(e.n, e.t, (ours ? 'me' : 'foe') + (e.ms ? ' up' : '')); show(); hurt(); fx(e.fx || 'tick', e.c || (me || e.ms ? '' : '#FF3B30'), z, e.ms || 460, undefined, e.how && { o: e.how }); return (e.ms || 430) * k; }
   // 变身：天先黑下来，雷砸在自己身上，再亮出是第几重
   if (e.form) {
     Fx.play('amber', src, dst, '#5CEBFF', .8 + e.form * .2, 1000 * k); on(src, 'cast'); later(() => { blow(e.n, '#5CEBFF', ''); quake(); }, 160);
