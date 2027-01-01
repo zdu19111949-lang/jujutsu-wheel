@@ -40,7 +40,8 @@ const saveBox = (() => {
     // 存一份，新的排前面。放不下返回空的
     function add(e, text) {
       if (!e.kind && list().filter(x => !x.kind).length >= MOST) return null;
-      const z = pack(text), own = { k: Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), ...e }, body = unpack(z) === text ? 'z' + z : '=' + text;
+      let k; do k = Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); while (list().some(x => x.k === k));
+      const z = pack(text), own = { k, ...e }, body = unpack(z) === text ? 'z' + z : '=' + text;
       for (;;) try { localStorage.setItem(slot(own.k), body); keep([own, ...list()]); break; } catch { try { localStorage.removeItem(slot(own.k)); } catch {} if (!room()) return null; }
       // 自动存的一局只留最近几份
       if (own.kind) { const old = list().filter(x => x.id === own.id && x.kind === own.kind).slice(RING[own.kind]).map(x => x.k); if (old.length) drop(x => old.includes(x.k)); }
