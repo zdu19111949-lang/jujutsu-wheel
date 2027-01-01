@@ -18,9 +18,9 @@ const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parse
 const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, hold: 800 }, { n: '瞬间', ms: 0, hold: 60 }];
 const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
 // RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
-const RULE = 73, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
+const RULE = 74, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
 // 这几版的规则跟现在的存档对得上，不用换算
-const FITS = [59, 60, 61, 62, 63, 64, 69, 70, 71, 72, RULE], Box = saveBox(KEY);
+const FITS = [59, 60, 61, 62, 63, 64, 69, 70, 71, 72, 73, RULE], Box = saveBox(KEY);
 
 // 这几个转盘接在上一个后面自己转，不用再点
 const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield: 1100, fgrade: 900, ftype: 1300, fdmg: 1300, fdur: 1100, marks: 1100, mark: 1600, felem: 1100, fgift: 1600, forge: 300, sewmenu: 300, visit: 300, choice: 650, luck: 380, how: 260, fatal: 380 }, LINK = new Set(['bond', 'what', 'yield', 'gain']);
@@ -1130,7 +1130,7 @@ function deck() {
       const target=now.step.plans?.[f.at]||now.step.plan;
       const prey=target?.aim||target?.to;
       const tied=pinnedHere(f,unit)?'束缚还剩'+(unit.pinUntil-f.r+1)+'轮 · ':'';
-      row.innerHTML='<b>'+esc(target?.tied?'够不着'+prey:prey?'追 '+prey:'魔虚罗')+'</b><span>'+esc(tied+(more?'法阵转了'+q.g+'格，出手重'+more+'% · ':'')+(q.l.length?adaptationText(q):'同距先追脱兔'))+'</span>';
+      row.innerHTML='<b>'+esc(target?.tied?'够不着'+prey:prey?'追 '+prey:'魔虚罗')+'</b><span>'+esc(tied+(more?'法阵转了'+q.g+'格，出手重'+more+'% · ':'')+(q.l.length?adaptationText(q):hasArt(now.c,'shadow')?'一样近先打脱兔':'什么都还没适应'))+'</span>';
     }
     bar.append(row);
   }
@@ -2009,7 +2009,7 @@ function unitPage(i, pal) {
   }
   if(u.id==='mahoraga'){
     B.push(['退魔之剑','打身边的一个人，砍在咒灵身上要转一次盘'],['重拳','打身边的一个人，打退一格'],['横扫','把身边一圈的人全扫一遍']);
-    if(u.regrow)B.push(['追击','每一轮最多走一回，谁近打谁，斜着走也算一格。一样近就先追脱兔，再追你，脱兔贴着边跑，它也会跟到边上。身边有两个人以上就先横扫，不然先用退魔之剑，剑缓着的时候用重拳。'],['法阵','没挨过的招，一下最多打掉它三成血，再用同一招就只剩四成，第三下更轻，只有开和虚式·茈不受这个限制。每挨一下法阵就转一格，伤口合上一点，出手再重一成，最多重五成。十五轮之内要把它打倒。']);
+    if(u.regrow)B.push(['追击','先动手的是它。每出一次手都能先走过来，谁近打谁，斜着走也算一格。一样近就先打脱兔，再打你，脱兔贴着边跑，它也会跟到边上。身边有两个人以上就先横扫，不然先用退魔之剑，剑缓着的时候用重拳。'],['法阵','一下打不死它，法阵就转一格，刚才的伤合上一半，出手再重两成，最多翻一倍。挨过的那一类招再打只剩四成，第三下更轻，斩击、拳脚、火、水、雷、冰各算一类，别的术式一招算一类。它没挨过的狠招一口气就能打死它。十五轮之内要把它打倒。']);
     for(const [name,pct] of wheelOf(u)?.l||[])B.push(['适应 · '+name,pct===101?'免疫':pct>=100?'已适应':'伤害降低'+pct+'%']);
   }
   if (!pal) buffShow(u.bf).forEach(o => B.push([o.n, `还剩${o.r}轮，${o.d}`])); const r = pal ? FART[u.id] : fartOf(u.id); if (r) B.push([r.n, fartTell(r) + (u.fc ? `，现在${u.fc}层` : '')]); const qt = quirkTell(u, pal); if (qt) B.unshift([qt.n, qt.d]);

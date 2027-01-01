@@ -239,8 +239,8 @@ test('贯牛全程直撞魔虚罗，显示与实伤一致',()=>{
  const {f,K,u}=duel('mahoraga','shadow',12),p=K.recruit('k_ox');
  f.cell=0;p.cell=12;u.cell=17;f.pals=[p];f.q.unshift('p0');
  const o=petOrders(K,f).find(a=>a.n==='直撞'),log=[],hp=u.hp;
- const cap=Math.round(u.hpM*.3);assert(o.range.includes('300%'));assert(4*K.pal(p).find(m=>m.n==='直撞').base>cap);assert.equal(o.damage,cap);
- commandPet(K,f,o.id,log);assert.equal(hp-u.hp,cap-Math.round(u.hpM*.1));assert.equal(log[0].hits[0].v,o.damage);
+ assert(o.range.includes('300%'));assert.equal(o.damage,4*K.pal(p).find(m=>m.n==='直撞').base);
+ commandPet(K,f,o.id,log);assert.equal(hp-u.hp,Math.min(hp,o.damage));assert.equal(log[0].hits[0].v,o.damage);
 });
 test('魔虚罗贴身剑击只砍一人，横扫命中八邻格，墙角不跨行',()=>{
  const {f,K,u}=duel(),p=K.recruit('mahoraga');
@@ -375,20 +375,23 @@ test('犬牙由双犬和浑共享，满象大水和压顶各自适应',()=>{
  const [water,fall]=K.pal(e);learnt(u,petKey(e,water),'大水');
  assert.equal(adapted(u,petKey(e,fall)),1);
 });
-test('魔虚罗一下最多掉三成血，挨完合上一点伤口，法阵越转出手越重，只有开和茈不受限',()=>{
- const {K,f,u}=duel('mahoraga');
+test('魔虚罗一招够狠就能一下打死，打不死伤口合上一半，法阵越转出手越重，同一类招越打越轻',()=>{
+ const {c,K,f,u}=duel('mahoraga','shrine',11);
  const oven=duel('sukuna').K.foes[0].his.find(o=>o.fire);
- assert.equal(u.hpM,Math.round(oven.base*1.6));
- const cap=Math.round(u.hpM*.3),most=Math.round(u.hpM*.1);
- assert.equal(hurtFoe(u,99999),cap);assert.equal(u.hp,u.hpM-cap);
- for(const o of [{fire:1},{n:'虚式·茈'}]){u.hp=u.hpM;assert.equal(hurtFoe(u,4000,o),4000);assert.equal(u.hp,u.hpM-4000)}
- const x=[];u.hp=u.hpM-cap;wheelMend(u,cap,x);assert.equal(u.hp,u.hpM-cap+most);assert.equal(x.length,1);
- const was=u.hp;wheelMend(u,100,[]);assert.equal(u.hp,was+50);
- u.hp=u.hpM;wheelMend(u,cap,[]);assert.equal(u.hp,u.hpM);u.hp=0;wheelMend(u,cap,[]);assert.equal(u.hp,0);
+ assert.equal(u.hpM,Math.round(oven.base*.8));assert.equal(u.hpM,2706);
+ assert.equal(hurtFoe(u,99999),99999);assert.equal(u.hp,0);
+ u.hp=u.hpM-1000;const x=[];wheelMend(u,1000,x);assert.equal(u.hp,u.hpM-500);assert.equal(x.length,1);
+ wheelMend(u,5000,[]);assert.equal(u.hp,u.hpM);u.hp=0;wheelMend(u,1000,[]);assert.equal(u.hp,0);
  const o=K.foes[0].his.find(m=>m.base),w=weigh(K,f,0,o);
- u.cog=3;assert(Math.abs(weigh(K,f,0,o)/w-1.3)<1e-9);u.cog=9;assert(Math.abs(weigh(K,f,0,o)/w-1.5)<1e-9);
+ u.cog=3;assert(Math.abs(weigh(K,f,0,o)/w-1.6)<1e-9);u.cog=9;assert(Math.abs(weigh(K,f,0,o)/w-2)<1e-9);u.cog=0;
  u.hp=1000;bell(K,f,[]);assert.equal(u.hp,1000);
- const j=duel('jogo').u;assert.equal(hurtFoe(j,j.hpM-1),j.hpM-1);
+ // 吃过一刀，别的刀也跟着轻，火不受影响
+ u.hp=u.hpM;u.cell=14;const cut=K.mine.filter(m=>m.k==='cut'&&m.base),fire=K.mine.find(m=>m.fire),was=power1(K,f,cut[1],u),hot=fire&&power1(K,f,fire,u);
+ learnt(u,wheelKey(u,cut[0],'物理'),'斩击');
+ assert(Math.abs(power1(K,f,cut[1],u)/was-.4)<.02);if(hot)assert.equal(power1(K,f,fire,u),hot);
+ assert.deepEqual(wheelOf(u).l,[['斩击',60]]);
+ // 一轮里走过了也照样追
+ u.movedRound=f.r;u.stepsUsed=9;u.cell=17;f.cell=13;assert(stepsLeft(f,u)>0);assert(enemyDecision(K,f,0).step!=null);
 });
 test('你叫出来的魔虚罗一站起来自己打两下，往后每轮两下',()=>{
  const {c,f,K}=duel('sukuna','shadow',13);c.shiki=SHIKI.filter(q=>!q.fuse).map(q=>q.id);finish(c);
@@ -412,11 +415,12 @@ test('中场起步，超特影缚接两格贯牛无法单独击杀',()=>{
  }
  assert.equal(f.r,1);assert(u.hp>0);
 });
-function ritualLayout(lv){
+// 开打它先动了一下手，摆站位的测试把两边放回原处，要看它先动手的传 raw
+function ritualLayout(lv,raw){
  Math.random=dicer(314159);
  const c=simChar({art:'shadow',lv,foe:'mahoraga',shiki:SHIKI.filter(q=>!q.fuse&&q.id!=='mahoraga').map(q=>q.id)});
  c.st.ev=riteEv(c);startFight(c,'mahoraga');
- const f=c.st.fight,u=f.foes[0];assert.equal(u.cell,15);
+ const f=c.st.fight,u=f.foes[0];if(!raw){f.cell=13;u.cell=15;f.hp=f.hpM;u.movedRound=0}
  return {c,f,u};
 }
 test('近者优先，同距先脱兔再本体，明确强制目标优先，邻接多人横扫',()=>{
@@ -457,23 +461,11 @@ test('四边引诱预览与实际追击一致，被束缚时不显示诱导格',
    foeAct(K,g,0,undefined,[]);assert.equal(g.foes[0].cell,plan.step);
  }
 });
-test('脱兔引到上边线，贯牛冲四格也只打掉三成，两轮拿不下来',()=>{
+test('调伏的时候它先动手，三下里头一下在你前面',()=>{
  for(const lv of [10,11,12]){
-  const {c,f,u}=ritualLayout(lv);
-  for(const key of ['w4@0@0@8','walk_p0_3','w7@0@0@18','w1@0@0@12','walk_p1_32','w8@0@0@7','m3','pet_1_m0','pet_2_m0','pet_3_m0']){
-    if(u.hp<=0)break;
-    if(key==='walk_p0_3')assert(hareLures(kit(c),f,0,fieldSteps(f).filter(o=>o.walk==='p0'&&!o.order)).includes(3));
-    if(key==='pet_1_m0'){
-      const order=petOrders(kit(c),f).find(o=>o.id===key);
-      assert(!order.off);assert.deepEqual(order.line,[26,20,14,8]);
-    }
-    c.st.seed=(c.st.seed*31+hash('!'+key))>>>0;
-    const was=u.hp;
-    doMove(c,key);
-    if(key==='w1@0@0@12'){assert.equal(u.hp,u.hpM);assert.equal(u.cell,2);assert(f.pals[0].hp<f.pals[0].hpM)}
-    if(key==='pet_1_m0')assert.equal(u.hp,was-Math.round(u.hpM*.3)+Math.round(u.hpM*.1));
-  }
-  assert(u.hp>0);assert(!c.st.won);assert(f.r<=3);
+  const {c,f,u}=ritualLayout(lv,1);
+  assert.equal(f.first,'foe');assert(f.hp<f.hpM);assert(f.log.some(e=>e.by==='foe'&&e.hits?.some(h=>h.me&&h.v>0)));
+  assert(f.q.filter(t=>t[0]==='f').length>=1);assert.equal(u.hp,u.hpM);assert(cellGap(u.cell,f.cell)<=1||f.hp<f.hpM);
  }
 });
 test('贯牛任意起点只能走八条射线，不能拐弯、穿人或跨行',()=>{
@@ -500,19 +492,20 @@ test('贯牛自动对位和甩头只用合法直线，满程倍率符合实伤',
  assert.equal(oxFactor(4),'×4');
  assert.equal(oxFactor(1),'×1.25');
 });
-test('托管通过正规指令诱敌、蓄势、满程直撞并收尾',()=>{
+test('托管通过正规指令放脱兔引开它、自己退开，再直撞收尾',()=>{
+ let charged=false,lure=false,back=false;
  for(const cell of [15,16,9]){
-  const {c,f,u}=ritualLayout(11);u.cell=cell;
-  let charged=false,lure=false;
+  const {c,f,u}=ritualLayout(12);u.cell=cell;
   for(let i=0;i<160&&u.hp>0&&f.hp>0&&storyNext(c)?.key==='act';i++){
    const step=storyNext(c),key=step.best(),o=seek(step,'!'+key);
    assert(o&&!o.off,key);
-   if(o.n==='直撞'&&o.line.length===4)charged=true;
+   if(o.n==='直撞')charged=true;if(o.walk==='me'&&lure&&f.r===1)back=true;
    if(o.n==='脱兔')lure=true;
    c.st.seed=(c.st.seed*31+hash('!'+key))>>>0;step.put(o);
   }
-  assert.equal(u.hp,0);assert(lure&&charged);assert(f.r>2&&f.r<=12);
+  assert.equal(u.hp,0);assert(f.r<=12);
  }
+ assert(lure);assert(charged);assert(back);
 });
 test('第五只上场不顶替队友，脱兔复制不额外计费，领域最后一轮免费',()=>{
  const {c,f}=ritualLayout(10),K=kit(c);

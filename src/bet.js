@@ -6,7 +6,7 @@ const betSide = L => L.length ? Math.log(sum(L.map(p => Math.exp(.9 * p)))) / .9
 function betOdds(c) {
   const f = c.st.fight, U = f.foes.filter(u => !u.off), P = f.pals.filter(p => !p.off && p.hp > 0), m = sum(U.map(u => u.m)), n = U.length || 1, pw = id => FOE[id] ? fpow(FOE[id]) : 0;
   const x = 7.15 + .29 * (betSide([c.power, ...P.map(p => pw(p.id) * .9).filter(v => v > 0)]) - betSide(U.map(u => pw(u.id)))) - 1.48 * Math.log(Math.max(.05, sum(U.map(u => u.hp)) / f.hpM)) + 2.29 * Math.log(Math.max(.1, f.hp / f.hpM))
-    - .5 * m - .34 * n - 1.86 * m / n + (c.st.ev?.qi ? 2 : 0) - (isHard(c) ? .3 : 0) - (f.big ? .53 : 0) - (f.kill === 0 ? .33 : 0) + (blessed(c, 'tough') ? .5 : 0) + (blessed(c, 'first') ? .3 : 0) + (blessed(c, 'edge') ? .2 : 0);
+    - .5 * m - .34 * n - 1.86 * m / n + (c.st.ev?.qi ? 2 : 0) - (isHard(c) ? .3 : 0) - (f.big ? .53 : 0) - (f.kill === 0 ? .33 : 0) + (f.foes.some(u => u.regrow) ? 1.6 : 0) + (blessed(c, 'tough') ? .5 : 0) + (blessed(c, 'first') ? .3 : 0) + (blessed(c, 'edge') ? .2 : 0);
   return clamp(1 / (1 + Math.exp(-x)), .03, .97);
 }
 /* ---------- 一共转几盘，每一盘有哪几格 ---------- */

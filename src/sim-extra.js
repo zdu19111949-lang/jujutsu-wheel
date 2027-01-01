@@ -88,7 +88,7 @@ function syncDuel(){
 const byLv=v=>{choice.lv=clamp(v,LV_LOW,LV_TOP);choice.custom=null;$('buildChoice').value=buildNames[0];syncDuel()};
 $('dLv').onchange=()=>byLv(+$('dLv').value);$('lvDown').onclick=()=>byLv(+$('dLv').value-1);$('lvUp').onclick=()=>byLv(+$('dLv').value+1);
 $('dAlly').onchange=()=>{choice.ally=$('dAlly').value;syncDuel()};$('dGang').onchange=()=>{choice.group=$('dGang').checked;syncDuel()};
-$('ritualPreset').onclick=()=>{Object.assign(choice,{art:'shadow',foe:'mahoraga',ally:'',group:false,shiki:spirits.filter(q=>q.id!=='mahoraga').map(q=>q.id)});byLv(10);$('simArena').scrollTop=0};
+$('ritualPreset').onclick=()=>{Object.assign(choice,{art:'shadow',foe:'mahoraga',ally:'',group:false,shiki:spirits.filter(q=>q.id!=='mahoraga').map(q=>q.id)});byLv(11);$('simArena').scrollTop=0};
 $('onlyDog').onclick=()=>{choice.shiki=['k_dog'];syncDuel()};
 $('comboSet').onclick=()=>{choice.shiki=[...comboSet];syncDuel()};
 $('fullSet').onclick=()=>{choice.shiki=spirits.map(q=>q.id);syncDuel()};
