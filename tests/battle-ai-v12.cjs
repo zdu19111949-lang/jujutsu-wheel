@@ -239,8 +239,8 @@ test('贯牛全程直撞魔虚罗，显示与实伤一致',()=>{
  const {f,K,u}=duel('mahoraga','shadow',12),p=K.recruit('k_ox');
  f.cell=0;p.cell=12;u.cell=17;f.pals=[p];f.q.unshift('p0');
  const o=petOrders(K,f).find(a=>a.n==='直撞'),log=[],hp=u.hp;
- assert(o.range.includes('300%'));assert.equal(o.damage,4*K.pal(p).find(m=>m.n==='直撞').base);
- commandPet(K,f,o.id,log);assert.equal(hp-u.hp,Math.min(hp,o.damage));assert.equal(log[0].hits[0].v,o.damage);
+ const cap=Math.round(u.hpM*.3);assert(o.range.includes('300%'));assert(4*K.pal(p).find(m=>m.n==='直撞').base>cap);assert.equal(o.damage,cap);
+ commandPet(K,f,o.id,log);assert.equal(hp-u.hp,cap-Math.round(u.hpM*.1));assert.equal(log[0].hits[0].v,o.damage);
 });
 test('魔虚罗贴身剑击只砍一人，横扫命中八邻格，墙角不跨行',()=>{
  const {f,K,u}=duel(),p=K.recruit('mahoraga');
@@ -336,7 +336,7 @@ test('弱特有两项标特强项，面板、入场和回放评级一致',()=>{
 });
 test('法轮显示适应转数、减伤和无下限进度',()=>{
  const {u}=duel('mahoraga');assert.equal(wheelOf(u).g,0);
- learnt(u,'p','重拳');assert.deepEqual(wheelOf(u).l,[['重拳',45]]);
+ learnt(u,'p','重拳');assert.deepEqual(wheelOf(u).l,[['重拳',60]]);
  u.turn=1;assert(wheelOf(u).partial);assert.equal(wheelOf(u).g,2);
  u.turn=2;assert(!wheelOf(u).partial);assert.equal(wheelOf(u).l[0][1],100);
 });
@@ -375,18 +375,29 @@ test('犬牙由双犬和浑共享，满象大水和压顶各自适应',()=>{
  const [water,fall]=K.pal(e);learnt(u,petKey(e,water),'大水');
  assert.equal(adapted(u,petKey(e,fall)),1);
 });
-test('魔虚罗整轮再生一次，40%以下重伤，不能溢出或复活',()=>{
+test('魔虚罗一下最多掉三成血，挨完合上一点伤口，法阵越转出手越重，只有开和茈不受限',()=>{
  const {K,f,u}=duel('mahoraga');
  const oven=duel('sukuna').K.foes[0].his.find(o=>o.fire);
- assert.equal(u.hpM,Math.round(oven.base*.8));assert.equal(u.hpM,2706);assert.equal(wheelHeal(u),0);
- u.hp=u.hpM-100;assert.equal(wheelHeal(u),100);
- u.hp=1083;assert.equal(wheelHeal(u),1623);
- u.hp=1082;assert.equal(wheelHeal(u),677);
- const log=[];bell(K,f,log);assert.equal(u.hp,1759);
- assert.equal(log.filter(e=>e.n==='肉身再生').length,1);
- u.hp=0;bell(K,f,log);assert.equal(u.hp,0);
- assert.equal(wheelHeal(K.recruit('mahoraga')),0);
- assert.equal(wheelHeal(duel('jogo').u),0);
+ assert.equal(u.hpM,Math.round(oven.base*1.6));
+ const cap=Math.round(u.hpM*.3),most=Math.round(u.hpM*.1);
+ assert.equal(hurtFoe(u,99999),cap);assert.equal(u.hp,u.hpM-cap);
+ for(const o of [{fire:1},{n:'虚式·茈'}]){u.hp=u.hpM;assert.equal(hurtFoe(u,4000,o),4000);assert.equal(u.hp,u.hpM-4000)}
+ const x=[];u.hp=u.hpM-cap;wheelMend(u,cap,x);assert.equal(u.hp,u.hpM-cap+most);assert.equal(x.length,1);
+ const was=u.hp;wheelMend(u,100,[]);assert.equal(u.hp,was+50);
+ u.hp=u.hpM;wheelMend(u,cap,[]);assert.equal(u.hp,u.hpM);u.hp=0;wheelMend(u,cap,[]);assert.equal(u.hp,0);
+ const o=K.foes[0].his.find(m=>m.base),w=weigh(K,f,0,o);
+ u.cog=3;assert(Math.abs(weigh(K,f,0,o)/w-1.3)<1e-9);u.cog=9;assert(Math.abs(weigh(K,f,0,o)/w-1.5)<1e-9);
+ u.hp=1000;bell(K,f,[]);assert.equal(u.hp,1000);
+ const j=duel('jogo').u;assert.equal(hurtFoe(j,j.hpM-1),j.hpM-1);
+});
+test('你叫出来的魔虚罗一站起来自己打两下，往后每轮两下',()=>{
+ const {c,f,K}=duel('sukuna','shadow',13);c.shiki=SHIKI.filter(q=>!q.fuse).map(q=>q.id);finish(c);
+ const k=kit(c),o=k.mine.find(m=>m.n==='魔虚罗'),log=[];f.ce=f.ceM;
+ f.q=['me'];k.spawn=[15];act(k,f,o.id,log);
+ const i=f.pals.findIndex(p=>p.id==='mahoraga');assert(i>=0);
+ assert.equal(f.q.filter(t=>t==='p'+i).length,2);assert.equal(f.pals[i].eager,f.r);
+ assert.equal(lineup(f).filter(t=>t==='p'+i).length,2);
+ assert(k.pal(f.pals[i])[0].base>Math.max(...k.pal(k.recruit('k_tiger')).map(m=>m.base)));
 });
 test('魔虚罗未死，调伏超时不能靠血量比例获胜',()=>{
  const {K,f,u}=duel('mahoraga');
@@ -446,7 +457,7 @@ test('四边引诱预览与实际追击一致，被束缚时不显示诱导格',
    foeAct(K,g,0,undefined,[]);assert.equal(g.foes[0].cell,plan.step);
  }
 });
-test('脱兔引到上边线，贯牛冲四格，鵺和虎葬收尾',()=>{
+test('脱兔引到上边线，贯牛冲四格也只打掉三成，两轮拿不下来',()=>{
  for(const lv of [10,11,12]){
   const {c,f,u}=ritualLayout(lv);
   for(const key of ['w4@0@0@8','walk_p0_3','w7@0@0@18','w1@0@0@12','walk_p1_32','w8@0@0@7','m3','pet_1_m0','pet_2_m0','pet_3_m0']){
@@ -457,11 +468,12 @@ test('脱兔引到上边线，贯牛冲四格，鵺和虎葬收尾',()=>{
       assert(!order.off);assert.deepEqual(order.line,[26,20,14,8]);
     }
     c.st.seed=(c.st.seed*31+hash('!'+key))>>>0;
+    const was=u.hp;
     doMove(c,key);
     if(key==='w1@0@0@12'){assert.equal(u.hp,u.hpM);assert.equal(u.cell,2);assert(f.pals[0].hp<f.pals[0].hpM)}
-    if(lv===10&&key==='pet_1_m0')assert.equal(u.hp,279);
+    if(key==='pet_1_m0')assert.equal(u.hp,was-Math.round(u.hpM*.3)+Math.round(u.hpM*.1));
   }
-  assert.equal(u.hp,0);assert.equal(f.r,2);assert(c.st.won);assert.equal(f.hp,f.hpM);
+  assert(u.hp>0);assert(!c.st.won);assert(f.r<=3);
  }
 });
 test('贯牛任意起点只能走八条射线，不能拐弯、穿人或跨行',()=>{
@@ -490,16 +502,16 @@ test('贯牛自动对位和甩头只用合法直线，满程倍率符合实伤',
 });
 test('托管通过正规指令诱敌、蓄势、满程直撞并收尾',()=>{
  for(const cell of [15,16,9]){
-  const {c,f,u}=ritualLayout(10);u.cell=cell;
+  const {c,f,u}=ritualLayout(11);u.cell=cell;
   let charged=false,lure=false;
-  for(let i=0;i<24&&u.hp>0&&f.hp>0;i++){
+  for(let i=0;i<160&&u.hp>0&&f.hp>0&&storyNext(c)?.key==='act';i++){
    const step=storyNext(c),key=step.best(),o=seek(step,'!'+key);
    assert(o&&!o.off,key);
    if(o.n==='直撞'&&o.line.length===4)charged=true;
    if(o.n==='脱兔')lure=true;
    c.st.seed=(c.st.seed*31+hash('!'+key))>>>0;step.put(o);
   }
-  assert.equal(u.hp,0);assert(lure&&charged);assert(f.r<=3);
+  assert.equal(u.hp,0);assert(lure&&charged);assert(f.r>2&&f.r<=12);
  }
 });
 test('第五只上场不顶替队友，脱兔复制不额外计费，领域最后一轮免费',()=>{
@@ -521,16 +533,16 @@ test('欠费可连续选收，结清只扣一次，不占行动点，托管可�
  assert.equal(f.ce,1);assert.equal(apLeft(f),start);assert(!f.chooseRecall);assert.equal(packOf(f).length,1);
 });
 test('模拟器逐步托管和完整回放结果一致',()=>{
- const {c}=ritualLayout(10);
- const sim=simChar({art:'shadow',lv:10,foe:'mahoraga',shiki:c.shiki});
+ const {c}=ritualLayout(11);
+ const sim=simChar({art:'shadow',lv:11,foe:'mahoraga',shiki:c.shiki});
  const base=snap(sim),inputs=[];
- for(let i=0;i<24;i++){
-  const {step}=replay(base,inputs,true);
-  if(step.key!=='act')break;
-  const key='!'+step.best();assert(seek(step,key));inputs.push(key);
+ let live=replay(base,[],true);
+ for(let i=0;i<160&&live.step?.key==='act';i++){
+  const {step}=live;
+  const key='!'+step.best();assert(seek(step,key));inputs.push(key);live=replay(base,inputs,true);
  }
  const result=replay(base,inputs,true);
- assert(result.c.st.won);assert.equal(result.c.st.fight.r,2);
+ const a=result.c.st.fight,b=live.c.st.fight;assert(result.c.st.won);assert.deepEqual([a.r,a.hp,a.foes[0].hp],[b.r,b.hp,b.foes[0].hp]);assert(a.r>2);
 });
 test('敌情按行动队列逐招展示，路线绕开占位，预演不消耗随机数或改变战局',()=>{
  for(const foe of ['nanami','jogo','mahoraga','sukuna','toji','gojo']){

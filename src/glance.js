@@ -29,13 +29,13 @@ globalThis.Glance = (() => {
 #glance.strip[hidden]{display:none}#glance.strip>*{background:none;border:0;box-shadow:none}
 #glance .st-say{min-width:0;min-height:0;display:flex;flex-direction:column;gap:3px;padding:7px 4px 6px 10px}#glance .st-say p+p{margin:0}
 #glance .st-top{display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden}#glance .st-top b{font:900 18px/22px var(--big);color:var(--c,#f6f2e6)}#glance .st-top i{font:900 18px/22px var(--big);font-style:normal;color:#f6f2e6}#glance .st-top span{font-size:12px;line-height:18px;color:#cfc6b5}
-#glance .st-d{flex:1 1 auto;min-height:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px;line-height:18px;color:#d5cebf}
+#glance .st-d{flex:none;max-height:calc(var(--ln,2)*18px);margin-bottom:auto!important;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--ln,2);font-size:13px;line-height:18px;color:#d5cebf}
 #glance .gl-foot{flex:none;display:flex;align-items:center;gap:8px;min-width:0}#glance .gl-foot p{flex:1;min-width:0}#glance .gl-foot button{position:relative;flex:none;height:25px;margin:-3px 0;padding:0 9px;border:1px solid #7a6aa8;border-radius:2px;background:#262038;color:#dccfff;font:700 12.5px/1 "PingFang SC","Noto Sans SC",system-ui,sans-serif;white-space:nowrap}#glance .gl-foot button::after{content:"";position:absolute;inset:-9px -6px}#glance .gl-foot button.on{background:#5a45a0;border-color:#c3adff;color:#fff}
 #glance .gl-say>.gl-foot{padding-right:10px}
 #glance .st-more{display:none}#glance .st-do{flex:none;font-size:13.5px;line-height:19px;font-weight:700;color:#7ff5de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#glance .st-do.no{color:#ffb08f}
 #glance .st-btn.one{grid-template-rows:1fr;padding-block:26px}#glance .st-btn{display:grid;grid-template-rows:1fr 34px;gap:4px;padding:6px 6px 6px 4px}#glance .st-btn button{min-width:0;width:100%;margin:0;padding:0;border:1px solid #6b6252;border-radius:2px;background:#211e26;color:#d9d1c1;font:700 14px/1.2 "PingFang SC","Noto Sans SC",system-ui,sans-serif}
 #glance .st-btn [data-fire]{background:#c42b20;border-color:#f0695b;color:#fff8ec;font:900 19px/1.1 var(--big);letter-spacing:.06em}#glance .st-btn [data-fire][disabled]{background:#26222b;border-color:#4a4552;color:#8d8797}
-#glance.strip.open{align-items:start}#glance.strip.open .st-say{max-height:inherit;overflow:auto;overscroll-behavior:contain;padding-bottom:12px}#glance.strip.open .st-d{display:block;overflow:visible;flex:none;font-size:14.5px;line-height:22px}#glance.strip.open .st-more{display:block;font-size:14px;line-height:21px;color:#b9b2a5}#glance.strip.open .st-more p{margin-top:8px}#glance.strip.open .st-btn{grid-template-rows:60px 38px}
+#glance.strip.open{align-items:start}#glance.strip.open .st-say{max-height:inherit;overflow:auto;overscroll-behavior:contain;padding-bottom:12px}#glance.strip.open .st-d{display:block;overflow:visible;max-height:none;font-size:14.5px;line-height:22px}#glance.strip.open .st-more{display:block;font-size:14px;line-height:21px;color:#b9b2a5}#glance.strip.open .st-more p{margin-top:8px}#glance.strip.open .st-btn{grid-template-rows:60px 38px}
 @media (prefers-reduced-motion:no-preference){#glance.pop{animation:gl-pop .13s ease-out}@keyframes gl-pop{from{opacity:0;transform:translateY(5px)}}}`;
   const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let box, card = null, armed = '', item = null, undo = null, timer = 0;
@@ -124,7 +124,7 @@ globalThis.Glance = (() => {
     if (touch && phone()) {
       const top = $('stage').getBoundingClientRect().bottom + 2, tabs = T && T.top < D.top && D.top - T.top < 70, low = innerHeight - (!tabs ? D.top - 4 : T.top - top < 92 ? T.bottom + 1 : T.top - 4); // 替式神挑招的时候没有敌情那一行，矮了就把分类那一排也盖上
        box.innerHTML = strip(o); box.className = 'armed strip'; box.dataset.t = top + 'px'; box.dataset.b = low + 'px';
-      box.style.cssText = `left:7px;right:7px;top:${top}px;bottom:${low}px;${o.ink ? '--c:' + o.ink : ''}`; box.hidden = false; return;
+      box.style.cssText = `left:7px;right:7px;top:${top}px;bottom:${low}px;--ln:${Math.max(1, Math.min(5, Math.floor((innerHeight - low - top - 60) / 18)))};${o.ink ? '--c:' + o.ink : ''}`; box.hidden = false; return;
     }
     box.className = ''; const fresh = box.hidden; box.innerHTML = words(o, touch) + (touch && duel() ? '' : chart(f, o, Math.max(11, Math.min(20, Math.floor((room - 62) / boardRows))))); box.style.cssText = `width:${W}px;left:${Math.max(7, Math.min(L, innerWidth - W - 7))}px;${under ? `top:${R.bottom + 8}px` : `bottom:${innerHeight - edge + 8}px`};--h:${Math.max(140, room)}px;${o.ink ? '--c:' + o.ink : ''}`;
     box.classList.toggle('armed', touch); box.classList.toggle('pop', fresh); box.hidden = false;
