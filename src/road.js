@@ -155,7 +155,7 @@ function rdGo(c) {
     const p = PLOT[nx.id]; if (!meets(W, p.need)) { plotMiss(W, p, R.day, c); if (p.miss?.far) rdNews(c, p.miss.far); continue; }
     const near = p.near ? p.near(W, c) : p.open ? 1 : 0; R.big = p.id; R.oc = '';
     if (near === 1 && p.door) { rdPage(c, ''); rdSay(c, p.door.d); R.ph = 'door'; return; }
-    if (near) { R.due = 1; R.t = p.n; st.ph = 'turn'; return; }
+    if (near) { R.due = 1; R.t = p.n; st.ph = 'turn'; rdMark(c); return; }
     rdAway(c, p);
   }
 }
@@ -191,11 +191,24 @@ function rdBegin(c, e) { const R = rdOf(c); R.seen[e.id] = 1; R.big = ''; rdPage
 function rdFinal(c) {
   const R = rdOf(c), W = wOf(c), F = Object.values(PLOT).filter(p => p.last && !p.old && meets(W, p.need)).map(p => ({ p, w: p.w?.(W, c) ?? 1 })).sort((a, b) => b.w - a.w), a = F[0]?.p;
   if (!a) return rdEnd(c, { n: '什么都没有来', d: '12 月 24 日的新宿下着雪，路口的大屏幕在放圣诞歌。你在那儿站到半夜，谁都没有来。', t: 9 });
-  R.big = a.id; R.hit = F[1]?.p.hit ? F[1].p.id : ''; R.oc = ''; R.due = 1; R.t = '新宿决战'; c.st.ph = 'turn';
+  R.big = a.id; R.hit = F[1]?.p.hit ? F[1].p.id : ''; R.oc = ''; R.due = 1; R.t = '新宿决战'; c.st.ph = 'turn'; rdMark(c);
+}
+// 带着它的人，每件大事翻牌之前记一份自己的样子，留最近的四份。正文不跟着记，只记到第几页
+function rdMark(c) {
+  if (!blessed(c, 'cicada')) return; const R = rdOf(c), { back, log, combos, ...x } = snap(c), p = x.st.ch.length; x.st.ch = []; x.st.say = [];
+  c.back = [...(back || []), { d: R.day, n: R.t, a: ageText(c), g: c.grade, p, s: saveBox.pack(JSON.stringify(x)) }].slice(-4);
+}
+const rdTimes = c => c.back.map((b, k) => ({ id: 'r' + k, k, n: b.n, go: b.n, t: clamp(b.g, 3, 13), w: 10, h: [dayCN(b.d), b.a, TIER[b.g]].filter(Boolean).join('，') }));
+// 回到那件大事开始之前。那以后写下的几页撕掉，拿到过的成就还在
+function rdBack(c, k) {
+  const b = c.back[k], { log, st, lives } = c, back = c.back.slice(0, k), at = rdOf(c).t || '半路上', x = revive({ ...JSON.parse(saveBox.unpack(b.s)), log });
+  for (const f of Object.keys(c)) delete c[f]; Object.assign(c, x, { back, lives: (lives || 0) + 1 }); Object.assign(c.st, { ch: st.ch.slice(0, b.p), backs: st.backs, did: st.did, won9: st.won9, woke: at }); finish(c);
+  c.st.say = [{ t: `春秋蝉带着你逆着光阴往回走，一路走回了${dayCN(b.d)}。`, k: 'up' }];
 }
 // 翻过牌面以后
 function roadEnter(c) {
   const st = c.st, R = rdOf(c); R.due = 0; rdPage(c, R.t); if (R.pre) { st.ch[st.ch.length - 1].p.push(...R.pre); R.pre = null; } if (!R.big) st.ch[st.ch.length - 1].n = '开头'; st.fresh = 1; st.ph = 'road'; if (!R.opened) { R.opened = 1; firstLine(c, st.path[st.i], NODES[st.path[st.i]]); } else older(c);
+  if (st.woke) { note(c, `你睁开眼睛，又回到了${dayCN(R.day)}。上一世你死在${st.woke}，这件事只有你自己知道。`); st.woke = ''; st.flags = st.flags.filter(f => !f.startsWith('靠春秋蝉')); flag(c, `靠春秋蝉重活了${c.lives === 2 ? '两' : cn2(c.lives)}次`); }
   if (c.branch?.id === 'student' && R.day - R.from > 1300 && wOf(c).era) { c.branch = asIn(c, BRANCH.sorcerer.list.find(b => b.id === 'free')); note(c, '这些年里你出了师，自己接活了。'); }
   if (c.branch?.id === 'student' && R.day - R.from > 1300) { c.branch = { id: 'alum', n: '高专术师', t: 7, d: '从高专毕业之后留下来接任务的正式术师。' }; note(c, '这些年里你从高专毕业，留下来当了正式的术师。'); }
   if (!R.big) { if (R.say) { rdSay(c, R.say); R.say = ''; } else if (wOf(c).era) rdSay(c, OLD[wOf(c).era].open); R.ph = 'gone'; return; } R.at = ['@' + R.big]; wOf(c).nudge = wOf(c).aid = ''; rdStep(c, rdRoot(c, R.at[0]));
@@ -220,7 +233,7 @@ function roadNext(c) {
     case 'hold': return stop('往下走', () => { R.ph = 'gone'; st.fight = null; });
     // 古代那辈子过完了，跳到现代
     case 'hop': return hopStep(c, spin, stop);
-    case 'door': { const p = PLOT[R.big], P = [{ id: 'go', go: p.door.go || '过去看看', n: '过去' }, { id: 'no', go: p.door.no || '不去', n: '不去' }].map(dress); return choose(txt(p.door.q, c) || '你去不去？', P, o => { if (o.id === 'go') { R.pre = st.ch.pop().p; st.path.pop(); st.i--; R.t = p.n; st.ph = 'turn'; } else { st.ch[st.ch.length - 1].n = p.n; rdAway(c, p); R.big = ''; R.ph = 'go'; } }); }
+    case 'door': { const p = PLOT[R.big], P = [{ id: 'go', go: p.door.go || '过去看看', n: '过去' }, { id: 'no', go: p.door.no || '不去', n: '不去' }].map(dress); return choose(txt(p.door.q, c) || '你去不去？', P, o => { if (o.id === 'go') { R.pre = st.ch.pop().p; st.path.pop(); st.i--; R.t = p.n; st.ph = 'turn'; rdMark(c); } else { st.ch[st.ch.length - 1].n = p.n; rdAway(c, p); R.big = ''; R.ph = 'go'; } }); }
     case 'deal': return { ...spin('这阵子碰上什么', even12(R.deal.map((id, i) => ({ id, n: EV[id]?.n || DAILY_N[id.slice(1)], k: id === '~tame' || EV[id] && (EV[id].w || 1) > 1.4 ? 2 : 1, t: EV[id] ? [6, 11, 8, 9, 5, 10, 7][i % 7] : id === '~tame' ? 12 : 4 }))), id => dayGo(id), { btn: '碰上什么', chain: 1 }), key: 'deal', chain: 500, ask: '这几天空着，转到什么就去干什么。' };
     case 'pick': { const P = R.deal.map(id => EV[id] ? { id, n: EV[id].n, go: EV[id].go, h: EV[id].h } : { id, n: DAILY_N[id.slice(1)], go: dailyGo(c, id), ...(id === '~shop' ? { h: `手里攒了${W.gold > 10 ? W.gold : CN[W.gold]}份赏钱` } : id === '~tame' ? { h: tameOf(c)?.h, t: 12 } : {}) }).map(dress); return { ...choose('你想干什么？', P, o => dayGo(o.id)), title: '先干什么', btn: '先干什么', head: '这阵子' }; }
     // 接了活，先转一盘碰上什么，再定亲手打还是转过去
@@ -242,7 +255,7 @@ function roadNext(c) {
     case 'done': {
       if (W.pts >= 100 && RD_ANY.rule && !R.q.includes('~rule')) { W.pts -= 100; R.q.push('~rule'); }
       const p = R.at[0]?.[0] === '@' ? PLOT[R.at[0].slice(1)] : null; if (p && !R.oc) { rdLand(c, outOf(p, W, c).id); if (R.ph !== 'next') break; }
-      if (p?.last) { rdEnd(c, p.out.find(o => o.id === R.oc)?.end || {}); return null; } if (p && st.hurt && !R.q.includes('~sleep')) R.q.push('~sleep');
+      if (p?.last) { rdEnd(c, p.out.find(o => o.id === R.oc)?.end || {}); return st.ph === 'cicada' ? storyNext(c) : null; } if (p && st.hurt && !R.q.includes('~sleep')) R.q.push('~sleep');
       if (W.era && R.at[0] === oldDie(c) && !R.hop) { R.hop = 'heir'; R.ph = 'hop'; break; } const T = Math.min(...[mindNext(R.plan, endDay(c))?.on, ...R.cal.map(x => x.on), endDay(c)].filter(x => x >= R.day)); R.day = Math.min(T, R.day + (R.pass || 0) + Math.round((R.extra || 0) * dayPace(c))); R.pass = 0; R.extra = 0; R.hp = 0; R.big = ''; R.ph = 'go'; break;
     }
     default: return null;

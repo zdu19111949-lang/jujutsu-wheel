@@ -5431,7 +5431,8 @@ function nightEcho(c, id) {
 const BRIEF = ['era', 'kind', 'clan', 'art', 'lost', 'trait', 'heaven'];
 // 每走进一个时间节点之前记一份。长的描述不记，读回来的时候再按编号找
 function remember(c) {
-  if (!blessed(c, 'cicada')) return; const st = c.st, k = st.i + 1, at = st.i, { past, log, combos, st: _, ...x } = c, { ch, say, fight, ev, ...s } = st;
+  // 新的剧情另有一套（road.js 的 rdMark），这里的一份会把前面的都再装一遍，越滚越大
+  if (!blessed(c, 'cicada') || c.st.rd) return; const st = c.st, k = st.i + 1, at = st.i, { past, log, combos, st: _, ...x } = c, { ch, say, fight, ev, ...s } = st;
   const j = JSON.parse(JSON.stringify({ ...x, st: { ...s, tags: [...st.tags] } })); for (const f of BRIEF) if (j[f]) j[f] = { id: j[f].id, n: j[f].n, t: j[f].t };
   j.skills = j.skills.map(({ id, n, t, p, free, s }) => ({ id, n, t, p, free, s })); st.i = k; const a = ageText(c); st.i = at;
   c.past = [...(past || []).slice(0, k), { id: st.path[k], a, g: gradeThen(c, k), j }];
@@ -5527,13 +5528,13 @@ function wokeUp(c, n) {
 // 第一次必成，第二次三成五，之后每次少半成，最少一成
 const cicadaOdds = c => c.lives ? Math.max(10, 40 - 5 * c.lives) : 100;
 function cicadaStep(c) {
-  const st = c.st, p = cicadaOdds(c), rest = () => { st.ph = 'over'; st.end = { ...st.died, dead: 1 }; delete c.past; delete st.died; };
+  const st = c.st, p = cicadaOdds(c), rest = () => { st.ph = 'over'; st.end = { ...st.died, dead: 1 }; delete c.past; delete c.back; delete st.died; };
   if (p < 100 && !st.sung) return { key: 'sing', title: '催动春秋蝉', btn: '催动春秋蝉', ms: 1.1, ask: `第${cn2(c.lives + 1)}次催动，有${p}%能成，没成的话故事就到这里。`, list: [{ id: 'ok', n: '成了', t: 12, w: p }, { id: 'no', n: '没成', t: 2, w: 100 - p }], put: o => {
     if (o.id === 'ok') { st.sung = 1; return note(c, '春秋蝉成了，你又能回去一次。', 'up'); }
     rest(); note(c, '春秋蝉这次没成，你没能再睁开眼睛。');
   } };
-  const L = timesOf(c), stop = { id: 'stop', n: '不回去了', go: '不回去了', t: 3, w: 1, h: '这一世就停在这里' };
-  return { key: 'cicada', head: c.lives ? '春秋蝉成了' : '春秋必成', title: '回到什么时候', btn: '挑个时候', ms: .9, ask: '', askPick: '你想回到什么时候？', dense: L.length > 5 ? 1 : 0, list: L, pick: [...L, stop], put: o => o.id === 'stop' ? rest() : goBack(c, o) };
+  const L = c.back ? rdTimes(c) : timesOf(c), stop = { id: 'stop', n: '不回去了', go: '不回去了', t: 3, w: 1, h: '这一世就停在这里' };
+  return { key: 'cicada', head: c.lives ? '春秋蝉成了' : '春秋必成', title: '回到什么时候', btn: '挑个时候', ms: .9, ask: '', askPick: '你想回到什么时候？', dense: L.length > 5 ? 1 : 0, list: L, pick: [...L, stop], put: o => o.id === 'stop' ? rest() : c.back ? rdBack(c, o.k) : goBack(c, o) };
 }
 </script>
 <script>
@@ -8909,9 +8910,9 @@ function turn(c) {
 function finale(c, n, d, t, dead) {
   const st = c.st; note(c, d);
   // 带着春秋蝉的人死了还能回去
-  if (dead && blessed(c, 'cicada') && c.past?.length) { st.died = { n, d, t }; st.ph = 'cicada'; note(c, c.lives ? '你断气的时候，春秋蝉又醒了过来。' : '你断气的时候，春秋蝉醒了过来。第一次催动，必成。', 'up'); return; }
+  if (dead && blessed(c, 'cicada') && (c.past?.length || c.back?.length)) { st.died = { n, d, t }; st.ph = 'cicada'; note(c, c.lives ? '你断气的时候，春秋蝉又醒了过来。' : '你断气的时候，春秋蝉醒了过来。第一次催动，必成。', 'up'); return; }
   for (const x of lmAfter(c)) note(c, x, 'web');
-  st.ph = 'over'; st.end = { n, d, t, dead }; delete c.past;
+  st.ph = 'over'; st.end = { n, d, t, dead }; delete c.past; delete c.back;
 }
 
 function won(c) {
@@ -13519,7 +13520,7 @@ function rdGo(c) {
     const p = PLOT[nx.id]; if (!meets(W, p.need)) { plotMiss(W, p, R.day, c); if (p.miss?.far) rdNews(c, p.miss.far); continue; }
     const near = p.near ? p.near(W, c) : p.open ? 1 : 0; R.big = p.id; R.oc = '';
     if (near === 1 && p.door) { rdPage(c, ''); rdSay(c, p.door.d); R.ph = 'door'; return; }
-    if (near) { R.due = 1; R.t = p.n; st.ph = 'turn'; return; }
+    if (near) { R.due = 1; R.t = p.n; st.ph = 'turn'; rdMark(c); return; }
     rdAway(c, p);
   }
 }
@@ -13555,11 +13556,24 @@ function rdBegin(c, e) { const R = rdOf(c); R.seen[e.id] = 1; R.big = ''; rdPage
 function rdFinal(c) {
   const R = rdOf(c), W = wOf(c), F = Object.values(PLOT).filter(p => p.last && !p.old && meets(W, p.need)).map(p => ({ p, w: p.w?.(W, c) ?? 1 })).sort((a, b) => b.w - a.w), a = F[0]?.p;
   if (!a) return rdEnd(c, { n: '什么都没有来', d: '12 月 24 日的新宿下着雪，路口的大屏幕在放圣诞歌。你在那儿站到半夜，谁都没有来。', t: 9 });
-  R.big = a.id; R.hit = F[1]?.p.hit ? F[1].p.id : ''; R.oc = ''; R.due = 1; R.t = '新宿决战'; c.st.ph = 'turn';
+  R.big = a.id; R.hit = F[1]?.p.hit ? F[1].p.id : ''; R.oc = ''; R.due = 1; R.t = '新宿决战'; c.st.ph = 'turn'; rdMark(c);
+}
+// 带着它的人，每件大事翻牌之前记一份自己的样子，留最近的四份。正文不跟着记，只记到第几页
+function rdMark(c) {
+  if (!blessed(c, 'cicada')) return; const R = rdOf(c), { back, log, combos, ...x } = snap(c), p = x.st.ch.length; x.st.ch = []; x.st.say = [];
+  c.back = [...(back || []), { d: R.day, n: R.t, a: ageText(c), g: c.grade, p, s: saveBox.pack(JSON.stringify(x)) }].slice(-4);
+}
+const rdTimes = c => c.back.map((b, k) => ({ id: 'r' + k, k, n: b.n, go: b.n, t: clamp(b.g, 3, 13), w: 10, h: [dayCN(b.d), b.a, TIER[b.g]].filter(Boolean).join('，') }));
+// 回到那件大事开始之前。那以后写下的几页撕掉，拿到过的成就还在
+function rdBack(c, k) {
+  const b = c.back[k], { log, st, lives } = c, back = c.back.slice(0, k), at = rdOf(c).t || '半路上', x = revive({ ...JSON.parse(saveBox.unpack(b.s)), log });
+  for (const f of Object.keys(c)) delete c[f]; Object.assign(c, x, { back, lives: (lives || 0) + 1 }); Object.assign(c.st, { ch: st.ch.slice(0, b.p), backs: st.backs, did: st.did, won9: st.won9, woke: at }); finish(c);
+  c.st.say = [{ t: `春秋蝉带着你逆着光阴往回走，一路走回了${dayCN(b.d)}。`, k: 'up' }];
 }
 // 翻过牌面以后
 function roadEnter(c) {
   const st = c.st, R = rdOf(c); R.due = 0; rdPage(c, R.t); if (R.pre) { st.ch[st.ch.length - 1].p.push(...R.pre); R.pre = null; } if (!R.big) st.ch[st.ch.length - 1].n = '开头'; st.fresh = 1; st.ph = 'road'; if (!R.opened) { R.opened = 1; firstLine(c, st.path[st.i], NODES[st.path[st.i]]); } else older(c);
+  if (st.woke) { note(c, `你睁开眼睛，又回到了${dayCN(R.day)}。上一世你死在${st.woke}，这件事只有你自己知道。`); st.woke = ''; st.flags = st.flags.filter(f => !f.startsWith('靠春秋蝉')); flag(c, `靠春秋蝉重活了${c.lives === 2 ? '两' : cn2(c.lives)}次`); }
   if (c.branch?.id === 'student' && R.day - R.from > 1300 && wOf(c).era) { c.branch = asIn(c, BRANCH.sorcerer.list.find(b => b.id === 'free')); note(c, '这些年里你出了师，自己接活了。'); }
   if (c.branch?.id === 'student' && R.day - R.from > 1300) { c.branch = { id: 'alum', n: '高专术师', t: 7, d: '从高专毕业之后留下来接任务的正式术师。' }; note(c, '这些年里你从高专毕业，留下来当了正式的术师。'); }
   if (!R.big) { if (R.say) { rdSay(c, R.say); R.say = ''; } else if (wOf(c).era) rdSay(c, OLD[wOf(c).era].open); R.ph = 'gone'; return; } R.at = ['@' + R.big]; wOf(c).nudge = wOf(c).aid = ''; rdStep(c, rdRoot(c, R.at[0]));
@@ -13584,7 +13598,7 @@ function roadNext(c) {
     case 'hold': return stop('往下走', () => { R.ph = 'gone'; st.fight = null; });
     // 古代那辈子过完了，跳到现代
     case 'hop': return hopStep(c, spin, stop);
-    case 'door': { const p = PLOT[R.big], P = [{ id: 'go', go: p.door.go || '过去看看', n: '过去' }, { id: 'no', go: p.door.no || '不去', n: '不去' }].map(dress); return choose(txt(p.door.q, c) || '你去不去？', P, o => { if (o.id === 'go') { R.pre = st.ch.pop().p; st.path.pop(); st.i--; R.t = p.n; st.ph = 'turn'; } else { st.ch[st.ch.length - 1].n = p.n; rdAway(c, p); R.big = ''; R.ph = 'go'; } }); }
+    case 'door': { const p = PLOT[R.big], P = [{ id: 'go', go: p.door.go || '过去看看', n: '过去' }, { id: 'no', go: p.door.no || '不去', n: '不去' }].map(dress); return choose(txt(p.door.q, c) || '你去不去？', P, o => { if (o.id === 'go') { R.pre = st.ch.pop().p; st.path.pop(); st.i--; R.t = p.n; st.ph = 'turn'; rdMark(c); } else { st.ch[st.ch.length - 1].n = p.n; rdAway(c, p); R.big = ''; R.ph = 'go'; } }); }
     case 'deal': return { ...spin('这阵子碰上什么', even12(R.deal.map((id, i) => ({ id, n: EV[id]?.n || DAILY_N[id.slice(1)], k: id === '~tame' || EV[id] && (EV[id].w || 1) > 1.4 ? 2 : 1, t: EV[id] ? [6, 11, 8, 9, 5, 10, 7][i % 7] : id === '~tame' ? 12 : 4 }))), id => dayGo(id), { btn: '碰上什么', chain: 1 }), key: 'deal', chain: 500, ask: '这几天空着，转到什么就去干什么。' };
     case 'pick': { const P = R.deal.map(id => EV[id] ? { id, n: EV[id].n, go: EV[id].go, h: EV[id].h } : { id, n: DAILY_N[id.slice(1)], go: dailyGo(c, id), ...(id === '~shop' ? { h: `手里攒了${W.gold > 10 ? W.gold : CN[W.gold]}份赏钱` } : id === '~tame' ? { h: tameOf(c)?.h, t: 12 } : {}) }).map(dress); return { ...choose('你想干什么？', P, o => dayGo(o.id)), title: '先干什么', btn: '先干什么', head: '这阵子' }; }
     // 接了活，先转一盘碰上什么，再定亲手打还是转过去
@@ -13606,7 +13620,7 @@ function roadNext(c) {
     case 'done': {
       if (W.pts >= 100 && RD_ANY.rule && !R.q.includes('~rule')) { W.pts -= 100; R.q.push('~rule'); }
       const p = R.at[0]?.[0] === '@' ? PLOT[R.at[0].slice(1)] : null; if (p && !R.oc) { rdLand(c, outOf(p, W, c).id); if (R.ph !== 'next') break; }
-      if (p?.last) { rdEnd(c, p.out.find(o => o.id === R.oc)?.end || {}); return null; } if (p && st.hurt && !R.q.includes('~sleep')) R.q.push('~sleep');
+      if (p?.last) { rdEnd(c, p.out.find(o => o.id === R.oc)?.end || {}); return st.ph === 'cicada' ? storyNext(c) : null; } if (p && st.hurt && !R.q.includes('~sleep')) R.q.push('~sleep');
       if (W.era && R.at[0] === oldDie(c) && !R.hop) { R.hop = 'heir'; R.ph = 'hop'; break; } const T = Math.min(...[mindNext(R.plan, endDay(c))?.on, ...R.cal.map(x => x.on), endDay(c)].filter(x => x >= R.day)); R.day = Math.min(T, R.day + (R.pass || 0) + Math.round((R.extra || 0) * dayPace(c))); R.pass = 0; R.extra = 0; R.hp = 0; R.big = ''; R.ph = 'go'; break;
     }
     default: return null;

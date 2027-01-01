@@ -634,9 +634,9 @@ function turn(c) {
 function finale(c, n, d, t, dead) {
   const st = c.st; note(c, d);
   // 带着春秋蝉的人死了还能回去
-  if (dead && blessed(c, 'cicada') && c.past?.length) { st.died = { n, d, t }; st.ph = 'cicada'; note(c, c.lives ? '你断气的时候，春秋蝉又醒了过来。' : '你断气的时候，春秋蝉醒了过来。第一次催动，必成。', 'up'); return; }
+  if (dead && blessed(c, 'cicada') && (c.past?.length || c.back?.length)) { st.died = { n, d, t }; st.ph = 'cicada'; note(c, c.lives ? '你断气的时候，春秋蝉又醒了过来。' : '你断气的时候，春秋蝉醒了过来。第一次催动，必成。', 'up'); return; }
   for (const x of lmAfter(c)) note(c, x, 'web');
-  st.ph = 'over'; st.end = { n, d, t, dead }; delete c.past;
+  st.ph = 'over'; st.end = { n, d, t, dead }; delete c.past; delete c.back;
 }
 
 function won(c) {
