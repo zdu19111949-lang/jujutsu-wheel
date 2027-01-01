@@ -252,8 +252,9 @@ function setHares(q,n){
 }
 const hareCount=q=>q.hp>0?(q.hares??2**(q.copy||0)):0;
 const hareLoss=(q,area)=>area?hareCount(q):Math.min(1,hareCount(q));
-// 式神经不起强手一两下，靠的是种类和配合，不是拿来堆血的。hp 是血打几折，魔虚罗另算；two 是咒操没到超特能同时站几只，到了多一只，开着嵌合暗翳庭不限
-const SHIKI_KIT = { hp: .3, mako: .45, two: 2 };
+// 式神经不起强手一两下，靠的是种类和配合，不是拿来堆血的。hp 是血打几折，魔虚罗另算
+// 叫几只不限，伏黑惠一级就能同时站四只。拦着你的是咒力：free 只以内照常，每多一只，养着的全都多花 more
+const SHIKI_KIT = { hp: .3, mako: .45, free: 2, more: .5 };
 const shikiUp = (c, q) => {
   if(q.id==='k_hare')return setHares(q,1);
   const k = 1 + .025 * shikiStats(c);
@@ -282,20 +283,17 @@ const has = (p, id) => p.id === id || !!p.mix?.includes(id);
 // 开局天赋一心多用再多放一个
 const castsFor = c => c.art ? castsOf(c.stats.ctl || 0) + (blessed(c, 'multi') ? 1 : 0) : 0;
 const castsOf = t => t >= 14 ? 3 : t >= 12 ? 2 : t >= 10 ? 1 : 0, TIE = .6;
-// 场上的式神按头算：黑白玉犬一起算一只，肚子里放出来的咒灵另有自己的数
+// 场上的式神按头算：黑白玉犬一起算一只，肚子里放出来的咒灵另算
 const packHeads = f => { const G = new Map(); for (const i of packOf(f)) { const p = f.pals[i]; if (p.jar) continue; const k = p.dog ? 'dog' + p.pair : i; G.has(k) ? G.get(k).push(i) : G.set(k, [i]); } return [...G.values()]; };
-const packTop = (K, f) => inDen(f, 'shadow') ? 99 : SHIKI_KIT.two + (K.ctl >= 12 ? 1 : 0);
-// 分类那一排写的数：站着几只，最多几只
-const packSeats = (c, f) => { const n = packHeads(f).length, top = packTop({ ctl: c.stats.ctl || 0 }, f); return ' ' + n + (top > 9 ? '' : '/' + top); };
-// 站不下了，血剩得最少的那只先回影子里，还能再叫。一样多就先换早来的，魔虚罗排在最后
-const packLeft = (f, g) => sum(g.map(i => f.pals[i].hp)) / sum(g.map(i => f.pals[i].hpM));
-const packNext = f => packHeads(f).sort((a, b) => (f.pals[a[0]].id === 'mahoraga') - (f.pals[b[0]].id === 'mahoraga') || packLeft(f, a) - packLeft(f, b))[0];
-const packName = (f, g) => SK[f.pals[g[0]].id].n;
-function packTrim(K, f, room, x, e) {
-  const gone = [];
-  while (packHeads(f).length > room) { const g = packNext(f); gone.push(packName(f, g)); for (const i of g) { f.pals[i].off = 1; f.q = f.q.filter(t => t !== 'p' + i); } }
-  if (!gone.length) return;
-  const t = listOf(gone) + '先回了影子里'; if (e?.d) e.d = e.d.replace(/[。！]$/, '') + '，' + t; else x?.push(t);
+const packSeats = f => { const n = packHeads(f).length; return n ? ' ' + n : ''; };
+// 领域散了，同一种只留血最多的那一只，多叫出来的跟着影子一起散
+function packThin(f, x) {
+  const left = g => sum(g.map(i => f.pals[i].hp)) / sum(g.map(i => f.pals[i].hpM)), seen = new Set(), gone = new Set();
+  for (const g of packHeads(f).sort((a, b) => left(b) - left(a))) {
+    const id = f.pals[g[0]].id; if (!seen.has(id)) { seen.add(id); continue; }
+    gone.add(SK[id].n); for (const i of g) { f.pals[i].hp = 0; f.pals[i].off = 1; f.q = f.q.filter(t => t !== 'p' + i); }
+  }
+  if (gone.size) x.push('多叫出来的' + listOf([...gone]) + '跟着领域一起散了');
 }
 const shadowRent={k_dog:1,k_hare:1,k_toad:2,k_nue:3,k_orochi:3,k_well:3,k_ox:5,k_elephant:7,k_deer:8,k_tiger:6,mahoraga:15};
 function shadowFee(K,p){
@@ -303,13 +301,19 @@ function shadowFee(K,p){
   const weight=p.hun?4:p.mix?.length&&p.id!=='k_well'?sum(p.mix.map(id=>shadowRent[id]||1)):shadowRent[p.id]||1;
   return Math.max(1,Math.round(weight*K.shadowRate));
 }
-const shadowBill=(K,f)=>inDen(f,'shadow')?0:sum(packOf(f).map(i=>shadowFee(K,f.pals[i])));
+// 站得越多越费。skip 是假如把这一种收回去，more 是假如再叫一种
+const packTax=n=>1+SHIKI_KIT.more*Math.max(0,n-SHIKI_KIT.free);
+const shadowBill=(K,f,skip,more=0)=>{
+  if(inDen(f,'shadow'))return 0;
+  const G=packHeads(f).filter(g=>f.pals[g[0]].id!==skip);
+  return Math.round((sum(G.flat().map(i=>shadowFee(K,f.pals[i])))+more)*packTax(G.length+(more?1:0)));
+};
 function settleShadows(K,f,out){
   const bill=shadowBill(K,f);
   f.chooseRecall=bill>f.ce;
   if(f.chooseRecall){out.push('养着它们要'+bill+'咒力，不够了，挑一只收回去');return;}
   f.ce-=bill;
-  if(bill)out.push('养着式神花了'+bill+'咒力');
+  if(bill)out.push('养着'+two(packHeads(f).length)+'只式神花了'+bill+'咒力');
 }
 // 无下限要靠精细的操控撑着，咒操高了比别的招省得更多。咒操比对手高，挨打轻；咒效比对手高，出手重
 const steady = t => Math.min(1, waste(t) / waste(9)), focusOf = (a, b) => a ? clamp(a - b, 0, 8) * .025 : 0;
@@ -1336,19 +1340,18 @@ function act(K, f, id, log, fall) {
     if(log)log.push({...e,s:mark(f)});return;
   }
   if (o.returnIndex !== undefined) {
-    const i = o.returnIndex; packTrim(K, f, packTop(K, f) - 1, x, e);
+    const i = o.returnIndex;
     f.pals[i].off = 0;deployPet(f,i,K.spawn[0]);
     if (log) log.push({ ...e, join:i, s:mark(f) });
     f.q.unshift('p'+i); return;
   }
   if (o.mix) {
-    const q = K.fuse(o.mix); f.fused = [...(f.fused || []), ...o.mix]; for (const p of f.pals) if (o.mix.includes(p.id)) p.off = 2; packTrim(K, f, packTop(K, f) - 1, x, e);
+    const q = K.fuse(o.mix); f.fused = [...(f.fused || []), ...o.mix]; for (const p of f.pals) if (o.mix.includes(p.id)) p.off = 2;
     const i = f.pals.push(q) - 1; x.push(`${listOf(o.mix.map(m => SK[m].n))}的影子叠在一起，这一场没法再单独叫它们`);
     deployPet(f,i,K.spawn[0]);if (log) log.push({ ...e, join: i, s: mark(f) }); f.q.unshift('p' + i); return;
   }
   if (o.join) {
     // 场上站满了再叫，就把血少的那只换下来，换下来的还能再叫。有人在场的时候给他们留位置
-    if (SK[o.join] && !o.jar) packTrim(K, f, packTop(K, f) - 1, x, e);
     const hun = o.join === 'k_dog' && (K.hun || f.hun), dog = o.join === 'k_dog' && !hun, back = f.pals.map((p, i) => i).filter(i => f.pals[i].id === o.join && f.pals[i].hp > 0 && f.pals[i].off);
     let ids = dog ? back : back.slice(0, 1);
     if (ids.length) for (const i of ids) f.pals[i].off = 0;
@@ -2140,8 +2143,7 @@ function bell(K, f, log) {
   if (f.rika > 0) { const i = foesUp(f)[0]; if (i !== undefined) out.push(`怨灵一爪拍在${f.foes[i].nm}身上，掉了${hurtFoe(f.foes[i], K.rika)}血`); f.rika--; }
   if (f.king > 0) f.king--;
   if (K.ceGen) f.ce = Math.min(f.ceM, f.ce + Math.round(f.ceM * K.ceGen));
-  // 领域散了，多出来的站不住
-  if(!inDen(f,'shadow'))packTrim(K,f,packTop(K,f),out);
+  if(!inDen(f,'shadow'))packThin(f,out);
   if(!freeShadows&&packOf(f).length)settleShadows(K,f,out);
   if (K.hpGen && f.hp > 0) f.hp = Math.min(f.hpM, f.hp + Math.round(f.hpM * K.hpGen));
   f.evade = f.counter = 0; if (f.fly) f.fly--;
@@ -2372,7 +2374,7 @@ function ritualAttack(K,f){
 }
 function advise(K, f) {
   if(f.chooseRecall)return K.mine.filter(o=>o.recall).sort((a,b)=>{
-    const value=o=>sum(packOf(f).filter(i=>f.pals[i].id===o.recall).map(i=>f.pals[i].hp/f.pals[i].hpM/shadowFee(K,f.pals[i])));
+    const value=o=>sum(packOf(f).filter(i=>f.pals[i].id===o.recall).map(i=>f.pals[i].hp/f.pals[i].hpM))/Math.max(1,shadowBill(K,f)-shadowBill(K,f,o.recall));
     return value(a)-value(b);
   })[0].id;
   if(f.qi&&qiOf(f).foe)return qiBest(K,f);
@@ -2446,7 +2448,9 @@ function advise(K, f) {
           const value=Math.max(0,...K.pal(p).map(m=>m.base*adapted(t,petKey(p,m))));
           fresh=value ? Math.min(.32,value*3/t.hpM)*(inPack(f,p.id) ? .15 : 1) : -.32;
         }
-      } return w ? w * 50 + h.hp / h.hpM - h.r * .2 - shareOf(h.foes) * 5 : rank1(K, h) + fresh + (isLate(o) ? (isMeteor(o)||pinnedHere(g,aimAt(g))?.8:.45)*power1(K,g,o)/aimAt(g).hpM:0) - (dangerCost(f,h.cell)>=9&&h.r===f.r&&!submerged(h) ? .38:0); }, d = o.dom ? openBy(g) : -1, odds = d >= 0 && clashOdds(K.domS + o.inv, K.foes[d].domS), s = odds ? sum(Object.keys(odds).map(r => { const h = cloneF(g); h.fate = r; return odds[r] * see(h); })) : see(g); if (s > top) { top = s; id = via || o.id + (A.length > 1 ? '@' + i : ''); }
+      }
+      const broke = o.join && SK[o.join] && !w && h.r === f.r && shadowBill(K, h) > h.ce ? .5 : 0;
+      return w ? w * 50 + h.hp / h.hpM - h.r * .2 - shareOf(h.foes) * 5 : rank1(K, h) + fresh - broke + (isLate(o) ? (isMeteor(o)||pinnedHere(g,aimAt(g))?.8:.45)*power1(K,g,o)/aimAt(g).hpM:0) - (dangerCost(f,h.cell)>=9&&h.r===f.r&&!submerged(h) ? .38:0); }, d = o.dom ? openBy(g) : -1, odds = d >= 0 && clashOdds(K.domS + o.inv, K.foes[d].domS), s = odds ? sum(Object.keys(odds).map(r => { const h = cloneF(g); h.fate = r; return odds[r] * see(h); })) : see(g); if (s > top) { top = s; id = via || o.id + (A.length > 1 ? '@' + i : ''); }
   }
   return id;
 }
@@ -2517,8 +2521,12 @@ function menu(c, K, f) {
     if (o.fire) mind.push(inDen(f, 'shrine') ? '领域里的人都算调理好了' : '要先用解和捌都砍中他，用完得重新来过'); if (o.slit && K.fire) mind.push(u.slit === 3 ? '已经调理好了，可以开了' : `调理还差${['解和捌', '捌', '解'][u.slit || 0]}`);
     if (o.n0==='苍') mind.push('用咏唱或者完整仪式放，就是苍·最大输出，拽得动一大片人，还让他们晚一步出手'); if (o.ar==='infinity' && o.n0==='虚式·茈') mind.push('先放过苍和赫，再放茈会更重。不先放也能用');
     if (['k_hare','k_dog'].includes(o.join) && adapted(aimAt(f),o.join==='k_hare'?'k:打击':'k:斩击')<.2) mind.push('他已经适应了这一类招，再叫出来也伤不了他多少');
-    if (SK[o.join] && !o.jar && !den) { const top = packTop(K, f), now = packHeads(f); mind.push(now.length >= top ? `场上只站得住${two(top)}只，再叫就把${packName(f, packNext(f))}换回影子里，想留着它就先把别的收回去` : `场上最多同时站${two(top)}只` + (now.length ? `，现在${two(now.length)}只` : '')); }
-    if (SK[o.join]) mind.push((den ? '领域开着，想站几只站几只，在场的、被打散的都能再叫一只' : o.join === 'k_well' ? '被打散了也能再叫' : '被打散了这一场就叫不出来'), '点它的头像能替它挑招，也能让它自己打，都不用再花咒力', den ? '领域开着，不用花咒力养它' : `每一轮要花${shadowFee(K,{id:o.join,hun:o.join==='k_dog'&&(K.hun||f.hun)})*summonCount(K,f,o)}咒力养着它`);
+    if (SK[o.join] && !o.jar && !den) {
+      const n = packHeads(f).length, fee = shadowFee(K, { id: o.join, hun: o.join === 'k_dog' && (K.hun || f.hun) }) * summonCount(K, f, o), bill = shadowBill(K, f, '', fee);
+      mind.push(n ? `加上它一共${two(n + 1)}只，每一轮要花${bill}咒力养着` + (n >= SHIKI_KIT.free ? '，站得越多越费' : '') : `每一轮要花${bill}咒力养着它`);
+      if (f.ce - cost < bill) mind.push('叫完剩的咒力不够养，这一轮结束要挑一只收回去');
+    }
+    if (SK[o.join]) mind.push((den ? '领域开着，在场的、被打散的都能再叫一只' : o.join === 'k_well' ? '被打散了也能再叫' : '被打散了这一场就叫不出来'), '点它的头像能替它挑招，也能让它自己打，都不用再花咒力', den ? '领域开着，不用花咒力养它' : '');
     if (o.recall) mind.push('一轮能收回来一种，再叫出来还得花咒力和行动点');
     if (o.arm) mind.push(`用的是${o.arm}`); if (o.quirk) mind.push(o.frail ? `每用一次有${breakOf(o.frail)}会破损` : '不会破损');
     const q = o.blood && K.blood ? purse(K, f, o.blood) : null; if (q) mind.push([q.bag && `用掉${two(q.bag)}袋血`, q.make && `花${q.make * K.makeCost}咒力造血`, q.life && `流掉自己${P(DROP * q.life)}的血`].filter(Boolean).join('，'));

@@ -520,17 +520,27 @@ test('托管通过正规指令放脱兔引开它、自己退开，再直撞收�
  }
  assert(lure);assert(charged);assert(back);
 });
-test('场上只站得住两只，再叫就把血少的换回影子里，开着领域不限，散了又只剩两只',()=>{
- const {c,f}=ritualLayout(10);c.stats.ctl=11;const K=kit(c);
- f.pals=['k_hare','k_toad'].map((id,i)=>({...K.recruit(id),cell:i}));f.pals[1].hp=Math.round(f.pals[1].hpM/2);
- f.ce=f.ceM;f.ap=6;assert.equal(packTop(K,f),2);assert(menu(c,K,f).find(o=>o.id==='w3').tips[2].includes('换回影子里'));
- doMove(c,'w3');assert.equal(packHeads(f).length,2);assert.equal(f.pals[1].off,1);
- const again=kit(c).mine.find(o=>o.join==='k_toad');assert.notEqual(block(kit(c),f,again),'被打散了');
- const two=kit(c);f.dom=2;f.den='shadow';assert.equal(packTop(two,f),99);
- for(const id of ['k_nue','k_ox','k_tiger'])f.pals.push({...two.recruit(id),cell:20+f.pals.length});
- assert.equal(packHeads(f).length,5);const bill=shadowBill(two,f);assert.equal(bill,0);
- f.dom=1;f.ce=f.ceM;bell(two,f,[]);assert.equal(f.dom,0);assert.equal(packHeads(f).length,2);
- const pair=two.recruit('k_dog');f.pals=[{...pair,dog:'w',pair:1,cell:3},{...pair,dog:'b',pair:1,cell:4}];assert.equal(packHeads(f).length,1);
+test('同时叫几只不限，站得越多越费，一级的咒力养得起四只；领域开着不花，散了同一种只留一只',()=>{
+ const {c,f}=ritualLayout(10),K=kit(c),put=ids=>f.pals=ids.map((id,i)=>({...K.recruit(id),cell:i})),fee=ids=>ids.reduce((n,id)=>n+shadowFee(K,{id}),0);
+ put(['k_toad','k_nue']);assert.equal(shadowBill(K,f),fee(['k_toad','k_nue']));
+ put(['k_toad','k_nue','k_orochi','k_ox']);assert.equal(packHeads(f).length,4);assert.equal(shadowBill(K,f),fee(['k_toad','k_nue','k_orochi','k_ox'])*2);
+ assert.equal(shadowBill(K,f,'k_ox'),Math.round(fee(['k_toad','k_nue','k_orochi'])*1.5));
+ put(['k_toad','k_nue','k_ox']);f.ce=f.ceM;f.ap=6;f.cell=13;
+ const tip=menu(c,K,f).find(o=>o.id==='w3').tips[2];assert(tip.includes('一共四只'));assert(tip.includes('站得越多越费'));assert(!tip.includes('不够养'));
+ doMove(c,'w3');assert.equal(packHeads(f).length,4);assert(f.pals.every(p=>!p.off));
+ f.ce=1;settleShadows(K,f,[]);assert(f.chooseRecall);f.chooseRecall=false;
+ const one=ritualLayout(7),k=kit(one.c),four=['k_dog','k_dog','k_nue','k_toad','k_orochi'];
+ one.f.pals=four.map((id,i)=>({...k.recruit(id),cell:i,...(i<2?{dog:'wb'[i],pair:1}:{})}));assert.equal(packHeads(one.f).length,4);
+ const call=['k_dog','k_nue','k_toad','k_orochi'].reduce((n,id)=>n+k.mine.find(o=>o.join===id).cost,0);
+ assert(one.f.ceM-call>shadowBill(k,one.f)*2,'一级叫齐四只还能撑两轮以上');
+ f.dom=2;f.den='shadow';f.ce=f.ceM;put(['k_nue','k_nue','k_ox','k_ox','k_toad']);f.pals[0].hp=1;assert.equal(shadowBill(K,f),0);
+ f.dom=1;const out=[];bell(K,f,out);assert.equal(f.dom,0);assert.equal(packHeads(f).length,3);assert.equal(f.pals[0].hp,0);assert(f.pals[1].hp>0);
+});
+test('脱兔复制不额外计费，领域最后一轮免费',()=>{
+ const {c,f}=ritualLayout(10),K=kit(c);
+ f.pals=['k_hare','k_ox'].map((id,i)=>({...K.recruit(id),cell:i}));
+ const bill=shadowBill(K,f);assert(bill>0);setHares(f.pals[0],32);assert.equal(shadowBill(K,f),bill);
+ f.ce=f.ceM;f.dom=1;f.den='shadow';assert.equal(shadowBill(K,f),0);bell(K,f,[]);assert.equal(f.ce,f.ceM);
 });
 test('电麻和定住只管一轮，扣完就恢复',()=>{
  const {K,f,u}=duel('sukuna'),foe=()=>f.q.filter(s=>s.startsWith('f0')).length,me=()=>f.q.filter(s=>s==='me').length;
