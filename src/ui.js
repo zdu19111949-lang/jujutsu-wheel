@@ -314,7 +314,7 @@ function offer() {
   const st = now.step, box = $('pick');
   if (st.key === 'act') return arms();
   const was = arena; set('pick'); panel(); if (was && !arena) paint(now.c); fall(); chained = false; $('cast').className = ''; $('hub').style.color = '';
-  $('ask').textContent = '你来选'; word(st.head || (S.on ? here(now.c).n || (now.c.st.rd ? st.title : '') : st.title), 8); if (S.on && now.c.st.rd && st.key === 'ev') { $('ask').textContent = here(now.c).date || '开局'; say([...now.c.st.say, { t: st.askPick, k: 'asking' }]); } else say([{ t: st.askPick }]); $('go').textContent = '交给转盘'; if (st.must) $('go').style.visibility = 'hidden';
+  $('ask').textContent = '你来选'; word(st.head || (S.on ? here(now.c).n || (now.c.st.rd ? st.title : '') : st.title), 8); if (S.on && now.c.st.rd && st.key === 'ev') { $('ask').textContent = here(now.c).date || '开局'; say([...now.c.st.say, { t: st.askPick, k: 'asking' }]); } else say([{ t: st.askPick }]); $('go').textContent = S.on && now.c.st.rd && st.key === 'ev' ? '让他自己决定' : '交给转盘'; if (st.must) $('go').style.visibility = 'hidden';
   if (st.key === 'order') return queue();
   box.className = st.dense ? 'dense' : '';
   const c = now.c, em = t => `<em class="em" style="color:${INK[t]}">${TIER[t]}</em>`;

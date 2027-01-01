@@ -53,10 +53,12 @@ ln-rika.js 2
 ln-nobu.js 2
 ln-folk.js 2
 ln-king.js 2
+ln-shibuya.js 2
 ln-ken.js 2
 ln-loot.js 2
 ln-fights.js 2
 ln-old.js 2
+ln-eye.js 2
 ln-spar.js 2
 ln-cull.js 2
 ln-nara.js 2

@@ -7,7 +7,7 @@ const KNACK = {}, knacks = (x, names) => { for (const n of names.split(' ')) KNA
 // 同一招按六维分四档：准一级以下、准一级起、弱特起、超特起。STAGES 里一条是 [看哪一维, 四档各是多少, 写出来怎么说]，对手也用他自己的六维
 const STEPS = [6, 9, 12], stepOf = v => STEPS.filter(s => (v || 0) >= s).length, WHICH = { body: '体质', fight: '体术', out: '咒强', cap: '咒总量', ctl: '咒操', eff: '咒效' };
 const foeStats = id => { const v = FOE[id]?.v; return v ? { body: v[0], out: v[1], ctl: v[2], cap: v[3], eff: v[4], fight: v[5] } : null; }, evenStats = n => ({ body: n, out: n, ctl: n, cap: n, eff: n, fight: n });
-const two = n => CN[n].replace('二', '两'), SIZES = ['foot', 'plus', 'wide', 'huge'], SIZE = { foot: '一格', plus: '十字五格', wide: '三乘三', huge: '五乘五', line: '你到他一条线', band: '你到他一条线，三格宽', sweep: '从你面前到场边，三格宽' };
+const two = n => (CN[n] ?? String(n)).replace('二', '两'), SIZES = ['foot', 'plus', 'wide', 'huge'], SIZE = { foot: '一格', plus: '十字五格', wide: '三乘三', huge: '五乘五', line: '你到他一条线', band: '你到他一条线，三格宽', sweep: '从你面前到场边，三格宽' };
 const base = b => Array.isArray(b) ? b[1] : b, scale = (b, m) => m.map(q => Math.round(b * q * 1000) / 1000), MILD = [.8, 1, 1.2, 1.5], STEEP = [.7, 1, 1.35, 1.8];
 const STAGES = {
   turf: [['out', b => [0, 1, 2, 3].map(t => b[1] === 'line' ? ['line', 'line', 'band', 'sweep'][t] : SIZES[clamp(SIZES.indexOf(b[1]) - 1 + t, 0, 3)]), x => `铺${SIZE[x]}`], ['cap', b => [0, 0, 1, 2].map(n => TURF[b[0]].r + n), x => `留${two(x)}轮`]],

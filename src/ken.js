@@ -24,7 +24,7 @@ const KEN = {
   swap: { n: '换掉你身边的人', at: 1, c: 2, ok: V => V.near > .2 && V.box >= .4 && !V.spy, p: (V, H) => .35 + .45 * H.prot * V.near - .3 * H.care - .15 * V.on, yes: V => { V.spy = 1; V.unc = 0; V.on *= .6; kenUp(V, kenLow(V), .04 + .16 * V.item, 1); V.item = 0; }, no: V => { kenUp(V, 'box', -.6); kenUp(V, 'seen', .2); kenUp(V, 'on', .6, 1); } },
   wait: { n: '养着你，等你死了收尸', at: 1, c: .5, ok: V => V.val > .4 && !V.fat, p: (V, H) => .8 - .25 * H.care - .35 * V.on, yes: V => { V.fat = 1; }, no: V => { kenUp(V, 'box', -.6); V.on = 1; } },
   frame: { n: '借别人的手除掉你', at: 1, c: 1.5, ok: V => V.fame > .3 && V.hand >= .5, p: V => .45 + .25 * V.fame - .2 * V.home, yes: V => { V.near *= .2; V.home = 0; V.fame = 0; V.on *= .5; kenUp(V, 'pow', -1, 20); }, no: V => { kenUp(V, 'hand', -1); kenUp(V, 'seen', .2); } },
-  sign: { n: '递上那张纸', at: 1, c: .5, ok: V => V.wish > .3 && V.near < .3 && V.pow > 6.5 && V.y < 1950, p: (V, H) => .45 + .3 * V.wish - .2 * H.care - .1 * V.on, yes: V => { V.live = 0; kenUp(V, 'list', .6 + V.val); }, no: V => { kenUp(V, 'fun', .05, 1); } },
+  sign: { n: '递上那张纸', at: 1, c: .5, ok: V => V.y < 1950 && !V.list, p: (V, H) => .45 + .3 * V.wish - .2 * H.care - .1 * V.on, yes: V => { V.live = 0; kenUp(V, 'list', .6 + V.val); }, no: V => { kenUp(V, 'fun', .05, 1); } },
   bait: { n: '放个假的自己给你查', at: 1, c: 1, ok: (V, H) => V.on > .3 && H.cur > .4 && V.hand >= .5, p: (V, H) => .3 + .5 * H.cur - .35 * H.care, yes: V => { V.hurt = 1; V.on *= .5; kenUp(V, 'pow', -.8, 20); }, no: V => { kenUp(V, 'seen', .15); } },
   probe: { n: '找个东西试试你', at: 1, c: .5, ok: V => V.unc > .25, p: () => .8, yes: V => { V.unc = 0; }, no: V => { kenUp(V, 'on', .2, 1); } },
   hide: { n: '躲着你', c: 0, ok: V => V.on > .4 || kenThreat(V) > .6, p: () => .85, yes: V => { kenUp(V, 'seen', -.25); kenUp(V, 'on', -.2, 1); kenUp(V, kenLow(V), -.01, 1); }, no: V => { kenUp(V, 'seen', .3); } },
@@ -75,10 +75,20 @@ const kenNew = (old, hard) => ({ r: 0, f: .2, h: { ...KEN0 }, p: Object.fromEntr
 const kenH = K => Object.fromEntries(Object.entries(K.p).map(([k, [a, b]]) => [k, a / (a + b)]));
 function kenHabit(K, tags) { for (const [k, v] of Object.entries(tags)) if (K.p[k]) K.p[k][v > 0 ? 0 : 1] += Math.abs(v); }
 // 有事传到他耳朵里。背着人干的不要调。lie 是你故意漏给他的假话，他照样当真
-function kenHear(K, o) { for (const [k, v] of Object.entries(o)) if (k in KEN0) K.h[k] = typeof v === 'string' ? clamp(K.h[k] + +v, 0, 20) : v; if (o.pow !== undefined && o.unc === undefined) K.h.unc = Math.min(K.h.unc, .2); }
+const KEN_MAX = { y: 2030, me: 20, pow: 20, hand: 9, seen: 9, list: 9, blk: 9, box: 9 };
+function kenHear(K, o) { for (const [k, v] of Object.entries(o)) if (k in KEN0) K.h[k] = clamp(typeof v === 'string' ? K.h[k] + +v : v, 0, KEN_MAX[k] ?? 1); if (o.pow !== undefined && o.unc === undefined) K.h.unc = Math.min(K.h.unc, .2); }
 // 你看见变了样的盘，还照转，还是换了件事做。看得懂的人，他往后拿假苗头骗
 function kenRead(K, m, got) { const [a, b] = K.rd[m] || [0, 0]; K.rd[m] = got ? [a + 1, b] : [a, b + 1]; }
 const kenSharp = (K, m) => { const [a, b] = K.rd[m] || [0, 0]; return (a + .5) / (a + b + 2); };
+
+/* ---------- 世上真出了什么事，他手里就真有什么 ---------- */
+// 三样东西凑到几成，照世界算：天元没换成身子，那副会收咒灵的身子穿在他身上，真人和死灭回游。玩家搅黄了哪一样，哪一样就少
+// 五条悟挡不挡路，宿傩吃回去几根手指，也照世界算。半路截杀那一回他以为你死了，你的名气又涨起来，他就晓得自己弄错了，往后更小心
+function kenSync(K, W, c) {
+  const h = K.h; h.a = W.era ? h.a : ['odd', 'ken'].includes(W.tengen) ? 1 : W.tengen === 'due' ? .4 : 0; h.b = W.era ? h.b : W.tengen === 'ken' || W.body_ken === 'geto' ? 1 : ['left', 'ken'].includes(W.body_geto) ? .5 : .2; h.c = W.era ? h.c : clamp((W.mahito === 'ken' ? .5 : W.mahito === 'live' && W.gang === 'ken' ? .3 : 0) + (W.cull === 'on' ? .5 : 0) + (W.merge ? 1 : 0), 0, 1);
+  if (!W.era) { h.gj = W.gojo === 'live' ? .6 : 0; h.su = clamp((W.inside || 0) / 20, 0, 1); } if (W.clan) { h.val = Math.max(h.val, .6); h.home = 1; } if (W.signed) h.list = Math.max(h.list, 1);
+  if (!h.live && !W.signed && K.gone !== undefined && W.fame > K.gone) { h.live = 1; h.unc = .6; h.on = Math.max(h.on, .2); K.again = 1; K.r = 1; delete K.gone; K.t.cut = -1; }
+}
 
 /* ---------- 一章掷一回 ---------- */
 // 出过手的下一章不掷，让人喘口气。办砸了的招这一局不用第二遍。暗骰的种子跟着存档走，读档重来他也不会变
@@ -94,15 +104,15 @@ function kenTurn(K, seed, now = {}) {
   K.r = 1; return K.plan = { id: o.id, fake, ev: Math.floor(R() * 3), step: 0 };
 }
 // 这一招办成没有。catch 是玩家当场认出了他
-function kenOver(K, ok, catched) {
-  const P = K.plan; if (!P) return; const y = K.h.y, M = KEN[P.id]; (ok ? M.yes : M.no)(K.h); K.h.y = y; K.t[P.id] = ok ? 1 : -1; if (catched) { K.caught = 1; K.h.on = 1; K.r = 1; } if (!ok) K.h.blk++; K.log[K.log.length - 1].ok = ok ? 1 : 0; K.plan = null;
+function kenOver(K, ok, catched, fame) {
+  const P = K.plan; if (!P) return; const y = K.h.y, M = KEN[P.id]; if (P.id === 'cut' && ok) K.gone = fame || 0; (ok ? M.yes : M.no)(K.h); K.h.y = y; K.t[P.id] = ok ? 1 : -1; if (catched) { K.caught = 1; K.h.on = 1; K.r = 1; } if (!ok) K.h.blk++; K.log[K.log.length - 1].ok = ok ? 1 : 0; K.plan = null;
 }
 
 /* ---------- 盘怎么变样 ---------- */
 // 每张平常盘十二小格。drop 那一格没有了，让出来的给 grow；add 是从来没见过的一格，白的，没转到下一回还在，长大两小格
 const KEN_TELL = {
   cut: { road: { drop: 'beast', grow: 'calm' }, hunt: { add: ['dead', '它已经死了', 1] } }, knife: { ask: { drop: 'none', grow: 'news' } }, swap: { see: { drop: 'row', grow: 'meal' } }, wait: { train: { drop: 'flat', grow: 'up' } },
-  frame: { see: { drop: 'row', grow: 'away' } }, sign: { wish: { add: ['done', '成了', 1] } }, bait: { ask: { add: ['seam', '额头有疤的人', 1] } }, probe: { hunt: { add: ['tame', '它往后退了', 1] } },
+  frame: { see: { drop: 'row', grow: 'away' } }, sign: { sleep: { add: ['paper', '桌上有张纸', 1] } }, bait: { ask: { add: ['seam', '额头有疤的人', 1] } }, probe: { hunt: { add: ['tame', '它往后退了', 1] } },
 };
 function kenDial(K, id, L) {
   const P = K.plan; if (!P || P.step > 1) return L; const t = KEN_TELL[P.fake || P.id]?.[id]; if (!t) return L; const out = L.map(o => ({ ...o }));
@@ -116,7 +126,7 @@ function kenDial(K, id, L) {
 const kenFlip = t => t.replace(/我们|你们|我|你/g, w => ({ 我们: '你们', 你们: '我们', 我: '你', 你: '我' }[w]));
 const KEN_SAY = [
   [/^关(你|您)什么事/, ['不关我的事。我就是想知道后来。']], [/不(认识|知道|记得|晓得)(.*)/, ['你不$1$2。那你怕什么？', '不$1也好。不$1的人，后来都怎么样了？']], [/没有(.+)/, ['没有$1。是从来没有，还是后来没有了？']],
-  [/(不|别)(想|要|肯|愿意)(.*)/, ['$1$2$3。上一个人也是这么说的。']], [/(想|要)(.+)/, ['$1$2。想了多久了？', '$1$2。成了以后呢？']], [/怕(.*)/, ['怕$1。怕的时候你一个人在家吗？']], [/死/, ['死了以后呢？没有人跟他说后来的事，他会着急的。']],
+  [/(不|别)(想|要|肯|愿意)(.*)/, ['$1$2$3。上一个人也是这么说的。']], [/(想|(?<![重需主必还只快])要)(.+)/, ['$1$2。想了多久了？', '$1$2。成了以后呢？']], [/怕(.*)/, ['怕$1。怕的时候你一个人在家吗？']], [/死/, ['死了以后呢？没有人跟他说后来的事，他会着急的。']],
   [/^(他|她)(.+)/, ['$1$2。你亲眼看见的？', '$1$2。你跟$1说过吗？']], [/^是(.*)/, ['是$1。谁告诉你的？']],
 ];
 const KEN_NIL = ['后来呢？', '后来呢？', '后来呢？', '你接着说，我听着。', '嗯。'];
@@ -136,4 +146,4 @@ function kenGuess(K, L) {
 const kenMiss = (K, g, i) => { if (!g) return ''; const hit = g.i === i; K.f = clamp(K.f + (hit ? -.05 : .22), 0, 1); return hit ? 'hit' : 'miss'; };
 
 /* ---------- 结局页翻开给人看 ---------- */
-const kenTale = K => K.log.map(l => { const S = { p: l.top.find(x => x[0] === l.id) }, me = `碍事${l.me[0]}，身子${l.me[1]}，好使唤${l.me[2]}，有意思${l.me[3]}`; return { y: l.y, n: l.n, head: `${l.y}年，他看了${l.n}种变化`, me, top: l.top.map(([id, v, p, say]) => `${KEN[id].n}${KEN[id].at ? `，${p}成能成`.replace(/(\d+)成能成/, (_, x) => `有${x}%能成`) : ''}${say ? `，${say}` : ''}`), pick: `暗骰落在${KEN[l.id].n}${l.fake ? `，面上摆出来的是${KEN[l.fake].n}` : ''}${l.ok === undefined ? '' : l.ok ? '，得手了' : '，没得手'}`, p: S.p }; });
+const kenTale = K => K.log.map(l => { const S = { p: l.top.find(x => x[0] === l.id) }, me = `碍事${l.me[0]}，身子${l.me[1]}，好使唤${l.me[2]}，有意思${l.me[3]}`; const y = Math.floor(l.y); return { y, n: l.n, head: `${y}年，他看了${l.n}种变化`, me, top: l.top.map(([id, v, p, say]) => `${KEN[id].n}${KEN[id].at ? `，${p}成能成`.replace(/(\d+)成能成/, (_, x) => `有${x}%能成`) : ''}${say ? `，${say}` : ''}`), pick: `暗骰落在${KEN[l.id].n}${l.fake ? `，面上摆出来的是${KEN[l.fake].n}` : ''}${l.ok === undefined ? '' : l.ok ? '，得手了' : '，没得手'}`, p: S.p }; });
