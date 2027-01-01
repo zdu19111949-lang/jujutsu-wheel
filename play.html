@@ -11409,6 +11409,8 @@ const packOf = f => palsUp(f).filter(i => SK[f.pals[i].id]), folkOf = f => palsU
 const rush = q => [...q.filter(s => s === 'me'), ...q.filter(s => s !== 'me')];
 function lineup(f) {
   const A = foesUp(f), P = palsUp(f), W = f.wild?.hp > 0, left = A.map(i => Math.max(0, f.foes[i].m - f.foes[i].numb)), acts = [], q = [], n = f.daze ? 0 : Math.max(1, f.n + (geared(f) ? 1 : 0) - (f.slow || 0)), pal = P.flatMap(i => f.pals[i].grand || f.pals[i].twice ? ['p' + i, 'p' + i] : 'p' + i);
+  // 电麻、定住、慢手都只管这一轮，扣完就清掉，不然麻一下就要少一整场的招
+  for (const i of A) f.foes[i].numb = 0; f.daze = f.slow = 0;
   for (let g = 0; g < 4; g++) A.forEach((i, j) => { if (left[j]-- > 0) acts.push(i); });
   const L = acts.map(i => 'f' + i);
   if (f.r === 1 && f.first === 'foe' && L.length) q.push(L.shift());
