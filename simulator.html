@@ -162,146 +162,64 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </style>
 </head>
 <body><style>
-#simArena{position:fixed;inset:0;z-index:99999;overflow:auto;color:#f7f5ff;background:radial-gradient(ellipse at 20% 0,#292049,transparent 52%),radial-gradient(ellipse at 90% 30%,#391b26,transparent 47%),#0c0c14;font:15px/1.5 system-ui,sans-serif;text-align:left;color-scheme:dark}
-#simArena *{box-sizing:border-box}
-#simArena .wrap{width:min(900px,96%);margin:auto;padding:clamp(12px,3vh,36px) 8px 30px}
-#simArena header,#simArena .row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-#simArena header{font-size:24px;font-weight:900;letter-spacing:2px}
-#simArena small,#simArena label{font-size:13px;color:#c5bfd9;letter-spacing:0}
-#simArena .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;padding:12px 0;font-weight:800;font-size:18px}
-#simArena .top img{display:block;width:clamp(76px,13vh,132px);margin:0 auto 6px;border-radius:50%;box-shadow:0 0 35px #9778ff55;outline:2px solid #bbacff}
-#simArena .top img#oppPic{outline-color:#ff8c84;box-shadow:0 0 35px #ff565655}
-#simArena em{font:italic 900 40px Georgia;color:#eee3c1}
-#simArena .panel{padding:14px;border:1px solid #ffffff20;border-radius:15px;background:#1a1926cc;margin:10px 0}
-#simArena button,#simArena select{border:1px solid #ffffff24;border-radius:9px;background:#282635;color:#efebff;cursor:pointer;padding:7px 10px;font:600 13px system-ui;min-height:34px;box-shadow:none;letter-spacing:0}
-#simArena select{display:block;width:100%;font-size:15px;margin-top:4px}
-#simArena .opts{display:grid;grid-template-columns:1.3fr 1fr 1.2fr;gap:8px}
-#simArena .tiles{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:10px}
-#simArena .tiles button{padding:6px 0;font-size:13px;background:#11111b;color:#bebacd;min-width:0;white-space:nowrap}
-#simArena .tiles img{width:78%;max-width:52px;display:block;margin:0 auto 4px;opacity:.65}
-#simArena button[aria-pressed=true]{border-color:#bba4ff;background:#43316d;color:white}
-#simArena #enemies button[aria-pressed=true]{border-color:#ff978c;background:#642d38}
-#simArena button[aria-pressed=true] img,#simArena button:hover img{opacity:1}
-#simArena button:hover{border-color:#e5ddff;filter:brightness(1.15)}
-#simArena input{accent-color:#ae89ff;vertical-align:middle}
-#simArena .launch{width:100%;background:#d6c7ff;color:#1c1039;font-size:18px;padding:13px;letter-spacing:3px}
-#simArena .foot{position:sticky;bottom:0;padding:8px 0;background:linear-gradient(transparent,#0c0c14 75%)}
-#simArena #score{text-align:center;padding:22px;font-size:18px}
-#simArena #score strong{display:block;font-size:38px;color:#e6d3ff}
-#simArena[hidden],#simArena [hidden],#b-save,#b-past,#b-home,#b-odds,#b-net,#b-webs,#b-face,#b-way,#ver{display:none!important}
-@media(max-width:720px){#simArena .tiles{grid-template-columns:repeat(5,1fr)}#simArena .panel{padding:10px}#simArena .tiles button{font-size:11px}#simArena button,#simArena select{padding:6px 4px;font-size:12px}#simArena .top{font-size:16px}#simArena .tiles img{max-width:40px}}
-</style>
-<style>/* 自由对战 · 印刷网点与对页 */
-body #simArena{--paper:#f4efdf;--cinnabar:#fa4434;--border:#454343;--display:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;color:var(--paper);background:linear-gradient(115deg,transparent 45%,#080809a1 90%),radial-gradient(#ece0c410 .8px,transparent 1px) 0 0/5px 5px,#101011;scroll-padding-block:16px 90px}
-#simArena .wrap{width:min(1000px,100%);padding:calc(18px + env(safe-area-inset-top)) clamp(12px,3vw,30px) 12px}
-#simArena header{position:relative;display:flex;flex-wrap:nowrap;font:900 clamp(23px,4vw,34px)/1.25 var(--display);letter-spacing:.06em;padding:0 0 13px;border-bottom:2px solid var(--paper)}
-#simArena header .inkTitle{display:flex;align-items:center;gap:10px;white-space:nowrap}
-#simArena header svg{width:1.38em;height:1.38em;transform:rotate(-6deg)}
-#simArena header small{font:700 12px/1.3 system-ui;letter-spacing:.09em;text-align:right;color:#ccc4b6}
-#simArena header small span{display:block;color:var(--cinnabar);font:bold 12px/1.5 monospace;letter-spacing:.16em}
-#simArena .top{position:relative;isolation:isolate;overflow:hidden;padding:17px 0 13px;border-bottom:3px solid var(--paper);background:#15171b}
-#simArena .top::before,#simArena .top::after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none}
-#simArena .top::before{background:repeating-conic-gradient(from 90deg at 52% 55%,#0000 0 1.9deg,#05040770 2deg 2.3deg,#0000 2.4deg 3.3deg),radial-gradient(#08080877 1px,transparent 1.2px) 0 0/5px 5px,linear-gradient(114deg,#233943,#15212b 48%,#731b18 48%,#351313)}
-#simArena .top::after{inset:0 auto 0 50%;width:clamp(42px,7vw,78px);transform:translateX(-50%) skew(-22deg);background:var(--paper);clip-path:polygon(35% 0,85% 0,68% 31%,87% 14%,52% 73%,59% 67%,44% 100%,15% 100%,29% 77%,10% 92%,38% 41%,18% 62%);z-index:-1}
-#simArena .top>div{position:relative;display:grid;justify-items:center;min-width:0;gap:7px}
-#simArena .top img,#simArena .top img#oppPic{width:clamp(78px,13svh,128px);margin:0;outline:1.5px solid #eee3cc;outline-offset:3px;box-shadow:0 0 0 3px #0c0c0d,0 0 0 7px #09090a88;object-fit:contain}
-#simArena .top>div span{position:relative;background:var(--paper);color:#121212;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);padding:2px 19px;font:900 clamp(16px,2vw,21px)/1.5 var(--display);letter-spacing:.09em;transform:rotate(-2deg)}
-#simArena .top>div:last-child span{transform:rotate(2deg)}
-#simArena .top em{font:900 clamp(24px,4vw,39px)/1 var(--display);color:var(--paper);padding:.26em .3em .34em;background:#b4201b;border:2px solid #f8503d;outline:3px solid #0c0b0b;transform:rotate(-9deg);box-shadow:inset 0 0 0 2px #991914,inset 0 0 0 3px #ffafa0;letter-spacing:0}
-#simArena .panel,#simArena .opts{border:none;border-bottom:1px solid var(--border);border-radius:0;background:#131314;padding:14px 10px;margin:0}
-#simArena .opts{background:var(--paper);color:#1e1b18;gap:12px}
-#simArena .opts label{min-width:0;color:#4c433c;font-weight:700}
-#simArena button,#simArena select,#simArena #sceneCards article{border-radius:1px;border-color:#544f49;background:#232222;color:var(--paper);min-width:0}
-#simArena button,#simArena select{min-height:38px;font-weight:650}
-#simArena select{font-size:15px}
-#simArena .opts select{color:#161514;background:#fffdf6;border:1px solid #aca698;border-bottom:2px solid #332d28;color-scheme:light;font-weight:800}
-#simArena select:disabled{opacity:.62}
-#simArena :is(button,select,summary):focus-visible{outline:2px solid #ffd35e;outline-offset:2px}
-#simArena .panel b{font:900 17px/1.5 var(--display);letter-spacing:.045em;color:var(--paper)}
-#simArena .panel b::before{display:inline-block;content:"";width:6px;height:1em;transform:skew(-13deg);margin-right:9px;background:var(--cinnabar);vertical-align:-.13em}
-#simArena .panel :is(label,small),#simArena #tip,#simArena #sceneBook small{color:#bfb9ae;line-height:1.6}
-#simArena #profile output{color:#ead0a3;font:700 13px/1.55 system-ui}
-#simArena #profile #axesGrid label{color:#d4cfc4;font-weight:600}
-#simArena #axesGrid i{background:linear-gradient(90deg,#d8c19d var(--level),#3c3833 var(--level));border-radius:0}
-#simArena #profile #axesGrid select{font-size:14px;background:#1c1c1d}
-#simArena .tiles{gap:6px}
-#simArena .tiles button{position:relative;background:#19191a;color:#c1bdb4;border:1px solid #3e3b38;line-height:1.4;padding:7px 0 5px;font-weight:600;white-space:normal;overflow-wrap:anywhere}
-#simArena .tiles img{opacity:.85;filter:grayscale(.55);width:74%;margin-bottom:5px}
-#simArena .tiles button[aria-pressed=true]{color:#fff7df;background:linear-gradient(120deg,#2c444b,#192326);border-color:#7eb7bd}
-#simArena #enemies button[aria-pressed=true]{border-color:#fc6251;background:linear-gradient(130deg,#74211c,#321615)}
-#simArena .tiles button[aria-pressed=true]::after{content:"";position:absolute;right:0;top:0;background:#9cd9d5;width:13px;height:13px;clip-path:polygon(0 0,100% 0,100% 100%)}
-#simArena #enemies button[aria-pressed=true]::after{background:#ff6351}
-#simArena .tiles button:is([aria-pressed=true],:hover) img{filter:none;opacity:1}
-#simArena input{accent-color:#df392c}
-#simArena :is(#tip,#sceneIntro){display:block;margin:8px 0 0}
-#simArena #sceneBook summary{color:var(--paper)}
-#simArena #score strong{color:var(--paper);font-family:var(--display)}
-#simArena .foot{z-index:4;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#101011 20%)}
-#simArena .launch{position:relative;border:none;border-radius:0;background:linear-gradient(110deg,transparent 80%,#3100001a 80% 83%,transparent 83% 84%,#3100001a 84% 85%,transparent 85%),#ce2c21;color:#fff8ec;font:900 21px/1.3 var(--display);letter-spacing:.2em;min-height:52px;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);box-shadow:inset 0 1px #ff8575,inset 0 -4px #901912}
-#simArena .launch::after{content:"»";position:absolute;right:18px;font:700 26px/1 Georgia}
-@media(max-width:720px){
- #simArena .wrap{padding-top:calc(12px + env(safe-area-inset-top))}
- #simArena .panel,#simArena .opts{padding:12px 6px}
- #simArena .opts{gap:5px;grid-template-columns:1.28fr .95fr 1.15fr}
- #simArena .opts select{font-size:13px;padding:5px 2px}
- #simArena .tiles button{font-size:12px}
- #simArena .panel .row button{font-size:12px;padding:5px 7px}
- #simArena .top img,#simArena .top img#oppPic{width:clamp(72px,21vw,100px)}
- #simArena header small{font-size:11px}
- #simArena .top>div span{padding:2px 12px;letter-spacing:0}
-}
+/* 对战模拟器的选人页。手机上一屏装下：谁打谁、评级、六维、招式范围、开打；式神、场景、图鉴往下滑 */
+#simArena{--paper:#f4efdf;--red:#ce2c21;--hot:#fa4434;--line:#3b3836;--dim:#bdb6a8;--display:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;position:fixed;inset:0;z-index:99999;overflow:auto;overscroll-behavior:contain;color:var(--paper);background:radial-gradient(#ece0c412 .8px,transparent 1px) 0 0/5px 5px,#0f0f10;font:15px/1.5 "PingFang SC","Noto Sans SC",system-ui,sans-serif;text-align:left;color-scheme:dark;scroll-padding-bottom:80px}
+#simArena *{box-sizing:border-box}#simArena[hidden],#simArena [hidden],#b-save,#b-past,#b-home,#b-odds,#b-net,#b-webs,#b-face,#b-way,#ver{display:none!important}
+#simArena :is(button,select){margin:0;border:1px solid #57514a;border-radius:2px;background:#1e1d1e;color:var(--paper);font:600 15px/1.2 "PingFang SC","Noto Sans SC",system-ui,sans-serif;letter-spacing:0;box-shadow:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#simArena :is(button,select,input,summary):focus-visible{outline:2px solid #ffd35e;outline-offset:2px}
+#simArena .wrap{width:min(1080px,100%);margin:auto;padding:calc(8px + env(safe-area-inset-top)) 12px 0}
+#simArena header{display:flex;align-items:center;justify-content:space-between;height:34px;font:900 21px/1 var(--display);letter-spacing:.05em}#simArena header div{display:flex;align-items:center;gap:8px}#simArena header svg{width:26px;height:26px;transform:rotate(-6deg)}#simArena header small{font:700 12px/1 system-ui;color:var(--dim);letter-spacing:.06em}
+/* 两边的人，各是一个大按钮 */
+#simArena .vs{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;margin-top:6px;border-block:2px solid var(--paper);overflow:hidden}
+#simArena .vs::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(#0809 1px,transparent 1.2px) 0 0/5px 5px,linear-gradient(112deg,#24404b,#16222c 49.8%,#7c1e1a 50%,#33110f)}
+#simArena .vs::after{content:"";position:absolute;z-index:-1;inset:0 auto 0 50%;width:46px;transform:translateX(-50%) skew(-20deg);background:var(--paper);clip-path:polygon(38% 0,82% 0,70% 34%,84% 20%,54% 76%,60% 70%,46% 100%,20% 100%,32% 74%,14% 90%,40% 40%,22% 60%)}
+#simArena .vs button{display:grid;justify-items:center;gap:5px;min-width:0;padding:9px 6px 7px;border:0;border-radius:0;background:none}
+#simArena .vs img,#simArena .vs .noface{width:clamp(64px,11svh,112px);aspect-ratio:1;border-radius:50%;outline:1.5px solid #eee3cc;outline-offset:3px;object-fit:contain;background:#0e0e10}#simArena .vs .noface{display:grid;place-items:center;font:900 clamp(28px,5svh,46px)/1 var(--display);color:var(--paper)}
+#simArena .vs b{max-width:100%;margin-top:3px;padding:1px 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--paper);color:#121212;font:900 17px/25px var(--display);clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)}#simArena .vs small{font-size:12.5px;line-height:17px;color:#e9e1d1}
+#simArena .vs em{position:absolute;left:50%;top:50%;padding:.2em .26em .28em;transform:translate(-50%,-62%) rotate(-9deg);background:#b4201b;border:2px solid #f8503d;outline:3px solid #0c0b0b;font:900 24px/1 var(--display);font-style:normal;color:var(--paper);pointer-events:none}
+/* 评级、队友、增援 */
+#simArena .opts{display:flex;gap:8px;padding:8px 0}#simArena .opts>*{height:42px}
+#simArena .step{display:flex;flex:1.25;min-width:0;border:1px solid #57514a;border-radius:2px;background:#1e1d1e}#simArena .step button{flex:none;width:36px;height:100%;border:0;background:#2b292a;font-size:21px}#simArena .step select{flex:1;min-width:0;border:0;background:none;text-align:center;text-align-last:center;appearance:none;font-weight:800;padding:0}
+#simArena #dAlly{flex:1;min-width:0;padding:0 8px}#simArena .opts label{display:flex;align-items:center;gap:6px;flex:none;padding:0 10px;border:1px solid #57514a;border-radius:2px;background:#1e1d1e;font-size:14px;font-weight:600}#simArena input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--hot)}
+#simArena h2{display:flex;align-items:center;gap:8px;margin:0;font:900 17px/30px var(--display);letter-spacing:.04em;color:var(--paper)}#simArena h2::before{content:"";width:6px;height:16px;background:var(--hot);transform:skew(-13deg)}
+#simArena .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;height:38px;border-top:1px solid var(--line);padding-top:5px}#simArena .hd select{height:32px;padding:0 8px;font-size:13.5px;max-width:46%}#simArena .hd output{margin-left:auto;font:700 13.5px/1.3 system-ui;color:#a7e9e2;white-space:nowrap}
+/* 六维 */
+#simArena #axes{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;padding:1px 0 6px}#simArena #axes label{display:grid;grid-template-columns:auto 1fr;align-items:baseline;font-size:14px;line-height:20px;font-weight:600;color:#ddd6c7}#simArena #axes label b{justify-self:end;font:800 14px/20px system-ui;color:#f0d6a4}
+#simArena #axes input{grid-column:1/-1;width:100%;height:23px;margin:0;appearance:none;-webkit-appearance:none;background:linear-gradient(90deg,#d8c19d var(--k),#35322f var(--k)) center/100% 5px no-repeat;cursor:pointer;touch-action:pan-y}
+#simArena #axes input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:2px;background:var(--hot);border:2px solid #0f0f10;transform:rotate(45deg) scale(.82)}#simArena #axes input::-moz-range-thumb{width:19px;height:19px;border-radius:2px;background:var(--hot);border:2px solid #0f0f10}
+/* 招式范围 */
+#simArena .seg{display:flex;gap:0}#simArena .seg button{height:34px;padding:0 14px;font-size:14px}#simArena .seg button+button{border-left:0}#simArena .seg button[aria-pressed=true]{background:var(--paper);border-color:var(--paper);color:#151312;font-weight:800}
+#simArena #spans{display:flex;gap:12px;margin:4px -12px 0;padding:2px 12px 8px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}#simArena #spans::-webkit-scrollbar{display:none}#simArena #spans>div{flex:none;width:88px;scroll-snap-align:start;scroll-margin-left:12px}
+#simArena #spans svg{display:block;width:100%}#simArena #spans strong{display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 15.5px/20px var(--display)}#simArena #spans span{display:block;font-size:12.5px;line-height:17px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#simArena #trait{margin:0;padding:0 0 8px;font-size:13.5px;line-height:1.6;color:var(--dim)}
+#simArena .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:6px 0 10px}#simArena .tiles button{position:relative;padding:7px 0 6px;font-size:13px;color:#c8c2b6}#simArena .tiles img{display:block;width:70%;margin:0 auto 4px;filter:grayscale(.6);opacity:.8}#simArena .tiles button[aria-pressed=true]{background:linear-gradient(120deg,#2c444b,#192326);border-color:#7eb7bd;color:#fff7df}#simArena .tiles button[aria-pressed=true] img{filter:none;opacity:1}
+#simArena .quick{display:flex;gap:6px;flex-wrap:wrap}#simArena .quick button{flex:1 0 auto;height:36px;padding:0 10px;font-size:13.5px}
+#simArena #sceneIntro{margin:6px 0 10px;font-size:13.5px;color:var(--dim)}#simArena #battleScene{width:100%;height:42px;padding:0 10px;margin-top:4px}
+#simArena .foot{position:sticky;bottom:0;z-index:4;margin:0 -12px;padding:8px 12px calc(7px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#0f0f10 18%)}
+#simArena #launch{width:100%;height:48px;border:0;background:var(--red);color:#fff8ec;font:900 21px/1 var(--display);letter-spacing:.2em;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);box-shadow:inset 0 1px #ff8575,inset 0 -4px #901912}
+#simArena #score{padding:26px 12px;text-align:center;font-size:17px}#simArena #score strong{display:block;margin-bottom:6px;font:900 46px/1.2 var(--display)}#simArena #score button{margin-top:20px;height:44px;padding:0 22px}
+/* 挑人、挑术式：盖住整页的一张单子 */
+#simArena .sheet{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;background:#0f0f10}#simArena .sheet>header{display:flex;height:auto;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:2px solid var(--paper)}#simArena .sheet>header>b{font:900 20px/34px var(--display)}#simArena .sheet>header>button{width:44px;height:38px;font-size:19px}
+#simArena .list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-rows:max-content;gap:7px;align-content:start;width:min(1080px,100%);margin:auto;padding:4px 12px 24px}
+#simArena .list h3{grid-column:1/-1;position:sticky;top:-4px;z-index:1;margin:8px 0 0;padding:4px 0;background:#0f0f10;font:800 14px/22px system-ui;color:#ffcf9c}
+#simArena .list button{min-height:46px;padding:7px 6px;font-size:15px;line-height:19px}#simArena .list button[aria-pressed=true]{border-color:var(--hot);background:#4d1a15;color:#fff}
+#simArena .list.foes{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}#simArena .list.foes button{display:grid;justify-items:center;align-content:start;gap:4px;padding:8px 3px 7px;font-size:13.5px;line-height:17px}#simArena .list img,#simArena .list .noface{width:52px;height:52px;border-radius:50%;object-fit:contain;background:#17161a}#simArena .list .noface{display:grid;place-items:center;font:900 22px/1 var(--display);color:#cfc6b5;border:1px solid #4a4540}
+#sceneBook{border-top:1px solid var(--line);padding:8px 0 14px}#sceneBook summary{cursor:pointer;font:700 14.5px/34px system-ui;color:var(--paper)}#sceneBook label{display:flex;align-items:center;gap:10px;margin:8px 0 12px;font-size:13.5px}#sceneBook select{flex:1;min-width:0;height:38px;padding:0 8px}#sceneCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}#sceneCards article{background:#17161a;border:1px solid var(--line);overflow:hidden}#sceneCards article div{display:flex;align-items:end;aspect-ratio:3/1;overflow:hidden}#sceneCards svg{width:50%;fill:black;display:block}#sceneCards b,#sceneCards small{display:block;padding:0 10px}#sceneCards b{font-size:16px;margin-top:10px}#sceneCards small{margin:5px 0 11px;font-size:12.5px;line-height:1.5;color:var(--dim)}#sceneCards em{float:right;font-style:normal;color:#9cdace;font-size:12px}
+@media(min-width:860px){#simArena .wrap{padding-inline:28px}#simArena header{height:52px;font-size:30px}#simArena .cols{display:grid;grid-template-columns:minmax(300px,1fr) 1.7fr;gap:0 34px}#simArena #axes{grid-template-columns:1fr;gap:6px}#simArena #spans{flex-wrap:wrap;margin:6px 0 0;padding:0 0 12px;overflow:visible;gap:16px}#simArena #spans>div{width:112px}#simArena .tiles{grid-template-columns:repeat(10,1fr)}#simArena .foot{margin:0 -28px;padding-inline:28px}#simArena .opts{max-width:620px}}
 </style>
 <div id="simArena"><div class="wrap">
-<header><div class="inkTitle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#db3426" d="M2 2L46 1 47 46 1 47Z"/><path d="M4 24Q24 3 44 24Q24 45 4 24Z" fill="#f8eddd"/><path d="M10 9L14 17M24 6V14M38 9L34 17M10 39L14 31M24 42V34M38 39L34 31" stroke="#161311" stroke-width="3"/><circle cx="24" cy="24" r="10" fill="#151313"/><circle cx="24" cy="24" r="5" fill="#d93222"/><circle cx="22" cy="22" r="2" fill="#fff"/></svg>对战模拟器</div><small>自由对战<span>V 2</span></small></header>
-<div class="top"><div><img id="myPic"><span id="myName"></span></div><em>战</em><div><img id="oppPic"><span id="oppName"></span></div></div>
-<div id="score" class="panel" hidden></div>
+<header><div><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#db3426" d="M2 2L46 1 47 46 1 47Z"/><path d="M4 24Q24 3 44 24Q24 45 4 24Z" fill="#f8eddd"/><path d="M10 9L14 17M24 6V14M38 9L34 17M10 39L14 31M24 42V34M38 39L34 31" stroke="#161311" stroke-width="3"/><circle cx="24" cy="24" r="10" fill="#151313"/><circle cx="24" cy="24" r="5" fill="#d93222"/><circle cx="22" cy="22" r="2" fill="#fff"/></svg>对战模拟器</div><small>V 2</small></header>
+<div class="vs"><button id="pickArt"><span id="myPic"></span><b id="myName"></b><small>点这里换术式</small></button><button id="pickFoe"><span id="oppPic"></span><b id="oppName"></b><small>点这里换对手</small></button><em aria-hidden="true">战</em></div>
+<div id="score" hidden></div>
 <div id="config">
-<div class="opts"><label>我的术式<select id="dArt"></select></label><label>自动评级<select id="dLv"></select></label><label>出战队友<select id="dAlly"></select></label></div>
-<style>
-#simArena #profile .row{flex-wrap:wrap;gap:6px}
-#simArena #profile select{width:auto;max-width:100%;margin:0;font-size:13px}
-#simArena #profile #axesGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:10px 0}
-#simArena #axesGrid label{font-size:12px;color:#cec7eb;display:grid;gap:5px}
-#simArena #profile #axesGrid select{width:100%;padding:4px 2px;min-width:0}
-#axesGrid i{height:3px;background:linear-gradient(90deg,var(--axis) var(--level),#ffffff1a var(--level));border-radius:4px}
-#simArena #profile output{color:#9eeee5;font-weight:700;font-size:13px}
-@media(max-width:740px){#simArena #profile #axesGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style>
-<div class="panel" id="profile"><div class="row"><b>六维预设</b><select id="buildChoice" aria-label="六维预设"></select><output id="buildRead"></output></div><div id="axesGrid"></div><small>体质 1 到 5 每轮走 1 格，6 到 9 走 2 格，10 以上走 3 格。一轮里头一次走不花行动点，再走要花 1 点，金色的格子就是要花的。招式够不着的时候放不出来，牌上写着还差几格。「敌」是他待会儿要站的地方，「近」是你贴身打要站的地方。</small></div>
-<div class="panel" id="shPanel"><div class="row"><b id="owned"></b><div><button id="onlyDog">仅玉犬</button> <button id="comboSet">水雷连携</button> <button id="fullSet">全部调伏</button></div></div><button id="ritualPreset" style="width:100%;padding:9px;margin:6px 0;color:#9fe8ec;border:1px solid #446366;background:#122226">标特调伏魔虚罗 · 九种式神</button><div class="tiles" id="spirits"></div></div>
-<div class="panel"><div class="row"><b>选择对手</b><label><input type="checkbox" id="dGang"> 敌方增援两只二级咒灵</label></div><div class="tiles" id="enemies"></div></div>
-<div class="panel" id="spanPanel"><div class="row"><b>招式范围</b><div><button id="spanMe" aria-pressed="true">我的</button> <button id="spanFoe" aria-pressed="false">对手的</button></div></div><div id="spanGrid"></div><small>照上面选的术式、六维和对手画的，六维一改，形状跟着变。</small></div>
-<style>
-#spanGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px;margin:12px 0 10px}
-#spanGrid h4{grid-column:1/-1;margin:4px 0 -6px;font:700 13px/1.5 system-ui;color:#bfb9ae}
-#spanGrid svg{display:block;width:100%;max-width:150px}
-#spanGrid strong{display:block;font:900 16px/1.4 var(--display);color:var(--paper)}
-#spanGrid span{display:block;margin-top:4px;font:12.5px/1.45 system-ui;color:#c9c2b5}
-#simArena #spanPanel button{min-height:36px;padding:5px 14px}
-#simArena #spanMe[aria-pressed=true]{border-color:#7eb7bd;background:#22383d}
-#simArena #spanFoe[aria-pressed=true]{border-color:#fc6251;background:#5a1d19}
-</style>
-<div class="panel"><label for="battleScene"><b>战斗场景</b></label><select id="battleScene"><option value="southGate">奈良 · 东大寺南门（752年）</option><option value="street">现代 · 夜雨路口</option></select><small id="sceneIntro">守大佛　想吃香火的东西从四面八方爬向大佛，南门归你守。</small></div>
-<small id="tip"></small>
-<details id="sceneBook"><summary>时代与场景图鉴　·　16 个开局 / 28 个剧情节点</summary>
-<small>这里展示剧情转盘的原始剪影。战斗场景可在上方切换，领域展开时会覆盖场景。</small>
-<label>查看开局路线 <select id="sceneRoute"><option value="">全部剧情节点</option></select></label>
-<div id="sceneCards"></div></details>
-<style>
-#sceneBook{margin-top:14px;border-top:1px solid #ffffff28;padding-top:10px}
-#sceneBook summary{cursor:pointer;font-size:14px;font-weight:700;color:#e2dcff;line-height:34px}
-#sceneBook label{display:flex;align-items:center;gap:10px;margin:12px 0}
-#sceneBook select{flex:1;min-width:0;width:auto}#sceneCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}
-#sceneCards article{background:#12121c;border:1px solid #ffffff20;border-radius:10px;overflow:hidden}
-#sceneCards article div{display:flex;align-items:end;aspect-ratio:3/1;overflow:hidden}
-#sceneCards svg{width:50%;fill:black;display:block}
-#sceneCards b,#sceneCards small{display:block;padding:0 10px}
-#sceneCards b{font-size:16px;margin-top:10px}
-#sceneCards small{margin:5px 0 11px;font-size:12px;line-height:1.5}
-#sceneCards em{float:right;font-style:normal;color:#9cdace;font-size:12px}
-</style>
+<div class="opts"><div class="step"><button id="lvDown" aria-label="评级低一级">−</button><select id="dLv" aria-label="评级"></select><button id="lvUp" aria-label="评级高一级">+</button></div><select id="dAlly" aria-label="队友"></select><label><input type="checkbox" id="dGang">加两只咒灵</label></div>
+<div class="cols"><section><div class="hd"><h2>六维</h2><select id="buildChoice" aria-label="六维预设"></select><output id="buildRead"></output></div><div id="axes"></div></section>
+<section><div class="hd"><h2>招式范围</h2><div class="seg"><button id="spanMe" aria-pressed="true">我的</button><button id="spanFoe" aria-pressed="false">对手的</button></div></div><p id="trait" hidden></p><div id="spans"></div></section></div>
+<section id="shPanel"><div class="hd"><h2 id="owned"></h2></div><div class="tiles" id="spirits"></div><div class="quick"><button id="onlyDog">只带玉犬</button><button id="comboSet">水雷那几只</button><button id="fullSet">全带上</button><button id="ritualPreset">去调伏魔虚罗</button></div><div style="height:12px"></div></section>
+<section><div class="hd"><h2>在哪儿打</h2></div><select id="battleScene" aria-label="战斗场景"><option value="southGate">奈良 · 东大寺南门（752年）</option><option value="street">现代 · 夜雨路口</option></select><p id="sceneIntro">守大佛　想吃香火的东西从四面八方爬向大佛，南门归你守。</p></section>
+<details id="sceneBook"><summary>时代和场景图鉴</summary><label>看哪条路线 <select id="sceneRoute"><option value="">全部剧情节点</option></select></label><div id="sceneCards"></div></details>
 </div>
-<div class="foot"><button class="launch" id="launch">开始对战</button></div>
+<div class="foot"><button id="launch">开始对战</button></div>
 </div></div>
 <main>
 
@@ -27323,6 +27241,7 @@ globalThis.Handy = (() => {
 .handy #stage.bout #wheel{top:50px;--d:calc(var(--side) + 12px)}
 .handy #stage.fight .mapline{top:calc(44px - var(--board-top))!important;bottom:auto!important;left:calc(3px - var(--board-left))!important;width:calc(var(--stw) - 6px)!important;height:21px;min-height:0!important;padding:0 5px!important;gap:7px!important;background:#0b0c10e0!important;border:0!important;font-size:11.5px!important}
 .handy #stage .mapline.goal .map-hint{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px!important}.handy #stage .mapline.goal .coin{width:20px;height:20px;margin:0}.handy.roomy #stage .mapline.goal .coin{position:absolute;top:187px;right:0;width:34px;height:34px}.handy #stage .mapline [data-fold]{display:none}.handy #stage .mapline :is(.map-unit,.map-hint,strong){max-width:none!important;font-size:11.5px!important}
+.handy #stage .square.walk>:is(small,.step-glyph){display:none}
 .handy #stage .mapline strong{min-width:0}.handy #stage .mapline [data-cancelspawn]{min-height:21px;padding:0 10px;color:#ffd9a0;border-left:1px solid #a38d72}
 .handy .fight #turns{inset:71px auto 6px 3px;width:32px;height:auto;flex-direction:column;justify-content:flex-start;gap:3px}
 .handy .fight #turns li{width:23px;height:23px}.handy .fight #turns .on{width:29px;height:29px}.handy .fight #turns .cut{width:18px;height:2px;margin:1px 0}
@@ -27355,7 +27274,7 @@ globalThis.Handy = (() => {
 .handy.duel #pick.moves .reel button[role=tab]{flex:1 0 auto;min-width:42px;height:32px;padding:0 5px;font-size:14px;line-height:30px}
 .handy.duel #pick.moves .apbar{order:1;display:flex;flex-wrap:wrap;gap:5px 6px!important;padding:0!important;border:0;background:none}
 .handy.duel #pick.moves .apbar>strong{font-size:13px!important;line-height:32px;white-space:nowrap}
-.handy.duel #pick.moves .apbar>select{flex:0 1 96px;min-width:0;width:auto;height:32px;min-height:0!important;padding:0 3px;font-size:12.5px!important}
+.handy.duel #pick.moves .apbar>select{display:none}
 .handy.duel #pick.moves .apbar:has(.unit-order:not([hidden]))>strong+span{display:none!important}.handy.duel #pick.moves .apbar>[data-endturn]{order:6;height:32px;min-height:0!important;padding:0 12px!important;font-size:14px}
 .handy.duel #pick.moves .apbar>[data-back]{height:32px;min-height:0!important;padding:0 8px!important;font-size:12.5px;white-space:nowrap}.handy.duel.roomy #pick.moves .apbar>[data-back],.handy.duel #pick.moves .apbar>:is([data-inspect],[data-region]),.handy.duel #pick.moves .apbar:not([data-tip])>div:first-of-type{display:none}
 .handy.duel #pick.moves .apbar>.mks{order:7;flex:1 0 100%;flex-wrap:nowrap!important;gap:4px!important;overflow-x:auto;scrollbar-width:none;font-size:11px!important}
@@ -27370,14 +27289,14 @@ globalThis.Handy = (() => {
 .handy.duel #pick .intent-sheet output{display:none}
 .handy.duel #pick .aim-sheet{order:-1;flex:1 0 100%;gap:3px;padding:0;border:0}.handy.duel #pick .aim-sheet p{gap:6px;min-height:34px;padding:2px 8px;border:1px solid #544441;background:#211e20;font-size:13px;line-height:15px}.handy.duel #pick .aim-sheet svg{width:24px;height:24px}.handy.duel #pick .aim-sheet b{display:inline;font:700 13px/15px system-ui,sans-serif}
 .handy.duel #pick.moves .unit-order:not([hidden]){order:4;flex:0 1 auto;min-width:0;margin:0;gap:5px;font-size:0;flex-wrap:nowrap}.handy.duel #pick.moves .unit-order :is(button,select){height:32px;min-height:0;max-width:92px;padding:0 5px;font-size:12.5px}
-.handy.duel #pick.moves .deck{order:4;flex:1;min-height:0!important;overflow-y:auto;overscroll-behavior:contain;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:5px;padding-bottom:6px;scrollbar-width:none}
+.handy.duel #pick.moves .deck{order:4;flex:1;min-height:0!important;grid-auto-rows:max-content;overflow-y:auto;overscroll-behavior:contain;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:5px;padding-bottom:6px;scrollbar-width:none}
 .handy.duel #pick .deck::-webkit-scrollbar,.handy.duel #pick .intent-rail::-webkit-scrollbar,.handy.duel #pick .mks::-webkit-scrollbar{display:none}
 .handy.duel #pick .deck.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),#0006);mask-image:linear-gradient(#000 calc(100% - 26px),#0006)}
-.handy.duel #pick.moves .deck button[data-i]{height:72px!important;min-height:0;padding:3px 6px}
+.handy.duel #pick.moves .deck button[data-i]{height:auto!important;min-height:60px;padding:4px 7px}.handy.duel #pick .deck .kn:not(.on){display:none}
 .handy.duel #pick .deck [data-i] b{font-size:min(15px,calc((100cqi - var(--em,26px))/var(--n)));line-height:18px}.handy.duel #pick .deck [data-i] em{font-size:11px;line-height:18px}
 .handy.duel #pick .deck [data-i] i{font-size:16px;line-height:18px}.handy.duel #pick .deck [data-i] small{font-size:11px;line-height:15px}
 .handy.duel #pick .deck [data-i] .kn{margin:0;padding:0;border:0;font-size:10.5px;line-height:13px}
-.handy.duel #pick .deck [data-i]>div{font-size:min(11px,11cqi)!important;line-height:13px!important}
+.handy.duel #pick .deck [data-i]>*{flex:none}.handy.duel #pick .deck [data-i]>div{font-size:min(11.5px,11cqi)!important;line-height:14px!important}
 .handy.duel #pick .deck>:is(.ground-note,label){grid-column:1/-1}.handy.duel #pick .deck>.ground-note{padding:2px 2px 0}
 .handy.duel #pick .pet-panel{display:grid;grid-template-columns:1fr auto;gap:4px 6px;padding:7px 8px}.handy.duel #pick .pet-panel button{container-type:normal}.handy.duel #pick .pet-panel>*{grid-column:1/-1}.handy.duel #pick .pet-panel p{margin:0}.handy.duel #pick .pet-title{grid-column:1}.handy.duel #pick .pet-title button,.handy.duel #pick .pet-panel button.auto-cast{flex:none;width:auto;height:30px;min-height:0;padding:0 9px;font-size:12.5px;line-height:28px;white-space:nowrap}.handy.duel #pick .pet-panel button.auto-cast{grid-area:1/2}.handy.duel #pick .pet-buttons button{min-height:0;padding:6px 9px}
 @media(max-width:919px) and (orientation:landscape){
@@ -27486,6 +27405,7 @@ const saveBox = (() => {
 /* glance.js */
 // 招式浮窗：点招式卡（电脑上是鼠标移上去）的时候浮在招式上方，左边是介绍，右边是范围小图。
 // 手机上第一下是看，再点同一张才出招，armed 记着这会儿看的是哪一招。范围全用 fight.js 算好的 span、zone，不另算一套。
+// 手机上打仗（根上有 duel）是另一种摆法：范围直接画在棋盘上，画和点都在 ui.js 的「瞄准」那一段。竖着的时候说明铺在棋盘和招式中间那一条（strip），横着还是浮在牌上面，不带小图。
 globalThis.Glance = (() => {
   const css = `
 #glance{position:fixed;z-index:40;display:flex;align-items:flex-end;gap:7px;pointer-events:none;color:#efe8da;font:13px/19px "PingFang SC","Noto Sans SC",system-ui,sans-serif;text-align:left}
@@ -27510,6 +27430,17 @@ globalThis.Glance = (() => {
 #glance .gl-map svg{display:block;margin:0 auto}
 #glance .gl-key{display:flex;justify-content:center;gap:9px;margin-top:5px;font-size:12px;line-height:16px;color:#c9c2b4;white-space:nowrap}
 #glance .gl-key i{display:inline-block;width:9px;height:9px;margin-right:4px;border:1px solid #58b9ab;background:#24504c;vertical-align:-1px}#glance .gl-key .hit{background:#63f7db;border-color:#63f7db}#glance .gl-key .far{background:none;border-style:dashed;border-color:#ff9a90}
+#glance.strip{display:grid;grid-template-columns:minmax(0,1fr) 78px;align-items:stretch;gap:0;pointer-events:auto;background:#131118;border:1px solid #6b6252;box-shadow:inset 0 2px var(--c,#b9a286)}
+#glance.strip[hidden]{display:none}#glance.strip>*{background:none;border:0;box-shadow:none}
+#glance .st-say{min-width:0;min-height:0;display:flex;flex-direction:column;gap:3px;padding:7px 4px 6px 10px}#glance .st-say p+p{margin:0}
+#glance .st-top{display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden}#glance .st-top b{font:900 18px/22px var(--big);color:var(--c,#f6f2e6)}#glance .st-top i{font:900 18px/22px var(--big);font-style:normal;color:#f6f2e6}#glance .st-top span{font-size:12px;line-height:18px;color:#cfc6b5}
+#glance .st-d{flex:1 1 auto;min-height:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px;line-height:18px;color:#d5cebf}
+#glance .gl-foot{flex:none;display:flex;align-items:center;gap:8px;min-width:0}#glance .gl-foot p{flex:1;min-width:0}#glance .gl-foot button{position:relative;flex:none;height:25px;margin:-3px 0;padding:0 9px;border:1px solid #7a6aa8;border-radius:2px;background:#262038;color:#dccfff;font:700 12.5px/1 "PingFang SC","Noto Sans SC",system-ui,sans-serif;white-space:nowrap}#glance .gl-foot button::after{content:"";position:absolute;inset:-9px -6px}#glance .gl-foot button.on{background:#5a45a0;border-color:#c3adff;color:#fff}
+#glance .gl-say>.gl-foot{padding-right:10px}
+#glance .st-more{display:none}#glance .st-do{flex:none;font-size:13.5px;line-height:19px;font-weight:700;color:#7ff5de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#glance .st-do.no{color:#ffb08f}
+#glance .st-btn.one{grid-template-rows:1fr;padding-block:26px}#glance .st-btn{display:grid;grid-template-rows:1fr 34px;gap:4px;padding:6px 6px 6px 4px}#glance .st-btn button{min-width:0;width:100%;margin:0;padding:0;border:1px solid #6b6252;border-radius:2px;background:#211e26;color:#d9d1c1;font:700 14px/1.2 "PingFang SC","Noto Sans SC",system-ui,sans-serif}
+#glance .st-btn [data-fire]{background:#c42b20;border-color:#f0695b;color:#fff8ec;font:900 19px/1.1 var(--big);letter-spacing:.06em}#glance .st-btn [data-fire][disabled]{background:#26222b;border-color:#4a4552;color:#8d8797}
+#glance.strip.open{align-items:start}#glance.strip.open .st-say{max-height:inherit;overflow:auto;overscroll-behavior:contain;padding-bottom:12px}#glance.strip.open .st-d{display:block;overflow:visible;flex:none;font-size:14.5px;line-height:22px}#glance.strip.open .st-more{display:block;font-size:14px;line-height:21px;color:#b9b2a5}#glance.strip.open .st-more p{margin-top:8px}#glance.strip.open .st-btn{grid-template-rows:60px 38px}
 @media (prefers-reduced-motion:no-preference){#glance.pop{animation:gl-pop .13s ease-out}@keyframes gl-pop{from{opacity:0;transform:translateY(5px)}}}`;
   const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let box, card = null, armed = '', item = null, undo = null, timer = 0;
@@ -27517,7 +27448,15 @@ globalThis.Glance = (() => {
     if (box) return; const st = document.createElement('style'); st.textContent = css; document.head.append(st);
     box = document.createElement('div'); box.id = 'glance'; box.hidden = true; box.setAttribute('role', 'tooltip'); document.body.append(box);
     // 看着介绍的时候点别处就收起来。点在棋盘上只收，不会顺带走一步，点浮窗自己也收
-    addEventListener('click', e => { if (!armed || e.target.closest?.('.deck [data-i],.pet-act')) return; const map = e.target.closest?.('.tactics,#glance'); drop(); if (map) { e.stopPropagation(); e.preventDefault(); } }, true);
+    addEventListener('click', e => {
+      if (!armed || e.target.closest?.('.deck [data-i],.pet-act')) return; const own = e.target.closest?.('#glance'), map = e.target.closest?.('.tactics');
+      // 手机上点棋盘交给「瞄准」，点说明展开来看全文，点别处收起来
+      if (duel()) {
+        if (map) return; if (!own) return drop(); e.stopPropagation(); e.preventDefault();
+        if (e.target.closest('[data-rit]')) return item.rit.go(); if (e.target.closest('[data-fire]')) return fire(); if (!box.classList.contains('strip') || e.target.closest('[data-x]')) return drop(); return open(!box.classList.contains('open'));
+      }
+      drop(); if (map || own) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
     addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) drop(); });
     addEventListener('resize', drop); addEventListener('scroll', e => { if (!box.hidden && !box.contains(e.target)) drop(); }, true);
   }
@@ -27538,13 +27477,25 @@ globalThis.Glance = (() => {
     return { chips, main: tr ? tr[1].replace('，', '　') : '', rest: tr ? all.replace(/，?特性[^。]+。/, '。').replace(/^。/, '') : all };
   }
   const then = o => o.risk ? '它上场会先打你，再点一下才真叫' : o.ap?.charge ? '再点一下开始蓄力' : o.ask === 'film' ? '再点一下排动作' : o.ask === 'uzu' ? '再点一下挑咒灵' : o.ask === 'out' ? '再点一下挑一只' : o.fuseAsk ? '再点一下选素材' : o.summon || o.cells?.length > 1 ? '再点一下，去棋盘上选位置' : '再点一下出招';
+  // 最底下一行：接下来点哪儿，右边是追加施法，点一下多花一点，打得更重
+  const foot = (k, h, o) => `<div class="gl-foot"><p class="${k}${h.no ? ' no' : ''}">${esc(h.t)}</p>${o.rit ? `<button type="button" data-rit ${o.rit.on ? 'class="on"' : ''}>${esc(o.rit.n)}</button>` : ''}</div>`;
   function words(o, touch) {
     const { chips, main, rest } = facts(o), ap = o.ask === 'film' ? '每8帧1点' : o.ask === 'out' ? '1到3点' : o.ap?.charge ? `共要${o.ap.full}点` : `${o.points ?? o.ap?.cost ?? 0}点`;
     return `<div class="gl-say"><div class="gl-in"><div class="gl-top"><b>${esc(o.n)}</b>${o.val ? `<i><small>${o.all ? '每人' : '伤害'}</small>${o.val}</i>` : o.up ? `<i>${esc(o.up)}</i>` : ''}</div>`
       + `<div class="gl-chips"><span class="ap">${ap}</span>${o.cost ? `<span class="ce">${o.cost}咒力</span>` : ''}${o.pay ? `<span>${{ 袋: '用血袋', 命: '流自己的血', 造血: '现造血' }[o.pay] || esc(o.pay)}</span>` : ''}${o.ap?.rank ? `<span>${esc(o.ap.rank)}</span>` : ''}${chips.map(t => `<span>${esc(t)}</span>`).join('')}</div>`
       + (main || o.trick || o.d ? `<p>${esc(main || (o.trick || o.d) + '。')}</p>` : '') + (o.volt ? `<p>${esc(o.volt)}。</p>` : '') + (o.next ? `<p class="gl-up"><b>往上练</b>${esc(o.next)}。</p>` : '') + (rest ? `<p class="gl-rest">${esc(rest)}</p>` : '')
-      + `</div>${o.off ? `<p class="gl-do no">现在用不了，${esc(o.off)}</p>` : touch ? `<p class="gl-do">${then(o)}</p>` : ''}</div>`;
+      + `</div>${o.hint ? foot('gl-do', o.hint, o) : o.off ? `<p class="gl-do no">现在用不了，${esc(o.off)}</p>` : touch ? `<p class="gl-do">${then(o)}</p>` : ''}</div>`;
   }
+  const duel = () => document.documentElement.classList.contains('duel'), phone = () => duel() && innerWidth < innerHeight;
+  // 棋盘底下到招式分类上面正好空着一条，说明就铺在那儿。点一下说明就往下展开，看全文
+  function strip(o) {
+    const { chips, main, rest } = facts(o), ap = o.ask === 'film' ? '每8帧1点' : o.ask === 'out' ? '1到3点' : o.ap?.charge ? `共要${o.ap.full}点` : `${o.points ?? o.ap?.cost ?? 0}点`, d = main || (o.trick || o.d || '') + '。', h = o.hint || { t: then(o) }, go = o.ap?.charge ? '蓄力' : o.summon || o.cells?.length > 1 ? '选位置' : o.ask ? '接着选' : '出招';
+    return `<div class="st-say"><p class="st-top"><b>${esc(o.n)}</b>${o.val ? `<i>${o.val}</i>` : o.up ? `<i>${esc(o.up)}</i>` : ''}<span>${ap}</span>${o.cost ? `<span>${o.cost}咒力</span>` : ''}${o.span && o.range ? `<span>${esc(o.range)}</span>` : ''}</p><p class="st-d">${esc(d)}</p>`
+      + `<div class="st-more">${o.volt ? `<p>${esc(o.volt)}。</p>` : ''}${o.next ? `<p class="gl-up"><b>往上练</b>${esc(o.next)}。</p>` : ''}${rest || chips.length ? `<p>${esc([chips.length ? '算' + chips.join('、') + '。' : '', rest].join(''))}</p>` : ''}</div>${foot('st-do', h, o)}</div>`
+      + (h.alone ? '<div class="st-btn one"><button type="button" data-x>取消</button></div>' : `<div class="st-btn"><button type="button" data-fire ${o.off ? 'disabled' : ''}>${go}</button><button type="button" data-x>取消</button></div>`);
+  }
+  // 展开就是往下长，字有多少长多少，底下放不下了才在里面滑
+  function open(on) { const B = $('stage').getBoundingClientRect().bottom + 2; box.classList.toggle('open', on); box.style.minHeight = on ? innerHeight - parseFloat(box.dataset.t) - parseFloat(box.dataset.b) + 'px' : ''; box.style.maxHeight = on ? innerHeight - B - 6 + 'px' : ''; box.style.bottom = on ? 'auto' : box.dataset.b; box.style.top = on ? B + 'px' : box.dataset.t; }
   // 范围小图照着眼下的棋盘画：淡的是够得着的格子，亮的是打得到的格子，够不着就用虚线画出本来会打到哪
   function chart(f, o, S) {
     const me = o.pet != null ? f.pals[o.pet].cell : f.cell, kind = o.span?.[0], end = o.from ?? me, aim = aimAt(f), hid = aim?.veil;
@@ -27575,13 +27526,22 @@ globalThis.Glance = (() => {
     // 手机竖着：两块占满一行，浮在分类那一排的上面，招式和分类都还点得到。横着和电脑上：贴着这张卡的上沿
     const D = (b.closest('.deck') || b).getBoundingClientRect(), R = b.getBoundingClientRect(), T = $('pick').querySelector('.reel')?.getBoundingClientRect(), slim = innerWidth < innerHeight && innerWidth < 700;
     const edge = slim ? T && T.top < D.top && D.top - T.top < 70 ? T.top : D.top : R.top, W = Math.min(slim ? innerWidth - 14 : Math.max(D.width, 340), 470), L = slim ? 7 : Math.max(D.left, Math.min(R.left + R.width / 2 - W / 2, D.right - W)), under = edge < 190 && innerHeight - R.bottom > edge, room = Math.min((under ? innerHeight - R.bottom : edge) - 16, slim ? 330 : 360);
-    const fresh = box.hidden; box.innerHTML = words(o, touch) + chart(f, o, Math.max(11, Math.min(20, Math.floor((room - 62) / boardRows)))); box.style.cssText = `width:${W}px;left:${Math.max(7, Math.min(L, innerWidth - W - 7))}px;${under ? `top:${R.bottom + 8}px` : `bottom:${innerHeight - edge + 8}px`};--h:${Math.max(140, room)}px;${o.ink ? '--c:' + o.ink : ''}`;
+    if (touch && phone()) {
+      const top = $('stage').getBoundingClientRect().bottom + 2, tabs = T && T.top < D.top && D.top - T.top < 70, low = innerHeight - (!tabs ? D.top - 4 : T.top - top < 92 ? T.bottom + 1 : T.top - 4); // 替式神挑招的时候没有敌情那一行，矮了就把分类那一排也盖上
+       box.innerHTML = strip(o); box.className = 'armed strip'; box.dataset.t = top + 'px'; box.dataset.b = low + 'px';
+      box.style.cssText = `left:7px;right:7px;top:${top}px;bottom:${low}px;${o.ink ? '--c:' + o.ink : ''}`; box.hidden = false; return;
+    }
+    box.className = ''; const fresh = box.hidden; box.innerHTML = words(o, touch) + (touch && duel() ? '' : chart(f, o, Math.max(11, Math.min(20, Math.floor((room - 62) / boardRows))))); box.style.cssText = `width:${W}px;left:${Math.max(7, Math.min(L, innerWidth - W - 7))}px;${under ? `top:${R.bottom + 8}px` : `bottom:${innerHeight - edge + 8}px`};--h:${Math.max(140, room)}px;${o.ink ? '--c:' + o.ink : ''}`;
     box.classList.toggle('armed', touch); box.classList.toggle('pop', fresh); box.hidden = false;
   }
   function shut() { clearTimeout(timer); if (!box) return; box.hidden = true; card?.classList.remove('peek'); card?.removeAttribute('aria-describedby'); card = item = undo = null; armed = ''; }
+  // 真出招：等于又点了一下那张牌
+  function fire() { if (!card?.isConnected || item?.off) return false; card.click(); return true; }
   function drop() { const back = undo; if (box?.hidden) return; shut(); back?.(); }
   return {
-    get armed() { return armed; }, get item() { return item; }, shut,
+    get armed() { return armed; }, get item() { return item; }, shut, drop, fire, slim: duel,
+    // 够不着还硬点，那行字闪一下
+    nudge() { const e = box?.querySelector('.st-do,.gl-do'); e?.animate?.([{ transform: 'none' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-4px)' }, { transform: 'none' }], { duration: 220 }); },
     // 鼠标移上去：稍等一下再浮，免得一路划过去闪个不停
     hover(b, o, f) { if (armed) return; build(); clearTimeout(timer); if (box.hidden) timer = setTimeout(() => b.isConnected && show(b, o, f, false), 110); else show(b, o, f, false); },
     leave() { if (armed) return; clearTimeout(timer); timer = setTimeout(shut, 70); },
@@ -28201,7 +28161,7 @@ function goalLine(f){
 const landTile=(f,i)=>(f.land?.[i]?landPic(f.land[i]):'')+(f.qs?.next?.includes?.(i)?landPic('shade'):'')+(f.signs||[]).filter(z=>z.cell===i).map(z=>landPic(z.t)).join('');
 function chooseSpawn(id,name,count){
   clearTimeout(timer);
-  deck.placing={id,name,count,spots:[]};deck.fold=false;deck.mover='me';deck();
+  deck.placing={id,name,count,spots:[]};deck.fold=false;deck.mover='me';if(Glance.slim())deck.aim={id,r:now.c.st.fight.r};deck();
   $('stage').scrollIntoView({block:'start',behavior:'instant'});
 }
 // 视觉底盘：100 绘图单位对应一格。危险区在头像下面，按键在上面。
@@ -28418,8 +28378,51 @@ let touched='mouse';
 const firstTap=(e,id)=>!!globalThis.Glance&&touched!=='mouse'&&e.detail>0&&Glance.armed!==id;
 function lookAt(button,o){
   const f=now.c.st.fight;
+  if(Glance.slim()){
+    // 召唤、挪东西这种要选落点的牌，点牌的同时就把能选的格子亮出来
+    const spots=o.off||o.risk||o.ap?.charge?null:o.qi&&o.cells?.length>1?{count:1,cells:o.cells}:o.summon&&!o.fuseAsk&&!o.ask?{count:o.summon}:null;
+    if(!spots&&!deck.placing)return aimOn(button,o,f);
+    deck.placing=spots&&{id:o.id,name:o.n,spots:[],...spots};deck.fold=false;deck.mover='me';deck.aim={id:o.id,r:f.r};return deck();
+  }
   Glance.arm(button,{...o,ink:tint(Math.max(5,o.t||5))},f,()=>showCastZone());
   showCastZone(o.off?null:o);
+}
+/* ---------- 瞄准：手机上打仗，点了牌就在棋盘上比划 ---------- */
+// 够得着的格子描淡边，打得到的格子亮起来，够不着的时候给「站到这儿就打得到」的格子画圈。点他就出招，点别人先换人瞄，点格子照样走过去，走完这一招还选着
+const TOO_FAR=/^(还差|隔得太近|让东西挡住)/;
+function aimOn(button,o,f){
+  const far=TOO_FAR.test(o.off||''),spot=far&&o.pet==null&&o.span?now.step.pick.filter(q=>q.walk==='me'&&q.cell!=null&&inSpan(f,o.span,q.cell,aimAt(f).cell)).map(q=>q.cell):[],who=aimAt(f).nm,odds=/^(?:胜|对抗)(\d+%)$/.exec(o.tag||'')?.[1];
+  const hint=o.off?{no:1,t:far?o.off+'，'+(spot.length?'点带圈的格子走过去':'这一轮走不到'):'现在用不了，'+o.off}:o.risk?{no:1,t:'它上场会先打你，再点一下才真叫'}:o.span&&o.base!==0&&o.zone?.length?{t:(o.span[0]==='global'?'点「出招」，'+(odds?'跟他的领域对上，有'+odds+'能赢':'谁都躲不掉'):'点'+who+'出招')+(o.count>1&&!odds?'，打得到'+o.count+'个人':'')}:null;
+  deck.aim={id:o.id,pet:o.pet,r:f.r};if(o.risk)deck.sure=o.id;
+  // 追加施法跟着这张牌走，点一下多花一点行动点，点数不够了就回到不加。不打了也就不加了
+  const now0=deck.ritual||0,can=r=>r<AP_RITUAL.length&&o.ap.cost+r<=apLeft(f),rit=o.ap?.boost&&(now0||can(1))?{on:now0>0,n:now0?AP_RITUAL[now0]+' +'+now0+'点':'追加施法',go(){deck.ritual=can(now0+1)?now0+1:0;deck.aim={id:o.id,pet:o.pet,r:f.r};deck()}}:null;
+  Glance.arm(button,{...o,hint,rit,ink:tint(Math.max(5,o.t||5))},f,()=>{deck.aim=null;if(deck.ritual){deck.ritual=0;return deck()}aimPaint();showCastZone()});
+  showCastZone(o.off?null:o);aimPaint(o,f,spot);
+}
+// 正在选落点：说明照样铺着，右边只留一个取消
+function spotOn(button,o,f){
+  const p=deck.placing,t=p.count===2?(p.spots.length?'再点一格放黑的':'先点一格放白的'):'点一个亮着的格子';
+  deck.aim={id:o.id,r:f.r};Glance.arm(button,{...o,hint:{t,alone:1},ink:tint(Math.max(5,o.t||5))},f,()=>{deck.aim=deck.placing=null;deck()});
+}
+function aimPaint(o,f,spot=[]){
+  const map=$('stage').querySelector('.tactics');if(!map)return;map.classList.toggle('aiming',!!o);
+  const from=o?.from??(o?.pet!=null?f.pals[o.pet].cell:f?.cell),on=o?.span&&o.span[0]!=='global';
+  map.querySelectorAll('.square').forEach((q,i)=>{q.classList.toggle('reach',!!on&&i!==from&&inSpan(f,o.span,from,i));q.classList.toggle('stand',spot.includes(i));if(o)q.classList.remove('hostile-zone')});
+}
+// 换了目标、走了一步，牌重铺过，把刚才那一招再选上
+function reAim(){
+  const a=deck.aim,f=now.c.st?.fight;if(!a)return;deck.aim=null;
+  if(phase!=='pick'||now.step?.key!=='act'||a.r!==f.r||deck.placing&&deck.placing.id!==a.id||deck.film||!Glance.slim())return;
+  const o=now.step.pick.find(q=>q.id===a.id);if(!o||o.off&&!TOO_FAR.test(o.off))return;
+  const b=a.pet!=null?[...document.querySelectorAll('#pick .pet-act')].find(x=>x.dataset.command===a.id):[...document.querySelectorAll('#pick .deck [data-i]')].find(x=>now.step.pick[x.dataset.i]===o);
+  if(b)(deck.placing?spotOn:aimOn)(b,asCast(o),f);
+}
+function aimTap(b){
+  const f=now.c.st.fight,o=Glance.item;if(!deck.aim||!o)return false;
+  if(b.dataset.target!==undefined){const i=+b.dataset.target;if(i!==f.at)aimAtFoe(i);else if(!Glance.fire())Glance.nudge();return true}
+  if(b.dataset.step)return false;
+  if(b.dataset.mover==='me'&&!o.span&&Glance.fire())return true;
+  Glance.drop();return true;
 }
 // 选了追加施法的时候，卡上的数、点数和说明都跟着变
 function asCast(o){
@@ -28436,10 +28439,11 @@ function fieldBoard(f) {
     if(deck.film)return Picker.tap(e);
     if (now.step?.key==='act' && e.target.closest('.tactics')) {
     const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(deck.aim&&!deck.placing&&aimTap(b))return;
     if(b.hasAttribute('data-coin'))return say(qiPan(f).filter(o=>o.k>0).map(o=>({t:o.n+'，十二格里占'+o.k+'格。',k:o.bad?'foe':''})));
     if(deck.placing){
       const pick=deck.placing;
-      if(b.hasAttribute('data-cancelspawn')){deck.placing=null;return deck()}
+      if(b.hasAttribute('data-cancelspawn')){deck.aim=deck.placing=null;return deck()}
       if(b.dataset.spawn===undefined)return;
       const cell=+b.dataset.spawn;
       if(!(pick.cells||summonSlots(f)).includes(cell))return;
@@ -28555,6 +28559,9 @@ function fieldBoard(f) {
   #stage .squares .square.aimed{background-image:repeating-linear-gradient(135deg,#ff4a4a3d 0 4px,#8c14142e 4px 10px);box-shadow:inset 0 0 0 2px #ff6558c9}
   #stage .square .hand{position:absolute;z-index:6;right:-5%;top:-16%;width:46%;aspect-ratio:1;padding:3px;border-radius:50%;background:#2a0f12ee;border:2px solid #ff8a76}
   #stage .square .hand svg{display:block;width:100%;height:100%}
+  #stage .squares .square.reach{background-image:linear-gradient(#24d6b326,#24d6b326);box-shadow:inset 0 0 0 1px #63f7db6e}
+  #stage .square.stand::before{content:'';position:absolute;inset:23%;border-radius:50%;border:2.5px solid #ffe08a;background:#ffe08a26;box-shadow:0 0 0 1.5px #000a,0 0 10px #ffcf5a99;pointer-events:none}
+  #stage .aiming .square.walk:not(.stand):not(.reach){opacity:.5}#stage .aiming .square .land.mint{display:none}
   #stage .squares .square.own-zone{background-image:linear-gradient(#16ffc733,#37d8ff36);box-shadow:inset 0 0 0 2px #63f7db}
   #stage .square.walk.dash{color:#ffd391;background:#9e611d55;box-shadow:inset 0 0 0 1px #ffc47099}
   #stage .square.walk{color:#acfbff;background:linear-gradient(135deg,#0e689c2e,#0b538158);box-shadow:inset 0 0 0 1px #66dbff47,inset 0 0 13px #50ccff34}
@@ -28748,7 +28755,7 @@ function fieldBoard(f) {
 }
 
 function deck() {
-  globalThis.Glance?.shut(); globalThis.Handy?.loose(); queueMicrotask(() => globalThis.Handy?.tidy(deck));
+  globalThis.Glance?.shut(); globalThis.Handy?.loose(); queueMicrotask(() => { globalThis.Handy?.tidy(deck); reAim(); });
   delete deck.intent;
   deck.sure = '';
   if(now.c.st.fight.chooseRecall){
@@ -28789,7 +28796,9 @@ function deck() {
     bar = document.createElement('div'); bar.className = 'apbar'; d.before(bar);
     bar.style.cssText = 'display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:8px 0;color:#EEE;font-size:13px';
   }
-  const left = apLeft(f), max = f.apMax || 6; if (f.apCharge || deck.ritual) bar.dataset.tip = 1; else delete bar.dataset.tip;
+  // 选落点的时候少了敌情那一行，高度先按住，不然底下的牌会往上跳
+  const held = deck.placing && globalThis.Handy?.duel ? bar.offsetHeight : 0; bar.style.minHeight = held ? held + 'px' : '';
+  const left = apLeft(f), max = f.apMax || 6; if (f.apCharge || deck.ritual && !globalThis.Handy?.duel) bar.dataset.tip = 1; else delete bar.dataset.tip;
   bar.innerHTML = '<strong style="color:#E4D5FF">行动 ' + left + '/' + max + '</strong><span aria-hidden="true" style="display:flex;gap:3px">' +
     Array.from({length:max}, (_,i) => '<i style="width:7px;height:13px;transform:skew(-12deg);background:' + (i < left ? '#edd09b' : '#514744') + '"></i>').join('') +
     '</span><select aria-label="追加施法" style="background:#201E2C;color:#E4D5FF;border:1px solid #62567F;border-radius:4px;min-height:34px;font-size:13px">' +
@@ -28953,7 +28962,7 @@ function reel(T) {
   const b = w.children[T.findIndex(t => t.g === arms.tab)]; if (b && w.scrollWidth>w.clientWidth+4 && w.at !== arms.tab) { w.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - w.clientWidth / 2, behavior: w.at === undefined || calm.matches ? 'instant' : 'smooth' }); w.at = arms.tab; }
   edges(w);
 }
-function toTab(g) { clearTimeout(timer);deck.placing=null; deck.mover='me';arms.tab=g; deck(); }
+function toTab(g) { clearTimeout(timer);deck.aim=null;deck.placing=null; deck.mover='me';arms.tab=g; deck(); }
 // 旁白只说谁做了什么，掉了多少血看各自的血条
 const nameOfActor = (f, e) => e.mute ? '' : e.by === 'me' ? e.k === 'call' && !e.wild || e.full ? '' : '你' : e.by === 'wild' ? f.wild.nm : (e.by === 'pal' ? f.pals : f.foes)[e.i].nm;
 const brief = (c, e) => ({ t: actOf(nameOfActor(c.st.fight, e), e) + '。', k: e.by === 'foe' ? 'foe' : '' });
@@ -28968,7 +28977,7 @@ function fuseOpen() { mixing = []; fuseDraw(); $('fuse').showModal(); }
 $('fuse-g').onclick = e => { const b = e.target.closest('[data-mix]'); if (!b) return; const id = b.dataset.mix; mixing = mixing.includes(id) ? mixing.filter(x => x !== id) : [...mixing, id]; fuseDraw(); };
 $('fuse-ok').onclick = () => { $('fuse').close(); chooseSpawn('fz:' + tamedOf(now.c).filter(id => mixing.includes(id)).join('+'),'嵌合兽',1); };
 function choose(id) {
-  globalThis.Glance?.shut();
+  globalThis.Glance?.shut();if(!String(id).startsWith('walk_'))deck.aim=null;
   deck.placing=null;Picker.leave();
   if(now.c.st.fight.chooseRecall&&!now.step.pick.some(o=>o.id===id))return;
   const from = mark(now.c.st.fight); clearTimeout(timer);
@@ -29076,6 +29085,8 @@ function scene(e) {
     return 740*k;
   }
   if (!e.by) { const emerging=view?.submerged&&!e.s.submerged;show(); blow(e.n, 8, ''); (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 60)); return (e.k === 'note' ? 1200 : e.pop?.length ? 900 : emerging ? 620 : 480) * k; }
+  // 光是走路：人滑过去就行，不喊名字，也不用等。踩着了火地、撞见了人才多停一会儿让人看清
+  if (/^walk/.test(e.id || '') && !H.length) { show(); (e.pop || []).forEach(([id, t]) => pop(id, t, ' trait')); return (e.pop?.length || e.x?.length ? 760 : me ? 260 : 380) * k; }
   focus = ours ? H[0]?.i ?? -1 : e.i ?? -1; if (e.join !== undefined || e.wild || e.call !== undefined) { view = oldHp(e.s, view); field(c, f, view); }
   const v = Math.max(0, ...H.map(h => (h.v || 0) + (h.chase || 0))); $('ask').textContent = nm; word(v ? `${e.n} ${v}` : e.n, e.t);
   const tough = H[0]?.me ? f.hpM : H[0]?.w ? f.wild.hpM : H[0]?.p !== undefined ? f.pals[H[0].p].hpM : f.foes[H[0]?.i ?? 0].hpM, z = Math.min(1.7, .75 + (H[0]?.v || 0) / tough * 2.4), low = e.c || (ours ? '' : '#FF3B30');
@@ -30394,7 +30405,7 @@ function mightTable() {
   const lv = [['二级', 5.9], ['一级', 7.8], ['标特', 11.4], ['超特', 16], ['超特+1', 18.1], ['超特+4', 21.5]], K = [['虚招', .7], ['常规', 1.05], ['重招', 1.4], ['压箱底', 1.85], ['领域', 1.8]], R = [[4, '准二级'], [6, '准一级'], [7, '一级'], [9, '弱特'], [11, '强特'], [12, '超特'], [13, '超特+1']];
   const belly = c.jar && hasArt(c, 'spirit') ? '<h2>咒灵操术</h2><p>打咒灵的时候可以不打散它，收进肚子里存着。评级比你低两级以上的满血就能收，差不多强的要先打到剩三成血。你的咒灵把谁打倒了，也会叼回来给你。平时走到哪儿收到哪儿，空闲的日子还能专门去收，点面板上咒灵那一行可以翻图鉴。</p><p>收下来的能放到场上替你打，自己会出招，被祓除了就少一只，能同时放几只看咒操。攒到五百只，自己就会悟出极之番·漩涡。漩涡挑多少只都行，伤害是它们总血量的百分之一，用掉就没了，里头要是有准一级以上的，还能抽出它的一招来放一次。</p>' : '';
   const film = hasArt(c, 'frame') ? '<h2>投射咒法</h2><p>这个术式没有别的攻击招，全靠排动作来打。先把接下来一秒里要做的动作一个一个排在胶片上，排好以后一口气做完。一秒有二十四帧，走一格两帧，从人身边穿过去四帧，出拳六帧，拍掌八帧，推走四帧，每用八帧花一点行动点，行动点够的话一轮可以排好几次。二十四帧正好用完的话，最后一下重五成。</p><p>出拳以前连着跑的格子越多，这一拳越重。拍掌能把对手定住，让他少出一招，你接着打他的话这一拳会重很多，不过他也会醒过来。被定住的人能推出去，撞到别人两个人都掉血，撞到墙或者棋盘边上他自己掉血。同一个人隔一轮才能再定一次。</p><p>等他出手可以插在胶片上任何一个地方，它后面的动作要等对手朝你出手的时候再做。他的招要过十二帧才打下来，在那之前走开，他就打空，在那之前拍中他，他的招就放不出来。接连几轮都等的话，他的招会打得越来越快。那一格有人、够不着人、挨了打、被推开，你都会停住，后面的动作做不了，这一轮也不能再行动。</p>' : '';
-  return beast + belly + film + `<h2>战斗怎么打</h2><p>开打以前会问你一句，自己打还是转盘定输赢，菜单里的「打架」能改成以后都一样。自己打的时候没有转盘，每一招都由你自己挑，点一张招式牌能看它的说明和范围，手机上再点一下才出招。招式的数值是多少，对手就掉多少血。对手下一招要放什么、往哪里走，上面都提前写着。你挪了地方，叫了式神，把人捆住，他都会改主意。谁快倒了他就先打谁，自己血少了也会治伤。碰运气的只有黑闪、领域对抗、砍在咒灵身上的退魔之剑、咒具会不会破损，还有防御咒具能不能替你躲开。</p><p>对面可能不止一个人，点地图上哪一个，就打哪一个。先点「看范围」再点招式，青色的格子是你打得到的，红色的格子是他要打的。标着「群」的招，范围里的人全挨打。陨落下来的时候谁还站在那里，谁就挨砸。领域谁都跑不掉。</p><p>队友会自己出招，式神等着你发话。点谁的头像就轮到动谁，每个人每一轮头一次走路不花行动点，能走一到三格，看体质。金色的格子是再走一次，要花1点行动点，走剩下的步数，最少也能走一格。标着「敌」的是他待会儿要站的地方，标着「近」的是你贴上去打要站的地方，点它就走过去。招式够不着的时候放不出来，牌上写着还差几格，先走近了再点。行动点用完，或者你自己点了结束，就轮到对手出手。叫式神守在原地，它就不会自己跟上去。倒下的队友可以用反转外放拉起来。</p><h2>招式分三类</h2><p>按住一张招式牌，能看到它归在哪一类。咒招靠咒力和术式打出来，体招靠身子骨和手里的兵器打出来，混合招是把咒力或者术式裹在拳脚兵器上，比如黑闪、迳庭拳和领域展延。开了苍·附拳以后，空手的拳脚也算混合招。</p><p>天与咒缚只加重补给的那一头。补咒力的人，咒招重七成五，叫出来的式神也一样，混合招重37.5%。补肉体的人招招都是体招，全都重五成，身上没有咒力，对手察觉不到，所以每一场都先动手，每一轮头一下挨打还轻三成。</p>${hasArt(c, 'shrine') ? '<h2>御厨子</h2><p>开不能凭空放。先用解和捌都砍中同一个人，才算把他调理好了，这时候才能对他咏唱开，用过一次就得重新调理。伏魔御厨子展开以后，领域里的人全都算调理好了，开也能一次烧到所有人。宿傩用开也守这条规矩。</p>' : ''}<h2>新宿的宿傩</h2><p>新宿的宿傩要打两遍。先是借着伏黑惠身体的十影宿傩，打倒以后他换回四条手臂的原身，满血接着打。</p><p>十影宿傩把法阵戴在自己头上，从第二轮起叫出魔虚罗，法阵就换到魔虚罗头上。谁戴着法阵，谁挨过的招再打就没那么疼。魔虚罗活着，原身就还能用十种影法术；魔虚罗一倒，十种影法术也跟着没了。</p><p>原身每一轮多出一招，斩断世界的斩击什么减伤和护具都挡不住。他们三个一下最多掉${Math.round(MAKO.lid * 100)}%的血，神兵解放能打掉${Math.round(MAKO.lid * 200)}%。</p><p>连着用同一招会被看穿，每多用一次少两成。压箱底的招要隔两招才能再放。从第七轮起双方都打红了眼，一轮比一轮重。</p><h2>黑闪</h2><p>拳脚和咒具每打中一下，都有小概率打出黑闪。伤害是平时的${SPARK}倍，咒力回${SPARK_CE * 100}%，血回${SPARK_HP * 100}%，下一招再重三成。${flashRate(c) ? `你现在每一下有${rateS(flashRate(c))}。` : c.heaven?.id === 'zero' ? '你身上没有咒力，打不出来。' : '你现在还打不出来，体术要到准二级，咒强要到三级。'}体术每高一级多0.5%，练成过黑闪再多4%，这一战里打出过一次以后更容易再打出来。</p><p>想稳稳打出来就用黑闪那张牌，练成过的人先打中两下，没练成的先打中四下，拳脚和咒具都算。身上带着咒具的话，咒具那一页也有一张黑闪，用的是你刚用过的那件，它的特性照样生效。原著里打出过黑闪的那几个人，当你的对手和队友时也打得出来。</p><h2>领域对抗</h2><p>两边的领域撞在一起，就停下来转一次盘。胜算看双方的咒强和咒效，两项各占一半，谁高谁的格子大。赢的那一方留下领域，输的那一方术式熔断，平手就两边一起熔断。</p><div><table><tr><th>两项平均</th><th>你赢</th><th>平手</th><th>对方赢</th></tr>${[-3, -1, 0, 1, 3].map(d => { const q = clashOdds(d, 0); return `<tr><th>${d ? `你${d > 0 ? '高' : '低'}${Math.abs(d)}级` : '一样'}</th>${['win', 'tie', 'lose'].map(k => `<td>${Math.round(q[k] * 100)}%</td>`).join('')}</tr>`; }).join('')}</table></div><p>会超级结界术，算你高出两级多。不用结界封闭的开放领域算高出一级多。开领域的时候灌1.5倍咒力也算一级多，灌2倍算两级多。宿傩和羂索这两样都会。</p><h2>咒操</h2><p>咒操管消耗。咒操越高，放同样一招花的咒力越少，撑无下限省得更多。咒操够高还能一心多用，一轮里放过一个术式以后，再放别的术式不占出招，咒力只要六成，标特每轮一次，超特两次，超特+2三次，能这样放的招式牌会亮起来，写着不占招。咒操比对手高的时候，每高一级挨打轻2.5%，最多两成。</p><h2>咒效</h2><p>咒效管伤害。灌进去同样多的咒力，咒效越高打出来越重，花的咒力不会变多。咒效比对手高的时候，每高一级出手再重2.5%，最多两成。</p><h2>无下限</h2><p>不可侵会拦截普通攻击。开启时支付一次咒力，每轮再支付维持费用，咒力不足时解除。术式熔断期间暂停。</p><p>领域必中、展延近战、破术攻击和完成适应后的攻击可以穿透。开领域后的普通攻击依旧会被拦截。</p><p>会无下限的人还能把苍附在拳头上。它不占出招，附一次管到打完，空手的拳脚和黑闪都重五成，打中以后对手被扯得站不稳，下一招轻${Math.round((1 - DRAG) * 100)}%。术式熔断的时候会散掉，恢复以后自己裹回来。</p><p>中了无量空处的人到下一轮结束都动不了，同一场里再中就只定得住当轮。简易领域、落花之情、弥虚葛笼和领域展延都能挡，自己也开领域、对抗赢了也能挡。</p>${hasArt(c, 'shadow') ? `<h2>十种影法术</h2><p>一开始只有玉犬听你的，平时可以选调伏，按顺序一只一只打。打赢了它就归你，还有力气可以接着打下一只，打输了它钻回影子里，下次重新来过。只有魔虚罗输了可能会死。</p><p>已调伏的式神默认待命。点式神可指定招式，或单独开启自动出招。点近战招会自动靠近，第二次走位花1点。贯牛会先找直线起点，冲锋本身不另扣点。叫一只要花一大笔咒力，叫出来以后就不用再花了，所以叫几只、先叫谁要看你剩多少咒力。场上最多站四只，站满了再叫就把血少的那只换下来，换下来的还能再叫，被打散的这一场就叫不出来了。嵌合暗翳庭开着的时候例外，已经在场的、被打散的都能再叫一只，魔虚罗也一样，领域散了以后多出来的那些还留在场上。未调伏的魔虚罗出场先把你拍到场边，可能致命，之后才会攻击对手。满象喷水和不知井底所需的式神被打散或用于嵌合后，相关招式暂时不可用。</p><h2>式神的特性</h2>${SHIKI.map(q => { const ok = tamedOf(c).includes(q.id) || q.fuse?.every(x => tamedOf(c).includes(x)); return `<p${ok ? '' : ' style="opacity:.5"'}><b>${q.n}</b>　${q.tr}${ok ? '' : q.fuse ? '，四种式神到齐才叫得出来' : '，还没调伏'}<br>${q.job}。</p>`; }).join('')}` : ''}<p>数值是招式威力乘上出手的人有多强。拳脚看体质和体术，术式主要看咒强和咒效，咒具只看体质，再乘上它自己藏着的倍数，等级、类型和分量越好，倍数越高。血量看实力和体质。</p><div></div><h2>领域</h2><p>领域开两轮，每轮打完必中一次，开着的时候术式多四分之一。两个领域撞上就转盘分胜负，规矩写在领域对抗那一段。领域自己散掉之后术式也会熔断一轮。身上有两个术式的人，各自的领域都能开，想用哪个就去哪一页找。简易领域、落花之情、弥虚葛笼和领域展延能挡住必中。</p>${mine}<details><summary>同一招在不同对手手里</summary><div><table><tr><th></th>${lv.map(l => `<th>${l[0]}</th>`).join('')}</tr>${K.map(k => `<tr><th>${k[0]}</th>${lv.map(l => `<td>${Math.round(k[1] * worth(l[1]))}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
+  return beast + belly + film + `<h2>战斗怎么打</h2><p>开打以前会问你一句，自己打还是转盘定输赢，菜单里的「打架」能改成以后都一样。自己打的时候没有转盘，每一招都由你自己挑。手机上点一张招式牌，棋盘上就亮出它打得到的格子，说明铺在棋盘底下，点一下能展开看全。这时候点要打的人就出招，点别的敌人就换成打他，先走两步也行，牌还选着。电脑上鼠标移到牌上看说明，点一下就出招。招式的数值是多少，对手就掉多少血。对手下一招要放什么、往哪里走，上面都提前写着。你挪了地方，叫了式神，把人捆住，他都会改主意。谁快倒了他就先打谁，自己血少了也会治伤。碰运气的只有黑闪、领域对抗、砍在咒灵身上的退魔之剑、咒具会不会破损，还有防御咒具能不能替你躲开。</p><p>对面可能不止一个人，点地图上哪一个，就打哪一个。青色的格子是你打得到的，红色的格子是他要打的。电脑上先点「看范围」再点招式，只比划，不出手。标着「群」的招，范围里的人全挨打。陨落下来的时候谁还站在那里，谁就挨砸。领域谁都跑不掉。</p><p>队友会自己出招，式神等着你发话。点谁的头像就轮到动谁，每个人每一轮头一次走路不花行动点，能走一到三格，看体质。术式的招能多花一到三点行动点，结印、咏唱或者做全套仪式，打得更重，手机上选了牌再点「追加施法」，电脑上在行动点旁边选。金色的格子是再走一次，要花1点行动点，走剩下的步数，最少也能走一格。标着「敌」的是他待会儿要站的地方，标着「近」的是你贴上去打要站的地方，点它就走过去。招式够不着的时候放不出来，牌上写着还差几格。手机上点那张牌，站过去就打得到的格子会画上圈，点圈走过去，再点他。行动点用完，或者你自己点了结束，就轮到对手出手。叫式神守在原地，它就不会自己跟上去。倒下的队友可以用反转外放拉起来。</p><h2>招式分三类</h2><p>按住一张招式牌，能看到它归在哪一类。咒招靠咒力和术式打出来，体招靠身子骨和手里的兵器打出来，混合招是把咒力或者术式裹在拳脚兵器上，比如黑闪、迳庭拳和领域展延。开了苍·附拳以后，空手的拳脚也算混合招。</p><p>天与咒缚只加重补给的那一头。补咒力的人，咒招重七成五，叫出来的式神也一样，混合招重37.5%。补肉体的人招招都是体招，全都重五成，身上没有咒力，对手察觉不到，所以每一场都先动手，每一轮头一下挨打还轻三成。</p>${hasArt(c, 'shrine') ? '<h2>御厨子</h2><p>开不能凭空放。先用解和捌都砍中同一个人，才算把他调理好了，这时候才能对他咏唱开，用过一次就得重新调理。伏魔御厨子展开以后，领域里的人全都算调理好了，开也能一次烧到所有人。宿傩用开也守这条规矩。</p>' : ''}<h2>新宿的宿傩</h2><p>新宿的宿傩要打两遍。先是借着伏黑惠身体的十影宿傩，打倒以后他换回四条手臂的原身，满血接着打。</p><p>十影宿傩把法阵戴在自己头上，从第二轮起叫出魔虚罗，法阵就换到魔虚罗头上。谁戴着法阵，谁挨过的招再打就没那么疼。魔虚罗活着，原身就还能用十种影法术；魔虚罗一倒，十种影法术也跟着没了。</p><p>原身每一轮多出一招，斩断世界的斩击什么减伤和护具都挡不住。他们三个一下最多掉${Math.round(MAKO.lid * 100)}%的血，神兵解放能打掉${Math.round(MAKO.lid * 200)}%。</p><p>连着用同一招会被看穿，每多用一次少两成。压箱底的招要隔两招才能再放。从第七轮起双方都打红了眼，一轮比一轮重。</p><h2>黑闪</h2><p>拳脚和咒具每打中一下，都有小概率打出黑闪。伤害是平时的${SPARK}倍，咒力回${SPARK_CE * 100}%，血回${SPARK_HP * 100}%，下一招再重三成。${flashRate(c) ? `你现在每一下有${rateS(flashRate(c))}。` : c.heaven?.id === 'zero' ? '你身上没有咒力，打不出来。' : '你现在还打不出来，体术要到准二级，咒强要到三级。'}体术每高一级多0.5%，练成过黑闪再多4%，这一战里打出过一次以后更容易再打出来。</p><p>想稳稳打出来就用黑闪那张牌，练成过的人先打中两下，没练成的先打中四下，拳脚和咒具都算。身上带着咒具的话，咒具那一页也有一张黑闪，用的是你刚用过的那件，它的特性照样生效。原著里打出过黑闪的那几个人，当你的对手和队友时也打得出来。</p><h2>领域对抗</h2><p>两边的领域撞在一起，就停下来转一次盘。胜算看双方的咒强和咒效，两项各占一半，谁高谁的格子大。赢的那一方留下领域，输的那一方术式熔断，平手就两边一起熔断。</p><div><table><tr><th>两项平均</th><th>你赢</th><th>平手</th><th>对方赢</th></tr>${[-3, -1, 0, 1, 3].map(d => { const q = clashOdds(d, 0); return `<tr><th>${d ? `你${d > 0 ? '高' : '低'}${Math.abs(d)}级` : '一样'}</th>${['win', 'tie', 'lose'].map(k => `<td>${Math.round(q[k] * 100)}%</td>`).join('')}</tr>`; }).join('')}</table></div><p>会超级结界术，算你高出两级多。不用结界封闭的开放领域算高出一级多。开领域的时候灌1.5倍咒力也算一级多，灌2倍算两级多。宿傩和羂索这两样都会。</p><h2>咒操</h2><p>咒操管消耗。咒操越高，放同样一招花的咒力越少，撑无下限省得更多。咒操够高还能一心多用，一轮里放过一个术式以后，再放别的术式不占出招，咒力只要六成，标特每轮一次，超特两次，超特+2三次，能这样放的招式牌会亮起来，写着不占招。咒操比对手高的时候，每高一级挨打轻2.5%，最多两成。</p><h2>咒效</h2><p>咒效管伤害。灌进去同样多的咒力，咒效越高打出来越重，花的咒力不会变多。咒效比对手高的时候，每高一级出手再重2.5%，最多两成。</p><h2>无下限</h2><p>不可侵会拦截普通攻击。开启时支付一次咒力，每轮再支付维持费用，咒力不足时解除。术式熔断期间暂停。</p><p>领域必中、展延近战、破术攻击和完成适应后的攻击可以穿透。开领域后的普通攻击依旧会被拦截。</p><p>会无下限的人还能把苍附在拳头上。它不占出招，附一次管到打完，空手的拳脚和黑闪都重五成，打中以后对手被扯得站不稳，下一招轻${Math.round((1 - DRAG) * 100)}%。术式熔断的时候会散掉，恢复以后自己裹回来。</p><p>中了无量空处的人到下一轮结束都动不了，同一场里再中就只定得住当轮。简易领域、落花之情、弥虚葛笼和领域展延都能挡，自己也开领域、对抗赢了也能挡。</p>${hasArt(c, 'shadow') ? `<h2>十种影法术</h2><p>一开始只有玉犬听你的，平时可以选调伏，按顺序一只一只打。打赢了它就归你，还有力气可以接着打下一只，打输了它钻回影子里，下次重新来过。只有魔虚罗输了可能会死。</p><p>已调伏的式神默认待命。点式神可指定招式，或单独开启自动出招。点近战招会自动靠近，第二次走位花1点。贯牛会先找直线起点，冲锋本身不另扣点。叫一只要花一大笔咒力，叫出来以后就不用再花了，所以叫几只、先叫谁要看你剩多少咒力。场上最多站四只，站满了再叫就把血少的那只换下来，换下来的还能再叫，被打散的这一场就叫不出来了。嵌合暗翳庭开着的时候例外，已经在场的、被打散的都能再叫一只，魔虚罗也一样，领域散了以后多出来的那些还留在场上。未调伏的魔虚罗出场先把你拍到场边，可能致命，之后才会攻击对手。满象喷水和不知井底所需的式神被打散或用于嵌合后，相关招式暂时不可用。</p><h2>式神的特性</h2>${SHIKI.map(q => { const ok = tamedOf(c).includes(q.id) || q.fuse?.every(x => tamedOf(c).includes(x)); return `<p${ok ? '' : ' style="opacity:.5"'}><b>${q.n}</b>　${q.tr}${ok ? '' : q.fuse ? '，四种式神到齐才叫得出来' : '，还没调伏'}<br>${q.job}。</p>`; }).join('')}` : ''}<p>数值是招式威力乘上出手的人有多强。拳脚看体质和体术，术式主要看咒强和咒效，咒具只看体质，再乘上它自己藏着的倍数，等级、类型和分量越好，倍数越高。血量看实力和体质。</p><div></div><h2>领域</h2><p>领域开两轮，每轮打完必中一次，开着的时候术式多四分之一。两个领域撞上就转盘分胜负，规矩写在领域对抗那一段。领域自己散掉之后术式也会熔断一轮。身上有两个术式的人，各自的领域都能开，想用哪个就去哪一页找。简易领域、落花之情、弥虚葛笼和领域展延能挡住必中。</p>${mine}<details><summary>同一招在不同对手手里</summary><div><table><tr><th></th>${lv.map(l => `<th>${l[0]}</th>`).join('')}</tr>${K.map(k => `<tr><th>${k[0]}</th>${lv.map(l => `<td>${Math.round(k[1] * worth(l[1]))}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
 }
 // 六边形点开以后：大图，挑一个人放在一起比，再往下是每一项眼下什么水平、打起来管什么用
 let versus = '';
@@ -30565,7 +30576,7 @@ $('pick').onclick = e => {
   const to = e.target.closest('[data-to]'); if (to) return to.disabled ? 0 : queue(+to.dataset.to);
   const b = e.target.closest('[data-i]'); if (!b) return; clearTimeout(timer); const st = now.step, o = st.pick[b.dataset.i];
   if (staying && now.c.st?.ph === 'way') { S.way = o.id === 'hand' ? 1 : 2; staying = 0; label(); }
-  if (st.key === 'act') { if (firstTap(e, o.id)) { lookAt(b, asCast(o)); if (o.risk) deck.sure = o.id; return; } if (o.off) return; if(deck.inspect)return showCastZone(o); if (o.risk && deck.sure !== o.id) { deck.sure = o.id; b.classList.add('sure'); b.querySelector('small').textContent = '再点一次'; return say([{ t: o.tip + '。真要叫它就再点一次。', k: 'foe' }]); } if (o.fuseAsk) return fuseOpen(); if (o.ask) return Picker.ask(o);
+  if (st.key === 'act') { if (firstTap(e, o.id)) { lookAt(b, asCast(o)); if (o.risk) deck.sure = o.id; return; } if (o.off || deck.placing?.id === o.id && Glance.armed === o.id) return deck.aim ? Glance.drop() : 0; if(deck.inspect)return showCastZone(o); if (o.risk && deck.sure !== o.id) { deck.sure = o.id; b.classList.add('sure'); b.querySelector('small').textContent = '再点一次'; return say([{ t: o.tip + '。真要叫它就再点一次。', k: 'foe' }]); } if (o.fuseAsk) return fuseOpen(); if (o.ask) return Picker.ask(o);
     const extra = o.ap.boost ? deck.ritual || 0 : 0, f = now.c.st.fight;
     if (extra && o.ap.cost + extra > apLeft(f)) return;
     if(o.qi && o.cells){ if(o.cells.length<2)return choose(o.id+'@'+now.c.st.fight.at+'@0@'+o.cells[0]); clearTimeout(timer); deck.placing={id:o.id,name:o.n,count:1,spots:[],cells:o.cells}; deck.fold=false; deck.mover='me'; deck(); return $('stage').scrollIntoView({block:'start',behavior:'instant'}); }
@@ -30827,52 +30838,30 @@ function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly}){
   c.st.seed=Math.floor(Math.random()*2147483646)+1;if(art==='spirit')c.jar=jarStock(c);startFight(c,foe);return c;
 }
 const portraits={shadow:'megumi',infinity:'gojo',shrine:'sukuna',blood:'choso',frame:'naoya',volcano:'jogo',ice:'uraume',boogie:'todo',spirit:'geto'};
-const enemies=['nanami','jogo','hanami','dagon','mahitoC','toji','kashimo','mahoraga','gojo','sukunaT'];
 const spirits=SHIKI.filter(q=>!q.fuse),comboSet=['k_dog','k_nue','k_toad','k_hare','k_elephant'];
-let choice={art:'shadow',lv:9,foe:'jogo',ally:'',group:false,shiki:[...comboSet]};
-const foeName=k=>FOE[k].nm||FOE[k].n, faceUrl=k=>window.NPC_FACES[({mahitoC:'mahito',sukunaT:'sukuna_ten'})[k]||k]||window.NPC_FACES[foeFace({id:k},0)]||'';
+let choice={art:'shadow',lv:9,foe:'jogo',ally:'',group:false,shiki:[...comboSet],custom:null};
+const foeName=k=>FOE[k].nm||FOE[k].n, ownFace=k=>faceOf(foeFace({id:k},0))||window.NPC_FACES[({mahitoC:'mahito',sukunaT:'sukuna_ten'})[k]||k]||'';
+// 同一个人有好几个时候的样子，没单独画的就借同名的那张
+const faceUrl=k=>ownFace(k)||FOE[k]&&Object.keys(FMOVE).filter(j=>FOE[j]&&foeName(j)===foeName(k)).map(ownFace).find(Boolean)||'';
+const faceTag=(url,n)=>url?`<img src="${url}" alt="" loading="lazy">`:`<span class="noface">${n[0]}</span>`;
 function selectList(id,keys,name,val){$(id).replaceChildren(...keys.map(k=>new Option(name(k),k,false,k===val)))}
-// 每一种术式都能挑出来试，有头像的排在前面
-selectList('dArt',[...Object.keys(portraits),...Object.keys(MOVES).filter(k=>!portraits[k]&&artById(k)?.n&&k!=='amber'),'amber'],k=>artById(k).n,choice.art);
-selectList('dLv',Array.from({length:14},(_,i)=>i+2),k=>TIER[k],choice.lv);
-function tiles(id,keys,name,click){
- for(const k of keys){const b=document.createElement('button'),im=new Image();im.src=faceUrl(k);im.alt='';b.append(im,name(k));b.dataset.key=k;b.onclick=()=>{click(k);syncDuel()};$(id).append(b)}
+const LV_LOW=2,LV_TOP=15;selectList('dLv',Array.from({length:LV_TOP-LV_LOW+1},(_,i)=>i+LV_LOW),k=>TIER[k],choice.lv);
+for(const q of spirits){const b=document.createElement('button');b.dataset.key=q.id;b.innerHTML=faceTag(faceUrl(q.id),q.n)+q.n;b.onclick=()=>{if(q.id!=='k_dog')choice.shiki=choice.shiki.includes(q.id)?choice.shiki.filter(j=>j!==q.id):[...choice.shiki,q.id];syncDuel()};$('spirits').append(b)}
+// 挑术式、挑对手：点上面那两张脸，整页盖下来一张单子，点中一个就回去
+function sheet(title,cls,groups,now,done){
+ const e=document.createElement('div');e.className='sheet';e.innerHTML=`<header><b>${title}</b><button aria-label="关掉">✕</button></header><div class="list ${cls}">${groups.map(([h,L])=>`<h3>${h}</h3>${L.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===now}">${t}</button>`).join('')}`).join('')}</div>`;
+ $('simArena').append(e);e.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'center'});
+ e.onclick=v=>{const b=v.target.closest('button');if(!b)return;if(b.dataset.k)done(b.dataset.k);e.remove()};
 }
-tiles('spirits',spirits.map(q=>q.id),k=>spirits.find(q=>q.id===k).n,k=>{if(k!=='k_dog')choice.shiki=choice.shiki.includes(k)?choice.shiki.filter(j=>j!==k):[...choice.shiki,k]});
-tiles('enemies',enemies,foeName,k=>choice.foe=k);
-// 其余的对手全列在下拉里，按强弱排，名字后面跟着他的特性
-const moreFoes=document.createElement('select'),traitRead=document.createElement('small');
-moreFoes.setAttribute('aria-label','全部对手');moreFoes.style.cssText='width:100%;margin-top:8px';traitRead.style.cssText='display:block;margin-top:6px;line-height:1.6';
-moreFoes.add(new Option('更多对手，后面写着特性',''));
-for(const [name,own] of [['人',id=>!CURSED.has(id)],['咒灵',id=>CURSED.has(id)&&!BROOD[id]],['小咒灵',id=>!!BROOD[id]]]){
- const box=document.createElement('optgroup');box.label=name;
- for(const id of Object.keys(FMOVE).filter(id=>FOE[id]&&!id.startsWith('k_')&&!enemies.includes(id)&&own(id)).sort((a,b)=>fpow(FOE[a])-fpow(FOE[b])))box.append(new Option(TIER[foeGrade(id)]+' '+foeName(id)+(quirkTell({id})?' · '+quirkTell({id}).n:''),id));
- moreFoes.append(box);
-}
-moreFoes.onchange=()=>{if(moreFoes.value){choice.foe=moreFoes.value;syncDuel()}};
-$('enemies').after(moreFoes,traitRead);
-const duelAxes={body:'体质',fight:'体术',out:'咒强',cap:'咒总量',ctl:'咒操',eff:'咒效'};
-const duelBuilds={
- '按评级自动折算':null,
- '新人型':[5,5,4,5,4,4],
- '轻身体术型':[5,10,6,6,7,6],
- '均衡型':[7,7,7,7,7,7],
- '近战技巧型':[7,11,7,7,7,7],
- '十影 · 持续控场':[8,8,8,10,10,8],
- '高输出 · 低效率':[8,6,11,9,6,5],
- '咒力储备型':[9,7,8,13,7,7],
- '强体突进型':[10,10,6,6,7,6],
- '自定义':null
-};
-const buildNames=Object.keys(duelBuilds);
-selectList('buildChoice',buildNames,k=>k,buildNames[0]);
-for(const [key,name] of Object.entries(duelAxes)){
- const label=document.createElement('label'),sel=document.createElement('select'),bar=document.createElement('i');
- sel.id='axis_'+key;label.append(name,sel,bar);$('axesGrid').append(label);
- selectList(sel.id,TIER.map((_,i)=>i).slice(1),i=>i+' '+TIER[i],1);
- sel.onchange=()=>{$('buildChoice').value='自定义';syncDuel()};
-}
-$('buildChoice').onchange=()=>syncDuel();
+$('pickArt').onclick=()=>{const T=t=>t==='origin'?Object.values(ARTS.origin):ARTS[t],seen=new Set();sheet('挑一个术式','',[['有人用过的',Object.keys(portraits).map(artById)],...['clan','special','strong','common','origin'].map(t=>[t==='origin'?'咒灵的本源':ART_TIERS[t].n,T(t)])].map(([h,L])=>[h,L.filter(a=>a&&MOVES[a.id]&&!seen.has(a.id)&&seen.add(a.id)).map(a=>[a.id,a.n])]),choice.art,k=>{choice.art=k;syncDuel()})};
+$('pickFoe').onclick=()=>{const L=Object.keys(FMOVE).filter(id=>FOE[id]&&!id.startsWith('k_')||id==='mahoraga').sort((a,b)=>fpow(FOE[b])-fpow(FOE[a])),G=[['人',id=>!CURSED.has(id)],['咒灵',id=>CURSED.has(id)&&!BROOD[id]],['小咒灵',id=>!!BROOD[id]]].flatMap(([n,own])=>{const M=new Map();for(const id of L.filter(own)){const g=TIER[foeGrade(id)];M.has(g)?M.get(g).push(id):M.set(g,[id])}return [...M].map(([g,A])=>[n+'　'+g,A.map(id=>[id,faceTag(faceUrl(id),foeName(id))+foeName(id)])])});
+ sheet('挑一个对手','foes',G,choice.foe,k=>{choice.foe=k;syncDuel()})};
+const duelAxes={body:'体质',out:'咒强',fight:'体术',ctl:'咒操',eff:'咒效',cap:'咒总量'};
+const AX=['body','fight','out','cap','ctl','eff'],duelBuilds={'按评级来':null,'新人':[5,5,4,5,4,4],'身子轻，拳脚好':[5,10,6,6,7,6],'六样一般高':[7,7,7,7,7,7],'拳脚特别好':[7,11,7,7,7,7],'十影，能撑很久':[8,8,8,10,10,8],'出手重，费咒力':[8,6,11,9,6,5],'咒力特别多':[9,7,8,13,7,7],'身子硬，往前冲':[10,10,6,6,7,6],'自己调的':null};
+const buildNames=Object.keys(duelBuilds);selectList('buildChoice',buildNames,k=>k,buildNames[0]);
+for(const [key,name] of Object.entries(duelAxes)){const l=document.createElement('label');l.innerHTML=`<span>${name}</span><b></b><input type="range" min="1" max="21" step="1" id="axis_${key}" aria-label="${name}">`;$('axes').append(l);l.lastChild.oninput=()=>{choice.custom=Object.fromEntries(AX.map(k=>[k,+$('axis_'+k).value]));$('buildChoice').value=buildNames.at(-1);soon()}}
+let due=0;const soon=()=>{due||=requestAnimationFrame(()=>{due=0;syncDuel()})};
+$('buildChoice').onchange=()=>{const v=duelBuilds[$('buildChoice').value];choice.custom=v?Object.fromEntries(AX.map((k,i)=>[k,v[i]])):$('buildChoice').value===buildNames[0]?null:Object.fromEntries(AX.map(k=>[k,+$('axis_'+k).value]));syncDuel()};
 // 招式范围：眼下这个术式、这个对手的每一招打得到哪几格，格子跟战场上用的是同一份
 let spanTab='me';
 function spanPic(f,span,o,foe){
@@ -30883,46 +30872,33 @@ function spanPic(f,span,o,foe){
  return `<svg viewBox="0 0 120 120" aria-hidden="true">${g}${more.map(j=>dot(j,'','','#ff8a7d')).join('')}${foe?dot(to,'你','#121016','#f6f2e6')+dot(me,'他','#fff','#7a1712'):dot(to,'','','#ff5b4d')+dot(me,'你','#121016','#f6f2e6')}</svg>`;
 }
 function drawSpans(){
- const foe=spanTab==='foe',c=simChar({...choice}),f=c.st.fight,K=kit(c),u=f.foes[0],seen=new Set(),G=[];
- const put=(t,L,who)=>{const A=L.filter(o=>o.base&&!o.dom&&!o.relic&&!seen.has((who.id||'')+o.n)&&seen.add((who.id||'')+o.n));if(A.length)G.push((t?`<h4>${t}</h4>`:'')+A.map(o=>{const s=castSpec(f,who,o);return `<div>${spanPic(f,s,o,foe)}<span><strong>${o.n}</strong>${spanSay(s)}</span></div>`}).join(''))};
+ const foe=spanTab==='foe',c=simChar({...choice}),f=c.st.fight,K=kit(c),u=f.foes[0],seen=new Set(),G=[],q=foe&&quirkTell({id:choice.foe});
+ const put=(t,L,who)=>{for(const o of L){if(!o.base||o.dom||o.relic||seen.has((who.id||'')+o.n))continue;seen.add((who.id||'')+o.n);const s=castSpec(f,who,o);G.push(`<div>${spanPic(f,s,o,foe)}<strong>${o.n}</strong><span>${t?t+' · ':''}${spanSay(s)}</span></div>`)}};
  if(foe)put('',K.foes[0].his,u);
- else{const M=[...K.mine].sort((a,b)=>rankOf(a)-rankOf(b));put('术式',M.filter(o=>o.tech),f);if(choice.art==='shadow')for(const id of choice.shiki){const p=K.recruit(id);if(p)put(p.nm,K.pal(p),p)}put('拳脚和别的',M.filter(o=>!o.tech),f)}
- $('spanGrid').innerHTML=G.join('');$('spanMe').setAttribute('aria-pressed',!foe);$('spanFoe').setAttribute('aria-pressed',foe);
+ else{const M=[...K.mine].sort((a,b)=>rankOf(a)-rankOf(b));put('',M.filter(o=>o.tech),f);if(choice.art==='shadow')for(const id of choice.shiki){const p=K.recruit(id);if(p)put(p.nm,K.pal(p),p)}put('',M.filter(o=>!o.tech),f)}
+ const box=$('spans'),x=box.dataset.for===spanTab+choice.art+choice.foe?box.scrollLeft:0;box.innerHTML=G.join('');box.scrollLeft=x;box.dataset.for=spanTab+choice.art+choice.foe;
+ $('spanMe').setAttribute('aria-pressed',!foe);$('spanFoe').setAttribute('aria-pressed',foe);$('trait').hidden=!q;if(q)$('trait').textContent=q.n+'：'+q.d+'。';
 }
 $('spanMe').onclick=()=>{spanTab='me';drawSpans()};$('spanFoe').onclick=()=>{spanTab='foe';drawSpans()};
 function syncDuel(){
- const p=choice;
- const title=$('buildChoice').value,values=duelBuilds[title],auto=title===buildNames[0];
- $('dLv').disabled=!auto;
- p.custom=auto?null:Object.fromEntries(Object.keys(duelAxes).map((k,i)=>[k,values?.[i]??+$('axis_'+k).value]));
- const preview=simChar({...p,panelOnly:true});
- for(const key of Object.keys(duelAxes)){
-   const sel=$('axis_'+key),v=preview.stats[key];sel.value=v;
-   sel.parentNode.style.setProperty('--level',Math.min(100,v/13*100)+'%');
-   sel.parentNode.style.setProperty('--axis',key==='body'?'#70e9df':'#b99bf4');
- }
- $('buildRead').textContent='实评 '+TIER[preview.grade]+' · 每轮 '+bodySteps(preview.stats.body)+' 格';
- if(p.foe===p.ally)p.ally='';
- selectList('dAlly',['','kashimo','todo','yuta','nanami'].filter(k=>k!==p.foe),k=>k?foeName(k):'单人',p.ally);
+ const p=choice,preview=simChar({...p,panelOnly:true});
+ for(const key in duelAxes){const e=$('axis_'+key),v=preview.stats[key];e.value=v;e.style.setProperty('--k',(v-1)/20*100+'%');e.previousElementSibling.textContent=TIER[v]}
+ $('dLv').value=p.custom?clamp(preview.grade,LV_LOW,LV_TOP):p.lv;$('buildRead').textContent='不花点能走'+bodySteps(preview.stats.body)+'格';
+ if(p.foe===p.ally)p.ally='';selectList('dAlly',['','kashimo','todo','yuta','nanami'].filter(k=>k!==p.foe),k=>k?'带上'+foeName(k):'一个人打',p.ally);
  $('dGang').disabled=p.foe==='sukunaT';if($('dGang').disabled)p.group=false;$('dGang').checked=p.group;
- {const face=portraits[p.art];$('myPic').style.visibility=face?'':'hidden';if(face)$('myPic').src=faceUrl(face)}$('oppPic').src=faceUrl(p.foe);
- $('myName').textContent=artById(p.art).n;$('oppName').textContent=foeName(p.foe);
- $('shPanel').hidden=p.art!=='shadow';$('owned').textContent='已调伏 '+p.shiki.length+' / 10';
+ $('myName').textContent=artById(p.art).n;$('oppName').textContent=foeName(p.foe);$('myPic').innerHTML=faceTag(portraits[p.art]?faceUrl(portraits[p.art]):'',artById(p.art).n);$('oppPic').innerHTML=faceTag(faceUrl(p.foe),foeName(p.foe));
+ $('shPanel').hidden=p.art!=='shadow';$('owned').textContent='带哪几只式神，'+p.shiki.length+'只';
  for(const b of $('spirits').children)b.setAttribute('aria-pressed',p.shiki.includes(b.dataset.key));
- for(const b of $('enemies').children)b.setAttribute('aria-pressed',p.foe===b.dataset.key);
- moreFoes.value=enemies.includes(p.foe)?'':p.foe;{const q=quirkTell({id:p.foe});traitRead.textContent=q?q.n+'。'+q.d+'。':''}
- $('tip').textContent=!auto?'试验面板仅用于模拟器。六维可单独修改，评级随术式、技巧和数值重算。':p.art==='shadow'?'十影侧重咒总量和咒操。点召唤牌，再选周围标「召」的格子。':'六维按所选评级折算，包含术式和技巧加成。战斗中可在菜单开启自动出招。';
  drawSpans();
 }
-$('ritualPreset').onclick=()=>{
- Object.assign(choice,{art:'shadow',lv:10,foe:'mahoraga',ally:'',group:false,shiki:spirits.filter(q=>q.id!=='mahoraga').map(q=>q.id)});
- $('buildChoice').value=buildNames[0];$('dLv').value='10';$('dArt').value='shadow';syncDuel();
- $('tip').textContent='进入战斗后点「替我出招」逐步看走位，或点「后面都替我打完」直接结算。';
-};
+// 动了评级就按评级重新折算
+const byLv=v=>{choice.lv=clamp(v,LV_LOW,LV_TOP);choice.custom=null;$('buildChoice').value=buildNames[0];syncDuel()};
+$('dLv').onchange=()=>byLv(+$('dLv').value);$('lvDown').onclick=()=>byLv(+$('dLv').value-1);$('lvUp').onclick=()=>byLv(+$('dLv').value+1);
+$('dAlly').onchange=()=>{choice.ally=$('dAlly').value;syncDuel()};$('dGang').onchange=()=>{choice.group=$('dGang').checked;syncDuel()};
+$('ritualPreset').onclick=()=>{Object.assign(choice,{art:'shadow',foe:'mahoraga',ally:'',group:false,shiki:spirits.filter(q=>q.id!=='mahoraga').map(q=>q.id)});byLv(10);$('simArena').scrollTop=0};
 $('onlyDog').onclick=()=>{choice.shiki=['k_dog'];syncDuel()};
 $('comboSet').onclick=()=>{choice.shiki=[...comboSet];syncDuel()};
 $('fullSet').onclick=()=>{choice.shiki=spirits.map(q=>q.id);syncDuel()};
-for(const id of ['dArt','dLv','dAlly','dGang'])$(id).onchange=()=>{Object.assign(choice,{art:$('dArt').value,lv:+$('dLv').value,ally:$('dAlly').value,group:$('dGang').checked});syncDuel()};
 for(const [id,[name]] of Object.entries(naraPlaces)){
  if(id!=='southGate')$('battleScene').add(new Option(({n:'奈良',e:'平安',d:'江户',m:'江户',i:'明治',b:'现代',p:'现代'}[id[0]]+' · ')+(id==='n11'?'归途夜路':name),id),$('battleScene').options.length-1);
 }
@@ -30943,8 +30919,8 @@ function simLobby(){
 function simResult(){
  simLobby();const st=now.c.st,f=st.fight;
  $('config').hidden=true;$('score').hidden=false;$('simArena').scrollTop=0;
- $('score').innerHTML='<strong>'+(st.won?'胜利':'败北')+'</strong>第 '+Math.min(f.r,endOf(f))+' 轮　·　剩余生命 '+Math.max(0,f.hp)+' / '+f.hpM+'<br><br><button id="configure">调整阵容</button>';
- $('configure').onclick=simLobby;$('launch').textContent='原阵容再战';
+ $('score').innerHTML='<strong>'+(st.won?'胜利':'败北')+'</strong>打了 '+Math.min(f.r,endOf(f))+' 轮，生命还剩 '+Math.max(0,Math.round(f.hp))+' / '+f.hpM+'<br><button id="configure">换人、改数值</button>';
+ $('configure').onclick=simLobby;$('launch').textContent='再打一场';
 }
 const sceneNames={"home":"高专的电线杆和五重塔","nara1":"寺里日夜烧着烟","nara2":"大佛殿和还没拆脚手架的大佛","heian1":"城门和路边的牛车","heian2":"飞驒的山和山门","heian3":"神殿和篝火","edo1":"竹栅栏、旗子和天守阁","edo2":"海湾、松岛和帆船","edo3":"江户的町屋、火见橹和拱桥","meiji1":"洋楼、煤气灯和人力车","meiji2":"工厂的烟囱和蒸汽火车","pact":"坟地和枯树","birth":"五条家的门墙和远处的铁塔","plasma":"冲绳的海边","geto":"山里的旧村落","yuta":"小学的校舍和一棵樱花","parade":"圣诞夜的新宿和京都","finger":"塌了半面墙的高中和百叶箱","mahito":"电影院和河上的桥","event":"高专后山的林子和校舍","bridge":"八十八桥","shibuya":"109大楼、信号灯和高架电车","culling":"倒掉的楼和罩下来的结界","train":"没人的街和停着的电车","shinjuku":"被一刀斜着切开的高楼","modulo1":"停在头顶的船","modulo2":"山谷里比山还高的背影","modulo3":"断掉的高架和海面"};
 const sceneRoute=$('sceneRoute');
