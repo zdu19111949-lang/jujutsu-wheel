@@ -28,7 +28,7 @@ const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield:
 // base 是上一个存档点，每进一个时间节点存一次；picks 是那之后的结果；hero 是刚抽完属性的样子，重走剧情从这里开始
 let S = { v: 5, base: null, hero: null, id: 0, picks: [], on: false, auto: false, spd: 0 }, PAST = [];
 // 新开的局走哪一种剧情：平常照时间节点走，old 记成 2 才是一天一天过。成就页照这个收起眼下拿不到的
-const byDay = () => S.old === 2;
+const byDay = () => S.old === 2, bagsNow = () => BOONS.filter(b => b.bag && (byDay() || !b.rd));
 let now, segs = [], rim = BONE, ang = 0, phase = 'ready', raf = 0, timer = 0, jump = false, landed = 0, last = '', chained = false, arena = false, deep = false, view = null;
 
 // 点醒开始界面那只眼睛挑好的术式，只管一局。这一局已经转过术式的话，先记着留给下一局
@@ -2283,7 +2283,7 @@ function boons() {
   place(); segs = slice(now.step); draw(); mark1(null); set('pick'); panel(); fall(); paint(now.c); realm(1);
   const box = $('pick'), L = boonsNow(), max = boonMax(), Z = boonsLeft(hardPick()); chosen = chosen.filter(id => L.some(b => b.id === id)).slice(0, max); const n = max - chosen.length;
   // 藏着的困难成就换来的行李，只能带一件；练出来的底子不用挑，写一行
-  const B = BOONS.filter(b => b.bag && featList()[b.f]), P = plusOf(), base = P ? [Object.keys(P.s).map(nameOf).join('、') && Object.keys(P.s).map(nameOf).join('、') + (Object.keys(P.s).length > 1 ? '各高一级' : '高一级'), P.n && `另外多给${'零一两三四'[P.n]}级，转盘定给谁`].filter(Boolean).join('，') : ''; if (!B.some(b => b.id === bagged)) bagged = '';
+  const B = bagsNow().filter(b => featList()[b.f]), P = plusOf(), base = P ? [Object.keys(P.s).map(nameOf).join('、') && Object.keys(P.s).map(nameOf).join('、') + (Object.keys(P.s).length > 1 ? '各高一级' : '高一级'), P.n && `另外多给${'零一两三四'[P.n]}级，转盘定给谁`].filter(Boolean).join('，') : ''; if (!B.some(b => b.id === bagged)) bagged = '';
   box.className = 'boons'; box.innerHTML = (base ? `<p class="base">从前练出来的底子：${base}。</p>` : '') + (B.length ? `<h3 class="bagh">行李，带一件</h3>${B.map(b => `<button data-bag="${b.id}" class="bag" aria-pressed="${bagged === b.id}"><b>${b.n}</b><small>${b.d}</small></button>`).join('')}<h3 class="bagh">天赋</h3>` : '') + L.map(b => `<button data-boon="${b.id}" aria-pressed="${chosen.includes(b.id)}"><b>${b.n}</b><small>${b.d}</small></button>`).join('')
     + (Z.length ? `<div class="locked"><h3>还有${Z.length}个没到手，做到了就归你</h3><ul>${Z.map(b => `<li><b>${b.n}</b><small>${b.d}</small><i>${b.how}</i></li>`).join('')}</ul></div>` : '');
   $('ask').textContent = (S.hard === undefined ? '' : LEVELS[S.hard].n + '，') + '开局天赋'; word(n ? `还能选${TEN[n]}个` : '选好了', 8); $('tell').textContent = ''; $('go').textContent = n ? (chosen.length ? '剩下的随机' : `随机${TEN[max]}个`) : '开始抽';
@@ -2837,7 +2837,7 @@ function pickLevel(l) {
 // stay：从别的页面退回来，刚才挑的那一档还留着
 function ready(stay) {
   const box = $('start'), b = $('start-go'), on = pending(), n = openRuns().length;
-  Gate.gold = BOONS.filter(b => b.bag).every(b => featList()[b.f]); Gate.wake(); box.classList.remove('load'); box.classList.toggle('going', on);
+  Gate.gold = bagsNow().every(b => featList()[b.f]); Gate.wake(); box.classList.remove('load'); box.classList.toggle('going', on);
   b.disabled = false; b.onclick = () => { if (Gate.busy) return; if (LV === 'go') return Gate.dive(() => box.close()); if (MODES[LV].make) return makeOpen(); if (!MODES[LV].off) newRun(LV); };
   for (const id of ['start-save', 'start-past']) $(id).disabled = false; $('start-save').querySelector('i').textContent = n || '';
   pickLevel(stay === true && (LV !== 'go' || on) ? LV : on ? 'go' : S.hard || 0); street();

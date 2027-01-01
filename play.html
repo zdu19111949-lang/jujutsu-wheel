@@ -1584,9 +1584,9 @@ const BOONS = [
   { id: 'heir', f: 'o_pact', f1: 'o_heir', n: '传家宝', d: '一开局手里就有一件一级咒具', how: '从古代开局，在契约上画了押，2018年醒过来，活着走出新宿决战' },
   { id: 'see', f: 'h_any', lv: 1, n: '看穿', d: '困难里也看得到对手下一步要干什么', how: '困难难度，活着走出新宿决战' }, { id: 'back', f: 'h_lose', lv: 1, n: '回头路', d: '困难里每打一场也能倒回一次', how: '困难难度，打输过三场，还是活着走出新宿决战' },
   { id: 'past', f: 'h_old', n: '上辈子学过', d: '开局多会两个技巧', how: '困难难度，从古代开局，活着走出新宿决战' }, { id: 'peak', f: 'h_suk', n: '破格', d: '抽属性的盘上多出强特、超特和超特之上三格', how: '困难难度，打赢宿傩' },
-  // 行李：藏着的困难成就换来的，不算天赋，只能带一件
-  { id: 'b_card', bag: 1, f: 'x_card', n: '空白名片', d: '名气涨得慢一半，传话的人说不清是谁干的' }, { id: 'b_blade', bag: 1, f: 'x_blade', n: '释魂刀', d: '一开局手里就有这把特级咒具，不管对手多硬都砍得进去' },
-  { id: 'b_photo', bag: 1, f: 'x_photo', n: '旧照片', d: '新宿决战那天，五条悟和夏油杰只要都还在，会一块儿来帮你' }, { id: 'b_box', bag: 1, f: 'x_box', n: '旧木箱', d: '开局抽属性，每一项都等于抽两回，留高的那一回' },
+  // 行李：藏着的困难成就换来的，不算天赋，只能带一件。写了 rd 的两件只在按日子走的局里有用
+  { id: 'b_card', bag: 1, rd: 1, f: 'x_card', n: '空白名片', d: '名气涨得慢一半，传话的人说不清是谁干的' }, { id: 'b_blade', bag: 1, f: 'x_blade', n: '释魂刀', d: '一开局手里就有这把特级咒具，不管对手多硬都砍得进去' },
+  { id: 'b_photo', bag: 1, rd: 1, f: 'x_photo', n: '旧照片', d: '新宿决战那天，五条悟和夏油杰只要都还在，会一块儿来帮你' }, { id: 'b_box', bag: 1, f: 'x_box', n: '旧木箱', d: '开局抽属性，每一项都等于抽两回，留高的那一回' },
   { id: 'b_coin', bag: 1, f: 'x_coin', n: '五百円硬币', d: '转盘定输赢的时候，没打过的那一格小三成' },
   // 这两个不再给人选，先前选过的那几局还留着
   { id: 'smith', gone: 1, n: '天生巧手', d: '生下来就会制作咒具，手艺从熟手起步，还带着一件二级咒具' }, { id: 'barrier', gone: 1, n: '天生结界', d: '生下来就会超级结界术，也更容易觉醒领域展开' },
@@ -27689,7 +27689,7 @@ const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield:
 // base 是上一个存档点，每进一个时间节点存一次；picks 是那之后的结果；hero 是刚抽完属性的样子，重走剧情从这里开始
 let S = { v: 5, base: null, hero: null, id: 0, picks: [], on: false, auto: false, spd: 0 }, PAST = [];
 // 新开的局走哪一种剧情：平常照时间节点走，old 记成 2 才是一天一天过。成就页照这个收起眼下拿不到的
-const byDay = () => S.old === 2;
+const byDay = () => S.old === 2, bagsNow = () => BOONS.filter(b => b.bag && (byDay() || !b.rd));
 let now, segs = [], rim = BONE, ang = 0, phase = 'ready', raf = 0, timer = 0, jump = false, landed = 0, last = '', chained = false, arena = false, deep = false, view = null;
 
 // 点醒开始界面那只眼睛挑好的术式，只管一局。这一局已经转过术式的话，先记着留给下一局
@@ -29944,7 +29944,7 @@ function boons() {
   place(); segs = slice(now.step); draw(); mark1(null); set('pick'); panel(); fall(); paint(now.c); realm(1);
   const box = $('pick'), L = boonsNow(), max = boonMax(), Z = boonsLeft(hardPick()); chosen = chosen.filter(id => L.some(b => b.id === id)).slice(0, max); const n = max - chosen.length;
   // 藏着的困难成就换来的行李，只能带一件；练出来的底子不用挑，写一行
-  const B = BOONS.filter(b => b.bag && featList()[b.f]), P = plusOf(), base = P ? [Object.keys(P.s).map(nameOf).join('、') && Object.keys(P.s).map(nameOf).join('、') + (Object.keys(P.s).length > 1 ? '各高一级' : '高一级'), P.n && `另外多给${'零一两三四'[P.n]}级，转盘定给谁`].filter(Boolean).join('，') : ''; if (!B.some(b => b.id === bagged)) bagged = '';
+  const B = bagsNow().filter(b => featList()[b.f]), P = plusOf(), base = P ? [Object.keys(P.s).map(nameOf).join('、') && Object.keys(P.s).map(nameOf).join('、') + (Object.keys(P.s).length > 1 ? '各高一级' : '高一级'), P.n && `另外多给${'零一两三四'[P.n]}级，转盘定给谁`].filter(Boolean).join('，') : ''; if (!B.some(b => b.id === bagged)) bagged = '';
   box.className = 'boons'; box.innerHTML = (base ? `<p class="base">从前练出来的底子：${base}。</p>` : '') + (B.length ? `<h3 class="bagh">行李，带一件</h3>${B.map(b => `<button data-bag="${b.id}" class="bag" aria-pressed="${bagged === b.id}"><b>${b.n}</b><small>${b.d}</small></button>`).join('')}<h3 class="bagh">天赋</h3>` : '') + L.map(b => `<button data-boon="${b.id}" aria-pressed="${chosen.includes(b.id)}"><b>${b.n}</b><small>${b.d}</small></button>`).join('')
     + (Z.length ? `<div class="locked"><h3>还有${Z.length}个没到手，做到了就归你</h3><ul>${Z.map(b => `<li><b>${b.n}</b><small>${b.d}</small><i>${b.how}</i></li>`).join('')}</ul></div>` : '');
   $('ask').textContent = (S.hard === undefined ? '' : LEVELS[S.hard].n + '，') + '开局天赋'; word(n ? `还能选${TEN[n]}个` : '选好了', 8); $('tell').textContent = ''; $('go').textContent = n ? (chosen.length ? '剩下的随机' : `随机${TEN[max]}个`) : '开始抽';
@@ -30498,7 +30498,7 @@ function pickLevel(l) {
 // stay：从别的页面退回来，刚才挑的那一档还留着
 function ready(stay) {
   const box = $('start'), b = $('start-go'), on = pending(), n = openRuns().length;
-  Gate.gold = BOONS.filter(b => b.bag).every(b => featList()[b.f]); Gate.wake(); box.classList.remove('load'); box.classList.toggle('going', on);
+  Gate.gold = bagsNow().every(b => featList()[b.f]); Gate.wake(); box.classList.remove('load'); box.classList.toggle('going', on);
   b.disabled = false; b.onclick = () => { if (Gate.busy) return; if (LV === 'go') return Gate.dive(() => box.close()); if (MODES[LV].make) return makeOpen(); if (!MODES[LV].off) newRun(LV); };
   for (const id of ['start-save', 'start-past']) $(id).disabled = false; $('start-save').querySelector('i').textContent = n || '';
   pickLevel(stay === true && (LV !== 'go' || on) ? LV : on ? 'go' : S.hard || 0); street();
