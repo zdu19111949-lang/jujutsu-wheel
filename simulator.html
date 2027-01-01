@@ -11438,8 +11438,16 @@ const packHeads = f => { const G = new Map(); for (const i of packOf(f)) { const
 const packTop = (K, f) => inDen(f, 'shadow') ? 99 : SHIKI_KIT.two + (K.ctl >= 12 ? 1 : 0);
 // 分类那一排写的数：站着几只，最多几只
 const packSeats = (c, f) => { const n = packHeads(f).length, top = packTop({ ctl: c.stats.ctl || 0 }, f); return ' ' + n + (top > 9 ? '' : '/' + top); };
-// 站不下了，血剩得最少的那只先回影子里，还能再叫。魔虚罗排在最后
-const packTrim = (K, f, room, x) => { const gone = []; for (let L = packHeads(f); L.length > room; L = packHeads(f)) { const g = L.sort((a, b) => (f.pals[a[0]].id === 'mahoraga') - (f.pals[b[0]].id === 'mahoraga') || sum(a.map(i => f.pals[i].hp)) / sum(a.map(i => f.pals[i].hpM)) - sum(b.map(i => f.pals[i].hp)) / sum(b.map(i => f.pals[i].hpM)))[0]; for (const i of g) { f.pals[i].off = 1; f.q = f.q.filter(t => t !== 'p' + i); } gone.push(SK[f.pals[g[0]].id].n); } if (gone.length) x?.push(listOf(gone) + '先回了影子里'); return gone; };
+// 站不下了，血剩得最少的那只先回影子里，还能再叫。一样多就先换早来的，魔虚罗排在最后
+const packLeft = (f, g) => sum(g.map(i => f.pals[i].hp)) / sum(g.map(i => f.pals[i].hpM));
+const packNext = f => packHeads(f).sort((a, b) => (f.pals[a[0]].id === 'mahoraga') - (f.pals[b[0]].id === 'mahoraga') || packLeft(f, a) - packLeft(f, b))[0];
+const packName = (f, g) => SK[f.pals[g[0]].id].n;
+function packTrim(K, f, room, x, e) {
+  const gone = [];
+  while (packHeads(f).length > room) { const g = packNext(f); gone.push(packName(f, g)); for (const i of g) { f.pals[i].off = 1; f.q = f.q.filter(t => t !== 'p' + i); } }
+  if (!gone.length) return;
+  const t = listOf(gone) + '先回了影子里'; if (e?.d) e.d = e.d.replace(/[。！]$/, '') + '，' + t; else x?.push(t);
+}
 const shadowRent={k_dog:1,k_hare:1,k_toad:2,k_nue:3,k_orochi:3,k_well:3,k_ox:5,k_elephant:7,k_deer:8,k_tiger:6,mahoraga:15};
 function shadowFee(K,p){
   if(p.jar)return 0;
@@ -12479,19 +12487,19 @@ function act(K, f, id, log, fall) {
     if(log)log.push({...e,s:mark(f)});return;
   }
   if (o.returnIndex !== undefined) {
-    const i = o.returnIndex; packTrim(K, f, packTop(K, f) - 1, x);
+    const i = o.returnIndex; packTrim(K, f, packTop(K, f) - 1, x, e);
     f.pals[i].off = 0;deployPet(f,i,K.spawn[0]);
     if (log) log.push({ ...e, join:i, s:mark(f) });
     f.q.unshift('p'+i); return;
   }
   if (o.mix) {
-    const q = K.fuse(o.mix); f.fused = [...(f.fused || []), ...o.mix]; for (const p of f.pals) if (o.mix.includes(p.id)) p.off = 2; packTrim(K, f, packTop(K, f) - 1, x);
+    const q = K.fuse(o.mix); f.fused = [...(f.fused || []), ...o.mix]; for (const p of f.pals) if (o.mix.includes(p.id)) p.off = 2; packTrim(K, f, packTop(K, f) - 1, x, e);
     const i = f.pals.push(q) - 1; x.push(`${listOf(o.mix.map(m => SK[m].n))}的影子叠在一起，这一场没法再单独叫它们`);
     deployPet(f,i,K.spawn[0]);if (log) log.push({ ...e, join: i, s: mark(f) }); f.q.unshift('p' + i); return;
   }
   if (o.join) {
     // 场上站满了再叫，就把血少的那只换下来，换下来的还能再叫。有人在场的时候给他们留位置
-    if (SK[o.join] && !o.jar) packTrim(K, f, packTop(K, f) - 1, x);
+    if (SK[o.join] && !o.jar) packTrim(K, f, packTop(K, f) - 1, x, e);
     const hun = o.join === 'k_dog' && (K.hun || f.hun), dog = o.join === 'k_dog' && !hun, back = f.pals.map((p, i) => i).filter(i => f.pals[i].id === o.join && f.pals[i].hp > 0 && f.pals[i].off);
     let ids = dog ? back : back.slice(0, 1);
     if (ids.length) for (const i of ids) f.pals[i].off = 0;
@@ -13660,7 +13668,7 @@ function menu(c, K, f) {
     if (o.fire) mind.push(inDen(f, 'shrine') ? '领域里的人都算调理好了' : '要先用解和捌都砍中他，用完得重新来过'); if (o.slit && K.fire) mind.push(u.slit === 3 ? '已经调理好了，可以开了' : `调理还差${['解和捌', '捌', '解'][u.slit || 0]}`);
     if (o.n0==='苍') mind.push('用咏唱或者完整仪式放，就是苍·最大输出，拽得动一大片人，还让他们晚一步出手'); if (o.ar==='infinity' && o.n0==='虚式·茈') mind.push('先放过苍和赫，再放茈会更重。不先放也能用');
     if (['k_hare','k_dog'].includes(o.join) && adapted(aimAt(f),o.join==='k_hare'?'k:打击':'k:斩击')<.2) mind.push('他已经适应了这一类招，再叫出来也伤不了他多少');
-    if (SK[o.join] && !o.jar && !den) { const top = packTop(K, f), now = packHeads(f); mind.push(now.length >= top ? `场上只站得住${two(top)}只，再叫就把血少的那只换回影子里，想留哪只先把别的收回去` : `场上最多同时站${two(top)}只` + (now.length ? `，现在${two(now.length)}只` : '')); }
+    if (SK[o.join] && !o.jar && !den) { const top = packTop(K, f), now = packHeads(f); mind.push(now.length >= top ? `场上只站得住${two(top)}只，再叫就把${packName(f, packNext(f))}换回影子里，想留着它就先把别的收回去` : `场上最多同时站${two(top)}只` + (now.length ? `，现在${two(now.length)}只` : '')); }
     if (SK[o.join]) mind.push((den ? '领域开着，想站几只站几只，在场的、被打散的都能再叫一只' : o.join === 'k_well' ? '被打散了也能再叫' : '被打散了这一场就叫不出来'), '点它的头像能替它挑招，也能让它自己打，都不用再花咒力', den ? '领域开着，不用花咒力养它' : `每一轮要花${shadowFee(K,{id:o.join,hun:o.join==='k_dog'&&(K.hun||f.hun)})*summonCount(K,f,o)}咒力养着它`);
     if (o.recall) mind.push('一轮能收回来一种，再叫出来还得花咒力和行动点');
     if (o.arm) mind.push(`用的是${o.arm}`); if (o.quirk) mind.push(o.frail ? `每用一次有${breakOf(o.frail)}会破损` : '不会破损');
