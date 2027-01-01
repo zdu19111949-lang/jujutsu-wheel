@@ -17,6 +17,7 @@ globalThis.Handy = (() => {
 .handy #stage.bout #wheel{top:50px;--d:calc(var(--side) + 12px)}
 .handy #stage.fight .mapline{top:calc(44px - var(--board-top))!important;bottom:auto!important;left:calc(3px - var(--board-left))!important;width:calc(var(--stw) - 6px)!important;height:21px;min-height:0!important;padding:0 5px!important;gap:7px!important;background:#0b0c10e0!important;border:0!important;font-size:11.5px!important}
 .handy #stage .mapline.goal .map-hint{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px!important}.handy #stage .mapline.goal .coin{width:20px;height:20px;margin:0}.handy.roomy #stage .mapline.goal .coin{position:absolute;top:187px;right:0;width:34px;height:34px}.handy #stage .mapline [data-fold]{display:none}.handy #stage .mapline :is(.map-unit,.map-hint,strong){max-width:none!important;font-size:11.5px!important}
+.handy #stage .square.walk>:is(small,.step-glyph){display:none}
 .handy #stage .mapline strong{min-width:0}.handy #stage .mapline [data-cancelspawn]{min-height:21px;padding:0 10px;color:#ffd9a0;border-left:1px solid #a38d72}
 .handy .fight #turns{inset:71px auto 6px 3px;width:32px;height:auto;flex-direction:column;justify-content:flex-start;gap:3px}
 .handy .fight #turns li{width:23px;height:23px}.handy .fight #turns .on{width:29px;height:29px}.handy .fight #turns .cut{width:18px;height:2px;margin:1px 0}
@@ -49,7 +50,7 @@ globalThis.Handy = (() => {
 .handy.duel #pick.moves .reel button[role=tab]{flex:1 0 auto;min-width:42px;height:32px;padding:0 5px;font-size:14px;line-height:30px}
 .handy.duel #pick.moves .apbar{order:1;display:flex;flex-wrap:wrap;gap:5px 6px!important;padding:0!important;border:0;background:none}
 .handy.duel #pick.moves .apbar>strong{font-size:13px!important;line-height:32px;white-space:nowrap}
-.handy.duel #pick.moves .apbar>select{flex:0 1 96px;min-width:0;width:auto;height:32px;min-height:0!important;padding:0 3px;font-size:12.5px!important}
+.handy.duel #pick.moves .apbar>select{display:none}
 .handy.duel #pick.moves .apbar:has(.unit-order:not([hidden]))>strong+span{display:none!important}.handy.duel #pick.moves .apbar>[data-endturn]{order:6;height:32px;min-height:0!important;padding:0 12px!important;font-size:14px}
 .handy.duel #pick.moves .apbar>[data-back]{height:32px;min-height:0!important;padding:0 8px!important;font-size:12.5px;white-space:nowrap}.handy.duel.roomy #pick.moves .apbar>[data-back],.handy.duel #pick.moves .apbar>:is([data-inspect],[data-region]),.handy.duel #pick.moves .apbar:not([data-tip])>div:first-of-type{display:none}
 .handy.duel #pick.moves .apbar>.mks{order:7;flex:1 0 100%;flex-wrap:nowrap!important;gap:4px!important;overflow-x:auto;scrollbar-width:none;font-size:11px!important}
@@ -64,14 +65,14 @@ globalThis.Handy = (() => {
 .handy.duel #pick .intent-sheet output{display:none}
 .handy.duel #pick .aim-sheet{order:-1;flex:1 0 100%;gap:3px;padding:0;border:0}.handy.duel #pick .aim-sheet p{gap:6px;min-height:34px;padding:2px 8px;border:1px solid #544441;background:#211e20;font-size:13px;line-height:15px}.handy.duel #pick .aim-sheet svg{width:24px;height:24px}.handy.duel #pick .aim-sheet b{display:inline;font:700 13px/15px system-ui,sans-serif}
 .handy.duel #pick.moves .unit-order:not([hidden]){order:4;flex:0 1 auto;min-width:0;margin:0;gap:5px;font-size:0;flex-wrap:nowrap}.handy.duel #pick.moves .unit-order :is(button,select){height:32px;min-height:0;max-width:92px;padding:0 5px;font-size:12.5px}
-.handy.duel #pick.moves .deck{order:4;flex:1;min-height:0!important;overflow-y:auto;overscroll-behavior:contain;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:5px;padding-bottom:6px;scrollbar-width:none}
+.handy.duel #pick.moves .deck{order:4;flex:1;min-height:0!important;grid-auto-rows:max-content;overflow-y:auto;overscroll-behavior:contain;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:5px;padding-bottom:6px;scrollbar-width:none}
 .handy.duel #pick .deck::-webkit-scrollbar,.handy.duel #pick .intent-rail::-webkit-scrollbar,.handy.duel #pick .mks::-webkit-scrollbar{display:none}
 .handy.duel #pick .deck.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),#0006);mask-image:linear-gradient(#000 calc(100% - 26px),#0006)}
-.handy.duel #pick.moves .deck button[data-i]{height:72px!important;min-height:0;padding:3px 6px}
+.handy.duel #pick.moves .deck button[data-i]{height:auto!important;min-height:60px;padding:4px 7px}.handy.duel #pick .deck .kn:not(.on){display:none}
 .handy.duel #pick .deck [data-i] b{font-size:min(15px,calc((100cqi - var(--em,26px))/var(--n)));line-height:18px}.handy.duel #pick .deck [data-i] em{font-size:11px;line-height:18px}
 .handy.duel #pick .deck [data-i] i{font-size:16px;line-height:18px}.handy.duel #pick .deck [data-i] small{font-size:11px;line-height:15px}
 .handy.duel #pick .deck [data-i] .kn{margin:0;padding:0;border:0;font-size:10.5px;line-height:13px}
-.handy.duel #pick .deck [data-i]>div{font-size:min(11px,11cqi)!important;line-height:13px!important}
+.handy.duel #pick .deck [data-i]>*{flex:none}.handy.duel #pick .deck [data-i]>div{font-size:min(11.5px,11cqi)!important;line-height:14px!important}
 .handy.duel #pick .deck>:is(.ground-note,label){grid-column:1/-1}.handy.duel #pick .deck>.ground-note{padding:2px 2px 0}
 .handy.duel #pick .pet-panel{display:grid;grid-template-columns:1fr auto;gap:4px 6px;padding:7px 8px}.handy.duel #pick .pet-panel button{container-type:normal}.handy.duel #pick .pet-panel>*{grid-column:1/-1}.handy.duel #pick .pet-panel p{margin:0}.handy.duel #pick .pet-title{grid-column:1}.handy.duel #pick .pet-title button,.handy.duel #pick .pet-panel button.auto-cast{flex:none;width:auto;height:30px;min-height:0;padding:0 9px;font-size:12.5px;line-height:28px;white-space:nowrap}.handy.duel #pick .pet-panel button.auto-cast{grid-area:1/2}.handy.duel #pick .pet-buttons button{min-height:0;padding:6px 9px}
 @media(max-width:919px) and (orientation:landscape){

@@ -1,4 +1,4 @@
-// 成就。新成就往 FEATS 里加一条：{ id, n: '名字', d: '做了什么', lv: 0 正常才有、1 困难才有、不写就都能拿, now: 1 打完一场当场就给, ok(W, R, c, E) }
+// 成就。新成就往 FEATS 里加一条：{ id, n: '名字', d: '做了什么', lv: 0 正常才有、1 困难才有、不写就都能拿, now: 1 打完一场当场就给, rd: 1 一天一天走的局才有, st: 1 照时间节点走的局才有, ok(W, R, c, E) }
 // 成就换什么天赋写在 engine.js 的 BOONS 里
 // ok 说这一局算不算：W 是世界，R.past 是走过的大事和结果（'parade.free' 这样），R.big 是决战，R.ln 是各条线走到第几步，E 是结局
 const FEATS = [];
@@ -16,12 +16,12 @@ function plainRd(c) {
   for (const F of LIVES) if (F.who && (BURIED.includes(F.id) || ['gojo24', 'choso24'].includes(F.id)) && !lifeOk(c, F.id) && (st.life?.[F.id] === 'no' || !F.plan && MODERN.includes(F.at) && MODERN.indexOf(F.at) < from)) dead[F.who] = 1;
   if (lifeOk(c, 'geto') || lifeOk(c, 'getoD') || freeG(c) && c.st.life?.geto_f !== 'no') delete dead.geto; if (won('x1', 'x1a', 'x1c', 'x1d', 'x1e', 'x2', 'x14', 'x13', 'x11')) past.push('xm_sukuna.head'); if (won('x4')) past.push('xm_ken.dead');
   const old = (/^(nara|heian|sengoku|edo|meiji)/.exec(p[0]) || [])[1] || '', n = (st.flags || []).length, human = c.kind?.id === 'human';
-  return { past, ln: {}, seen: {}, w: { dead, far: n, fame: n + (c.fame || 0), shibuya: been('shibuya') && (p[st.i] !== 'shibuya' || st.end) ? 'done' : 0, nanami: dead.nanami ? 'dead' : 'live', nobara: st.life?.nobara === 'no' ? 'hurt' : 'live', ken: st.brain === 'dead' || won('x4') ? 'dead' : 'live', ken_on: S.ken_eye, side: c.kind?.id === 'curse' ? 'curse' : st.side === 'B' ? 'user' : human && !flagged(c, 'awaken') ? 'folk' : 'free',
+  return { past: [...past, ...(st.flags || [])], ln: {}, seen: {}, w: { first: 1, dead, far: n, fame: n + (c.fame || 0), shibuya: been('shibuya') && (p[st.i] !== 'shibuya' || st.end) ? 'done' : 0, nanami: dead.nanami ? 'dead' : 'live', nobara: st.life?.nobara === 'no' ? 'hurt' : 'live', ken: st.brain === 'dead' || won('x4') ? 'dead' : 'live', ken_on: S.ken_eye, side: c.kind?.id === 'curse' ? 'curse' : st.side === 'B' ? 'user' : human && !flagged(c, 'awaken') ? 'folk' : 'free',
     cull: been('culling') ? 'on' : 0, old, via: !old || !p.some((id, i) => i <= st.i && MODERN.includes(id)) ? '' : st.reborn ? 'pact' : 'live', done: been('shinjuku') && st.end ? 1 : 0, gojo: dead.gojo ? 'dead' : 'live', geto: lifeOk(c, 'geto') ? 'stay' : 0 } };
 }
 function featNew(c, end) {
-  if (c.mine || c.st.sim) return []; const got = featList(), R = c.st.rd || plainRd(c), k = c.st.lit, hard = isHard(c), out = []; c.st.lit = '';
-  for (const f of FEATS) if (!got[f.id] && featFits(f, hard) && (end || f.now || k && f.ok.keys?.includes(k)) && f.ok(R.w, R, c, c.st.end)) { got[f.id] = new Date().toISOString().slice(0, 10); out.push(f); }
+  if (c.mine || c.st.sim) return []; const got = featList(), rd = c.st.rd, R = rd || plainRd(c), k = c.st.lit, hard = isHard(c), out = [], E = c.st.end && (rd ? c.st.end : { ...c.st.end, t: 8 }); c.st.lit = '';
+  for (const f of FEATS) if (!got[f.id] && featFits(f, hard) && (end || f.now || k && f.ok.keys?.includes(k)) && !(rd ? f.st : f.rd) && f.ok(R.w, R, c, E)) { got[f.id] = new Date().toISOString().slice(0, 10); out.push(f); }
   if (out.length) { (c.st.won9 ||= []).push(...out.map(f => f.id)); try { localStorage.setItem(FEAT_KEY, JSON.stringify(got)); } catch {} } return out;
 }
 // 能不能从新剧情开局：有内容，而且是 2018 年以前的现代，或者那个古代已经写好了

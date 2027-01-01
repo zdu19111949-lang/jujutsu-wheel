@@ -6,7 +6,7 @@ const betSide = L => L.length ? Math.log(sum(L.map(p => Math.exp(.9 * p)))) / .9
 function betOdds(c) {
   const f = c.st.fight, U = f.foes.filter(u => !u.off), P = f.pals.filter(p => !p.off && p.hp > 0), m = sum(U.map(u => u.m)), n = U.length || 1, pw = id => FOE[id] ? fpow(FOE[id]) : 0;
   const x = 7.15 + .29 * (betSide([c.power, ...P.map(p => pw(p.id) * .9).filter(v => v > 0)]) - betSide(U.map(u => pw(u.id)))) - 1.48 * Math.log(Math.max(.05, sum(U.map(u => u.hp)) / f.hpM)) + 2.29 * Math.log(Math.max(.1, f.hp / f.hpM))
-    - .5 * m - .34 * n - 1.86 * m / n + (c.st.ev?.qi ? 2 : 0) - (isHard(c) ? .3 : 0) - (f.big ? .53 : 0) - (f.kill === 0 ? .33 : 0) + (blessed(c, 'tough') ? .5 : 0) + (blessed(c, 'first') ? .3 : 0) + (blessed(c, 'edge') ? .2 : 0);
+    - .5 * m - .34 * n - 1.86 * m / n + (c.st.ev?.qi ? 2 : 0) - (isHard(c) ? .3 : 0) - (f.big ? .53 : 0) - (f.kill === 0 ? .33 : 0) + (f.foes.some(u => u.regrow) ? 1.6 : 0) + (blessed(c, 'tough') ? .5 : 0) + (blessed(c, 'first') ? .3 : 0) + (blessed(c, 'edge') ? .2 : 0);
   return clamp(1 / (1 + Math.exp(-x)), .03, .97);
 }
 /* ---------- 一共转几盘，每一盘有哪几格 ---------- */
@@ -51,7 +51,7 @@ const betMean = L => { const Q = betSeq(L.W).slice(L.i).filter(k => k !== 'end')
 function betTurn(c, k, id) {
   const f = c.st.fight, L = f.bet, K = kit(c), X = L.W[k].find(o => o[0] === id), up = f.foes.map((u, i) => i).filter(i => !f.foes[i].off), i = up[Math.floor(betDice(c, k + 'who') * up.length)], u = f.foes[i], F = u.nm, D = k === 'den' ? K.foes.findIndex((q, j) => q.domS && !f.foes[j].off) : -1, H = D >= 0 ? f.foes[D].nm : F;
   const used = L.used ||= [], one = (A, key) => { const B = A.filter(d => !used.includes(d)), q = (B.length ? B : A)[Math.floor(betDice(c, k + key) * (B.length || A.length))]; used.push(q); return q; };
-  const mine = [...K.mine].filter(o => o.base && !o.dom && !o.once && o.id !== 'flash' && !block(K, f, o)).sort((a, b) => b.base - a.base).slice(0, 5).map(o => o.d).filter(Boolean), his = K.foes[i].his.filter(o => o.base && !o.dom && o.d).map(o => o.d), a = mine.length ? '你' + one(mine, 'a') : '你抢上去就是一拳', b = his.length ? F + one(his, 'b') : F + '扑了上来', w = one(TALK.win, 'w').replaceAll('{f}', F).replace('，这一轮归你', ''), l = one(TALK.lose, 'l');
+  const mine = [...K.mine].filter(o => o.base && !o.dom && !o.once && o.id !== 'flash' && !block(K, f, o).replace(/^还差\d+格$/, '')).sort((a, b) => b.base - a.base).slice(0, 5).map(o => o.d).filter(Boolean), his = K.foes[i].his.filter(o => o.base && !o.dom && o.d).map(o => o.d), a = mine.length ? '你' + one(mine, 'a') : '你抢上去就是一拳', b = his.length ? F + one(his, 'b') : F + '扑了上来', w = one(TALK.win, 'w').replaceAll('{f}', F).replace('，这一轮归你', ''), l = one(TALK.lose, 'l');
   const T = {
     up: { good: [`${a}，${w}。`], even: [`${a}，${b}，两边都挨了一下，谁也没有退。`], bad: [`${b}，${l}。`] },
     spark: L.W.spark?.some(o => /黑闪/.test(o[1])) ? { good: [TALK.flash.replaceAll('{f}', F) + '。'], even: [`${b}，${a}，黑色的火花一次都没有亮起来。`], bad: [`黑色的火花在${f.foes.find(q => BLACK.has(q.id))?.nm || F}手上炸开，${l}。`] } : { good: [`${a}，${w}。`], even: [`${b}，你侧身让了过去，回手那一下也打空了。`], bad: [`${b}，${l}。`] },

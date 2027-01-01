@@ -179,7 +179,7 @@ function apply(c, up) {
 /* ---------- 记事 ---------- */
 const SOBER = [['请你喝了一罐啤酒', '请你喝了一罐汽水'], ['递给你一根烟', '递给你一张名片']];
 function note(c, text, k = '') { if (text) { text = bareKen(c, lmSwap(c, text)); if (flesh(c) && ageNow(c) < 20) for (const [a, b] of SOBER) text = text.replace(a, b); c.st.ch[c.st.ch.length - 1].p.push({ t: text, k }); c.st.say.push({ t: text, k }); } }
-function flag(c, f) { if (!c.st.flags.includes(f)) { c.st.flags.push(f); c.st.ch[c.st.ch.length - 1].flag = f; note(c, `大事记添了一笔，${f}。`, 'flag'); if (FLAG_ID[f]) c.st.tags.add('f:' + FLAG_ID[f]); if (FLAG_ID[f] === 'geto' && webOn(c)) brainGone(c, 'out'); if (f === KILLED) brainGone(c, 'dead'); } }
+function flag(c, f) { if (!c.st.flags.includes(f)) { c.st.flags.push(f); c.st.lit = f; c.st.ch[c.st.ch.length - 1].flag = f; note(c, `大事记添了一笔，${f}。`, 'flag'); if (FLAG_ID[f]) c.st.tags.add('f:' + FLAG_ID[f]); if (FLAG_ID[f] === 'geto' && webOn(c)) brainGone(c, 'out'); if (f === KILLED) brainGone(c, 'dead'); } }
 function learn(c, id, free = 1) { const s = SKILLS.find(s => s.id === id) || TOOLS.find(s => s.id === id); if (!owns(c, id)) c.skills.push({ ...s, free }); return s; }
 function bond(c, id, k) { if (aloof(c, id)) return; const r = c.st.rel[id]; if (!r) c.st.rel[id] = { k, lv: 1 }; else if (BOND[r.k].g) { if (hash([c.st.seed, c.st.i, c.st.say.length, id].join()) % 100 < 50) r.lv = Math.min(3, r.lv + 1); } else if (['dislike', 'hunt'].includes(r.k)) r.k = 'rival'; }
 // 古代的场面里不出现玻璃和火车
@@ -404,7 +404,7 @@ function planList(c) {
     ...pupilPlans(c),
     lazy({ id: 'job', n: '出任务', t: 7, via: 'job', ev: e, go: { A: old ? '接一件差事' : '出任务', B: '接一单活', K: '出去觅食', C: '去闹鬼的地方看看' }[k] }, () => ''),
     sp && lazy({ id: 'spar', n: '切磋', t: 7, via: 'job', ev: se, go: `找${WHO[sp.w].n}切磋` }, () => ''),
-    c.st.rd && nextShiki(c) && lazy({ id: 'tame', n: '调伏' + nextShiki(c).n, t: 12, via: 'job', ev: riteEv(c), go: '调伏' + nextShiki(c).n }, () => `十种式神里的第${CN[tamedOf(c).length + 1]}种，打赢了它就归你`),
+    c.st.rd && nextShiki(c) && lazy({ id: 'tame', n: '调伏' + nextShiki(c).n, t: 12, via: 'job', ev: riteEv(c), go: '调伏' + nextShiki(c).n }, () => `十种式神里的第${CN[tamedOf(c).length + 1]}种，打赢了它就归你${nextShiki(c).id === 'mahoraga' ? '，打输了你就没命了' : ''}`),
     canWake(c) && { id: 'wakey', n: '觉醒术式', t: 12, via: 'wakey', p: tryRate(c), go: '试着觉醒术式', h: `这次有${Math.round(tryRate(c) * 100)}%的机会，不成下次更高` },
     ...pathPlans(c),
     P.length && { id: 'phys', n: '练身体', t: 7, via: 'drill', go: k === 'K' ? '磨利爪牙' : '苦练拳脚', h: '体质或体术' },

@@ -8,7 +8,7 @@ const wildLeft = c => SHIKI.filter(q => !q.fuse && !tamedOf(c).includes(q.id)).l
 function riteAsk(c) {
   const st = c.st, q = nextShiki(c), last = q.id === 'mahoraga', n = wildLeft(c);
   const L = [
-    lazy({ id: 'yes', n: '调伏', t: 12, w: last ? 15 : 70, ev: riteEv(c), go: '调伏' + q.n }, () => last ? '打赢了，它从此只听你一个人的' : `打赢了它就归你。${q.job}`),
+    lazy({ id: 'yes', n: '调伏', t: 12, w: last ? 15 : 70, ev: riteEv(c), go: '调伏' + q.n }, () => last ? '打赢了，它从此只听你一个人的，打输了你就没命了' : `打赢了它就归你。${q.job}`),
     { id: 'no', n: '不调伏', t: 4, w: last ? 85 : 30, go: '不调伏', h: '影子里的先放着，到下个节点再问你' },
   ];
   return { key: 'tame', head: '调伏', title: '调不调伏', btn: '调伏式神', ms: .7, ask: '', tens: 1, list: L, pick: L,

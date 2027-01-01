@@ -103,12 +103,19 @@ test('式神独立走位，无法穿越占位',()=>{
  const before=stepsLeft(f,f);assert(!strideMap(f,f,2).has(14));
  doMove(c,'walk_p0_8');assert.equal(p.cell,8);assert.equal(stepsLeft(f,f),before);assert.equal(p.stepsUsed,1);
 });
-test('首次走满后仍可花一点移动，近战追击同价',()=>{
- const {c,f}=duel();c.stats.body=5;const before=f.ap;
+test('够不着就放不出来，走近了才行；走满以后还能花一点再走',()=>{
+ const {c,f,u}=duel();c.stats.body=5;const before=f.ap;
  doMove(c,'walk_me_14');assert.equal(f.ap,before);
- const K=kit(c),m=K.mine.find(o=>contactMove(o)&&!block(K,f,o)&&apInfo(K,f,o).cost<before);
- assert(m);const a=apInfo(K,f,m);assert.equal(a.moveFee,1);
- assert.equal(a.walk,1);doMove(c,m.id);assert.equal(f.ap,before-a.cost);assert.equal(walkAllowance(f,f),0);
+ const K=kit(c),m=K.mine.find(o=>contactMove(o)&&apInfo(K,f,o).cost<before-1);
+ assert(m);assert.equal(block(K,f,m),'还差1格');
+ doMove(c,'walk_me_15');assert.equal(f.ap,before-1);assert.equal(walkAllowance(f,f),0);
+ const k=kit(c),cost=apInfo(k,f,k.on[m.id]).cost;assert.equal(block(k,f,k.on[m.id]),'');doMove(c,m.id);assert.equal(f.ap,before-1-cost);
+});
+test('替我出招会先走近再打',()=>{
+ const {c,f,u}=duel();f.cell=13;u.cell=16;u.hp=1;
+ const K=kit(c);K.mine=K.mine.filter(o=>contactMove(o)&&block(K,f,o)==='还差2格');assert(K.mine.length);
+ const id=advise(K,f);assert(id.startsWith('walk_me_'),id);doMove(c,id);assert.equal(cellGap(f.cell,u.cell),1);
+ const k=kit(c);k.mine=k.mine.filter(contactMove);assert(!block(k,f,k.on[advise(k,f).split('@')[0]]));
 });
 test('最后一点移动直接结束回合，式神独立计费',()=>{
  const {c,K,f}=duel();const p=K.recruit('k_dog');p.cell=14;f.pals=[p];f.ap=1;
@@ -156,12 +163,12 @@ test('失控魔虚罗不强制全体锁敌，旧队列也能优先击杀近身�
  f.saves=1;assert.deepEqual(enemyDecision(K,f,0,'w'),enemyDecision(K,f,0));
  f.saves=0;assert.equal(enemyDecision(K,f,0,'w').to,undefined);
 });
-test('玩家火山口：预览与命中相同，切换目标重算，超距禁止释放',()=>{
+test('玩家火山口：预览与命中相同，切换目标重算，够不着就放不出来',()=>{
  const {f,c,K,u}=duel('nanami','volcano');f.cell=12;u.cell=14;
  f.foes.push({...u,cell:15},{...u,cell:17});K.foes.push(K.foes[0],K.foes[0]);
  const o=K.mine.find(o=>o.n0==='火山口');assert(o);
  const info=menu(c,K,f).find(m=>m.id===o.id);assert.equal(info.count,2);
- assert.deepEqual(aims(K,f,o),[0,1]);f.at=2;assert(block(K,f,o).includes('射程'));f.at=0;
+ assert.deepEqual(aims(K,f,o),[0,1]);f.at=2;assert.equal(block(K,f,o),'还差1格');f.at=0;
  const log=[];take1(K,f,o.id,log);assert.deepEqual(log[0].hits.map(h=>h.i),[0,1]);
 });
 test('满象以自身为起点，水扇与压顶范围独立',()=>{
@@ -329,22 +336,21 @@ test('弱特有两项标特强项，面板、入场和回放评级一致',()=>{
 });
 test('法轮显示适应转数、减伤和无下限进度',()=>{
  const {u}=duel('mahoraga');assert.equal(wheelOf(u).g,0);
- learnt(u,'p','重拳');assert.deepEqual(wheelOf(u).l,[['重拳',45]]);
+ learnt(u,'p','重拳');assert.deepEqual(wheelOf(u).l,[['重拳',60]]);
  u.turn=1;assert(wheelOf(u).partial);assert.equal(wheelOf(u).g,2);
  u.turn=2;assert(!wheelOf(u).partial);assert.equal(wheelOf(u).l[0][1],100);
 });
-test('法轮跨分身记忆兔群，出手不触发复制，普通对手不受影响',()=>{
+test('兔群撞人算打击，分身算在一起，出手不触发复制，普通对手不受影响',()=>{
  for(const id of ['mahoraga','jogo']){
   const {K,f,u}=duel(id),log=[];
   for(let i=0;i<3;i++){
    const p=K.recruit('k_hare');p.cell=15;f.pals=[p];
    palAct(K,f,0,log,{o:K.pal(p)[i%2],area:[0]});
-   const immune=id==='mahoraga'&&i===2;
-   assert.equal(log.at(-1).hits[0].v===0,immune);
+   assert.equal(log.at(-1).hits[0].v,1);
    assert.equal(p.hares,1);
-   if(id==='mahoraga')assert.deepEqual(wheelOf(u).l,[['兔群',i?101:60]]);
+   if(id==='mahoraga')assert.deepEqual(wheelOf(u).l,[['打击',[60,84,92][i]]]);
   }
-  if(id==='mahoraga')assert.equal(wheelOf(u).g,2);
+  if(id==='mahoraga')assert.equal(wheelOf(u).g,3);
  }
 });
 test('脱兔每轮逐只复制，单体不溢伤，范围清空同格，死亡后不复制',()=>{
@@ -359,27 +365,55 @@ test('脱兔每轮逐只复制，单体不溢伤，范围清空同格，死亡�
  assert.equal(wound(p,1,{},[],[],null,true),126);assert.equal(p.hp,0);
  bell(K,f,[]);assert.equal(p.hares,0);
 });
-test('犬牙由双犬和浑共享，满象大水和压顶各自适应',()=>{
- const {K,f,u}=duel('mahoraga'),p=K.recruit('k_dog'),e=K.recruit('k_elephant');
- const [a,b]=K.pal(p);learnt(u,petKey(p,a),'犬牙');
- assert.equal(adapted(u,petKey(p,b)),.4);
- learnt(u,petKey(p,b),'犬牙');p.hun=1;
- for(const m of K.pal(p))assert.equal(petDamage(K,f,p,m,u,[],true),0);
- const [water,fall]=K.pal(e);learnt(u,petKey(e,water),'大水');
- assert.equal(adapted(u,petKey(e,fall)),1);
+test('式神的牙和爪子算斩击，冲撞踩压算打击，跟自己的招共用，水另算',()=>{
+ const {K,f,u}=duel('mahoraga'),dog=K.recruit('k_dog'),tiger=K.recruit('k_tiger'),ox=K.recruit('k_ox'),e=K.recruit('k_elephant');
+ const [a,b]=K.pal(dog);learnt(u,petKey(dog,a),'斩击');
+ assert.equal(adapted(u,petKey(dog,b)),.4);assert.equal(adapted(u,petKey(tiger,K.pal(tiger)[0])),.4);
+ assert.equal(adapted(u,wheelKey(u,{k:'cut',id:'x'},'物理')),.4);
+ const [water,fall]=K.pal(e);learnt(u,petKey(e,water),'水');
+ assert.equal(adapted(u,petKey(e,fall)),1);assert.equal(adapted(u,petKey(ox,K.pal(ox)[0])),1);
+ learnt(u,wheelKey(u,{k:'hit',id:'y'},'物理'),'打击');
+ assert.equal(adapted(u,petKey(e,fall)),.4);assert.equal(adapted(u,petKey(ox,K.pal(ox)[0])),.4);
 });
-test('魔虚罗整轮再生一次，40%以下重伤，不能溢出或复活',()=>{
- const {K,f,u}=duel('mahoraga');
+test('适应过的那一类连带效果也不灵，捆第一下管用，第二下就捆不住',()=>{
+ const {K,f,u}=duel('mahoraga'),log=[];
+ const hit=()=>{const p=K.recruit('k_orochi');p.cell=15;f.pals=[p];u.weak=1;u.pinUntil=0;palAct(K,f,0,log,{o:K.pal(p).find(o=>o.n==='缠身'),area:[0]});return [u.pinUntil>=f.r,u.weak<1]};
+ assert.deepEqual(hit(),[true,true]);assert.deepEqual(hit(),[false,false]);
+ assert(log.at(-1).x.some(t=>t.includes('也捆不住它了')));
+ const g=duel('jogo'),p=g.K.recruit('k_orochi');
+ for(let i=0;i<2;i++){p.cell=15;g.f.pals=[p];g.u.pinUntil=0;palAct(g.K,g.f,0,[],{o:g.K.pal(p).find(o=>o.n==='缠身'),area:[0]});assert(g.u.pinUntil>=g.f.r)}
+});
+test('自己的魔虚罗也不锁伤害，打不死就合上一半',()=>{
+ const {K}=duel('jogo','shadow',12),q=K.recruit('mahoraga')||makora(duel('jogo','shadow',12).c,1,1);
+ const x=[];q.hp=q.hpM;assert.equal(wound(q,1000,{id:'z'},x,[],'e'),1000);assert.equal(q.hp,q.hpM-500);assert(x.some(t=>t.includes('伤口合上了')));
+ q.hp=q.hpM;wound(q,q.hpM+1,{id:'z'},[],[],'e');assert.equal(q.hp,0);
+});
+test('魔虚罗一招够狠就能一下打死，打不死伤口合上一半，法阵越转出手越重，同一类招越打越轻',()=>{
+ const {c,K,f,u}=duel('mahoraga','shrine',11);
  const oven=duel('sukuna').K.foes[0].his.find(o=>o.fire);
- assert.equal(u.hpM,Math.round(oven.base*.8));assert.equal(u.hpM,2706);assert.equal(wheelHeal(u),0);
- u.hp=u.hpM-100;assert.equal(wheelHeal(u),100);
- u.hp=1083;assert.equal(wheelHeal(u),1623);
- u.hp=1082;assert.equal(wheelHeal(u),677);
- const log=[];bell(K,f,log);assert.equal(u.hp,1759);
- assert.equal(log.filter(e=>e.n==='肉身再生').length,1);
- u.hp=0;bell(K,f,log);assert.equal(u.hp,0);
- assert.equal(wheelHeal(K.recruit('mahoraga')),0);
- assert.equal(wheelHeal(duel('jogo').u),0);
+ assert.equal(u.hpM,Math.round(oven.base*.8));assert.equal(u.hpM,2706);
+ assert.equal(hurtFoe(u,99999),99999);assert.equal(u.hp,0);
+ u.hp=u.hpM-1000;const x=[];wheelMend(u,1000,x);assert.equal(u.hp,u.hpM-500);assert.equal(x.length,1);
+ wheelMend(u,5000,[]);assert.equal(u.hp,u.hpM);u.hp=0;wheelMend(u,1000,[]);assert.equal(u.hp,0);
+ const o=K.foes[0].his.find(m=>m.base),w=weigh(K,f,0,o);
+ u.cog=3;assert(Math.abs(weigh(K,f,0,o)/w-1.6)<1e-9);u.cog=9;assert(Math.abs(weigh(K,f,0,o)/w-2)<1e-9);u.cog=0;
+ u.hp=1000;bell(K,f,[]);assert.equal(u.hp,1000);
+ // 吃过一刀，别的刀也跟着轻，火不受影响
+ u.hp=u.hpM;u.cell=14;const cut=K.mine.filter(m=>m.k==='cut'&&m.base),fire=K.mine.find(m=>m.fire),was=power1(K,f,cut[1],u),hot=fire&&power1(K,f,fire,u);
+ learnt(u,wheelKey(u,cut[0],'物理'),'斩击');
+ assert(Math.abs(power1(K,f,cut[1],u)/was-.4)<.02);if(hot)assert.equal(power1(K,f,fire,u),hot);
+ assert.deepEqual(wheelOf(u).l,[['斩击',60]]);
+ // 一轮里走过了也照样追
+ u.movedRound=f.r;u.stepsUsed=9;u.cell=17;f.cell=13;assert(stepsLeft(f,u)>0);assert(enemyDecision(K,f,0).step!=null);
+});
+test('你叫出来的魔虚罗一站起来自己打两下，往后每轮两下',()=>{
+ const {c,f,K}=duel('sukuna','shadow',13);c.shiki=SHIKI.filter(q=>!q.fuse).map(q=>q.id);finish(c);
+ const k=kit(c),o=k.mine.find(m=>m.n==='魔虚罗'),log=[];f.ce=f.ceM;
+ f.q=['me'];k.spawn=[15];act(k,f,o.id,log);
+ const i=f.pals.findIndex(p=>p.id==='mahoraga');assert(i>=0);
+ assert.equal(f.q.filter(t=>t==='p'+i).length,2);assert.equal(f.pals[i].eager,f.r);
+ assert.equal(lineup(f).filter(t=>t==='p'+i).length,2);
+ assert(k.pal(f.pals[i])[0].base>Math.max(...k.pal(k.recruit('k_tiger')).map(m=>m.base)));
 });
 test('魔虚罗未死，调伏超时不能靠血量比例获胜',()=>{
  const {K,f,u}=duel('mahoraga');
@@ -394,11 +428,12 @@ test('中场起步，超特影缚接两格贯牛无法单独击杀',()=>{
  }
  assert.equal(f.r,1);assert(u.hp>0);
 });
-function ritualLayout(lv){
+// 开打它先动了一下手，摆站位的测试把两边放回原处，要看它先动手的传 raw
+function ritualLayout(lv,raw){
  Math.random=dicer(314159);
  const c=simChar({art:'shadow',lv,foe:'mahoraga',shiki:SHIKI.filter(q=>!q.fuse&&q.id!=='mahoraga').map(q=>q.id)});
  c.st.ev=riteEv(c);startFight(c,'mahoraga');
- const f=c.st.fight,u=f.foes[0];assert.equal(u.cell,15);
+ const f=c.st.fight,u=f.foes[0];if(!raw){f.cell=13;u.cell=15;f.hp=f.hpM;u.movedRound=0}
  return {c,f,u};
 }
 test('近者优先，同距先脱兔再本体，明确强制目标优先，邻接多人横扫',()=>{
@@ -439,22 +474,11 @@ test('四边引诱预览与实际追击一致，被束缚时不显示诱导格',
    foeAct(K,g,0,undefined,[]);assert.equal(g.foes[0].cell,plan.step);
  }
 });
-test('脱兔引到上边线，贯牛冲四格，鵺和虎葬收尾',()=>{
+test('调伏的时候它先动手，三下里头一下在你前面',()=>{
  for(const lv of [10,11,12]){
-  const {c,f,u}=ritualLayout(lv);
-  for(const key of ['w4@0@0@8','walk_p0_3','w7@0@0@18','w1@0@0@12','walk_p1_32','w8@0@0@7','m3','pet_1_m0','pet_2_m0','pet_3_m0']){
-    if(u.hp<=0)break;
-    if(key==='walk_p0_3')assert(hareLures(kit(c),f,0,fieldSteps(f).filter(o=>o.walk==='p0'&&!o.order)).includes(3));
-    if(key==='pet_1_m0'){
-      const order=petOrders(kit(c),f).find(o=>o.id===key);
-      assert(!order.off);assert.deepEqual(order.line,[26,20,14,8]);
-    }
-    c.st.seed=(c.st.seed*31+hash('!'+key))>>>0;
-    doMove(c,key);
-    if(key==='w1@0@0@12'){assert.equal(u.hp,u.hpM);assert.equal(u.cell,2);assert(f.pals[0].hp<f.pals[0].hpM)}
-    if(lv===10&&key==='pet_1_m0')assert.equal(u.hp,279);
-  }
-  assert.equal(u.hp,0);assert.equal(f.r,2);assert(c.st.won);assert.equal(f.hp,f.hpM);
+  const {c,f,u}=ritualLayout(lv,1);
+  assert.equal(f.first,'foe');assert(f.hp<f.hpM);assert(f.log.some(e=>e.by==='foe'&&e.hits?.some(h=>h.me&&h.v>0)));
+  assert(f.q.filter(t=>t[0]==='f').length>=1);assert.equal(u.hp,u.hpM);assert(cellGap(u.cell,f.cell)<=1||f.hp<f.hpM);
  }
 });
 test('贯牛任意起点只能走八条射线，不能拐弯、穿人或跨行',()=>{
@@ -481,24 +505,53 @@ test('贯牛自动对位和甩头只用合法直线，满程倍率符合实伤',
  assert.equal(oxFactor(4),'×4');
  assert.equal(oxFactor(1),'×1.25');
 });
-test('托管通过正规指令诱敌、蓄势、满程直撞并收尾',()=>{
+test('托管通过正规指令放脱兔引开它、自己退开，再直撞收尾',()=>{
+ let charged=false,lure=false,back=false;
  for(const cell of [15,16,9]){
-  const {c,f,u}=ritualLayout(10);u.cell=cell;
-  let charged=false,lure=false;
-  for(let i=0;i<24&&u.hp>0&&f.hp>0;i++){
+  const {c,f,u}=ritualLayout(12);u.cell=cell;
+  for(let i=0;i<160&&u.hp>0&&f.hp>0&&storyNext(c)?.key==='act';i++){
    const step=storyNext(c),key=step.best(),o=seek(step,'!'+key);
    assert(o&&!o.off,key);
-   if(o.n==='直撞'&&o.line.length===4)charged=true;
+   if(o.n==='直撞')charged=true;if(o.walk==='me'&&lure&&f.r===1)back=true;
    if(o.n==='脱兔')lure=true;
    c.st.seed=(c.st.seed*31+hash('!'+key))>>>0;step.put(o);
   }
-  assert.equal(u.hp,0);assert(lure&&charged);assert(f.r<=3);
+  assert.equal(u.hp,0);assert(f.r<=12);
  }
+ assert(lure);assert(charged);assert(back);
 });
-test('第五只上场不顶替队友，脱兔复制不额外计费，领域最后一轮免费',()=>{
+test('同时叫几只不限，站得越多越费，一级的咒力养得起四只；领域开着不花，散了同一种只留一只',()=>{
+ const {c,f}=ritualLayout(10),K=kit(c),put=ids=>f.pals=ids.map((id,i)=>({...K.recruit(id),cell:i})),fee=ids=>ids.reduce((n,id)=>n+shadowFee(K,{id}),0);
+ put(['k_toad','k_nue']);assert.equal(shadowBill(K,f),fee(['k_toad','k_nue']));
+ put(['k_toad','k_nue','k_orochi','k_ox']);assert.equal(packHeads(f).length,4);assert.equal(shadowBill(K,f),fee(['k_toad','k_nue','k_orochi','k_ox'])*2);
+ assert.equal(shadowBill(K,f,'k_ox'),Math.round(fee(['k_toad','k_nue','k_orochi'])*1.5));
+ put(['k_toad','k_nue','k_ox']);f.ce=f.ceM;f.ap=6;f.cell=13;
+ const tip=menu(c,K,f).find(o=>o.id==='w3').tips[2];assert(tip.includes('一共四只'));assert(tip.includes('站得越多越费'));assert(!tip.includes('不够养'));
+ doMove(c,'w3');assert.equal(packHeads(f).length,4);assert(f.pals.every(p=>!p.off));
+ f.ce=1;settleShadows(K,f,[]);assert(f.chooseRecall);f.chooseRecall=false;
+ const one=ritualLayout(7),k=kit(one.c),four=['k_dog','k_dog','k_nue','k_toad','k_orochi'];
+ one.f.pals=four.map((id,i)=>({...k.recruit(id),cell:i,...(i<2?{dog:'wb'[i],pair:1}:{})}));assert.equal(packHeads(one.f).length,4);
+ const call=['k_dog','k_nue','k_toad','k_orochi'].reduce((n,id)=>n+k.mine.find(o=>o.join===id).cost,0);
+ assert(one.f.ceM-call>shadowBill(k,one.f)*2,'一级叫齐四只还能撑两轮以上');
+ f.dom=2;f.den='shadow';f.ce=f.ceM;put(['k_nue','k_nue','k_ox','k_ox','k_toad']);f.pals[0].hp=1;assert.equal(shadowBill(K,f),0);
+ f.dom=1;const out=[];bell(K,f,out);assert.equal(f.dom,0);assert.equal(packHeads(f).length,3);assert.equal(f.pals[0].hp,0);assert(f.pals[1].hp>0);
+});
+test('脱兔复制不额外计费，领域最后一轮免费',()=>{
  const {c,f}=ritualLayout(10),K=kit(c);
- f.pals=['k_hare','k_toad','k_nue','k_ox'].map((id,i)=>({...K.recruit(id),cell:i}));
- doMove(c,'w3');assert.equal(packOf(f).length,5);
+ f.pals=['k_hare','k_ox'].map((id,i)=>({...K.recruit(id),cell:i}));
+ const bill=shadowBill(K,f);assert(bill>0);setHares(f.pals[0],32);assert.equal(shadowBill(K,f),bill);
+ f.ce=f.ceM;f.dom=1;f.den='shadow';assert.equal(shadowBill(K,f),0);bell(K,f,[]);assert.equal(f.ce,f.ceM);
+});
+test('电麻和定住只管一轮，扣完就恢复',()=>{
+ const {K,f,u}=duel('sukuna'),foe=()=>f.q.filter(s=>s.startsWith('f0')).length,me=()=>f.q.filter(s=>s==='me').length;
+ f.hp=f.hpM=999999;f.foes.forEach(v=>v.hp=v.hpM=999999);bell(K,f,[]);const full=foe(),mine=me();assert(full>1);assert(mine>0);
+ u.numb=1;f.daze=1;bell(K,f,[]);assert.equal(foe(),full-1);assert.equal(me(),0);
+ bell(K,f,[]);assert.equal(foe(),full);assert.equal(me(),mine);
+ u.numb=9;bell(K,f,[]);assert.equal(foe(),0);bell(K,f,[]);assert.equal(foe(),full);
+});
+test('脱兔复制不额外计费，领域最后一轮免费',()=>{
+ const {c,f}=ritualLayout(10),K=kit(c);
+ f.pals=['k_hare','k_ox'].map((id,i)=>({...K.recruit(id),cell:i}));
  const bill=shadowBill(K,f);assert(bill>0);setHares(f.pals[0],32);assert.equal(shadowBill(K,f),bill);
  f.ce=f.ceM;f.dom=1;f.den='shadow';assert.equal(shadowBill(K,f),0);bell(K,f,[]);assert.equal(f.ce,f.ceM);
 });
@@ -514,16 +567,16 @@ test('欠费可连续选收，结清只扣一次，不占行动点，托管可�
  assert.equal(f.ce,1);assert.equal(apLeft(f),start);assert(!f.chooseRecall);assert.equal(packOf(f).length,1);
 });
 test('模拟器逐步托管和完整回放结果一致',()=>{
- const {c}=ritualLayout(10);
- const sim=simChar({art:'shadow',lv:10,foe:'mahoraga',shiki:c.shiki});
+ const {c}=ritualLayout(11);
+ const sim=simChar({art:'shadow',lv:11,foe:'mahoraga',shiki:c.shiki});
  const base=snap(sim),inputs=[];
- for(let i=0;i<24;i++){
-  const {step}=replay(base,inputs,true);
-  if(step.key!=='act')break;
-  const key='!'+step.best();assert(seek(step,key));inputs.push(key);
+ let live=replay(base,[],true);
+ for(let i=0;i<160&&live.step?.key==='act';i++){
+  const {step}=live;
+  const key='!'+step.best();assert(seek(step,key));inputs.push(key);live=replay(base,inputs,true);
  }
  const result=replay(base,inputs,true);
- assert(result.c.st.won);assert.equal(result.c.st.fight.r,2);
+ const a=result.c.st.fight,b=live.c.st.fight;assert(result.c.st.won);assert.deepEqual([a.r,a.hp,a.foes[0].hp],[b.r,b.hp,b.foes[0].hp]);assert(a.r>2);
 });
 test('敌情按行动队列逐招展示，路线绕开占位，预演不消耗随机数或改变战局',()=>{
  for(const foe of ['nanami','jogo','mahoraga','sukuna','toji','gojo']){

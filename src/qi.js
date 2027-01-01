@@ -10,7 +10,7 @@ const QI = {}, qiOf = f => f?.qi ? QI[f.qi] : null, cellAt = (x, y) => y * 6 + x
 const landCells = (f, k) => Object.keys(f.land || {}).filter(i => f.land[i] === k).map(Number), wardOf = (f, id) => f.kids?.find(k => k.id === id && !k.gone);
 // 开打以前把图铺好。手数和血量还用原来那一套
 function qiLay(c, f, e) {
-  const Q = QI[e.qi]; if (!Q) { if (isHard(c)) { f.hard = 1; if (!e.lift) for (const u of f.foes) { u.hpM = Math.round(u.hpM * 1.3); if (!u.off) u.hp = u.hpM; u.F += .8; } } return f; } Object.assign(f, { qi: e.qi, rows: Q.rows || 6, qs: { ...(e.qs || {}) }, hard: isHard(c) ? 1 : 0 }); layBoard(f);
+  const Q = QI[e.qi]; if (!Q) { if (isHard(c)) { f.hard = 1; if (!e.lift) for (const u of f.foes) { u.hpM = Math.round(u.hpM * 1.3); u.hp = Math.round(u.hp * 1.3); u.F += .8; } } return f; } Object.assign(f, { qi: e.qi, rows: Q.rows || 6, qs: { ...(e.qs || {}) }, hard: isHard(c) ? 1 : 0 }); layBoard(f);
   f.land = { ...(typeof Q.land === 'function' ? Q.land(f, c) : Q.land) }; f.kids = (typeof Q.kids === 'function' ? Q.kids(f, c) : Q.kids || []).map(k => ({ hp: 1, hpM: 1, nm: WHO[k.id]?.n || k.nm, ...k }));
   f.mine = c.power; if (Q.foe) f.foes.forEach(u => u.m = 1); f.cell = Q.me; f.foes.forEach((u, i) => { u.cell = Q.stand?.[i] ?? u.cell; }); f.pals.forEach((u, i) => { u.cell = Q.pal?.[i] ?? u.cell; }); Q.open?.(f, c); f.sky = e.sky?.length ? 1 : 0; for (const u of f.pals) if (e.sky?.includes(u.id)) { u.sky = 1; u.keep = u.hp; u.hp = 0; u.off = 1; } settleCells(f); return f;
 }
@@ -153,6 +153,8 @@ function qiBest(K, f) {
   for (const o of qiActs(K.c, f)) { if (qiBlock(f, o)) continue; for (const j of (o.cells || [null]).slice(0, 8)) { let v; if (o.spin) { const L = o.spin(f).filter(q => q.k > 0), n = sum(L.map(q => q.k)); v = sum(L.map(q => { const g = cloneF(f), T = qiActs(K.c, g).find(z => z.id === o.id); try { g.ap = apLeft(g) - o.fee; const x = [], h = []; T.done(K, g, q.id, x, h, { x, hits: h, pop: [] }, j ?? undefined); let w = qiOver(K, g); if (!w) w = take1({ ...K, spin: 0, requestedCells: null }, g, 'apEnd'); return q.k / n * qiWorth(g, w, K); } catch (e) { return -9; } })); } else v = try1(o.id, { requestedCells: j === null ? null : [j] }); put(j === null ? o.id : `${o.id}@${f.at}@0@${j}`, v); } }
   for (const o of fieldSteps(f)) { if (o.cell == null || o.ap.cost && o.walk !== 'me') continue; put(o.id, try1(o.id) - (o.ap.cost ? .05 : .01)); }
   const A = foesUp(f).filter(i => !f.foes[i].veil && !f.foes[i].off);
-  for (const o of K.mine) { if (o.recall || o.wild || o.free || o.fuseAsk || o.life || o.pass || block(K, f, o)) continue; for (const i of o.base && A.length > 1 ? A : [f.at]) { const at = f.at; f.at = i; const v = try1(o.id); f.at = at; put(A.length > 1 && o.base ? `${o.id}@${i}` : o.id, v - .03 * (apInfo(K, f, o).cost ? 0 : 1)); } }
+  for (const o of K.mine) { if (o.recall || o.wild || o.free || o.fuseAsk || o.life || o.pass) continue; const no = block(K, f, o);
+    // 差几格的，把先走过去那一步也算上
+    if (no) { const way = !f.apCharge && /^还差\d/.test(no) && wayIn(f, o); if (!way) continue; const g = cloneF(f), go = stepIn(g, way); let w = 0, v = -99; if (!block(K, g, o)) try { w = take1({ ...K, spin: 0 }, g, o.id); if (!w && g.r === now && g.q[0] === 'me' && apLeft(g)) w = take1({ ...K, spin: 0, requestedCells: null }, g, 'apEnd'); if (w !== 2) v = qiWorth(g, w, K); } catch (e) {} put(go, v - .03); continue; } for (const i of o.base && A.length > 1 ? A : [f.at]) { const at = f.at; f.at = i; const v = try1(o.id); f.at = at; put(A.length > 1 && o.base ? `${o.id}@${i}` : o.id, v - .03 * (apInfo(K, f, o).cost ? 0 : 1)); } }
   return id;
 }

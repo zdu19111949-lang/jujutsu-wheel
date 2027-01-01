@@ -96,7 +96,7 @@ function filmRun(K, f, P, log, i = -1) {
     if (s.crack) { e.b = 1; filmWake(f, a.i); if (u.hp > 0) x.push(`这一拳打在定住的${u.nm}身上，重了${Math.round((F.crack - 1) * 100)}%，${u.nm}也醒了过来`); }
     if (palm && s.set && u.hp > 0) { e.z = 1; filmFreeze(f, a.i, a.i === i); sums[a.i].numb = 1; x.push(`${u.nm}跟不上二十四帧，被定在了原地`); }
   }
-  for (const k in sums) { const u = f.foes[k], w = ringOf(u); if (w && sums[k].v && u.hp > 0 && !P.taught) { P.taught = 1; learnt(w, 'film', '二十四帧'); x.push('法阵转了一格，这一招再用就没那么疼了'); } }
+  for (const k in sums) { const u = f.foes[k], w = ringOf(u); if (w && sums[k].v && u.hp > 0 && !P.taught) { P.taught = 1; learnt(w, 'film', '二十四帧'); x.push('法阵转了一格，这一招再用就没那么疼了'); wheelMend(u, sums[k].v, x); } }
   for (const k in sums) if (sums[k].numb && celOn(f, f.foes[k]) && +k !== i) x.push(`${f.foes[k].nm}还定着，会少出一招`);
   if (land && r) x.push(`${r.n}叠到了${layers(f, null, r)}层`); if (land && !P.buffed) { P.buffed = 1; myBuff(K, f, { n: '二十四帧', base: 1 }, [], x, l => pop.push(l)); }
   if (bad) { filmHalt(f); x.push(`${bad}，你僵在原地，后面的动作做不了，这一轮也不能再行动`); pop.push(['e-me', '僵住了']); }
