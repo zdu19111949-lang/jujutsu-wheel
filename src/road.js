@@ -1,6 +1,7 @@
 // 新剧情怎么一天一天往下走：推线的人各打各的主意（mind.js），排出来的日子到了就出事，中间空着的日子归玩家。写法见 docs/road.md
 // 往里加东西只往单子里放：WISH 谁要什么，PLOT 他们能干的事，WORDS 写给这些事的字，EV 小事和余波，LNS 一条线叫什么
-const LNS = {}, EV = {}, RD_ANY = { sleep: { pan: 'sleep' } }, RD_USUAL = {}, rdOf = c => c.st?.rd, wOf = c => c.st.rd.w;
+// ACT 是一件大事里的下一段：大盘的那个结果写着 acts: ['sb2', …]，玩家在场就一段接一段往下演，每段自己一页。f0 在开场前算别处出了什么事，别的跟 EV 一样写
+const LNS = {}, EV = {}, ACT = {}, RD_ANY = { sleep: { pan: 'sleep' } }, RD_USUAL = {}, rdOf = c => c.st?.rd, wOf = c => c.st.rd.w;
 const XM_DAY = '2018-12-24', txt = (t, c) => typeof t === 'function' ? txt(t(wOf(c), c), c) : Array.isArray(t) ? t.map(x => txt(x, c)) : t, rdSay = (c, t, k) => [txt(t, c)].flat().filter(Boolean).forEach(x => note(c, x, k));
 const tick = (c, ...k) => hash([c.st.seed, rdOf(c).n, ...k].join('|')) % 1000 / 1000;
 // 哪一段日子借旧章节的天色、人物年纪和场景。空着的日子里干一件事过去几天：忙的时候几天，闲的时候一两个月，没有事的年头一过就是几年
@@ -45,7 +46,7 @@ const rdSize = (c, L) => { const R = rdOf(c), W = wOf(c), K = R.pan && Object.fr
 // 最多的线走得最远。结局页和记录上画成横条
 const rdFront = (c, n = 2) => Object.keys(LNS).filter(id => rdOf(c).ln[id] > 0).sort((a, b) => rdOf(c).ln[b] - rdOf(c).ln[a] || (a < b ? -1 : 1)).slice(0, n);
 // '@parade' 是他们办的事，'^xm_ken' 是打到一半撞进来的，'~hunt' 是平常事，别的是 EV
-const rdRoot = (c, id) => id[0] === '@' ? (p => ({ ...p, d: p.open, ...(p.pick || p.pan || p.fight ? {} : { pan: 'out' }) }))(PLOT[id.slice(1)]) : id[0] === '^' ? PLOT[id.slice(1)].hit || {} : id[0] === '~' ? (wOf(c).era && RD_ANY['old_' + id.slice(1)]) || RD_ANY[id.slice(1)] || { pan: id.slice(1) } : id[0] === '%' ? sparNode(c, id.slice(1)) : id[0] === '&' ? swimNode(c, id.slice(1)) : EV[id] || {};
+const rdRoot = (c, id) => id[0] === '@' ? (p => ({ ...p, d: p.open, ...(p.pick || p.pan || p.fight ? {} : { pan: 'out' }) }))(PLOT[id.slice(1)]) : id[0] === '$' ? ACT[id.slice(1)] : id[0] === '^' ? PLOT[id.slice(1)].hit || {} : id[0] === '~' ? (wOf(c).era && RD_ANY['old_' + id.slice(1)]) || RD_ANY[id.slice(1)] || { pan: id.slice(1) } : id[0] === '%' ? sparNode(c, id.slice(1)) : id[0] === '&' ? swimNode(c, id.slice(1)) : EV[id] || {};
 const kids = (c, n) => [...(n.pick || []), ...(typeof n.pan === 'string' && n.pan !== 'out' ? [...PANS[n.pan].L.map(([id]) => ({ id, ...(n.on?.[id] || {}) })), ...Object.entries(n.on || {}).filter(([id]) => !PANS[n.pan].L.some(x => x[0] === id)).map(([id, o]) => ({ id, ...o }))] : n.pan?.L || []), ...['won', 'lost', 'then'].filter(k => n[k]).map(k => ({ ...n[k], id: k }))];
 // 顺着存下来的那一串找回眼下这一枝
 function rdNode(c) { const A = rdOf(c).at; let n = rdRoot(c, A[0]); for (const id of A.slice(1)) n = (id[0] === '!' ? { ...PLOT[A[0].slice(1)].out.find(o => o.id === id.slice(1)), out: null } : kids(c, n).find(o => o.id === id)) || {}; return n; }
@@ -64,7 +65,7 @@ function roadOpen(c, hard) {
   const st = c.st, R = rdOf(c), W = wOf(c); st.hard = hard ? 1 : 0; R.big = R.t = ''; st.ph = 'turn'; R.ph = 'go';
   if (W.era) { R.day = R.from = dayNo(OLD[W.era].at?.[c.era.id] || OLD[W.era].from); return; }
   const a = dayNo('2006-06-01'), y = WHEN[pathOf(c.era.id)[0]] ?? 2006.5, from = y < 2006.6 ? a : dayNo(y < 2008 ? '2007-07-25' : y < 2017.9 ? '2017-03-20' : y < 2018 ? '2017-12-12' : y < 2018.65 ? '2018-05-28' : y < 2018.75 ? '2018-08-28' : y < 2018.84 ? '2018-10-14' : '2018-11-02');
-  if (from > a) R.plan = worldRun(W, a, from); R.day = R.from = from;
+  if (from > a) R.plan = worldRun(W, a, from); R.day = R.from = from; if (W.clan && W.ken !== 'dead') W.ken_on ||= from + 20;
 }
 // 人还活着，可是这一局里他不在这边，叫不来当队友
 const AFAR = { yuji: ['plain'], yuta: ['home'], gojo: ['gone'], tsumiki: ['yorozu'] };
@@ -84,11 +85,13 @@ function rdStep(c, n, big) {
     // 带着徒弟的，人手不够的时候徒弟跟着上
     if (!e.solo && e.kill !== 0 && !e.qi && e.ally.length < 2) { const u = pupilsOf(c).sort((a, b) => c.st.pup[b].g - c.st.pup[a].g)[0]; if (u) e.ally = [...e.ally, u]; }
     // 这几句先换成字再存，存档里放不下函数
-    for (const k of ['n', 'say', 'win', 'lose']) if (k in e) e[k] = txt(e[k], c); rdSay(c, e.say); doEvent(c, { id: 'rd_' + R.at.join('_') + R.stage, n: e.n || PLOT[R.big]?.n || '', kill: 1, road: 1, d: '', ...(R.at[0][0] === '@' ? { big: 1, mates: 3 } : {}), ...e }); if (c.st.fight && R.hp) c.st.fight.hp = Math.max(1, Math.round(c.st.fight.hpM * Math.min(1, R.hp + .25))); return; }
+    for (const k of ['n', 'say', 'win', 'lose']) if (k in e) e[k] = txt(e[k], c); rdSay(c, e.say); doEvent(c, { id: 'rd_' + R.at.join('_') + R.stage, n: e.n || PLOT[R.big]?.n || '', kill: 1, road: 1, d: '', ...('@$'.includes(R.at[0][0]) ? { big: 1, mates: 3 } : {}), ...e }); if (c.st.fight && R.hp) c.st.fight.hp = Math.max(1, Math.round(c.st.fight.hpM * Math.min(1, R.hp + .25))); return; }
   R.ph = n.pan ? 'pan' : n.pick ? 'ask' : 'next';
 }
 // 大事出了这个结果：先改世界，再说话
-function rdLand(c, id) { const R = rdOf(c), W = wOf(c), p = PLOT[R.big], { o, of } = plotDone(W, p, id, R.day, c); R.oc = o.id; rdAfter(c, p, o, of); R.at = ['@' + p.id, '!' + o.id]; return rdStep(c, { ...o, out: null }, 1); }
+function rdLand(c, id) { const R = rdOf(c), W = wOf(c), p = PLOT[R.big], { o, of } = plotDone(W, p, id, R.day, c); R.oc = o.id; rdAfter(c, p, o, of); R.at = ['@' + p.id, '!' + o.id]; R.acts = o.acts?.slice(); return rdStep(c, { ...o, out: null }, 1); }
+// 大事还没有完，翻到下一段
+function actGo(c, id) { const R = rdOf(c), a = ACT[id]; rdPage(c, txt(a.n, c)); a.f0?.(wOf(c), c); R.at = ['$' + id]; rdStep(c, a); }
 // 出过事以后：这条线往前一步，余波排到日历上
 function rdAfter(c, p, o, of) {
   const R = rdOf(c), W = wOf(c); if (of) R.ln[of] = Math.min(5, (R.ln[of] || 0) + 1); const key = p.id + '.' + o.id; R.past.push(key);
@@ -146,8 +149,8 @@ function rdGo(c) {
     // 羂索的主意让人搅乱了，过一个月他就晓得是谁
     if (!W.era && was && W.far && !W.ken_on && !(R.plan.ken?.path || []).every(x => was.includes(x))) W.ken_on = R.day + 30;
     // 古代名气大了，或者本事大得藏不住，他就听说有你这么一个人了
-    if (W.era && W.era !== 'nara' && !W.ken_on && W.ken !== 'dead' && (W.fame > 2 || c.power > 6.5)) W.ken_on = R.day + Math.round(OLD[W.era].pace * .5);
-    if (W.ken_on && W.ken !== 'dead' && R.day >= W.ken_on && R.day - (R.kenDay ?? -1e9) > (W.era ? OLD[W.era].pace * .8 : 30)) { R.kenDay = R.day; R.ken ||= kenNew(null, st.hard); kenHear(R.ken, { y: yearAt(R.day), ...(W.fame > 1 ? { pow: c.power } : {}), ...(W.era ? { near: W.friend ? .6 : .28, wish: .5, val: clamp(c.power / 12, .2, 1) } : {}), fame: clamp(W.fame / 10, 0, 1), hurt: st.hurt ? 1 : 0 }); kenTurn(R.ken, st.seed + R.n); }
+    if (W.era && W.era !== 'nara' && !W.ken_on && W.ken !== 'dead' && (W.fame > 2 || c.power > 6.5 || W.clan)) W.ken_on = R.day + Math.round(OLD[W.era].pace * .5);
+    if (W.ken_on && W.ken !== 'dead' && R.day >= W.ken_on && R.day - (R.kenDay ?? -1e9) > (W.era ? OLD[W.era].pace * .8 : 30)) { R.kenDay = R.day; R.ken ||= kenNew(null, st.hard); kenSync(R.ken, W, c); kenHear(R.ken, { y: yearAt(R.day), ...(W.fame > 1 ? { pow: c.power } : {}), ...(W.era ? { near: W.friend ? .6 : .28, wish: .5, val: clamp(c.power / 12, .2, 1) } : {}), fame: clamp(W.fame / 10, 0, 1), hurt: st.hurt ? 1 : 0 }); kenTurn(R.ken, st.seed + R.n); }
     const pl = mindNext(R.plan, END), ev = R.cal.filter(x => x.on < END).sort((a, b) => a.on - b.on)[0], nx = ev && (!pl || ev.on <= pl.on) ? ev : pl, T = nx ? nx.on : END, pace = dayPace(c);
     if (T - R.day >= pace && !(R.skip && R.skip > R.day)) { rdOffer(c, T - R.day); if (R.ph !== 'go') return; }
     if (T > R.day) R.day = T; if (!nx) return W.era ? oldEnd(c) : rdFinal(c);
@@ -160,7 +163,7 @@ function rdGo(c) {
   }
 }
 const rdNews = (c, t) => { if (c.st.ch.length) for (const x of [txt(t, c)].flat().filter(Boolean)) note(c, `${dayCN(rdOf(c).day)}，${x}`); };
-function rdAway(c, p) { const R = rdOf(c), W = wOf(c), { o, of } = plotDone(W, p, outOf(p, W, null).id, R.day, null); if (o.far) rdNews(c, o.far); rdAfter(c, p, o, of); }
+function rdAway(c, p) { const R = rdOf(c), W = wOf(c); p.start?.(W, c); const { o, of } = plotDone(W, p, outOf(p, W, null).id, R.day, null), more = p.away?.(W, c, o); if (o.far) rdNews(c, o.far); if (more) rdNews(c, more); rdAfter(c, p, o, of); }
 const sideOk = (c, e) => !e.side || e.side.split(' ').includes(wOf(c).side);
 // 不够十二格就挨个添，谁都不独占
 const even12 = L => { for (let i = 0, n = sum(L.map(o => o.k)); n < 12; i++, n++) L[i % L.length].k++; return L; };
@@ -198,7 +201,7 @@ function roadEnter(c) {
   const st = c.st, R = rdOf(c); R.due = 0; rdPage(c, R.t); if (R.pre) { st.ch[st.ch.length - 1].p.push(...R.pre); R.pre = null; } if (!R.big) st.ch[st.ch.length - 1].n = '开头'; st.fresh = 1; st.ph = 'road'; if (!R.opened) { R.opened = 1; firstLine(c, st.path[st.i], NODES[st.path[st.i]]); } else older(c);
   if (c.branch?.id === 'student' && R.day - R.from > 1300 && wOf(c).era) { c.branch = asIn(c, BRANCH.sorcerer.list.find(b => b.id === 'free')); note(c, '这些年里你出了师，自己接活了。'); }
   if (c.branch?.id === 'student' && R.day - R.from > 1300) { c.branch = { id: 'alum', n: '高专术师', t: 7, d: '从高专毕业之后留下来接任务的正式术师。' }; note(c, '这些年里你从高专毕业，留下来当了正式的术师。'); }
-  if (!R.big) { if (R.say) { rdSay(c, R.say); R.say = ''; } else if (wOf(c).era) rdSay(c, OLD[wOf(c).era].open); R.ph = 'gone'; return; } R.at = ['@' + R.big]; wOf(c).nudge = wOf(c).aid = ''; rdStep(c, rdRoot(c, R.at[0]));
+  if (!R.big) { if (R.say) { rdSay(c, R.say); R.say = ''; } else if (wOf(c).era) rdSay(c, OLD[wOf(c).era].open); R.ph = 'gone'; return; } R.at = ['@' + R.big]; wOf(c).nudge = wOf(c).aid = ''; PLOT[R.big].start?.(wOf(c), c); rdStep(c, rdRoot(c, R.at[0]));
 }
 // 这一局跟原作不一样的地方：结果改了的，压根没有发生的。玩家没有听说过的（quiet）不列
 const roadDiff = c => { const W = wOf(c); return Object.values(PLOT).filter(p => p.book && !p.last && !p.quiet).flatMap(p => { const d = W.done[p.id]; return d === 'book' ? [] : [d ? `${p.n}：${p.out.find(o => o.id === d)?.n || '变了样'}` : `${p.n}：没有发生`]; }); };
@@ -208,8 +211,8 @@ const RD_HARD = LEVELS.map((o, i) => ({ id: 'nhx'[i], n: o.n, go: o.n, h: o.h, t
 function roadNext(c) {
   mindInit(); const st = c.st, R = rdOf(c), W = wOf(c);
   const spin = (t, L, go, x = {}) => ({ key: 'rd', fix: 1, title: t, btn: x.btn || '转', ms: .95, ask: L.map(o => o.note).filter(Boolean).join('，') + (L.some(o => o.note) ? '。' : ''), ...(x.chain ? { chain: 420 } : {}), list: L.map(o => ({ id: o.id, n: o.n, s: o.s || o.n, t: o.t ?? 7, w: o.k, k: o.k, white: o.white || o.odd || 0, bad: o.bad || 0 })), put: o => go(o.id) });
-  const choose = (q, P, go) => ({ key: 'ev', head: '', title: '怎么办', btn: '怎么办', ms: .7, ask: '', askPick: q, list: P, pick: P, put: go }), dress = (o, i) => { const s = o.n || txt(o.go, c).slice(0, 7); return { ...o, n: s, s, go: txt(o.go, c), h: txt(o.h, c) || '', t: o.t || [6, 11, 8, 5, 9][i % 5], w: 1 }; };
-  const dayGo = id => { const e = EV[id], x = Math.max(1, Math.round((e?.days ?? (id === '~cull' ? .5 : 1)) * dayPace(c) * (.8 + .4 * tick(c, 'days', id)))); if (e) rdBegin(c, e); else { R.at = [id]; R.big = ''; R.prey = ''; if (id === '~hunt') { rdJob(c); if (panOf(c, { pan: 'hunt' }).L.some(o => o.white || o.odd)) R.at = ['~hunt0']; } rdPage(c, id === '~hunt' && R.at[0] === id ? R.job.n : id === '~tame' ? dailyGo(c, id) : DAILY_N[id.slice(1)]); if (id === '~spar' || id === '~cull') R.ph = 'whom'; else if (id === '~own') R.ph = 'own'; else if (id === '~tame') { const o = tameOf(c); if (o) ownGo(c, o); else R.ph = 'next'; } else rdStep(c, rdRoot(c, R.at[0])); } R.pass = x; };
+  const choose = (q, P, go) => ({ key: 'ev', head: '', title: '怎么办', btn: '怎么办', ms: .7, ask: '', askPick: q, list: P, pick: P, put: go }), dress = (o, i) => { const s = o.n || txt(o.go, c).slice(0, 7); return { ...o, n: s, s, go: txt(o.go, c), h: txt(o.h, c) || '', t: o.t || [6, 11, 8, 5, 9][i % 5], w: o.id === 'hide' || o.id === 'no' ? .4 : 1 }; };
+  const dayGo = id => { const e = EV[id], x = Math.max(1, Math.round((e?.days ?? (id === '~cull' ? .5 : 1)) * dayPace(c) * (.8 + .4 * tick(c, 'days', id)))); if (e) rdBegin(c, e); else { R.at = [id]; R.big = ''; R.prey = ''; if (id === '~hunt') { rdJob(c); if (panOf(c, { pan: 'hunt' }).L.some(o => o.white || o.odd)) R.at = ['~hunt0']; } rdPage(c, id === '~hunt' && R.at[0] === id ? R.job.n : id === '~tame' ? dailyGo(c, id) : DAILY_N[id.slice(1)]); if (id === '~spar' || id === '~cull') R.ph = 'whom'; else if (id === '~own') R.ph = 'own'; else if (id === '~tame') R.ph = 'where'; else rdStep(c, rdRoot(c, R.at[0])); } R.pass = x; };
   if (R.gain?.length) return { ...spin('长进在哪儿', gainList(c, R.gain[0]), id => gainTake(c, R.gain.shift(), id), { btn: '长进在哪儿' }), key: 'gain', chain: 1100, ms: .8, list: gainList(c, R.gain[0]).map(o => ({ ...o, w: o.k, s: o.n })) };
   const stop = (n, go) => ({ key: 'hold', pause: 1, title: n, btn: n, ask: '', list: [{ id: 'ok', n, w: 1, k: 1, t: 6 }], put: go });
   for (let guard = 0; guard < 60; guard++) switch (R.ph) {
@@ -227,6 +230,10 @@ function roadNext(c) {
     case 'quarry': return spin('碰上什么', preyList(c), id => { R.prey = id; R.ph = 'ask'; }, { btn: '看看是什么' });
     // 今天谁有空，这一片站着谁
     case 'whom': { const k = R.at[0] === '~spar' ? '%' : '&', L = k === '%' ? sparList(c) : swimList(c); if (!L.length) { R.ph = 'next'; break; } return spin(k === '%' ? '今天谁有空' : '这一片站着谁', dealSome(c, L, 7, 'whom'), id => { R.at = [k + id]; R.seen[k + id] = 1; st.ch[st.ch.length - 1].n = R.t = (k === '%' ? '跟' : '碰上') + L.find(o => o.id === id).n + (k === '%' ? '切磋' : ''); HERE_C = null; rdStep(c, rdRoot(c, R.at[0])); }, { btn: k === '%' ? '看谁有空' : '看是谁' }); }
+    // 调伏式神：先转在哪儿，再转有没有人看见，看完了才动手
+    case 'where': return spin('在哪儿调伏', tamePlaces(c), id => { R.tame = id; rdSay(c, tamePlaces(c).find(o => o.id === id).d); R.ph = 'seen'; }, { btn: '去哪儿调伏' });
+    case 'seen': return spin('有没有人看见', tameEyes(c), id => { tameSeen(c, id); R.ph = 'tame'; }, { btn: '有没有人看见' });
+    case 'tame': return stop('开始调伏', () => { const o = tameOf(c); if (o) ownGo(c, o); else R.ph = 'next'; });
     case 'own': { const L = ownList(c); if (!L.length) { R.ph = 'next'; break; } return choose('关起门来，忙哪一样？', L.map((o, i) => ({ ...o, s: o.n, go: o.go || o.n, h: o.h || '', t: o.t || 7, w: 1 })), o => ownGo(c, L.find(x => x.id === o.id))); }
     // 旧存档停在半步上，这一步的写法后来变了，就从这一步的开头重新走
     case 'pan': { const n = rdNode(c), p = PLOT[R.big]; if (!n.pan) { rdStep(c, { ...n, d: '' }); break; } if (n.pan === 'out') return spin(txt(p.t, c) || p.n, rdSize(c, p.out), id => rdLand(c, id), { btn: '转大盘' }); const own = typeof n.pan === 'string' ? n : { ...n.pan, mod: n.mod || n.pan.mod }, x = panOf(c, own); if (n.pan.L) x.L = R.pan ? rdSize(c, x.L) : slots(x.L); return spin(x.t, x.L, id => { R.at.push(id); rdStep(c, rdNode(c)); if (R.ph === 'next' && typeof n.pan === 'string') rdUsual(c, n.pan, id, n); }, { chain: !st.say.length }); }
@@ -237,12 +244,12 @@ function roadNext(c) {
       if (nx?.fight && !R.held) return stop('接着打', () => { R.held = 1; }); R.held = 0; R.stage++; if (R.hit && R.at[0][0] === '@') { R.back = [...R.at, ...(k ? [k] : [])]; R.at = ['^' + R.hit]; R.hit = ''; rdStep(c, rdRoot(c, R.at[0])); } else if (k) { R.at.push(k); rdStep(c, rdNode(c)); } else R.ph = 'next'; if (st.ph !== 'road') return storyNext(c); break; }
     case 'next': {
       if (R.at[0]?.[0] === '^') { R.at = R.back; const n = rdNode(c), last = R.at[R.at.length - 1]; if (['won', 'lost', 'then'].includes(last)) { rdStep(c, n); if (st.ph !== 'road') return storyNext(c); } else R.at = R.back, R.ph = 'done'; break; }
-      R.ph = 'done'; break;
+      if (R.acts?.length) return stop('往下走', () => actGo(c, R.acts.shift())); R.ph = 'done'; break;
     }
     case 'done': {
       if (W.pts >= 100 && RD_ANY.rule && !R.q.includes('~rule')) { W.pts -= 100; R.q.push('~rule'); }
-      const p = R.at[0]?.[0] === '@' ? PLOT[R.at[0].slice(1)] : null; if (p && !R.oc) { rdLand(c, outOf(p, W, c).id); if (R.ph !== 'next') break; }
-      if (p?.last) { rdEnd(c, p.out.find(o => o.id === R.oc)?.end || {}); return null; } if (p && st.hurt && !R.q.includes('~sleep')) R.q.push('~sleep');
+      const p = R.at[0]?.[0] === '@' ? PLOT[R.at[0].slice(1)] : null; if (p && !R.oc) { rdLand(c, outOf(p, W, c).id); if (R.ph !== 'next' || R.acts?.length) break; }
+      if (p?.last) { rdEnd(c, p.out.find(o => o.id === R.oc)?.end || {}); return null; } if ((p || R.at[0]?.[0] === '$') && st.hurt && !R.q.includes('~sleep')) R.q.push('~sleep');
       if (W.era && R.at[0] === oldDie(c) && !R.hop) { R.hop = 'heir'; R.ph = 'hop'; break; } const T = Math.min(...[mindNext(R.plan, endDay(c))?.on, ...R.cal.map(x => x.on), endDay(c)].filter(x => x >= R.day)); R.day = Math.min(T, R.day + (R.pass || 0) + Math.round((R.extra || 0) * dayPace(c))); R.pass = 0; R.extra = 0; R.hp = 0; R.big = ''; R.ph = 'go'; break;
     }
     default: return null;
