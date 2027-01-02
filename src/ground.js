@@ -57,7 +57,7 @@ const GROUND = (() => {
   // 棋盘底下的一行说明：地上现在有什么，踩上去会怎么样
   function note(f) {
     const L = []; for (const by of ['foe', 'me']) for (const k of new Set((f.turf || []).filter(t => t.by === by).map(t => t.k))) L.push(`<span style="color:${by === 'me' ? '#8ff0d8' : '#ff9c8c'}">${by === 'me' ? '你的' : '他的'}${TURF[k].n}</span> ${TURF[k].d}`);
-    for (const k of new Set((f.things || []).map(t => t.k))) if (THING[k]?.say) L.push(`<span style="color:${THING[k].c}">${THING[k].n}</span> ${THING[k].say}`); if (f.tenka?.units?.length) L.push('<span style="color:#ffc666">足轻和武家的怨灵</span> 两个足轻贴到身边，武家怨灵就会追过来砍一刀。出招打中人的时候能顺手打散身边的一个'); if (f.walls?.length) L.push(`<span style="color:#8ff0d8">${f.walls[0].n}</span> 谁都走不过去，躲在后面挨远处的打只有一半`); if (f.mines?.length) L.push(`<span style="color:#8ff0d8">埋着的${f.mines[0].n}</span> 他踩上去就炸`); return L.join('<br>');
+    for (const k of new Set((f.things || []).map(t => t.k))) if (THING[k]?.say) L.push(`<span style="color:${THING[k].c}">${THING[k].n}</span> ${THING[k].say}`); if (f.tenka?.units?.length) L.push('<span style="color:#ffc666">足轻和武家的怨灵</span> 两个足轻贴到身边，武家怨灵就会追过来砍一刀。出招打中人的时候能顺手打散身边的一个'); if (f.walls?.length) L.push(`<span style="color:#8ff0d8">${f.walls[0].n}</span> 谁都走不过去，躲在后面受到远处的伤害减少50%`); if (f.mines?.length) L.push(`<span style="color:#8ff0d8">埋着的${f.mines[0].n}</span> 他踩上去就炸`); return L.join('<br>');
   }
   // 一招打了哪几格：地从近到远亮一下，头像盖在上面。c 是格子，o 是从哪一格亮起
   function lit(stage, { c, o }, tone, ms) {

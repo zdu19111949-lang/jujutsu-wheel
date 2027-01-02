@@ -42,7 +42,7 @@ deeds('预', '数三声');
 const DEED_UP = { 推: ['out', [1, 1, 2, 3]], 拉: ['ctl', [1, 1, 2, 3]], 钉: ['ctl', [4, 3, 3, 2]], 吸: ['eff', [.15, .2, .3, .4]] }, deedBy = (d, way) => { const w = DEED_UP[d][0]; return way === 'body' ? { out: 'body', ctl: 'fight', eff: 'body' }[w] : w; };
 const deedV = (S, d, way) => DEED_UP[d][1][S ? stepOf(S[deedBy(d, way)]) : 1];
 const deedSay = (d, S, way) => { const say = v => ({ 推: () => `顶开${two(v)}格，背后有人或者到了边上就顶不动`, 拉: () => `拽近${two(v)}格`, 钉: () => `钉在原地，下一轮走不了路，同一个人隔${two(v)}轮才能再钉一回`, 吸: () => `打掉的血有${breakOf(v)}补给自己` })[d]?.() || DEED_SAY[d]; if (!DEED_UP[d]) return [DEED_SAY[d], '']; const v = deedV(S, d, way), t = stepOf(S?.[deedBy(d, way)]); let n = t + 1; while (n < 4 && DEED_UP[d][1][n] === v) n++; return [say(v), n < 4 ? `${WHICH[deedBy(d, way)]}到${TIER[STEPS[n - 1]]}，${{ 推: x => `顶开${two(x)}格`, 拉: x => `拽近${two(x)}格`, 钉: x => `隔${two(x)}轮就能再钉`, 吸: x => `补${breakOf(x)}` }[d](DEED_UP[d][1][n])}` : '']; };
-const DEED_SAY = { 偷: '偷来1点行动点，下一轮用', 快: '下一轮多1点行动点', 预: '先在他脚下划出红圈，下一轮结束才落下来，比平常重一半，他走出去就落空' };
+const DEED_SAY = { 偷: '偷来1点行动点，下一轮用', 快: '下一轮多1点行动点', 预: '先在他脚下划出红圈，下一轮结束才落下来，伤害比平常增加50%，他走出去就落空' };
 Object.assign(DEED_TIP, { 快: '下轮多1行动点' });
 // 一口气顶开或者拽近好几格，只写一句到了哪儿
 function shoveBy(f, a, u, push, n, x) { if (n < 2) return shiftCell(f, a, u, push, x); const t = [], was = u.cell; for (let i = 0; i < n; i++) shiftCell(f, a, u, push, t); if (u.cell !== was) x.push(`${u === f ? '你' : u.nm}被${push ? '震退' : '拽'}到了${push ? cellGap(a.cell, u.cell) + '格外' : '跟前'}`, ...t.filter(s => !/被击退|被拉近/.test(s))); }

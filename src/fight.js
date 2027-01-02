@@ -64,7 +64,7 @@ const mendOf = l => MEND[Math.min(l, 13)], fixOf = l => l >= 11 ? 99 : Math.max(
 // 每升几级就多一样本事，k 是咒灵那边的叫法
 const RCT_STEP = [
   { l: 3, n: '止血', k: '自愈', d: '每一轮结束自己回一点血，等级越高回得越多' }, { l: 5, n: '外放', k: '', d: '治好场上的队友，倒下的也能拉起来，打在咒灵身上就是重伤' },
-  { l: 6, n: '修脑', k: '重长脑子', d: '熔断的术式当场修好，不占出招' }, { l: 7, n: '断肢重生', k: '断肢重长', d: '回血的时候甩掉身上的削弱，下一次挨打减半' },
+  { l: 6, n: '修脑', k: '重长脑子', d: '熔断的术式当场修好，不占出招' }, { l: 7, n: '断肢重生', k: '断肢重长', d: '回血的时候甩掉身上的削弱，下一次受到的伤害减少50%' },
   { l: 10, n: '死里逃生', k: '打不散', d: '倒下的那一刻自己站起来，回20%的血，一场一次' }, { l: 11, n: '修脑不限次', k: '脑子随便长', d: '烧坏多少次都能修好' },
   { l: 12, n: '边打边治', k: '边打边长', d: '每一轮第一次回血不占出招' }, { l: 14, n: '死不了', k: '死不掉', d: '死里逃生一场能用两次' },
 ];
@@ -72,7 +72,7 @@ const RCT_STEP = [
 const RT = [
   { id: 'auto', n: '自行运转', t: 9, w: 22, d: '不用想着它，伤口自己就在长，每一轮自动回的血翻倍。' }, { id: 'spill', n: '正能量外溢', k: '咒力外溢', t: 9, w: 20, d: '回血的时候会溢出来灼伤对手，回得越多烧得越狠。' },
   { id: 'steady', n: '细水长流', t: 8, w: 22, d: '一场里用多少次都不会变弱，咒力只花60%。' }, { id: 'surge', n: '越伤越猛', t: 10, w: 18, d: '血越少回得越多，最多能多60%。' },
-  { id: 'counter', n: '愈合反击', t: 10, w: 18, d: '回完血的下一招重60%。' }, { id: 'brain', n: '烧不坏的脑子', t: 12, w: 10, d: '术式熔断了自己就会修好，不花咒力，也不用你动手。' },
+  { id: 'counter', n: '愈合反击', t: 10, w: 18, d: '回完血的下一招伤害增加60%。' }, { id: 'brain', n: '烧不坏的脑子', t: 12, w: 10, d: '术式熔断了自己就会修好，不花咒力，也不用你动手。' },
 ];
 const rtOf = c => RT.find(t => t.id === c.rt), byKind = (c, o) => c.kind?.id === 'curse' && o.k || o.n, rctName = c => c.kind?.id === 'curse' ? '再生' : '反转术式';
 const playerMend = lv => mendOf(lv)*.8;
@@ -383,9 +383,9 @@ function myMoves(c) {
   if (h === 'zero' && !owns(c, 'weapon')) add('blade', '随身咒具', '抽出随身带着的咒具，一刀砍在了对手的要害上', 1, { k: 'cut', gi: 4 });
   (c.gear || []).forEach((g, i) => {
     // 大盾和纸伞要自己举，举一次管好几下
-    if (g.d && !onBody(g)) { const T = typeOf(g); add('g' + i, g.n, T.say.replace('{n}', g.n), 0, { k: 'ward', gi: 4, tool: i, bad: g.bad ? 1 : 0, lift: steadyOf(g), cut: coverOf(g), quick: T.quick || 0, cd: T.cd, t: GRADE_T[g.g], cost: 0, tg: `挡${steadyOf(g)}下`, quirk: [`举起来以后，往后${CN[steadyOf(g)]}下都轻${breakOf(coverOf(g))}`, T.d, ...linesOf(g)] }); }
+    if (g.d && !onBody(g)) { const T = typeOf(g); add('g' + i, g.n, T.say.replace('{n}', g.n), 0, { k: 'ward', gi: 4, tool: i, bad: g.bad ? 1 : 0, lift: steadyOf(g), cut: coverOf(g), quick: T.quick || 0, cd: T.cd, t: GRADE_T[g.g], cost: 0, tg: `挡${steadyOf(g)}下`, quirk: [`举起来以后，往后${CN[steadyOf(g)]}下受到的伤害都减少${breakOf(coverOf(g))}`, T.d, ...linesOf(g)] }); }
     // 防御咒具不拿来打人，神兵喊出名字能护住你两轮
-    if (g.d) { if (g.g > 5 && !g.bad) add('u' + i, '解放·' + g.n, typeOf(g).cry.replace('{n}', g.n), 0, { k: 'ward', gi: 4, tool: i, bad: 0, once: 1, quick: AEGIS, aegis: 2, t: 18, cost: 0, cd: 0, tg: '不占招', relic: g.n, quirk: ['喊出它的名字才放得出来，到下一轮结束为止，打在你身上的招只剩20%'] }); return; }
+    if (g.d) { if (g.g > 5 && !g.bad) add('u' + i, '解放·' + g.n, typeOf(g).cry.replace('{n}', g.n), 0, { k: 'ward', gi: 4, tool: i, bad: 0, once: 1, quick: AEGIS, aegis: 2, t: 18, cost: 0, cd: 0, tg: '不占招', relic: g.n, quirk: ['喊出它的名字才放得出来，到下一轮结束为止，你受到的伤害减少80%'] }); return; }
     // 手甲不单独出招，都加在拳脚上
     const m = gearMove(c, g, i); if (onBody(g) && g.g < 6) return; add(m.id, m.n, m.d, m.p, { ...m.x, gk: g.k, base: Math.max(1, Math.round(value(c, m.id, m.p * (m.flat ? 1 : grain(m.n))) * m.mul)) });
     // 神兵喊出名字能解放一次，场面大，打所有人
@@ -772,7 +772,7 @@ function maouDash(f,u,line,e,x){
  if(line.cells.length){
    u.cell=line.cells.at(-1);tread(f,u,line.cells,x);
  }
- x.push(line.n>1?'笔直地冲了'+two(line.n)+'格，这一下重了'+Math.round((line.scale-1)*100)+'%':'人就在面前，没有冲起来');
+ x.push(line.n>1?'笔直地冲了'+two(line.n)+'格，这一下伤害增加了'+Math.round((line.scale-1)*100)+'%':'人就在面前，没有冲起来');
 }
 // 天下布武：只记是谁开的和怨灵站在哪几格，试算和真打各用各的一份
 function tenkaLive(f){
@@ -1240,7 +1240,7 @@ function castArea(f,u,o,target,units,origin=u.cell){
   const span=castSpec(f,u,o),[kind,r]=span,center=target.cell,gap=cellGap(origin,center);
   if(o.n==='黑甲突骑'){
     const line=maouLine(f,u,target,origin);
-    return {kind,span,label:line?'冲'+line.n+'格，重'+Math.round((line.scale-1)*100)+'%':'笔直冲过去',legal:!!line,cells:line?[...line.cells,center]:[],hit:line?[target]:[],area:false,reason:line?'':'要跟他在同一条横线、竖线或者斜线上，中间不能有东西挡着'};
+    return {kind,span,label:line?'冲'+line.n+'格，伤害+'+Math.round((line.scale-1)*100)+'%':'笔直冲过去',legal:!!line,cells:line?[...line.cells,center]:[],hit:line?[target]:[],area:false,reason:line?'':'要跟他在同一条横线、竖线或者斜线上，中间不能有东西挡着'};
   }
   const label=spanSay(span);
   const clear=!f.land||!NEEDS_LINE.has(kind)||sightLine(f,origin,center),legal=(kind==='melee'&&u!==f&&u.id!=='mahoraga'||inSpan(f,span,origin,center))&&clear,near=gap<(kind==='ring'?r:span[3]||0);
@@ -1519,13 +1519,13 @@ function act(K, f, id, log, fall) {
     if (!x.some(t=>t.includes('下一招延后'))) x.push('本次没有可延后的行动');
   }
   if (K.cores.length) coreAfter(K, f, o, H.filter(h => !h.stop).map(h => h.i).filter(i => f.foes[i].hp > 0), i => H.find(h => h.i === i)?.v || 0, x, stun);
-  for (const h of H) { const u = f.foes[h.i]; const q = ringOf(u); if (q && h.v && u.hp > 0) { const a = myAffinity(K, f, o), kd = wheelKind(u, o, a); learnt(q, wheelKey(u, o, a), kd || o.n); x.push(kd ? `法阵转了一格，${kd}往后都没那么疼了` : '法阵转了一格，这一招再用就没那么疼了'); wheelMend(u, h.v, x); } }
+  for (const h of H) { const u = f.foes[h.i]; const q = ringOf(u); if (q && h.v && u.hp > 0) { const a = myAffinity(K, f, o), kd = wheelKind(u, o, a); learnt(q, wheelKey(u, o, a), kd || o.n); x.push(kd ? `法阵转了一格，${kd}往后伤害都会减少` : '法阵转了一格，这一招再用伤害就会减少'); wheelMend(u, h.v, x); } }
   if (id === 'amplify') { f.amp = 2; if (f.foes.some(u => u.wall && u.hp > 0)) x.push('展延还裹在身上，到下一轮结束，拳脚都碰得到他'); }
-  if (o.lift) { f.lift = o.tool; f.liftN = o.lift; x.push(`往后${CN[o.lift]}下都轻${breakOf(o.cut)}`); }
-  if (o.aegis) { f.aegis = o.aegis; x.push('到下一轮结束为止，打在你身上的招只剩20%的力气'); }
-  if (o.blue) { f.blue = 1; x.push('往后空手的拳脚和黑闪都重50%，打中了还会把对手扯得站不稳'); }
+  if (o.lift) { f.lift = o.tool; f.liftN = o.lift; x.push(`往后${CN[o.lift]}下受到的伤害都减少${breakOf(o.cut)}`); }
+  if (o.aegis) { f.aegis = o.aegis; x.push('到下一轮结束为止，你受到的伤害减少80%'); }
+  if (o.blue) { f.blue = 1; x.push('往后空手的拳脚和黑闪伤害都增加50%，打中了还会把对手扯得站不稳'); }
   if (o.quick) f.dash |= o.quick; if (o.first && o.tool !== undefined) f.dash |= o.first;
-  if (o.gear) { f.scale++; if (f.scale === 1) { f.ap = apLeft(f) + 1; f.apMax = (f.apMax || 6) + 1; } if (e) e.gear = f.scale; x.push(f.scale === 1 ? '拳脚重了一半，往后每一轮多1点行动点' : '看清了对手的每一个动作，往后挨打少30%'); }
+  if (o.gear) { f.scale++; if (f.scale === 1) { f.ap = apLeft(f) + 1; f.apMax = (f.apMax || 6) + 1; } if (e) e.gear = f.scale; x.push(f.scale === 1 ? '拳脚伤害增加了50%，往后每一轮多1点行动点' : '看清了对手的每一个动作，往后受到的伤害减少30%'); }
   if (blast(K, f, o)) for (const i of T) { const u = f.foes[i]; if (u.volt) { x.push(`${T.length > 1 ? u.nm + '身上的' : ''}${u.volt}层电荷一起炸开了`); hitOf(i).boom = u.volt; u.volt = 0; } } if (o.all) T.forEach(i => f.foes[i].volt = 0);
   const add = chargeOf(K, f, o);
   if (add) for (const i of live) { const u = f.foes[i], was = u.volt; u.volt = Math.min(VOLT, was + add); hitOf(i).zap = 1; if (lit(K, f) && was < VOLT && u.volt === VOLT) stun(i, '被电麻了'); const d = skyfall(K, f, i, x); if (d) { hitOf(i).chase = (hitOf(i).chase || 0) + d; if (u.hp > 0) stun(i, '被电麻了'); } }
@@ -1536,11 +1536,11 @@ function act(K, f, id, log, fall) {
   if (o.fire) T.forEach(i => f.foes[i].slit = 0);
   if (live.length) {
     if (o.sear) { for (const i of live) { const u = f.foes[i]; u.searV = Math.round(K.dot * 1.7 * Math.max(1, o.sear / .12)); u.searN = 2; } x.push(o.fire ? '火还在往下烧' : '身上还在往下烧'); }
-    if (o.crack) { for (const i of live) if (f.foes[i].crack < 3) f.foes[i].crack++; x.push('往后每一招都会更疼'); }
+    if (o.crack) { for (const i of live) if (f.foes[i].crack < 3) f.foes[i].crack++; x.push('往后你每一招的伤害都会增加'); }
     if (o.fry) { let sum = 0; for (const i of live) { const u = f.foes[i], d = Math.min(u.ce, Math.round(u.ceM * o.fry)); u.ce -= d; sum += d; } if (sum) x.push(`烧掉了${they(live)}${sum}咒力`); }
     if (o.bindShadow) firm.forEach(i => pinShadow(f, f.foes[i], x));
-    if (o.weak && firm.length) { firm.forEach(i => f.foes[i].weak = Math.min(f.foes[i].weak, o.weak)); x.push(o.weak > .5 ? `${they(firm)}下一招轻${Math.round((1 - o.weak) * 100)}%` : `${they(firm)}下一招只剩一半力气`); }
-    if (T.length && blued(f, o) && firm.length) { firm.forEach(i => f.foes[i].weak = Math.min(f.foes[i].weak, DRAG)); x.push(`${they(firm)}被苍扯得站不稳，下一招轻${Math.round((1 - DRAG) * 100)}%`); }
+    if (o.weak && firm.length) { firm.forEach(i => f.foes[i].weak = Math.min(f.foes[i].weak, o.weak)); x.push(o.weak > .5 ? `${they(firm)}下一招伤害减少${Math.round((1 - o.weak) * 100)}%` : `${they(firm)}下一招伤害减少50%`); }
+    if (T.length && blued(f, o) && firm.length) { firm.forEach(i => f.foes[i].weak = Math.min(f.foes[i].weak, DRAG)); x.push(`${they(firm)}被苍扯得站不稳，下一招伤害减少${Math.round((1 - DRAG) * 100)}%`); }
     // 元素：霜结满了冻住，电荷攒满了落雷
     if (o.frost) { const l = live.filter(i => { const u = f.foes[i]; u.chill = (u.chill || 0) + 1; return u.hp > 0 && u.chill >= CHILL; }); l.forEach(i => { const u = f.foes[i]; u.chill = 0; u.weak = Math.min(u.weak, 1 - o.frost); stun(i, '身上的霜结满了，被冻在原地'); }); }
     if (o.static) { let sum = 0; for (const i of live) { const u = f.foes[i]; u.zip = (u.zip || 0) + 1; if (u.zip < CHILL || u.hp <= 0) continue; u.zip = 0; const d = hurtFoe(u, Math.round(hitOf(i).v * o.static)); hitOf(i).chase = (hitOf(i).chase || 0) + d; sum += d; } if (sum) x.push(`电荷攒满了，一道雷劈下来又掉${sum}血`); }
@@ -1562,15 +1562,15 @@ function act(K, f, id, log, fall) {
   if (o.heal) { const h = Math.min(f.hpM - f.hp, Math.round(f.hpM * healOf(f, o))); f.hp += h; { const t = cleanse(f); if (t) x.push(`${t}也一起治好了`); } if (o.fall) f.heals++; if (e) e.h = h; if (o.first) f.dash |= o.first; if (o.shake && f.fguard < 1) { f.fguard = 1; x.push('身上的削弱也一起甩掉了'); } if (o.spill && h) { const u = aimAt(f), d = walled(u) && !f.dom ? 0 : hurtFoe(u, Math.round(h * (CURSED.has(u.id) && !K.curse ? .5 : .3))); if (d) x.push(`溢出来的力量烧掉${u.nm}${d}血`); if (e) e.spill = d; } }
   if (o.help && o.heal) for (const i of palsUp(f)) { const p = f.pals[i]; if (isDoll(p)) continue; p.hp = Math.min(p.hpM, p.hp + Math.round(p.hpM * o.heal)); }
   if (o.aid) { const i = aidWho(f), p = f.pals[i], down = p.hp <= 0, h = Math.min(p.hpM - Math.max(0, p.hp), Math.round(p.hpM * o.aid * (down ? .7 : 1))); p.hp = Math.max(0, p.hp) + h; if (e) { e.aid = i; e.d = `把正能量送进了${p.nm}身体里`; } x.push(down ? `${p.nm}又站了起来` : `${p.nm}回了${h}血`); }
-  if (o.guard) { f.guard = Math.min(f.guard, o.guard); if (!o.rest) x.push(o.guard === .5 ? '你下一次挨打只吃一半' : `你下一次挨打轻${Math.round((1 - o.guard) * 100)}%`); }
-  if (o.rise) { f.rise = o.rise; x.push('你下一招会更重'); }
+  if (o.guard) { f.guard = Math.min(f.guard, o.guard); if (!o.rest) x.push(o.guard === .5 ? '你下一次受到的伤害减少50%' : `你下一次受到的伤害减少${Math.round((1 - o.guard) * 100)}%`); }
+  if (o.rise) { f.rise = o.rise; x.push('你下一招的伤害会增加'); }
   if (o.evade) { f.evade = 1; x.push('下一下打过来你会直接让开'); } if (o.fly) { f.fly = 2; f.q = rush(f.q); x.push('你剩下的招全排到了最前面，下一轮也是你先出完'); }
   if (o.counter) { f.counter = 1; x.push(`这一轮谁打中你，谁就掉${K.punch}血`); }
   if (o.king) { f.king = o.king; x.push('接下来三轮能用宿傩的斩击'); }
   if (o.rika) { f.rika = o.rika; x.push('三轮之内出招不花咒力，每一轮结束它替你打一下'); }
   if (o.ward && K.foes.some((k, i) => k.domS && f.foes[i].hp > 0)) { f.ward = 2; x.push('领域的必中落不到你身上'); }
   if (o.fill) { f.ce = f.ceM; x.push('咒力一下子回满了'); }
-  if (o.rest && f.ceM) { const d = Math.min(f.ceM - f.ce, Math.round(f.ceM * o.rest)); f.ce += d; x.push(`咒力回了${d}，下一次挨打只吃一半`); } else if (o.rest) x.push('下一次挨打只吃一半');
+  if (o.rest && f.ceM) { const d = Math.min(f.ceM - f.ce, Math.round(f.ceM * o.rest)); f.ce += d; x.push(`咒力回了${d}，下一次受到的伤害减少50%`); } else if (o.rest) x.push('下一次受到的伤害减少50%');
   resolveElements(K, f, myAffinity(K, f, o), H, x);
   if (o.uzu) { const E = o.eat || jarFree(f); if (e) e.ate = jarCount(E); jarSpend(K, f, E, x); } else if (o.ar === 'spirit') for (const h of H) jarCatch(K, f, h.i, x);
   retarget(f); if (log) log.push({ ...e, s: mark(f) });
@@ -1631,11 +1631,11 @@ function affinity(o, p, charged) {
 }
 const myAffinity = (K, f, o) => affinity(o, null, K.volts || lit(K, f));
 const elementTips = {
-  水: '打中的人湿透到下一轮结束，雷打上去重40%，队友也能接着打',
-  雷: '打在湿透的人身上重40%，还顺着水传给另外两个湿透的人，每人挨30%',
-  冰: '打在湿透的人身上会把他冻脆，下一次拳脚或者兵器打上去重30%',
-  火: '打在湿透的人身上轻25%，水也烧干了',
-  物理: '他身上的冰还脆着，这一下重30%'
+  水: '打中的人湿透到下一轮结束，雷打上去伤害增加40%，队友也能接着打',
+  雷: '打在湿透的人身上伤害增加40%，还顺着水传给另外两个湿透的人，每人挨30%',
+  冰: '打在湿透的人身上会把他冻脆，下一次拳脚或者兵器打上去伤害增加30%',
+  火: '打在湿透的人身上伤害减少25%，水也烧干了',
+  物理: '他身上的冰还脆着，这一下伤害增加30%'
 };
 function elementScale(f, q, a) {
   if (q.wetUntil >= f.r && a === '雷') return 1.4;
@@ -1659,11 +1659,11 @@ function resolveElements(K, f, a, hits, x, incoming = false) {
     if (a === '水' && q.hp > 0) { q.wetUntil = f.r + 1; x.push(name + '浑身湿透了'); }
     if (q.wetUntil >= f.r && ['雷','火','冰'].includes(a)) {
       delete q.wetUntil;
-      if (a === '雷') { if (h.v > source) { source = h.v; lead = h; } h.conduct = 1; x.push(name + '浑身是水，这一下雷重了40%'); }
-      if (a === '火') x.push(name + '身上的水烧干了，火轻了25%');
+      if (a === '雷') { if (h.v > source) { source = h.v; lead = h; } h.conduct = 1; x.push(name + '浑身是水，这一下雷的伤害增加了40%'); }
+      if (a === '火') x.push(name + '身上的水烧干了，火的伤害减少了25%');
       if (a === '冰' && q.hp > 0) { q.brittleUntil = f.r + 1; x.push(name + '被冻脆了'); }
     }
-    if (a === '物理' && q.brittleUntil >= f.r) { delete q.brittleUntil; x.push(name + '身上的冰碎了，这一下重了30%'); }
+    if (a === '物理' && q.brittleUntil >= f.r) { delete q.brittleUntil; x.push(name + '身上的冰碎了，这一下伤害增加了30%'); }
   }
   if (!source) return;
   const direct = new Set(hits.map(unit)), pool = incoming ? [{me:1}, ...palsUp(f).map(p => ({p}))] : foesUp(f).map(i => ({i}));
@@ -1686,13 +1686,13 @@ function resolveElements(K, f, a, hits, x, incoming = false) {
     if (++jumps === 2) break;
   }
 }
-const pinTip = '捆住的人到下一轮结束都走不动，这时候让贯牛直撞或者虎葬扑上去，重35%';
-const wetTip = '打中的人湿透到下一轮结束，雷打上去重40%，还会传给另外两个湿透的人';
+const pinTip = '捆住的人到下一轮结束都走不动，这时候让贯牛直撞或者虎葬扑上去，伤害增加35%';
+const wetTip = '打中的人湿透到下一轮结束，雷打上去伤害增加40%，还会传给另外两个湿透的人';
 const linkTip = {
-  k_dog: '黑的白的轮着咬同一个人，后咬的那一口重20%。变成浑以后，咬血剩一半以下的人重25%',
+  k_dog: '黑的白的轮着咬同一个人，后咬的那一口伤害增加20%。变成浑以后，咬血剩一半以下的人伤害增加25%',
   k_elephant: wetTip, k_nue: wetTip, k_well: wetTip + '。舌头还能把人捆住',
   k_toad: '舌头能把人捆住，' + pinTip, k_orochi: pinTip, k_ox: pinTip, k_tiger: pinTip,
-  k_hare: '攒够四只的时候，别的式神挨单打轻10%',
+  k_hare: '攒够四只的时候，别的式神被单独攻击的时候，受到的伤害减少10%',
   k_deer: ''
 };
 function pinShadow(f, u, x) {
@@ -1703,7 +1703,7 @@ function pinShadow(f, u, x) {
 function shadowLink(f, p, o, u, x) {
   if (!SK[p.id]) return 1;
   let bonus = 0;
-  const add = (n, label) => { bonus += n; x.push(label + '，' + u.nm + '多挨了' + breakOf(n / 100)); };
+  const add = (n, label) => { bonus += n; x.push(label + '，' + u.nm + '受到的伤害增加了' + breakOf(n / 100)); };
   if (u.pinUntil >= f.r && (has(p, 'k_tiger') || (has(p, 'k_ox') && o.n === '直撞'))) {
     delete u.pinUntil; add(35, '趁他被捆住');
   }
@@ -1716,7 +1716,7 @@ function shadowLink(f, p, o, u, x) {
 }
 function petDamage(K,f,p,o,u,x,lucky,last){
   const key=petKey(p,o),scale=adapted(u,key);
-  if(petKind(p,o)&&scale<1)x.push('已经适应了'+petKind(p,o)+'，这一下轻了'+Math.round((1-scale)*100)+'%'+(SHRUG[petKind(p,o)]||''));
+  if(petKind(p,o)&&scale<1)x.push('已经适应了'+petKind(p,o)+'，这一下伤害减少了'+Math.round((1-scale)*100)+'%'+(SHRUG[petKind(p,o)]||''));
   if(p.id==='k_hare')return Math.max(1,Math.round(hareCount(p)*scale));
   return Math.max(1, Math.round(o.base * (lucky ? SPARK : 1) * zeal(p, o, u) * elementScale(f, u, affinity(o, p)) * shadowLink(f, p, o, u, x) * (1 + .18 * (p.copy || 0)) * palRamp(p) * coreCrew(K, f) * quirkOut(f, p) * quirkAim(f, p, u) * quirkIn(f, u, p, o, heftCd(o)) * scale * (o.id === last && p.core !== 'memory' ? .8 : 1) * heat(f) * (1 + .04 * u.crack) * takeBuff(u)));
 }
@@ -1764,7 +1764,7 @@ function palAct(K, f, i, log, fall) {
     const d = hurtFoe(u, w); wheelMend(u, d, x);
     return dull ? { i: j, v: d, dull: 1 } : { i: j, v: d };
   }); if (hits.every(h => h.stop)) x.push('可是停在了半空，没有碰到他'); if(!fall)p.last = o.id; if (o.n === EXOR && hits.some(h => !h.stop && qk(f.foes[h.i]).profane)) x.push(UNMOVED); if (fate && o.n === EXOR) judged(fate, hits.filter(h => !h.stop && pure(f.foes[h.i])).map(h => ['e-f' + h.i, f.foes[h.i].nm]), x, pop);
-  const live = hits.filter(h => !h.stop && !h.immune && !h.dull && f.foes[h.i].hp > 0).map(h => h.i), they = l => l.length > 1 ? '他们' : f.foes[l[0]].nm, soft = (n, t) => { live.forEach(j => { f.foes[j].weak = Math.min(f.foes[j].weak, n); }); x.push(`${they(live)}下一招轻了${t}`); };
+  const live = hits.filter(h => !h.stop && !h.immune && !h.dull && f.foes[h.i].hp > 0).map(h => h.i), they = l => l.length > 1 ? '他们' : f.foes[l[0]].nm, soft = (n, t) => { live.forEach(j => { f.foes[j].weak = Math.min(f.foes[j].weak, n); }); x.push(`${they(live)}下一招伤害减少了${t}`); };
   if (live.length) {
     palCore(f, p, live[0], x, pop); knackPal(K, f, p, o, live, x); for (const j of live) quirkHit(K, f, p, f.foes[j], hits.find(h => h.i === j).v, o, x, pop, j);
     if (/舌/.test(o.n) && has(p,'k_toad')) shiftCell(f,p,f.foes[live[0]],false,x);
@@ -1794,7 +1794,7 @@ function palAct(K, f, i, log, fall) {
   }
   // 嵌合体保留原有成长。
   if (hits.some(h=>!h.immune) && p.id==='k_fuse' && has(p, 'k_hare') && (p.copy || 0) < 5) { p.copy = (p.copy || 0) + 1; p.hpM0 ??= p.hpM; const add = Math.round(p.hpM0 * .15); p.hpM += add; p.hp = Math.min(p.hpM, p.hp + add + Math.round(p.hpM0 * .15)); x.push(`兔子自己复制了一倍，现在是${2 ** p.copy}倍`); pop.push(['e-p' + i, `×${2 ** p.copy}`]); }
-  if (has(p, 'k_toad') && /舌/.test(o.n)) { f.guard = Math.min(f.guard, .7); x.push('把你往后拽了一把，你下一次挨打少30%'); }
+  if (has(p, 'k_toad') && /舌/.test(o.n)) { f.guard = Math.min(f.guard, .7); x.push('把你往后拽了一把，你下一次受到的伤害减少30%'); }
   if (has(p, 'k_deer')) {
     const h = (cellGap(f.cell,p.cell)<=2?Math.min(f.hpM-f.hp,Math.round(f.hpM*.05)):0), l = palsUp(f).filter(j => cellGap(f.pals[j].cell,p.cell)<=2&&f.pals[j].hp < f.pals[j].hpM && !isDoll(f.pals[j])), w = l.length ? l.reduce((a, b) => f.pals[b].hp / f.pals[b].hpM < f.pals[a].hp / f.pals[a].hpM ? b : a) : -1;
     if (h > 0) { f.hp += h; x.push(`鹿角上的光治好了你${h}血`); } if (w >= 0) { const q = f.pals[w], d = Math.min(q.hpM - q.hp, Math.round(q.hpM * .2)); q.hp += d; x.push(`${q.nm}也回了${d}血`); }
@@ -2087,7 +2087,7 @@ function foeAct(K, f, i, to, log, fall) {
   if(o.n==='黑甲突骑'&&!rush){x.push('路被挡住了，没能冲过去');return done()}
   const lucky = !fall && !!k.flash && !o.heal && !o.dom && swung(o) && !!K.dice && K.dice() < k.flash * (bf(u, 'keen') ? 2 : 1), dark = lucky || /黑闪/.test(o.n), base = (rush?.scale||1)*onPal(K, f, i, o) * (lucky ? SPARK : 1), fate = o.dom ? '' : f.fate, sword = o.n === EXOR, mine0 = Math.round((rush?.scale||1)*onMe(K, f, i, o) * (lucky ? SPARK : 1)), mine = sword && K.bane && mine0 ? bane(fate, mine0, f.hp) : mine0; if (!o.dom) f.fate = ''; if(!fall){u.last = o.id;opSeen(K,f,i,o,x);}
   if (u.id === 'sukunaO') {
-    if (parallelChant(u, o)) x.push('另一张嘴早就念完了咒词，这一下斩击重了15%');
+    if (parallelChant(u, o)) x.push('另一张嘴早就念完了咒词，这一下斩击的伤害增加了15%');
     u.chant = o.n === '四臂连拳';
     if (u.chant) x.push('四臂出拳的同时，腹部的嘴开始咏唱');
   }
@@ -2122,7 +2122,7 @@ function foeAct(K, f, i, to, log, fall) {
   if(submerged(f) && (all||!p))x.push('你藏在影子里，这一下打空了');
   else if(cue&&!hero){hits.push({me:1,v:0,stop:1,miss:'扑空',cell:cue.from});x.push('打在了你刚才站的地方')}
   else if (hero && safe && !fall) x.push(K.zero ? '你身上没有咒力，领域的必中根本找不到你' : '必中全被挡在了外面');
-  if (o.shield && !miss && !safe) { f.fguard = .5; x.push('你下一招只剩一半力气'); }
+  if (o.shield && !miss && !safe) { f.fguard = .5; x.push('你下一招伤害减少50%'); }
   if (dark && !miss && (!safe||P.length||w)) { if (lucky && e) { e.n = '黑闪'; e.k = 'dark'; e.t = 12; e.d += `，${spotOf(o)}上炸开了黑色的火花`; } const h = Math.min(u.hpM - u.hp, Math.round(u.hpM * SPARK_HP)), d = Math.min(u.ceM - u.ce, Math.round(u.ceM * SPARK_CE)); u.hp += h; u.ce += d; const l = [d && `咒力回了${d}`, h && `血回了${h}`].filter(Boolean); if (l.length) x.push(`${u.nm}${l.join('，')}`); }
   if (miss) { opStruck(K, f, i, o, 0, x, pop); hits.push({ me: 1, v: 0, stop: 1 }); const q = ringOf(u); if (q && ++q.turn < 3) x.push(q.turn < 2 ? '可是停在了你面前一寸，头顶的法阵转了一格' : `又停在了你面前，法阵再转一格，${u.learn ? '它' : '他'}已经适应了`); else x.push('可是停在了你面前一寸，怎么都挤不进来'); }
   else if (hero && !safe && !o.dom && mine > 0 && opSlip(K, f, i, o, mine, hits, x, pop)) f.guard = 1;
@@ -2155,7 +2155,7 @@ function foeAct(K, f, i, to, log, fall) {
     tenkaBreak(f,u,x);
     if(o.n==='他化自在'&&hits.some(h=>h.me&&h.v>0)){
       const loss=Math.min(f.ce,Math.round(f.ceM*.1));f.ce-=loss;u.ce=Math.min(u.ceM,u.ce+loss);
-      f.fguard=Math.min(f.fguard,.75);x.push('你被抽走了'+loss+'咒力，下一招轻25%')
+      f.fguard=Math.min(f.fguard,.75);x.push('你被抽走了'+loss+'咒力，下一招伤害减少25%')
     }
   }
   retarget(f); done();
@@ -2617,28 +2617,28 @@ function menu(c, K, f) {
     if (o.join) does.push(SK[o.join] ? SK[o.join].job : '上场以后每一轮自己出一招，也会替你分走对手的招'); if (o.pack) does.push('场上的式神每只马上再打一下');
     if (o.dom) { const q = d >= 0 && clashOdds(K.domS + o.inv, K.foes[d].domS); if (o.den === 'shadow') does.push('开着的时候式神可以重复召唤，魔虚罗也行'); (q ? mind : does).push((q ? `${openBy(f) >= 0 ? '' : '对手跟着开的话'}要转一次盘，你赢${P(q.win)}，平手${P(q.tie)}，对方赢${P(q.lose)}` : o.den==='maou'?'开三轮。有两个足轻怨灵贴到对手身边，武家怨灵每一轮就会追上去砍一刀':'开两轮，每轮必中一次')); }
     const up = o.lift ? '−' + Math.round(o.cut * 100) + '%' : o.heal && !o.base ? `+${Math.round(healOf(f, o) * 100)}%` : o.aid ? `+${Math.round(o.aid * 100)}%` : ''; if (o.heal && !up) does.push(`回${Math.round(healOf(f, o) * 100)}%血`);
-    if (o.blue) { does.push('空手的拳脚和黑闪重50%，打中以后对手下一招轻15%'); mind.push('一直管到打完，术式熔断的时候会散，恢复以后自己裹回来'); } else if (o.base && blued(f, o)) does.push('拳头上裹着苍');
+    if (o.blue) { does.push('空手的拳脚和黑闪伤害增加50%，打中以后对手下一招伤害减少15%'); mind.push('一直管到打完，术式熔断的时候会散，恢复以后自己裹回来'); } else if (o.base && blued(f, o)) does.push('拳头上裹着苍');
     if (o.vow) does.push(VOW[o.vow].say);
     { const t = o.hideInShadow ? '钻进影子里，这一轮谁都打不着你，你自己也不能再动' : buffTip(o); if (t) does.push(t); } if (o.hideInShadow) mind.push('只能当这一轮的头一招，隔两轮才能再钻，式神照样会挨打');
-    if (o.weak && bare) does.push(o.weak > .49 && o.weak < .51 ? '对手下一招减半' : `对手下一招轻${P(1 - o.weak)}`); if (o.ward && K.foes.some(k => k.domS)) does.push('挡住领域必中'); else if (o.guard && !o.rest) does.push(o.guard > .49 && o.guard < .51 ? '下次挨打减半' : `下次挨打轻${P(1 - o.guard)}`);
-    if (o.gear) { does.push(f.scale ? '拳脚和兵器多80%，别的招多35%，挨打少30%' : '一直管到打完。拳脚和兵器多50%，别的招多20%，每一轮多出一招'); if (!f.scale) mind.push('每一轮再耗一份血'); } if (o.spill) does.push('溢出来的力量会灼伤对手');
-    if (o.need && lit(K, f)) does.push('引爆全部电荷'); if (o.zap) does.push(u.volt ? `引爆${two(u.volt)}层电荷，防不住` : '电荷越多越重'); if (o.sear && bare) does.push('接着烧两轮'); if (o.crack && bare) does.push(u.crack < 3 ? '不管他怎么防都一样疼，往后每招还会更重' : '不管他怎么防都一样疼');
+    if (o.weak && bare) does.push(o.weak > .49 && o.weak < .51 ? '对手下一招伤害减少50%' : `对手下一招伤害减少${P(1 - o.weak)}`); if (o.ward && K.foes.some(k => k.domS)) does.push('挡住领域必中'); else if (o.guard && !o.rest) does.push(o.guard > .49 && o.guard < .51 ? '下一次受到的伤害减少50%' : `下一次受到的伤害减少${P(1 - o.guard)}`);
+    if (o.gear) { does.push(f.scale ? '拳脚和兵器伤害增加80%，别的招伤害增加35%，受到的伤害减少30%' : '一直管到打完。拳脚和兵器伤害增加50%，别的招伤害增加20%，每一轮多出一招'); if (!f.scale) mind.push('每一轮再耗一份血'); } if (o.spill) does.push('溢出来的力量会灼伤对手');
+    if (o.need && lit(K, f)) does.push('引爆全部电荷'); if (o.zap) does.push(u.volt ? `引爆${two(u.volt)}层电荷，防不住` : '电荷越多伤害越高'); if (o.sear && bare) does.push('接着烧两轮'); if (o.crack && bare) does.push(u.crack < 3 ? '不管他怎么防，伤害都不会减少，往后每一招的伤害还会增加' : '不管他怎么防，伤害都不会减少');
     if (o.evade || o.counter || o.fly) { does.push(o.evade ? '对手的下一招打空' : o.counter ? `这一轮里每挨一下，出手的人掉${K.punch}血` : '这一轮剩下的招马上连着出，下一轮也排在所有人前面'); mind.push('闪身、反击、飞掠一轮选一样'); }
     if (o.fry) does.push('烧掉对手咒力'); if (o.all) does.push('引爆全部电荷，再电麻一次');
-    if (o.rest) does.push(f.ceM ? '回15%咒力，下次挨打减半' : '下次挨打减半'); if (o.rise) does.push('下一招更重'); if (o.after) does.push(`打中回${P(SPARK_CE)}咒力和${P(SPARK_HP)}血，下一招多30%`);
+    if (o.rest) does.push(f.ceM ? '回15%咒力，下一次受到的伤害减少50%' : '下一次受到的伤害减少50%'); if (o.rise) does.push('下一招伤害增加'); if (o.after) does.push(`打中回${P(SPARK_CE)}咒力和${P(SPARK_HP)}血，下一招伤害增加30%`);
     if (o.seal && bare) does.push('封对手术式两轮'); if (o.drain && bare) does.push('吸咒力'); if (o.fill) does.push('咒力回满'); if (o.soul && bare && K.foes[f.at].his.some(q => q.heal)) does.push('对手回血减半');
-    if (o.glove) does.push(`戴着${o.glove}，拳脚跟着变重`, ...o.worn); if (o.quirk) does.push(...o.quirk); if (o.thru && bare && f.foes.some(u => u.wall)) does.push('打得穿无下限');
-    if (o.slam) does.push('没有地方退就多砸30%'); if (o.over) does.push('把贴身的人扔到你身后那一格'); if (o.behind) does.push('打完落在对手身后那一格'); if (o.feed) does.push('对手' + feeds[o.feed][0] + '的时候重35%');
+    if (o.glove) does.push(`戴着${o.glove}，拳脚的伤害跟着增加`, ...o.worn); if (o.quirk) does.push(...o.quirk); if (o.thru && bare && f.foes.some(u => u.wall)) does.push('打得穿无下限');
+    if (o.slam) does.push('没有地方退，伤害就增加30%'); if (o.over) does.push('把贴身的人扔到你身后那一格'); if (o.behind) does.push('打完落在对手身后那一格'); if (o.feed) does.push('对手' + feeds[o.feed][0] + '的时候伤害增加35%');
     does.push(...knackSay(o, f.st)); if (knackOf(o)) next.push(...growNext(f.st, knackOf(o))); if (o.base && !o.dom) next.push(...spanNext(f, o));
     if (o.film && K.film) { does.push('先把接下来一秒里要做的动作一个一个排在胶片上，排好以后一口气做完。一秒有二十四帧，每用八帧花一点行动点，行动点够的话一轮可以排好几次'); const q = filmMore(f.st); if (q) next.push(q); mind.push('现在' + filmNow(K.film)); }
     // 打得到哪儿
     if (isMeteor(o)) reach.push('看准他脚下砸，下一轮结束才落地，周围两格的人都挨打，他走开就砸空了'); else if (o.base) reach.push(`${SPAN_TELL[area.kind](...area.span.slice(1))}，现在${n ? `打得到${two(n)}个人` : '一个人都打不到'}`);
     // 还要留神什么
-    if (f.known?.includes(o.id) && o.base) mind.push('你这一局用得太多，他们练过怎么破，力气只剩一半'); if (u.knows === o.id && o.base) mind.push('他记得这一招，打在他身上轻28%');
+    if (f.known?.includes(o.id) && o.base) mind.push('你这一局用得太多，他们练过怎么破，伤害减少50%'); if (u.knows === o.id && o.base) mind.push('他记得这一招，打在他身上伤害减少28%');
     if (o.inv) mind.push('多灌了咒力，领域对上的时候更容易赢，打出来的伤害不变');
     if (o.last) mind.push('自己的血剩40%以下才放得出来');
     if (o.fire) mind.push(inDen(f, 'shrine') ? '领域里的人都算调理好了' : '要先用解和捌都砍中他，用完得重新来过'); if (o.slit && K.fire) mind.push(u.slit === 3 ? '已经调理好了，可以开了' : `调理还差${['解和捌', '捌', '解'][u.slit || 0]}`);
-    if (o.n0==='苍') mind.push('用咏唱或者完整仪式放，就是苍·最大输出，拽得动一大片人，还让他们晚一步出手'); if (o.ar==='infinity' && o.n0==='虚式·茈') mind.push('先放过苍和赫，再放茈会更重。不先放也能用');
+    if (o.n0==='苍') mind.push('用咏唱或者完整仪式放，就是苍·最大输出，拽得动一大片人，还让他们晚一步出手'); if (o.ar==='infinity' && o.n0==='虚式·茈') mind.push('先放过苍和赫，再放茈伤害会增加。不先放也能用');
     if (['k_hare','k_dog'].includes(o.join) && adapted(aimAt(f),o.join==='k_hare'?'k:打击':'k:斩击')<.2) mind.push('他已经适应了这一类招，再叫出来也伤不了他多少');
     if (SK[o.join] && !o.jar && !den) {
       const n = packHeads(f).length, fee = shadowFee(K, { id: o.join, hun: o.join === 'k_dog' && (K.hun || f.hun) }) * summonCount(K, f, o), bill = shadowBill(K, f, '', fee);
@@ -2653,10 +2653,10 @@ function menu(c, K, f) {
     const ch = off ? 0 : chargeOf(K, f, o), full = ch && lit(K, f) && u.volt < VOLT && u.volt + ch >= VOLT;
     if (tied(f, o)) mind.push('跟在上一个术式后面，咒力只花60%'); if (ap.charge) mind.push('行动点不够，这一轮先攒着，下一轮补够了再点一次就放出来。中间一下挨掉四分之一的血，或者改用别的招，就白攒了');
     if (!o.after && K.flash && o.base && !o.tech && melee(o)) mind.push(`有${breakOf(Math.max(0, sparkOf(K, f) + (o.spark || 0)))}打出黑闪，伤害接近翻倍，回咒力也回血`);
-    if (o.base && ringOf(u)) { const a = myAffinity(K, f, o), left = adapted(u, wheelKey(u, o, a)); if (left < 1) mind.push(`他已经适应了${wheelKind(u, o, a) || '这一招'}，打上去只剩${Math.max(1, Math.round(left * 100))}%`); }
+    if (o.base && ringOf(u)) { const a = myAffinity(K, f, o), left = adapted(u, wheelKey(u, o, a)); if (left < 1) mind.push(`他已经适应了${wheelKind(u, o, a) || '这一招'}，伤害只剩${Math.max(1, Math.round(left * 100))}%`); }
     if (o.first && o.heal && !(f.dash & o.first)) mind.push('这一轮第一次回血不占出招'); if (o.vow) mind.push('不占出招，一场最多立两道，立了就收不回来'); else if (o.free) mind.push(K.fixN > 9 ? '不占出招' : `不占出招，还能修${K.fixN - f.fix}次`); else if (o.quick || o.evade || o.counter || o.fly) mind.push('不占出招');
     if (o.fatal) mind.push(o.fatal > 1 ? '打完要换身体' : '用了会死'); else if (o.life) mind.push('一辈子一次'); else if (o.once && !o.help) mind.push('一场一次');
-    if (o.way) { const p = o.base ? favored(K, f, o) : 0; if (p) mind.push(`天与咒缚让它重${breakOf(p)}`); if (o.base) mind.push('算' + WAYS[wayNow(f, o)] + '招'); }
+    if (o.way) { const p = o.base ? favored(K, f, o) : 0; if (p) mind.push(`天与咒缚让这一招伤害增加${breakOf(p)}`); if (o.base) mind.push('算' + WAYS[wayNow(f, o)] + '招'); }
     if (ap.rank) mind.push({ 初学: '用满3次就熟练，用满8次就精通，熟一档少要1点行动点', 熟练: '已经熟练了，用满8次就精通，再少要1点行动点', 精通: '已经练到精通' }[ap.rank]); if (o.quirk0) mind.push(o.quirk0);
     const tips = [does, reach, mind].map(l => [...new Set(l.filter(Boolean))].join('。'));
     if (ap.boost) ap.values = AP_GAIN.map((m, i) => {
@@ -2810,13 +2810,13 @@ function startFight(c, id) {
   f.s0 = mark(f);
   firstSight(c, [id, ...crew]); if (!e.rite) note(c, say1(c, new Set(e.foe).size > 1 ? [...TALK.meet, ...TALK.first] : TALK.meet).replace('{f}', gangName(c, [id, ...crew])) + (e.id === 's7' && f.pals.some(p => p.id === 'gojo') ? '五条悟被狱门疆咬着，只腾得出一只手来帮你。' : f.pals.length ? `${listOf(f.pals.map(p => p.nm))}站在你身边。` : ''));
   const wall = f.foes.find(u => u.wall), wheel = f.foes.find(u => u.learn && !u.off);
-  if (wall) note(c, `${wall.nm}的无下限一直撑着，等他术式熔断，不然只有领域和专门破术式的招碰得到他。`); if (wheel) note(c, '式神的牙和爪子算斩击，冲撞和踩压算打击，跟你自己的招算在一起，同一类打到第二下就只剩40%，往后更轻。' + (c.kind.id !== 'curse' ? '' : c.branch?.id === 'maou' ? '它的退魔之剑砍在你身上只是普通一刀。' : '它的退魔之剑专克咒灵，砍中你要转一次盘。'));
+  if (wall) note(c, `${wall.nm}的无下限一直撑着，等他术式熔断，不然只有领域和专门破术式的招碰得到他。`); if (wheel) note(c, '式神的牙和爪子算斩击，冲撞和踩压算打击，跟你自己的招算在一起，同一类打到第二下，伤害就只剩40%，往后还会更低。' + (c.kind.id !== 'curse' ? '' : c.branch?.id === 'maou' ? '它的退魔之剑砍在你身上只是普通一刀。' : '它的退魔之剑专克咒灵，砍中你要转一次盘。'));
   // 手机上只露最后一句，最要紧的放在后面说
-  if(f.foes.some(u=>u.regrow))note(c,'魔虚罗会抢先动手，每出一次手都能先追过来，谁离得近就打谁。'+(!e.rite&&c.art?.id!=='shadow'?'':'一样近它先打脱兔，让脱兔贴着边跑，能把它引到贯牛冲得到的那条线上，引过去以前别捆住它。')+'一下打不死它，法阵就转一格，刚才的伤合上一半，出手再重20%，同一类的招往后也不怎么疼了。要用它没挨过的狠招一口气打死它，十五轮之内打不倒就算输。');
+  if(f.foes.some(u=>u.regrow))note(c,'魔虚罗会抢先动手，每出一次手都能先追过来，谁离得近就打谁。'+(!e.rite&&c.art?.id!=='shadow'?'':'一样近它先打脱兔，让脱兔贴着边跑，能把它引到贯牛冲得到的那条线上，引过去以前别捆住它。')+'一下打不死它，法阵就转一格，刚才的伤合上一半，伤害再增加20%，同一类的招往后伤害也会越来越低。要用它没挨过的狠招一口气打死它，十五轮之内打不倒就算输。');
   { const A = f.foes.find(u => qk(u).profane), B = f.foes.find(u => qk(u).banner);
     if (A && c.kind.id !== 'curse') note(c, `${A.nm}不怕正能量，退魔之剑和反转外放对它都没有用。`);
-    if (B) note(c, `${B.nm}背后插着四面旗，一轮翻一面${quirkOf(B)[3]?.flags ? '，翻到哪个字就出哪个字的招' : ''}。风，多出一招；林，打完回血；火，出手最重；山，怎么打都不怎么掉血。`); }
-  if (f.two) note(c, f.ten ? '宿傩头上悬着法阵，挨过的招再打就没那么疼。魔虚罗活着的话，他换回原身以后还能接着用十种影法术。' + (c.kind.id !== 'curse' ? '' : c.branch?.id === 'maou' ? '退魔之剑砍在你身上只是普通一刀。' : '退魔之剑专克咒灵，砍中你要转一次盘。') : '魔虚罗已经被五条悟的茈打碎了，别的式神他还叫得出来。他还会换回原身再打一场。');
+    if (B) note(c, `${B.nm}背后插着四面旗，一轮翻一面${quirkOf(B)[3]?.flags ? '，翻到哪个字就出哪个字的招' : ''}。风，多出一招；林，打完回血；火，伤害最高；山，怎么打都不怎么掉血。`); }
+  if (f.two) note(c, f.ten ? '宿傩头上悬着法阵，挨过的招再打，伤害就会减少。魔虚罗活着的话，他换回原身以后还能接着用十种影法术。' + (c.kind.id !== 'curse' ? '' : c.branch?.id === 'maou' ? '退魔之剑砍在你身上只是普通一刀。' : '退魔之剑专克咒灵，砍中你要转一次盘。') : '魔虚罗已经被五条悟的茈打碎了，别的式神他还叫得出来。他还会换回原身再打一场。');
   if (e.feast) feast(f, e.feast);
   // 下棋还是转盘，先问一句；一直用转盘的人直接转
   if (betAsks(c)) { if (c.way === 2) betOn(c); else st.ph = 'way'; } else fightOn(c);

@@ -2,18 +2,18 @@
 
 /* ---------- 黑鸟操术 ---------- */
 LINES.crow = [
-  ['鸦眼', ['对手身边每多一只乌鸦，挨打就多疼25%，原来是15%。', '乌鸦每一轮多啄一下。', '对手出手的时候，他身边的一只乌鸦扑上去替你挡掉这一招，一轮一次。']],
+  ['鸦眼', ['对手身边每多一只乌鸦，受到的伤害就增加25%，原来是15%。', '乌鸦每一轮多啄一下。', '对手出手的时候，他身边的一只乌鸦扑上去替你挡掉这一招，一轮一次。']],
   ['神风', ['神风撞上人以后炸开，身边一圈的人也挨到。', '神风一次放出两只，第二只接着撞。', '神风打倒人，那只乌鸦还能活着飞回来。']],
   ['鸦群', ['开打的时候多带三只乌鸦。', '被鸦群糊住脸的人少出一招。', '鸦群扑过一个人以后，接着扑他身边的人。']]
 ];
-THING.crow = { n: '乌鸦', r: 99, c: '#8FA0FF', say: '站在它旁边的对手挨打更疼，每一轮还会被啄一下', worth: (f, t) => .012 + .03 * Math.min(1, f.foes.filter(u => u.hp > 0 && !u.off && cellGap(u.cell, t.c) <= 1).length) };
+THING.crow = { n: '乌鸦', r: 99, c: '#8FA0FF', say: '站在它旁边的对手受到的伤害会增加，每一轮还会被啄一下', worth: (f, t) => .012 + .03 * Math.min(1, f.foes.filter(u => u.hp > 0 && !u.off && cellGap(u.cell, t.c) <= 1).length) };
 OPSTART.crow = (c, f, L) => { f.op = { ...f.op, bird: 6 + (L[2] ? 3 : 0) }; };
 const crowBy = (f, c) => (f.things || []).filter(t => t.k === 'crow' && cellGap(t.c, c) <= 1), crowEye = (S, i) => 1 + Math.min(4, crowBy(S.f, S.cell(i)).length) * (S.lv(0) ? .25 : .15);
 OPS.放乌鸦 = {
   x: { k: 'call', t: 7, cd: 0 }, ap: () => 1, why: S => S.n('bird') ? '' : '乌鸦都放出去了', pick: S => S.p.length ? null : { t: 'cells', n: Math.min(3, S.n('bird')), end: 0, L: battleTiles.filter(c => !S.thing('crow', c) && !wallCells(S.f).includes(c)), say: `点格子，一次最多放${two(Math.min(3, S.n('bird')))}只` },
   tries(S) { const n = Math.min(3, S.n('bird')), out = []; for (const i of S.up) { const L = [S.cell(i), ...adjacentTiles(S.cell(i))].filter(c => !S.thing('crow', c) && !wallCells(S.f).includes(c)); if (L.length) out.push([L.slice(0, n)]); } return out.length ? out : [[[S.me]]]; },
   run(S) { const L = S.p[0]; S.beat('opflock', { P: L, from: S.me, ms: 720, land: .6, c: '#5468C8' }); for (const c of L) S.put('crow', c, { due: 99 }); S.add('bird', -L.length); S.say(`放出${two(L.length)}只乌鸦，身边还有${two(S.n('bird')) || '零'}只`); },
-  tip: S => ['乌鸦落在格子上替你盯人。对手旁边每有一只乌鸦，挨你打就更疼，每一轮结束还会被啄一下', '', `身边还有${two(S.n('bird')) || '零'}只，场上有${two(S.things('crow').length) || '零'}只`]
+  tip: S => ['乌鸦落在格子上替你盯人。对手旁边每有一只乌鸦，受到你的伤害就会增加，每一轮结束还会被啄一下', '', `身边还有${two(S.n('bird')) || '零'}只，场上有${two(S.things('crow').length) || '零'}只`]
 };
 OPS.鸦群 = {
   x: { k: 'art', t: 9, cd: 0 }, ap: () => 2, why: S => S.things('crow').length + S.n('bird') > 1 ? '' : '乌鸦不够了', pick: S => S.p.length ? null : { t: 'cell', L: S.up.filter(S.seen).map(S.cell), say: '点一个人，所有的乌鸦一起扑过去' }, tries: S => S.up.filter(S.seen).map(i => [S.cell(i)]),
@@ -21,7 +21,7 @@ OPS.鸦群 = {
     const go = (i, k) => { const C = S.things('crow'), n = Math.min(6, C.length + Math.min(2, S.n('bird'))), c = S.cell(i); S.beat('crows', { P: [c], to: i, ms: k ? 760 : 1050, land: .46, c: '#5468C8', z: 1.1 + n * .05 }); S.hit(i, (.34 + .17 * n) * crowEye(S, i) * (k ? .6 : 1)); if (!S.dead(i)) { S.weak(i, .65, '眼睛被糊住了，'); if (S.lv(2) > 1) S.stun(i, '看不见路'); } const near = [c, ...adjacentTiles(c)], free = near.filter(j => !S.thing('crow', j) && !wallCells(S.f).includes(j)); for (const t of C) if (cellGap(t.c, c) > 1 && free.length) S.swap(t, { c: free.shift() }); };
     const i = S.who(S.p[0]), c = S.cell(i); go(i, 0); if (S.lv(2) > 2) { const j = S.near(c, 2).find(j => j !== i); if (j !== undefined) go(j, 1); }
   },
-  tip: () => ['场上的乌鸦全扑到一个人脸上，乌鸦越多越重，他下一招也轻。扑完以后乌鸦就落在他身边', '', '']
+  tip: () => ['场上的乌鸦全扑到一个人脸上，乌鸦越多伤害越高，他下一招的伤害也会减少。扑完以后乌鸦就落在他身边', '', '']
 };
 OPS.神风 = {
   x: { k: 'art', t: 13, cd: 0 }, ap: () => 2, why: S => S.things('crow').length ? '' : '场上没有乌鸦', pick: S => S.p.length ? null : { t: 'path', first: S.things('crow').map(t => t.c), n: 8, L: battleTiles.filter(c => !wallCells(S.f).includes(c)), say: '从一只乌鸦开始划，划到人身上' },
@@ -30,7 +30,7 @@ OPS.神风 = {
     const V = S.p[0], k = V.findIndex(c => S.who(c) >= 0), T = k < 0 ? V : V.slice(0, k + 1), end = T[T.length - 1], i = S.who(end), far = T.length - 1; const dive = (from, path, m, n) => { const t = S.thing('crow', from); if (t) S.drop(t); S.beat('opdive', { P: path, R: S.lv(1) ? nearOf(end, 1) : undefined, ms: 780, land: .6, c: '#5468C8', z: 1.3, chain: n, big: n < 2 }); if (i >= 0) S.hit(i, m * crowEye(S, i)); if (S.lv(1)) for (const j of S.near(end, 1)) if (j !== i) S.hit(j, m * .55); };
     dive(V[0], T, 1 + .08 * far, 1); if (S.lv(1) > 1) { const q = S.things('crow').sort((a, b) => cellGap(a.c, end) - cellGap(b.c, end))[0]; if (q && (i < 0 || !S.dead(i))) dive(q.c, [q.c, end], .8, 2); } if (S.lv(1) > 2 && S.killed()) { S.add('bird', 1); S.say('撞上去的乌鸦抖了抖翅膀，又飞了回来'); } else S.say('撞上去的乌鸦没有回来'); if (i < 0) S.say('这一下撞在了空地上');
   },
-  tip: () => ['逼一只乌鸦赴死，带着全部咒力撞上去，飞得越远越重，撞完它就没了', '', '从乌鸦身上开始划，想怎么绕都行，碰到的头一个人挨撞']
+  tip: () => ['逼一只乌鸦赴死，带着全部咒力撞上去，飞得越远伤害越高，撞完它就没了', '', '从乌鸦身上开始划，想怎么绕都行，碰到的头一个人挨撞']
 };
 OPBELL.crow = (K, f, rec) => { if (f.op) f.op = { ...f.op, shut: 0 }; const L = (f.things || []).filter(t => t.k === 'crow' && foesUp(f).some(i => cellGap(f.foes[i].cell, t.c) <= 1)); if (L.length) opTick(K, f, rec, 'crow', { op: '鸦群', n: '乌鸦啄人', d: '盯着人的乌鸦扑下去啄了几口', base: value(K.c, 'm0', .5) * 1.15 }, S => { const n = S.lv(0) > 1 ? 2 : 1; for (const i of S.up) { const k = crowBy(f, S.cell(i)).length; if (k) { S.beat('opflock', { P: [S.cell(i)], from: crowBy(f, S.cell(i))[0].c, ms: 520, land: .55, c: '#5468C8' }); S.hit(i, .2 * Math.min(4, k) * n); } } }); };
 OPSLIP.crow = (K, f, i, o, v, hits, x, pop) => { if (K.lines.crow[0] < 3 || f.op?.shut) return false; const t = crowBy(f, f.foes[i].cell)[0]; if (!t) return false; f.op = { ...f.op, shut: 1 }; f.things = f.things.filter(q => q !== t); hits.push({ me: 1, v: 0, stop: 1, miss: '乌鸦挡了' }); x.push('一只乌鸦扑到他脸上，替你挡掉了这一招'); return true; };
@@ -39,7 +39,7 @@ OPWORTH.crow = (K, f) => .01 * (f.op?.bird || 0);
 /* ---------- 傀儡操术 ---------- */
 LINES.puppetry = [
   ['蓄能', ['开打的时候多存四年的咒力。', '每一轮结束多存一年。', '灌五年的那一炮少花2点行动点。']],
-  ['铁拳', ['重拳每冲一格重25%，原来是15%。', '重拳顶着人一路往前推，推到撞上东西才停。', '同一轮里先打重拳再开炮，炮重35%。']],
+  ['铁拳', ['重拳每冲一格伤害增加25%，原来是15%。', '重拳顶着人一路往前推，推到撞上东西才停。', '同一轮里先打重拳再开炮，炮的伤害增加35%。']],
   ['机体', ['备用机体多带一台。', '换机体的时候旧的那一台当场炸开，身边一圈的人全挨打。', '快要倒下的时候，自己换上备用机体。']]
 ];
 OPSTART.puppetry = (c, f, L) => { f.op = { ...f.op, year: 9 + (L[0] ? 4 : 0), spare: L[2] ? 2 : 1 }; };
@@ -47,9 +47,9 @@ OPS.推进器重拳 = {
   x: { k: 'hit', t: 9, cd: 0 }, ap: () => 2, pick: S => S.p.length ? null : aimPick(S, 5, '点人或者点一个方向，一路冲过去'), tries: aimTries,
   run(S) {
     const { f } = S, ray = aimRay(f, S.me, S.p[0], 5), at = ray.findIndex(c => S.busy(c)), i = at < 0 ? -1 : S.who(ray[at]), to = at < 0 ? ray[ray.length - 1] : at ? ray[at - 1] : S.me, n = to === undefined ? 0 : cellGap(S.me, to), from = S.me; S.beat('rocketfist', { P: [from, ray[at] ?? to ?? from], to: i >= 0 ? i : undefined, gap: i < 0 ? to ?? from : undefined, ms: 860, land: .42, c: '#FFB45C', z: 1 + n * .12 }); S.set('punchR', f.r); if (to !== undefined && to !== from) S.go(to); if (i < 0) return S.say('铁拳冲出去，没有碰到人');
-    S.hit(i, 1 + n * (S.lv(1) ? .25 : .15)); if (n) S.say(`冲了${two(n)}格，重了${breakOf(n * (S.lv(1) ? .25 : .15))}`); if (S.dead(i)) return; const d = dirTo(S.me, S.cell(i)), was = S.cell(i), r = S.push(i, d, S.lv(1) > 1 ? 6 : 1); if (r.n || r.edge || r.met >= 0) { S.beat('opslam', { P: [was, r.to], Q: r.met >= 0 ? [S.cell(r.met)] : [], d, edge: r.edge, ms: 460, land: .5, c: '#FFB45C' }); S.crash(i, r, S.lv(1) > 1 ? .7 : .35); }
+    S.hit(i, 1 + n * (S.lv(1) ? .25 : .15)); if (n) S.say(`冲了${two(n)}格，伤害增加了${breakOf(n * (S.lv(1) ? .25 : .15))}`); if (S.dead(i)) return; const d = dirTo(S.me, S.cell(i)), was = S.cell(i), r = S.push(i, d, S.lv(1) > 1 ? 6 : 1); if (r.n || r.edge || r.met >= 0) { S.beat('opslam', { P: [was, r.to], Q: r.met >= 0 ? [S.cell(r.met)] : [], d, edge: r.edge, ms: 460, land: .5, c: '#FFB45C' }); S.crash(i, r, S.lv(1) > 1 ? .7 : .35); }
   },
-  tip: () => ['肘部的推进器喷着火把你顶出去，撞上头一个人就砸他，冲得越远越重，砸完把他打退', '', '']
+  tip: () => ['肘部的推进器喷着火把你顶出去，撞上头一个人就砸他，冲得越远伤害越高，砸完把他打退', '', '']
 };
 const YEARS3 = [{ id: 'a', n: '一年', d: '一条线' }, { id: 'b', n: '三年', d: '三格宽' }, { id: 'c', n: '五年', d: '五格宽' }], yearN = { a: 1, b: 3, c: 5 };
 OPS.大祓炮 = {
@@ -70,7 +70,7 @@ const wideBand = (a, c, h) => { const x = a % 6, y = Math.floor(a / 6), dx = c %
 
 /* ---------- 坐杀博徒 ---------- */
 LINES.gamble = [
-  ['弹珠', ['弹珠多弹三下。', '弹珠每弹到一个人就重20%。', '一次打出两颗弹珠。']],
+  ['弹珠', ['弹珠多弹三下。', '弹珠每弹到一个人伤害就增加20%。', '一次打出两颗弹珠。']],
   ['听牌', ['前两个数字更容易转成一样的。', '每没中一次，下一次就多15%的机会，原来是8%。', '中过一次大奖以后，下一次转盘必定听牌。']],
   ['大奖', ['大奖多撑一轮。', '大奖还在的时候，每一轮多3点行动点。', '大奖还在的时候倒下，会自己站起来。']]
 ];
@@ -79,7 +79,7 @@ OPS.列车门 = {
   run(S) {
     const c = S.p[0], d = S.opt === 'a' ? 0 : 2, A = rayOf(c, d, 2), B = rayOf(c, d + 4, 2), R = [c, ...A, ...B]; S.beat('opdoors', { P: [c], R, d, ms: 760, land: .46, c: '#4FC3F7', z: 1.2 }); const L = S.on(R).sort((a, b) => cellGap(S.cell(a), c) - cellGap(S.cell(b), c)); for (const i of L) { const g = cellGap(S.cell(i), c); if (g) S.draw(i, c, g); S.hit(i, 1); } const M = L.filter(i => !S.dead(i)); if (M.length > 1) { for (const i of M) S.hit(i, .55); S.say('夹在门里的人撞在了一起'); } if (L.length) { S.add('ball', 1, 4); S.say(`多攒了一颗保留珠，手里有${two(S.n('ball'))}颗`); }
   },
-  tip: S => ['两扇车门从两头往中间关，五格之内的人全被夹到中间，夹住的人撞在一起再疼一次', '', `打中就攒一颗保留珠，手里有${two(S.n('ball')) || '零'}颗，最多四颗`]
+  tip: S => ['两扇车门从两头往中间关，五格之内的人全被夹到中间，夹住的人撞在一起，再掉一次血', '', `打中就攒一颗保留珠，手里有${two(S.n('ball')) || '零'}颗，最多四颗`]
 };
 // 弹珠碰到场边和人都会弹开
 function pinball(S, a, c, n) { const { f } = S, W = new Set(wallCells(f)); let x = a % 6, y = Math.floor(a / 6), d = dirTo(a, c), [dx, dy] = DIR8[d < 0 ? 0 : d]; const P = [a], H = []; for (let k = 0; k < n && P.length < 26; ) { let X = x + dx, Y = y + dy, hit = 0; if (X < 0 || X > 5) { dx = -dx; hit = 1; } if (Y < 0 || Y >= boardRows) { dy = -dy; hit = 1; } if (hit) { k++; X = x + dx; Y = y + dy; } const j = xyCell(X, Y); if (j < 0) break; if (W.has(j)) { dx = -dx; dy = -dy; k++; continue; } x = X; y = Y; P.push(j); const i = S.who(j); if (i >= 0) { H.push([i, P.length - 1]); k++; const t = (P.length * 3 + k) % 3; if (t === 0) dx = -dx || 1; else if (t === 1) dy = -dy || 1; else { dx = -dx; dy = -dy; } if (!dx && !dy) dx = 1; } } return { P, H }; }
@@ -110,8 +110,8 @@ OPFIRST.gamble = (K, f) => { const o = K.mine.find(o => o.op === '转盘'); if (
 
 /* ---------- 星之怒 ---------- */
 LINES.mass = [
-  ['重拳', ['加重一拳把人砸退，加几层质量就退几格。', '砸在场边和墙上的人再疼一倍。', '加三层质量的一拳震开身边一圈的人。']],
-  ['凰轮', ['凰轮多弹两次。', '凰轮每弹一次就重25%。', '凰轮撞到人也会弹开，接着去找下一个人。']],
+  ['重拳', ['加重一拳把人砸退，加几层质量就退几格。', '砸在场边和墙上的人，伤害翻倍。', '加三层质量的一拳震开身边一圈的人。']],
+  ['凰轮', ['凰轮多弹两次。', '凰轮每弹一次伤害就增加25%。', '凰轮撞到人也会弹开，接着去找下一个人。']],
   ['黑洞', ['血剩60%的时候就能放黑洞。', '黑洞多留两轮。', '黑洞不再吸你自己的血。']]
 ];
 const LAYER = [{ id: 'a', n: '一层', d: '1点' }, { id: 'b', n: '两层', d: '2点' }, { id: 'c', n: '三层', d: '3点' }], layerN = { a: 1, b: 2, c: 3 };
@@ -119,7 +119,7 @@ THING.hole = { n: '黑洞', r: 3, c: '#B07CFF', say: '每一轮把全场的人�
 OPS.加重一拳 = {
   x: { k: 'hit', t: 11, cd: 0, fist3: 1 }, ap: S => layerN[S.opt || 'a'], close: 1, reach: () => 1, opts: () => LAYER, pick: S => S.p.length ? null : foePick(S, 1, '点身边的一个人'), tries: S => foeTries(S, 1),
   run(S) { const n = layerN[S.opt], i = S.who(S.p[0]), was = S.cell(i), ring = S.lv(0) > 2 && n > 2; S.beat('heavy', { P: [was], to: i, R: ring ? nearOf(was, 1) : undefined, ms: 960, land: .44, c: '#B07CFF', z: 1 + n * .25, big: n > 1 }); S.hit(i, { 1: .5, 2: 1.12, 3: 1.85 }[n]); if (ring) for (const j of S.near(was, 1)) if (j !== i) S.hit(j, .8); if (S.dead(i) || !S.lv(0)) return; const d = dirTo(S.me, was), r = S.push(i, d, n); S.beat('opslam', { P: [was, r.to], Q: r.met >= 0 ? [S.cell(r.met)] : [], d, edge: r.edge, ms: 460, land: .55, c: '#B07CFF' }); S.crash(i, r, .3 * n * (S.lv(0) > 1 ? 2 : 1)); },
-  tip: () => ['给拳头加上虚拟质量再打，加得越多越重，行动点也花得越多', '', '']
+  tip: () => ['给拳头加上虚拟质量再打，加得越多伤害越高，行动点也花得越多', '', '']
 };
 OPS.凰轮 = {
   x: { k: 'art', t: 11, cd: 0 }, ap: S => layerN[S.opt || 'a'], opts: () => LAYER, pick: S => S.p.length ? null : aimPick(S, 9, '点一个方向，把凰轮踢出去，碰到场边会弹回来'), tries: S => [...new Set([...S.up.map(i => S.cell(i)), ...dirsFrom(S.me).map(d => stepTo(S.me, d))])].slice(0, 10).map(c => [c]),
@@ -128,7 +128,7 @@ OPS.凰轮 = {
     while (k < top && P.length < 28) { let X = x + dx, Y = y + dy, b = 0; if (X < 0 || X > 5) { dx = -dx; b = 1; } if (Y < 0 || Y >= boardRows) { dy = -dy; b = 1; } if (b) { k++; continue; } const j = xyCell(X, Y); if (W.has(j)) { f.walls = f.walls.filter(w => w.cell !== j); W.delete(j); } x = X; y = Y; P.push(j); const i = S.who(j); if (i >= 0 && (hit.get(i) || 0) < 4) { H.push([i, k]); hit.set(i, (hit.get(i) || 0) + 1); if (S.lv(1) > 2) { k++; const t = S.up.filter(q => q !== i && !S.dead(q)).sort((a, b) => cellGap(S.cell(a), j) - cellGap(S.cell(b), j))[0], d = t === undefined ? (dirTo(S.me, j) + 3) % 8 : dirTo(j, S.cell(t)); [dx, dy] = DIR8[d < 0 ? 0 : d]; } } }
     S.beat('opball', { P, o: 'garuda', ms: 420 + P.length * 38, land: .82, c: '#C9A0FF', z: 1 + n * .2 }); for (const [i, k] of H) S.hit(i, { 1: .36, 2: .8, 3: 1.3 }[n] * (S.lv(1) > 1 ? 1.25 ** k : 1)); S.say(H.length ? `凰轮一路撞到人${two(H.length)}次` : '凰轮弹了一圈，没有碰到人');
   },
-  tip: S => [`把凰轮当球踢出去，碰到场边弹回来，最多弹${S.lv(1) ? '五' : '三'}次，路上的人和墙全撞一遍`, '', '踢之前能加几层质量，加得越多越重']
+  tip: S => [`把凰轮当球踢出去，碰到场边弹回来，最多弹${S.lv(1) ? '五' : '三'}次，路上的人和墙全撞一遍`, '', '踢之前能加几层质量，加得越多伤害越高']
 };
 OPS.黑洞 = {
   x: { k: 'art', t: 16, cd: 0, thru: 1, pierce: 1 }, ap: () => 4, why: S => S.f.hp > S.f.hpM * (S.lv(2) ? .6 : .4) ? `血剩${S.lv(2) ? 60 : 40}%才能放` : S.things('hole').length ? '黑洞还开着' : '', tries: () => [[]],
@@ -139,9 +139,9 @@ OPBELL.mass = (K, f, rec) => { for (const t of (f.things || []).filter(t => t.k 
 
 /* ---------- 咒力放出 ---------- */
 LINES.blast = [
-  ['直射', ['蓄到50%的那一炮少花1点行动点。', '被直射轰到的人往后退两格，撞到东西再疼一次。', '同一轮里接着开炮，后一炮比前一炮重30%。']],
-  ['追踪弹', ['追踪弹能多拐三格。', '追踪弹每穿过一个人就重30%。', '追踪弹打到最后一格炸开一圈。']],
-  ['放空', ['全力放出以后还能留下30%的咒力。', '剩的咒力越少，全力放出越重。', '全力放出打倒人，咒力当场回满一半。']]
+  ['直射', ['蓄到50%的那一炮少花1点行动点。', '被直射轰到的人往后退两格，撞到东西再掉一次血。', '同一轮里接着开炮，后一炮的伤害比前一炮增加30%。']],
+  ['追踪弹', ['追踪弹能多拐三格。', '追踪弹每穿过一个人伤害就增加30%。', '追踪弹打到最后一格炸开一圈。']],
+  ['放空', ['全力放出以后还能留下30%的咒力。', '剩的咒力越少，全力放出伤害越高。', '全力放出打倒人，咒力当场回满一半。']]
 ];
 const CHARGE3 = [{ id: 'a', n: '不蓄', d: '一格宽' }, { id: 'b', n: '蓄50%', d: '三格宽' }, { id: 'c', n: '蓄满', d: '五格宽' }];
 OPS.直射 = {
@@ -158,14 +158,14 @@ OPS.追踪弹 = {
 OPS.全力放出 = {
   x: { k: 'art', t: 15, cd: 1 }, ap: () => 4, why: S => S.f.ce < S.f.ceM * .2 ? '咒力不到20%' : '', pick: S => S.p.length ? null : aimPick(S, 9, '点一个方向，那半边场子全轰掉'), tries: aimTries,
   run(S) { const { f } = S, R = coneOf(S.me, S.p[0], 9), k = f.ce / f.ceM, m = (.9 + 1.9 * k) * (S.lv(2) > 1 ? 1 + .6 * (1 - k) : 1); f.ce = S.lv(2) ? Math.min(f.ce, Math.round(f.ceM * .3)) : 0; S.beat('opcone', { P: [S.me, S.p[0]], R, ms: 1500, land: .44, c: '#5C8CFF', z: 2, big: 1 }); f.walls = (f.walls || []).filter(w => !R.includes(w.cell)); for (const i of S.on(R)) S.hit(i, m); S.say('身上的咒力一口气全轰了出去'); if (S.lv(2) > 2 && S.killed()) { f.ce = Math.max(f.ce, Math.round(f.ceM * .5)); S.say('打倒了人，咒力又回来一半'); } },
-  tip: S => ['把剩下的咒力一口气全轰出去，面前的半边场子都挨打，咒力越多越重', '', `现在有${Math.round(S.f.ce / Math.max(1, S.f.ceM) * 100)}%的咒力`]
+  tip: S => ['把剩下的咒力一口气全轰出去，面前的半边场子都挨打，咒力越多伤害越高', '', `现在有${Math.round(S.f.ce / Math.max(1, S.f.ceM) * 100)}%的咒力`]
 };
 
 /* ---------- 模仿 ---------- */
 LINES.copy = [
-  ['抄招', ['场上最多能插四把刀，原来是三把。', '抄来的招重25%。', '拔刀不花行动点，一轮一次。']],
+  ['抄招', ['场上最多能插四把刀，原来是三把。', '抄来的招伤害增加25%。', '拔刀不花行动点，一轮一次。']],
   ['里香', ['里香多留两轮。', '里香每一轮把离你最远的那把刀递到你手里。', '里香每一轮打两下。']],
-  ['借来的咒言', ['借来的咒言能说给三格之内的所有人听。', '听见的人挨打重20%。', '每一轮的头一句不花行动点。']]
+  ['借来的咒言', ['借来的咒言能说给三格之内的所有人听。', '听见的人受到的伤害增加20%。', '每一轮的头一句不花行动点。']]
 ];
 THING.sword = { n: '插着的刀', r: 5, c: '#E8D8FF', say: '走过去拔出来，就能用对手刚才用过的那一招', worth: () => .035 };
 const blades = f => f.op?.hand ? f.op.hand.split('|') : [];
@@ -191,7 +191,7 @@ OPWORTH.copy = (K, f) => .07 * blades(f).length;
 
 /* ---------- 诛伏赐死 ---------- */
 LINES.court = [
-  ['法槌', ['变大的法槌砸四格见方，原来是三格。', '法槌每砸中一次，罪证就多一份，下一次开庭多给一条线索。', '法槌砸中被判过刑的人，重60%。']],
+  ['法槌', ['变大的法槌砸四格见方，原来是三格。', '法槌每砸中一次，罪证就多一份，下一次开庭多给一条线索。', '法槌砸中被判过刑的人，伤害增加60%。']],
   ['开庭', ['开庭少花1点行动点。', '判轻了也会没收他两轮的术式，原来是一轮。', '判错了还能再审一次。']],
   ['行刑', ['处刑人之剑多留两轮。', '处刑人之剑能砍到三格远。', '他的血剩45%以下，处刑人之剑碰到就倒，原来是30%。']]
 ];
@@ -239,21 +239,21 @@ OPWORTH.court = (K, f) => f.op?.exec >= f.r ? .16 : 0;
 
 /* ---------- 十划咒法 ---------- */
 LINES.ratio = [
-  ['七比三', ['七比三的那一段变宽，更容易停准。', '停准的那一刀砍完，当场回1点行动点。', '连着停准，后一刀比前一刀重30%。']],
-  ['瓦落瓦落', ['瓦落瓦落塌下来的范围再大一圈。', '被碎石埋住的人少出一招。', '站在碎石上的人挨七比三，重40%。']],
-  ['加班', ['打到第三轮就开始加班，原来是第五轮。', '加班的时候每一轮多1点行动点。', '加班的时候，每过一轮再重10%。']]
+  ['七比三', ['七比三的那一段变宽，更容易停准。', '停准的那一刀砍完，当场回1点行动点。', '连着停准，后一刀的伤害比前一刀增加30%。']],
+  ['瓦落瓦落', ['瓦落瓦落塌下来的范围再大一圈。', '被碎石埋住的人少出一招。', '站在碎石上的人挨七比三，伤害增加40%。']],
+  ['加班', ['打到第三轮就开始加班，原来是第五轮。', '加班的时候每一轮多1点行动点。', '加班的时候，每过一轮伤害再增加10%。']]
 ];
 const overTime = (K, f) => roundsOf(f) >= (K.lines.ratio[2] ? 3 : 5) ? 1.25 + (K.lines.ratio[2] > 2 ? .1 * (roundsOf(f) - (K.lines.ratio[2] ? 3 : 5)) : 0) : 1, GRADE7 = ['偏了', '差一点', '正好七比三'], timePick = S => ({ t: 'time', L: [0, 1, 2], at: .7, w: S.lv(0) ? [.085, .2] : [.052, .15], say: '停在红的地方' });
 OPS.七比三 = {
   x: { k: 'cut', t: 11, cd: 0 }, ap: () => 2, close: 1, again: 1, reach: () => 1, pick: S => !S.p.length ? foePick(S, 1, '点身边的一个人') : S.p.length < 2 ? timePick(S) : null, tries: S => foeTries(S, 1).map(p => [...p, 1]),
   run(S) { const i = S.who(S.p[0]), q = S.p[1] ?? 1, u = S.f.foes[i], sit = turfAt(S.f, S.cell(i))?.k === 'rubble' && S.lv(1) > 2 ? 1.4 : 1, hot = S.lv(0) > 2 ? 1 + .3 * Math.min(4, S.n('hot')) : 1; S.name = q > 1 ? '七比三' : q ? '差一点' : '砍偏了'; if (q < 2) S.tell = q ? '一刀砍下去，离七比三的位置差了一点' : '一刀砍偏了，落在了最硬的地方'; S.tier = q > 1 ? 14 : 9; S.beat(q > 1 ? 'ratio' : 'blunt', { P: [S.p[0]], to: i, ms: q > 1 ? 1050 : 760, land: .44, c: '#F0C24B', z: 1 + q * .3, big: q > 1 }); S.hit(i, [.6, 1.05, 1.9][q] * sit * (q > 1 ? hot : 1) * overTime(S.K, S.f), q > 1 ? { pierce: 1, thru: 1 } : 0); S.mark('e-f' + i, GRADE7[q]); if (q > 1) { S.set('hot', S.n('hot') + 1); if (S.lv(0) > 1) S.ap(1, '这一刀正好，'); } else S.set('hot', 0); },
-  tip: S => ['砍之前身上会出现一把尺子，量到七比三的那一下点住，砍在弱点上，什么都挡不住。偏了就是普通一刀', '', overTime(S.K, S.f) > 1 ? `已经在加班了，出手重${breakOf(overTime(S.K, S.f) - 1)}` : '']
+  tip: S => ['砍之前身上会出现一把尺子，量到七比三的那一下点住，砍在弱点上，什么都挡不住。偏了就是普通一刀', '', overTime(S.K, S.f) > 1 ? `已经在加班了，伤害增加${breakOf(overTime(S.K, S.f) - 1)}` : '']
 };
 OPS.钝面 = {
-  x: { k: 'hit', t: 7, cd: 0 }, ap: () => 1, close: 1, reach: () => 1, pick: S => S.p.length ? null : foePick(S, 1, '点身边的一个人'), tries: S => foeTries(S, 1), run(S) { const i = S.who(S.p[0]); S.beat('blunt', { P: [S.p[0]], to: i, ms: 760, land: .42, c: '#F0C24B' }); S.hit(i, overTime(S.K, S.f)); if (!S.dead(i)) S.weak(i, .6, '的胳膊断了，'); }, tip: () => ['用刀背砸断他的胳膊，他下一招轻40%', '', '']
+  x: { k: 'hit', t: 7, cd: 0 }, ap: () => 1, close: 1, reach: () => 1, pick: S => S.p.length ? null : foePick(S, 1, '点身边的一个人'), tries: S => foeTries(S, 1), run(S) { const i = S.who(S.p[0]); S.beat('blunt', { P: [S.p[0]], to: i, ms: 760, land: .42, c: '#F0C24B' }); S.hit(i, overTime(S.K, S.f)); if (!S.dead(i)) S.weak(i, .6, '的胳膊断了，'); }, tip: () => ['用刀背砸断他的胳膊，他下一招伤害减少40%', '', '']
 };
 OPS.瓦落瓦落 = {
   x: { k: 'art', t: 13, cd: 1 }, ap: () => 3, pick: S => !S.p.length ? { t: 'cell', L: nearOf(S.me, 3).filter(c => c !== S.me), say: '点一格，墙往那一片塌' } : S.p.length < 2 ? timePick(S) : null, tries: S => footTries(S, { L: nearOf(S.me, 3).filter(c => c !== S.me) }).slice(0, 8).map(p => [...p, 1]),
-  run(S) { const c = S.p[0], q = S.p[1] ?? 1, R = nearOf(c, S.lv(1) ? 2 : 1); S.beat('collapse', { P: [c], R, to: S.who(c) >= 0 ? S.who(c) : undefined, gap: S.who(c) < 0 ? c : undefined, ms: 1250, land: .48, c: '#F0C24B', z: 1.3 + q * .2, big: 1 }); for (const i of S.on(R)) { S.hit(i, [.65, 1, 1.6][q] * overTime(S.K, S.f)); if (S.lv(1) > 1 && !S.dead(i)) S.stun(i, '被碎石埋住了'); } S.turf('rubble', R, .3); S.say(q > 1 ? '墙正好从七比三的地方断开' : q ? '墙塌的位置差了一点' : '墙塌偏了'); }, tip: () => ['把整面墙敲碎，碎石裹着咒力塌在选好的那一片上，地上全是碎石，踩上去会绊住脚', '', '敲之前也要停尺子，停得越准越重']
+  run(S) { const c = S.p[0], q = S.p[1] ?? 1, R = nearOf(c, S.lv(1) ? 2 : 1); S.beat('collapse', { P: [c], R, to: S.who(c) >= 0 ? S.who(c) : undefined, gap: S.who(c) < 0 ? c : undefined, ms: 1250, land: .48, c: '#F0C24B', z: 1.3 + q * .2, big: 1 }); for (const i of S.on(R)) { S.hit(i, [.65, 1, 1.6][q] * overTime(S.K, S.f)); if (S.lv(1) > 1 && !S.dead(i)) S.stun(i, '被碎石埋住了'); } S.turf('rubble', R, .3); S.say(q > 1 ? '墙正好从七比三的地方断开' : q ? '墙塌的位置差了一点' : '墙塌偏了'); }, tip: () => ['把整面墙敲碎，碎石裹着咒力塌在选好的那一片上，地上全是碎石，踩上去会绊住脚', '', '敲之前也要停尺子，停得越准伤害越高']
 };
 OPBELL.ratio = (K, f) => { if (K.lines.ratio[2] > 1 && roundsOf(f) + 1 >= 3) f.apLoss = (f.apLoss || 0) - 1; };

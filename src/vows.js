@@ -3,13 +3,13 @@
 /* ---------- 束缚 ---------- */
 // 拿一样东西换另一样，当场生效，一场最多立两道，一轮只能立一道，立了就收不回来。need 是什么时候才立得了
 const VOW_MAX = 2, VOWS = [
-  { id: 'tell', n: '公开术式', t: 10, tg: '术式+30%', d: '把自己的术式从头到尾讲给了对手听', say: '术式的招重30%，对手打你也重10%', need: K => K.art },
-  { id: 'life', n: '拿命来换', t: 11, tg: '全部+50%', d: '拿自己的命做了抵押', say: '血的上限当场少25%，往后每一招都重50%', need: () => 1 },
-  { id: 'one', n: '全押一招', t: 12, tg: '下招2.5倍', d: '把后面两轮全押在了下一招上', say: '下一招重一倍半，打完以后术式熔断两轮', need: K => K.art },
-  { id: 'late', n: '先收着打', t: 9, tg: '四轮后+50%', d: '答应自己先收着打，过了时间再动真格', say: '第四轮之前轻15%，从第四轮起重50%', need: (K, f) => roundsOf(f) < 3 },
-  { id: 'heal', n: '不再疗伤', t: 9, tg: '咒力省一半', d: '发誓这一场再也不管身上的伤', say: '回血的招全都用不了，出招的咒力省一半，每一招重15%', need: K => K.mine.some(o => o.heal && !o.help) && !K.zero },
-  { id: 'dom', n: '放弃领域', t: 10, tg: '全部+20%', d: '发誓这一场不开领域', say: '这一场开不了领域，每一招重20%', need: (K, f) => K.mine.some(o => o.dom) && !f.dom },
-  { id: 'open', n: '不设防', t: 10, tg: '多出一招', d: '把防备全放了下来', say: '挨打重25%，从下一轮起每一轮多出一招', need: () => 1 },
+  { id: 'tell', n: '公开术式', t: 10, tg: '术式+30%', d: '把自己的术式从头到尾讲给了对手听', say: '术式的伤害增加30%，你受到的伤害也增加10%', need: K => K.art },
+  { id: 'life', n: '拿命来换', t: 11, tg: '全部+50%', d: '拿自己的命做了抵押', say: '血的上限当场少25%，往后每一招伤害都增加50%', need: () => 1 },
+  { id: 'one', n: '全押一招', t: 12, tg: '下招2.5倍', d: '把后面两轮全押在了下一招上', say: '下一招伤害增加150%，打完以后术式熔断两轮', need: K => K.art },
+  { id: 'late', n: '先收着打', t: 9, tg: '四轮后+50%', d: '答应自己先收着打，过了时间再动真格', say: '第四轮之前伤害减少15%，从第四轮起伤害增加50%', need: (K, f) => roundsOf(f) < 3 },
+  { id: 'heal', n: '不再疗伤', t: 9, tg: '咒力省一半', d: '发誓这一场再也不管身上的伤', say: '回血的招全都用不了，出招的咒力省一半，每一招伤害增加15%', need: K => K.mine.some(o => o.heal && !o.help) && !K.zero },
+  { id: 'dom', n: '放弃领域', t: 10, tg: '全部+20%', d: '发誓这一场不开领域', say: '这一场开不了领域，每一招伤害增加20%', need: (K, f) => K.mine.some(o => o.dom) && !f.dom },
+  { id: 'open', n: '不设防', t: 10, tg: '多出一招', d: '把防备全放了下来', say: '受到的伤害增加25%，从下一轮起每一轮多出一招', need: () => 1 },
 ], VOW = Object.fromEntries(VOWS.map(v => [v.id, v]));
 const sworn = (f, id) => f.vow?.[id] || 0, vowsOf = f => VOWS.filter(v => sworn(f, v.id));
 const vowBlock = (K, f, o) => sworn(f, o.vow) ? '立下了' : vowsOf(f).length >= VOW_MAX ? '最多立两道' : f.vowR === f.r ? '下一轮再立' : !VOW[o.vow].need(K, f) ? '-' : '';
@@ -24,7 +24,7 @@ const vowMoves = (c, add) => VOWS.forEach(v => add('v_' + v.id, v.n, v.d, 0, { k
 // 真正的大战里，厉害的术师打到只剩四成血也会立束缚
 function foeVow(K, f, i, log) {
   const u = f.foes[i]; if (u.vow || !f.big || f.kill < 2 || u.F < 10 || CURSED.has(u.id) || K.foes[i].zero || u.off || u.next || u.hp <= 0 || u.hp > u.hpM * .4) return; u.vow = 1;
-  if (log) log.push({ by: 'foe', i, vow: 1, n: '立下束缚', d: '把防备全放了下来，换了力气', k: 'rise', t: 11, x: ['往后他出手重20%，挨打也重20%'], hits: [], pop: [], s: mark(f) });
+  if (log) log.push({ by: 'foe', i, vow: 1, n: '立下束缚', d: '把防备全放了下来，换了力气', k: 'rise', t: 11, x: ['往后他伤害增加20%，受到的伤害也增加20%'], hits: [], pop: [], s: mark(f) });
 }
 
 /* ---------- 对手和队友的术式 ---------- */
@@ -36,7 +36,7 @@ const FART = {
   hanami: { n: '吸血', do: 'leech', v: .025 }, maou: { n: '夺走', do: 'leech', v: .03 }, naoya: { n: '加速', max: 4, do: 'ramp', v: .06 }, yuki: { n: '质量', max: 4, do: 'ramp', v: .06 }, yuji: { n: '手感', max: 4, do: 'ramp', v: .05 },
   mahito: { n: '改造', max: 5, do: 'cap', v: .025 }, higuruma: { n: '罪证', max: 3, do: 'seal' }, dagon: { n: '呛水', do: 'fry', v: .05 }, kenjaku: { n: '重力', max: 3, do: 'heavy' }, hakari: { n: '连庄', max: 4, do: 'jack', v: .14 }, todo: { n: '换位', do: 'swap' }, uro: { n: '天幕', do: 'swap' },
 };
-const fartOf = id => FART[FOE[id]?.who] || FART[id] || FART[FOE[id]?.like], fartTell = r => ({ stun: `打中${r.max}下，你下一轮少2点行动点，换成队友打对手就是少出一招`, pop: `打中${r.max}下炸一次`, dot: `每打中一下叠一层，每一轮掉固定的血，最多${r.max}层`, leech: '每打中一下给自己回血', ramp: `每打中一下就更重一点，最多${r.max}层`, seal: `打中${r.max}下，封住术式一轮`, cap: `每打中一下，血的上限就少一点，最多${r.max}回`, fry: '每打中一下烧掉一点咒力', heavy: `打中${r.max}下，下一招变轻`, jack: `打中${r.max}下，给自己回一大口血`, swap: '每隔一轮，能让冲着他来的一招落空' })[r.do];
+const fartOf = id => FART[FOE[id]?.who] || FART[id] || FART[FOE[id]?.like], fartTell = r => ({ stun: `打中${r.max}下，你下一轮少2点行动点，换成队友打对手就是少出一招`, pop: `打中${r.max}下炸一次`, dot: `每打中一下叠一层，每一轮掉固定的血，最多${r.max}层`, leech: '每打中一下给自己回血', ramp: `每打中一下伤害就高一点，最多${r.max}层`, seal: `打中${r.max}下，封住术式一轮`, cap: `每打中一下，血的上限就少一点，最多${r.max}回`, fry: '每打中一下烧掉一点咒力', heavy: `打中${r.max}下，你下一招的伤害减少`, jack: `打中${r.max}下，给自己回一大口血`, swap: '每隔一轮，能让冲着他来的一招落空' })[r.do];
 const foeRamp = u => { const r = u.fc ? fartOf(u.id) : 0; return r?.do === 'ramp' ? 1 + r.v * u.fc : 1; };
 // 对手打中你以后
 function foeCore(K, f, i, x, pop) {
@@ -49,18 +49,18 @@ function foeCore(K, f, i, x, pop) {
   if (r.do === 'stun') { lessAP(f, 2); x.push(`你${r.say}，下一轮少2点行动点`); }
   if (r.do === 'pop') x.push(`你${r.say.replace(/^身上/, '身上')}，又掉了${hurtMe(f, Math.max(1, Math.min(f.hp - 1, Math.round(f.hpM * r.v))))}血`);
   if (r.do === 'seal') { f.burn = Math.max(f.burn, 1); x.push('罪证凑齐了，你的术式被没收了一轮'); }
-  if (r.do === 'heavy') { f.fguard = Math.min(f.fguard, .7); x.push('重力压得你抬不起手，下一招轻30%'); }
+  if (r.do === 'heavy') { f.fguard = Math.min(f.fguard, .7); x.push('重力压得你抬不起手，下一招伤害减少30%'); }
   if (r.do === 'jack') { const h = Math.min(u.hpM - u.hp, Math.round(u.hpM * r.v)); u.hp += h; x.push(`${u.nm}中了大奖，一口气回了${h}血`); }
 }
 // 队友打中对手以后
 function palCore(f, p, i, x, pop) {
   const r = FART[p.id], u = f.foes[i]; if (!r || !(u?.hp > 0)) return; const heal = v => { const h = Math.min(p.hpM - p.hp, Math.round(p.hpM * v)); if (h > 0) { p.hp += h; x.push(`${p.nm}回了${h}血`); } };
   if (r.do === 'leech') return heal(r.v * 2); if (r.do === 'fry') { u.ce = Math.max(0, u.ce - Math.round(u.ceM * r.v)); return; }
-  if (r.do === 'swap') { if (f.r % 2) return; f.guard = Math.min(f.guard, .6); x.push(`${p.nm}随时准备换位，你下一次挨打少40%`); return; }
+  if (r.do === 'swap') { if (f.r % 2) return; f.guard = Math.min(f.guard, .6); x.push(`${p.nm}随时准备换位，你下一次受到的伤害减少40%`); return; }
   p.fc = Math.min(r.max, (p.fc || 0) + 1); if (r.do === 'dot') { u.searV = Math.max(u.searN ? u.searV : 0, Math.round(dotOf(p.lv) * .8 * p.fc)); u.searN = 2; return; }
   if (r.do === 'ramp' || p.fc < r.max) return; p.fc = 0; pop.push(['e-f' + i, r.n]);
   if (r.do === 'stun') { jam(f, i); x.push(`${u.nm}${r.say}，少出一招`); } if (r.do === 'pop') x.push(`${u.nm}${r.say}，又掉了${hurtFoe(u, Math.round(u.hpM * .045))}血`); if (r.do === 'seal') { scorch(u, 1); x.push(`${u.nm}的术式被没收了一轮`); }
-  if (r.do === 'heavy') { u.weak = Math.min(u.weak, .7); x.push(`${u.nm}被重力压住，下一招轻30%`); } if (r.do === 'jack') heal(.25); if (r.do === 'cap') { u.weak = Math.min(u.weak, .8); }
+  if (r.do === 'heavy') { u.weak = Math.min(u.weak, .7); x.push(`${u.nm}被重力压住，下一招伤害减少30%`); } if (r.do === 'jack') heal(.25); if (r.do === 'cap') { u.weak = Math.min(u.weak, .8); }
 }
 const palRamp = p => { const r = FART[p.id]; return r?.do === 'ramp' && p.fc ? 1 + r.v * p.fc : 1; };
 // 留在你身上的那些，每一轮掉一次血；会换位的人隔一轮缓过来一次

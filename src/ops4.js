@@ -4,8 +4,8 @@
 // 电荷记在对手身上的 volt，棍子是场上的一件东西 staff，变过身以后 f.amber 是 3，f.beast 是叠了几重，每一重加多少写在 fight.js
 LINES.amber = [
   ['如意棍', ['雷每走一趟，挨到的人多留一层电荷。', '每一轮结束的时候，雷在你和棍子之间走两趟，原来是一趟。', '雷走过去的时候往两边散开，紧挨着那条线的人也会挨到。']],
-  ['电荷', ['落雷每引爆一层电荷，比原来再重30%。', '落雷劈完以后，他身上还留着两层电荷。', '落雷会接着跳到两格之内的另一个人身上，给他留下三层电荷。']],
-  ['幻兽', ['变身以后，每一轮多1点行动点。', '变身以后出手再重25%。', '变身以后头一次要倒下的时候，雷会把身体重新接起来，血回到30%。']]
+  ['电荷', ['落雷每引爆一层电荷，伤害比原来再增加30%。', '落雷劈完以后，他身上还留着两层电荷。', '落雷会接着跳到两格之内的另一个人身上，给他留下三层电荷。']],
+  ['幻兽', ['变身以后，每一轮多1点行动点。', '变身以后伤害再增加25%。', '变身以后头一次要倒下的时候，雷会把身体重新接起来，血回到30%。']]
 ];
 const AMB = '#5CEBFF', staffOf = f => (f.things || []).find(t => t.k === 'staff'), beastOn = f => beastN(f) > 0, beastPow = S => beastOn(S.f) ? 1 + .15 * beastN(S.f) + (S.lv(2) > 1 ? .25 : 0) : 1;
 // 雷从 a 走到 c 经过哪几格，wide 是往两边各散开一格
@@ -43,10 +43,10 @@ OPS.带电的棍 = {
 OPS.落雷 = {
   x: { k: 'sky', t: 10, cd: 0, pierce: 1 }, ap: () => 2, why: S => S.up.some(i => S.f.foes[i].volt) ? '' : '还没有人身上带着电荷', tries: () => [[]],
   run(S) { skyBolt(S, S.up.filter(i => S.f.foes[i].volt)); },
-  tip: S => ['不等攒满，现在就把所有人身上的电荷一起引爆。电荷越多，这道雷越重，躲到哪里都会劈中', '', S.up.filter(i => S.f.foes[i].volt).map(i => `${S.f.foes[i].nm}身上有${two(S.f.foes[i].volt)}层`).join('，')]
+  tip: S => ['不等攒满，现在就把所有人身上的电荷一起引爆。电荷越多，这道雷的伤害越高，躲到哪里都会劈中', '', S.up.filter(i => S.f.foes[i].volt).map(i => `${S.f.foes[i].nm}身上有${two(S.f.foes[i].volt)}层`).join('，')]
 };
 // 一重好处写成字。人是五重一起来，咒灵一重一重往上叠
-const beastTold = n => `出手重${15 * n}%，有${Math.min(50, 10 * n)}%的机会闪开对手的招，每一轮多${Math.min(3, n)}点行动点、多走${Math.min(3, n)}步`, AMBER_END = { die: '人的身体只撑得住这一场。不管打赢打输，打完你都会死', brain: '这具身体只撑得住这一场，打完你得换一具新的', spare: '这具身体只撑得住这一场，打完你得换上备用的那一具', grow: '打完以后身体会碎掉，不过你死不了，它自己会长回来' };
+const beastTold = n => `伤害增加${15 * n}%，有${Math.min(50, 10 * n)}%的机会闪开对手的招，每一轮多${Math.min(3, n)}点行动点、多走${Math.min(3, n)}步`, AMBER_END = { die: '人的身体只撑得住这一场。不管打赢打输，打完你都会死', brain: '这具身体只撑得住这一场，打完你得换一具新的', spare: '这具身体只撑得住这一场，打完你得换上备用的那一具', grow: '打完以后身体会碎掉，不过你死不了，它自己会长回来' };
 OPS.幻兽琥珀 = {
   x: { k: 'amber', t: 14, cd: 0, last: 0 }, ap: S => endless(S.K.c) ? 2 : 1, why: S => S.f.kill === 0 && amberOut(S.K.c) === 'die' ? '切磋用不着拼命' : '', tries: () => [[]], tag: S => ({ all: beastN(S.f) ? '再叠一重' : '叠一重', die: '用了会死', grow: '一场一次' })[amberOut(S.K.c)] || '要换身体', hear: S => AMBER_END[amberOut(S.K.c)] || '',
   run(S) {
@@ -65,7 +65,7 @@ OPS.电磁波 = {
 OPS.共振 = {
   x: { k: 'sonic', t: 12, cd: 1, pierce: 1 }, ap: () => 2, reach: () => 2, tries: () => [[]],
   run(S) { const { f } = S, R = nearOf(S.me, 2), I = S.near(S.me, 2), V = I.map(i => f.foes[i].volt || 0); S.beat('opsonic', { P: [S.me], Q: I.map(S.cell), R, ms: 980, land: .42, c: AMB, z: 1.2, big: 1 }); f.walls = (f.walls || []).filter(w => !R.includes(w.cell)); for (const i of I) f.foes[i].hull = null; shock(S, I, i => .75 + .13 * V[I.indexOf(i)], 1); I.forEach((i, k) => { if (V[k] > 2) S.stun(i, '从骨头里被震散了架'); }); },
-  tip: () => ['摸准每个人身上的频率吼一声，两格之内的人都会挨到，护盾和墙一起震碎', '', '身上电荷越多，震得越重。带着三层以上的人会少出一招']
+  tip: () => ['摸准每个人身上的频率吼一声，两格之内的人都会挨到，护盾和墙一起震碎', '', '身上电荷越多，伤害越高。带着三层以上的人会少出一招']
 };
 const dashWalk = (S, t) => { const W = new Set(wallCells(S.f)), v = []; let at = S.me; for (let g = 0; at !== t && g < 5; g++) { const b = adjacentTiles(at).filter(j => j !== S.me && !W.has(j) && !v.includes(j) && cellGap(j, t) < cellGap(at, t)).sort((x, y) => manhattan6(x, t) - manhattan6(y, t))[0]; if (b === undefined) return null; v.push(b); at = b; } return at === t ? v : null; };
 OPS.雷速 = {
@@ -90,8 +90,8 @@ OPWORTH.amber = (K, f) => .02 * sum(foesUp(f).map(i => f.foes[i].volt || 0)) + (
 
 /* ---------- 邪去侮之梯 ---------- */
 LINES.ladder = [
-  ['光柱', ['光柱在场上多留一轮。', '光柱变成两列宽，原来是一列。', '光柱每一轮结束时照到人的那一下重60%。']],
-  ['抹消', ['抹掉一招的时候，把他的咒力也抹掉15%。', '一场能抹掉三招，原来是两招。', '被你抹掉过术式的人，往后挨你的光都多疼30%。']],
+  ['光柱', ['光柱在场上多留一轮。', '光柱变成两列宽，原来是一列。', '光柱每一轮结束时照到人的那一下伤害增加60%。']],
+  ['抹消', ['抹掉一招的时候，把他的咒力也抹掉15%。', '一场能抹掉三招，原来是两招。', '被你抹掉过术式的人，往后受到光的伤害都增加30%。']],
   ['羽翼', ['展翅落地的时候，脚下洒开一圈光。', '站在自己洒的光里，每一轮结束回5%的血。', '每一轮头一次展翅不花行动点。']]
 ];
 // 受肉的人：身体是别人的，光照上去格外疼。在他们自己的年代里身体还是原装的，不算
@@ -105,12 +105,12 @@ OPS.洒下的光 = {
   x: { k: 'art', t: 9, cd: 0 }, ap: () => 2, pick: S => S.p.length ? null : { t: 'cell', L: nearOf(S.me, 5).filter(c => !wallCells(S.f).includes(c)), say: '点一格，光洒在它和周围一圈' },
   tries(S) { const q = OPS.洒下的光.pick(S).L, C = S.up.map(S.cell); return q.map(c => [c, C.filter(j => cellGap(c, j) < 2).length * 3 + (cellGap(c, S.me) < 2 ? 1 : 0) + (C.includes(c) ? .5 : 0)]).filter(r => r[1] >= 3).sort((a, b) => b[1] - a[1]).slice(0, 7).map(r => [r[0]]); },
   run(S) { const c = S.p[0], R = nearOf(c, 1); S.beat('lightfall', { gap: c, R, ms: 1250, land: .46, c: HOLY, z: 1.1 }); for (const i of S.on(R)) holy(S, i, 1); S.turf('light', R, .3, 3); if (R.includes(S.me)) S.heal(.06, '光也照在你身上，'); },
-  tip: () => ['光洒在九格里，照到的人都会挨打。光会在地上留三轮，站在里面的对手术式轻35%', '', '你自己也站在里面的话，血回6%']
+  tip: () => ['光洒在九格里，照到的人都会挨打。光会在地上留三轮，站在里面的对手术式伤害减少35%', '', '你自己也站在里面的话，血回6%']
 };
 // 眼下对着的这个人有哪几招术式还没被抹掉。领域算一招
 const wipeAt = S => { const L = S.near(S.me, 5).filter(S.seen); return L.includes(S.f.at) ? S.f.at : L[0] ?? -1; }, wipeList = S => { const i = wipeAt(S); if (i < 0 || S.n('wiped') >= wipeTop(S)) return []; const u = S.f.foes[i], seen = new Set(); return S.K.foes[i].his.filter(o => (o.tech || o.dom) && o.way !== 'body' && !(u.cd[o.id] > 50) && !seen.has(o.n) && seen.add(o.n)).sort((a, b) => (b.dom ? 99 : b.base || 0) - (a.dom ? 99 : a.base || 0)).slice(0, 5); };
 OPS.抹消术式 = {
-  x: { k: 'art', t: 12, cd: 0, once: 0, seal: 0, pierce: 1 }, ap: () => 2, reach: () => 5, opts: S => [...wipeList(S).map((o, k) => ({ id: 'abcde'[k], n: o.n, d: '这一场他再也放不出来' })), { id: 'z', n: '抹掉好状态', d: '不抹招，打得重一些' }], tries: () => [[]], hear: S => { const i = wipeAt(S); return i < 0 ? '' : S.n('wiped') >= wipeTop(S) ? `这一场已经抹掉${two(S.n('wiped'))}招，不能再多了` : !wipeList(S).length ? `${S.f.foes[i].nm}身上没有能抹掉的术式` : `抹掉${S.f.foes[i].nm}的哪一招？这一场还能抹${two(wipeTop(S) - S.n('wiped'))}招`; },
+  x: { k: 'art', t: 12, cd: 0, once: 0, seal: 0, pierce: 1 }, ap: () => 2, reach: () => 5, opts: S => [...wipeList(S).map((o, k) => ({ id: 'abcde'[k], n: o.n, d: '这一场他再也放不出来' })), { id: 'z', n: '抹掉好状态', d: '不抹招，伤害高一些' }], tries: () => [[]], hear: S => { const i = wipeAt(S); return i < 0 ? '' : S.n('wiped') >= wipeTop(S) ? `这一场已经抹掉${two(S.n('wiped'))}招，不能再多了` : !wipeList(S).length ? `${S.f.foes[i].nm}身上没有能抹掉的术式` : `抹掉${S.f.foes[i].nm}的哪一招？这一场还能抹${two(wipeTop(S) - S.n('wiped'))}招`; },
   run(S) {
     const { f } = S, i = wipeAt(S); if (i < 0) return; const u = f.foes[i], o = wipeList(S)['abcde'.indexOf(S.opt)]; S.beat('erase', { to: i, P: [S.me], R: [S.cell(i)], ms: 1300, land: .5, c: HOLY }); holy(S, i, o ? .6 : 1.1); for (const id of Object.keys(u.bf || {})) if (AIL[id].good) delete u.bf[id]; u.hull = null; if (!o || S.dead(i)) return;
     u.cd = { ...u.cd, ...Object.fromEntries(S.K.foes[i].his.filter(q => q.n === o.n).map(q => [q.id, 99])) }; u.wiped = (u.wiped || 0) + 1; S.add('wiped', 1); if (o.dom && u.dom) { u.dom = 0; f.ward = 0; scorch(u, 2); } if (S.lv(1)) u.ce = Math.max(0, u.ce - Math.round(u.ceM * .15)); S.name = `抹消${o.n}`; S.say(`${u.nm}的${o.n}被抹掉了，这一场再也放不出来`); S.mark('e-f' + i, '抹掉一招');
@@ -125,12 +125,12 @@ OPS.邪去侮之梯 = {
     const was = (f.walls || []).length + (f.turf || []).length; f.walls = (f.walls || []).filter(q => !R.includes(q.cell)); f.turf = (f.turf || []).filter(t => t.by === 'me' || !R.includes(t.cell)); f.meteors = (f.meteors || []).filter(m => m.by !== 'foe'); if (was > f.walls.length + f.turf.length) S.say('这一列上的墙和他铺在地上的东西都没了');
     for (const i of S.on(R)) blaze(S, i, 1); S.put('jacob', R[0], { x, w, d, due: f.r + 2 + (S.lv(0) ? 1 : 0) }); S.say(d ? `光柱留在场上，每一轮往${d < 0 ? '左' : '右'}挪一列` : '光柱留在原地');
   },
-  tip: S => [`让光柱从天上落下来，照住${S.lv(0) > 1 ? '两列' : '一列'}。照到的人放不出术式，墙、护盾、好状态和开着的领域全都散掉。光柱留${S.lv(0) ? '四' : '三'}轮，每一轮还会挪一列`, '', '受肉的人挨这道光多疼50%']
+  tip: S => [`让光柱从天上落下来，照住${S.lv(0) > 1 ? '两列' : '一列'}。照到的人放不出术式，墙、护盾、好状态和开着的领域全都散掉。光柱留${S.lv(0) ? '四' : '三'}轮，每一轮还会挪一列`, '', '受肉的人受到的伤害增加50%']
 };
 OPS.展翅 = {
   x: { k: 'rise', t: 8, cd: 0 }, ap: S => S.lv(2) > 2 && !opTimes(S.f, '展翅') ? 0 : 1, again: 1, hush: 1, pick: S => S.p.length ? null : { t: 'cell', L: battleTiles.filter(c => !S.busy(c)), say: '点一格空地，飞过去' }, tries: S => { const c = battleTiles.find(c => !S.busy(c)); return c === undefined ? [] : [[c]]; },
-  run(S) { const c = S.p[0], from = S.me; S.beat('opwing', { P: [from, c], ms: 760, land: .72, c: HOLY }); S.go(c); S.set('wing', S.f.r); S.say('你落在了新的地方，这一轮你的光都重20%'); if (S.lv(2)) S.turf('light', nearOf(c, 1), .3, 3); },
-  tip: () => ['展开翅膀，飞到场上任何一格空地，墙和地上的东西都拦不住你。飞过以后，这一轮你的光都重20%', '', '']
+  run(S) { const c = S.p[0], from = S.me; S.beat('opwing', { P: [from, c], ms: 760, land: .72, c: HOLY }); S.go(c); S.set('wing', S.f.r); S.say('你落在了新的地方，这一轮你的光伤害都增加20%'); if (S.lv(2)) S.turf('light', nearOf(c, 1), .3, 3); },
+  tip: () => ['展开翅膀，飞到场上任何一格空地，墙和地上的东西都拦不住你。飞过以后，这一轮你的光伤害都增加20%', '', '']
 };
 OPBELL.ladder = (K, f, rec) => {
   const t = beamOf(f); if (t) opTick(K, f, rec, 'ladder', { op: '邪去侮之梯', n: '光柱', d: t.d ? '光柱往旁边挪了一列' : '光柱还照着原来的地方', t: 12 }, S => { const x = beamNext(t), R = beamCols(x, t.w); S.beat('opshaft', { P: [R[0]], R, w: t.w, o: 'tick', ms: 760, land: .46, c: HOLY }); S.swap(t, { x, c: R[0] }); for (const i of S.on(R)) blaze(S, i, S.lv(0) > 2 ? .56 : .35); });
@@ -140,8 +140,8 @@ OPWORTH.ladder = (K, f) => .1 * (f.op?.wiped || 0);
 
 /* ---------- 换脑 ---------- */
 LINES.brain = [
-  ['换用', ['同一轮里每多用一种术式，出手就重20%，原来是12%。', '一轮里用到第三种术式的时候，回1点行动点。', '从前那具身体的招少花1点行动点。']],
-  ['看穿', ['千年的眼力让他的下一招轻60%，原来是40%。', '每看穿一层，他挨你的术式多疼15%，原来是10%。', '开打的时候，每个对手都已经被你看穿了一层。']],
+  ['换用', ['同一轮里每多用一种术式，伤害就增加20%，原来是12%。', '一轮里用到第三种术式的时候，回1点行动点。', '从前那具身体的招少花1点行动点。']],
+  ['看穿', ['千年的眼力让他的下一招伤害减少60%，原来是40%。', '每看穿一层，他受到的术式伤害增加15%，原来是10%。', '开打的时候，每个对手都已经被你看穿了一层。']],
   ['换身', ['对手的血不到35%就能换脑，原来是25%。', '在场上换进新身体以后，血回40%，行动点回2点。', '从前那几具身体的招，每一场都能再用一遍。']]
 ];
 const BRN = '#D88CFF', bareOf = u => u.bare || 0, handsOf = f => f.op?.hands?.r === f.r ? f.op.hands.L : [];
@@ -164,8 +164,8 @@ OPS.前一具身体的术式 = {
 };
 OPS.千年的眼力 = {
   x: { k: 'art', t: 8, cd: 0, rise: 0 }, ap: () => 1, again: 1, pick: S => S.p.length ? null : foePick(S, 9, '点一个人，把他看穿'), tries: S => S.up.filter(i => S.seen(i) && bareOf(S.f.foes[i]) < 3).map(i => [S.cell(i)]),
-  run(S) { const i = S.who(S.p[0]), u = S.f.foes[i]; S.beat('insight', { to: i, R: [S.p[0]], ms: 1050, land: .6, c: BRN }); u.bare = Math.min(3, bareOf(u) + 1); S.sums[i] ||= { i, v: 0 }; S.weak(i, S.lv(1) ? .4 : .6, '被你看穿了，'); S.say(`你把${u.nm}看穿了${two(u.bare)}层，他挨你的术式多疼${u.bare * (S.lv(1) > 1 ? 15 : 10)}%`); },
-  tip: S => ['活了一千年，什么样的术式都见过。看穿一个人以后，他的下一招会变轻，往后挨你的术式也更疼，最多看穿三层', '', S.up.filter(i => bareOf(S.f.foes[i])).map(i => `${S.f.foes[i].nm}被你看穿了${two(bareOf(S.f.foes[i]))}层`).join('，')]
+  run(S) { const i = S.who(S.p[0]), u = S.f.foes[i]; S.beat('insight', { to: i, R: [S.p[0]], ms: 1050, land: .6, c: BRN }); u.bare = Math.min(3, bareOf(u) + 1); S.sums[i] ||= { i, v: 0 }; S.weak(i, S.lv(1) ? .4 : .6, '被你看穿了，'); S.say(`你把${u.nm}看穿了${two(u.bare)}层，他受到的术式伤害增加${u.bare * (S.lv(1) > 1 ? 15 : 10)}%`); },
+  tip: S => ['活了一千年，什么样的术式都见过。看穿一个人以后，他的下一招伤害会减少，往后受到的术式伤害也会增加，最多看穿三层', '', S.up.filter(i => bareOf(S.f.foes[i])).map(i => `${S.f.foes[i].nm}被你看穿了${two(bareOf(S.f.foes[i]))}层`).join('，')]
 };
 const bodyBar = S => S.lv(2) ? .35 : .25, bodyNear = S => S.near(S.me, 1).filter(i => wearOk(S.K.c, S.f.foes[i].id)), bodyPick = S => bodyNear(S).filter(i => S.f.foes[i].hp <= S.f.foes[i].hpM * bodyBar(S));
 OPS.换脑 = {
@@ -183,10 +183,10 @@ OPWORTH.brain = (K, f) => .05 * sum(foesUp(f).map(i => bareOf(f.foes[i]))) + (f.
 /* ---------- 说明和小牌子 ---------- */
 Object.assign(PLAY3, {
   amber: '把如意棍插在棋盘上，雷就在你和棍子之间来回走，走位的时候把对手夹在中间。打中人会留下电荷，攒满五层，雷自己就劈下来。', ladder: '挑一列，让光从天上照下来，站在光里的人放不出术式，光每一轮还会挪一列。他最厉害的那一招，你能点名抹掉。',
-  brain: '身上一开始就有三种以上的术式，同一轮里换着用会越打越重。打赢了有术式的人，可以换进他的身体，把他的术式拿过来。'
+  brain: '身上一开始就有三种以上的术式，同一轮里换着用，伤害会越打越高。打赢了有术式的人，可以换进他的身体，把他的术式拿过来。'
 });
 Object.assign(OPCHIP, {
-  amber: f => [[staffOf(f) ? '棍子插在场上' : '棍子在手里', AMB], f.amber > 0 && [f.burn ? '术式熔断，雷先退掉了' : `幻兽${two(f.beast || 1)}重，出手重${15 * (f.beast || 1)}%，闪开${Math.min(50, 10 * (f.beast || 1))}%`, '#FFD35C']],
-  ladder: (f, L) => [[`还能抹掉${two((L[1] > 1 ? 3 : 2) - (f.op?.wiped || 0)) || '零'}招`, HOLY], beamOf(f) && [`光柱还留${two(Math.max(1, beamOf(f).due - f.r + 1))}轮`, '#FFF6D8'], f.op?.wing === f.r && ['这一轮光重20%', '#FFF6D8']],
-  brain: (f, L) => [[handsOf(f).length ? `这一轮用了${two(handsOf(f).length)}种术式，再换一种重${(L[0] ? 20 : 12) * handsOf(f).length}%` : '这一轮还没有用过术式', BRN]]
+  amber: f => [[staffOf(f) ? '棍子插在场上' : '棍子在手里', AMB], f.amber > 0 && [f.burn ? '术式熔断，雷先退掉了' : `幻兽${two(f.beast || 1)}重，伤害增加${15 * (f.beast || 1)}%，闪开${Math.min(50, 10 * (f.beast || 1))}%`, '#FFD35C']],
+  ladder: (f, L) => [[`还能抹掉${two((L[1] > 1 ? 3 : 2) - (f.op?.wiped || 0)) || '零'}招`, HOLY], beamOf(f) && [`光柱还留${two(Math.max(1, beamOf(f).due - f.r + 1))}轮`, '#FFF6D8'], f.op?.wing === f.r && ['这一轮光的伤害增加20%', '#FFF6D8']],
+  brain: (f, L) => [[handsOf(f).length ? `这一轮用了${two(handsOf(f).length)}种术式，再换一种伤害增加${(L[0] ? 20 : 12) * handsOf(f).length}%` : '这一轮还没有用过术式', BRN]]
 });

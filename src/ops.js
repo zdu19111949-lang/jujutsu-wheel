@@ -94,7 +94,7 @@ function opS(K, f, o, log) {
     go(c, say) { moveTo(f, f, c, say || '', x); if (!say) x.pop(); opFoot(K, f, x); },
     // 让他少出一招。同一个人隔一轮才能再来一次，不然谁都不用打了
     stun(i, t) { const u = f.foes[i]; if (!(u.hp > 0) || (u.stunAt ?? -9) > f.r - 2) return false; u.stunAt = f.r; let k = -1; f.q.forEach((s, j) => { if (j && s.startsWith('f' + i)) k = j; }); if (k > 0) f.q.splice(k, 1); else u.numb = Math.max(1, u.numb || 0); S.say(`${u.nm}${t}，少出一招`); pop.push(['e-f' + i, '少一招']); return true; },
-    pin(i) { return pinDown(f, f.foes[i], x, 2); }, weak(i, m, t) { const u = f.foes[i]; u.weak = Math.min(u.weak ?? 1, m); S.say(`${u.nm}${t || ''}下一招轻${breakOf(1 - m)}`); },
+    pin(i) { return pinDown(f, f.foes[i], x, 2); }, weak(i, m, t) { const u = f.foes[i]; u.weak = Math.min(u.weak ?? 1, m); S.say(`${u.nm}${t || ''}下一招伤害减少${breakOf(1 - m)}`); },
     sick(i, id, t) { const u = f.foes[i], n = u.hp > 0 && setBuff(f, u, id, K.dot); if (n) { S.say(`${u.nm}${n}`); pop.push(['e-f' + i, AIL[id].n]); } }, boon(id) { const n = setBuff(f, f, id, K.dot); if (n) { S.say(`你进入${n}`); pop.push(['e-me', AIL[id].n]); } },
     turf(k, L, m = .3, r, n) { layTurf(f, 'me', k, L, K.sp * m, x, n, r); }, heal(m, t) { const h = Math.min(f.hpM - f.hp, Math.round(f.hpM * m)); if (h > 0) { f.hp += h; S.say(`${t || ''}回了${h}血`); } return h; },
     ap(n, t) { f.ap = Math.min(Math.max(9, f.apMax || 6), apLeft(f) + n); S.say(`${t || ''}回了${n}点行动点`); pop.push(['e-me', `行动点+${n}`]); },
@@ -106,7 +106,7 @@ function opS(K, f, o, log) {
 function opAct(K, f, o, log, e) {
   const S = opS(K, f, o, log), O = OPS[o.op], up = foesUp(f).length; O.run(S); S.shut();
   const H = Object.values(S.sums), L = H.filter(h => !h.stop).map(h => h.i); if (L.length) { f.rise = 1; f.fguard = 1; }
-  for (const h of H) { const u = f.foes[h.i], w = ringOf(u); if (!w || !h.v || u.hp <= 0) continue; const a = myAffinity(K, f, o), k = wheelKind(u, o, a); learnt(w, k ? 'k:' + k : 'op' + o.op, k || o.n0 || o.n); S.x.push(k ? `法阵转了一格，${k}往后都没那么疼了` : '法阵转了一格，这一招再用就没那么疼了'); wheelMend(u, h.v, S.x); }
+  for (const h of H) { const u = f.foes[h.i], w = ringOf(u); if (!w || !h.v || u.hp <= 0) continue; const a = myAffinity(K, f, o), k = wheelKind(u, o, a); learnt(w, k ? 'k:' + k : 'op' + o.op, k || o.n0 || o.n); S.x.push(k ? `法阵转了一格，${k}往后伤害都会减少` : '法阵转了一格，这一招再用伤害就会减少'); wheelMend(u, h.v, S.x); }
   if (o.base && L.length) myBuff(K, f, o, L.filter(i => f.foes[i].hp > 0), S.x, l => S.pop.push(l)); O.after?.(S, L);
   f.opn = { ...f.opn, [o.op]: (f.opn?.r === f.r ? f.opn[o.op] || 0 : 0) + 1, r: f.r, all: { ...f.opn?.all, [o.op]: (f.opn?.all?.[o.op] || 0) + 1 } };
   retarget(f); if (log) log.push({ ...e, n: S.name || e.n, d: S.tell || e.d, t: S.tier || e.t, op: 1, beats: S.beats, hits: H, x: S.x, pop: S.pop, swath: undefined, fell: up - foesUp(f).length, s: mark(f) }); return S;
@@ -174,8 +174,8 @@ const PLAY3 = {
   infinity: '把苍放在格子上拖人，用赫把人弹飞，赫打进还留着的苍里就合成茈。', shrine: '手指在棋盘上划一道就是一记解，划过的地方留着刀口，刀口连成一片以后放开，火顺着刀口烧。', blood: '放血凝成血珠，带在身上能让穿血拐着弯打得更远，摆在地上能用超新星一颗接一颗炸。',
   speech: '先挑说给谁听，再把话说出口。话说得越狠，嗓子坏得越快，坏到头就哑。', straw: '把钉子敲在人身上和地上，攒够了一起炸。打掉他一大截血会掉下一块，捡起来就能隔着多远放共鸣。', soul: '碰到人以后一处一处地捏，捏坏几处灵魂就散架。自己的身体也能改，还能吐出改造人。',
   boogie: '点两样东西让它们换位置，自己、对手、队友和墙都行，还能等他出手的时候把别人换到他的招底下。', build: '左轮打空以后凭空再造一发，液态金属能当刺、当墙、当铠甲，领域练成以后还能推出一颗真球。', ice: '寒气把地面冻成冰，冰上的人一推就滑出去，冰柱砸在冰上，连着的冰整片碎开。',
-  crow: '把乌鸦放到场上盯人，被盯的人挨打更疼。给一只乌鸦画一条线，它就带着全部咒力撞过去。', puppetry: '开炮以前先定灌进去几年的咒力，灌得越多打得越宽，用掉就没有了。机体打坏了能换一台。', gamble: '打中人攒保留珠，花珠子转三个数字，中了大奖以后几轮之内咒力用不完，伤口自己长好。',
-  mass: '出拳和踢凰轮以前先加几层质量，加得越多越重。血快见底的时候能在脚下张开黑洞。', blast: '先定蓄多少咒力再开炮，蓄得越满打得越宽。追踪弹照着你画的路拐弯。', copy: '对手用过的招会变成刀插在地上，走过去拔出来就能原样还给他。',
+  crow: '把乌鸦放到场上盯人，被盯的人受到的伤害会增加。给一只乌鸦画一条线，它就带着全部咒力撞过去。', puppetry: '开炮以前先定灌进去几年的咒力，灌得越多打得越宽，用掉就没有了。机体打坏了能换一台。', gamble: '打中人攒保留珠，花珠子转三个数字，中了大奖以后几轮之内咒力用不完，伤口自己长好。',
+  mass: '出拳和踢凰轮以前先加几层质量，加得越多伤害越高。血快见底的时候能在脚下张开黑洞。', blast: '先定蓄多少咒力再开炮，蓄得越满打得越宽。追踪弹照着你画的路拐弯。', copy: '对手用过的招会变成刀插在地上，走过去拔出来就能原样还给他。',
   court: '开庭审人，从三样证据里挑一样能戳穿他的，判了死刑就能拿到处刑人之剑。', ratio: '砍之前身上会出现一把尺子，量到七比三的那一下点住，砍在弱点上什么都挡不住。'
 };
 const lineTold = (c, a) => (c?.lines3?.[a] || []).map((v, i) => v ? LINES[a]?.[i][0] + CN[v] : '').filter(Boolean).join('、');
@@ -188,13 +188,13 @@ function lineStep(c) {
 /* ---------- 手里有多少 ---------- */
 // 战斗里行动点底下那一排小牌子：血珠几颗、嗓子坏到几分、存着几年咒力
 const OPCHIP = {
-  infinity: f => [[f.burn ? '熔断中' : wallUp(f) ? '不可侵开着' : '不可侵没开', '#9FC9FF'], ...(f.things || []).filter(t => t.k === 'blue').map(t => [`苍还留${two(Math.max(1, t.due - f.r + 1))}轮`, '#83BDFF']), f.op?.calm && [`攒了${two(f.op.calm)}层，茈重${breakOf(.25 * f.op.calm)}`, '#D3ACFF'], f.blue && !f.burn && ['拳头裹着苍', '#99CFFF']],
+  infinity: f => [[f.burn ? '熔断中' : wallUp(f) ? '不可侵开着' : '不可侵没开', '#9FC9FF'], ...(f.things || []).filter(t => t.k === 'blue').map(t => [`苍还留${two(Math.max(1, t.due - f.r + 1))}轮`, '#83BDFF']), f.op?.calm && [`攒了${two(f.op.calm)}层，茈的伤害增加${breakOf(.25 * f.op.calm)}`, '#D3ACFF'], f.blue && !f.burn && ['拳头裹着苍', '#99CFFF']],
   shrine: f => { const n = (f.things || []).filter(t => t.k === 'cut').length; return [[n ? `刀口${n}格` : '地上没有刀口', '#FF9A92'], f.op?.chant && [`咒词念了${two(f.op.chant)}轮`, '#FFD0A0']]; },
   blood: f => [[`身上血珠${f.op?.bead || 0}颗`, '#FF8D98'], beadsOn(f).length && [`地上${beadsOn(f).length}颗`, '#FF8D98']], speech: f => [f.op?.hush >= f.r ? ['嗓子哑了', '#FF6F6F'] : [`嗓子坏了${f.op?.throat || 0}分，十分就哑`, (f.op?.throat || 0) > 6 ? '#FF9A92' : '#FFB3CF']],
   straw: f => [[`人身上钉子${sum(f.foes.map(u => u.hp > 0 ? nailsOn(u) : 0))}根`, '#FFD98A'], pegs(f).length && [`地上${pegs(f).length}根`, '#FFD98A'], ...f.foes.filter(u => u.hp > 0 && u.held).map(u => [`手里有${u.nm}的一块`, '#FF9A7A'])], soul: f => [[`改造人${f.op?.men || 0}个`, '#9FE0D0'], f.hull?.v && [`硬壳还能挡${f.hull.v}血`, '#9FE0D0']],
   boogie: f => [f.op?.feint ? ['他的下一招会打空', '#B9A6FF'] : f.op?.waits ? [`等着跟${f.foes[f.op.waitFor]?.nm}换位置`, '#B9A6FF'] : ['还没有准备', '#8d8797']], build: (f, L) => [[(f.op?.shot || 0) >= (L[0] ? 4 : 6) ? '下一发凭空造出来' : `再打${two((L[0] ? 4 : 6) - (f.op?.shot || 0))}发就有那一发`, '#FFD98A'], [`液态金属${f.op?.metal ?? metalMax(L)}格`, '#C6CEDA'], f.hull?.v && [`铠甲还能挡${f.hull.v}血`, '#C6CEDA']],
   ice: f => [[`地上结冰${iceCells(f).length}格`, '#8FE0FF'], ...f.foes.filter(u => u.hp > 0 && u.cold && !frozen(f, u)).map(u => [`${u.nm}冻了${two(u.cold)}层`, '#8FE0FF'])], crow: f => [[`身边乌鸦${f.op?.bird || 0}只`, '#A9B4FF'], [`场上${(f.things || []).filter(t => t.k === 'crow').length}只`, '#A9B4FF']], puppetry: f => [[`存着${f.op?.year || 0}年咒力`, '#FFB45C'], [`备用机体${f.op?.spare || 0}台`, '#FFB45C']],
   gamble: f => [f.jack > 0 ? [`大奖还剩${two(f.jack)}轮`, '#FFD85C'] : [`保留珠${f.op?.ball || 0}颗`, '#FFD85C'], f.op?.near && !(f.jack > 0) && ['听牌了', '#FF9A7A']], mass: f => (f.things || []).filter(t => t.k === 'hole').map(t => [`黑洞还开${two(Math.max(1, t.due - f.r + 1))}轮`, '#C9A0FF']), copy: f => [[blades(f).length ? `手里有${blades(f).join('、')}` : '手里没有刀', '#F7A6CF'], (f.things || []).some(t => t.k === 'rika') && ['里香在你身后', '#E8D8FF']],
-  court: f => [[`罪证${f.op?.proof || 0}份`, '#E8C46E'], f.op?.exec >= f.r && [`处刑人之剑还能用${two(f.op.exec - f.r + 1)}轮`, '#FFFBE8']], ratio: (f, L) => [[roundsOf(f) >= (L[2] ? 3 : 5) ? '加班中，出手更重' : `第${CN[L[2] ? 3 : 5]}轮开始加班`, '#F0C24B'], f.op?.hot > 1 && [`连着停准${two(f.op.hot)}次`, '#FFD98A']]
+  court: f => [[`罪证${f.op?.proof || 0}份`, '#E8C46E'], f.op?.exec >= f.r && [`处刑人之剑还能用${two(f.op.exec - f.r + 1)}轮`, '#FFFBE8']], ratio: (f, L) => [[roundsOf(f) >= (L[2] ? 3 : 5) ? '加班中，伤害增加' : `第${CN[L[2] ? 3 : 5]}轮开始加班`, '#F0C24B'], f.op?.hot > 1 && [`连着停准${two(f.op.hot)}次`, '#FFD98A']]
 };
 const opChips = (c, f) => noCE(c) ? [] : lineArts(c).flatMap(a => (OPCHIP[a]?.(f, c.lines3?.[a] || [0, 0, 0]) || []).filter(Boolean));

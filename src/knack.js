@@ -14,14 +14,14 @@ const STAGES = {
   mine: [['ctl', b => [0, 1, 2, 3].map(t => Math.max(1, b[0] - 1 + t)), x => `埋${two(x)}个`], ['out', () => [.8, 1, 1.35, 1.8], x => `每个炸出${breakOf(x)}`]],
   wall: [['out', b => [0, 1, 2, 3].map(t => Math.max(1, b[0] - 1 + t)), x => `立${two(x)}格`], ['cap', () => [2, 2, 3, 4], x => `立${two(x)}轮`]],
   snap: [['ctl', () => [1, 2, 3, 4], x => `推后${two(x)}招`]], stall: [['ctl', () => [1, 1, 2, 3], x => `慢${two(x)}招`]], settle: [['eff', () => [.6, .8, 1, 1.4], x => `炸出${breakOf(x)}`]], stretch: [['ctl', () => [1, 1, 2, 3], x => `多管${two(x)}轮`]],
-  echo: [['out', b => scale(b, STEEP), x => `再来${breakOf(x)}`]], bounce: [['ctl', () => [1, 1, 2, 3], x => `弹${two(x)}下`], ['out', b => scale(b, MILD), x => `弹出去有${breakOf(x)}`]], collide: [['out', b => scale(b, STEEP), x => `多掉${breakOf(x)}`]], flee: [['out', () => [1, 2, 3, 4], x => `震退${two(x)}格`]],
+  echo: [['out', b => scale(b, STEEP), x => `再来${breakOf(x)}`]], bounce: [['ctl', () => [1, 1, 2, 3], x => `弹${two(x)}下`], ['out', b => scale(b, MILD), x => `弹出去有${breakOf(x)}`]], collide: [['out', b => scale(b, STEEP), x => `伤害增加${breakOf(x)}`]], flee: [['out', () => [1, 2, 3, 4], x => `震退${two(x)}格`]],
   gather: [['ctl', () => [1, 2, 3, 5], x => `扯得到${two(x)}格`]], float: [['ctl', () => [1, 1, 1, 2], x => `管${two(x)}招`]], blind: [['ctl', () => [1, 1, 2, 3], x => `打空${two(x)}回`]], hull: [['cap', b => scale(b, STEEP), x => `挡${breakOf(x)}`]], riposte: [['fight', b => scale(b, STEEP), x => `还手有一招的${breakOf(x)}`], ['ctl', () => [1, 1, 2, 3], x => `还${two(x)}回`]],
   brew: [['eff', () => [.6, .8, 1, 1.3], x => `存${breakOf(x)}`]], hop: [['fight', () => [1, 1, 2, 3], x => `退${two(x)}格`]], pay: [['eff', b => scale(b, [1.2, 1, .7, .35]), x => `掉${breakOf(x)}血`]], rob: [['ctl', () => [1, 1, 2, 9], x => x > 2 ? '抢光好状态' : `抢${two(x)}个`]], bank: [['cap', () => [2, 3, 4, 5], x => `留${two(x)}点`]],
   coin: [['ctl', () => [.45, .5, .6, .7], x => `赢面${breakOf(x)}`]], mimic: [['ctl', b => scale(b, STEEP), x => `有${breakOf(x)}`]], kill: [['eff', () => [1, 2, 3, 4], x => `回${two(x)}点`]], cdback: [['eff', () => [1, 1, 2, 3], x => `快${two(x)}招`]], detonate: [['out', () => [1, 1, 2, 2], x => `炸到${two(x)}格外`]],
-  dash: [['fight', () => [1, 1.1, 1.2, 1.35], x => x > 1 ? `下一招重${breakOf(x - 1)}` : '']], behind: [['fight', () => [1, 1.1, 1.2, 1.35], x => x > 1 ? `下一招重${breakOf(x - 1)}` : '']], swap: [['ctl', () => [0, 1, 2, 3], x => ['', '隔多远都能换', '换完他下一招轻20%', '换完当场回一点行动点'][x]]], feast: [['cap', () => [0, 1, 2, 3], x => ['', '自己强攻一轮', '自己强攻两轮', '自己强攻三轮'][x]]],
-  after: [['eff', b => scale(b[1], MILD), x => `接招多打${breakOf(x)}`], ['eff', () => [0, 1, 1, 2], x => x ? `接招省${two(x)}点` : '']],
+  dash: [['fight', () => [1, 1.1, 1.2, 1.35], x => x > 1 ? `下一招伤害增加${breakOf(x - 1)}` : '']], behind: [['fight', () => [1, 1.1, 1.2, 1.35], x => x > 1 ? `下一招伤害增加${breakOf(x - 1)}` : '']], swap: [['ctl', () => [0, 1, 2, 3], x => ['', '隔多远都能换', '换完他下一招伤害减少20%', '换完当场回一点行动点'][x]]], feast: [['cap', () => [0, 1, 2, 3], x => ['', '自己强攻一轮', '自己强攻两轮', '自己强攻三轮'][x]]],
+  after: [['eff', b => scale(b[1], MILD), x => `接招伤害增加${breakOf(x)}`], ['eff', () => [0, 1, 1, 2], x => x ? `接招省${two(x)}点` : '']],
 };
-for (const [k, t] of Object.entries({ far: 'out', near: 'fight', first: 'fight', lastap: 'eff', allin: 'cap', low: 'fight', desper: 'body', revenge: 'fight', gang: 'ctl', alone: 'ctl', ill: 'eff', still: 'ctl', run: 'body', edge: 'out', onturf: 'out', alt: 'eff', seven: 'ctl', floaty: 'out', rest: 'cap' })) STAGES[k] = [[t, b => scale(base(b), MILD), x => `${{ far: '每多一格', run: '每走一格', ill: '每有一种', rest: '每憋一轮', allin: '每多1点', desper: '最多' }[k] || ''}多打${breakOf(x)}`]];
+for (const [k, t] of Object.entries({ far: 'out', near: 'fight', first: 'fight', lastap: 'eff', allin: 'cap', low: 'fight', desper: 'body', revenge: 'fight', gang: 'ctl', alone: 'ctl', ill: 'eff', still: 'ctl', run: 'body', edge: 'out', onturf: 'out', alt: 'eff', seven: 'ctl', floaty: 'out', rest: 'cap' })) STAGES[k] = [[t, b => scale(base(b), MILD), x => `${{ far: '每多一格', run: '每走一格', ill: '每有一种', rest: '每憋一轮', allin: '每多1点', desper: '最多' }[k] || ''}伤害增加${breakOf(x)}`]];
 // 眼下这一档是多少。S 是六维，k 是哪样机关，b 是表里写的数，i 是这样机关的第几项
 const atStep = (S, k, b, i = 0) => { const g = STAGES[k]?.[i]; return g ? g[1](b)[stepOf(S?.[g[0]])] : b; }, swingV = (S, k, b) => Array.isArray(b) ? [b[0], atStep(S, k, b)] : atStep(S, k, b);
 // 再往上一档变成什么样，只写真有变化的
@@ -33,13 +33,13 @@ function growNews(c, w, a, b) { const x = stepOf(a), y = stepOf(b); if (x >= y |
 // 铺在格子上，只管用对面的人。新铺的盖掉旧的，所以能拿自己的水浇掉他的火。r 是管几轮，当前这一轮算一轮
 const TURF = {
   fire: { n: '火地', s: '火', r: 2, c: '#FF7A2E', d: '走进去和轮末站在上面都掉固定的血' },
-  ice: { n: '冰面', s: '冰', r: 2, c: '#9FE4FF', d: '走上去就滑倒，这一轮走不动，下一招轻30%' },
+  ice: { n: '冰面', s: '冰', r: 2, c: '#9FE4FF', d: '走上去就滑倒，这一轮走不动，下一招伤害减少30%' },
   miasma: { n: '毒雾', s: '毒', r: 3, c: '#A6D94A', d: '轮末还站在里面就掉血中毒' },
   bloom: { n: '花田', s: '花', r: 3, c: '#FF9FC8', d: '轮末还站在上面就被吸血，吸来的补给种花的人' },
-  water: { n: '水洼', s: '水', r: 3, c: '#5CB8E0', d: '站在水里，挨术式多疼20%' },
+  water: { n: '水洼', s: '水', r: 3, c: '#5CB8E0', d: '站在水里，受到的术式伤害增加20%' },
   spike: { n: '尖刺', s: '刺', r: 3, c: '#D8DEE8', d: '每走进一格就掉固定的血，还会流血' },
   rubble: { n: '碎石', s: '石', r: 2, c: '#C9B48C', d: '走进去就得停下，这一轮不能再走' },
-  light: { n: '光圈', s: '光', r: 2, c: '#FFE79A', d: '站在里面，术式招轻35%' },
+  light: { n: '光圈', s: '光', r: 2, c: '#FFE79A', d: '站在里面，术式的伤害减少35%' },
   shade: { n: '影沼', s: '影', r: 3, c: '#A58CFF', d: '踩进去就被钉住一轮，踩过就没了' },
   web: { n: '蛛网', s: '网', r: 3, c: '#E8E4F4', d: '踩进去就被缠在原地一轮，踩过就没了' },
   track: { n: '轨迹', s: '轨', r: 2, c: '#C9B6FF', d: '走进去和轮末站在上面都要挨一次必中' },
@@ -89,40 +89,40 @@ function raiseWall(f, n, name, near, face, x, r = 2) {
 const leftAP = (K, f, o) => K.apAfter ?? apLeft(f) - apInfo(K, f, o).cost, linked = (f, o) => { const q = knackOf(o).after; return !!q && f.combo?.r === f.r && q[0].split(' ').includes(f.combo.n); };
 const illOf = (f, u) => Object.keys(u.bf || {}).filter(id => !AIL[id].good).length + (u.pinUntil >= f.r ? 1 : 0) + (u.searN ? 1 : 0);
 const SWING = {
-  far: [(K, f, o, u, v) => v * Math.min(4, Math.max(0, cellGap(f.cell, u.cell) - 1)), v => `隔得越远越重，每多一格多打${breakOf(v)}`, '离得远', '越远越重'],
-  near: [(K, f, o, u, v) => cellGap(f.cell, u.cell) < 2 ? v : 0, v => `贴着他放多打${breakOf(v)}`, '贴身', '贴身更重'],
-  after: [(K, f, o, u, v) => linked(f, o) || f.linkOn ? v[1] : 0, v => `紧接在「${v[0].split(' ').join('」或「')}」后面放，多打${breakOf(v[1])}`, '接上了', '接招更重'],
-  first: [(K, f, o, u, v) => f.hitR !== f.r ? v : 0, v => `这一轮头一招就放它，多打${breakOf(v)}`, '起手', '起手更重'],
-  lastap: [(K, f, o, u, v) => leftAP(K, f, o) <= 0 ? v : 0, v => `用它花掉这一轮最后的行动点，多打${breakOf(v)}`, '最后一下', '最后一下更重'],
-  allin: [(K, f, o, u, v) => v * Math.max(0, leftAP(K, f, o)), v => `剩下的行动点全搭进去，每多1点多打${breakOf(v)}，放完这一轮就结束`, '全压上', '全压上'],
-  low: [(K, f, o, u, v) => u.hp < u.hpM * .4 ? v : 0, v => `他血剩40%以下，多打${breakOf(v)}`, '残血', '残血更重'],
-  desper: [(K, f, o, u, v) => v * (1 - f.hp / f.hpM), v => `自己血越少打得越重，最多多打${breakOf(v)}`, '背水', '背水'],
-  revenge: [(K, f, o, u, v) => u.hitAt != null && f.r - u.hitAt < 2 ? v : 0, v => `他从上一轮到现在打中过你，多打${breakOf(v)}`, '还手', '还手更重'],
-  gang: [(K, f, o, u, v) => palsUp(f).some(i => cellGap(f.pals[i].cell, u.cell) < 2) ? v : 0, v => `有你的人正贴着他，多打${breakOf(v)}`, '夹击', '夹击更重'],
-  alone: [(K, f, o, u, v) => foesUp(f).every(i => f.foes[i] === u || cellGap(f.foes[i].cell, u.cell) > 2) ? v : 0, v => `他两格之内没有同伴，多打${breakOf(v)}`, '落单', '落单更重'],
-  ill: [(K, f, o, u, v) => v * Math.min(4, illOf(f, u)), v => `他身上每有一种坏状态，多打${breakOf(v)}`, '趁病', '趁病更重'],
-  still: [(K, f, o, u, v) => f.movedRound !== f.r ? v : 0, v => `这一轮还没有挪过地方，多打${breakOf(v)}`, '站稳了', '站稳更重'],
-  run: [(K, f, o, u, v) => v * Math.min(4, (f.movedRound === f.r ? f.stepsUsed || 0 : 0) + (contactMove(o) ? Math.max(0, cellGap(f.cell, u.cell) - 1) : 0)), v => `这一轮走过的每一格都让它多打${breakOf(v)}`, '助跑', '助跑更重'],
-  edge: [(K, f, o, u, v) => cornered(f, u) ? v : 0, v => `他贴着场边或者墙，多打${breakOf(v)}`, '没退路', '靠边更重'],
-  onturf: [(K, f, o, u, v) => turfBy(f, u, 'me')?.k === v[0] ? v[1] : 0, v => `他站在你留下的${TURF[v[0]].n}上，多打${breakOf(v[1])}`, '踩中了', ''],
-  alt: [(K, f, o, u, v) => f.combo?.r === f.r && f.combo.w !== o.way ? v : 0, v => `跟这一轮上一招换着路数来，咒、体、混合不重样，多打${breakOf(v)}`, '换路数', '换路数更重'],
-  seven: [(K, f, o, u, v) => u.hp >= u.hpM * .7 || u.hp <= u.hpM * .3 ? v : 0, v => `他的血在70%以上或者30%以下，正好是分割点，多打${breakOf(v)}`, '分割点', '分割点更重'],
-  floaty: [(K, f, o, u, v) => u.float ? v : 0, v => `他正浮在半空，多打${breakOf(v)}`, '浮空', '浮空更重'],
-  rest: [(K, f, o, u, v) => v * clamp(f.r - (f.stock?.[o.n0 || o.n] || 0) - 1, 0, 3), v => `每憋一轮不用多打${breakOf(v)}，最多憋三轮`, '憋足了', '越憋越重'],
+  far: [(K, f, o, u, v) => v * Math.min(4, Math.max(0, cellGap(f.cell, u.cell) - 1)), v => `隔得越远伤害越高，每多一格增加${breakOf(v)}`, '离得远', '远处增伤'],
+  near: [(K, f, o, u, v) => cellGap(f.cell, u.cell) < 2 ? v : 0, v => `贴着他放伤害增加${breakOf(v)}`, '贴身', '贴身增伤'],
+  after: [(K, f, o, u, v) => linked(f, o) || f.linkOn ? v[1] : 0, v => `紧接在「${v[0].split(' ').join('」或「')}」后面放，伤害增加${breakOf(v[1])}`, '接上了', '接招增伤'],
+  first: [(K, f, o, u, v) => f.hitR !== f.r ? v : 0, v => `这一轮头一招就放它，伤害增加${breakOf(v)}`, '起手', '起手增伤'],
+  lastap: [(K, f, o, u, v) => leftAP(K, f, o) <= 0 ? v : 0, v => `用它花掉这一轮最后的行动点，伤害增加${breakOf(v)}`, '最后一下', '最后一下增伤'],
+  allin: [(K, f, o, u, v) => v * Math.max(0, leftAP(K, f, o)), v => `剩下的行动点全搭进去，每多1点伤害增加${breakOf(v)}，放完这一轮就结束`, '全压上', '全压上'],
+  low: [(K, f, o, u, v) => u.hp < u.hpM * .4 ? v : 0, v => `他血剩40%以下，伤害增加${breakOf(v)}`, '残血', '残血增伤'],
+  desper: [(K, f, o, u, v) => v * (1 - f.hp / f.hpM), v => `自己血越少伤害越高，最多增加${breakOf(v)}`, '背水', '背水'],
+  revenge: [(K, f, o, u, v) => u.hitAt != null && f.r - u.hitAt < 2 ? v : 0, v => `他从上一轮到现在打中过你，伤害增加${breakOf(v)}`, '还手', '还手增伤'],
+  gang: [(K, f, o, u, v) => palsUp(f).some(i => cellGap(f.pals[i].cell, u.cell) < 2) ? v : 0, v => `有你的人正贴着他，伤害增加${breakOf(v)}`, '夹击', '夹击增伤'],
+  alone: [(K, f, o, u, v) => foesUp(f).every(i => f.foes[i] === u || cellGap(f.foes[i].cell, u.cell) > 2) ? v : 0, v => `他两格之内没有同伴，伤害增加${breakOf(v)}`, '落单', '落单增伤'],
+  ill: [(K, f, o, u, v) => v * Math.min(4, illOf(f, u)), v => `他身上每有一种坏状态，伤害增加${breakOf(v)}`, '趁病', '趁病增伤'],
+  still: [(K, f, o, u, v) => f.movedRound !== f.r ? v : 0, v => `这一轮还没有挪过地方，伤害增加${breakOf(v)}`, '站稳了', '站稳增伤'],
+  run: [(K, f, o, u, v) => v * Math.min(4, (f.movedRound === f.r ? f.stepsUsed || 0 : 0) + (contactMove(o) ? Math.max(0, cellGap(f.cell, u.cell) - 1) : 0)), v => `这一轮走过的每一格都让它伤害增加${breakOf(v)}`, '助跑', '助跑增伤'],
+  edge: [(K, f, o, u, v) => cornered(f, u) ? v : 0, v => `他贴着场边或者墙，伤害增加${breakOf(v)}`, '没退路', '靠边增伤'],
+  onturf: [(K, f, o, u, v) => turfBy(f, u, 'me')?.k === v[0] ? v[1] : 0, v => `他站在你留下的${TURF[v[0]].n}上，伤害增加${breakOf(v[1])}`, '踩中了', ''],
+  alt: [(K, f, o, u, v) => f.combo?.r === f.r && f.combo.w !== o.way ? v : 0, v => `跟这一轮上一招换着路数来，咒、体、混合不重样，伤害增加${breakOf(v)}`, '换路数', '换路数增伤'],
+  seven: [(K, f, o, u, v) => u.hp >= u.hpM * .7 || u.hp <= u.hpM * .3 ? v : 0, v => `他的血在70%以上或者30%以下，正好是分割点，伤害增加${breakOf(v)}`, '分割点', '分割点增伤'],
+  floaty: [(K, f, o, u, v) => u.float ? v : 0, v => `他正浮在半空，伤害增加${breakOf(v)}`, '浮空', '浮空增伤'],
+  rest: [(K, f, o, u, v) => v * clamp(f.r - (f.stock?.[o.n0 || o.n] || 0) - 1, 0, 3), v => `每憋一轮不用，伤害增加${breakOf(v)}，最多憋三轮`, '憋足了', '憋着增伤'],
 };
 // 不看情况的那些：卡片上怎么说，牌角写什么
 const KNACK_SAY = {
-  pay: [(b, G) => `放的时候自己掉${breakOf(G())}血`, '拿血换'], snap: [(b, G) => `打断，他下一招要是得冷却的重招就往后推${two(G())}招，划好的红圈也跟着散，一轮只能断一回`, '打断重招'], stall: [(b, G) => `他要冷却的招全都再慢${two(G())}招`, '拖慢重招'],
+  pay: [(b, G) => `放的时候自己掉${breakOf(G())}血`, '拿血换'], snap: [(b, G) => `打断，他下一招要是得冷却的招就往后推${two(G())}招，划好的红圈也跟着散，一轮只能断一回`, '打断大招'], stall: [(b, G) => `他要冷却的招全都再慢${two(G())}招`, '拖慢大招'],
   rob: [(b, G) => `抢走他身上${G() > 2 ? '全部' : two(G()) + '个'}好状态，没有就偷1点行动点，下一轮用`, '抢好状态'], purge: [() => '抹掉他身上的好状态、他划的红圈和他铺在地上的东西', '抹掉他的布置'], tossbad: [() => '把自己身上的坏状态全甩给他', '坏状态甩给他'],
   settle: [(b, G) => `他身上流血、灼烧、中毒剩下的份当场一起发作，算${breakOf(G())}`, '引爆流血中毒'], stretch: [(b, G) => `他身上的坏状态全部多管${two(G())}轮`, '拖长坏状态'], echo: [(b, G) => `这一轮结束的时候再来一下，有这一次的${breakOf(G())}`, '轮末再来一下'],
-  bounce: [(b, G) => `打完在两格之内的人中间弹${two(G())}下，每下有${breakOf(G(1))}，没有别人就弹回来轻轻再打他`, '弹到别人身上'], collide: [(b, G) => `把他撞在两格之内的同伴、场边或者墙上，多掉${breakOf(G())}`, '撞人撞墙'],
-  hop: [(b, G) => `放完顺势退开${two(G())}格`, '打完就退'], dash: [(b, G) => '放完落在他跟前' + (G() > 1 ? `，下一招重${breakOf(G() - 1)}` : ''), '冲到他跟前'], behind: [(b, G) => '放完落在他身后' + (G() > 1 ? `，下一招重${breakOf(G() - 1)}` : ''), '绕到他身后'], swap: [(b, G) => `跟他换位置${G() ? '' : '，隔两格以内才换得成'}，能把他换到红圈里或者你铺的东西上${G() > 1 ? '，他下一招轻20%' : ''}${G() > 2 ? '，换完当场回一点行动点' : ''}`, '跟他换位置'],
+  bounce: [(b, G) => `打完在两格之内的人中间弹${two(G())}下，每下的伤害是这一招的${breakOf(G(1))}，没有别人就弹回来再打他一下`, '弹到别人身上'], collide: [(b, G) => `把他撞在两格之内的同伴、场边或者墙上，伤害增加${breakOf(G())}`, '撞人撞墙'],
+  hop: [(b, G) => `放完顺势退开${two(G())}格`, '打完就退'], dash: [(b, G) => '放完落在他跟前' + (G() > 1 ? `，下一招伤害增加${breakOf(G() - 1)}` : ''), '冲到他跟前'], behind: [(b, G) => '放完落在他身后' + (G() > 1 ? `，下一招伤害增加${breakOf(G() - 1)}` : ''), '绕到他身后'], swap: [(b, G) => `跟他换位置${G() ? '' : '，隔两格以内才换得成'}，能把他换到红圈里或者你铺的东西上${G() > 1 ? '，他下一招伤害减少20%' : ''}${G() > 2 ? '，换完当场回一点行动点' : ''}`, '跟他换位置'],
   flee: [(b, G) => `把他震退${two(G())}格`, '震退'], gather: [(b, G) => `把他${two(G())}格之内的同伴都扯到他身边`, '聚到一堆'], float: [(b, G) => `他浮在半空，${G() > 1 ? '两招之内' : '下一招'}用不出近身的，同一个人隔三轮才能再来`, '浮空禁近身'], blind: [(b, G) => `他看不清，${G() > 1 ? `往后${two(G())}回` : '下一回'}隔着两格以上打你会落空，同一个人隔三轮才能再来`, '蒙他的眼'],
-  hull: [(b, G) => `身上多一层护盾，挡得掉你满血时候的${breakOf(G())}，管到下一轮结束`, '护盾'], sting: [() => '打在护盾上的人会中毒', ''], riposte: [(b, G) => `到下一轮结束，打你的人${G(1) > 1 ? `先挨一下，管${two(G(1))}回` : '头一个先挨一下'}，那一下有一招的${breakOf(G())}`, '谁打先挨一下'], brew: [(b, G) => `下一回挨的打有多重，你再下一招就多打它的${breakOf(G())}`, '存下这一下'],
+  hull: [(b, G) => `身上多一层护盾，挡得掉你满血时候的${breakOf(G())}，管到下一轮结束`, '护盾'], sting: [() => '打在护盾上的人会中毒', ''], riposte: [(b, G) => `到下一轮结束，打你的人${G(1) > 1 ? `先挨一下，管${two(G(1))}回` : '头一个先挨一下'}，那一下的伤害是一招的${breakOf(G())}`, '谁打先挨一下'], brew: [(b, G) => `先记住下一回受到的伤害，你再下一招会多打出它的${breakOf(G())}`, '存下这一下'],
   cdback: [(b, G) => `自己别的招冷却都少${two(G())}招`, '别的招更快'], bank: [(b, G) => `这一轮收手的时候，没用完的行动点最多能留${G()}点到下一轮`, '攒行动点'], feast: [(b, G) => `场上的队友马上各多出一招，没有队友就下一轮多1点行动点${G() ? `，自己强攻${two(G())}轮` : ''}`, '队友再出一招'], kill: [(b, G) => `用它打倒人，当场回${G()}点行动点`, ''],
   turf: [(b, G) => `在地上留下${b[2] || TURF[b[0]].n}，铺${SIZE[G()]}，留${two(G(1))}轮，${TURF[b[0]].d}`, '留下痕迹'], mine: [(b, G) => `在他往你这边来的路上埋${two(G())}个${b[1]}，踩上去就炸`, '埋雷'],
-  detonate: [(b, G) => `埋下去的东西全部引爆，${two(G())}格之内的人都挨炸`, '引爆埋的东西'], wall: [(b, G) => `立起${two(G())}格${b[1]}，立${two(G(1))}轮，谁都走不过去，躲在后面挨远处的打只有一半`, '立墙'],
-  coin: [(b, G) => `赌一把，${breakOf(G())}的机会翻倍，不然只剩一半`, '赌翻倍'], mimic: [(b, G) => `他上一次打你有多重，这一招至少有它的${breakOf(G())}`, '照搬他上一招'],
+  detonate: [(b, G) => `埋下去的东西全部引爆，${two(G())}格之内的人都挨炸`, '引爆埋的东西'], wall: [(b, G) => `立起${two(G())}格${b[1]}，立${two(G(1))}轮，谁都走不过去，躲在后面受到远处的伤害减少50%`, '立墙'],
+  coin: [(b, G) => `赌一把，${breakOf(G())}的机会伤害翻倍，不然伤害减少50%`, '赌翻倍'], mimic: [(b, G) => `这一招的伤害，至少有他上一次打你的${breakOf(G())}`, '照搬他上一招'],
 };
 // 埋在地上的一炸有多重，铺在地上的一下有多重
 const mineV = (K, f, q) => K.sp * .55 * atStep(f.st, 'mine', q || [1], 1), turfV = K => K.sp * .3, coinMean = f => { const p = atStep(f.st, 'coin', 1); return 2 * p + .5 * (1 - p); };
@@ -132,7 +132,7 @@ function knackHit(K, f, o, u) {
 }
 const knackFlat = (K, f, o, u, v) => { const q = knackOf(o); if (q.mimic) v = Math.max(v, (u.lastHit || 0) * atStep(f.st, 'mimic', q.mimic)); return v + (f.brew?.v || 0); };
 // 赌的那一下：预告里写的是平均数，真打出去才掷
-function knackToss(K, f, o, H, x, e) { if (!knackOf(o).coin || !K.dice || !H.some(h => h.v)) return; const up = K.dice() < atStep(f.st, 'coin', 1), m = coinMean(f); for (const h of H) h.v = Math.max(1, Math.round(h.v / m * (up ? 2 : .5))); x.push(up ? '赌赢了，这一下翻了倍' : '赌输了，这一下只剩一半'); if (e) (e.pop ||= []).push(['e-me', up ? '翻倍' : '减半']); }
+function knackToss(K, f, o, H, x, e) { if (!knackOf(o).coin || !K.dice || !H.some(h => h.v)) return; const up = K.dice() < atStep(f.st, 'coin', 1), m = coinMean(f); for (const h of H) h.v = Math.max(1, Math.round(h.v / m * (up ? 2 : .5))); x.push(up ? '赌赢了，这一下伤害翻倍' : '赌输了，这一下伤害减少50%'); if (e) (e.pop ||= []).push(['e-me', up ? '翻倍' : '减半']); }
 
 /* ---------- 打断、换位、聚拢这些动作 ---------- */
 const nextOf = (K, f, i) => { const o = enemyDecision(K, f, i)?.o; return o?.base && o.cd && !o.dom ? o : null; };
@@ -158,7 +158,7 @@ function knackDone(K, f, o, H, x, e) {
   if (q.pay) { const d = Math.min(f.hp - 1, Math.round(f.hpM * G('pay'))); if (d > 0) { f.hp -= d; x.push(`你自己也掉了${d}血`); } }
   if (u) {
     if (q.snap) for (const h of up) snapMove(K, f, h.i, x, pop, G('snap'));
-    if (q.stall) for (const h of up) { const w = f.foes[h.i], S = K.foes[h.i].his.filter(m => m.cd && !m.dom); if (S.length && w.stallAt !== f.r) { w.stallAt = f.r; w.cd = { ...w.cd }; for (const m of S) w.cd[m.id] = (w.cd[m.id] || 0) + G('stall'); x.push(`${w.nm}的重招全慢了${two(G('stall'))}招`); } }
+    if (q.stall) for (const h of up) { const w = f.foes[h.i], S = K.foes[h.i].his.filter(m => m.cd && !m.dom); if (S.length && w.stallAt !== f.r) { w.stallAt = f.r; w.cd = { ...w.cd }; for (const m of S) w.cd[m.id] = (w.cd[m.id] || 0) + G('stall'); x.push(`${w.nm}要冷却的招全慢了${two(G('stall'))}招`); } }
     if (q.settle) for (const h of up) { const w = f.foes[h.i], v = sum(hurts.map(id => bf(w, id) ? (w.bf[id].v || 0) * w.bf[id].k * w.bf[id].n : 0)) + (w.searN || 0) * (w.searV || 0); if (v) { w.bf = { ...w.bf }; hurts.forEach(id => delete w.bf[id]); w.searN = 0; x.push(`${w.nm}身上的伤一起发作，又掉了${add(h, v * G('settle'))}血`); } }
     if (q.stretch) for (const h of up) { const w = f.foes[h.i], B = badOf(w); if (B.length) { for (const id of B) w.bf[id] = { ...w.bf[id], n: Math.min(6, w.bf[id].n + G('stretch')) }; x.push(`${w.nm}身上的${listOf(B.map(id => AIL[id].n))}多管${two(G('stretch'))}轮`); } }
     if (q.rob) { const L = Object.keys(u.bf || {}).filter(id => AIL[id].good).slice(0, G('rob')); for (const id of L) { (f.bf ||= {})[id] = { ...u.bf[id], n: AIL[id].r }; delete u.bf[id]; } if (L.length) x.push(`把${u.nm}身上的${listOf(L.map(id => AIL[id].n))}抢了过来`); else if (f.robR !== f.r) { f.robR = f.r; lessAP(f, -1); x.push('偷来1点行动点，下一轮用'); } }
@@ -171,8 +171,8 @@ function knackDone(K, f, o, H, x, e) {
     if (q.collide && u.hp > 0) { const w = foesUp(f).map(i => f.foes[i]).filter(w => w !== u && cellGap(w.cell, u.cell) <= 2).sort((a, b) => cellGap(a.cell, u.cell) - cellGap(b.cell, u.cell))[0]; if (w) x.push(`${u.nm}撞在${w.nm}身上，掉了${add(main, main.v * G('collide'))}血，${w.nm}掉了${hurtFoe(w, Math.max(1, Math.round(main.v * G('collide'))))}血`); else if (cornered(f, u)) x.push(`${u.nm}撞在硬处，又掉了${add(main, main.v * G('collide'))}血`); }
     if (q.float && u.hp > 0 && !(u.floatAt > f.r - 3)) { u.float = G('float'); u.floatAt = f.r; pop?.push(['e-f' + main.i, '浮空']); x.push(`${u.nm}浮在半空，${u.float > 1 ? '往后两招都' : '下一招'}用不出近身的`); }
     if (q.blind) for (const h of up) { const w = f.foes[h.i]; if (!(w.blindAt > f.r - 3)) { w.blind = f.r + 1; w.blindN = G('blind'); w.blindAt = f.r; pop?.push(['e-f' + h.i, '蒙眼']); x.push(`${w.nm}看不清了，${w.blindN > 1 ? `往后${two(w.blindN)}回` : '下一回'}离远了打不中你`); } }
-    if (q.swap && u.hp > 0) { const n = G('swap'); if (!n && cellGap(f.cell, u.cell) > 2) x.push('隔得太远，没有换成'); else { swapCell(f, u, x); if (n > 1) { u.weak = Math.min(u.weak ?? 1, .8); x.push(`${u.nm}被换得晕头转向，下一招轻20%`); } if (n > 2) { f.ap = Math.min(f.apMax || 6, apLeft(f) + 1); x.push('当场回了1点行动点'); } } }
-    for (const k of ['dash', 'behind']) if (q[k] && f.hp > 0) { const was = f.cell; k === 'dash' ? rushTo(f, u, x) : landBehind(f, u, x); if (f.cell !== was && G(k) > 1) { f.rise = Math.max(f.rise, G(k)); x.push(`借着这股势头，下一招重${breakOf(G(k) - 1)}`); } }
+    if (q.swap && u.hp > 0) { const n = G('swap'); if (!n && cellGap(f.cell, u.cell) > 2) x.push('隔得太远，没有换成'); else { swapCell(f, u, x); if (n > 1) { u.weak = Math.min(u.weak ?? 1, .8); x.push(`${u.nm}被换得晕头转向，下一招伤害减少20%`); } if (n > 2) { f.ap = Math.min(f.apMax || 6, apLeft(f) + 1); x.push('当场回了1点行动点'); } } }
+    for (const k of ['dash', 'behind']) if (q[k] && f.hp > 0) { const was = f.cell; k === 'dash' ? rushTo(f, u, x) : landBehind(f, u, x); if (f.cell !== was && G(k) > 1) { f.rise = Math.max(f.rise, G(k)); x.push(`借着这股势头，下一招伤害增加${breakOf(G(k) - 1)}`); } }
     if (q.kill && L.some(h => f.foes[h.i].hp <= 0)) { f.ap = Math.min(f.apMax || 6, apLeft(f) + G('kill')); x.push(`打倒一个，当场回了${G('kill')}点行动点`); }
   }
   if (q.turf) layTurf(f, 'me', q.turf[0], turfCells(G('turf'), f.cell, aim.cell), turfV(K), x, q.turf[2], G('turf', 1));
@@ -208,7 +208,7 @@ function knackFoe(K, f, u, o, hits, at, x) {
     if (q.settle) { const v = Math.min(f.hp - 1, Math.round(sum(hurts.map(id => bf(f, id) ? (f.bf[id].v || 0) * f.bf[id].k * f.bf[id].n : 0)) * q.settle)); if (v > 0) { f.bf = { ...f.bf }; hurts.forEach(id => delete f.bf[id]); hurtMe(f, v); x.push(`你身上的伤一起发作，又掉了${v}血`); } }
     if (q.rob) { const id = goodOf(f); if (id) { (u.bf ||= {})[id] = { ...f.bf[id] }; delete f.bf[id]; x.push(`${u.nm}把你身上的${AIL[id].n}抢走了`); } }
     if (q.echo) f.echo = [...(f.echo || []), { me: 1, i: f.foes.indexOf(u), v: Math.round((hits.find(h => h.me)?.v || 0) * atStep(S, 'echo', q.echo) * .8), due: f.r, n: o.n }];
-    if (q.blind && !(f.blindAt > f.r - 3)) { f.blind = f.r + 1; f.blindAt = f.r; x.push('你眼前一片黑，下一招隔着两格以上打只剩一半'); }
+    if (q.blind && !(f.blindAt > f.r - 3)) { f.blind = f.r + 1; f.blindAt = f.r; x.push('你眼前一片黑，下一招隔着两格以上打，伤害减少50%'); }
     if (q.tossbad) { const B = badOf(u); if (B.length) { for (const id of B) { (f.bf ||= {})[id] = { ...u.bf[id] }; delete u.bf[id]; } x.push(`${u.nm}把${listOf(B.map(id => AIL[id].n))}全过到了你身上`); } }
   }
   if (q.hop && u.hp > 0) stepOff(f, f, x, u);
@@ -216,7 +216,7 @@ function knackFoe(K, f, u, o, hits, at, x) {
 // 你放出来的也一样会在地上留东西
 function knackPal(K, f, p, o, live, x) { const q = KNACK[o.n]; if (!q || !live.length) return; const u = f.foes[live[0]], S = foeStats(p.jar || p.id) || evenStats(p.lv || 1); if (q.turf) layTurf(f, 'me', q.turf[0], turfCells(atStep(S, 'turf', q.turf), p.cell, u.cell), dotOf(p.lv || 1) * 1.1, x, q.turf[2], atStep(S, 'turf', q.turf, 1)); if (q.blind && !(u.blindAt > f.r - 3)) { u.blind = f.r + 1; u.blindN = 1; u.blindAt = f.r; x.push(`${u.nm}看不清了，下一回离远了打不中你`); } if (q.hop) stepOff(f, u, x, p); }
 // 敌情里怎么写
-const FOE_SAY = { turf: (v, S) => `在脚下留下${v[2] || TURF[v[0]].n}，铺${SIZE[atStep(S, 'turf', v)].replace('你到他', '他到你').replace('从你面前', '从他面前')}，留${two(atStep(S, 'turf', v, 1))}轮，${TURF[v[0]].d}`, blind: () => '蒙住你的眼，你下一招隔着两格以上打只剩一半', tossbad: () => '把他身上的坏状态全过给你', hop: () => '打完退开一格', echo: (v, S) => `这一轮结束再疼一回，有这一次的${breakOf(atStep(S, 'echo', v) * .8)}`, settle: () => '你身上的流血、灼烧、中毒当场一起发作', rob: () => '抢走你身上一个好状态' };
+const FOE_SAY = { turf: (v, S) => `在脚下留下${v[2] || TURF[v[0]].n}，铺${SIZE[atStep(S, 'turf', v)].replace('你到他', '他到你').replace('从你面前', '从他面前')}，留${two(atStep(S, 'turf', v, 1))}轮，${TURF[v[0]].d}`, blind: () => '蒙住你的眼，你下一招隔着两格以上打，伤害减少50%', tossbad: () => '把他身上的坏状态全过给你', hop: () => '打完退开一格', echo: (v, S) => `这一轮结束再挨一回，伤害是这一次的${breakOf(atStep(S, 'echo', v) * .8)}`, settle: () => '你身上的流血、灼烧、中毒当场一起发作', rob: () => '抢走你身上一个好状态' };
 const knackTell = (o, u) => { const q = KNACK[o.n], S = foeStats(u?.jar || u?.id), t = []; for (const k in q || {}) if (FOE_SAY[k]) t.push(FOE_SAY[k](q[k], S)); return t.join('，'); };
 
 /* ---------- 一轮结束 ---------- */
@@ -245,7 +245,7 @@ const knackStep = (S, q) => { for (const k in q) if (STAGES[k]) { const w = STAG
 function knackTag(K, f, o, u) {
   const q = knackOf(o); if (!q) return null; const st = knackStep(f.st, q), on = Object.keys(q).filter(k => SWING[k]).map(k => [k, SWING[k][0](K, f, o, u, swingV(f.st, k, q[k]))]).filter(r => r[1] > .005).sort((a, b) => b[1] - a[1])[0];
   if (on) return { t: `${SWING[on[0]][2]} +${Math.round(on[1] * 100)}%`, on: 1, st }; if (q.snap && snapAble(K, f, f.foes.indexOf(u))) return { t: '现在能打断', on: 1, st };
-  const L = Object.keys(q).map(k => k === 'turf' ? '留' + (q.turf[2] || TURF[q.turf[0]].n) : k === 'onturf' ? `踩${TURF[q.onturf[0]].n}更重` : k === 'wall' ? '立' + q.wall[1] : k === 'mine' ? '埋' + q.mine[1] : k === 'after' ? `接${q.after[0].split(' ')[0]}更重` : SWING[k]?.[3] || KNACK_SAY[k]?.[1]).filter(Boolean); let t = L[0] || ''; if (L[1] && (t + L[1]).length < 7) t += '，' + L[1]; return t ? { t, on: 0, st } : null;
+  const L = Object.keys(q).map(k => k === 'turf' ? '留' + (q.turf[2] || TURF[q.turf[0]].n) : k === 'onturf' ? `踩${TURF[q.onturf[0]].n}增伤` : k === 'wall' ? '立' + q.wall[1] : k === 'mine' ? '埋' + q.mine[1] : k === 'after' ? `接${q.after[0].split(' ')[0]}增伤` : SWING[k]?.[3] || KNACK_SAY[k]?.[1]).filter(Boolean); let t = L[0] || ''; if (L[1] && (t + L[1]).length < 7) t += '，' + L[1]; return t ? { t, on: 0, st } : null;
 }
 const knackWorth = (K, f) => {
   let s = 0; const M = foesUp(f).map(i => f.foes[i]); if (!M.length) return 0;
