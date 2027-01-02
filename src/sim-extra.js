@@ -1,7 +1,7 @@
 // 会换脑的人身上最少三道刻印，另外两道每次随便挑
 const simHands=()=>{const L=['common','strong','clan','special'].flatMap(t=>ARTS[t]).filter(a=>reDone(a.id)&&a.id!=='brain'&&!RESTED.has(a.id)).map(a=>[Math.random(),a.id]).sort((a,b)=>a[0]-b[0]);return L.slice(0,2).map(q=>q[1])};
 // 自己当咒灵的两种打法
-const SIM_CURSE={maou:'第六天魔王',amberK:'无限幻兽琥珀'},simName=k=>SIM_CURSE[k]||artById(k).n;
+const SIM_CURSE={maou:'第六天魔王',amberK:'咒灵的幻兽琥珀'},simName=k=>SIM_CURSE[k]||artById(k).n;
 function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly,lines}){
   // 第六天魔王没有生得术式，用的全是它自己那几招，沙门信玄已经吞下去了。后面写的是算哪一种咒灵
   const beast={maou:['','maou'],amberK:['amber','legend']}[art];if(beast)art=beast[0];

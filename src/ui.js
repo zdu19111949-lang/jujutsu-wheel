@@ -1588,7 +1588,7 @@ function cell(id, text, tier, old) {
 const who = c => !c.kind ? null : !c.branch ? c.kind.n : c.kind.id === 'curse' ? (c.st?.age >= 900 ? '千年' : c.st?.age >= 90 ? '百年' : '') + '咒灵·' + (c.branch.s || c.branch.n) : c.branch.id === 'none' ? '普通人' : c.branch.n;
 // half 是先前就打完了的那些局里才有的
 const traitOf = c => c.heaven ? { zero: '天与咒缚·零咒力', half: '天与咒缚·肉体', force: '天与咒缚·咒力' }[c.heaven.id] : c.trait ? c.trait.n : c.trait === null ? '无' : c.has ? '有' : null;
-const artOf = c => c.art ? (c.art.id === 'amber' && c.kind?.id === 'curse' ? '无限' : '') + c.art.n + (c.arts || []).map(id => '＋' + (artById(id)?.n || '')).join('') : c.lost || c.tier === 'none' ? '无术式' : c.tier ? ART_TIERS[c.tier].n : null;
+const artOf = c => c.art ? c.art.n + (c.arts || []).map(id => '＋' + (artById(id)?.n || '')).join('') : c.lost || c.tier === 'none' ? '无术式' : c.tier ? ART_TIERS[c.tier].n : null;
 
 // 正在做的那具咒骸，和开局抽角色一样一项一项写进面板
 const dollNow = c => S.on && !arena && c.st?.doll || null;
@@ -2963,7 +2963,7 @@ hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 const PATCH_NOTES = [
   { v: '2.5.1', d: '2027.01.02', l: [
     '幻兽琥珀变身以后猛了很多：血当场回50%，出手重75%，有一半的机会闪开对手的招，每一轮多3点行动点，还能多走3步。可是人的身体撑不住，打完这一场就会死，想好了再用🧐',
-    '咒灵会的是无限幻兽琥珀，想开几次就开几次，开一次叠一重，越叠越猛',
+    '咒灵的身体垮了还能再长，幻兽琥珀想开几次就开几次，开一次叠一重，越叠越猛',
     '咒灵操术去掉了虹龙和假想怨灵。咒灵群改成从肚子里放小咒灵出去咬人，放10只、30只、80只还是200只由你挑，放得越多咬得越重、地方越大，放出去的就没有了',
     '第六天魔王不开枪了，也不拿朱印砸人了',
     '有十六种小咒灵和活着的妖刀不再出现，肚子里还收着的会换成同一级的咒灵'

@@ -346,7 +346,7 @@ function myMoves(c) {
       (MOVES[art] || []).forEach(([n, d, p, need], j) => {
         const i = k * 10 + j, id = 'm' + i;
         // 人变一次，这一场打完就会死，所以从来不替玩家用。咒灵想开几次就开几次
-        if (n === '幻兽琥珀') { if (!k) own.add('last'); const all = endless(c), way = amberOut(c); if (f.amber && !all) return; return put(id, all ? '无限幻兽琥珀' : n, all ? '把身体拆成雷，又重新拼了一遍，身上的雷更密了' : d, p, { op: n, ...OPS[n].x, ...(all ? 0 : way === 'grow' ? { once: 1 } : { once: 1, life: 1, fatal: way === 'die' ? 1 : 2 }) }); }
+        if (n === '幻兽琥珀') { if (!k) own.add('last'); const all = endless(c), way = amberOut(c); if (f.amber && !all) return; return put(id, n, all ? '把身体拆成雷，又重新拼了一遍，身上的雷更密了' : d, p, { op: n, ...OPS[n].x, ...(all ? 0 : way === 'grow' ? { once: 1 } : { once: 1, life: 1, fatal: way === 'die' ? 1 : 2 }) }); }
         if (n === '赤鳞跃动') { const up = f.scale || 0; return put(id, up ? '赤鳞跃动·载' : n, up ? '把血全催到了眼睛里，对手的动作一下子慢了下来' : d, 0, { k: 'scale', gear: 1, quick: 8, t: up ? 12 : 10, c: '#FF3B4E', blood: 1, cost: costOf(c, id, .9) }); }
         if (n === '不可侵') return put(id, f.hold ? '解除不可侵' : n, f.hold ? '收起了不可侵' : d, 0, { k: 'ward', hold: 1, quick: 16, t: 12, cost: holdCost(c) });
         if (n === '苍·附拳') return put(id, n, d, 0, { k: 'rise', blue: 1, quick: 512, t: 10, cost: costOf(c, id, 1.1) });

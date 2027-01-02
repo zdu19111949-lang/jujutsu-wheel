@@ -1601,7 +1601,7 @@ const COMBOS = [
   { if: c => c.art?.id === 'blood' && c.trait?.id === 'hybrid', n: '不会失血的赤血操术', p: .4, d: '咒力可以直接变成血液，赤血操术最怕的失血对你不成问题。' },
   { if: c => c.art?.id === 'copy' && c.trait?.id === 'haunt', n: '里香的外部储存', p: .2, d: '缠着你的怨灵能替你存放复制来的术式和咒力，等于乙骨忧太的完整配置。' },
   { if: c => c.art?.id === 'blast' && c.stats.out >= 10, n: '全屏炮击', p: .5, d: '咒力强度高到这个份上，随手一发就是石流龙那种推平街区的炮击。' },
-  { if: c => c.art?.id === 'amber' && c.kind?.id === 'curse', n: '无限幻兽琥珀', p: .6, d: '鹿紫云一辈子只能开一次，因为开完肉体就会垮。你的身体本来就是咒力捏出来的，垮了再长回来就行，想开几次就开几次，开一次叠一重。' },
+  { if: c => c.art?.id === 'amber' && c.kind?.id === 'curse', n: '咒灵的幻兽琥珀', p: .6, d: '鹿紫云一辈子只能开一次，因为开完肉体就会垮。你的身体本来就是咒力捏出来的，垮了再长回来就行，想开几次就开几次，开一次叠一重。' },
   { if: c => c.art?.id === 'shadow', n: '魔虚罗', p: .15, d: '第十种式神从来没有人调伏过。没调伏也叫得出来，只是它站起来先把你拍到场边，调伏了才听你的。' },
   { if: c => c.art?.id === 'shadow' && c.era?.id === 'keicho', n: '御前比武的当事人', d: '禅院家主就是在这一年召出魔虚罗，和带着六眼的五条家主同归于尽，用的正是你的术式。' },
   { if: c => c.art?.id === 'build' && c.skills.some(s => s.id === 'smith'), n: '凭空锻造', p: .15, d: '材料可以自己造，咒具也可以自己打，要省着用的只有咒力。' },
@@ -12023,7 +12023,7 @@ function myMoves(c) {
       (MOVES[art] || []).forEach(([n, d, p, need], j) => {
         const i = k * 10 + j, id = 'm' + i;
         // 人变一次，这一场打完就会死，所以从来不替玩家用。咒灵想开几次就开几次
-        if (n === '幻兽琥珀') { if (!k) own.add('last'); const all = endless(c), way = amberOut(c); if (f.amber && !all) return; return put(id, all ? '无限幻兽琥珀' : n, all ? '把身体拆成雷，又重新拼了一遍，身上的雷更密了' : d, p, { op: n, ...OPS[n].x, ...(all ? 0 : way === 'grow' ? { once: 1 } : { once: 1, life: 1, fatal: way === 'die' ? 1 : 2 }) }); }
+        if (n === '幻兽琥珀') { if (!k) own.add('last'); const all = endless(c), way = amberOut(c); if (f.amber && !all) return; return put(id, n, all ? '把身体拆成雷，又重新拼了一遍，身上的雷更密了' : d, p, { op: n, ...OPS[n].x, ...(all ? 0 : way === 'grow' ? { once: 1 } : { once: 1, life: 1, fatal: way === 'die' ? 1 : 2 }) }); }
         if (n === '赤鳞跃动') { const up = f.scale || 0; return put(id, up ? '赤鳞跃动·载' : n, up ? '把血全催到了眼睛里，对手的动作一下子慢了下来' : d, 0, { k: 'scale', gear: 1, quick: 8, t: up ? 12 : 10, c: '#FF3B4E', blood: 1, cost: costOf(c, id, .9) }); }
         if (n === '不可侵') return put(id, f.hold ? '解除不可侵' : n, f.hold ? '收起了不可侵' : d, 0, { k: 'ward', hold: 1, quick: 16, t: 12, cost: holdCost(c) });
         if (n === '苍·附拳') return put(id, n, d, 0, { k: 'rise', blue: 1, quick: 512, t: 10, cost: costOf(c, id, 1.1) });
@@ -22452,7 +22452,7 @@ const Rules = (() => {
       + (has('amber') ? card('幻兽琥珀', '#FFD35C',
         P('你的咒力天生带电，打中人就会在他身上留下电荷。一个人攒满五层，雷会自己劈下来，躲到哪里都会劈中，他还会少出一招。没有攒满的时候，也能用落雷把所有人身上的电荷一起引爆。',
           '如意棍插在场上以后，雷会在你和棍子之间走一趟，每一轮结束再走一趟。你走到哪里，这条线就跟到哪里，所以走位的时候把对手夹在中间最划算。棍子不在手里的时候，你就用带电的拳头打身边的人。',
-          endless(c) ? '你的身体垮了还能再长，所以你的是无限幻兽琥珀，想开几次就开几次，开一次叠一重，还回15%的血。每一重让你出手重15%，闪开对手的招的机会多10%，每一轮多1点行动点，多走1步。闪开最多到50%，行动点和步数最多各加3。' : '幻兽琥珀把身体拆成雷，重新拼成一头幻兽，血当场回50%。这一场剩下的时候你出手重75%，有一半的机会闪开对手的招，每一轮多3点行动点，多走3步。' + ({ die: '人的身体只撑得住这一场，不管打赢打输，打完你都会死，所以“替我出招”不会替你用。', grow: '打完以后身体会碎掉，不过你死不了，它自己会长回来。' }[amberOut(c)] || '你的身体只撑得住这一场，打完得换一具新的。'),
+          endless(c) ? '你的身体垮了还能再长，所以幻兽琥珀想开几次就开几次，开一次叠一重，还回15%的血。每一重让你出手重15%，闪开对手的招的机会多10%，每一轮多1点行动点，多走1步。闪开最多到50%，行动点和步数最多各加3。' : '幻兽琥珀把身体拆成雷，重新拼成一头幻兽，血当场回50%。这一场剩下的时候你出手重75%，有一半的机会闪开对手的招，每一轮多3点行动点，多走3步。' + ({ die: '人的身体只撑得住这一场，不管打赢打输，打完你都会死，所以“替我出招”不会替你用。', grow: '打完以后身体会碎掉，不过你死不了，它自己会长回来。' }[amberOut(c)] || '你的身体只撑得住这一场，打完得换一具新的。'),
           '变了以后拳脚和黑闪都会再劈一道雷，打中人多留一层电荷，还多出电磁波、共振、雷速、万雷四招。', '术式熔断的时候，身上的雷会先退掉。')) : '')
       + (has('ladder') ? card('邪去侮之梯', '#FFE9A0',
         P('光柱落下来的那一列，墙、对手铺在地上的东西、护盾、好状态和开着的领域全都会散掉，照到的人到下一轮结束之前放不出术式。光柱留在场上，每一轮结束照你定的方向挪一列，照到谁谁再挨一下。',
@@ -24095,7 +24095,7 @@ function cell(id, text, tier, old) {
 const who = c => !c.kind ? null : !c.branch ? c.kind.n : c.kind.id === 'curse' ? (c.st?.age >= 900 ? '千年' : c.st?.age >= 90 ? '百年' : '') + '咒灵·' + (c.branch.s || c.branch.n) : c.branch.id === 'none' ? '普通人' : c.branch.n;
 // half 是先前就打完了的那些局里才有的
 const traitOf = c => c.heaven ? { zero: '天与咒缚·零咒力', half: '天与咒缚·肉体', force: '天与咒缚·咒力' }[c.heaven.id] : c.trait ? c.trait.n : c.trait === null ? '无' : c.has ? '有' : null;
-const artOf = c => c.art ? (c.art.id === 'amber' && c.kind?.id === 'curse' ? '无限' : '') + c.art.n + (c.arts || []).map(id => '＋' + (artById(id)?.n || '')).join('') : c.lost || c.tier === 'none' ? '无术式' : c.tier ? ART_TIERS[c.tier].n : null;
+const artOf = c => c.art ? c.art.n + (c.arts || []).map(id => '＋' + (artById(id)?.n || '')).join('') : c.lost || c.tier === 'none' ? '无术式' : c.tier ? ART_TIERS[c.tier].n : null;
 
 // 正在做的那具咒骸，和开局抽角色一样一项一项写进面板
 const dollNow = c => S.on && !arena && c.st?.doll || null;
@@ -25470,7 +25470,7 @@ open(null);
 const PATCH_NOTES = [
   { v: '2.5.1', d: '2027.01.02', l: [
     '幻兽琥珀变身以后猛了很多：血当场回50%，出手重75%，有一半的机会闪开对手的招，每一轮多3点行动点，还能多走3步。可是人的身体撑不住，打完这一场就会死，想好了再用🧐',
-    '咒灵会的是无限幻兽琥珀，想开几次就开几次，开一次叠一重，越叠越猛',
+    '咒灵的身体垮了还能再长，幻兽琥珀想开几次就开几次，开一次叠一重，越叠越猛',
     '咒灵操术去掉了虹龙和假想怨灵。咒灵群改成从肚子里放小咒灵出去咬人，放10只、30只、80只还是200只由你挑，放得越多咬得越重、地方越大，放出去的就没有了',
     '第六天魔王不开枪了，也不拿朱印砸人了',
     '有十六种小咒灵和活着的妖刀不再出现，肚子里还收着的会换成同一级的咒灵'
@@ -25640,7 +25640,7 @@ const PATCH_NOTES = [
 // 会换脑的人身上最少三道刻印，另外两道每次随便挑
 const simHands=()=>{const L=['common','strong','clan','special'].flatMap(t=>ARTS[t]).filter(a=>reDone(a.id)&&a.id!=='brain'&&!RESTED.has(a.id)).map(a=>[Math.random(),a.id]).sort((a,b)=>a[0]-b[0]);return L.slice(0,2).map(q=>q[1])};
 // 自己当咒灵的两种打法
-const SIM_CURSE={maou:'第六天魔王',amberK:'无限幻兽琥珀'},simName=k=>SIM_CURSE[k]||artById(k).n;
+const SIM_CURSE={maou:'第六天魔王',amberK:'咒灵的幻兽琥珀'},simName=k=>SIM_CURSE[k]||artById(k).n;
 function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly,lines}){
   // 第六天魔王没有生得术式，用的全是它自己那几招，沙门信玄已经吞下去了。后面写的是算哪一种咒灵
   const beast={maou:['','maou'],amberK:['amber','legend']}[art];if(beast)art=beast[0];
