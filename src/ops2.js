@@ -6,17 +6,17 @@ const wallsUp = (S, L, n, r) => { const { f } = S; f.turf = (f.turf || []).filte
 
 /* ---------- 咒言 ---------- */
 LINES.speech = [
-  ['拦人', ['被你喊住的人，挨打重两成。', '不许动说给三格之内的人听，也能让他们都少出一招。', '不许动说给全场听，每个人都少出一招。']],
-  ['狠话', ['嗓子每坏一分，说出来的话重半成多。', '爆炸吧说给一个人听的时候，炸到他身边一圈。', '嗓子说哑的那一句重一倍。']],
-  ['接着说', ['同一轮里换一个字接着说，重两成半。', '每一轮的头一句话不花行动点。', '喉药能喝四次，喝的时候不花行动点。']]
+  ['拦人', ['被你喊住的人，挨打重20%。', '不许动说给三格之内的人听，也能让他们都少出一招。', '不许动说给全场听，每个人都少出一招。']],
+  ['狠话', ['嗓子每坏一分，说出来的话重6%，原来是3%。', '爆炸吧说给一个人听的时候，炸到他身边一圈。', '嗓子说哑的那一句重一倍。']],
+  ['接着说', ['同一轮里换一个字接着说，重25%。', '每一轮的头一句话不花行动点。', '喉药能喝四次，喝的时候不花行动点。']]
 ];
-const MOUTH = 10, VOICE = [{ id: 'a', n: '一个人', d: '最重' }, { id: 'b', n: '三格之内', d: '轻三成' }, { id: 'c', n: '全场', d: '轻一半' }], saidNow = S => S.n('saidR') === S.f.r, wordFee = (w, q) => q === 'a' ? w : q === 'b' ? w + 1 : w * 2 + 1;
+const MOUTH = 10, VOICE = [{ id: 'a', n: '一个人', d: '最重' }, { id: 'b', n: '三格之内', d: '轻30%' }, { id: 'c', n: '全场', d: '轻一半' }], saidNow = S => S.n('saidR') === S.f.r, wordFee = (w, q) => q === 'a' ? w : q === 'b' ? w + 1 : w * 2 + 1;
 // 说一句话：先算嗓子，再一个一个应验。嗓子坏到头就哑两轮
 function speak(S, n, w, m0, look, each) {
   const { f, K } = S, L = S.opt === 'a' ? [S.who(S.p[0])] : S.opt === 'b' ? S.near(S.me, 3) : S.up.slice(), was = S.n('throat'), fee = wordFee(w, S.opt) + (L.some(i => f.foes[i]?.F > K.pow + .8) ? 1 : 0), now = Math.min(MOUTH, was + fee), last = now >= MOUTH, turn = S.lv(2) && saidNow(S) && S.n('word') !== n;
   const m = m0 * { a: 1, b: .7, c: .5 }[S.opt] * (1 + (S.lv(1) ? .06 : .03) * was) * (turn ? 1.25 : 1) * (last && S.lv(1) > 2 ? 2 : 1), R = S.opt === 'a' ? [S.p[0]] : S.opt === 'b' ? nearOf(S.me, 3) : battleTiles.slice();
   S.beat('opvoice', { P: [S.me], R, o: { t: n, w: S.opt }, ms: 860, land: .5, c: '#FF6FA5', z: 1 + was * .05, big: last }); for (const i of L) { S.hit(i, m); each(i, m); }
-  if (turn) S.say('换了一个字接着说，重了两成半'); S.set('throat', now); S.set('word', n); S.set('saidR', f.r); if (last) { S.set('hush', f.r + 2); S.say('嗓子说哑了，两轮之内说不出话'); S.mark('e-me', '哑了'); } else if (now > 5) S.say(`嗓子坏了${two(now)}分，到十分就哑`);
+  if (turn) S.say('换了一个字接着说，重了25%'); S.set('throat', now); S.set('word', n); S.set('saidR', f.r); if (last) { S.set('hush', f.r + 2); S.say('嗓子说哑了，两轮之内说不出话'); S.mark('e-me', '哑了'); } else if (now > 5) S.say(`嗓子坏了${two(now)}分，到十分就哑`);
 }
 const wordOp = (w, run, tip) => ({
   x: { k: 'art', t: 9, cd: 0 }, ap: S => S.lv(2) > 1 && !saidNow(S) ? 0 : { a: 1, b: 2, c: 3 }[S.opt || 'a'], why: S => S.n('hush') > S.f.r - 1 && S.n('hush') ? '嗓子哑了' : '',
@@ -38,7 +38,7 @@ OPWORTH.speech = (K, f) => -.012 * (f.op?.throat || 0) - (f.op?.hush ? .3 : 0);
 /* ---------- 刍灵咒法 ---------- */
 LINES.straw = [
   ['布钉', ['飞钉一次能敲出四根。', '踩到钉子的人被钉在原地。', '簪把地上的钉子炸开以后，钉子顺着钉进去的方向再穿三格。']],
-  ['簪', ['钉在人身上的钉子炸开的时候，连他身边一圈一起炸。', '钉子一根接一根炸，后一根比前一根重一成半。', '簪打倒人，当场回2点行动点。']],
+  ['簪', ['钉在人身上的钉子炸开的时候，连他身边一圈一起炸。', '钉子一根接一根炸，后一根比前一根重15%。', '簪打倒人，当场回2点行动点。']],
   ['共鸣', ['掉下来的那一块自己飞到手里，不用走过去捡。', '他身上每多一根钉子，共鸣就再重四分之一。', '共鸣打中的人少出一招。']]
 ];
 const nailsOn = u => u.nail || 0, pegs = f => (f.mines || []).filter(m => m.n === '钉子');
@@ -66,13 +66,13 @@ OPS.簪 = {
 OPS.共鸣 = {
   x: { k: 'art', t: 13, cd: 0, thru: 1, pierce: 1 }, ap: () => 3, why: S => S.up.some(i => S.f.foes[i].held) ? '' : '手里没有他的一块', pick: S => S.p.length ? null : { t: 'cell', L: S.up.filter(i => S.f.foes[i].held).map(S.cell), say: '点一个人，他躲在哪儿都会挨到' }, tries: S => S.up.filter(i => S.f.foes[i].held).map(i => [S.cell(i)]),
   run(S) { const i = S.who(S.p[0]), u = S.f.foes[i], n = nailsOn(u); u.held = 0; S.beat('resonance', { P: [S.p[0]], to: i, ms: 1400, land: .54, c: '#7FD8FF', z: 1.3, big: 1 }); S.hit(i, 1 + n * (S.lv(2) > 1 ? .25 : .12)); if (S.lv(2) > 2) S.stun(i, '疼得直不起腰'); if (n) S.say(`他身上的${two(n)}根钉子跟着一起疼`); },
-  tip: () => ['把他掉下来的那一块钉进稻草人，不管他躲在哪儿、挡着什么，都会疼到灵魂里', '', '一下打掉他一成多的血，地上就会掉下他的一块，走过去捡起来']
+  tip: () => ['把他掉下来的那一块钉进稻草人，不管他躲在哪儿、挡着什么，都会疼到灵魂里', '', '一下打掉他12%的血，地上就会掉下他的一块，走过去捡起来']
 };
 OPWORTH.straw = (K, f) => sum(f.foes.map(u => u.hp > 0 ? .035 * nailsOn(u) + (u.held ? .12 : 0) : 0)) + .02 * pegs(f).length;
 
 /* ---------- 无为转变 ---------- */
 LINES.soul = [
-  ['拆人', ['他身上每捏坏一处，再碰他就重两成。', '捏坏两处，灵魂就散架。', '灵魂散架的时候，当场掉三成半的血。']],
+  ['拆人', ['他身上每捏坏一处，再碰他就重20%。', '捏坏两处，灵魂就散架。', '灵魂散架的时候，当场掉35%的血。']],
   ['改自己', ['刀臂砍到身边一圈，翅膀多飞一格。', '硬壳厚一倍，碎的时候把毒扎回去。', '同一轮里刀臂、翅膀、硬壳都变过，当场回3点行动点。']],
   ['改造人', ['开打的时候多带三个改造人。', '吐出来的改造人每一轮打两下。', '拨体能把五个捏成一团，炸开三格见方。']]
 ];
@@ -117,9 +117,9 @@ OPWORTH.soul = (K, f) => .025 * (f.op?.men || 0) + sum(f.foes.map(u => u.hp > 0 
 
 /* ---------- 不义游戏 ---------- */
 LINES.boogie = [
-  ['换人', ['换过位置的人，挨打重两成。', '拍手把两个对手换到一起，当场撞在一起。', '每一轮的头一次拍手不花行动点。']],
-  ['连拍', ['连拍能拍四下。', '连拍的后一下比前一下重两成。', '连拍的最后一下重一倍。']],
-  ['假拍', ['被骗到的人站不稳，挨打重两成，下一招也轻。', '等着拍的时候，他那一招打在别人身上一点都不轻。', '等着拍一轮里能用两次。']]
+  ['换人', ['换过位置的人，挨打重20%。', '拍手把两个对手换到一起，当场撞在一起。', '每一轮的头一次拍手不花行动点。']],
+  ['连拍', ['连拍能拍四下。', '连拍的后一下比前一下重20%。', '连拍的最后一下重一倍。']],
+  ['假拍', ['被骗到的人站不稳，挨打重20%，下一招也轻。', '等着拍的时候，他那一招打在别人身上一点都不轻。', '等着拍一轮里能用两次。']]
 ];
 const swapCells = (S, a, b) => { const { f } = S, A = a === f.cell ? f : f.foes.find(u => u.hp > 0 && !u.off && u.cell === a) || f.pals.find(u => u.hp > 0 && !u.off && u.cell === a), B = b === f.cell ? f : f.foes.find(u => u.hp > 0 && !u.off && u.cell === b) || f.pals.find(u => u.hp > 0 && !u.off && u.cell === b), wall = c => (f.walls || []).find(w => w.cell === c), wa = wall(a), wb = wall(b); if (A) A.cell = b; if (B) B.cell = a; f.walls = (f.walls || []).map(w => w === wa ? { ...w, cell: b } : w === wb ? { ...w, cell: a } : w); for (const [u, c] of [[A, b], [B, a]]) if (u && u !== f && u.hp > 0) { u.shovedAt = f.r; tread(f, u, [c], S.x); } if (A === f || B === f) opFoot(S.K, f, S.x); return [A, B]; };
 const clapCells = S => [...new Set([S.me, ...S.up.filter(S.seen).map(S.cell), ...palsUp(S.f).map(i => S.f.pals[i].cell), ...wallCells(S.f)])];
@@ -191,8 +191,8 @@ OPWORTH.build = (K, f) => .022 * (f.op?.shot || 0) + .5 * (f.hull?.v || 0) / f.h
 /* ---------- 冰凝咒法 ---------- */
 LINES.ice = [
   ['冰面', ['霜凪多冻一格远，地上的冰多留两轮。', '在冰上滑出去撞到东西，疼一倍。', '站在冰上的人每一轮自己多冻一层。']],
-  ['碎冰', ['直瀑砸在冰上，连着的冰每多一格就重一成。', '被碎冰扎到的人流血。', '冰碎了以后地上马上重新结冰。']],
-  ['冻住', ['冻两层就会冻住。', '冻住的人挨打重四成。', '直瀑砸碎冻住的人，再掉一成五的血。']]
+  ['碎冰', ['直瀑砸在冰上，连着的冰每多一格就重10%。', '被碎冰扎到的人流血。', '冰碎了以后地上马上重新结冰。']],
+  ['冻住', ['冻两层就会冻住。', '冻住的人挨打重40%。', '直瀑砸碎冻住的人，再掉15%的血。']]
 ];
 const iceAt = (f, c) => { const t = turfAt(f, c); return t?.by === 'me' && t.k === 'ice'; }, iceCells = f => (f.turf || []).filter(t => t.by === 'me' && t.k === 'ice').map(t => t.cell), frozen = (f, u) => u.iced >= f.r, iceUp = (S, i) => S.lv(2) > 1 && frozen(S.f, S.f.foes[i]) ? 1.4 : 1;
 // 身上多冻一层，冻满了少出一招

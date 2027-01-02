@@ -163,7 +163,7 @@ const lineCards = (c, a) => LINES[a].map(([n, L], k) => { const v = c.lines3?.[a
 const OP_TAG = { cell: '点一格', dir: '选方向', line: '划一道', path: '拉一条线', cells: '点几格' };
 function opCard(c, K, f, o, off) {
   const O = OPS[o.op], S = opS(K, f, o), ap = apInfo(K, f, o), best = off ? null : opBest(K, f, o), val = best ? best.dealt : 0, q = O.pick?.(S), L = opOpts(K, f, o), tips = (O.tip?.(S) || [o.d, '', '']).map(t => t || ''), cost = Math.round(price(f, o) * coreCost(K, f, o));
-  const pay = o.blood && K.blood ? purse(K, f, o.blood) : null, more = [pay && [pay.bag && `用掉${two(pay.bag)}袋血`, pay.make && `花${pay.make * K.makeCost}咒力造血`, pay.life && `流掉自己${Math.round(DROP * pay.life * 100)}%的血`].filter(Boolean).join('，'), tied(f, o) && '跟在上一个术式后面，咒力六折', o.cd && `放完要再出${two(o.cd)}招才能再放`].filter(Boolean); if (more.length) tips[2] = [tips[2], ...more].filter(Boolean).join('。');
+  const pay = o.blood && K.blood ? purse(K, f, o.blood) : null, more = [pay && [pay.bag && `用掉${two(pay.bag)}袋血`, pay.make && `花${pay.make * K.makeCost}咒力造血`, pay.life && `流掉自己${Math.round(DROP * pay.life * 100)}%的血`].filter(Boolean).join('，'), tied(f, o) && '跟在上一个术式后面，咒力只花60%', o.cd && `放完要再出${two(o.cd)}招才能再放`].filter(Boolean); if (more.length) tips[2] = [tips[2], ...more].filter(Boolean).join('。');
   if (ap.boost) ap.values = AP_GAIN.map(m => Math.round(val * m)); const ways = (K.lines?.[o.ar] || []).map((v, i) => v ? LINES[o.ar][i][0] + CN[v] : '').filter(Boolean);
   return { ap, knack: '', tips, next: ways.length ? '练到了' + ways.join('、') : '', zone: [], range: O.reach ? O.reach(S) < 2 ? '近身' : `${O.reach(S)}格之内` : '', span: O.reach ? O.reach(S) < 2 ? ['melee', 1] : ['single', O.reach(S)] : null, on: 'me', count: best ? best.hurt.filter(Boolean).length : 0, summon: 0, risk: 0, ask: '', op: o.op, again: O.again ? 1 : 0, id: o.id, way: o.way, n: o.n, t: o.t, w: 1, val: val || '', cost, off, tip: tips.filter(Boolean).join('。'), up: '', k: o.k, held: 0, tie: !off && tied(f, o) ? 1 : 0, domainPower: 0, s: nick(o.n), g: groupOf({ ...o, k: 'art' }), all: best ? best.hurt.filter(Boolean).length > 1 : false, one: false, pay: off || !pay ? '' : pay.life ? '命' : pay.make ? '造血' : pay.bag ? '袋' : '', tag: off ? '' : O.tag?.(S) || OP_TAG[L.length ? '' : q?.t] || (L.length ? '先挑一样' : '直接放'), volt: '' };
 }
@@ -175,7 +175,7 @@ const PLAY3 = {
   speech: '先挑说给谁听，再把话说出口。话说得越狠，嗓子坏得越快，坏到头就哑。', straw: '把钉子敲在人身上和地上，攒够了一起炸。打掉他一大截血会掉下一块，捡起来就能隔着多远放共鸣。', soul: '碰到人以后一处一处地捏，捏坏几处灵魂就散架。自己的身体也能改，还能吐出改造人。',
   boogie: '点两样东西让它们换位置，自己、对手、队友和墙都行，还能等他出手的时候把别人换到他的招底下。', build: '左轮打空以后凭空再造一发，液态金属能当刺、当墙、当铠甲，领域练成以后还能推出一颗真球。', ice: '寒气把地面冻成冰，冰上的人一推就滑出去，冰柱砸在冰上，连着的冰整片碎开。',
   crow: '把乌鸦放到场上盯人，被盯的人挨打更疼。给一只乌鸦画一条线，它就带着全部咒力撞过去。', puppetry: '开炮以前先定灌进去几年的咒力，灌得越多打得越宽，用掉就没有了。机体打坏了能换一台。', gamble: '打中人攒保留珠，花珠子转三个数字，中了大奖以后几轮之内咒力用不完，伤口自己长好。',
-  mass: '出拳和踢凰轮以前先加几层质量，加得越多越重。血快见底的时候能在脚下张开黑洞。', blast: '先定蓄几成再开炮，蓄得越满打得越宽。追踪弹照着你画的路拐弯。', copy: '对手用过的招会变成刀插在地上，走过去拔出来就能原样还给他。',
+  mass: '出拳和踢凰轮以前先加几层质量，加得越多越重。血快见底的时候能在脚下张开黑洞。', blast: '先定蓄多少咒力再开炮，蓄得越满打得越宽。追踪弹照着你画的路拐弯。', copy: '对手用过的招会变成刀插在地上，走过去拔出来就能原样还给他。',
   court: '开庭审人，从三样证据里挑一样能戳穿他的，判了死刑就能拿到处刑人之剑。', ratio: '砍之前身上会出现一把尺子，量到七比三的那一下点住，砍在弱点上什么都挡不住。'
 };
 const lineTold = (c, a) => (c?.lines3?.[a] || []).map((v, i) => v ? LINES[a]?.[i][0] + CN[v] : '').filter(Boolean).join('、');

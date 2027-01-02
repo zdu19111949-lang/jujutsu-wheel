@@ -242,7 +242,7 @@ function choiceStep(c) {
 const fxName = x => { const k = x.up && Object.keys(x.up); return x.gear ? '捡到咒具' : k?.length > 1 ? '涨了两项' : k?.length ? nameOf(k[0]) + '涨一级' : x.hurt ? '受了伤' : x.buff ? { hp: '养足精神', ce: '攒下咒力', atk: '占到先机' }[x.buff] : x.craft || x.sew ? '手艺长进' : x.rel ? '多个朋友' : '白忙一场'; };
 const fxTier = x => x.gear ? 12 : x.up ? 8 + Object.keys(x.up).length : x.hurt ? 1 : x.buff ? 7 : x.rel || x.craft || x.sew ? 6 : 2;
 function luckStep(c) { const st = c.st, [go, ...R] = SCENE[st.scene].do[st.choice]; return { key: 'luck', title: go, btn: '看结果', ms: .5, ask: '', list: R.map((r, i) => ({ id: 'r' + i, i, n: fxName(r[2]), t: fxTier(r[2]), w: r[0] })), put: o => gainFx(c, R[o.i]) }; }
-const BUFF = { hp: '养足了精神，下一仗的血多一成二。', ce: '咒力攒得满满的，下一仗的咒力多一成半。', atk: '下一仗的头一招会重四成。' };
+const BUFF = { hp: '养足了精神，下一仗的血多12%。', ce: '咒力攒得满满的，下一仗的咒力多15%。', atk: '下一仗的头一招会重40%。' };
 function gainFx(c, [, text, x]) {
   const st = c.st; note(c, text); if (x.rel) meet(c, x.rel); if (x.up) apply(c, x.up); if (x.craft) craftUp(c, x.craft); if (x.sew) sewUp(c, x.sew); if (x.buff && (x.buff !== 'ce' || c.stats.cap)) { st.buff = x.buff; note(c, BUFF[x.buff], 'up'); } if (x.hurt) st.hurt = 1;
   if (x.gear) return found(c, x.gear); meetEnd(c);

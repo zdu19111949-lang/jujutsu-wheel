@@ -14,7 +14,7 @@ const footTries = (S, q) => { const L = new Set(q.L), out = []; for (const i of 
 LINES.infinity = [
   ['引力', ['苍多留两轮，每一轮把人多拖一格。', '场上能同时留两颗苍，被拖到苍旁边的人每一轮疼一倍。', '茈炸开以前，先把四格之内的人全吸到中间。']],
   ['斥力', ['赫把人多弹两格，撞上东西多疼一半。', '被弹出去的人撞上别人，别人接着往后飞，一路撞下去。', '赫打倒一个人，当场回3点行动点。']],
-  ['不可侵', ['撑着不可侵的时候，对手每打空一招就攒一层，最多三层。每一层让下一发茈重两成半。', '攒着的每一层，让手上合出来的茈少花1点行动点。', '不可侵不再扣咒力。']]
+  ['不可侵', ['撑着不可侵的时候，对手每打空一招就攒一层，最多三层。每一层让下一发茈重25%。', '攒着的每一层，让手上合出来的茈少花1点行动点。', '不可侵不再扣咒力。']]
 ];
 THING.blue = { n: '苍', r: 2, c: '#4C7DFF', say: '每一轮把两格之内的人往它那边拖，挨着它的人一直掉血。赫打进去就合成茈', worth: (f, t) => .05 + .05 * f.foes.filter(u => u.hp > 0 && !u.off && cellGap(u.cell, t.c) <= 2).length };
 // 苍拖人：离得近的先动，站在苍上的人最疼
@@ -54,7 +54,7 @@ function ziBurst(S, c) {
 OPS['虚式·茈'] = {
   x: { k: 'art', t: 14, cd: 0 }, ap: S => Math.max(3, 6 - (S.lv(2) > 1 ? S.n('calm') : 0)), pick: S => S.p.length ? null : aimPick(S, 9, '点人或者点一个方向，三格宽一直打到场边'), tries: aimTries,
   run(S) { const R = bandCells(S.me, S.p[0], true), calm = S.n('calm'); S.beat('opzi2', { P: [S.me, S.p[0]], R, ms: 1500, land: .5, c: '#B36BFF', z: 2, big: 1 }); S.f.walls = (S.f.walls || []).filter(w => !R.includes(w.cell)); for (const i of S.on(R)) S.hit(i, 1 + .25 * calm); if (calm) S.set('calm', 0); if (!S.on(R).length && !Object.keys(S.sums).length) S.say('茈从空地上抹了过去'); },
-  tip: S => ['苍和赫在手上直接撞到一起，面前三格宽的一条全部抹掉，墙也留不住', '', S.lv(2) ? `攒了${two(S.n('calm')) || '零'}层，每一层重两成半${S.lv(2) > 1 ? '，少花1点行动点' : ''}` : '要花一整轮的行动点。先放苍再放赫也能合成茈，还便宜1点']
+  tip: S => ['苍和赫在手上直接撞到一起，面前三格宽的一条全部抹掉，墙也留不住', '', S.lv(2) ? `攒了${two(S.n('calm')) || '零'}层，每一层重25%${S.lv(2) > 1 ? '，少花1点行动点' : ''}` : '要花一整轮的行动点。先放苍再放赫也能合成茈，还便宜1点']
 };
 OPBELL.infinity = (K, f, rec) => { for (const t of (f.things || []).filter(t => t.k === 'blue')) if (foesUp(f).some(i => cellGap(f.foes[i].cell, t.c) <= 2)) opTick(K, f, rec, 'infinity', { op: '苍', n: '苍', d: '的苍还留在那儿，又把人往它那边拖了一把', base: t.v, t: 10 }, S => { S.beat('opao', { P: [t.c], Q: S.near(t.c, 2).map(S.cell), ms: 640, land: .6, c: '#4C7DFF' }); aoPull(S, t.c, S.lv(0) > 1 ? .8 : .4); }); };
 OPSTRUCK.infinity = (K, f, i, o, v, x, pop) => { if (v || !f.hold || !K.lines.infinity[2] || o.dom) return; const n = f.op?.calm || 0; if (n > 2) return; f.op = { ...f.op, calm: n + 1 }; x.push(`你攒了${two(n + 1)}层，下一发茈重${breakOf(.25 * (n + 1))}`); pop.push(['e-me', `攒${n + 1}层`]); };
@@ -62,9 +62,9 @@ OPWORTH.infinity = (K, f) => .05 * (f.op?.calm || 0);
 
 /* ---------- 御厨子 ---------- */
 LINES.shrine = [
-  ['连划', ['解一道能划五格长。', '同一轮里每多划一道解，后一道比前一道重一成半。', '一道解划过旧的刀口，刀口当场炸开，挨着那一格的人都挨打。']],
+  ['连划', ['解一道能划五格长。', '同一轮里每多划一道解，后一道比前一道重15%。', '一道解划过旧的刀口，刀口当场炸开，挨着那一格的人都挨打。']],
   ['切身', ['捌按在地上的时候，裂开两圈。', '捌切在人身上，再切掉他最大血量的6%。', '用捌打倒人，当场回2点行动点。']],
-  ['灶', ['刀口多留两轮，开每多烧一格就重一成。', '开烧过的地方火再留三轮。', '开少花2点行动点，烧过以后刀口还在。']]
+  ['灶', ['刀口多留两轮，开每多烧一格就重10%。', '开烧过的地方火再留三轮。', '开少花2点行动点，烧过以后刀口还在。']]
 ];
 THING.cut = { n: '刀口', r: 3, c: '#FF3B30', say: '站在上面再挨一道解会更疼，开的火顺着连在一起的刀口烧', worth: (f, t) => .012 * t.n };
 const cutAt = (S, c) => S.thing('cut', c)?.n || 0, cutOn = (S, L) => { const due = S.f.r + (S.lv(2) ? 4 : 2), W = new Set(wallCells(S.f)); for (const c of L) { if (W.has(c)) continue; const t = S.thing('cut', c); t ? S.swap(t, { n: Math.min(3, t.n + 1), due }) : S.put('cut', c, { due }); } };
@@ -76,7 +76,7 @@ OPS.解 = {
     for (const i of S.on(L)) S.hit(i, m * (1 + .3 * cutAt(S, S.cell(i)))); cutOn(S, L); if (n && S.lv(0) > 1) S.say(`这是这一轮的第${CN[n + 1] || n + 1}道，重了${breakOf(m - 1)}`);
     if (S.lv(0) > 2 && old.length) { const R = [...new Set(old.flatMap(c => nearOf(c, 1)))]; S.beat('opcross', { P: old, R, ms: 520, land: .3, c: '#FF3B30', z: 1 }); for (const i of S.on(R)) S.hit(i, .55 * m); }
   },
-  tip: S => ['横着竖着斜着划一道，站在上面的人全挨打，划过的格子留下刀口，再划到那儿每一层刀口多疼三成', '', `一轮能划好几道。${opTimes(S.f, '解') ? `这一轮划了${two(opTimes(S.f, '解'))}道` : '刀口连成一片以后再放开'}`]
+  tip: S => ['横着竖着斜着划一道，站在上面的人全挨打，划过的格子留下刀口，再划到那儿每一层刀口多疼30%', '', `一轮能划好几道。${opTimes(S.f, '解') ? `这一轮划了${two(opTimes(S.f, '解'))}道` : '刀口连成一片以后再放开'}`]
 };
 OPS.捌 = {
   x: { k: 'cut', t: 10, cd: 0, pierce: 1 }, ap: () => 2, close: 1, pick: S => S.p.length ? null : { t: 'cell', L: [S.me, ...S.near(S.me, 1).filter(S.seen).map(S.cell)], me: '按地', say: S.near(S.me, 1).length ? '点身边的人切他，点自己就按在地上' : '点自己，把捌按在地上' },
@@ -116,9 +116,9 @@ function worldLine(v) { const d = v.length > 1 ? dirTo(v[0], v[1]) : 0, back = r
 
 /* ---------- 赤血操术 ---------- */
 LINES.blood = [
-  ['穿血', ['穿血能拐两次弯。', '穿血每穿过一个人，打后面的人就重三成。', '攒满六颗血珠的时候，穿血不花行动点。']],
-  ['超新星', ['凝血一次多凝一颗血珠。', '血珠一颗接一颗炸，后一颗比前一颗重两成。', '被炸到的人往外弹一格，弹到别的血珠上就连着一起炸。']],
-  ['赤鳞', ['开着赤鳞跃动的时候，拳脚每打中一下就凝出一颗血珠。', '开着赤鳞跃动打中身边的人，把血吸过来，回4%的血。', '拳脚打中的时候，身上的血珠当场炸在他身上，一颗加两成伤害。']]
+  ['穿血', ['穿血能拐两次弯。', '穿血每穿过一个人，打后面的人就重30%。', '攒满六颗血珠的时候，穿血不花行动点。']],
+  ['超新星', ['凝血一次多凝一颗血珠。', '血珠一颗接一颗炸，后一颗比前一颗重20%。', '被炸到的人往外弹一格，弹到别的血珠上就连着一起炸。']],
+  ['赤鳞', ['开着赤鳞跃动的时候，拳脚每打中一下就凝出一颗血珠。', '开着赤鳞跃动打中身边的人，把血吸过来，回4%的血。', '拳脚打中的时候，身上的血珠当场炸在他身上，一颗加20%伤害。']]
 ];
 const BEAD = 6, beadsOn = f => (f.mines || []).filter(m => m.n === '血珠');
 const beadDrop = (S, c, m = .55) => { S.f.mines = [...(S.f.mines || []).filter(q => q.cell !== c), { cell: c, n: '血珠', v: Math.max(1, Math.round(S.K.sp * m)) }]; };
@@ -130,15 +130,15 @@ OPS.凝血 = {
 };
 OPS.赤缚 = {
   x: { k: 'art', t: 7, cd: 1, blood: 1 }, ap: () => 1, reach: () => 4, pick: S => S.p.length ? null : { t: 'cell', L: S.near(S.me, 4).filter(S.seen).map(S.cell), say: '点一个人，用血绳捆住他' }, tries: S => S.near(S.me, 4).map(i => [S.cell(i)]),
-  run(S) { const i = S.who(S.p[0]); S.beat('opbind', { P: [S.me, S.p[0]], to: i, ms: 640, land: .6, c: '#C8102E' }); S.hit(i, 1); if (!S.dead(i) && !stuck(S.f, S.o, S.f.foes[i])) { S.pin(i); S.f.foes[i].tied = S.f.r + 1; S.say('捆着的人挨穿血重四成'); } },
-  tip: () => ['捆住四格之内的一个人，他走不了路，捆着的时候挨穿血重四成', '', '']
+  run(S) { const i = S.who(S.p[0]); S.beat('opbind', { P: [S.me, S.p[0]], to: i, ms: 640, land: .6, c: '#C8102E' }); S.hit(i, 1); if (!S.dead(i) && !stuck(S.f, S.o, S.f.foes[i])) { S.pin(i); S.f.foes[i].tied = S.f.r + 1; S.say('捆着的人挨穿血重40%'); } },
+  tip: () => ['捆住四格之内的一个人，他走不了路，捆着的时候挨穿血重40%', '', '']
 };
 OPS.穿血 = {
   x: { k: 'art', t: 11, cd: 0, blood: 1 }, ap: S => S.lv(0) > 2 && S.n('bead') >= BEAD ? 0 : 2, pick: S => S.p.length ? null : { t: 'path', from: S.me, n: Math.min(8, 3 + S.n('bead')), bends: S.lv(0) ? 2 : 1, L: battleTiles.filter(c => c !== S.me && !wallCells(S.f).includes(c) && !lineAt(S.f, c)), say: `从自己身上拉一条线，能拐${S.lv(0) ? '两' : '一'}次弯，最多${two(Math.min(8, 3 + S.n('bead')))}格` },
   // 直着打、拐一次弯打，能串上的人越多越好
   tries(S) { const q = OPS.穿血.pick(S), L = new Set(q.L), out = []; for (const d of dirsFrom(S.me)) { const A = [S.me]; for (let k = 1; k <= q.n; k++) { const c = stepTo(A[k - 1], d); if (c < 0 || !L.has(c)) break; A.push(c); for (let e = 0; e < 8; e++) { if (e === (d + 4) % 8) continue; const B = [...A]; while (B.length <= q.n) { const b = stepTo(B[B.length - 1], e); if (b < 0 || !L.has(b) || B.includes(b)) break; B.push(b); } const v = B.slice(1), n = S.on(v).length; if (n) { let j = v.length; while (j > 1 && S.who(v[j - 1]) < 0) j--; out.push([v.slice(0, j), n * 10 - j * .1]); } } } } const seen = new Set(); return out.sort((a, b) => b[1] - a[1]).filter(([v]) => !seen.has(v.join()) && seen.add(v.join())).slice(0, 8).map(([v]) => [v]); },
   run(S) { const L = S.p[0], b = S.n('bead'); let m = 1 + .16 * b; S.beat('oppierce', { P: [S.me, ...L], n: b, ms: 820, land: .45, c: '#E0182E', z: 1 + b * .1 }); for (const i of S.on(L)) { S.hit(i, m * (S.f.foes[i].tied >= S.f.r ? 1.4 : 1)); if (S.lv(0) > 1) m *= 1.3; } if (b) S.say(`用掉身上${two(b)}颗血珠，重了${breakOf(.16 * b)}`); S.set('bead', 0); },
-  tip: S => [`合掌把血压成一条线打出去，线上的人全部穿透。身上每带一颗血珠就多打一格，再重一成半`, '', `身上带着${two(S.n('bead')) || '零'}颗血珠，放完就用光了`]
+  tip: S => [`合掌把血压成一条线打出去，线上的人全部穿透。身上每带一颗血珠就多打一格，再重15%`, '', `身上带着${two(S.n('bead')) || '零'}颗血珠，放完就用光了`]
 };
 OPS.超新星 = {
   x: { k: 'art', t: 12, cd: 1, blood: 0 }, ap: () => 2, why: S => beadsOn(S.f).length || S.n('bead') ? '' : '还没有血珠', tries: () => [[]],

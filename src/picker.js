@@ -137,7 +137,7 @@ const Picker = (() => {
     let say = '', bad = 0; const nth = P.L.slice(0, bad0 + 1).filter(a => a.t !== 'wait').length;
     if (P.walk.why) { say = `第${nth}个动作做不了，${P.walk.why}。点它一下就能删掉或者改掉。`; bad = 1; }
     else if (P.note) say = ABOUT[P.note](F, P.land);
-    else if (!P.L.length) say = `点棋盘上亮着的格子走过去，点身边的对手打他。二十四帧正好用完的话，最后一下重${K.film.full > .5 ? '一倍' : '五成'}。${cap < FILM.max ? `你还剩${apLeft(f)}点行动点，最多能排${cap}帧。` : ''}`;
+    else if (!P.L.length) say = `点棋盘上亮着的格子走过去，点身边的对手打他。二十四帧正好用完的话，最后一下重${K.film.full > .5 ? '一倍' : '50%'}。${cap < FILM.max ? `你还剩${apLeft(f)}点行动点，最多能排${cap}帧。` : ''}`;
     else if (w === P.L.length - 1) say = !foe ? '看样子这一轮没有人要打你。你排好的动作会在这一轮的最后自己做完。' : P.see.kind === 'seek' ? `${foe}会走到图上这个位置，朝你放${P.see.n}。这一招追着人打，走开也躲不掉，要在第${P.land}帧以前拍中他，把他定住。` : `${foe}会走到图上这个位置，朝你放${P.see.n}，红格子是他打得到的地方。他抬手以后过${P.land}帧才打下来，接着排你那时候要做的动作。`;
     else if (!P.L.some(filmHit)) say = '光走路不行，至少要打一下。';
     else if (t?.why) { say = `现在做不了，${t.why}。`; bad = 1; }
@@ -146,7 +146,7 @@ const Picker = (() => {
     // 连着走的几格并成一块，改到中间的时候从那里断开
     let n = 0, cells = ''; for (let j = 0; j < P.L.length; j++) {
       const a = P.L[j]; if (a.t === 'wait') { cells += `<button type="button" class="mark${P.at === j + 1 ? ' on' : ''}" data-at="${j + 1}" style="left:max(11px,${n / FILM.max * 100}%)" aria-label="等他出手，后面的动作到时候再做">等</button>`; if (n + P.land < FILM.max) cells += `<span class="land" style="left:${(n + P.land) / FILM.max * 100}%"></span>`; continue; }
-      let k = j, d = C[a.t]; if (a.t === 'go') while (P.L[k + 1]?.t === 'go' && k + 1 !== P.at && k + 1 !== bad0 && k !== bad0) { k++; d += C.go; } const m = k - j + 1, top = full && last >= j && last <= k; cells += `<button type="button" data-at="${k + 1}" class="${a.t}${top ? ' full' : ''}${P.at === k + 1 ? ' on' : ''}${bad0 >= j && bad0 <= k ? ' no' : ''}" style="grid-column:${n + 1}/span ${d}" aria-pressed="${P.at === k + 1}" aria-label="第${j + 1}个动作，${FULLN[a.t]}${m > 1 ? m + '格' : ''}${top ? '，最后一下重五成' : ''}">${a.t === 'go' ? m > 1 ? '走' + m : d > 1 ? '走' : '' : ACT[a.t]}</button>`; n += d; j = k;
+      let k = j, d = C[a.t]; if (a.t === 'go') while (P.L[k + 1]?.t === 'go' && k + 1 !== P.at && k + 1 !== bad0 && k !== bad0) { k++; d += C.go; } const m = k - j + 1, top = full && last >= j && last <= k; cells += `<button type="button" data-at="${k + 1}" class="${a.t}${top ? ' full' : ''}${P.at === k + 1 ? ' on' : ''}${bad0 >= j && bad0 <= k ? ' no' : ''}" style="grid-column:${n + 1}/span ${d}" aria-pressed="${P.at === k + 1}" aria-label="第${j + 1}个动作，${FULLN[a.t]}${m > 1 ? m + '格' : ''}${top ? '，最后一下重50%' : ''}">${a.t === 'go' ? m > 1 ? '走' + m : d > 1 ? '走' : '' : ACT[a.t]}</button>`; n += d; j = k;
     }
     cells += Array.from({ length: FILM.max - len }, (_, i) => `<i style="grid-column:${len + i + 1}"${len + i >= cap ? ' class="far"' : ''}></i>`).join('');
     const o = t && !t.why ? t : null, was = P.at ? P.L[P.at - 1] : null, aims = ['hit', 'palm', 'push'].map(k => `<button type="button" data-aim="${k}" aria-pressed="${P.aim === k}">${FULLN[k]}<small>${C[k]}帧</small></button>`).join('');

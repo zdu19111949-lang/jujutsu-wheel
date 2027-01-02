@@ -5,39 +5,39 @@ const QUIRK_OF = {}, KIND_OF = {}, DEED = {}, NEAR_BY = new Set, FAR_BY = new Se
 // 前一句是当对手的时候，后一句是你放出来的时候。只写一句就是两边一样
 const HABIT = {
   steal: ['打中你就偷走1点行动点，你下一轮少1点，一轮只偷一回', '打中对手就给你偷来1点行动点，下一轮用，一轮只偷一回'],
-  devour: ['打中以后吃掉你身上一个好状态，自己回一成血，一轮只回一次；没得吃就让你破防', '打中以后吃掉对手身上一个好状态，自己回一成半的血，一轮只回一次；没得吃就让他破防'],
+  devour: ['打中以后吃掉你身上一个好状态，自己回10%的血，一轮只回一次；没得吃就让你破防', '打中以后吃掉对手身上一个好状态，自己回15%的血，一轮只回一次；没得吃就让他破防'],
   drain: ['每打中一下吸走你6%的咒力，自己回4%的血', '每打中一下吸走对手一口咒力给你，自己回4%的血'],
-  drag: ['打中以后把你拉近一格，贴着你的时候多打一成半', '打中以后把对手拉近一格，贴着他的时候多打一成半'],
-  shove: ['打中以后把你顶开一格，背后没有地方退就多挨三成', '打中以后把对手顶开一格，背后没有地方退就多挨三成'],
+  drag: ['打中以后把你拉近一格，贴着你的时候多打15%', '打中以后把对手拉近一格，贴着他的时候多打15%'],
+  shove: ['打中以后把你顶开一格，背后没有地方退就多挨30%', '打中以后把对手顶开一格，背后没有地方退就多挨30%'],
   blink: ['每轮头一回挨打以后，挪到离你两格以外的空地上', '每轮头一回挨打以后，挪到离对手两格以外的空地上'],
   sleep: ['打中三下，你下一轮就少2点行动点', '打中三下，对手就少出一招'],
-  boom: ['打中三下就一起发作，掉你一成血', '打中三下就一起发作，多掉对手一截血'],
+  boom: ['打中三下就一起发作，掉你10%的血', '打中三下就一起发作，多掉对手一截血'],
   latch: ['打中以后缠在你身上，每轮掉固定的血，还手打中一下就松开', '打中以后缠在对手身上，每轮掉固定的血，挨一下打就松开'],
-  mirror: ['每轮头一回挨打，把三成还给动手的人'],
-  puff: ['每挨一下就胀大一圈，一圈多打一成半，胀满三圈以后下一招全放出来'],
+  mirror: ['每轮头一回挨打，把30%还给动手的人'],
+  puff: ['每挨一下就胀大一圈，一圈多打15%，胀满三圈以后下一招全放出来'],
   hide: ['每轮头一下打上去只有一半'],
   recall: ['同一招接着再打上去，只剩一半'],
-  haze: ['隔着两格以上打过去，只剩六成'],
-  tempo: ['每出到第三招，这一招重八成'],
-  pack: ['场上每多一个同伴，多打一成二'],
-  stare: ['这一轮你没有挪过位置，就多打三成半', '这一轮对手没有挪过位置，就多打三成半'],
-  swell: ['每过一轮多打8%，最多五成'],
-  split: ['剩一半血就断成两截，每轮多出一招，往后每招只有六成半', '剩一半血就断成两截，每轮多出一招，往后每招只有六成半'],
-  undying: ['头一回倒下，马上带着三成血站起来'],
+  haze: ['隔着两格以上打过去，只剩60%'],
+  tempo: ['每出到第三招，这一招重80%'],
+  pack: ['场上每多一个同伴，多打12%'],
+  stare: ['这一轮你没有挪过位置，就多打35%', '这一轮对手没有挪过位置，就多打35%'],
+  swell: ['每过一轮多打8%，最多50%'],
+  split: ['剩一半血就断成两截，每轮多出一招，往后每招只有65%', '剩一半血就断成两截，每轮多出一招，往后每招只有65%'],
+  undying: ['头一回倒下，马上带着30%的血站起来'],
   burst: ['倒下的时候炸开，周围一格里的人都挨一下'],
-  bequest: ['倒下的时候，剩下的同伴里最强的那个多打两成半', '倒下的时候，场上还站着的咒灵多打两成半'],
-  tide: ['单数轮多打三成；双数轮少打两成，挨打多疼两成半'],
-  rage: ['血越少打得越重，最多重五成'],
+  bequest: ['倒下的时候，剩下的同伴里最强的那个多打25%', '倒下的时候，场上还站着的咒灵多打25%'],
+  tide: ['单数轮多打30%；双数轮少打20%，挨打多疼25%'],
+  rage: ['血越少打得越重，最多重50%'],
   root: ['打中以后把你钉在原地，下一轮走不了路，隔三轮才能再钉一回', '打中以后把对手钉在原地，下一轮走不了路，隔三轮才能再钉一回'],
-  omen: ['每到第三轮结束应验一回，掉你一成血；那一轮里打掉一成血就能打断', '每到第三轮结束应验一回，掉对手一大截血'],
+  omen: ['每到第三轮结束应验一回，掉你10%的血；那一轮里打掉10%的血就能打断', '每到第三轮结束应验一回，掉对手一大截血'],
   nurse: ['每轮结束给伤得最重的同伴回8%的血，只剩自己就回3%', '每轮结束给你们里头伤得最重的那个治一口'],
   iai: ['你一走到身边就先给你一下，一轮一回', '对手一走到身边就先给他一下，一轮一回'],
-  ask: ['单数轮会问你一句话，那一轮你头一个动作要是打过去，就多打四成', '单数轮问对手一句话，打中以后他下一招轻三成'],
+  ask: ['单数轮会问你一句话，那一轮你头一个动作要是打过去，就多打40%', '单数轮问对手一句话，打中以后他下一招轻30%'],
   spike: ['地上撒了东西，你每走一格都掉固定的血', '地上撒了东西，对手每走一格都掉固定的血'],
-  veil: ['看不出下一招要出什么', '谁都打不准，挨打少两成'],
-  escort: ['手下还站着的时候，挨打少四成', '别的咒灵还站着的时候，挨打少四成'],
+  veil: ['看不出下一招要出什么', '谁都打不准，挨打少20%'],
+  escort: ['手下还站着的时候，挨打少40%', '别的咒灵还站着的时候，挨打少40%'],
   flip: ['越重的招打上去越轻，越轻的反而越疼'],
-  banner: ['一轮换一个字。风，多出一招。林，打完这一轮回一成血。火，出手重五成。山，挨打只掉三成半，谁也推不动它'],
+  banner: ['一轮换一个字。风，多出一招。林，打完这一轮回10%的血。火，出手重50%。山，挨打只掉35%，谁也推不动它'],
   twoface: ['血掉到一半，两张脸一起睁开眼睛，往后每轮多出一招'],
   profane: ['退魔之剑砍上去只是普通一刀，反转外放一点用都没有'],
 };
@@ -61,7 +61,7 @@ const quirkTell = (u, mine) => { const q = quirkOf(u), L = q && q[0].split('+'),
 const quirkEye = (f, u) => u === f ? 'e-me' : f.foes.includes(u) ? 'e-f' + f.foes.indexOf(u) : 'e-p' + f.pals.indexOf(u);
 const quirkMates = (f, u) => (f.foes.includes(u) ? foesUp(f).map(i => f.foes[i]) : palsUp(f).map(i => f.pals[i])).filter(q => q !== u);
 // 风林火山：一轮换一个字，从第一轮的风开始转。放出来的咒灵从上场那一轮算
-const FLAGS = ['风', '林', '火', '山'], FLAG_DO = { 风: '这一轮多出一招', 林: '这一轮打完回一成血', 火: '这一轮出手重五成', 山: '这一轮挨打只掉三成半，谁也推不动它' }, FLAG_HUE = { 风: '#8FE6C8', 林: '#9BD36A', 火: '#FF8A1E', 山: '#D8C08A' };
+const FLAGS = ['风', '林', '火', '山'], FLAG_DO = { 风: '这一轮多出一招', 林: '这一轮打完回10%的血', 火: '这一轮出手重50%', 山: '这一轮挨打只掉35%，谁也推不动它' }, FLAG_HUE = { 风: '#8FE6C8', 林: '#9BD36A', 火: '#FF8A1E', 山: '#D8C08A' };
 const flagOf = (f, u, r = f.r) => qk(u).banner ? FLAGS[Math.max(0, r - (u.q0 || 1)) % 4] : '', rooted = (f, u) => pinnedHere(f, u) || flagOf(f, u) === '山';
 // 招多的那几个先挑这一场还没有出过的，免得翻来覆去就那两招
 const unshown = (u, o) => !!quirkOf(u)?.[3]?.flags && !(u.did || '').includes('|' + o.n);
@@ -105,7 +105,7 @@ function quirkHit(K, f, s, t, v, o, x, pop, i) {
   }
   if (q.latch && !s.qn) { s.qn = 1; s.qt = hero ? -1 : i; x.push(`${s.nm}缠在了${nm}身上`); cry(); }
   if (q.root && pin()) cry();
-  if (q.ask && !foe && f.r % 2 && s.qs !== f.r) { s.qs = f.r; t.weak = Math.min(t.weak ?? 1, .7); x.push(`${nm}没有接上话，下一招轻三成`); cry(); }
+  if (q.ask && !foe && f.r % 2 && s.qs !== f.r) { s.qs = f.r; t.weak = Math.min(t.weak ?? 1, .7); x.push(`${nm}没有接上话，下一招轻30%`); cry(); }
 }
 // still 是说动手的人快得它来不及躲开
 function quirkHurt(K, f, t, s, v, o, x, pop, still) {
@@ -160,7 +160,7 @@ function quirkBell(K, f, rec) {
 function quirkFall(K, f, log) {
   f.foes.forEach((u, i) => {
     const q = qk(u), n = quirkOf(u)?.[1], x = [], hits = [], pop = [['e-f' + i, n]], say = d => { if (log) log.push({ by: 'foe', i, mute: 1, n, d, k: 'tick', t: 9, x, hits, pop, s: mark(f) }); }; if (!n || u.off || u.ate) return;
-    if (u.hp > 0) { if (q.split && !u.qd && u.hp * 2 <= u.hpM) { u.qd = 1; u.m++; x.push('往后每轮多出一招，每招只有六成半'); say(`${u.nm}断成了两截，各打各的`); }
+    if (u.hp > 0) { if (q.split && !u.qd && u.hp * 2 <= u.hpM) { u.qd = 1; u.m++; x.push('往后每轮多出一招，每招只有65%'); say(`${u.nm}断成了两截，各打各的`); }
       if (q.twoface && !u.qd && u.hp * 2 <= u.hpM) { u.qd = 1; u.m++; if (log) log.push({ by: 'foe', i, mute: 1, n: '两张脸', d: `${u.nm}的两张脸一起睁开了眼睛，左边烧着红火，右边烧着青火`, k: 'tick', fx: 'twoface', ms: 1300, t: 12, x: ['往后每轮多出一招'], hits: [], pop: [], s: mark(f) }); }
       return; }
     if (q.undying && !u.qd) { u.qd = 1; u.hp = Math.max(1, Math.round(u.hpM * .3)); u.bf = {}; u.dom = 0; say(quirkOf(u)[3]?.up || `${u.nm}倒下去又站了起来`); retarget(f); return; }
@@ -172,7 +172,7 @@ function quirkFall(K, f, log) {
       for (const j of foesUp(f)) if (near(f.foes[j])) hits.push({ i: j, v: hurtFoe(f.foes[j], Math.round(W * .8)) });
       if (hits.length) say(`${u.nm}倒下的地方炸开了`);
     }
-    if (q.bequest) { const w = quirkMates(f, u).sort((a, b) => b.F - a.F)[0]; if (w) { w.qb = (w.qb || 0) + .25; pop.push([quirkEye(f, w), n]); say(`${w.nm}接过了${u.nm}剩下的力气，往后多打两成半`); } }
+    if (q.bequest) { const w = quirkMates(f, u).sort((a, b) => b.F - a.F)[0]; if (w) { w.qb = (w.qb || 0) + .25; pop.push([quirkEye(f, w), n]); say(`${w.nm}接过了${u.nm}剩下的力气，往后多打25%`); } }
   });
 }
 // 你放出来的倒下。返回真的就是又站起来了
@@ -180,14 +180,14 @@ function quirkGone(f, p, x) {
   const q = qk(p), n = quirkOf(p)?.[1]; if (!n) return false;
   if (q.undying && !p.qd) { p.qd = 1; p.hp = Math.max(1, Math.round(p.hpM * .3)); x.push(quirkOf(p)[3]?.up || `${p.nm}倒下去又站了起来`); return true; }
   if (q.burst) for (const i of foesUp(f)) if (cellGap(f.foes[i].cell, p.cell) < 2) x.push(`${p.nm}炸开，${f.foes[i].nm}掉了${hurtFoe(f.foes[i], Math.max(1, Math.round(worth(p.lv) * .9)))}血`);
-  if (q.bequest) for (const w of quirkMates(f, p)) if (w.jar) { w.qb = (w.qb || 0) + .25; x.push(`${w.nm}往后多打两成半`); }
+  if (q.bequest) for (const w of quirkMates(f, p)) if (w.jar) { w.qb = (w.qb || 0) + .25; x.push(`${w.nm}往后多打25%`); }
   return false;
 }
 // 放出来的掉到一半血，断成两截：接下来每轮再跟一招
 const quirkSplit = (p, x) => { if (qk(p).twoface && !p.qd && p.hp > 0 && p.hp * 2 <= p.hpM) { p.qd = 1; p.twice = 1; x.push(`${p.nm}的两张脸一起睁开了眼睛，往后每轮出两招`); } if (qk(p).split && !p.qd && p.hp > 0 && p.hp * 2 <= p.hpM) { p.qd = 1; p.twice = 1; x.push(`${p.nm}断成了两截，往后每轮出两招`); } };
 
 /* ---------- 写在眼睛旁边的几个字 ---------- */
-const DEED_TIP = { 推: '顶开1格', 拉: '拽近1格', 钉: '钉住一轮', 吸: '吸血三成', 偷: '偷1行动点', 预: '下轮末落下' };
+const DEED_TIP = { 推: '顶开1格', 拉: '拽近1格', 钉: '钉住一轮', 吸: '吸血30%', 偷: '偷1行动点', 预: '下轮末落下' };
 // u0 是场上那个人，u 是那一刻的样子，r 是第几轮。short 是人多的时候只写一两个字
 function quirkShow(u0, u, r, short) {
   const q = qk(u0), n = quirkOf(u0)?.[1]; if (!n || !(u.hp > 0)) return []; const L = [], k = u.qn || 0, W = '#FFD9A0', H = '#FF8A1E', B = '#A9BBFF', a = short ? n[0] : n, put = (t, c) => L.push([a + t, c]), ready = u.qr !== r;

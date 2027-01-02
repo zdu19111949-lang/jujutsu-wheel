@@ -1161,9 +1161,9 @@ function deck() {
         const route=ox?(o.nSteps?'先走'+o.nSteps+'格到「起」，':'')+(charge?'直着冲'+charge+'格，重'+oxBonus(charge)+'%':'贴着身撞，没有助跑'):
           p.id==='mahoraga'?(o.nSteps?'先走'+o.nSteps+'格，':'')+(o.wide?'扫身边一圈，打得到'+o.count+'个人':'打身边的一个人'):
           o.nSteps?'先走'+o.nSteps+'格再打':o.near?'贴着身打':o.range+(o.wide?'，打得到'+o.count+'个人':'');
-        const effect=p.id==='mahoraga'?({退魔之剑:'带着正能量的一刀，砍在咒灵身上要转一次盘',重拳:'把人打退一格',横扫:'把身边一圈的人全扫一遍，不碰自己人'}[o.n]||''):ox?'先把人引到边上，路上别站人。直着冲满四格有四倍重，捆住了再重三成半':o.n==='甩头'?'最多顶开两格，给下一次直撞留出助跑的地方':
-          p.dog&&!p.hun?'黑的白的轮着咬同一个人，重两成':p.hun?'咬血剩一半以下的人，重两成半':
-          p.id==='k_nue'?'打在湿透的人身上重四成':p.id==='k_elephant'?'把人浇透，他下一招也轻一些':
+        const effect=p.id==='mahoraga'?({退魔之剑:'带着正能量的一刀，砍在咒灵身上要转一次盘',重拳:'把人打退一格',横扫:'把身边一圈的人全扫一遍，不碰自己人'}[o.n]||''):ox?'先把人引到边上，路上别站人。直着冲满四格有四倍重，捆住了再重35%':o.n==='甩头'?'最多顶开两格，给下一次直撞留出助跑的地方':
+          p.dog&&!p.hun?'黑的白的轮着咬同一个人，重20%':p.hun?'咬血剩一半以下的人，重25%':
+          p.id==='k_nue'?'打在湿透的人身上重40%':p.id==='k_elephant'?'把人浇透，他下一招也轻一些':
           p.id==='k_toad'&&/舌/.test(o.n)?'把人拽过来捆住，护着你':
           p.id==='k_orochi'?'捆到下一轮结束，走不动，下一招只能冲着大蛇去':p.id==='k_hare'?'一只1点血打1下，每一轮结束多出一倍':
           p.id==='k_deer'?'给两格之内的你和伤得最重的队友治伤':p.id==='k_tiger'?'他剩的血越少，咬得越重':'';
@@ -2022,13 +2022,13 @@ function unitPage(i, pal) {
   const c = now.c, f = c.st.fight, K = kit(c), u = pal ? f.pals[i] : f.foes[i], fo = pal ? null : foeOf(c, u.id), t = pal ? clamp(gradeOf(u.lv), 1, MAX) : foeGrade(u.id), P = pal ? null : now.step.plans?.[i], bar = (k, a, b, x) => `<div class="ub ${k}"><s><i style="width:${b ? clamp(a / b * 100, 0, 100) : 0}%"></i></s><b>${a}<small>/${b}</small></b></div>`, L = [], B = [];
   if (pal) { const q = SK[u.id]; if (q) B.push([q.tr, q.job]); if (isDoll(u) && TRICKS[u.trait]) B.push([TRICKS[u.trait].n, TRICKS[u.trait].d]); if (u.grand) B.push(['拿出了全力', '每一轮出两招，伤口自己会长好']); }
   else {
-    if (u.wall) B.push(['无下限', walled(u) ? '只有领域和专门破术式的招碰得到他' : '眼下碰得到他']); if (u.learn || u.ring) B.push(['适应', '同一类的招打到第二下就只剩四成，往后更轻。式神的牙和爪子算斩击，冲撞和踩压算打击，跟你自己的招算在一起' + ((ringOf(u)?.fit || []).length ? '，已经适应了' + listOf(ringOf(u).fit.map(x => x[0])) : '')]);
-    if (K.foes[i].domS) B.push(['领域', f.dom || K.domS ? `和你的领域撞上，你有${Math.round(clashOdds(K.domS, K.foes[i].domS).win * 100)}%能赢` : '你没有领域，被关进去只能硬扛']); if (K.foes[i].healN && K.foes[i].his.some(o => o.heal)) B.push([CURSED.has(u.id) ? '再生' : '反转术式', `血少于四成会回血，还能用${Math.max(0, K.foes[i].healN - u.heals)}次`]); if (K.foes[i].fixer > u.fix) B.push(['修脑', '术式熔断了能马上修好']);
-    if (u.knows) B.push(['记仇', '他记得你最常用的那一招，打在他身上轻两成八']); if (u.vow) B.push(['束缚', '出手重两成，挨打也重两成']);
+    if (u.wall) B.push(['无下限', walled(u) ? '只有领域和专门破术式的招碰得到他' : '眼下碰得到他']); if (u.learn || u.ring) B.push(['适应', '同一类的招打到第二下就只剩40%，往后更轻。式神的牙和爪子算斩击，冲撞和踩压算打击，跟你自己的招算在一起' + ((ringOf(u)?.fit || []).length ? '，已经适应了' + listOf(ringOf(u).fit.map(x => x[0])) : '')]);
+    if (K.foes[i].domS) B.push(['领域', f.dom || K.domS ? `和你的领域撞上，你有${Math.round(clashOdds(K.domS, K.foes[i].domS).win * 100)}%能赢` : '你没有领域，被关进去只能硬扛']); if (K.foes[i].healN && K.foes[i].his.some(o => o.heal)) B.push([CURSED.has(u.id) ? '再生' : '反转术式', `血少于40%会回血，还能用${Math.max(0, K.foes[i].healN - u.heals)}次`]); if (K.foes[i].fixer > u.fix) B.push(['修脑', '术式熔断了能马上修好']);
+    if (u.knows) B.push(['记仇', '他记得你最常用的那一招，打在他身上轻28%']); if (u.vow) B.push(['束缚', '出手重20%，挨打也重20%']);
   }
   if(u.id==='mahoraga'){
     B.push(['退魔之剑','打身边的一个人，砍在咒灵身上要转一次盘'],['重拳','打身边的一个人，打退一格'],['横扫','把身边一圈的人全扫一遍']);
-    if(u.regrow)B.push(['追击','先动手的是它。每出一次手都能先走过来，谁近打谁，斜着走也算一格。一样近就先打脱兔，再打你，脱兔贴着边跑，它也会跟到边上。身边有两个人以上就先横扫，不然先用退魔之剑，剑缓着的时候用重拳。'],['法阵','一下打不死它，法阵就转一格，刚才的伤合上一半，出手再重两成，最多翻一倍。挨过的那一类招再打只剩四成，第三下更轻，斩击、打击、火、水、雷、冰、缠绕各算一类，别的术式一招算一类。它没挨过的狠招一口气就能打死它。十五轮之内要把它打倒。']);
+    if(u.regrow)B.push(['追击','先动手的是它。每出一次手都能先走过来，谁近打谁，斜着走也算一格。一样近就先打脱兔，再打你，脱兔贴着边跑，它也会跟到边上。身边有两个人以上就先横扫，不然先用退魔之剑，剑缓着的时候用重拳。'],['法阵','一下打不死它，法阵就转一格，刚才的伤合上一半，出手再重20%，最多翻一倍。挨过的那一类招再打只剩40%，第三下更轻，斩击、打击、火、水、雷、冰、缠绕各算一类，别的术式一招算一类。它没挨过的狠招一口气就能打死它。十五轮之内要把它打倒。']);
     for(const [name,pct] of wheelOf(u)?.l||[])B.push(['适应 · '+name,pct===101?'免疫':pct>=100?'已适应':'伤害降低'+pct+'%']);
   }
   if (!pal) buffShow(u.bf).forEach(o => B.push([o.n, `还剩${o.r}轮，${o.d}`])); const r = pal ? FART[u.id] : fartOf(u.id); if (r) B.push([r.n, fartTell(r) + (u.fc ? `，现在${u.fc}层` : '')]); const qt = quirkTell(u, pal); if (qt) B.unshift([qt.n, qt.d], ...qt.more);
@@ -2193,7 +2193,7 @@ function gearPage() {
     + (def.length ? `<h2>防御咒具</h2><p>贴身的自动生效，数值减半。每种只能带一件，不同种的可以都穿上。大盾和纸伞拿在手里，要自己举。</p><ul class="gears">${def.map(mine).join('')}</ul>` : '')
     + `<h2>能做出什么</h2><p>一件咒具最多带三个特性，等级越高带得越多。四级和三级只转得到弱的，冰、火、雷和强的要到一级，最强的只有特级才有。下面写的都是特级的效果。</p>
       <details><summary>攻击咒具</summary><p>特级和神兵分量重，隔一招才能再用。手甲是贴身的，不单独出招，拳脚自动多出它一半的伤害和特性。</p>${kinds(GEAR_TYPE)}${quirks(QUIRK)}</details><details><summary>防御咒具</summary><p>贴身的自动生效，数值减半。大盾和纸伞拿在手里，举起来以后特性才管用，数值不减。每挨一下都有可能破损。下面写的特性是贴身的数值。</p>${kinds(ARMOR_TYPE)}${quirks(QUIRK_D, 1)}</details>
-      <details><summary>神兵</summary><p>手艺到了极巅，转等级的盘上才会多出神兵。机会从一成左右起，每做出一件别的，下一件就涨5%，炼出来以后从头算。神兵不会破损，分量和防御都没有差的，必定带三个特性，还有一样自己独有的本事。你给它取个名字，打起来喊出名字能解放一次，一场只有一次。攻击的解放一下打中所有对手，防御的解放能护住你到下一轮结束。</p><p>攻击的神兵会转到这些本事，戴着的手甲减半：</p>${relics(RELIC, 1)}<p>防御的神兵会转到这些，贴身的减半：</p>${relics(RELIC_D, 1)}</details>`;
+      <details><summary>神兵</summary><p>手艺到了极巅，转等级的盘上才会多出神兵。机会从10%左右起，每做出一件别的，下一件就涨5%，炼出来以后从头算。神兵不会破损，分量和防御都没有差的，必定带三个特性，还有一样自己独有的本事。你给它取个名字，打起来喊出名字能解放一次，一场只有一次。攻击的解放一下打中所有对手，防御的解放能护住你到下一轮结束。</p><p>攻击的神兵会转到这些本事，戴着的手甲减半：</p>${relics(RELIC, 1)}<p>防御的神兵会转到这些，贴身的减半：</p>${relics(RELIC_D, 1)}</details>`;
   $('gear').showModal(); $('gear').scrollTop = 0;
 }
 function skills(c, extra) {
@@ -2694,7 +2694,7 @@ $('hexd-b').onclick = e => { const b = e.target.closest('[data-who]'); if (b) he
 function mendPage() {
   const c = now.c, l = rctLv(c), t = rtOf(c), rx = c.rx || 0, nx = SKILLED.find(n => n > rx), pv = SKILLED.filter(n => n <= rx).pop() || 0, curse = c.kind?.id === 'curse';
   $('rct-h').textContent = rctName(c);
-  const now1 = l ? `<div class="lvl"><b style="color:${INK[l]}">${TIER[l]}</b><span>一次回${Math.round(playerMend(l) * 100)}%的血</span></div><div class="bar"><i style="width:${nx ? (rx - pv) / (nx - pv) * 100 : 100}%"></i></div><p>${nx ? `熟练度${rx}，攒到${nx}升一级。` : '熟练度已经满了。'}打仗时回血和平时精修都会涨，咒操和咒效涨了也会跟着升。</p><p>${c.rt === 'steady' ? '用过一次要隔一招才能再用。' : '同一场里每多用一次，回的血就少两成半，花的咒力不变，用过一次还要隔一招才能再用。'}</p>` : '<p>你还不会反转术式。抽技巧的时候可能抽到，剧情里钻研新招也可能学会。</p>';
+  const now1 = l ? `<div class="lvl"><b style="color:${INK[l]}">${TIER[l]}</b><span>一次回${Math.round(playerMend(l) * 100)}%的血</span></div><div class="bar"><i style="width:${nx ? (rx - pv) / (nx - pv) * 100 : 100}%"></i></div><p>${nx ? `熟练度${rx}，攒到${nx}升一级。` : '熟练度已经满了。'}打仗时回血和平时精修都会涨，咒操和咒效涨了也会跟着升。</p><p>${c.rt === 'steady' ? '用过一次要隔一招才能再用。' : '同一场里每多用一次，回的血就少25%，花的咒力不变，用过一次还要隔一招才能再用。'}</p>` : '<p>你还不会反转术式。抽技巧的时候可能抽到，剧情里钻研新招也可能学会。</p>';
   const spec = '<h2>特性</h2>' + (t && l ? `<div class="spec"><b>${byKind(c, t)}</b><p>${t.d}</p></div>` : `<p>${l ? '还没抽，接着走剧情就会转到。' : '学会以后转一次特性转盘，一个人只有一种。'}</p>`) + `<details><summary>全部特性</summary><div>${RT.map(o => `<p><b>${byKind(c, o)}</b>　${o.d}</p>`).join('')}</div></details>`;
   const rows = Array.from({ length: Math.max(14, l) - 1 }, (_, i) => i + 2).filter(i => i <= 14 || i === l).map(i => { const st = RCT_STEP.filter(x => x.l === i && (!curse || x.k)); return `<li class="${i === l ? 'now' : i < l ? 'got' : ''}"><b style="color:${INK[i]}">${TIER[i]}</b><span>回${Math.round(playerMend(i) * 100)}%</span>${st.map(x => `<em>${curse && x.k || x.n}</em><small>${x.d}</small>`).join('') || (i > 14 ? '<small>咒力越来越省</small>' : '')}</li>`; }).join('');
   $('rct-b').innerHTML = now1 + spec + `<h2>每一级的本事</h2><ul class="steps">${rows}</ul>`; $('rct').showModal(); $('rct').scrollTop = 0;
@@ -2965,6 +2965,9 @@ hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 /* ---------- 开始界面和公告 ---------- */
 // 最新的写在最前面，版本号和日期跟着第一条走。写给玩家看，一条说一件事，点三下大眼睛那个不写
 const PATCH_NOTES = [
+  { v: '2.4.1', d: '2027.01.02', l: [
+    '招式、式神、束缚和咒灵本事里的数字全部改成了百分比，原来写几成、几折的地方都没有了🧐'
+  ] },
   { v: '2.4', d: '2027.01.02', l: [
     '办完一站的事，不会再弹出一张单子问你要不要去救谁了。一站只办一件事，办成了，跟这件事有关的人就没事，没有办成就照原作的路走🧐',
     '比如百鬼夜行那天你打退了米格尔，五条悟就能提前赶回高专，夏油杰也就活了下来',
