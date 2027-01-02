@@ -579,5 +579,7 @@ const ArtFx = (() => {
     if (m[2]) try { o = JSON.parse(m[2].replace(/([{,]\s*)(\w+)\s*:/g, '$1"$2":').replace(/'/g, '"').replace(/([:\[,]\s*-?)\.(\d)/g, '$10.$2')); } catch { o = 0; }
     NAME[n] = o ? [m[1], o] : m[1];
   }
+  // 第六天魔王那几招在 fx/azuchi.js 里
+  also('azuchiGuns', 0, '三段击'); also('azuchiEdge', 0, '压切长谷部'); also('tenkaSeal', 0, '天下布武'); also('azuchiRush', 0, '黑甲突骑'); NAME['火烧比叡山'] = 'azuchiPeak'; NAME['他化自在'] = 'azuchiDesire';
   return { SHOWN, NAME, GEAR, CRY, SELF, HELD, DEN, scene, CS, MO, add(id, fn) { fn(K); } };
 })();
