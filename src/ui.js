@@ -380,7 +380,7 @@ function queue(to) {
 // 轮到你了：上面写着对手接下来要放什么，下面是眼下能出的招
 const TABS = ['术式', '拳脚', '辅助', '队友', '咒具'];
 function arms() {
-  deck.inspect=false;deck.placing=null;Picker.leave();
+  deck.inspect=false;deck.placing=null;Picker.leave();OpUI.stop();
   const st = now.step, c = now.c, f = c.st.fight, box = $('pick'), p = st.plan, first = last !== 'act', crowdy = f.foes.filter(u => !u.off).length > 1 || f.pals.some(p => p.hp > 0), heat = f.amber + (f.scale || 0), got = arms.lvl, src = f.amber > (arms.amb || 0) ? 'amber' : 'scale'; clearTimeout(timer); arms.lvl = heat; arms.amb = f.amber;
   last = 'act'; focus = -1; set('pick'); chained = false; $('cast').className = ''; panel(); paint(c); realm(); fall();
   $('ask').textContent = (f.chooseRecall?'咒力不足，请收回式神 · ':shadowBill(kit(now.c),f)?'维持 '+shadowBill(kit(now.c),f)+'/轮 · ':'')+`剩${apLeft(f)}行动点` + (p.quiet ? '' : '，') + (p.quiet ? '' : p.delayed ? p.nm+' → '+p.to+(p.n==='火山口'?' · 下轮末喷发':' · 下轮末落下') : p.moving ? p.nm+' · '+(p.tied?'被束缚，够不着'+p.to:p.to?'目标'+p.to:'待命') : p.through ? p.nm + ' · ' + p.through : p.call ? `${crowdy ? p.nm : '对手'}要叫出` : crowdy ? `${p.nm}${p.to ? (p.all && p.to === '你' && f.pals.some(p => p.hp > 0) ? '要对你们这一片' : `要对${p.to}`) + '放' : '要'}` : p.miss ? '不可侵会挡下来' : '对手要放'); word(p.val ? `${p.n} ${p.val}` : p.n, p.dom ? 12 : 10); $('go').textContent = '替我出招';
@@ -667,6 +667,7 @@ let touched='mouse';
 const firstTap=(e,id)=>!!globalThis.Glance&&touched!=='mouse'&&e.detail>0&&Glance.armed!==id;
 function lookAt(button,o){
   const f=now.c.st.fight;
+  if(o.op&&!o.off)return OpUI.start(o);
   if(Glance.slim()){
     // 召唤、挪东西这种要选落点的牌，点牌的同时就把能选的格子亮出来
     const spots=o.off||o.risk||o.ap?.charge?null:o.qi&&o.cells?.length>1?{count:1,cells:o.cells}:o.summon&&!o.fuseAsk&&!o.ask?{count:o.summon}:null;
@@ -700,6 +701,8 @@ function aimPaint(o,f,spot=[]){
 }
 // 换了目标、走了一步，牌重铺过，把刚才那一招再选上
 function reAim(){
+  if(deck.op)return OpUI.sync();
+  OpUI.again();if(deck.op)return;
   const a=deck.aim,f=now.c.st?.fight;if(!a)return;deck.aim=null;
   if(phase!=='pick'||now.step?.key!=='act'||a.r!==f.r||deck.placing&&deck.placing.id!==a.id||deck.film||!Glance.slim())return;
   const o=now.step.pick.find(q=>q.id===a.id);if(!o||o.off&&!TOO_FAR.test(o.off))return;
@@ -1257,7 +1260,7 @@ function reel(T) {
   const b = w.children[T.findIndex(t => t.g === arms.tab)]; if (b && w.scrollWidth>w.clientWidth+4 && w.at !== arms.tab) { w.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - w.clientWidth / 2, behavior: w.at === undefined || calm.matches ? 'instant' : 'smooth' }); w.at = arms.tab; }
   edges(w);
 }
-function toTab(g) { clearTimeout(timer);deck.aim=null;deck.placing=null; deck.mover='me';arms.tab=g; deck(); }
+function toTab(g) { clearTimeout(timer);deck.aim=null;deck.placing=null;OpUI.stop(); deck.mover='me';arms.tab=g; deck(); }
 // 旁白只说谁做了什么，掉了多少血看各自的血条
 const nameOfActor = (f, e) => e.mute ? '' : e.by === 'me' ? e.k === 'call' && !e.wild || e.full ? '' : '你' : e.by === 'wild' ? f.wild.nm : (e.by === 'pal' ? f.pals : f.foes)[e.i].nm;
 const brief = (c, e) => ({ t: actOf(nameOfActor(c.st.fight, e), e) + '。', k: e.by === 'foe' ? 'foe' : '' });
@@ -1273,7 +1276,7 @@ $('fuse-g').onclick = e => { const b = e.target.closest('[data-mix]'); if (!b) r
 $('fuse-ok').onclick = () => { $('fuse').close(); chooseSpawn('fz:' + tamedOf(now.c).filter(id => mixing.includes(id)).join('+'),'嵌合兽',1); };
 function choose(id) {
   globalThis.Glance?.shut();if(!String(id).startsWith('walk_'))deck.aim=null;
-  deck.placing=null;Picker.leave();
+  deck.placing=null;Picker.leave();OpUI.stop();
   if(now.c.st.fight.chooseRecall&&!now.step.pick.some(o=>o.id===id))return;
   const from = mark(now.c.st.fight); clearTimeout(timer);
   advance('!' + id); last = 'act'; keep(); perform(from, now.c.st.fight.log);
@@ -1390,6 +1393,7 @@ function scene(e) {
   // 排好的一整套动作、预定、把人定在画格里，还有收服，各演各的
   const both = (a, b, x) => ({ a: whoseEye(f, a), b: whoseEye(f, b), ...x });
   if (e.film) return Picker.run(e, k, later);
+  if (e.op) return OpUI.run(e, k, later);
   if (e.booked) { show(); blow(e.n, 10, 'me up'); on(src, 'cast'); Fx.play('book', src, src, '', 1, 1000 * k, both(src, src, { acts: e.booked })); return 960 * k; }
   if (e.still) { show(); blow(e.n, 4, ''); Fx.play('still', 'e-me', 'e-me', '', 1, 1000 * k, { a: { id: 'me', s: 1 }, b: { id: 'me', c: $('e-me').style.color || '', s: 1 } }); later(() => pop('e-me', '停住了', ' shut'), 260); return 1050 * k; }
   if (e.frozen) { show(); blow(e.n, 10, 'me up'); Fx.play('still', 'e-me', src, '', 1, 1050 * k, both('e-me', src)); on(src, 'numb'); return 1030 * k; }
@@ -2903,7 +2907,7 @@ $('pick').onclick = e => {
   const to = e.target.closest('[data-to]'); if (to) return to.disabled ? 0 : queue(+to.dataset.to);
   const b = e.target.closest('[data-i]'); if (!b) return; clearTimeout(timer); const st = now.step, o = st.pick[b.dataset.i];
   if (staying && now.c.st?.ph === 'way') { S.way = o.id === 'hand' ? 1 : 2; staying = 0; label(); }
-  if (st.key === 'act') { if (firstTap(e, o.id)) { lookAt(b, asCast(o)); if (o.risk) deck.sure = o.id; return; } if (o.off || deck.placing?.id === o.id && Glance.armed === o.id) return deck.aim ? Glance.drop() : 0; if(deck.inspect)return showCastZone(o); if (o.risk && deck.sure !== o.id) { deck.sure = o.id; b.classList.add('sure'); b.querySelector('small').textContent = '再点一次'; return say([{ t: o.tip + '。真要叫它就再点一次。', k: 'foe' }]); } if (o.fuseAsk) return fuseOpen(); if (o.ask) return Picker.ask(o);
+  if (st.key === 'act') { if (firstTap(e, o.id)) { lookAt(b, asCast(o)); if (o.risk) deck.sure = o.id; return; } if (o.off || deck.placing?.id === o.id && Glance.armed === o.id) return deck.aim ? Glance.drop() : 0; if(deck.inspect)return showCastZone(o); if (o.risk && deck.sure !== o.id) { deck.sure = o.id; b.classList.add('sure'); b.querySelector('small').textContent = '再点一次'; return say([{ t: o.tip + '。真要叫它就再点一次。', k: 'foe' }]); } if (o.fuseAsk) return fuseOpen(); if (o.op) return OpUI.on?.id === o.id ? OpUI.fire() : OpUI.start(o); if (o.ask) return Picker.ask(o);
     const extra = o.ap.boost ? deck.ritual || 0 : 0, f = now.c.st.fight;
     if (extra && o.ap.cost + extra > apLeft(f)) return;
     if(o.qi && o.cells){ if(o.cells.length<2)return choose(o.id+'@'+now.c.st.fight.at+'@0@'+o.cells[0]); clearTimeout(timer); deck.placing={id:o.id,name:o.n,count:1,spots:[],cells:o.cells}; deck.fold=false; deck.mover='me'; deck(); return $('stage').scrollIntoView({block:'start',behavior:'instant'}); }

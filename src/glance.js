@@ -32,7 +32,7 @@ globalThis.Glance = (() => {
 #glance .st-d{flex:none;max-height:calc(var(--ln,2)*18px);margin-bottom:auto!important;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--ln,2);font-size:13px;line-height:18px;color:#d5cebf}
 #glance .gl-foot{flex:none;display:flex;align-items:center;gap:8px;min-width:0}#glance .gl-foot p{flex:1;min-width:0}#glance .gl-foot button{position:relative;flex:none;height:25px;margin:-3px 0;padding:0 9px;border:1px solid #7a6aa8;border-radius:2px;background:#262038;color:#dccfff;font:700 12.5px/1 "PingFang SC","Noto Sans SC",system-ui,sans-serif;white-space:nowrap}#glance .gl-foot button::after{content:"";position:absolute;inset:-9px -6px}#glance .gl-foot button.on{background:#5a45a0;border-color:#c3adff;color:#fff}
 #glance .gl-say>.gl-foot{padding-right:10px}
-#glance .st-more{display:none}#glance .st-do{flex:none;font-size:13.5px;line-height:19px;font-weight:700;color:#7ff5de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#glance .st-do.no{color:#ffb08f}
+#glance .gl-opts{display:flex;gap:5px;flex:none}#glance .gl-say>.gl-opts{padding:0 10px 8px}#glance .gl-opts button{flex:1 1 0;min-width:0;min-height:34px;padding:3px 4px;border:1px solid #6b6252;border-radius:2px;background:#211e26;color:#ded5c3;font:700 14px/16px "PingFang SC","Noto Sans SC",system-ui,sans-serif;pointer-events:auto}#glance .gl-opts small{display:block;font:500 11px/14px "PingFang SC",system-ui,sans-serif;color:#b9b2a5}#glance .gl-opts [aria-pressed=true]{background:#f1e7d2;border-color:#fff;color:#120e10}#glance .gl-opts [aria-pressed=true] small{color:#5b5245}#glance .gl-opts [disabled]{opacity:.42}#glance.strip .gl-opts{margin:2px 0 auto}#glance .st-more{display:none}#glance .st-do{flex:none;font-size:13.5px;line-height:19px;font-weight:700;color:#7ff5de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#glance .st-do.no{color:#ffb08f}
 #glance .st-btn.one{grid-template-rows:1fr;padding-block:26px}#glance .st-btn{display:grid;grid-template-rows:1fr 34px;gap:4px;padding:6px 6px 6px 4px}#glance .st-btn button{min-width:0;width:100%;margin:0;padding:0;border:1px solid #6b6252;border-radius:2px;background:#211e26;color:#d9d1c1;font:700 14px/1.2 "PingFang SC","Noto Sans SC",system-ui,sans-serif}
 #glance .st-btn [data-fire]{background:#c42b20;border-color:#f0695b;color:#fff8ec;font:900 19px/1.1 var(--big);letter-spacing:.06em}#glance .st-btn [data-fire][disabled]{background:#26222b;border-color:#4a4552;color:#8d8797}
 #glance.strip.open{align-items:start}#glance.strip.open .st-say{max-height:inherit;overflow:auto;overscroll-behavior:contain;padding-bottom:12px}#glance.strip.open .st-d{display:block;overflow:visible;max-height:none;font-size:14.5px;line-height:22px}#glance.strip.open .st-more{display:block;font-size:14px;line-height:21px;color:#b9b2a5}#glance.strip.open .st-more p{margin-top:8px}#glance.strip.open .st-btn{grid-template-rows:60px 38px}
@@ -44,7 +44,8 @@ globalThis.Glance = (() => {
     box = document.createElement('div'); box.id = 'glance'; box.hidden = true; box.setAttribute('role', 'tooltip'); document.body.append(box);
     // 看着介绍的时候点别处就收起来。点在棋盘上只收，不会顺带走一步，点浮窗自己也收
     addEventListener('click', e => {
-      if (!armed || e.target.closest?.('.deck [data-i],.pet-act')) return; const own = e.target.closest?.('#glance'), map = e.target.closest?.('.tactics');
+      if (!armed || e.target.closest?.('.deck [data-i],.pet-act,.op-pad')) return; const own = e.target.closest?.('#glance'), map = e.target.closest?.('.tactics');
+      if (own && e.target.closest('[data-opt]')) { e.stopPropagation(); e.preventDefault(); return OpUI.opt(e.target.closest('[data-opt]').dataset.opt); } if (item?.op && own && !duel()) { e.stopPropagation(); e.preventDefault(); return e.target.closest('[data-rit]') ? item.rit.go() : fire(); }
       // 手机上点棋盘交给「瞄准」，点说明展开来看全文，点别处收起来
       if (duel()) {
         if (map) return; if (!own) return drop(); e.stopPropagation(); e.preventDefault();
@@ -74,19 +75,21 @@ globalThis.Glance = (() => {
   const then = o => o.risk ? '它上场会先打你，再点一下才真叫' : o.ap?.charge ? '再点一下开始蓄力' : o.ask === 'film' ? '再点一下排动作' : o.ask === 'uzu' ? '再点一下挑咒灵' : o.ask === 'out' ? '再点一下挑一只' : o.fuseAsk ? '再点一下选素材' : o.summon || o.cells?.length > 1 ? '再点一下，去棋盘上选位置' : '再点一下出招';
   // 最底下一行：接下来点哪儿，右边是追加施法，点一下多花一点，打得更重
   const foot = (k, h, o) => `<div class="gl-foot"><p class="${k}${h.no ? ' no' : ''}">${esc(h.t)}</p>${o.rit ? `<button type="button" data-rit ${o.rit.on ? 'class="on"' : ''}>${esc(o.rit.n)}</button>` : ''}</div>`;
+  // 出招以前先挑一样的那种招，几个按钮排成一排
+  const opts = o => o.opts?.length ? `<div class="gl-opts">${o.opts.map(q => `<button type="button" data-opt="${esc(q.id)}" aria-pressed="${!!q.on}"${q.off ? ' disabled' : ''}>${esc(q.n)}${q.d ? `<small>${esc(q.d)}</small>` : ''}</button>`).join('')}</div>` : '';
   function words(o, touch) {
     const { chips, main, rest } = facts(o), ap = o.ask === 'film' ? '每8帧1点' : o.ask === 'out' ? '1到3点' : o.ap?.charge ? `共要${o.ap.full}点` : `${o.points ?? o.ap?.cost ?? 0}点`;
     return `<div class="gl-say"><div class="gl-in"><div class="gl-top"><b>${esc(o.n)}</b>${o.val ? `<i><small>${o.all ? '每人' : '伤害'}</small>${o.val}</i>` : o.up ? `<i>${esc(o.up)}</i>` : ''}</div>`
       + `<div class="gl-chips"><span class="ap">${ap}</span>${o.cost ? `<span class="ce">${o.cost}咒力</span>` : ''}${o.pay ? `<span>${{ 袋: '用血袋', 命: '流自己的血', 造血: '现造血' }[o.pay] || esc(o.pay)}</span>` : ''}${o.ap?.rank ? `<span>${esc(o.ap.rank)}</span>` : ''}${chips.map(t => `<span>${esc(t)}</span>`).join('')}</div>`
       + (main || o.trick || o.d ? `<p>${esc(main || (o.trick || o.d) + '。')}</p>` : '') + (o.volt ? `<p>${esc(o.volt)}。</p>` : '') + (o.next ? `<p class="gl-up"><b>往上练</b>${esc(o.next)}。</p>` : '') + (rest ? `<p class="gl-rest">${esc(rest)}</p>` : '')
-      + `</div>${o.hint ? foot('gl-do', o.hint, o) : o.off ? `<p class="gl-do no">现在用不了，${esc(o.off)}</p>` : touch ? `<p class="gl-do">${then(o)}</p>` : ''}</div>`;
+      + `</div>${opts(o)}${o.hint ? foot('gl-do', o.hint, o) : o.off ? `<p class="gl-do no">现在用不了，${esc(o.off)}</p>` : touch ? `<p class="gl-do">${then(o)}</p>` : ''}</div>`;
   }
   const duel = () => document.documentElement.classList.contains('duel'), phone = () => duel() && innerWidth < innerHeight;
   // 棋盘底下到招式分类上面正好空着一条，说明就铺在那儿。点一下说明就往下展开，看全文
   function strip(o) {
     const { chips, main, rest } = facts(o), ap = o.ask === 'film' ? '每8帧1点' : o.ask === 'out' ? '1到3点' : o.ap?.charge ? `共要${o.ap.full}点` : `${o.points ?? o.ap?.cost ?? 0}点`, d = main || (o.trick || o.d || '') + '。', h = o.hint || { t: then(o) }, go = o.ap?.charge ? '蓄力' : o.summon || o.cells?.length > 1 ? '选位置' : o.ask ? '接着选' : '出招';
-    return `<div class="st-say"><p class="st-top"><b>${esc(o.n)}</b>${o.val ? `<i>${o.val}</i>` : o.up ? `<i>${esc(o.up)}</i>` : ''}<span>${ap}</span>${o.cost ? `<span>${o.cost}咒力</span>` : ''}${o.span && o.range ? `<span>${esc(o.range)}</span>` : ''}</p><p class="st-d">${esc(d)}</p>`
-      + `<div class="st-more">${o.volt ? `<p>${esc(o.volt)}。</p>` : ''}${o.next ? `<p class="gl-up"><b>往上练</b>${esc(o.next)}。</p>` : ''}${rest || chips.length ? `<p>${esc([chips.length ? '算' + chips.join('、') + '。' : '', rest].join(''))}</p>` : ''}</div>${foot('st-do', h, o)}</div>`
+    return `<div class="st-say"><p class="st-top"><b>${esc(o.n)}</b>${o.val ? `<i>${o.val}</i>` : o.up ? `<i>${esc(o.up)}</i>` : ''}<span>${ap}</span>${o.cost ? `<span>${o.cost}咒力</span>` : ''}${o.span && o.range ? `<span>${esc(o.range)}</span>` : ''}</p>${opts(o) || `<p class="st-d">${esc(d)}</p>`}`
+      + `<div class="st-more">${o.opts?.length ? `<p>${esc(d)}</p>` : ''}${o.volt ? `<p>${esc(o.volt)}。</p>` : ''}${o.next ? `<p class="gl-up"><b>往上练</b>${esc(o.next)}。</p>` : ''}${rest || chips.length ? `<p>${esc([chips.length ? '算' + chips.join('、') + '。' : '', rest].join(''))}</p>` : ''}</div>${foot('st-do', h, o)}</div>`
       + (h.alone ? '<div class="st-btn one"><button type="button" data-x>取消</button></div>' : `<div class="st-btn"><button type="button" data-fire ${o.off ? 'disabled' : ''}>${go}</button><button type="button" data-x>取消</button></div>`);
   }
   // 展开就是往下长，字有多少长多少，底下放不下了才在里面滑
@@ -126,7 +129,7 @@ globalThis.Glance = (() => {
        box.innerHTML = strip(o); box.className = 'armed strip'; box.dataset.t = top + 'px'; box.dataset.b = low + 'px';
       box.style.cssText = `left:7px;right:7px;top:${top}px;bottom:${low}px;--ln:${Math.max(1, Math.min(5, Math.floor((innerHeight - low - top - 60) / 18)))};${o.ink ? '--c:' + o.ink : ''}`; box.hidden = false; return;
     }
-    box.className = ''; const fresh = box.hidden; box.innerHTML = words(o, touch) + (touch && duel() ? '' : chart(f, o, Math.max(11, Math.min(20, Math.floor((room - 62) / boardRows))))); box.style.cssText = `width:${W}px;left:${Math.max(7, Math.min(L, innerWidth - W - 7))}px;${under ? `top:${R.bottom + 8}px` : `bottom:${innerHeight - edge + 8}px`};--h:${Math.max(140, room)}px;${o.ink ? '--c:' + o.ink : ''}`;
+    box.className = ''; const fresh = box.hidden; box.innerHTML = words(o, touch) + (touch && duel() || o.op ? '' : chart(f, o, Math.max(11, Math.min(20, Math.floor((room - 62) / boardRows))))); box.style.cssText = `width:${W}px;left:${Math.max(7, Math.min(L, innerWidth - W - 7))}px;${under ? `top:${R.bottom + 8}px` : `bottom:${innerHeight - edge + 8}px`};--h:${Math.max(140, room)}px;${o.ink ? '--c:' + o.ink : ''}`;
     box.classList.toggle('armed', touch); box.classList.toggle('pop', fresh); box.hidden = false;
   }
   function shut() { clearTimeout(timer); if (!box) return; box.hidden = true; card?.classList.remove('peek'); card?.removeAttribute('aria-describedby'); card = item = undo = null; armed = ''; }

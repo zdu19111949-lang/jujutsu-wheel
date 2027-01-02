@@ -26,7 +26,7 @@ const Parts = (() => {
     resume() { rest()?.stuck?.(); },
     then(fn) { const R = rest(); R ? R.go.push(fn) : fn(); },
     // 某个画法、某家术式、某个领域、某处背景
-    look: of, tech(id) { file(id); if (id === 'shadow') file('shadow-pets'); if (id === 'spirit') file('imps'); }, den: (key, id) => of('~' + key) || of('@' + id), place: id => of('#' + id),
+    look: of, tech(id) { file(id); file('op-' + id); if (id === 'shadow') file('shadow-pets'); if (id === 'spirit') file('imps'); }, den: (key, id) => of('~' + key) || of('@' + id), place: id => of('#' + id),
     // 拳脚兵器这些谁都会用，头一回开打一起下
     basic() { for (const f in fx) if (f.startsWith('basic-')) file(f); },
     scene(ids, fn) { for (const id of ids.split(' ')) SCENE[id] = fn; }, scenes: SCENE,

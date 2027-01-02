@@ -26,6 +26,7 @@ function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly}){
   if(custom)for(const key of axes)stats[key]=custom[key]??stats[key];
   c.stats=stats;
   if(panelOnly)return finish(c);
+  lineFill(c,clamp(Math.round((lv-5)*1.1),1,9));
   finish(c);startStory(c);c.st.i=0;c.st.sim=true;c.st.ch=[{n:'模拟对战',d:'',p:[]}];
   c.st.ev={id:'sim',n:'模拟对战',foe:[foe],gang:group?['g2','g2']:[],ally:ally?[ally]:[],...(foe==='maou'?{feast:'shingen',acts:2,soft:[3.5,1.2]}:{}),kill:1,full:1};
   c.st.seed=Math.floor(Math.random()*2147483646)+1;if(art==='spirit')c.jar=jarStock(c);startFight(c,foe);return c;

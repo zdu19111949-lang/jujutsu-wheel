@@ -783,7 +783,7 @@ const Parts = (() => {
     resume() { rest()?.stuck?.(); },
     then(fn) { const R = rest(); R ? R.go.push(fn) : fn(); },
     // 某个画法、某家术式、某个领域、某处背景
-    look: of, tech(id) { file(id); if (id === 'shadow') file('shadow-pets'); if (id === 'spirit') file('imps'); }, den: (key, id) => of('~' + key) || of('@' + id), place: id => of('#' + id),
+    look: of, tech(id) { file(id); file('op-' + id); if (id === 'shadow') file('shadow-pets'); if (id === 'spirit') file('imps'); }, den: (key, id) => of('~' + key) || of('@' + id), place: id => of('#' + id),
     // 拳脚兵器这些谁都会用，头一回开打一起下
     basic() { for (const f in fx) if (f.startsWith('basic-')) file(f); },
     scene(ids, fn) { for (const id of ids.split(' ')) SCENE[id] = fn; }, scenes: SCENE,
@@ -2283,12 +2283,12 @@ const MOVES = {
   blast: [['直射', '抬手就是一道咒力炮', .8], ['追踪弹', '把咒力拆成几束，拐着弯追了上去', 1], ['全力放出', '不留余地轰出全部咒力，整条街的窗户一起碎了', 1.6]],
   track: [['双式神', '放出两只式神绕着对手兜圈', .7], ['绞杀', '让式神的轨迹首尾相接，把圈里的对手绞了个正着', 1.4]],
   warp: [['闪身', '在刀落下来之前换到了对手背后', .8], ['带到半空', '抓着对手瞬移到半空，自己又落回了地面', 1.2]],
-  infinity: [['不可侵', '撑开无下限，往后的攻击全停在了你面前一寸的地方', 1], ['苍', '用苍把对手整个人扯到了跟前', 1.1], ['赫', '在指尖点亮赫，把对手远远轰了出去', 1.9, 'rev'], ['虚式·茈', '让苍和赫撞在一起，虚式·茈把前方的一切从地面上抹掉了', 2.7, 'rev'], ['苍·附拳', '把苍裹在两只拳头上，往后每一拳都先把对手扯到跟前再砸下去', 0]],
+  infinity: [['不可侵', '撑开无下限，往后的攻击全停在了你面前一寸的地方', 1], ['苍', '把苍放在了地上，周围的人全被它拖了过去', 1], ['赫', '在指尖点亮赫，把对手远远轰了出去', 1.5, 'rev'], ['虚式·茈', '让苍和赫撞在一起，虚式·茈把前方的一切从地面上抹掉了', 2.7, 'rev'], ['苍·附拳', '把苍裹在两只拳头上，往后每一拳都先把对手扯到跟前再砸下去', 0]],
   shadow: [['影中突袭', '从对手的影子里钻出来捅了一刀', 1.15], ['一起扑上去', '你一挥手，场上的式神一起扑了上去', 0], ['不知井底', '放出一群带翅膀的蛙，用舌头捆住了对手', 1.1, 'ext']],
   frame: [['二十四帧', '按预先画好的二十四帧动作撞了过去', 1], ['冻结一秒', '一掌拍中对手，让他当场僵住了一秒', 1.2], ['叠加加速', '连着几秒不停加速，身后只剩下一串残影', 1.5]],
-  blood: [['赤缚', '让血绳缠住了对手的手脚', .6], ['赤鳞跃动', '催动赤鳞跃动，脸上的血纹亮了起来，力气和速度一起往上涨', .9], ['穿血', '合掌压缩血液，一道穿血快过了声音', 1.5], ['超新星', '让悬在四周的血珠同时炸开', 1.3]],
+  blood: [['凝血', '划开手腕，流出来的血在半空凝成了珠子', 0], ['赤缚', '让血绳缠住了对手的手脚', .5], ['穿血', '合掌压缩血液，一道穿血快过了声音', 1.15], ['超新星', '让血珠一颗接一颗炸开', .95], ['赤鳞跃动', '催动赤鳞跃动，脸上的血纹亮了起来，力气和速度一起往上涨', .9]],
   speech: [['不许动', '说了一句不许动，对手停在了半步上', 1], ['爆炸吧', '喊出爆炸吧，对手的肩膀当场爆开', 1.4], ['飞出去', '让对手飞了出去，撞塌了一面墙', 1.1]],
-  shrine: [['解', '抬手连出七八道解', 1.3], ['捌', '把手按在对手身上，捌照着他的硬度切了下去', 1.6], ['开', '咏唱一声开，拉开弓的架势，火焰顺着解和捌留下的切口烧成了一片', 4.4], ['斩断世界的斩击', '把术式的对象扩到整个世界，连空间一起斩开', 2.7, 'ext']],
+  shrine: [['解', '手指在半空一划，地面跟着裂开一道口子', .62], ['捌', '把手按在对手身上，捌照着他的硬度切了下去', 1.5], ['开', '咏唱一声开，拉开弓的架势，火焰顺着解和捌留下的刀口烧成了一片', 2.3], ['斩断世界的斩击', '把术式的对象扩到整个世界，连空间一起斩开', 2.7, 'ext']],
   spirit: [['咒灵群', '把几十只咒灵一口气放了出去', 1.1], ['虹龙', '让虹龙用最硬的鳞片撞了上去', 1.3], ['假想怨灵', '放出假想怨灵，对手不回答问题就动不了手', 1], ['极之番·漩涡', '把挑出来的咒灵拧成一股漩涡轰了出去', 2.3, 'max']],
   copy: [['借来的咒言', '用复制来的咒言喊了一声停下', 1.1], ['现学现用', '当场把对手的术式复制过来，又原样还给了他', 1.5], ['刀上换术式', '一刀斩下去的工夫换了两种术式', 1.6]],
   mass: [['加重一拳', '给拳头加上虚拟质量，一拳把对手砸进了地里', 1.5], ['凰轮', '把凰轮当球一样踢了出去', 1.6], ['黑洞', '把质量加到极限，掌心里张开了一瞬间的黑洞', 2.6, 'last']],
@@ -6320,12 +6320,12 @@ const ARTX = {
   blast: { w: 1.79, on: 'me', n: '过载', max: 5, any: 1, per: { hit: .13, cost: -.05 }, pop: { 全力放出: .24 }, t: '一炮接一炮地轰，越打越重，也越来越费咒力，全力放出把过载全泄出去。' },
   track: { w: 0.75, on: 'foe', n: '轨迹', max: 4, gain: { 双式神: 2 }, per: { dot: .08 }, pop: { 绞杀: .4 }, t: '两只式神跑过的路线都是领域，对手踩在里面一直挨必中，绞杀把路线一起收拢。' },
   warp: { w: 0.85, on: 'me', n: '标记', max: 2, gain: { 闪身: 1 }, evade: { back: 0, say: '你已经不在原来的地方了' }, pop: { 带到半空: .55 }, t: '提前留好标记，对手打过来时人已经走了。带到半空会把标记全用上。' },
-  infinity: { w: 1.55, on: 'me', n: '苍赫', max: 2, fresh: 1, only: ['苍', '赫'], pop: { '虚式·茈': .22 }, t: '先放过苍和赫，再放茈会更重，各重22%，放完茈就清空。' },
+  infinity: { w: 1.3 },
   shadow: { w: 1.01, on: 'me', n: '影', max: 3, round: 1, per: { dodge: .05 }, pop: { 影中突袭: .4 }, t: '影子每一轮都在往外铺，铺得越开越难打中你，影中突袭从最深的地方冲出来。' },
   frame: { w: 1.5, on: 'me', n: '帧速', max: 5, any: 1, per: { hit: .08, dodge: .05 }, t: '每打中一下帧速就加一层，最多五层。帧速越高出手越重，也越难被打中。加到三层以后走一格只用一帧，从人身边穿过去用两帧，拍掌用六帧，推走用三帧。' },
-  blood: { w: 0.7, on: 'foe', n: '血印', max: 3, gain: { 赤缚: 2, 赤鳞跃动: 1 }, per: { weak: .05 }, pop: { 穿血: .3 }, t: '赤缚在对手身上留下血印，穿血会顺着血印钻进去。' },
+  blood: { w: 1.3 },
   speech: { w: 0.94, on: 'me', n: '喉伤', max: 5, any: 1, per: { hit: .05 }, stun: { 不许动: 0 }, full: { self: .14, clear: 1 }, t: '说出口的话一定会应验，不许动能让他少出一招。话说得越多越重，喉咙也伤得越深，到第五层会咳血。' },
-  shrine: { w: 1.65, on: 'foe', n: '刀痕', max: 4, gain: { 解: 1 }, pop: { 捌: .14 }, tough: { 捌: .025 }, t: '解在对手身上留刀痕，捌顺着刀痕切进去，对手越耐打，捌切得越深。' },
+  shrine: { w: 1.5 },
   spirit: { w: 0.92, on: 'me', n: '护身', max: 8, start: 3, round: 1, gain: { 假想怨灵: 1 }, per: { take: .025 }, t: '收下来的咒灵全存在肚子里，每一轮放出来几只替你挡着，也能挑厉害的放到场上打。漩涡从肚子里挑多少只都行，伤害是它们总血量的百分之一，用掉就没了。' },
   copy: { w: 1.12, on: 'me', n: '复制', max: 3, seen: 1, per: { hit: .05 }, pop: { 现学现用: .42, 刀上换术式: .25 }, t: '对手每用一次术式你就记下一样，现学现用把记下的全还给他。' },
   mass: { w: 1.56, on: 'me', n: '质量', max: 5, gain: { 加重一拳: 2 }, per: { hit: .06, fist: .09, take: .04 }, pop: { 凰轮: .24 }, t: '往自己身上加质量，拳头一下比一下重，人也越来越推不动。' },
@@ -10170,7 +10170,7 @@ function renew(j, grant = 1) {
 }
 // 自己选的存成 !id，转出来的存成 id
 // 挑完才有的招：嵌合兽挑材料，咒灵挑哪一只、挑几只，投射排动作。牌还在手上才算数
-const asked = (step, k) => { const m = /^(fz|js|uz|fr):/.exec(k)?.[1], o = m && step.pick?.find(x => (m === 'fz' ? x.id === 'fz' : x.ask === { js: 'out', uz: 'uzu', fr: 'film' }[m]) && !x.off); return o ? { ...o, id: k } : null; };
+const asked = (step, k) => { const m = /^(fz|js|uz|fr|op):/.exec(k)?.[1], o = m && step.pick?.find(x => (m === 'op' ? x.id === k.split(':')[1] : m === 'fz' ? x.id === 'fz' : x.ask === { js: 'out', uz: 'uzu', fr: 'film' }[m]) && !x.off); return o ? { ...o, id: k } : null; };
 const seek = (step, id) => { const s = String(id), own = s[0] === '!', k = own ? s.slice(1) : s; return (own && step.pick?.find(x => String(x.id) === k && !x.off)) || step.list.find(x => String(x.id) === k) || step.more?.(k) || (own && asked(step, k)) ; };
 // 哪一个年代：奈良、平安、江户、明治、现代
 const dynasty = c => { const y = c.st?.path?.length ? whenOf(c) : 0; return !y ? 'modern' : y < 794 ? 'nara' : y < 1200 ? 'heian' : y < 1868 ? 'edo' : y < 1926 ? 'meiji' : 'modern'; };
@@ -11502,6 +11502,331 @@ function lunge(f, a, t) {
 }
 </script>
 <script>
+/* ops.js */
+/* ---------- 自己动手的招 ---------- */
+// 重做过的术式，点开一张牌以后要在棋盘上自己划、自己点、自己选。一招写成一份 OPS：
+//   x 固定的属性   ap(S) 花几点   opts(S) 先挑的几个按钮   pick(S) 还要在棋盘上选什么，选够了返回 null
+//   why(S) 眼下用不了的原因   run(S) 照着选的做   tries(S) 替玩家想几种选法，最好的那种当默认，「替我出招」也从里头挑
+// S 是出这一招那一刻的样子，常用的动作都在 opS 里。留在地上的东西放 f.things，攒着的数目放 f.op，改的时候一律换新的，别动旧的
+const OPS = {}, THING = {}, LINES = {}, OPSTART = {}, OPBELL = {}, OPSTRUCK = {}, OPWORTH = {};
+const reDone = art => !!LINES[art];
+const DIR8 = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]], DIRN = ['右边', '右下', '下面', '左下', '左边', '左上', '上面', '右上'];
+const xyCell = (x, y) => x < 0 || y < 0 || x > 5 || y >= boardRows ? -1 : x + 6 * y, stepTo = (c, d, n = 1) => xyCell(c % 6 + DIR8[d][0] * n, Math.floor(c / 6) + DIR8[d][1] * n);
+const dirTo = (a, b) => { const x = b % 6 - a % 6, y = Math.floor(b / 6) - Math.floor(a / 6); return x || y ? (Math.round(Math.atan2(y, x) / (Math.PI / 4)) + 8) % 8 : -1; };
+const rayOf = (a, d, n = 9) => { const L = []; for (let i = 1; i <= n; i++) { const c = stepTo(a, d, i); if (c < 0) break; L.push(c); } return L; };
+// 从 a 朝 d 那边一直推到场边，左右各宽 h 格
+const broadOf = (a, d, h, n = 9) => { const [x, y] = DIR8[d], k = x && y ? 2 : 1; return battleTiles.filter(c => { const X = c % 6 - a % 6, Y = Math.floor(c / 6) - Math.floor(a / 6), go = X * x + Y * y; return go > 0 && Math.abs(X * y - Y * x) <= h * (k > 1 ? 1.01 : 1) && go / k <= n; }); };
+const nearOf = (c, r) => battleTiles.filter(j => cellGap(c, j) <= r);
+// 横竖斜着的一道，从 a 划到 b，最多 n 格
+const strokeOf = (a, b, n) => { const d = dirTo(a, b); return d < 0 ? [a] : [a, ...rayOf(a, d, Math.min(n - 1, cellGap(a, b)))]; };
+// 东西连成一片：从 c 出发，挨着的都算，按先后排
+const spreadOf = (c, has) => { const L = has(c) ? [c] : [], seen = new Set(L); for (const a of L) for (const b of adjacentTiles(a)) if (!seen.has(b) && has(b)) { seen.add(b); L.push(b); } return L; };
+
+/* ---------- 一招怎么写成字，怎么读回来 ---------- */
+// op:哪张牌:挑的按钮:选的东西。一格写数字，几格用横线连起来
+const opRead = s => (s || '').split('.').filter(Boolean).map(t => t.includes('-') ? t.split('-').filter(Boolean).map(Number) : +t), opWrite = p => p.map(v => Array.isArray(v) ? v.length > 1 ? v.join('-') : v[0] + '-' : v).join('.');
+const opKey = (o, opt, p) => `op:${o.src || o.id}:${opt || ''}:${opWrite(p)}`;
+function opOn(K, id, f) {
+  if (!id.startsWith('op:') || K.on[id]) return; const [, src, opt, p] = id.split(':'), b = K.on[src]; if (!b?.op) return;
+  const o = { ...b, id, src, opt, p: opRead(p) }; K.on[id] = o; const S = opS(K, f, o), O = OPS[o.op]; o.apFix = O.ap ? O.ap(S) : 2; if (O.ce) o.cost = Math.round(b.cost * O.ce(S));
+}
+const opOpts = (K, f, o) => OPS[o.op].opts?.(opS(K, f, o)) || [], opAp = (K, f, o) => { const O = OPS[o.op], L = opOpts(K, f, o).filter(q => !q.off); return O.ap ? Math.min(...(L.length ? L : [{ id: '' }]).map(q => O.ap(opS(K, f, { ...o, opt: q.id, p: [] })))) : 2; };
+// 选到第几步了，选的合不合规矩
+function opStep(K, f, o) { return OPS[o.op].pick?.(opS(K, f, o)) || null; }
+function opFits(q, v) {
+  if (!q) return false; const L = new Set(q.L || []);
+  if (q.t === 'cell' || q.t === 'dir') return L.has(v); if (!Array.isArray(v) || !v.length || v.length > q.n) return false;
+  if (q.t === 'cells') return v.every(c => L.has(c)) && (q.rep || new Set(v).size === v.length);
+  if (q.t === 'line') { const d = v.length > 1 ? dirTo(v[0], v[1]) : 0; return v.every((c, i) => L.has(c) && (!i || stepTo(v[i - 1], d) === c)); }
+  if (q.t === 'path') { let at = q.from, was = -1, turn = 0; for (const c of v) { if (!L.has(c) || at !== undefined && cellGap(at, c) !== 1) return false; const d = at === undefined ? -1 : dirTo(at, c); if (was >= 0 && d !== was) turn++; was = d; at = c; } return turn <= (q.bends ?? 99); }
+  return false;
+}
+function opWhy(K, f, o) {
+  const O = OPS[o.op], S = opS(K, f, o), why = O.why?.(S); if (why) return why; if (!o.p) return '';
+  const opt = opOpts(K, f, o); if (opt.length) { const q = opt.find(q => q.id === o.opt); if (!q) return '还没挑好'; if (q.off) return q.off; }
+  for (let k = 0; k < o.p.length; k++) if (!opFits(O.pick?.(opS(K, f, { ...o, p: o.p.slice(0, k) })), o.p[k])) return '选的地方不对';
+  const q = O.pick?.(S); return q && !q.end ? '还没选好' : O.bad?.(S) || '';
+}
+// 手指点过的几格，照这一步的规矩收成一个选法。线可以划歪一点，收成最近的那条直线
+function opSnap(q, T) {
+  const L = new Set(q.L || []), a = T[0], b = T[T.length - 1]; if (q.t === 'cell') return L.has(b) ? b : undefined; if (q.t === 'dir') { const d = dirTo(q.from, b); return L.has(d) ? d : undefined; }
+  if (q.t === 'line') { const P = strokeOf(a, b, q.n), v = []; for (const c of P) { if (!L.has(c)) break; v.push(c); } return v.length ? v : undefined; }
+  if (q.t === 'path') {
+    // 从头到尾跟着手指走，跳过的格子自己补上，弯拐多了就停在那儿
+    const v = []; let at = q.from; for (const c of T) { if (c === at) continue; const k = v.indexOf(c); if (k >= 0) { v.length = k + 1; at = c; continue; } for (let g = 0; at !== c && g < 9; g++) { const d = at === undefined ? -1 : dirTo(at, c), n = at === undefined ? c : stepTo(at, d); if (n < 0 || v.includes(n) || !opFits(q, [...v, n])) return v.length ? v : undefined; v.push(n); at = n; } } return v.length ? v : undefined;
+  }
+}
+
+/* ---------- 出这一招的时候能做的事 ---------- */
+function opS(K, f, o, log) {
+  const x = [], pop = [], beats = [], sums = {}, lines = K.lines?.[o.ar] || [];
+  const S = {
+    K, f, o, x, pop, beats, sums, p: o.p || [], opt: o.opt || '', log, lv: i => lines[i] || 0, get me() { return f.cell; },
+    say: t => { if (!x.includes(t)) x.push(t); }, mark: (id, t) => pop.push([id, t]),
+    up: foesUp(f), cell: i => f.foes[i].cell, who: c => f.foes.findIndex(u => u.hp > 0 && !u.off && u.cell === c),
+    on: L => [...new Set(L.map(c => S.who(c)).filter(i => i >= 0))],
+    near: (c, r) => foesUp(f).filter(i => cellGap(f.foes[i].cell, c) <= r).sort((a, b) => cellGap(f.foes[a].cell, c) - cellGap(f.foes[b].cell, c)),
+    busy: c => c < 0 || busyCells(f).has(c), seen: i => !f.foes[i].veil,
+    n: k => f.op?.[k] || 0, set: (k, v) => { f.op = { ...f.op, [k]: v }; }, add: (k, v, top = 99) => { const was = S.n(k), now = Math.max(0, Math.min(top, was + v)); S.set(k, now); return now - was; },
+    things: k => (f.things || []).filter(t => t.k === k), thing: (k, c) => (f.things || []).find(t => t.k === k && t.c === c),
+    put: (k, c, q = {}) => { const t = { k, c, n: 1, due: f.r + (THING[k].r || 3) - 1, ...q }; f.things = [...(f.things || []), t]; return t; },
+    swap: (t, q) => { const u = { ...t, ...q }; f.things = f.things.map(v => v === t ? u : v); return u; }, drop: fn => { f.things = (f.things || []).filter(t => typeof fn === 'function' ? !fn(t) : t !== fn); },
+    // 演的时候分成一拍一拍的，一拍是一下画面加上它打中的人
+    beat(fx, q = {}) { S.shut(); if (log) S.now = { fx, hits: [], at: f.cell, ...q }; },
+    shut() { if (S.now) { S.now.s = mark(f); beats.push(S.now); S.now = null; } },
+    hit(i, m = 1, q = {}) {
+      const u = f.foes[i]; if (!u || u.hp <= 0 || u.off) return 0; const w = { ...o, sky: 1, base: Math.max(1, Math.round(o.base * m)), ...q };
+      const stop = stuck(f, w, u), v = stop ? 0 : hurtFoe(u, q.flat ?? power1(K, f, w, u), w), h = sums[i] ||= { i, v: 0, stop: 1 }; h.v += v; if (!stop) { delete h.stop; if (v) quirkHurt(K, f, u, f, v, w, x, pop, 1); }
+      if (S.now) { const b = S.now.hits.find(h => h.i === i); if (b && !stop) { b.v += v; b.k++; delete b.stop; } else if (!b) S.now.hits.push({ i, v, k: 1, ...(stop ? { stop: 1 } : 0) }); } return v;
+    },
+    firm: i => { const u = f.foes[i]; return !!u.root || flagOf(f, u) === '山'; },
+    // 朝 d 那边推 n 格，路上踩着什么算什么，撞上人或者墙就停下
+    push(i, d, n) {
+      const u = f.foes[i], way = []; let to = u.cell, met = -1, edge = 0; if (!(u.hp > 0) || d < 0) return { n: 0, met, edge, to }; if (S.firm(i)) { S.say(`${u.nm}坐得稳，推也推不动`); return { n: 0, met, edge, to, firm: 1 }; }
+      const busy = busyCells(f); for (let k = 0; k < n && k < 9; k++) { const c = stepTo(to, d); if (c < 0) { edge = 1; break; } if (busy.has(c)) { met = S.who(c); edge = met < 0 ? 1 : 0; break; } to = c; way.push(c); const t = turfAt(f, c); if (t?.k === 'ice') n++; }
+      if (way.length) { u.cell = to; u.shovedAt = f.r; tread(f, u, way, x); } return { n: way.length, met, edge, to: u.cell, d, left: Math.max(0, n - way.length) };
+    },
+    // 往 c 那边拖 n 格，没有空地方就停
+    draw(i, c, n) {
+      const u = f.foes[i]; let k = 0; if (S.firm(i)) return 0;
+      for (; k < n && u.hp > 0 && u.cell !== c; k++) { const busy = busyCells(f), g = cellGap(u.cell, c), to = adjacentTiles(u.cell).filter(v => !busy.has(v) && cellGap(v, c) < g).sort((a, b) => manhattan6(a, c) - manhattan6(b, c))[0]; if (to === undefined) break; u.cell = to; u.shovedAt = f.r; tread(f, u, [to], x); } return k;
+    },
+    // 撞在一起，两边都掉血
+    crash(i, r, m, q) { if (r.met >= 0) { S.hit(i, m, q); S.hit(r.met, m, q); S.say(`${f.foes[i].nm}撞在${f.foes[r.met].nm}身上，两个人都掉了血`); } else if (r.edge) { S.hit(i, m, q); S.say(`${f.foes[i].nm}撞在了${stepTo(r.to, r.d) < 0 ? '场边' : '前面的东西上'}，又掉了一截血`); } return r.met >= 0 || r.edge; },
+    go(c, say) { moveTo(f, f, c, say || '', x); if (!say) x.pop(); },
+    // 让他少出一招。同一个人隔一轮才能再来一次，不然谁都不用打了
+    stun(i, t) { const u = f.foes[i]; if (!(u.hp > 0) || (u.stunAt ?? -9) > f.r - 2) return false; u.stunAt = f.r; let k = -1; f.q.forEach((s, j) => { if (j && s.startsWith('f' + i)) k = j; }); if (k > 0) f.q.splice(k, 1); else u.numb = Math.max(1, u.numb || 0); S.say(`${u.nm}${t}，少出一招`); pop.push(['e-f' + i, '少一招']); return true; },
+    pin(i) { return pinDown(f, f.foes[i], x, 2); }, weak(i, m, t) { const u = f.foes[i]; u.weak = Math.min(u.weak ?? 1, m); S.say(`${u.nm}${t || ''}下一招轻${breakOf(1 - m)}`); },
+    sick(i, id, t) { const u = f.foes[i], n = u.hp > 0 && setBuff(f, u, id, K.dot); if (n) { S.say(`${u.nm}${n}`); pop.push(['e-f' + i, AIL[id].n]); } }, boon(id) { const n = setBuff(f, f, id, K.dot); if (n) { S.say(`你进入${n}`); pop.push(['e-me', AIL[id].n]); } },
+    turf(k, L, m = .3, r, n) { layTurf(f, 'me', k, L, K.sp * m, x, n, r); }, heal(m, t) { const h = Math.min(f.hpM - f.hp, Math.round(f.hpM * m)); if (h > 0) { f.hp += h; S.say(`${t || ''}回了${h}血`); } return h; },
+    ap(n, t) { f.ap = Math.min(9, apLeft(f) + n); S.say(`${t || ''}回了${n}点行动点`); pop.push(['e-me', `行动点+${n}`]); },
+    dead: i => f.foes[i].hp <= 0, killed: () => Object.values(sums).filter(h => !h.stop && f.foes[h.i].hp <= 0).length
+  };
+  return S;
+}
+// 出完一招收尾：法阵转一格，招自带的状态挂上去，记进战报
+function opAct(K, f, o, log, e) {
+  const S = opS(K, f, o, log), O = OPS[o.op], up = foesUp(f).length; O.run(S); S.shut();
+  const H = Object.values(S.sums), L = H.filter(h => !h.stop).map(h => h.i); if (L.length) { f.rise = 1; f.fguard = 1; }
+  for (const h of H) { const u = f.foes[h.i], w = ringOf(u); if (!w || !h.v || u.hp <= 0) continue; const a = myAffinity(K, f, o), k = wheelKind(u, o, a); learnt(w, k ? 'k:' + k : 'op' + o.op, k || o.n0 || o.n); S.x.push(k ? `法阵转了一格，${k}往后都没那么疼了` : '法阵转了一格，这一招再用就没那么疼了'); wheelMend(u, h.v, S.x); }
+  if (o.base && L.length) myBuff(K, f, o, L.filter(i => f.foes[i].hp > 0), S.x, l => S.pop.push(l)); O.after?.(S, L);
+  f.opn = { ...f.opn, [o.op]: (f.opn?.r === f.r ? f.opn[o.op] || 0 : 0) + 1, r: f.r, all: { ...f.opn?.all, [o.op]: (f.opn?.all?.[o.op] || 0) + 1 } };
+  retarget(f); if (log) log.push({ ...e, n: S.name || e.n, d: S.tell || e.d, t: S.tier || e.t, op: 1, beats: S.beats, hits: H, x: S.x, pop: S.pop, swath: undefined, fell: up - foesUp(f).length, s: mark(f) }); return S;
+}
+// 这一轮、这一场放过几次
+const opTimes = (f, n) => f.opn?.r === f.r ? f.opn[n] || 0 : 0, opEver = (f, n) => f.opn?.all?.[n] || 0;
+
+/* ---------- 先在心里试一遍 ---------- */
+// 把这一招放在复制出来的战场上走一遍，看打掉多少血、人被推到了哪儿。棋盘上的预览和默认的选法都从这儿来
+function opTry(K, f, id) {
+  const g = cloneF(f), k = { ...K, spin: 0, dice: null, on: { ...K.on } }; opOn(k, id, g); const o = k.on[id]; if (!o) return null; const why = opWhy(k, g, o); if (why) return { why }; const log = [], S = opAct(k, g, o, log, { by: 'me', id, n: o.n, d: '', t: 0 });
+  const hurt = f.foes.map((u, i) => Math.max(0, u.hp - g.foes[i].hp)); return { id, o, g, S, hurt, dealt: sum(hurt), fell: f.foes.map((u, i) => u.hp > 0 && g.foes[i].hp <= 0), to: g.foes.map(u => u.cell), beats: log[0].beats };
+}
+const opScore = (K, f, t) => { const all = sum(f.foes.map(u => u.hpM)); return t.dealt / all * 3 + .3 * t.fell.filter(Boolean).length + opWorth(K, t.g) - opWorth(K, f) + (t.g.hp - f.hp) / f.hpM * 1.5 + .05 * sum(t.g.foes.map((u, i) => (u.stunAt === f.r && f.foes[i].stunAt !== f.r ? 2 : 0) + (u.weak < (f.foes[i].weak ?? 1) ? 1 : 0))) + .02 * ((t.g.ap ?? 6) - (f.ap ?? 6)); };
+// 几种选法里挑最好的。同一步里反复要用，记在 K 上
+function opIdeas(K, f, o) { const O = OPS[o.op], out = []; for (const q of opOpts(K, f, o).filter(q => !q.off).map(q => q.id).concat(OPS[o.op].opts ? [] : '')) { const S = opS(K, f, { ...o, opt: q, p: [] }); for (const p of O.tries ? O.tries(S) : [[]]) out.push(opKey(o, q, p)); } return [...new Set(out)]; }
+function opBest(K, f, o, opt) {
+  const k = o.id + '/' + (opt ?? ''), box = K.opBox ||= new Map(); if (box.has(k)) return box.get(k); let best = null, top = -1e9;
+  for (const id of opIdeas(K, f, o)) { if (opt !== undefined && id.split(':')[2] !== opt) continue; const t = opTry(K, f, id); if (!t || t.why) continue; const v = opScore(K, f, t) - .004 * (t.o.apFix || 0); if (v > top) { top = v; best = t; } } box.set(k, best); return best;
+}
+// 「替我出招」：每张牌的每种选法都比一比。够不着的贴身招，先算上走过去那一步
+function opAdvise(K, f, consider) {
+  for (const o of K.mine) { if (!o.op || OPS[o.op].hush) continue; if (!block(K, f, o)) for (const id of opIdeas(K, f, o)) { opOn(K, id, f); if (!block(K, f, K.on[id])) consider(id, cloneF(f)); } if (!OPS[o.op].close || S_near(f)) continue; const to = pinnedHere(f, f) || submerged(f) ? null : walkPath(f, f, aimAt(f)); if (!to?.length || to.length > walkAllowance(f, f)) continue; const g = cloneF(f), via = stepIn(g, to), k = { ...K, on: { ...K.on }, opBox: null }; if (block(k, g, o)) continue; const t = opBest(k, g, o); if (t) { opOn(k, t.id, g); if (!block(k, g, k.on[t.id])) consider(t.id, g, 0, via, k); } }
+}
+const S_near = f => foesUp(f).some(i => cellGap(f.cell, f.foes[i].cell) <= 1);
+const opWorth = (K, f) => sum((f.things || []).map(t => THING[t.k]?.worth?.(f, t) || 0)) + sum(Object.keys(K.lines || {}).map(a => OPWORTH[a]?.(K, f) || 0));
+
+/* ---------- 每一轮结束 ---------- */
+function opBell(K, f, rec) {
+  for (const a in OPBELL) if (K.lines?.[a]) OPBELL[a](K, f, rec); if (f.things?.some(t => t.due <= f.r)) f.things = f.things.filter(t => t.due > f.r);
+}
+// 一轮结束的时候地上的东西自己打一下，写法跟出招一样
+function opTick(K, f, rec, art, q, fn) { const b = K.mine.find(o => o.ar === art && o.op === q.op) || K.mine.find(o => o.ar === art && o.base); if (!b) return; const S = opS(K, f, { ...b, n: q.n, n0: q.n, base: q.base ?? b.base }, 1); fn(S); S.shut(); const H = Object.values(S.sums); if (H.length || S.x.length || S.beats.length) rec({ by: 'me', ar: art, n: q.n, d: q.d, k: 'art', t: q.t || 9, op: 1, bell: 1, beats: S.beats, x: S.x, pop: S.pop }, H); }
+// 对手这一下打在你身上，或者停在了你面前
+const opStruck = (K, f, i, o, v, x, pop) => { for (const a in OPSTRUCK) if (K.lines?.[a]) OPSTRUCK[a](K, f, i, o, v, x, pop); };
+const opBegin = (c, f) => { const L = [c.art?.id, ...(c.arts || [])].filter(a => a && reDone(a)); for (const a of L) OPSTART[a]?.(c, f, linesOf3(c)[a] || [0, 0, 0]); };
+
+/* ---------- 流派 ---------- */
+// 每种术式有三条路，每条路三步。术式用得多了就悟出一步，走哪条自己挑。会扩张术式和极之番的人各多悟一步
+const LINE_AT = [0, 8, 20, 36, 56, 80, 108, 140, 176], linesOf3 = c => c.lines3 || {};
+const lineGot = (c, a) => sum(c.lines3?.[a] || []), lineDue = (c, a) => { const n = c.xp3?.[a] || 0, own = a === c.art?.id ? ['ext', 'max'].filter(k => owns(c, k)).length : 0; return Math.min(9, LINE_AT.filter(v => n >= v).length + own) - lineGot(c, a); };
+const lineArts = c => [c.art?.id, ...(c.arts || [])].filter(a => a && reDone(a)), lineNext = c => noCE(c) ? undefined : lineArts(c).find(a => lineDue(c, a) > 0 && lineGot(c, a) < 9);
+const lineAdd = (c, a, k) => { const L = [...(c.lines3?.[a] || [0, 0, 0])]; L[k] = Math.min(3, L[k] + 1); c.lines3 = { ...c.lines3, [a]: L }; }, lineXp = (c, a, n) => { if (reDone(a)) c.xp3 = { ...c.xp3, [a]: (c.xp3?.[a] || 0) + n }; };
+// 人家替自己练好的：差几步就轮着补几步，给模拟器和队友用
+const lineFill = (c, n) => { for (const a of lineArts(c)) for (let k = 0; lineGot(c, a) < Math.min(9, n) && k < 27; k++) { const L = c.lines3?.[a] || [0, 0, 0], i = (hash(c.name || a) + k) % 3; if (L[i] < 3 && (L[i] <= Math.min(...L) || k % 2)) lineAdd(c, a, i); } };
+const lineCards = (c, a) => LINES[a].map(([n, L], k) => { const v = c.lines3?.[a]?.[k] || 0; return v < 3 ? { k, n, v: v + 1, d: L[v] } : null; }).filter(Boolean);
+
+/* ---------- 牌面 ---------- */
+const OP_TAG = { cell: '点一格', dir: '选方向', line: '划一道', path: '拉一条线', cells: '点几格' };
+function opCard(c, K, f, o, off) {
+  const O = OPS[o.op], S = opS(K, f, o), ap = apInfo(K, f, o), best = off ? null : opBest(K, f, o), val = best ? best.dealt : 0, q = O.pick?.(S), L = opOpts(K, f, o), tips = (O.tip?.(S) || [o.d, '', '']).map(t => t || ''), cost = Math.round(price(f, o) * coreCost(K, f, o));
+  const pay = o.blood && K.blood ? purse(K, f, o.blood) : null, more = [pay && [pay.bag && `用掉${two(pay.bag)}袋血`, pay.make && `花${pay.make * K.makeCost}咒力造血`, pay.life && `流掉自己${Math.round(DROP * pay.life * 100)}%的血`].filter(Boolean).join('，'), tied(f, o) && '跟在上一个术式后面，咒力六折', o.cd && `放完要再出${two(o.cd)}招才能再放`].filter(Boolean); if (more.length) tips[2] = [tips[2], ...more].filter(Boolean).join('。');
+  if (ap.boost) ap.values = AP_GAIN.map(m => Math.round(val * m)); const ways = (K.lines?.[o.ar] || []).map((v, i) => v ? LINES[o.ar][i][0] + CN[v] : '').filter(Boolean);
+  return { ap, knack: '', tips, next: ways.length ? '练到了' + ways.join('、') : '', zone: [], range: '', span: null, on: 'me', count: best ? best.hurt.filter(Boolean).length : 0, summon: 0, risk: 0, ask: '', op: o.op, again: O.again ? 1 : 0, id: o.id, way: o.way, n: o.n, t: o.t, w: 1, val: val || '', cost, off, tip: tips.filter(Boolean).join('。'), up: '', k: o.k, held: 0, tie: !off && tied(f, o) ? 1 : 0, domainPower: 0, s: nick(o.n), g: groupOf({ ...o, k: 'art' }), all: false, one: false, pay: off || !pay ? '' : pay.life ? '命' : pay.make ? '造血' : pay.bag ? '袋' : '', tag: off ? '' : O.tag?.(S) || OP_TAG[L.length ? '' : q?.t] || (L.length ? '先挑一样' : '直接放'), volt: '' };
+}
+</script>
+<script>
+/* ops1.js */
+/* ---------- 无下限咒术、御厨子、赤血操术 ---------- */
+// 每一家都是一样的写法：先写三条路，再写地上会留下什么，然后一张牌一份 OPS
+// 直着打出去的招碰到墙就停，rayIn 给的是真能打到的那几格
+const rayIn = (f, a, d, n) => { const L = [], W = new Set(wallCells(f)); for (const c of rayOf(a, d, n)) { if (W.has(c) || lineAt(f, c)) break; L.push(c); } return L; };
+const dirsFrom = a => [0, 1, 2, 3, 4, 5, 6, 7].filter(d => stepTo(a, d) >= 0), freeNear = (S, r) => nearOf(S.me, r).filter(c => !S.busy(c));
+// 朝着哪一格放：往那一格连一条线，一直延到 n 格远，碰到墙就停。点人就是冲着他放
+const aimRay = (f, a, c, n) => { const L = [], W = new Set(wallCells(f)), g = cellGap(a, c), x = a % 6, y = Math.floor(a / 6), dx = c % 6 - x, dy = Math.floor(c / 6) - y; for (let i = 1; g && i <= n; i++) { const j = xyCell(x + Math.round(i * dx / g), y + Math.round(i * dy / g)); if (j < 0 || W.has(j) || lineAt(f, j)) break; L.push(j); } return L; };
+const aimPick = (S, n, say, q) => ({ t: 'cell', aim: n, from: S.me, L: battleTiles.filter(c => c !== S.me), say, ...q }), aimTries = S => { const L = [...S.up.map(S.cell), ...(S.f.things || []).filter(t => t.k === 'blue').map(t => t.c)], M = S.up.flatMap(i => adjacentTiles(S.cell(i))); return [...new Set([...L, ...M])].filter(c => c !== S.me).slice(0, 12).map(c => [c]); };
+// 往八个方向各试一次，先试有人的方向
+const dirTries = S => { const g = S.up.map(i => dirTo(S.me, S.cell(i))); return [...new Set([...g, ...dirsFrom(S.me)])].filter(d => d >= 0 && stepTo(S.me, d) >= 0).map(d => [d]); };
+const footTries = (S, q) => { const L = new Set(q.L), out = []; for (const i of S.up) for (const c of [S.cell(i), ...adjacentTiles(S.cell(i))]) if (L.has(c)) out.push([c]); return out.length ? out.slice(0, 14) : q.L.slice(0, 4).map(c => [c]); };
+
+/* ---------- 无下限咒术 ---------- */
+LINES.infinity = [
+  ['引力', ['苍多留两轮，每一轮把人多拖一格。', '场上能同时留两颗苍，被拖到苍旁边的人每一轮疼一倍。', '茈炸开以前，先把四格之内的人全吸到中间。']],
+  ['斥力', ['赫把人多弹两格，撞上东西多疼一半。', '被弹出去的人撞上别人，别人接着往后飞，一路撞下去。', '赫打倒一个人，当场回3点行动点。']],
+  ['不可侵', ['撑着不可侵的时候，对手每打空一招就攒一层，最多三层。每一层让下一发茈重两成半。', '攒着的每一层，让手上合出来的茈少花1点行动点。', '不可侵不再扣咒力。']]
+];
+THING.blue = { n: '苍', r: 2, c: '#4C7DFF', say: '每一轮把两格之内的人往它那边拖，挨着它的人一直掉血。赫打进去就合成茈', worth: (f, t) => .05 + .05 * f.foes.filter(u => u.hp > 0 && !u.off && cellGap(u.cell, t.c) <= 2).length };
+// 苍拖人：离得近的先动，站在苍上的人最疼
+function aoPull(S, c, m) { for (const i of S.near(c, 2)) S.draw(i, c, S.lv(0) ? 2 : 1); for (const i of S.near(c, 1)) S.hit(i, S.cell(i) === c ? m * 1.4 : m); }
+OPS.苍 = {
+  x: { k: 'art', t: 10, cd: 0 }, ap: S => S.things('blue').length ? 1 : 2,
+  pick: S => S.p.length ? null : { t: 'cell', L: nearOf(S.me, 4).filter(c => c !== S.me && !rockAt(S.f, c) && !wallCells(S.f).includes(c)), say: '点一格放苍' },
+  tries: S => footTries(S, OPS.苍.pick(S)),
+  run(S) {
+    const c = S.p[0], L = S.things('blue'), keep = S.lv(0) > 1 ? 2 : 1; while (L.length >= keep) { const t = L.shift(); S.drop(t); }
+    S.beat('opao', { P: [c], Q: S.near(c, 2).map(S.cell), ms: 820, land: .6, c: '#4C7DFF' }); S.put('blue', c, { due: S.f.r + (S.lv(0) ? 3 : 1), v: S.o.base }); aoPull(S, c, .85);
+  },
+  tip: S => [`把苍放在四格之内的一格上，两格之内的人被拖过去${S.lv(0) ? '两格' : '一格'}，挨着它的人掉血。它会留在那儿，${S.lv(0) ? '四' : '两'}轮里每一轮都再拖一次`, '', `场上已经有苍的时候再放只花1点。赫打进苍里就合成茈`]
+};
+OPS.赫 = {
+  x: { k: 'art', t: 11, cd: 0 }, ap: () => 3, pick: S => S.p.length ? null : aimPick(S, 5, '点人或者点一个方向'), tries: aimTries,
+  run(S) {
+    const { f } = S, ray = aimRay(f, S.me, S.p[0], 5), blue = c => S.thing('blue', c), at = ray.findIndex(c => blue(c) || S.who(c) >= 0), c = ray[at], far = at < 0 ? ray[ray.length - 1] ?? S.me : c;
+    if (at >= 0 && blue(c)) { S.beat('opaka', { P: [S.me, c], ms: 460, land: .9, c: '#FF3B4E' }); return ziBurst(S, c); }
+    const d = dirTo(S.me, far); S.beat('opaka', { P: [S.me, far], Q: at < 0 ? [] : [c], ms: 760, land: .55, c: '#FF3B4E', z: 1 }); if (at < 0) return S.say('赫从空地上穿了过去'); let i = S.who(c), n = S.lv(1) ? 5 : 3, k = 0; const m = S.lv(1) ? .75 : .5; S.hit(i, 1);
+    for (; i >= 0 && n > 0 && k < 6; k++) {
+      const from = S.cell(i), r = S.push(i, d, n), way = []; for (let q = from, g = 0; q !== r.to && g < 9; g++) { q = stepTo(q, d); way.push(q); }
+      const hit = way.find(blue); if (r.n || r.met >= 0 || r.edge) S.beat('opslam', { P: [from, r.to], Q: r.met >= 0 ? [S.cell(r.met)] : [], d, edge: r.edge, ms: 520, land: .55, c: '#FF8A7A', z: 1 });
+      if (r.n) S.say(`${f.foes[i].nm}被弹出去${two(r.n)}格`); S.crash(i, r, m); if (hit !== undefined) return ziBurst(S, hit); if (r.met < 0 || S.lv(1) < 2) break; n = Math.max(1, r.left); i = r.met;
+    }
+    if (S.lv(1) > 2 && S.killed()) S.ap(3, '赫打倒了人，');
+  },
+  tip: S => [`头一个挨到的人往后弹${S.lv(1) ? '五' : '三'}格，撞到人或者撞到边上再疼一次`, '', '选的方向上有苍的话，打进去就合成茈，从苍那一格炸开，五格见方的人都挨打']
+};
+// 茈从一格炸开。自己站在里面也会挨到，撑着不可侵就没事
+function ziBurst(S, c) {
+  const { f } = S, far = nearOf(c, 2), calm = S.n('calm'); S.name = '虚式·茈'; S.tell = '把赫打进了苍里，虚式·茈从那一格炸开'; S.tier = 14;
+  if (S.lv(0) > 2) { S.beat('opsuck', { P: [c], Q: S.near(c, 4).map(S.cell), ms: 420, land: .9, c: '#B36BFF' }); for (const i of S.near(c, 4)) S.draw(i, c, 3); }
+  S.beat('opzi', { P: [c], R: far, ms: 1250, land: .42, c: '#B36BFF', z: 2, big: 1 }); S.drop(t => t.k === 'blue' && t.c === c); for (const i of S.on(far).concat(S.near(c, 2)).filter((v, k, L) => L.indexOf(v) === k)) S.hit(i, 2.3 * (1 + .25 * calm)); if (calm) S.set('calm', 0);
+  if (far.includes(S.me) && !wallUp(f)) { const d = Math.min(f.hp - 1, Math.round(f.hpM * .07)); if (d > 0) { hurtMe(f, d); S.say(`你也站在里面，掉了${d}血`); } } if (S.lv(1) > 2 && S.killed()) S.ap(3, '赫打倒了人，');
+}
+OPS['虚式·茈'] = {
+  x: { k: 'art', t: 14, cd: 0 }, ap: S => Math.max(3, 6 - (S.lv(2) > 1 ? S.n('calm') : 0)), pick: S => S.p.length ? null : aimPick(S, 9, '点人或者点一个方向，三格宽一直打到场边'), tries: aimTries,
+  run(S) { const R = bandCells(S.me, S.p[0], true), calm = S.n('calm'); S.beat('opzi2', { P: [S.me, S.p[0]], R, ms: 1500, land: .5, c: '#B36BFF', z: 2, big: 1 }); S.f.walls = (S.f.walls || []).filter(w => !R.includes(w.cell)); for (const i of S.on(R)) S.hit(i, 1 + .25 * calm); if (calm) S.set('calm', 0); if (!S.on(R).length && !Object.keys(S.sums).length) S.say('茈从空地上抹了过去'); },
+  tip: S => ['苍和赫在手上直接撞到一起，面前三格宽的一条全部抹掉，墙也留不住', '', S.lv(2) ? `攒了${two(S.n('calm')) || '零'}层，每一层重两成半${S.lv(2) > 1 ? '，少花1点行动点' : ''}` : '要花一整轮的行动点。先放苍再放赫也能合成茈，还便宜1点']
+};
+OPBELL.infinity = (K, f, rec) => { for (const t of (f.things || []).filter(t => t.k === 'blue')) if (foesUp(f).some(i => cellGap(f.foes[i].cell, t.c) <= 2)) opTick(K, f, rec, 'infinity', { op: '苍', n: '苍', d: '的苍还留在那儿，又把人往它那边拖了一把', base: t.v, t: 10 }, S => { S.beat('opao', { P: [t.c], Q: S.near(t.c, 2).map(S.cell), ms: 640, land: .6, c: '#4C7DFF' }); aoPull(S, t.c, S.lv(0) > 1 ? .8 : .4); }); };
+OPSTRUCK.infinity = (K, f, i, o, v, x, pop) => { if (v || !f.hold || !K.lines.infinity[2] || o.dom) return; const n = f.op?.calm || 0; if (n > 2) return; f.op = { ...f.op, calm: n + 1 }; x.push(`你攒了${two(n + 1)}层，下一发茈重${breakOf(.25 * (n + 1))}`); pop.push(['e-me', `攒${n + 1}层`]); };
+OPWORTH.infinity = (K, f) => .05 * (f.op?.calm || 0);
+
+/* ---------- 御厨子 ---------- */
+LINES.shrine = [
+  ['连划', ['解一道能划五格长。', '同一轮里每多划一道解，后一道比前一道重一成半。', '一道解划过旧的刀口，刀口当场炸开，挨着那一格的人都挨打。']],
+  ['切身', ['捌按在地上的时候，裂开两圈。', '捌切在人身上，再切掉他最大血量的6%。', '用捌打倒人，当场回2点行动点。']],
+  ['灶', ['刀口多留两轮，开每多烧一格就重一成。', '开烧过的地方火再留三轮。', '开少花2点行动点，烧过以后刀口还在。']]
+];
+THING.cut = { n: '刀口', r: 3, c: '#FF3B30', say: '站在上面再挨一道解会更疼，开的火顺着连在一起的刀口烧', worth: (f, t) => .012 * t.n };
+const cutAt = (S, c) => S.thing('cut', c)?.n || 0, cutOn = (S, L) => { const due = S.f.r + (S.lv(2) ? 4 : 2), W = new Set(wallCells(S.f)); for (const c of L) { if (W.has(c)) continue; const t = S.thing('cut', c); t ? S.swap(t, { n: Math.min(3, t.n + 1), due }) : S.put('cut', c, { due }); } };
+OPS.解 = {
+  x: { k: 'cut', t: 9, cd: 0 }, ap: () => 1, again: 1, pick: S => S.p.length ? null : { t: 'line', n: S.lv(0) ? 5 : 3, L: nearOf(S.me, 4).filter(c => !wallCells(S.f).includes(c)), say: `用手指划一道，最多${S.lv(0) ? '五' : '三'}格` },
+  tries(S) { const q = OPS.解.pick(S), L = new Set(q.L), out = [], seen = new Set(); for (const i of S.up) for (let d = 0; d < 4; d++) for (let b = 0; b < q.n; b++) { const a = stepTo(S.cell(i), (d + 4) % 8, b); if (a < 0 || !L.has(a)) continue; const v = [a, ...rayOf(a, d, q.n - 1)], k = v.findIndex(c => !L.has(c)), w = k < 0 ? v : v.slice(0, k), id = w.join(); if (w.length > 1 && !seen.has(id)) { seen.add(id); out.push([w]); } } return out.map(p => [p, S.on(p[0]).length * 3 + p[0].filter(c => cutAt(S, c)).length]).sort((a, b) => b[1] - a[1]).slice(0, 12).map(p => p[0]); },
+  run(S) {
+    const L = S.p[0], n = opTimes(S.f, '解'), m = S.lv(0) > 1 ? 1 + .15 * Math.min(6, n) : 1, old = L.filter(c => cutAt(S, c)); S.beat('opjie', { P: [L[0], L[L.length - 1]], R: L, ms: 560, land: .36, c: '#FF3B30', z: 1 });
+    for (const i of S.on(L)) S.hit(i, m * (1 + .3 * cutAt(S, S.cell(i)))); cutOn(S, L); if (n && S.lv(0) > 1) S.say(`这是这一轮的第${CN[n + 1] || n + 1}道，重了${breakOf(m - 1)}`);
+    if (S.lv(0) > 2 && old.length) { const R = [...new Set(old.flatMap(c => nearOf(c, 1)))]; S.beat('opcross', { P: old, R, ms: 520, land: .3, c: '#FF3B30', z: 1 }); for (const i of S.on(R)) S.hit(i, .55 * m); }
+  },
+  tip: S => ['横着竖着斜着划一道，站在上面的人全挨打，划过的格子留下刀口，再划到那儿每一层刀口多疼三成', '', `一轮能划好几道。${opTimes(S.f, '解') ? `这一轮划了${two(opTimes(S.f, '解'))}道` : '刀口连成一片以后再放开'}`]
+};
+OPS.捌 = {
+  x: { k: 'cut', t: 10, cd: 0, pierce: 1 }, ap: () => 2, close: 1, pick: S => S.p.length ? null : { t: 'cell', L: [S.me, ...S.near(S.me, 1).filter(S.seen).map(S.cell)], me: '按地', say: S.near(S.me, 1).length ? '点身边的人切他，点自己就按在地上' : '点自己，把捌按在地上' },
+  tries: S => [...S.near(S.me, 1).map(i => [S.cell(i)]), [S.me]],
+  run(S) {
+    const c = S.p[0], { f } = S; if (c === S.me) { const R = nearOf(c, S.lv(1) ? 2 : 1); S.tell = '一掌按在地上，捌从掌心往四面八方裂了出去'; S.beat('opweb', { P: [c], R, ms: 860, land: .4, c: '#FF3B30', z: 1.3, big: 1 }); for (const i of S.on(R)) S.hit(i, .8); cutOn(S, R.filter(j => j !== c)); }
+    else { const i = S.who(c), u = f.foes[i]; S.beat('opba', { P: [S.me, c], to: i, ms: 980, land: .42, c: '#FF3B30', z: 1.4 }); S.hit(i, 1 + Math.min(.6, u.hpM / Math.max(1, K0(S).hpM) * .12)); if (S.lv(1) > 1 && !S.dead(i) && !stuck(f, S.o, u)) S.hit(i, 1, { flat: Math.min(Math.round(u.hpM * .06), Math.round(S.o.base * 1.6)) }); cutOn(S, [c]); }
+    if (S.lv(1) > 2 && S.killed()) S.ap(2, '捌打倒了人，');
+  },
+  tip: S => ['按在人身上，血越厚的人切得越深。按在地上，' + (S.lv(1) ? '两圈之内' : '身边一圈') + '的格子全部裂开，留下刀口', '', '']
+};
+const K0 = S => S.f;
+OPS.开 = {
+  x: { k: 'fire', t: 14, cd: 1, c: '#FF7A1E' }, ap: S => S.lv(2) > 2 ? 2 : 4, why: S => !opEver(S.f, '解') ? '先放一次解' : !opEver(S.f, '捌') ? '先放一次捌' : !S.things('cut').length ? '地上没有刀口' : '',
+  pick: S => S.p.length ? null : { t: 'cell', L: S.things('cut').map(t => t.c), say: '点一格刀口，火从那儿烧起来' },
+  tries(S) { const out = [], seen = new Set(), C = new Set(S.things('cut').map(t => t.c)); for (const c of C) { if (seen.has(c)) continue; const L = spreadOf(c, j => C.has(j)); L.forEach(j => seen.add(j)); out.push([S.on(L).length ? S.cell(S.on(L)[0]) : c]); } return out; },
+  run(S) {
+    const c = S.p[0], C = new Set(S.things('cut').map(t => t.c)), R = spreadOf(c, j => C.has(j)), n = R.length, m = 1 + (S.lv(2) ? .1 : .06) * (n - 1); S.beat('opkai', { P: [S.me, c], R, ms: 1700, land: .42, c: '#FF7A1E', z: 2, big: 1 });
+    for (const i of S.on(R)) { S.hit(i, m); S.sick(i, 'burn'); } S.say(`火顺着${two(n)}格刀口烧了过去`); if (S.lv(2) < 3) S.drop(t => t.k === 'cut' && C.has(t.c) && R.includes(t.c)); S.turf('fire', R, .32, S.lv(2) > 1 ? 4 : 1);
+  },
+  tip: S => [`箭落在一格刀口上，火顺着连在一起的刀口全烧过去，每多烧一格重${S.lv(2) ? '一成' : '半成多'}`, '', '解和捌都要先用过一次。地上的刀口连得越长越好']
+};
+OPS.斩断世界的斩击 = {
+  x: { k: 'cut', t: 16, cd: 0, thru: 1, pierce: 1 }, ap: S => S.n('chant') > 1 ? 3 : 2, hush: 0, why: S => S.n('chant') < 2 && S.n('chantR') === S.f.r ? '这一轮念过了' : '',
+  pick: S => S.n('chant') < 2 || S.p.length ? null : { t: 'line', n: 6, full: 1, L: battleTiles.slice(), say: '在哪儿划都行，划过去的那一条什么都挡不住' },
+  tries: S => S.n('chant') < 2 ? [[]] : OPS.解.tries.call(null, { ...S, lv: () => 3, p: [] }).map(p => [worldLine(p[0])]),
+  run(S) {
+    const n = S.n('chant'); if (n < 2) { S.set('chant', n + 1); S.set('chantR', S.f.r); S.name = n ? '咏唱·二' : '咏唱·一'; S.tell = n ? '念完了最后一句咒词，手指停在了半空' : '结起手印，开始念斩断世界的咒词'; S.tier = 8; S.beat('opchant', { P: [S.me], n, ms: 760, land: .5, c: '#FF3B30' }); return S.say(n ? '咒词念完了，随时能划出那一道' : '下一轮再念一次就能划出去'); }
+    const R = worldLine(S.p[0]); S.set('chant', 0); S.beat('opworld', { P: [R[0], R[R.length - 1]], R, ms: 1600, land: .46, c: '#FF3B30', z: 2.2, big: 1 }); S.f.walls = (S.f.walls || []).filter(w => !R.includes(w.cell)); for (const i of S.on(R)) S.hit(i, 1.7); cutOn(S, R);
+  },
+  tip: S => [S.n('chant') > 1 ? '咒词念完了，划出去的那一道贯穿全场，什么都挡不住' : '要先念两轮咒词，念完以后划出去的那一道贯穿全场，什么都挡不住', '', S.n('chant') > 1 ? '' : `念了${two(S.n('chant')) || '零'}轮，还差${two(2 - S.n('chant'))}轮`]
+};
+// 两点定一条线，两头一直延到场边
+function worldLine(v) { const d = v.length > 1 ? dirTo(v[0], v[1]) : 0, back = rayOf(v[0], (d + 4) % 8).reverse(); return [...back, v[0], ...rayOf(v[0], d)]; }
+
+/* ---------- 赤血操术 ---------- */
+LINES.blood = [
+  ['穿血', ['穿血能拐两次弯。', '穿血每穿过一个人，打后面的人就重三成。', '攒满六颗血珠的时候，穿血不花行动点。']],
+  ['超新星', ['凝血一次多凝一颗血珠。', '血珠一颗接一颗炸，后一颗比前一颗重两成。', '被炸到的人往外弹一格，弹到别的血珠上就连着一起炸。']],
+  ['赤鳞', ['开着赤鳞跃动的时候，拳脚每打中一下就凝出一颗血珠。', '开着赤鳞跃动打中身边的人，把血吸过来，回4%的血。', '拳脚打中的时候，身上的血珠当场炸在他身上，一颗加两成伤害。']]
+];
+const BEAD = 6, beadsOn = f => (f.mines || []).filter(m => m.n === '血珠');
+const beadDrop = (S, c, m = .55) => { S.f.mines = [...(S.f.mines || []).filter(q => q.cell !== c), { cell: c, n: '血珠', v: Math.max(1, Math.round(S.K.sp * m)) }]; };
+OPS.凝血 = {
+  x: { k: 'rise', t: 7, cd: 0, blood: 1, c: '#C8102E' }, ap: () => 1, again: 1, pick: S => S.p.length ? null : { t: 'cells', n: S.lv(1) ? 3 : 2, end: 1, L: freeNear(S, 3), say: `点空格把血珠摆上去，最多${S.lv(1) ? '三' : '两'}颗。没摆的带在身上` },
+  tries(S) { const n = S.lv(1) ? 3 : 2, L = new Set(freeNear(S, 3)), at = S.up.flatMap(i => adjacentTiles(S.cell(i))).filter(c => L.has(c)), by = [...new Set(at)].sort((a, b) => S.near(b, 1).length - S.near(a, 1).length || cellGap(a, S.me) - cellGap(b, S.me)).slice(0, n); return by.length ? [[], [by]] : [[]]; },
+  run(S) { const n = S.lv(1) ? 3 : 2, L = S.p[0] || [], keep = n - L.length; S.beat('opbead', { P: L.length ? L : [S.me], keep, from: S.me, ms: 620, land: .7, c: '#E0182E' }); for (const c of L) beadDrop(S, c); if (keep) { S.add('bead', keep, BEAD); S.mark('e-me', `血珠${S.n('bead')}`); } S.say(L.length ? `在地上摆了${two(L.length)}颗血珠${keep ? '，' + two(keep) + '颗带在身上' : ''}` : `身上带着${two(S.n('bead'))}颗血珠`); },
+  tip: S => [`放出自己的血凝成${S.lv(1) ? '三' : '两'}颗血珠。带在身上能让穿血打得更远更重，摆在地上谁踩到就炸谁`, '', `身上带着${two(S.n('bead')) || '零'}颗，最多六颗`]
+};
+OPS.赤缚 = {
+  x: { k: 'art', t: 7, cd: 1, blood: 1 }, ap: () => 1, why: S => S.near(S.me, 4).length ? '' : '四格之内没有人', pick: S => S.p.length ? null : { t: 'cell', L: S.near(S.me, 4).filter(S.seen).map(S.cell), say: '点一个人，用血绳捆住他' }, tries: S => S.near(S.me, 4).map(i => [S.cell(i)]),
+  run(S) { const i = S.who(S.p[0]); S.beat('opbind', { P: [S.me, S.p[0]], to: i, ms: 640, land: .6, c: '#C8102E' }); S.hit(i, 1); if (!S.dead(i) && !stuck(S.f, S.o, S.f.foes[i])) { S.pin(i); S.f.foes[i].tied = S.f.r + 1; S.say('捆着的人挨穿血重四成'); } },
+  tip: () => ['捆住四格之内的一个人，他走不了路，捆着的时候挨穿血重四成', '', '']
+};
+OPS.穿血 = {
+  x: { k: 'art', t: 11, cd: 0, blood: 1 }, ap: S => S.lv(0) > 2 && S.n('bead') >= BEAD ? 0 : 2, pick: S => S.p.length ? null : { t: 'path', from: S.me, n: Math.min(8, 3 + S.n('bead')), bends: S.lv(0) ? 2 : 1, L: battleTiles.filter(c => c !== S.me && !wallCells(S.f).includes(c) && !lineAt(S.f, c)), say: `从自己身上拉一条线，能拐${S.lv(0) ? '两' : '一'}次弯，最多${two(Math.min(8, 3 + S.n('bead')))}格` },
+  // 直着打、拐一次弯打，能串上的人越多越好
+  tries(S) { const q = OPS.穿血.pick(S), L = new Set(q.L), out = []; for (const d of dirsFrom(S.me)) { const A = [S.me]; for (let k = 1; k <= q.n; k++) { const c = stepTo(A[k - 1], d); if (c < 0 || !L.has(c)) break; A.push(c); for (let e = 0; e < 8; e++) { if (e === (d + 4) % 8) continue; const B = [...A]; while (B.length <= q.n) { const b = stepTo(B[B.length - 1], e); if (b < 0 || !L.has(b) || B.includes(b)) break; B.push(b); } const v = B.slice(1), n = S.on(v).length; if (n) { let j = v.length; while (j > 1 && S.who(v[j - 1]) < 0) j--; out.push([v.slice(0, j), n * 10 - j * .1]); } } } } const seen = new Set(); return out.sort((a, b) => b[1] - a[1]).filter(([v]) => !seen.has(v.join()) && seen.add(v.join())).slice(0, 8).map(([v]) => [v]); },
+  run(S) { const L = S.p[0], b = S.n('bead'); let m = 1 + .16 * b; S.beat('oppierce', { P: [S.me, ...L], n: b, ms: 820, land: .45, c: '#E0182E', z: 1 + b * .1 }); for (const i of S.on(L)) { S.hit(i, m * (S.f.foes[i].tied >= S.f.r ? 1.4 : 1)); if (S.lv(0) > 1) m *= 1.3; } if (b) S.say(`用掉身上${two(b)}颗血珠，重了${breakOf(.16 * b)}`); S.set('bead', 0); },
+  tip: S => [`合掌把血压成一条线打出去，线上的人全部穿透。身上每带一颗血珠就多打一格，再重一成半`, '', `身上带着${two(S.n('bead')) || '零'}颗血珠，放完就用光了`]
+};
+OPS.超新星 = {
+  x: { k: 'art', t: 12, cd: 1, blood: 0 }, ap: () => 2, why: S => beadsOn(S.f).length || S.n('bead') ? '' : '还没有血珠', tries: () => [[]],
+  run(S) {
+    const { f } = S, out = []; let m = 1, k = 0; const B = beadsOn(f).map(q => q.cell), up = S.lv(1) > 1 ? 1.2 : 1.08; f.mines = (f.mines || []).filter(q => q.n !== '血珠');
+    if (S.n('bead')) { const R = nearOf(S.me, 1); S.beat('opnova', { P: [S.me], R, ms: 430, land: .35, c: '#E0182E', z: 1 }); for (const i of S.on(R)) S.hit(i, .45 * S.n('bead')); S.set('bead', 0); k++; }
+    // 从离自己近的开始，一颗接一颗
+    while (B.length) { B.sort((a, b) => cellGap(a, S.me) - cellGap(b, S.me) || a - b); const c = B.shift(), R = nearOf(c, 1); k++; S.beat('opnova', { P: [c], R, n: k, ms: 430, land: .35, c: '#E0182E', z: 1.1, chain: k }); for (const i of S.on(R)) { S.hit(i, m); S.sick(i, 'poison'); if (S.lv(1) > 2 && !S.dead(i)) { const d = S.cell(i) === c ? dirTo(S.me, c) : dirTo(c, S.cell(i)); if (d >= 0) S.push(i, d, 1); } } m *= up; }
+    S.say(`${two(k)}处血珠一颗接一颗炸开`);
+  },
+  tip: S => ['摆在地上的血珠一颗接一颗炸开，每一颗都炸身边一圈，炸到的人中毒。带在身上的就在自己身边炸', '', `场上摆着${two(beadsOn(S.f).length) || '零'}颗，身上带着${two(S.n('bead')) || '零'}颗`]
+};
+OPWORTH.blood = (K, f) => .035 * (f.op?.bead || 0) + .04 * beadsOn(f).filter(m => f.foes.some(u => u.hp > 0 && !u.off && cellGap(u.cell, m.cell) <= 1)).length + .01 * beadsOn(f).length;
+// 拳脚打中以后跟着来的那一手
+const OPFIST = { blood(K, f, o, H, x, e) {
+  if (!geared(f)) return; const L = K.lines.blood[2], n = f.op?.bead || 0; let b = n;
+  if (L > 2 && n) { for (const h of H) { const d = hurtFoe(f.foes[h.i], Math.round(h.v * .2 * n)); h.chase = (h.chase || 0) + d; x.push(`${two(n)}颗血珠炸在${f.foes[h.i].nm}身上，又掉${d}血`); } b = 0; }
+  if (L) b = Math.min(BEAD, b + 1); if (b !== n) { f.op = { ...f.op, bead: b }; if (b > n) x.push(`凝出一颗血珠，身上有${two(b)}颗`); } if (L > 1) { const h = Math.min(f.hpM - f.hp, Math.round(f.hpM * .04)); if (h > 0) { f.hp += h; x.push(`把他的血吸过来，回了${h}血`); } }
+} };
+</script>
+<script>
 /* fight.js */
 // 战斗：每一招都由你自己挑，打多少对手就掉多少血，对手下一招要放什么会提前写出来。碰运气的只有黑闪、领域对抗、砍在咒灵身上的退魔之剑，还有咒具会不会破损
 /* ---------- 数值 ---------- */
@@ -11823,7 +12148,7 @@ function settleShadows(K,f,out){
 // 无下限要靠精细的操控撑着，咒操高了比别的招省得更多。咒操比对手高，挨打轻；咒效比对手高，出手重
 const steady = t => Math.min(1, waste(t) / waste(9)), focusOf = (a, b) => a ? clamp(a - b, 0, 8) * .025 : 0;
 const tied = (f, o) => !!(o.tech && !o.dom && !o.quick && !o.film && f.multi > 0 && f.chain && f.chain !== o.id);
-const holdCost = c => Math.round(HOLD * SWELL(c.stats.out || 1) * thrift(c) * steady(c.stats.ctl || 0) * (c.trait?.id === 'eyes' ? SIX : 1));
+const holdCost = c => c.lines3?.infinity?.[2] > 2 ? 0 : Math.round(HOLD * SWELL(c.stats.out || 1) * thrift(c) * steady(c.stats.ctl || 0) * (c.trait?.id === 'eyes' ? SIX : 1));
 // 只调整伤害基数，控制、咒力消耗和式神生命值独立结算。
 const ART_DAMAGE={shadow:.68,infinity:1.18,shrine:1.22,blood:1.21,frame:1.18,ice:1.21,boogie:1.16,volcano:1.35};
 const VOLCANO_DAMAGE={'火山口':1.48,'火砾虫':1.55,'熔岩掌':1.45,'极之番·陨':1.65,'盖棺铁围山':1.4};
@@ -11841,6 +12166,8 @@ function myMoves(c) {
     [c.art.id, ...(c.arts || [])].forEach((art, k) => {
       const put = (id, n, d, p, x) => add(id, n, d, p, { c: TINT[art] || '', gi: k ? 4 + k : 0, ar: art, n0: n, ...x });
       if (art === 'shadow') { if (!k) own.add('ext'); return shadowMoves(c, k * 10, put); }
+      // 重做过的术式不再另给扩张术式、极之番和术式反转这几张公用的牌，会这些技巧的人各多悟一步
+      if (reDone(art) && !k) for (const q of ['ext', 'max', 'rev']) own.add(q);
       (MOVES[art] || []).forEach(([n, d, p, need], j) => {
         const i = k * 10 + j, id = 'm' + i;
         if (art === 'amber') {
@@ -11854,6 +12181,7 @@ function myMoves(c) {
         if (n === '苍·附拳') return put(id, n, d, 0, { k: 'rise', blue: 1, quick: 512, t: 10, cost: costOf(c, id, 1.1) });
         if (n === '极之番·漩涡') { if (!k) own.add(need); if (canUzu(c)) put(id, n, d, 0, { uzu: 1, flat: 1, base: jarHit(jarFree(f)), wide: 1, t: 12, cd: 2, cost: Math.round(costOf(c, id, p) * .62) }); return; }
         if (need && need !== 'last') { if (!k) own.add(need); if (!owns(c, need)) return; }
+        if (OPS[n]) { if (need === 'last' && !k) own.add('last'); put(id, n, d, p * (art === 'infinity' && c.trait?.id !== 'eyes' ? .8 : 1), { op: n, ...OPS[n].x, ...(need === 'last' ? { last: 1 } : 0) }); const q = out[out.length - 1]; if (q?.id === id) [q.n, q.d] = eraMove(c, art, n, d, j); return; }
         put(id, n, d, p * (art === 'infinity' && c.trait?.id !== 'eyes' ? .8 : 1), art === 'shrine' ? { ...SHRINE[n], ...(n === '开' ? { cd: 0, cost: costOf(c, id, 2.6) } : 0) } : art === 'blood' ? { blood: n === '超新星' ? 2 : 1 } : art === 'spirit' && n === '咒灵群' && f.jar ? { more: swarmUp(f) } : need === 'last' ? { last: 1 } : 0);
         const q = out[out.length - 1]; [q.n, q.d] = eraMove(c, art, n, d, j);
       });
@@ -12043,6 +12371,7 @@ function apInfo(K, f, o) {
   const times = K.practice?.[apKey(o)] || 0, level = times >= 8 ? 2 : times >= 3 ? 1 : 0;
   let cost = 2;
   if (o.pass || o.recall || o.free || o.quick || o.vow || (o.first && !(f.dash & o.first))) cost = 0;
+  else if (o.op && !o.p) cost = opAp(K, f, o);
   else if (o.apFix !== undefined) cost = o.apFix;
   else if (o.wild) cost = 6;
   else if (o.fuseAsk || o.returnIndex !== undefined) cost = 4;
@@ -12054,13 +12383,13 @@ function apInfo(K, f, o) {
   else if (o.gi === 4 || o.fist || o.need) cost = K.zero ? 1 : 2;
   else if (o.tech || o.ar) cost = o.p0 >= 2.5 ? 4 : o.p0 >= 1.5 ? 3 : 2;
   if (cost >= 3 && K.tr === 'eyes' && (o.tech || o.ar || o.dom) && !o.join && !o.wild && !o.fuseAsk) cost--;
-  if (tied(f, o) && cost <= 5 && !o.join && !o.fuseAsk) cost = 0;
+  if (o.op && tied(f, o)) cost = Math.max(0, cost - 3); else if (tied(f, o) && cost <= 5 && !o.join && !o.fuseAsk) cost = 0;
   if (cost > 1 && linked(f, o)) cost = Math.max(1, cost - atStep(f.st, 'after', knackOf(o).after, 1));
   const full = cost, ready = f.apCharge?.id === o.id && f.apCharge.r === f.r;
   if (ready) cost = Math.max(1, cost - f.apCharge.paid);
   const charge = cost > 6 && cost > apLeft(f);
   const boost = !!(cost && !charge && o.base && !o.flat && (o.tech || o.ar) && !o.dom && !o.quick && !o.join && !o.wild);
-  return { cost, full, charge, ready, boost, rank: learn ? ['初学','熟练','精通'][level] : '' };
+  return { cost, full, charge, ready, boost, rank: learn && !o.op ? ['初学','熟练','精通'][level] : '' };
 }
 // 走到哪一格才放得出这一招，这一轮走不到就是空的。人自己不会动，只给「替我出招」用
 function wayIn(f,o){
@@ -12470,7 +12799,7 @@ function kit(c) {
   c.st.fight.bodyTier=c.stats.body; c.st.fight.st={body:c.stats.body,fight:c.stats.fight,out:c.stats.out,cap:c.stats.cap,ctl:c.stats.ctl,eff:c.stats.eff}; if (hasJar(c)) c.st.fight.jar ||= { ...c.jar };
   settleCells(c.st.fight);
   const f = c.st.fight, mine = myMoves(c), lv = rctLv(c), pk = {};
-  return { c, mine, ctl: c.stats.ctl || 0, jar: hasJar(c) ? { g: c.grade, late: jarLate(c), max: jarMax(c.stats.ctl || 1), sim: !!c.st.sim } : null, film: filmKit(c, ['二十四帧', '冻结一秒'].map(n => mine.find(o => o.ar === 'frame' && !o.film && o.n0 === n))), shadowRate:SWELL(c.stats.out||1)*thrift(c), stock: hasArt(c, 'shadow') ? fuseStock(c) : [], practice: c.apPractice || {}, on: { ...Object.fromEntries(fieldSteps(f).map(o=>[o.id,o])), ...Object.fromEntries(mine.map(o => [o.id, o])), ...Object.fromEntries(qiActs(c, f).map(o => [o.id, o])), apEnd: { id:'apEnd', pass:1, n:'结束行动' } }, fire: mine.find(o => o.fire)?.base || 0, boost: c.st.ev?.boost || 1, bane: c.kind.id === 'curse' && c.branch?.id !== 'maou', curse: c.kind.id === 'curse', edge: blessed(c, 'edge') ? 1 : 0, zero: noCE(c), tune: tuneOf(c), cores: coresOf(c), sp: Math.max(value(c, 'rush', 1), c.art && !noCE(c) ? value(c, 'm0', 1) : 0), tr: c.trait?.id, volts: c.trait?.id === 'thunder' ? 1 : 0, bolt: c.trait?.id === 'thunder' ? Math.round(value(c, 'haunt', 5.5) * favorOf(c, 'ce')) : 0, revive: { soulbody: .4, spare: .5 }[c.trait?.id] || 0, ceGen: ({ bound: .3, core: .15 }[c.trait?.id] || 0) + tuneOf(c).ce, hpGen: c.trait?.id === 'fairy' ? .1 : 0, rika: c.trait?.id === 'haunt' ? value(c, 'haunt', 2.4) : 0, favor: favorMap(c), nimble: noCE(c) ? DODGE * frame(c) : 0, fixN: fixOf(lv), rt: lv ? c.rt : '', regen: lv ? regenOf(lv, c.rt) : 0, amber: hasArt(c, 'amber'), last: hasArt(c, 'amber') && !endless(c), blood: bleeds(c), makeCost: Math.round(9 * SWELL(blendOf(c).C) * thrift(c)), pow: c.power, dot: dotOf(c.power),
+  return { c, mine, lines: noCE(c) ? {} : Object.fromEntries(lineArts(c).map(a => [a, c.lines3?.[a] || [0, 0, 0]])), ctl: c.stats.ctl || 0, jar: hasJar(c) ? { g: c.grade, late: jarLate(c), max: jarMax(c.stats.ctl || 1), sim: !!c.st.sim } : null, film: filmKit(c, ['二十四帧', '冻结一秒'].map(n => mine.find(o => o.ar === 'frame' && !o.film && o.n0 === n))), shadowRate:SWELL(c.stats.out||1)*thrift(c), stock: hasArt(c, 'shadow') ? fuseStock(c) : [], practice: c.apPractice || {}, on: { ...Object.fromEntries(fieldSteps(f).map(o=>[o.id,o])), ...Object.fromEntries(mine.map(o => [o.id, o])), ...Object.fromEntries(qiActs(c, f).map(o => [o.id, o])), apEnd: { id:'apEnd', pass:1, n:'结束行动' } }, fire: mine.find(o => o.fire)?.base || 0, boost: c.st.ev?.boost || 1, bane: c.kind.id === 'curse' && c.branch?.id !== 'maou', curse: c.kind.id === 'curse', edge: blessed(c, 'edge') ? 1 : 0, zero: noCE(c), tune: tuneOf(c), cores: coresOf(c), sp: Math.max(value(c, 'rush', 1), c.art && !noCE(c) ? value(c, 'm0', 1) : 0), tr: c.trait?.id, volts: c.trait?.id === 'thunder' ? 1 : 0, bolt: c.trait?.id === 'thunder' ? Math.round(value(c, 'haunt', 5.5) * favorOf(c, 'ce')) : 0, revive: { soulbody: .4, spare: .5 }[c.trait?.id] || 0, ceGen: ({ bound: .3, core: .15 }[c.trait?.id] || 0) + tuneOf(c).ce, hpGen: c.trait?.id === 'fairy' ? .1 : 0, rika: c.trait?.id === 'haunt' ? value(c, 'haunt', 2.4) : 0, favor: favorMap(c), nimble: noCE(c) ? DODGE * frame(c) : 0, fixN: fixOf(lv), rt: lv ? c.rt : '', regen: lv ? regenOf(lv, c.rt) : 0, amber: hasArt(c, 'amber'), last: hasArt(c, 'amber') && !endless(c), blood: bleeds(c), makeCost: Math.round(9 * SWELL(blendOf(c).C) * thrift(c)), pow: c.power, dot: dotOf(c.power),
     hold: holdCost(c), guards: guardsOf(c), punch: value(c, 'rush', 1), ghost: (g => g && { n: g.n, v: gearHit(c, g) * halfOf(g) * favorOf(c, 'body'), thru: g.q.some(q => q === 'tangle' || q === 'seal') })(relicOf(c, 'ghost')), casts: castsFor(c), flash: flashRate(c), domS: c.art ? gripOf(c.stats.out || 0, c.stats.eff || 0, owns(c, 'barrier'), owns(c, 'open')) : 0, tick: value(c, 'domain', 1) * favorOf(c, 'ce'), art: !!c.art,
     foes: f.foes.map((u, i) => {
       const v = FOE[u.id].v, his = foeMoves(c, u);
@@ -12539,7 +12868,7 @@ function newFight(c, id, e, crew = []) {
     boss.regrow=true;
     boss.cell=15;
   }
-  settleCells(f); if (e.qi || isHard(c)) qiLay(c, f, e); f.q = lineup(f); return f;
+  settleCells(f); opBegin(c, f); if (e.qi || isHard(c)) qiLay(c, f, e); f.q = lineup(f); return f;
 }
 
 // 身上哪件神兵带着这种本事
@@ -12575,9 +12904,9 @@ const canDom = (K, f, i) => { const u = f.foes[i], k = K.foes[i]; return u.hp > 
 const domRival = (K, f) => { const d = openBy(f); return d >= 0 ? d : foesUp(f).filter(i => canDom(K, f, i)).reduce((a, b) => a < 0 || K.foes[b].domS > K.foes[a].domS ? b : a, -1); };
 
 /* ---------- 一步一步打 ---------- */
-const cloneU = u => u && ({ ...u, bf: cloneBf(u.bf), mk: { ...u.mk }, cd: { ...u.cd }, learn: u.learn && { ...u.learn }, ring: u.ring && { ...u.ring, learn: { ...u.ring.learn } } }), cloneF = f => ({ ...f, ...(f.land ? { land: { ...f.land }, kids: f.kids.map(k => ({ ...k })), qs: JSON.parse(JSON.stringify(f.qs)) } : {}), bf: cloneBf(f.bf), wild: cloneU(f.wild), used: { ...f.used }, mk: { ...f.mk }, cheated: f.cheated && [...f.cheated], read: { ...f.read }, cd: { ...f.cd }, q: [...f.q], foes: f.foes.map(cloneU), pals: f.pals.map(cloneU) });
+const cloneU = u => u && ({ ...u, bf: cloneBf(u.bf), mk: { ...u.mk }, cd: { ...u.cd }, learn: u.learn && { ...u.learn }, ring: u.ring && { ...u.ring, learn: { ...u.ring.learn } } }), cloneF = f => ({ ...f, ...(f.land ? { land: { ...f.land }, kids: f.kids.map(k => ({ ...k })), qs: JSON.parse(JSON.stringify(f.qs)) } : {}), bf: cloneBf(f.bf), wild: cloneU(f.wild), used: { ...f.used }, mk: { ...f.mk }, cheated: f.cheated && [...f.cheated], op: f.op && { ...f.op }, read: { ...f.read }, cd: { ...f.cd }, q: [...f.q], foes: f.foes.map(cloneU), pals: f.pals.map(cloneU) });
 const elementState = q => ({ wetUntil: q.wetUntil, brittleUntil: q.brittleUntil, pinUntil: q.pinUntil });
-const mark = f => ({ film: f.film ? 1 : 0, submerged:submerged(f), cells:{me:f.cell,foes:f.foes.map(u=>u.cell),pals:f.pals.map(u=>u.cell),wild:f.wild?.cell,...(f.kids?.length?{kids:f.kids.map(u=>u.gone?-1:u.cell)}:{})},...(f.land?{land:{...f.land},signs:f.signs,veil:f.foes.map(u=>u.veil||0)}:{}), ...elementState(f), evade: f.evade || 0, counter: f.counter || 0, fly: f.fly || 0, bf: cloneBf(f.bf), mk: { ...f.mk }, q: [...f.q], vow: f.vow, hpM: f.hpM, apLoss: f.apLoss || 0, jack: f.jack || 0, bank: f.bank || 0, hp: f.hp, ce: f.ce, burn: f.burn, dom: f.dom, den: f.den, r: f.r, r0: f.r0 || 0, ten: f.ten, at: f.at, amber: f.amber, guard: f.guard, rise: f.rise, fguard: f.fguard, ward: f.ward, scale: f.scale, bag: f.bag, make: f.make, slit: f.slit, hold: wallUp(f), aegis: f.aegis, broke: f.broke, lift: f.lift, liftN: f.liftN, blue: f.blue && !f.burn ? 1 : 0, amp: f.amp, multi: f.multi, wild: f.wild && { hp: f.wild.hp, fit: wheelOf(f.wild) }, blind: f.blind || 0, turf: f.turf, mines: f.mines, walls: f.walls, hull: f.hull, riposte: f.riposte, brew: f.brew, foes: f.foes.map(u => ({ ...elementState(u), bf: cloneBf(u.bf), mk: { ...u.mk }, fc: u.fc || 0, qn: u.qn || 0, qd: u.qd || 0, qr: u.qr || 0, qa: u.qa || 0, qz: u.qz || 0, qb: u.qb || 0, vow: u.vow || 0, blind: u.blind || 0, float: u.float || 0, clap: u.clap || 0, off: u.off || 0, wall: walled(u), hp: u.hp, ce: u.ce, burn: u.burn, dom: u.dom, volt: u.volt, chill: u.chill, zip: u.zip, crack: u.crack, sear: u.searN, numb: u.numb, weak: u.weak, slit: u.slit, fit: wheelOf(u) })), pals: f.pals.map(p => ({ ...elementState(p), qn: p.qn || 0, qd: p.qd || 0, qr: p.qr || 0, qb: p.qb || 0, id: p.id, nm: p.nm, hp: p.off ? 0 : p.hp, off: p.off ? 1 : 0, fit: wheelOf(p) })) });
+const mark = f => ({ film: f.film ? 1 : 0, things: f.things, op: f.op,  submerged:submerged(f), cells:{me:f.cell,foes:f.foes.map(u=>u.cell),pals:f.pals.map(u=>u.cell),wild:f.wild?.cell,...(f.kids?.length?{kids:f.kids.map(u=>u.gone?-1:u.cell)}:{})},...(f.land?{land:{...f.land},signs:f.signs,veil:f.foes.map(u=>u.veil||0)}:{}), ...elementState(f), evade: f.evade || 0, counter: f.counter || 0, fly: f.fly || 0, bf: cloneBf(f.bf), mk: { ...f.mk }, q: [...f.q], vow: f.vow, hpM: f.hpM, apLoss: f.apLoss || 0, jack: f.jack || 0, bank: f.bank || 0, hp: f.hp, ce: f.ce, burn: f.burn, dom: f.dom, den: f.den, r: f.r, r0: f.r0 || 0, ten: f.ten, at: f.at, amber: f.amber, guard: f.guard, rise: f.rise, fguard: f.fguard, ward: f.ward, scale: f.scale, bag: f.bag, make: f.make, slit: f.slit, hold: wallUp(f), aegis: f.aegis, broke: f.broke, lift: f.lift, liftN: f.liftN, blue: f.blue && !f.burn ? 1 : 0, amp: f.amp, multi: f.multi, wild: f.wild && { hp: f.wild.hp, fit: wheelOf(f.wild) }, blind: f.blind || 0, turf: f.turf, mines: f.mines, walls: f.walls, hull: f.hull, riposte: f.riposte, brew: f.brew, foes: f.foes.map(u => ({ ...elementState(u), bf: cloneBf(u.bf), mk: { ...u.mk }, fc: u.fc || 0, qn: u.qn || 0, qd: u.qd || 0, qr: u.qr || 0, qa: u.qa || 0, qz: u.qz || 0, qb: u.qb || 0, vow: u.vow || 0, blind: u.blind || 0, float: u.float || 0, clap: u.clap || 0, off: u.off || 0, wall: walled(u), hp: u.hp, ce: u.ce, burn: u.burn, dom: u.dom, volt: u.volt, chill: u.chill, zip: u.zip, crack: u.crack, sear: u.searN, numb: u.numb, weak: u.weak, slit: u.slit, fit: wheelOf(u) })), pals: f.pals.map(p => ({ ...elementState(p), qn: p.qn || 0, qd: p.qd || 0, qr: p.qr || 0, qb: p.qb || 0, id: p.id, nm: p.nm, hp: p.off ? 0 : p.hp, off: p.off ? 1 : 0, fit: wheelOf(p) })) });
 // 苍附在拳头上：空手的拳脚和黑闪重五成，打中了把对手扯得站不稳。术式熔断的时候会散，恢复以后自己裹回来
 const BLUE = 1.5, DRAG = .85, blued = (f, o) => !!f.blue && !f.burn && !o.gi && !!(o.fist || o.need || o.k === 'hit' && !o.tech);
 // 这一招眼下算哪一类：体招裹上苍就成了混合。天与咒缚按这个给加成
@@ -12709,14 +13038,14 @@ function block(K, f, o) {
   if (f.lost) { if (o.dom && f.lost.dom) return '领域开不出来了'; if (f.lost.heal && (o.heal || o.aid) && !o.base) return '反转术式用不动了'; if (f.ring >= f.r && o.tech) return '土俵上不许用术式'; }
   if(o.elephant && !elephantUp(f))return '-';
   if(o.inv && domRival(K,f)<0)return '-';
-  const u = aimAt(f); if (u.veil && o.base && !['global', 'pulse'].includes(castSpec(f, f, o)[0])) return '看不见他在哪'; if (o.vow) return vowBlock(K, f, o) || apBlock(K,f,o); if ((o.heal || o.aid) && !o.help && sworn(f, 'heal')) return '立了束缚'; if (o.dom && sworn(f, 'dom')) return '立了束缚';
+  const u = aimAt(f); if (u.veil && o.base && !o.op && !['global', 'pulse'].includes(castSpec(f, f, o)[0])) return '看不见他在哪'; if (o.vow) return vowBlock(K, f, o) || apBlock(K,f,o); if ((o.heal || o.aid) && !o.help && sworn(f, 'heal')) return '立了束缚'; if (o.dom && sworn(f, 'dom')) return '立了束缚';
   if (o.tool !== undefined && (o.bad || f.broke?.includes(o.tool))) return '破损了';
   if (o.id === 'fix') return !f.burn ? '-' : f.fix >= K.fixN ? '脑子修不动了' : price(f, o) > f.ce ? '咒力不够' : apBlock(K, f, o);
   if (o.aid && aidWho(f) < 0) return '-';
   if (o.gulp) { if (!foesUp(f).some(i => CURSED.has(f.foes[i].id))) return '-'; const why = gulpWhy(K, f, u); if (why) return why; }
   if (o.jarOut) { if (!jarCount(jarFree(f))) return '肚子里是空的'; if (jarOn(f).length >= K.jar.max) return `咒操只管得住${CN[K.jar.max].replace('二', '两')}只`; if (o.jar && !jarFree(f)[o.jar]) return '没有了'; if (f.burn) return '术式熔断'; if (!summonSlots(f).length) return '周围无空位'; }
   if (o.uzu && !jarCount(jarFree(f))) return '肚子里是空的'; if (K.jar && o.n0 === '咒灵群' && jarCount(jarFree(f)) < 10) return '要有十只';
-  if (o.film) { const why = filmWhy(K, f, o); if (why) return why; } else if (o.ar === 'frame' && K.film && FILM_IN.has(o.n0)) return '-';
+  if (o.film) { const why = filmWhy(K, f, o); if (why) return why; } else if (o.ar === 'frame' && K.film && FILM_IN.has(o.n0)) return '-'; if (o.op) { const why = opWhy(K, f, o); if (why) return why; }
   if (o.holy && qk(u).profane) return '正能量对它没用';
   if (o.holy && !CURSED.has(u.id)) return foesUp(f).some(i => CURSED.has(f.foes[i].id)) ? '只对咒灵有用' : '-';
   if (o.join && (f.fused?.includes(o.join) || SK[o.join]?.fuse?.some(m => f.fused?.includes(m)))) return '嵌合掉了';
@@ -12740,10 +13069,10 @@ function block(K, f, o) {
   if (muted(f, o)) return '被沉默了'; if (f.cd[o.src || o.id] > 0) return `再缓${f.cd[o.src || o.id]}招`;
   if (o.id === 'mend' && f.hp >= f.hpM) return '没有受伤';
   // 招招都停在他面前的时候，光挨不着人的招就不用出了
-  if(o.base&&!o.help&&!o.heal&&!o.dom){
+  if(o.base&&!o.help&&!o.heal&&!o.dom&&!o.op){
     const area=friendlyArea(f,f,o);if(!area.legal)return area.reason.replace('超出射程 ','还差');
   }
-  if (o.base && !o.dom && !(o.guard || o.ward || o.rise || o.heal || o.fill || o.quick) && aims(K, f, o).every(i => stuck(f, o, f.foes[i]))) return '碰不到他';
+  if (o.base && !o.dom && !o.op && !(o.guard || o.ward || o.rise || o.heal || o.fill || o.quick) && aims(K, f, o).every(i => stuck(f, o, f.foes[i]))) return '碰不到他';
   return Math.round(price(f, o) * coreCost(K, f, o)) > f.ce ? '咒力不够' : apBlock(K, f, o);
 }
 // 新宿的宿傩和他的魔虚罗，一下最多掉这么多血。神兵解放能多打掉一倍
@@ -12775,7 +13104,7 @@ function freeze(K, f, l, x) {
 }
 // 嵌合的招是挑完材料才有的：fz:材料+材料
 function fzOn(K, id, f) {
-  if (f && !K.on[id]) { jarOnK(K, id, f); filmOn(K, id); }
+  if (f && !K.on[id]) { jarOnK(K, id, f); filmOn(K, id); opOn(K, id, f); }
   if (!id.startsWith('fz:')) return;
   const mix = id.slice(3).split('+');
   if (!K.on.fz || mix.length < 2 || new Set(mix).size !== mix.length || !mix.every(m => K.stock.includes(m))) return;
@@ -12823,7 +13152,7 @@ function dropMeteors(K,f,log){
 }
 function act(K, f, id, log, fall) {
   fzOn(K, id, f);
-  const o = fall?.o || K.on[id], cost = fall ? 0 : Math.round(price(f, o) * coreCost(K, f, o)), x = [], T = fall ? fall.area : isLate(o) ? [] : o.base ? aims(K, f, o) : [], lucky = !!K.dice && !!K.flash && !!o.base && !o.tech && !o.need && melee(o) && T.some(i => !stuck(f, o, f.foes[i])) && K.dice() < sparkOf(K, f) + (o.spark || 0), V = T.map(i => Math.round(power1(K, fall ? {...f,...fall.cast} : f, o, f.foes[i], T.length) * (lucky ? SPARK : 1))), H = T.map((i, j) => clapped(f, o, i, T) ? { i, v: 0, stop: 1, miss: fartOf(f.foes[i].id).n, clap: 1 } : stuck(f, o, f.foes[i]) ? { i, v: 0, stop: 1 } : { i, v: V[j] }), land = H.some(h => !h.stop), e = log && { by: 'me', id, swath: fall || !T.length ? undefined : swathOf(friendlyArea(f, f, o), f.cell, aimAt(f).cell), ar: o.ar, n0: o.n0, at: f.at, n: lucky ? '黑闪' : o.full || o.n, d: lucky ? `${o.d}，${spotOf(o)}上炸开了黑色的火花` : o.d + (o.dull && T.some(i => CURSED.has(f.foes[i].id)) ? NO_HURT : ''), k: lucky ? 'dark' : o.k, c: o.c || (blued(f, o) ? '#4C7DFF' : ''), t: lucky ? 12 : o.t, cost, x, hits: H, den: o.den, relic: o.relic, spark: lucky || o.need && land ? 1 : 0 };
+  const o = fall?.o || K.on[id], cost = fall ? 0 : Math.round(price(f, o) * coreCost(K, f, o)), x = [], T = fall ? fall.area : isLate(o) || o.op ? [] : o.base ? aims(K, f, o) : [], lucky = !!K.dice && !!K.flash && !!o.base && !o.tech && !o.need && melee(o) && T.some(i => !stuck(f, o, f.foes[i])) && K.dice() < sparkOf(K, f) + (o.spark || 0), V = T.map(i => Math.round(power1(K, fall ? {...f,...fall.cast} : f, o, f.foes[i], T.length) * (lucky ? SPARK : 1))), H = T.map((i, j) => clapped(f, o, i, T) ? { i, v: 0, stop: 1, miss: fartOf(f.foes[i].id).n, clap: 1 } : stuck(f, o, f.foes[i]) ? { i, v: 0, stop: 1 } : { i, v: V[j] }), land = H.some(h => !h.stop), e = log && { by: 'me', id, swath: fall || !T.length ? undefined : swathOf(friendlyArea(f, f, o), f.cell, aimAt(f).cell), ar: o.ar, n0: o.n0, at: f.at, n: lucky ? '黑闪' : o.full || o.n, d: lucky ? `${o.d}，${spotOf(o)}上炸开了黑色的火花` : o.d + (o.dull && T.some(i => CURSED.has(f.foes[i].id)) ? NO_HURT : ''), k: lucky ? 'dark' : o.k, c: o.c || (blued(f, o) ? '#4C7DFF' : ''), t: lucky ? 12 : o.t, cost, x, hits: H, den: o.den, relic: o.relic, spark: lucky || o.need && land ? 1 : 0 };
   const U = T.length ? T : o.help ? foesUp(f) : [f.at], they = l => l.length > 1 ? '他们' : f.foes[l[0]].nm;
   if(!fall){
   const cast=isLate(o)?{last:f.last,streak:f.streak,rise:f.rise,fguard:f.fguard,linkOn:linked(f,o)?1:0}:null; knackNote(f,o);
@@ -12844,6 +13173,7 @@ function act(K, f, id, log, fall) {
   }
   }
   if (o.film) return filmAct(K, f, o, log, e);
+  if (o.op) return void opAct(K, f, o, log, e);
   if (o.gulp) { const i = f.at, u = f.foes[i], v = u.hp; u.hp = 0; u.ate = 1; jarAdd(f, u.id, x); retarget(f); if (log) log.push({ ...e, gulp: i, d: `抬手把${u.nm}捏成一颗黑球，仰头吞了下去`, hits: [], was: v, s: mark(f) }); return; }
   if(o.hideInShadow){
     f.shadowRound=f.r;f.ap=0;
@@ -12978,6 +13308,7 @@ function act(K, f, id, log, fall) {
     if (o.drain) { let sum = 0; for (const i of live) { const u = f.foes[i], d = Math.min(u.ce, Math.round(f.ceM * o.drain)); u.ce -= d; sum += d; } f.ce = Math.min(f.ceM, f.ce + sum); if (sum) x.push(`吸走了${sum}咒力`); }
   }
   myBuff(K, f, o, live, x, l => e && (e.pop ||= []).push(l));
+  if (live.length && (o.fist || o.need)) for (const a in OPFIST) if (K.lines[a]) OPFIST[a](K, f, o, H.filter(h => h.v && live.includes(h.i)), x, e);
   if (o.reap) { const l = live.filter(i => f.foes[i].hp > 0 && f.foes[i].hp < f.foes[i].hpM * o.reap); l.forEach(i => { f.foes[i].hp = 0; }); if (l.length) x.push(`${they(l)}已经站不稳了，被这一下直接送上了路`); }
   if (o.frail && K.dice && K.dice() < o.frail) { f.broke = [...(f.broke || []), o.tool]; x.push(`${o.glove || o.arm || o.n}裂开了，修好之前用不了`); if (e) (e.pop ||= []).push(['e-me', '咒具破损']); }
   if (o.heal) { const h = Math.min(f.hpM - f.hp, Math.round(f.hpM * healOf(f, o))); f.hp += h; { const t = cleanse(f); if (t) x.push(`${t}也一起治好了`); } if (o.fall) f.heals++; if (e) e.h = h; if (o.first) f.dash |= o.first; if (o.shake && f.fguard < 1) { f.fguard = 1; x.push('身上的削弱也一起甩掉了'); } if (o.spill && h) { const u = aimAt(f), d = walled(u) && !f.dom ? 0 : hurtFoe(u, Math.round(h * (CURSED.has(u.id) && !K.curse ? .5 : .3))); if (d) x.push(`溢出来的力量烧掉${u.nm}${d}血`); if (e) e.spill = d; } }
@@ -13534,7 +13865,7 @@ function foeAct(K, f, i, to, log, fall) {
   else if (hero && safe && !fall) x.push(K.zero ? '你身上没有咒力，领域的必中根本找不到你' : '必中全被挡在了外面');
   if (o.shield && !miss && !safe) { f.fguard = .5; x.push('你下一招只剩一半力气'); }
   if (dark && !miss && (!safe||P.length||w)) { if (lucky && e) { e.n = '黑闪'; e.k = 'dark'; e.t = 12; e.d += `，${spotOf(o)}上炸开了黑色的火花`; } const h = Math.min(u.hpM - u.hp, Math.round(u.hpM * SPARK_HP)), d = Math.min(u.ceM - u.ce, Math.round(u.ceM * SPARK_CE)); u.hp += h; u.ce += d; const l = [d && `咒力回了${d}`, h && `血回了${h}`].filter(Boolean); if (l.length) x.push(`${u.nm}${l.join('，')}`); }
-  if (miss) { hits.push({ me: 1, v: 0, stop: 1 }); const q = ringOf(u); if (q && ++q.turn < 3) x.push(q.turn < 2 ? '可是停在了你面前一寸，头顶的法阵转了一格' : `又停在了你面前，法阵再转一格，${u.learn ? '它' : '他'}已经适应了`); else x.push('可是停在了你面前一寸，怎么都挤不进来'); }
+  if (miss) { opStruck(K, f, i, o, 0, x, pop); hits.push({ me: 1, v: 0, stop: 1 }); const q = ringOf(u); if (q && ++q.turn < 3) x.push(q.turn < 2 ? '可是停在了你面前一寸，头顶的法阵转了一格' : `又停在了你面前，法阵再转一格，${u.learn ? '它' : '他'}已经适应了`); else x.push('可是停在了你面前一寸，怎么都挤不进来'); }
   // 看不清的打空，等着他的先还一下
   else if (hero && !safe && knackMeet(K, f, i, o, x, hits, pop)) {}
   // 虾蟆在场，致命的那一下能把你拽开，一场一次
@@ -13544,7 +13875,7 @@ function foeAct(K, f, i, to, log, fall) {
   else if (hero && !safe) {
     f.guard = 1; if (wallUp(f)) { const [t, s] = thruWhy(u, o); x.push(s); pop.push(['e-me', t]); } if (o.slit) { const was = f.slit; f.slit |= o.slit; if (f.slit === 3 && was !== 3) x.push('你已经被调理好了，他随时能咏唱开'); } if (o.fire) f.slit = 0;
     if (sword && K.bane && fate) judged(fate, [['e-me', '你']], x, pop);
-    knackHurt(f, u, mine); const got = hullEat(f, u, flipped(K, f, mine), x); hits.push(got > 0 || !mine ? { me: 1, v: hurtMe(f, banked(K, f, got)) } : { me: 1, v: 0, stop: 1, miss: '护盾' }); if ((rose(f, x) || f.hp <= 0 && coreCheat(K, f, x)) && e) e.risen = 1; coreHurt(K, f, o, got, x); brace(K, f, i, got, x, pop); if (got > 0) { foeCore(K, f, i, x, pop); quirkHit(K, f, u, f, mine, o, x, pop, -1); }
+    knackHurt(f, u, mine); const got = hullEat(f, u, flipped(K, f, mine), x); hits.push(got > 0 || !mine ? { me: 1, v: hurtMe(f, banked(K, f, got)) } : { me: 1, v: 0, stop: 1, miss: '护盾' }); if ((rose(f, x) || f.hp <= 0 && coreCheat(K, f, x)) && e) e.risen = 1; coreHurt(K, f, o, got, x); brace(K, f, i, got, x, pop); if (got > 0) { opStruck(K, f, i, o, got, x, pop); foeCore(K, f, i, x, pop); quirkHit(K, f, u, f, mine, o, x, pop, -1); }
     if (o.void && f.hp > 0) { f.q = f.q.filter(s => s !== 'me'); x.push(f.dazed ? '你又被定住了，这一轮剩下的招全放不出来' : '你脑子里被塞满了东西，到下一轮结束都动不了'); if (!f.dazed) f.daze = f.dazed = 1; }
     // 雷电咒力：谁碰你，谁身上就沾一层电荷
     if (K.volts && f.hp > 0 && u.hp > 0 && mine) { u.volt = Math.min(VOLT, u.volt + 1); const d = skyfall(K, f, i, x); if (d) { if (e) e.back = d; if (u.hp > 0) { jam(f, i); x.push(`${u.nm}被电麻了，少出一招`); } } }
@@ -13645,7 +13976,7 @@ function bell(K, f, log) {
   for (const g of armed(K, f)) { const h = g.cure && f.hp > 0 ? Math.min(f.hpM - f.hp, Math.round(f.hpM * g.cure)) : 0; if (h) { f.hp += h; rec({ by: 'me', mute: 1, n: g.n, d: `${g.n}贴着的伤口慢慢合上了`, k: 'tick', fx: 'heal', t: 8, h }, [{ me: 1, v: 0 }]); } }
   if (K.ghost && foesUp(f).length) { retarget(f); const u = aimAt(f), v = Math.round(K.ghost.v * .4); if (!walled(u) || K.ghost.thru) rec({ by: 'me', mute: 1, n: K.ghost.n, d: `${K.ghost.n}自己飞了出去，狠狠打在${u.nm}身上`, k: 'tick', t: 18 }, [{ i: f.at, v: hurtFoe(u, v) }]); }
   if (d >= 0 && f.foes[d].hp > 0) { const v = Math.round(K.foes[d].ftick * (f.thin || 1)), x = [], hits = [], pop = [], P = palsUp(f); let risen = 0; if (!immune(K, f)) { hits.push({ me: 1, v: hurtMe(f, Math.max(1, Math.round(v * soak(K, f, f.foes[d])))) }); risen = rose(f, x); if (K.foes[d].his.some(o => o.dom && o.slit)) f.slit = 3; } for (const j of P) { const q = f.pals[j], key = 'dom' + d, w = wound(q, Math.max(1, Math.round(v * .7 * K.foes[d].soft * adapted(q, key))), null, x, pop, 'e-p' + j, true); if (q.learn) learnt(q, key, '领域必中'); hits.push({ p: j, v: w }); if (q.hp <= 0) fallen(f, q, x); } if (f.wild?.hp > 0) { const q = f.wild, key = 'dom' + d; const w = wound(q, Math.max(1, Math.round(v * .7 * adapted(q, key))), null, x, pop, 'e-w'); learnt(q, key, '领域必中'); hits.push({ w: 1, v: w }); if (q.hp <= 0) x.push('魔虚罗被打散了，影子又安静了下来'); } if (hits.length) rec({ by: 'foe', i: d, n: '必中', d: '的领域还开着，必中又落在了你身上', k: 'tick', t: 10, x, risen, pop }, hits); }
-  fartBell(K, f, rec); buffBell(K, f, rec); quirkBell(K, f, rec); groundBell(K, f, rec); arise(K, f, log); quirkFall(K, f, log); if (!foesUp(f).length || f.hp <= 0) return;
+  fartBell(K, f, rec); buffBell(K, f, rec); quirkBell(K, f, rec); groundBell(K, f, rec); opBell(K, f, rec); arise(K, f, log); quirkFall(K, f, log); if (!foesUp(f).length || f.hp <= 0) return;
   if (f.burn) f.burn--; if (f.amp) f.amp--; if (f.aegis) f.aegis--; for (const u of f.foes) { u.raw = 0; if (u.burn) u.burn--; } if (f.ward && openBy(f) < 0) f.ward--;
   const out = [], pop = [];
   if (K.cores.length) { coreBell(K, f, out, rec); arise(K, f, log); quirkFall(K, f, log); if (!foesUp(f).length || f.hp <= 0) return; }
@@ -13736,7 +14067,7 @@ function flow(K, f, log) {
   return -1;
 }
 const take1 = (K, f, id, log) => { if(id.startsWith('pet_'))return commandPet(K,f,id,log); if(id.startsWith('qi_'))return qiDo(K,f,id,log);
-  fzOn(K, id, f); const o = K.on[id]; if (!o) throw Error('没有这一招 ' + id); const rival = o.dom ? openBy(f) : -1;
+  fzOn(K, id, f); const o = K.on[id]; if (!o) throw Error('没有这一招 ' + id); if (o.op && !o.p) { const t = opBest(K, f, o); if (!t) throw Error('没有选法 ' + id); return take1(K, f, t.id, log); } const rival = o.dom ? openBy(f) : -1;
   const a = apInfo(K, f, o);
   if (apBlock(K,f,o)) throw Error('行动点不足或本轮已用 ' + id);
   if(o.walk) return takeStep(K,f,o,log);
@@ -13795,7 +14126,7 @@ function rank1(K, f) {
   }, kin = on.filter(p => SK[p.id]).map(p => well(p) * (BEASTW[0] + BEASTW[1] * p.p)
     * (['k_hare','k_dog'].includes(p.id) && on.some(q=>q.id===p.id && (q.no||1)<(p.no||1)) ? .25 : 1)).sort((a, b) => b - a); s += (.2 * sum(on.filter(p => !SK[p.id]).map(well)) + sum(kin.map((v, i) => v * [1, .8, .5, .3][i] || 0)) * clamp(b * 1.6, .3, 1)) * (f.r < 4 ? 1 : .5); if (K.fire && u.hp > 0) s += .75 * Math.min(u.hp, K.fire) / sum(f.foes.map(u => u.hpM)) * [0, .3, .3, 1][u.slit];
   if (f.wild?.hp > 0) s += .35 * (b - a); if (f.amp && f.foes.some(walled)) s += .14;
-  return s + knackWorth(K, f) + buffWorth(f) - sum(f.foes.filter(u => u.hp > 0).map(buffWorth)) / f.foes.length + (f.rise > 1 ? .1 : 0) + .14 * (1 - f.guard) + .1 * (f.aegis || 0) + .03 * (f.liftN || 0) + .07 * f.foes.filter(u => u.weak < 1 && u.hp > 0).length / f.foes.length + (f.fguard < 1 ? -.05 : 0) + .4 * (f.scale || 0) + (f.blue ? .28 : 0) + (K.blood ? .03 * (f.bag || 0) + .04 * (f.make || 0) : 0) + Math.min(2, f.zone) * .025 + (K.amber ? .3 * f.amber : 0) + w * (.03 * u.volt + .09 * u.crack + 1.5 * u.searN * u.searV / u.hpM + .12 * u.numb);
+  return s + knackWorth(K, f) + opWorth(K, f) + buffWorth(f) - sum(f.foes.filter(u => u.hp > 0).map(buffWorth)) / f.foes.length + (f.rise > 1 ? .1 : 0) + .14 * (1 - f.guard) + .1 * (f.aegis || 0) + .03 * (f.liftN || 0) + .07 * f.foes.filter(u => u.weak < 1 && u.hp > 0).length / f.foes.length + (f.fguard < 1 ? -.05 : 0) + .4 * (f.scale || 0) + (f.blue ? .28 : 0) + (K.blood ? .03 * (f.bag || 0) + .04 * (f.make || 0) : 0) + Math.min(2, f.zone) * .025 + (K.amber ? .3 * f.amber : 0) + w * (.03 * u.volt + .09 * u.crack + 1.5 * u.searN * u.searV / u.hpM + .12 * u.numb);
 }
 // 对手不止一个的时候，单体的招还要想好打谁，写成 招@第几个
 // 托管只提交玩家自己能点的指令。不会改式神的自动开关或留守状态。
@@ -13907,13 +14238,13 @@ function advise(K, f) {
   // 先判断能否直接收掉最后一个目标，再考虑避险或防御。
   if(foesUp(f).length===1&&!aimAt(f).next){
     const t=aimAt(f);
-    const kill=K.mine.filter(o=>o.base&&!o.uzu&&!o.dom&&!o.life&&!isLate(o)&&!o.fuseAsk&&
+    const kill=K.mine.filter(o=>o.base&&!o.op&&!o.uzu&&!o.dom&&!o.life&&!isLate(o)&&!o.fuseAsk&&
       !o.join&&!block(K,f,o)&&!apInfo(K,f,o).charge&&Math.min(topOf(t,o),power1(K,f,o,t))>=t.hp)
       .sort((a,b)=>price(f,a)-price(f,b))[0];
     if(kill)return kill.id;
     // 走两步就能收掉的，先走过去
     for(const o of K.mine){
-      if(!o.base||o.uzu||o.dom||o.life||isLate(o)||o.fuseAsk||o.join||f.apCharge||!/^还差/.test(block(K,f,o)))continue;
+      if(!o.base||o.op||o.uzu||o.dom||o.life||isLate(o)||o.fuseAsk||o.join||f.apCharge||!/^还差/.test(block(K,f,o)))continue;
       const way=wayIn(f,o);if(!way)continue;const g=cloneF(f),id=stepIn(g,way);
       if(!block(K,g,o)&&!apInfo(K,g,o).charge&&Math.min(topOf(t,o),power1(K,g,o,aimAt(g)))>=t.hp)return id;
     }
@@ -13938,11 +14269,12 @@ function advise(K, f) {
   // 大战里一场一次的变身先开出来
   const big = f.big && K.mine.find(o => (o.king || o.rika) && !block(K, f, o)); if (big) return big.id;
   let id='apEnd',top=-1e9;const A=foesUp(f);
-  const consider=(key,g,extra=0)=>{
-    const w=take1({...K},g,key);
+  const consider=(key,g,extra=0,via='',k=K)=>{
+    const w=take1({...k},g,key);
     const s=w?w*50+g.hp/g.hpM-g.r*.2-shareOf(g.foes)*5:rank1(K,g)+extra;
-    if(s>top){top=s;id=key}
+    if(s>top){top=s;id=via||key}
   };
+  opAdvise(K,f,consider);
   if(pet)consider(pet.id,cloneF(f),.05);
   for(const o of fieldSteps(f)){
     if(o.cell==null||o.walk!=='me'||f.apCharge||dangerCost(f,o.cell)>dangerCost(f,f.cell))continue;
@@ -13955,7 +14287,7 @@ function advise(K, f) {
     // 保留手动掩护。自动召唤只在至少一个敌人还会受伤时花点数。
     if(['k_hare','k_dog'].includes(o.join)&&A.every(j=>adapted(f.foes[j],o.join==='k_hare'?'k:打击':'k:斩击')<.2))continue;
     // 一辈子只能用一次的招，不会替你浪费在小仗上
-    const g = cloneF(f); let via = ''; g.at = i; if (o.recall || o.hold || o.wild || o.uzu || o.jarOut || o.gulp || o.film || o.free || o.fuseAsk || o.life && !(f.big && f.F > K.pow - 1)) continue;
+    const g = cloneF(f); let via = ''; g.at = i; if (o.op || o.recall || o.hold || o.wild || o.uzu || o.jarOut || o.gulp || o.film || o.free || o.fuseAsk || o.life && !(f.big && f.F > K.pow - 1)) continue;
     // 差几格的，算上先走过去那一步
     const no = block(K, g, o); if (no) { const way = !f.apCharge && /^还差\d/.test(no) && wayIn(g, o); if (!way) continue; via = stepIn(g, way); if (block(K, g, o)) continue; }
     const before=g.pals.length;
@@ -14002,6 +14334,7 @@ function menu(c, K, f) {
   const to9 = pinnedHere(f, f) || submerged(f) ? null : walkPath(f, f, aimAt(f)), by9 = to9?.length && to9.length <= walkAllowance(f, f) ? to9.at(-1) : undefined;
   for (const o of [...K.mine].sort((a, b) => rankOf(a) - rankOf(b))) {
     const off = block(K, f, o); if (off === '-') continue;
+    if (o.op) { L.push(opCard(c, K, f, o, off)); continue; }
     // 按住招式牌看到的说明分三段：does 是这一招会怎么样，reach 是打得到哪儿，mind 是还要留神什么。每段里一句说一件事，照平常说话写，别写成说明书
     const cost = Math.round(price(f, o) * coreCost(K, f, o)), ap = apInfo(K, f, o),area=friendlyArea(f,f,o),all=!!o.base&&area.area,n=area.hit.length, P = x => Math.round(x * 100) + '%', bare = !o.quirk && !o.glove;
     const does = [], reach = [], mind = coreTip(K, f, o, u), next = [], den = inDen(f, 'shadow');
@@ -14230,7 +14563,7 @@ function fightOn(c) { const st = c.st, f = st.fight; st.ph = 'act'; const K = ki
 const FAV = { rush: 'fight', throw: 'fight', punch: 'out', bite: 'body', fist: 'body', flash: 'out', flashg: 'out', mend: 'ctl', out: 'ctl', aid: 'ctl', domain: 'ctl', open: 'ctl' };
 function doMove(c, key) {
   const [id, at, ritual, spots] = key.split('@'), f = c.st.fight; f.log = [];
-  if (/^(fz|js|uz|fr):/.test(id)) {
+  if (/^(fz|js|uz|fr|op):/.test(id)) {
     const K = kit(c); fzOn(K,id,f);
     if (!K.on[id] || block(K,f,K.on[id])) return;
   }
@@ -14248,6 +14581,7 @@ function round1(c, go, id) {
   if (o && K.spentMove === id && apInfo(K, f, o).rank) {
     const xp = c.apPractice ||= {}, k = apKey(o); xp[k] = (xp[k] || 0) + 1;
   }
+  { const q = K.on[K.spentMove]; if (q?.op) lineXp(c, q.ar, 1); }
   const kind = FAV[id.replace(/\d?[+x]?$/, '')]; if (kind) f.fav[kind] = 1.8; if (o?.life && K.spentMove === id) st.tags.add('last');
   if ((id === 'mend' || id === 'aid') && (f.rxn = (f.rxn || 0) + 1) < 4) { const up = train(c, 1); if (up) st.say.push({ t: `${rctName(c)}越用越顺，升到了${TIER[up]}。`, k: 'up' }); }
   if (log.some(e => e.by === 'me' && e.spark) && !owns(c, 'flash')) { learn(c, 'flash'); st.say.push({ t: '你打出了人生中第一记黑闪，往后再打就容易多了。', k: 'up' }); }
@@ -25077,6 +25411,137 @@ ArtFx.add('miracle', K => {
 });
 </script>
 <script>
+/* fx/op-blood.js */
+// 赤血操术自己动手的那几招：凝血珠、拐弯的穿血、一颗接一颗的超新星
+ArtFx.add('op-blood', K => {
+  const { TAU, out, lerp, rng, seg, poly, star, ring, white, spin, tape, splat, night, sin, min, max, PI, def, mix, disc } = K; let g; K.live(v => ({ g } = v));
+  const C = '#E0142E';
+  const bead = (x, y, r) => { if (r < .6) return; disc(x, y, r, C, 3); disc(x - r * .3, y - r * .35, r * .3, '#FFD0D5', 0); };
+  def('opbead', 620, .7, (a, b, p, x, s) => {
+    const d = (x.P[0] || [0, 0, 1, 60])[3], keep = x.keep || 0, L = x.P, me = L.length === 1 && Math.hypot(L[0][0] - a[0], L[0][1] - a[1]) < d * .3; splat(a[0], a[1], d * .8, seg(p, 0, .5), C, s, 9);
+    if (!me) for (const [i, q] of L.entries()) { const t = seg(p, .08 + i * .06, .64 + i * .06), e = t * t * (3 - 2 * t), X = lerp(a[0], q[0], e), Y = lerp(a[1], q[1], e) - sin(e * PI) * d * .9; if (t <= 0) continue; if (t < 1) tape([[lerp(a[0], q[0], max(0, e - .2)), lerp(a[1], q[1], max(0, e - .2)) - sin(max(0, e - .2) * PI) * d * .9], [X, Y]], 1, d * .2, C, '#000', 1.5); bead(X, Y, d * .2 * (t < 1 ? 1 : 1 + .25 * sin(seg(p, .7, .95) * PI))); if (t >= 1) ring(q[0], q[1], d * .7 * out(seg(p, .7, 1)), 5 * (1 - p), '#FF8D98', 1 - p); }
+    for (let i = 0; i < keep; i++) { const k = i / keep * TAU + p * 5, r = d * lerp(1.5, .78, out(seg(p, 0, .6))), [X, Y] = spin(a[0], a[1], r, k); tape(Array.from({ length: 6 }, (_, j) => spin(a[0], a[1], r, k - .5 * (1 - j / 5))), .5, d * .15, C, '#000', 1.2); bead(X, Y, d * .17 * out(seg(p, .05, .3))); }
+  });
+  // 穿血：压成细细一线，照着画好的路拐弯
+  def('oppierce', 820, .45, (a, b, p, x, s) => {
+    const P = x.P, d = P[0][3], n = P.length - 1, w = d * (.2 + .035 * (x.n || 0)), A = P[0], R = rng(s), k0 = Math.atan2(P[1][1] - A[1], P[1][0] - A[0]), F = spin(A[0], A[1], d * .46, k0), L = [F, ...P.slice(1)], E = spin(L[n][0], L[n][1], d * .4, Math.atan2(L[n][1] - L[n - 1][1], L[n][0] - L[n - 1][0])); L[n] = E; night(.42 * min(1, p * 7) * (1 - seg(p, .5, .85)));
+    if (p < .4) { const q = p / .38, r = lerp(d * .3, d * .09, min(1, q) ** 2); for (let i = 0; i < 18; i++) { const t = seg(q, R() * .5, .55 + R() * .4), k = R() * TAU, D = (1.5 + R() * .6) * d * (1 - t * t); if (t < 1) tape([spin(...F, D + d * .2, k + t * 3 - .12), spin(...F, D, k + t * 3)], 1, (2 + R() * 4), C, '#000', 1); } disc(F[0], F[1], r * (1 + .1 * sin(p * 90)), C, 3); disc(F[0], F[1], r * .45, '#fff', 0); return; }
+    const q = seg(p, .39, .48) * n, v = 1 - seg(p, .62, .84), Q = [L[0]]; for (let i = 1; i <= n; i++) { if (q >= i) Q.push(L[i]); else { Q.push(mix(L[i - 1], L[i], max(0, q - i + 1))); break; } } if (v > 0) { g.lineJoin = g.lineCap = 'round'; for (const [l, f] of [[w * 1.75, '#000'], [w, C], [w * .36, '#fff']]) { g.beginPath(); Q.forEach(([X, Y], i) => i ? g.lineTo(X, Y) : g.moveTo(X, Y)); g.strokeStyle = f; g.lineWidth = l * v; g.stroke(); } for (let i = 1; i < Q.length - 1; i++) { const u = seg(p, .44, .75); ring(Q[i][0], Q[i][1], d * .55 * out(u), 5 * (1 - u), '#FF8D98', 1 - u); } }
+    white(p < .43 ? .5 : 0); const u = seg(p, .46, 1); splat(E[0], E[1], d * 1.1, u, C, s, 14); for (const i of P.keys()) if (i && i % 2) splat(P[i][0], P[i][1], d * .7, u, C, s + i, 7);
+  });
+  // 一颗血珠炸开，尖刺往四面八方扎
+  def('opnova', 500, .35, (a, b, p, x, s) => {
+    const [X, Y, , d] = x.P[0], sh = seg(p, .05, .3), u = seg(p, .3, 1); if (u <= 0) { bead(X, Y, d * .22 * (1 - .5 * sh) * (1 + .1 * sin(p * 60))); ring(X, Y, d * (.9 - .6 * sh), 3, '#FF8D98', sh); return; }
+    white(u < .1 ? .16 : 0); for (let i = 0; i < 12; i++) { const k = i / 12 * TAU + s % 5, l = d * (i % 2 ? 1.1 : 1.62) * out(u * 1.7); tape([spin(X, Y, l * .28 + d * .5 * u, k), spin(X, Y, l, k)], d * .24 * (1 - u), .5, C, '#000', 2); } poly(star(X, Y, d * .5 * (1 - u), 9, s), '#fff', '#000', 4); ring(X, Y, d * 1.7 * out(u), 9 * (1 - u), '#FF5C6C', 1 - u); splat(X, Y, d * 1.5, u, C, s + 3, 13);
+  });
+});
+</script>
+<script>
+/* fx/op-infinity.js */
+// 无下限咒术自己动手的那几招：留在格子上的苍、一路弹出去的赫、合成的茈
+// x.P 是点过的那几格的位置，x.R 是打得到的格子，每个点后面带着大小和一格有多宽
+ArtFx.add('op-infinity', K => {
+  const { TAU, out, lerp, rng, seg, poly, boom, ring, fork, jolt, white, spin, tape, rays, crack, night, sin, cos, min, max, PI, def, shards } = K; let g, H; K.live(v => ({ g, H } = v));
+  const ball = (x, y, r, C) => { if (r <= .5) return; const G = g.createRadialGradient(x - r * .22, y - r * .26, r * .04, x, y, r); C.forEach((k, i) => G.addColorStop(i / (C.length - 1), k)); g.beginPath(); g.arc(x, y, r + max(2.5, r * .07), 0, TAU); g.fillStyle = '#000'; g.fill(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = G; g.fill(); };
+  const BLUE = ['#fff', '#A9C2FF', '#2F4DF0', '#0B1266'], RED = ['#fff', '#FFB0B0', '#FF2B3D', '#5A0010'], VIO = ['#fff', '#F0D9FF', '#B95CFF', '#6A12D6', '#1C0440'];
+  // 苍：地上的东西打着旋往那一格里灌，灌满了留下一颗蓝球
+  def('opao', 820, .6, (a, b, p, x, s) => {
+    const [X, Y, , d] = x.P[0], R = rng(s), on = min(1, p * 7) * (1 - seg(p, .86, 1)); night(.26 * on);
+    g.globalAlpha = on * .9; for (let i = 0; i < 2; i++) { const k = (p * 1.6 + i * .5) % 1; ring(X, Y, d * 2.5 * (1 - k), 3.4 * k + .6, i ? '#fff' : '#6E8CFF', k * on); }
+    for (let i = 0; i < 24; i++) { const a0 = R() * TAU + p * 5, t = (p * 1.9 + R()) % 1, r = (2.35 * (1 - t) ** 1.35 + .28) * d, sw = .6 + R() * .35, P = Array.from({ length: 6 }, (_, j) => spin(X, Y, r * (1 + .11 * (5 - j)), a0 - sw * (5 - j) / 5 + t * 2.2)); g.globalAlpha = on * min(1, t * 4); tape(P, .5, (2.6 + R() * 5) * (.5 + t) * d / 60, i % 3 ? '#8FA9FF' : '#fff', '', 0); } g.globalAlpha = 1;
+    // 被拖着走的人身后拉出一道影子
+    for (const q of x.Q || []) { const k = seg(p, .12, .58); if (k > 0 && k < 1) { const A = [lerp(q[0], X, k * .9), lerp(q[1], Y, k * .9)], B = [lerp(q[0], X, k * .4), lerp(q[1], Y, k * .4)]; tape([B, A], 1, 15 * d / 60, '#C7D2FF', '#000', 1.4); } }
+    const u = seg(p, .6, 1), r = d * .34 * out(seg(p, 0, .3)) * (1 + .07 * sin(p * 46)) * (u > 0 ? 1 + .35 * sin(u * PI) : 1); ball(X, Y, r, BLUE); for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(X, Y, r * (1.35 + i * .24), r * (.34 + i * .09), p * 5 + i * 1.05, .3, 4.4); g.strokeStyle = i % 2 ? '#fff' : '#8FB0FF'; g.lineWidth = 2.6 - i * .5; g.stroke(); } if (u > 0) ring(X, Y, d * 1.7 * out(u), 9 * (1 - u), '#8FB0FF', 1 - u);
+  });
+  // 赫：指尖一点红，射过去把人轰飞
+  def('opaka', 760, .55, (a, b, p, x, s) => {
+    const A = x.P[0], B = x.P[1] || A, d = A[3], an = Math.atan2(B[1] - A[1], B[0] - A[0]), F = spin(A[0], A[1], d * .42, an), R = rng(s), hit = x.Q?.length; night(.34 * min(1, p * 8) * (1 - seg(p, .55, .9)));
+    if (p < .34) { const q = p / .34; for (let i = 0; i < 12; i++) { const t = (q * 1.6 + R()) % 1, k = R() * TAU, r = (.95 * (1 - t) + .14) * d; g.globalAlpha = t * min(1, q * 4); tape([spin(...F, r + d * .28, k), spin(...F, r, k + .2)], .5, 3.6, i % 3 ? '#FF2B3D' : '#fff', '', 0); } g.globalAlpha = 1; ball(...F, d * (.07 + .17 * out(q)), RED); return; }
+    if (p < .55) { const q = seg(p, .34, .53), H = [lerp(F[0], B[0], q), lerp(F[1], B[1], q)], L = max(0, q - .75), T1 = [lerp(F[0], B[0], L), lerp(F[1], B[1], L)]; tape([T1, [(T1[0] + H[0]) / 2, (T1[1] + H[1]) / 2], H], 3, d * .5, '#FF2B3D', '#000', 2); tape([T1, H], 1, d * .2, '#fff', '', 0); ball(...H, d * .29, RED); }
+    const u = seg(p, .53, 1); if (u <= 0 || !hit) return; white(u < .1 ? .5 : 0); for (let i = 0; i < 12; i++) { const k = an + (i / 11 - .5) * 2.1 + (R() - .5) * .14, e = out(u * 1.3), l = (1.5 + R() * 1.5) * d, P = Array.from({ length: 5 }, (_, j) => spin(B[0], B[1], lerp(l * e * .3, l * e, j / 4), k + (j / 4) ** 2 * .4 * (i % 2 ? 1 : -1))); g.globalAlpha = 1 - u ** 2; tape(P, d * .2 * (1 - u), .5, i % 4 ? '#FF2B3D' : '#fff', '#000', 1.5); } g.globalAlpha = 1;
+    boom(B[0], B[1], d * 1.05, u, '#FF2B3D', s); for (let i = 0; i < 2; i++) ring(B[0], B[1], (2.1 - i * .6) * d * out(u * 1.2 - i * .1), 11 * (1 - u), i ? '#fff' : '#FF2B3D', u > i * .1 ? 1 - u : 0);
+  });
+  // 被弹出去的人撞在什么东西上
+  def('opslam', 520, .55, (a, b, p, x, s) => {
+    const A = x.P[0], B = x.P[1], d = A[3], an = (x.d || 0) * PI / 4, E = spin(B[0], B[1], d * (x.Q?.[0] ? .5 : .46), an), R = rng(s), q = seg(p, 0, .5);
+    if (q < 1) for (let i = 0; i < 9; i++) { const o = (R() - .5) * d * .8, t = min(1, q * 1.4 - R() * .25); if (t <= 0) continue; const P0 = [lerp(A[0], B[0], max(0, t - .5)) - sin(an) * o, lerp(A[1], B[1], max(0, t - .5)) + cos(an) * o], P1 = [lerp(A[0], B[0], t) - sin(an) * o, lerp(A[1], B[1], t) + cos(an) * o]; g.globalAlpha = .9 * (1 - q * .5); tape([P0, P1], .5, 2 + R() * 4, i % 3 ? '#fff' : '#FF8A7A', '#000', 1); } g.globalAlpha = 1;
+    const u = seg(p, .5, 1); if (u <= 0) return; white(u < .12 ? .28 : 0); crack(E[0], E[1], d * 1.15, u, '#fff', s, 9); boom(E[0], E[1], d * .8, u, '#FFC23C', s); rays(E[0], E[1], d * 1.25, u, '#FFE9A8', s, 12); if (x.edge) shards(E[0], E[1], d * 1.3, u, ['#8B8578', '#6D675C', '#A79F8F'], s, 12); ring(E[0], E[1], d * 1.5 * out(u), 8 * (1 - u), '#fff', 1 - u);
+  });
+  // 茈炸开以前把四周的人吸过来
+  def('opsuck', 500, .9, (a, b, p, x, s) => {
+    const [X, Y, , d] = x.P[0], R = rng(s); night(.5 * min(1, p * 5)); for (let i = 0; i < 34; i++) { const k = R() * TAU, t = min(1, max(0, p * 1.5 - R() * .5)), r0 = (4.3 - R() * 1.2) * d; if (t <= 0 || t >= 1) continue; const e = t * t; tape([spin(X, Y, lerp(r0, d * .2, max(0, e - .24)), k), spin(X, Y, lerp(r0, d * .2, e), k)], .5, 2 + 4 * t, i % 3 ? '#B95CFF' : '#fff', '#000', 1); }
+    for (const q of x.Q || []) { const e = p * p; tape([[lerp(q[0], X, e * .5), lerp(q[1], Y, e * .5)], [lerp(q[0], X, e * .92), lerp(q[1], Y, e * .92)]], 1, d * .3, '#E5C8FF', '#000', 1.6); } ball(X, Y, d * (.3 + .25 * p), VIO);
+  });
+  // 茈从一格炸开：红的蓝的拧成一颗，整块地皮被抹成一个洞
+  def('opzi', 1250, .42, (a, b, p, x, s) => {
+    const [X, Y, , d] = x.P[0], R = rng(s), fl = Math.floor(p * 34), far = d * 2.55; night(.7 * min(1, p * 7) * (1 - seg(p, .76, 1)));
+    if (p < .36) { const q = p / .36, r = d * 1.25 * (1 - q ** 3), k = q * q * 12; for (let i = 6; i; i--) { const m = max(0, q - i * .03), r2 = d * 1.25 * (1 - m ** 3); g.globalAlpha = .08 * (7 - i); for (const [o, f] of [[0, '#4F78FF'], [PI, '#FF2B3D']]) { g.beginPath(); g.arc(...spin(X, Y, r2, m * m * 12 + o), d * .3, 0, TAU); g.fillStyle = f; g.fill(); } } g.globalAlpha = 1; const B = spin(X, Y, r, k), C = spin(X, Y, r, k + PI); ball(...B, d * .32 * out(q * 4), BLUE); ball(...C, d * .32 * out(q * 4), RED); if (q > .5) for (let i = 0; i < 3; i++) jolt(fork(B, C, s + fl * 7 + i * 13, 26, 6), '#B95CFF', .6 * q); return; }
+    const e = out(seg(p, .36, .52)), gone = seg(p, .68, 1), r = far * e * (1 - gone ** 2 * .25), al = 1 - gone ** 1.6; white(p < .4 ? .92 : p < .44 ? .4 : 0);
+    g.globalAlpha = al; for (const [m, c] of [[1.06, '#000'], [1, '#A23BFF'], [.93, '#fff'], [.87, '#08020F']]) { g.beginPath(); for (let i = 0; i <= 40; i++) { const k = i / 40 * TAU, w = r * m * (1 + .035 * sin(i * 2.3 + fl) * (1 - gone)); i ? g.lineTo(X + cos(k) * w, Y + sin(k) * w) : g.moveTo(X + cos(k) * w, Y + sin(k) * w); } g.closePath(); g.fillStyle = c; g.fill(); }
+    for (let i = 0; i < 26; i++) { const k = R() * TAU + p * 3, t = (p * 2.2 + R()) % 1, q = r * .84 * (1 - t), A = spin(X, Y, q, k + t * 2), B = spin(X, Y, q * 1.22, k + t * 2 - .24); tape([B, A], .5, 2 + 3 * t, i % 3 ? '#B95CFF' : '#fff', '', 0); } ball(X, Y, d * .55 * (1 - gone), VIO);
+    for (let i = 0; i < 7; i++) { const k = i * .9 + fl; jolt(fork(spin(X, Y, r * .8, k), spin(X, Y, r * 1.14, k + .4), s + fl * 3 + i, d * .4, 5), i % 2 ? '#FF4B6A' : '#6E8CFF', .8 * (1 - gone)); } g.globalAlpha = 1;
+    const u = seg(p, .42, 1); rays(X, Y, far * 1.25, u, '#D9A8FF', s, 20); for (let i = 0; i < 2; i++) ring(X, Y, far * (1.5 - i * .3) * out(u * 1.15), 15 * (1 - u), i ? '#fff' : '#A23BFF', 1 - u); shards(X, Y, far * 1.1, u, ['#3A2A54', '#6A12D6', '#8B8578'], s, 20);
+  });
+  // 手上合出来的茈：三格宽，从面前一直抹到场边
+  def('opzi2', 1500, .5, (a, b, p, x, s) => {
+    const A = x.P[0], d = A[3], an = Math.atan2((x.P[1] || A)[1] - A[1], (x.P[1] || A)[0] - A[0]), R = rng(s), fl = Math.floor(p * 36), ux = cos(an), uy = sin(an), nx = -uy, ny = ux, h = d * 1.5, F = [A[0] + ux * d * .55, A[1] + uy * d * .55], L = max(d * 1.6, ...(x.R || []).map(q => (q[0] - A[0]) * ux + (q[1] - A[1]) * uy)) + d * .7, E = [A[0] + ux * L, A[1] + uy * L]; night(.72 * min(1, p * 6) * (1 - seg(p, .8, 1)));
+    if (p < .42) { const q = p / .42, r = d * 1.15 * (1 - q ** 3), k = q * q * 11; for (let i = 7; i; i--) { const m = max(0, q - i * .024), r2 = d * 1.15 * (1 - m ** 3); g.globalAlpha = .07 * (8 - i); for (const [o, f] of [[0, '#4F78FF'], [PI, '#FF2B3D']]) { g.beginPath(); g.arc(...spin(...F, r2, m * m * 11 + o), d * .27, 0, TAU); g.fillStyle = f; g.fill(); } } g.globalAlpha = 1; const B = spin(...F, r, k), C = spin(...F, r, k + PI); ball(...B, d * .28 * out(q * 4), BLUE); ball(...C, d * .28 * out(q * 4), RED); if (q > .55) for (let i = 0; i < 3; i++) jolt(fork(B, C, s + fl * 7 + i * 13, 30, 6), '#A23BFF', .5 * q); return; }
+    white(p < .46 ? .9 : p < .49 ? .4 : 0); const q = seg(p, .46, .7) ** 1.3, X = lerp(F[0], E[0], q), Y = lerp(F[1], E[1], q), al = 1 - seg(p, .78, 1), w0 = h * .55;
+    if (q > 0) { g.globalAlpha = al; for (const [m, f] of [[1.1, '#000'], [1.02, '#A23BFF'], [.94, '#fff'], [.87, '#08020F']]) poly([[F[0] + nx * w0 * m, F[1] + ny * w0 * m], [lerp(F[0], X, .35) + nx * h * m, lerp(F[1], Y, .35) + ny * h * m], [X + nx * h * m, Y + ny * h * m], [X - nx * h * m, Y - ny * h * m], [lerp(F[0], X, .35) - nx * h * m, lerp(F[1], Y, .35) - ny * h * m], [F[0] - nx * w0 * m, F[1] - ny * w0 * m]], f);
+      for (let i = 0; i < 20; i++) { const t = R() * q, o = (R() - .5) * 1.5 * h; g.fillStyle = i % 3 ? '#A23BFF' : '#E5C8FF'; g.beginPath(); g.arc(lerp(F[0], E[0], t) + nx * o, lerp(F[1], E[1], t) + ny * o, 1.5 + R() * 3.5, 0, TAU); g.fill(); } for (const m of [-1, 1]) for (let i = 0; i < 3; i++) { const t = (i + .5) / 3 * q; jolt(fork([lerp(F[0], E[0], max(0, t - .14)) + nx * m * h, lerp(F[1], E[1], max(0, t - .14)) + ny * m * h], [lerp(F[0], E[0], t + .1) + nx * m * h, lerp(F[1], E[1], t + .1) + ny * m * h], s + fl * 5 + i * 9, 22, 5), m > 0 ? '#FF4B6A' : '#6E8CFF', .7 * al); } g.globalAlpha = 1; }
+    if (q < 1) { ball(X, Y, h * .98, VIO); for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(X, Y, h * (1.14 + i * .13), h * (.32 + i * .1), p * 9 + i, .2, 4.8); g.strokeStyle = i % 2 ? '#fff' : '#D9A8FF'; g.lineWidth = 3; g.stroke(); } }
+    const u = seg(p, .6, 1); if (u > 0) { ring(E[0], E[1], h * 2.2 * out(u), 15 * (1 - u), '#A23BFF', 1 - u); rays(E[0], E[1], h * 1.8, u, '#D9A8FF', s, 16); }
+  });
+});
+</script>
+<script>
+/* fx/op-shrine.js */
+// 御厨子自己动手的那几招：划出去的解、按在地上的捌、顺着刀口烧的开、贯穿全场的那一道
+ArtFx.add('op-shrine', K => {
+  const { TAU, out, lerp, rng, seg, poly, star, boom, ring, line, white, spin, tape, night, sin, cos, min, max, PI, def, back, mix, at, veil, oval, cord, txt, blade, blood, shards, rocks, dust, blaze, comet } = K; let g, W, H; K.live(v => ({ g, W, H } = v));
+  const RED = '#FF3B30';
+  // 一道口子：q 划到哪儿，op 张开多少。两头尖，里头是黑的
+  const gash = (A, B, q, op, w, s, rim = RED) => { if (q <= 0 || op <= 0) return; const R = rng(s + 7), E = mix(A, B, q), L = Math.hypot(E[0] - A[0], E[1] - A[1]) || 1, ux = (E[0] - A[0]) / L, uy = (E[1] - A[1]) / L, n = 9, P = [], Q = []; for (let i = 0; i <= n; i++) { const t = i / n, h = w * op * sin(min(1, max(0, t)) * PI) ** .6, j = i && i < n ? (R() - .5) * w * .34 : 0; P.push([A[0] + ux * L * t - uy * (h + j), A[1] + uy * L * t + ux * (h + j)]); Q.unshift([A[0] + ux * L * t + uy * (h - j), A[1] + uy * L * t - ux * (h - j)]); } const Z = P.concat(Q); poly(Z, '#000', '#000', 9); poly(Z, rim, rim, 4.5); poly(Z, '#fff', '#fff', 1); poly(Z.map(([x, y]) => [lerp((A[0] + E[0]) / 2, x, .97), lerp((A[1] + E[1]) / 2, y, .97)]), '#0A0206'); };
+  // 解：手指划到哪儿，哪儿就裂开
+  def('opjie', 560, .36, (a, b, p, x, s) => {
+    const d = x.P[0][3], k = Math.atan2(x.P[1][1] - x.P[0][1], x.P[1][0] - x.P[0][0]), A = spin(x.P[0][0], x.P[0][1], -d * .62, k), B = spin(x.P[1][0], x.P[1][1], d * .62, k), q = out(seg(p, .04, .28)), op = back(seg(p, .2, .4)) * (1 - seg(p, .62, 1) ** 2), R = rng(s), nx = -sin(k), ny = cos(k); night(.2 * min(1, p * 9) * (1 - p));
+    gash(A, B, q, op, d * .27, s); if (p < .32) { const E = mix(A, B, q); tape([mix(A, B, max(0, q - .55)), E], .5, d * .16, '#fff', '#000', 2); poly(star(E[0], E[1], d * .3, 8, s + Math.floor(p * 50), .4), '#fff', RED, 4); }
+    const u = seg(p, .3, 1); if (u > 0) { for (let i = 0; i < 16; i++) { const t = R(), m = i % 2 ? 1 : -1, D = d * (.2 + R() * .8) * out(u), X = lerp(A[0], B[0], t) + nx * m * D, Y = lerp(A[1], B[1], t) + ny * m * D + d * .5 * u * u, r = d * (.04 + R() * .07) * (1 - u ** 2), c = R() * 6 + u * 7; poly([spin(X, Y, r * 1.8, c), spin(X, Y, r, c + 2.1), spin(X, Y, r * 1.1, c + 4)], i % 3 ? '#4A4048' : RED, '#000', 2.5); } for (const q of x.R || []) if (x.hitAt?.includes(q)) blood(q[0], q[1], d, u, '#C8102E', s, 9); }
+  });
+  // 两道口子交叉的地方炸开
+  def('opcross', 520, .3, (a, b, p, x, s) => { for (const [j, q] of (x.P || []).entries()) { const d = q[3], u = seg(p, .22, 1), e = seg(p, 0, .26); for (let i = 0; i < 4; i++) blade(q[0], q[1], i * PI / 4 + .2, d * (1.1 + (i % 2) * .35), e, seg(p, .45, .95), RED, .07); if (j < 1) white(p > .2 && p < .26 ? .3 : 0); boom(q[0], q[1], d * .62, u, RED, s + j * 7); ring(q[0], q[1], d * 1.6 * out(u), 8 * (1 - u), '#fff', u > 0 ? 1 - u : 0); shards(q[0], q[1], d * 1.3, u, ['#4A4048', '#2A1A20', RED], s + j, 10); } });
+  // 捌按在地上：裂口从掌心往四面八方爬，再一圈圈连起来
+  def('opweb', 860, .4, (a, b, p, x, s) => {
+    const [X, Y, , d] = x.P[0], far = Math.max(...(x.R || [x.P[0]]).map(q => Math.hypot(q[0] - X, q[1] - Y))) + d * .35, R = rng(s), q = out(seg(p, .18, .46)), fade = 1 - seg(p, .74, 1); night(.4 * min(1, p * 8) * (1 - seg(p, .6, 1)));
+    if (p < .3) { const k = seg(p, 0, .2); veil(1 - seg(p, .22, .3), () => K.put('hand', X, Y - d * (1.1 - 1.1 * k), d * (.95 - .2 * k), { an: PI, tint: '#F2C9B0' })); ring(X, Y, d * lerp(1.3, .3, k), 3, RED, k); } white(p > .2 && p < .25 ? .45 : 0);
+    if (q > 0) veil(fade, () => { const N = 13, L = Array.from({ length: N }, (_, i) => (i + (R() - .5) * .5) / N * TAU); for (let c = 1; c < 4; c++) { const r = far * c / 3.4; if (q * 1.15 < c / 3.4) continue; const P = L.map(k => spin(X, Y, r * (.9 + .16 * sin(k * 5 + c)), k)); P.push(P[0]); line(P, '#000', 8); line(P, RED, 3.4); } for (const [i, k] of L.entries()) gash([X, Y], spin(X, Y, far * (.82 + (i % 3) * .12), k), q, .55 + .45 * (1 - seg(p, .5, .8)), d * .085, s + i * 5); });
+    const u = seg(p, .36, 1); rocks(X, Y, far * .95, u, s, 14, ['#4A4048', '#6D5F66', '#2A1A20'], 1.1); ring(X, Y, far * 1.15 * out(u), 11 * (1 - u), RED, u > 0 ? 1 - u : 0); veil(.55, () => dust(X, Y + d * .5, far * .7, seg(p, .45, 1), '#8A7A80', s, 8));
+  });
+  // 开：先拉弓，火箭落在刀口上，火顺着刀口一格一格烧过去
+  def('opkai', 1700, .42, (a, b, p, x, s) => {
+    const A = x.P[0], B = x.P[1], d = A[3], an = Math.atan2(B[1] - A[1], B[0] - A[0]), V = d * .95, R = rng(s), C = x.R || [B]; night(.62 * min(1, p * 8) * (1 - seg(p, .66, 1)));
+    if (p < .3) { const dr = out(seg(p, .08, .25)), al = 1 - seg(p, .27, .3); for (let i = 0; i < 18; i++) { const t = (p * 3.4 + R()) % 1, k = R() * TAU, r = V * (2.2 * (1 - t) ** 1.4 + .25); veil(min(1, t * 4) * al, () => cord([spin(A[0], A[1], r + V * .32 * (1 - t), k + t * 2.2 - .2), spin(A[0], A[1], r, k + t * 2.2)], i % 3 ? '#FF7A1E' : '#FFD23C', V * .07 * (1.3 - t), 1.6)); }
+      veil(seg(p, .04, .12) * al, () => at(A[0], A[1], an, 1, () => { const D = V * .5 * dr, w = V * .95; for (const [c, l] of [['#000', V * .25], ['#E8281A', V * .17], ['#FF9A1E', V * .1], ['#FFF0B0', V * .035]]) { g.beginPath(); g.moveTo(-V * .1, -w); g.quadraticCurveTo(V * .85, -w * .45, V * .54, 0); g.quadraticCurveTo(V * .85, w * .45, -V * .1, w); g.strokeStyle = c; g.lineWidth = l; g.lineCap = 'round'; g.stroke(); } line([[-V * .1, -w], [-V * .1 - D, 0], [-V * .1, w]], '#FFD23C', 2); })); veil(al * seg(p, .1, .2), () => at(A[0], A[1], an + PI / 2, 1, () => blaze(0, V * .5 * dr, V * .18, V * (1 + dr * .6), s, p * 2, { n: 3 })));
+      txt('开', A[0], A[1] - d * 1.25, d * .95 * back(seg(p, .03, .12)), '#fff', { rim: '#FF5A1E', al }); }
+    const f = seg(p, .29, .4); if (f > 0 && f < 1) comet(t => mix(A, B, t), f ** .8, .7, d * .26, [['#000', 1.2], ['#E8281A', 1], ['#FF7A1E', .74], ['#FFD23C', .46], ['#fff', .2]]); white(p > .4 && p < .44 ? .75 : 0);
+    // 一格一格点着，烧到谁脚下谁就窜起来一丈高
+    const N = C.length, gap = min(.035, .26 / N), gone = seg(p, .8, 1); [...C].map((q, i) => [q, i]).sort((m, n) => m[0][1] - n[0][1]).forEach(([q, i]) => { const t0 = .4 + i * gap, u = seg(p, t0, t0 + .5); if (u <= 0) return; const e = out(u * 2.6), hgt = d * (i ? 1.5 : 2.5) * e * (1 - gone * .85) * (.85 + .15 * sin(p * 40 + i)); blaze(q[0], q[1] + d * .42, d * .5 * e, hgt, s + i * 9, p * 2.2 + i, { n: N > 14 ? 2 : 3, o: 2.4, al: 1 - gone }); if (u < .34) boom(q[0], q[1], d * .7, u * 3, '#FF7A1E', s + i); });
+    const v = seg(p, .42, 1); for (let i = 0; i < 2; i++) ring(B[0], B[1], d * (4 - i * 1.3) * out(seg(v, i * .06, .7)), 10 * (1 - v), i ? '#FFD23C' : '#FF5A1E', v > 0 ? 1 - seg(v, .1, .75) : 0); shards(B[0], B[1], d * 2.4, seg(v, .04, .85), ['#FFB03A', '#FF5A1E', '#3A2A24'], s, 16);
+  });
+  // 念咒：手印一层一层亮起来
+  def('opchant', 760, .5, (a, b, p, x, s) => { const [X, Y, , d] = x.P[0], al = min(1, p * 6) * (1 - seg(p, .8, 1)), n = (x.n || 0) + 1; night(.42 * al); veil(al, () => { for (let i = 0; i < 1 + n * 2; i++) { const r = d * (1.9 - i * .28) * out(seg(p, i * .05, .4 + i * .05)), k = (i % 2 ? 1 : -1) * p * 3; ring(X, Y, r, i % 2 ? 2 : 4, i % 2 ? '#fff' : RED, 1); for (let j = 0; j < 8; j++) { const q = k + j * PI / 4; cord([spin(X, Y, r, q), spin(X, Y, r + d * .16, q)], i % 2 ? '#fff' : RED, 3, 2); } } }); const u = seg(p, .5, 1); ring(X, Y, d * 2.6 * out(u), 9 * (1 - u), RED, u > 0 ? 1 - u : 0); for (let i = 0; i < 10; i++) { const k = i / 10 * TAU + s, r = d * (.5 + out(seg(p, .1, .9)) * 1.3); blade(X + cos(k) * r, Y + sin(k) * r, k + PI / 2, d * .22, seg(p, .1, .3), seg(p, .6, .9), RED, .12); } });
+  // 斩断世界：那一道从场边裂到场边，缝里是黑的
+  def('opworld', 1600, .46, (a, b, p, x, s) => {
+    const P0 = x.P[0], P1 = x.P[1], d = P0[3], k = Math.atan2(P1[1] - P0[1], P1[0] - P0[0]), far = W + H, M = mix(P0, P1, .5), ux = cos(k), uy = sin(k), nx = -uy, ny = ux, A = [M[0] - ux * far, M[1] - uy * far], R = rng(s), q = seg(p, .2, .3), op = back(seg(p, .42, .54)) * (1 - seg(p, .78, .96) ** 2); night(.68 * min(1, p * 6) * (1 - seg(p, .82, 1)));
+    if (p < .24) { const v = seg(p, 0, .2); for (let i = 0; i < 3; i++) ring(a[0], a[1], d * lerp(2.2 - i * .4, .5, v), 3, i % 2 ? '#fff' : RED, v * (1 - seg(p, .18, .24))); }
+    if (q > 0 && op <= 0 && p < .5) { const E = [A[0] + ux * far * 2 * out(q), A[1] + uy * far * 2 * out(q)]; line([A, E], '#000', 7); line([A, E], '#fff', 2.6); }
+    if (op > 0) { const n = 26, h = d * .52 * op, U = [], V = []; for (let i = 0; i <= n; i++) { const t = i / n * far * 2, j = (R() - .5) * h * .5; U.push([A[0] + ux * t + nx * (h + j), A[1] + uy * t + ny * (h + j)]); V.unshift([A[0] + ux * t - nx * (h - j), A[1] + uy * t - ny * (h - j)]); } const Z = U.concat(V); poly(Z, '#000', RED, 12); poly(Z, '#05020C', '#fff', 3.6);
+      g.save(); g.beginPath(); Z.forEach(([X, Y], i) => i ? g.lineTo(X, Y) : g.moveTo(X, Y)); g.clip(); for (let i = 0; i < 50; i++) { const t = far + (R() - .5) * far * 1.3, o = (R() - .5) * 2 * h; oval(A[0] + ux * t + nx * o, A[1] + uy * t + ny * o, 1 + R() * 1.6, 1 + R() * 1.6, i % 4 ? '#fff' : '#FF9AA8'); } g.restore(); }
+    white(p > .42 && p < .455 ? .9 : 0); const v = seg(p, .44, 1); if (v > 0) for (let i = 0; i < 20; i++) { const t = far + (R() - .5) * far, m = R() < .5 ? -1 : 1, D = d * (.6 + R() * 1.6) * out(v), X = A[0] + ux * t + nx * m * D, Y = A[1] + uy * t + ny * m * D, c = R() * 6 + v * 3, r = d * (.06 + R() * .1) * (1 - v ** 3); poly([spin(X, Y, r * 2, c), spin(X, Y, r, c + 2), spin(X, Y, r * 1.3, c + 4)], i % 2 ? '#fff' : '#2A1230', '#000', 3); }
+  });
+});
+</script>
+<script>
 /* fx/orizuki.js */
 // 淀月：毒触手、伞盖、群刺
 ArtFx.add('orizuki', K => {
@@ -28335,11 +28800,16 @@ const GROUND = (() => {
   };
   const block = ([a, b, c], o = 1, more = '') => `<g fill-opacity="${o}"><path fill="${a}" ${line} d="M4 18 15 6H57L47 18z"/><path fill="${b}" ${line} d="M4 18H47V57H4z"/><path fill="${c}" ${line} d="M47 18 57 6V45L47 57z"/></g>${more}`, brick = '<path d="M5 31H46M5 44H46M20 19V31M34 31V44M16 44V56" stroke="#000" stroke-opacity=".4" stroke-width="2.2"/>', shine = '<path d="M10 24 20 52M17 23 24 42" stroke="#fff" stroke-opacity=".85" stroke-width="3" stroke-linecap="round"/>';
   const WALL = { 冰墙: block(['#F2FDFF', '#9FE4FF', '#5FB4D8'], .92, shine), 结界: block(['#EFE8FF', '#BFA8FF', '#8468DC'], .72, shine), 石手: block(['#DED6C4', '#A9A08C', '#776F5C'], 1, brick), 树根: block(['#D0A274', '#8C5A34', '#5A3A22'], 1, '<path d="M9 56C13 44 9 34 14 19M22 56C20 42 27 34 23 19M36 56C40 42 33 32 38 19" fill="none" stroke="#3E2614" stroke-width="3.4"/>'), 卡车: block(['#FF9A8A', '#D8402E', '#8C2418'], 1, `<path fill="#CFE8F4" ${line} d="M9 24H27V36H9z"/><circle cx="15" cy="55" r="5" fill="#222" stroke="#000"/><circle cx="36" cy="55" r="5" fill="#222" stroke="#000"/>`) };
-  const MINE = { 钉子: '<path d="M30 14V45M21 15H39" stroke="#000" stroke-width="10" stroke-linecap="round"/><path d="M30 14V45M21 15H39" stroke="#DCE2EC" stroke-width="5" stroke-linecap="round"/>', 牙齿: `<path fill="#FFFBEE" ${line} d="M17 20C17 11 27 13 30 16 33 13 43 11 43 20 43 30 40 47 35 47 32 47 32 37 30 37S28 47 25 47C20 47 17 30 17 20z"/>`, 咒具: `<path fill="#B99CFF" ${line} d="M30 12 43 30 30 48 17 30z"/>` };
+  const MINE = { 血珠: `<circle cx="30" cy="31" r="15" fill="#E0142E" ${line}/><circle cx="25" cy="25" r="4.6" fill="#FFD0D5"/>`, 钉子: '<path d="M30 14V45M21 15H39" stroke="#000" stroke-width="10" stroke-linecap="round"/><path d="M30 14V45M21 15H39" stroke="#DCE2EC" stroke-width="5" stroke-linecap="round"/>', 牙齿: `<path fill="#FFFBEE" ${line} d="M17 20C17 11 27 13 30 16 33 13 43 11 43 20 43 30 40 47 35 47 32 47 32 37 30 37S28 47 25 47C20 47 17 30 17 20z"/>`, 咒具: `<path fill="#B99CFF" ${line} d="M30 12 43 30 30 48 17 30z"/>` };
+  // 自己动手的招留在地上的东西。t 是那一件，n 是叠了几层
+  const THINGS = {
+    blue: () => `<circle cx="30" cy="30" r="25" fill="none" stroke="#6E8CFF" stroke-width="3" stroke-dasharray="22 12"/><circle cx="30" cy="30" r="15" fill="#2F4DF0" ${line}/><circle cx="30" cy="30" r="9" fill="#A9C2FF"/><circle cx="27" cy="26" r="4" fill="#fff"/><path d="M8 24C14 8 40 4 50 18M52 36C46 52 20 56 10 42" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`,
+    cut: t => [[8, 46, 52, 16], [12, 12, 50, 50], [30, 4, 28, 57]].slice(0, t.n).map(([a, b, c, d]) => { const x = (c - a) * .1, y = (d - b) * .1; return `<path d="M${a} ${b}L${(a + c) / 2 + y} ${(b + d) / 2 - x}L${c} ${d}L${(a + c) / 2 - y} ${(b + d) / 2 + x}Z" fill="#12040A" stroke="#000" stroke-width="5" stroke-linejoin="round"/><path d="M${a} ${b}L${(a + c) / 2 + y} ${(b + d) / 2 - x}L${c} ${d}L${(a + c) / 2 - y} ${(b + d) / 2 + x}Z" fill="#12040A" stroke="#FF3B30" stroke-width="2.4" stroke-linejoin="round"/>`; }).join(''),
+  };
   const css = `#stage .ground-layer{display:none;position:absolute;z-index:1;pointer-events:none;top:calc(var(--board-top) + 23px);left:var(--board-left);width:var(--board-size);height:var(--board-size);grid-template:repeat(6,1fr)/repeat(6,1fr);gap:3px}
 #stage.fight:not(.bout) .ground-layer:not([hidden]){display:grid}
 .ground-layer i{position:relative;min-width:0;min-height:0;border-radius:3px;box-shadow:inset 0 0 0 1.5px #63f7db99;background:#0c1a2255}
-.ground-layer .foe{box-shadow:inset 0 0 0 1.5px #ff6d5ccc;background:#2a0d1255}.ground-layer .wall{box-shadow:none;background:none}.ground-layer .mine{box-shadow:none;background:none;border:1.5px dashed #ffd98a99;border-radius:50%;margin:12%}
+.ground-layer .foe{box-shadow:inset 0 0 0 1.5px #ff6d5ccc;background:#2a0d1255}.ground-layer .wall{box-shadow:none;background:none}.ground-layer .thing{box-shadow:none;background:none}.ground-layer .t-blue svg{inset:-21%;width:142%;height:142%}.ground-layer .mine{box-shadow:none;background:none;border:1.5px dashed #ffd98a99;border-radius:50%;margin:12%}
 .ground-layer svg{position:absolute;inset:2%;width:96%;height:96%;overflow:visible;filter:drop-shadow(0 1px 1px #000a)}
 .ground-layer b{position:absolute;right:1px;bottom:0;padding:0 3px;font:800 10px/13px system-ui;color:#fff;background:#090c14d9;border-radius:2px}
 @media(prefers-reduced-motion:no-preference){.ground-layer .fire{animation:ground-glow 1.1s ease-in-out infinite alternate}@keyframes ground-glow{from{opacity:.84}to{opacity:1}}.ground-layer .fire svg{animation:ground-fire .9s ease-in-out infinite alternate;transform-origin:50% 95%}.ground-layer .water svg,.ground-layer .light svg,.ground-layer .miasma svg{animation:ground-sway 2.4s ease-in-out infinite alternate}@keyframes ground-fire{from{transform:scaleY(.93)}to{transform:scaleY(1.05) skewX(-2deg)}}@keyframes ground-sway{from{opacity:.82;transform:translateY(1px)}to{opacity:1;transform:translateY(-1px)}}}`;
@@ -28349,16 +28819,16 @@ const GROUND = (() => {
   let sheet;
   // v 是那一刻的样子。没有变就不重画
   function paint(stage, v) {
-    let e = stage.querySelector('.ground-layer'); const T = v.turf || [], M = v.mines || [], W = v.walls || []; if (!e && !T.length && !M.length && !W.length) return;
+    let e = stage.querySelector('.ground-layer'); const T = v.turf || [], M = v.mines || [], W = v.walls || [], Q = v.things || []; if (!e && !T.length && !M.length && !W.length && !Q.length) return;
     if (!e) { e = document.createElement('div'); e.className = 'ground-layer'; e.setAttribute('aria-hidden', 'true'); const s = document.createElement('style'); s.textContent = css + tiles(); stage.append(s); const ink = stage.querySelector('.board-ink'); ink ? ink.after(e) : stage.prepend(e); }
-    const key = v.r + JSON.stringify([T.map(t => [t.cell, t.k, t.by, t.due]), M.map(m => [m.cell, m.n]), W.map(w => [w.cell, w.n])]); if (e.dataset.key === key) return; e.dataset.key = key;
-    e.innerHTML = T.map(t => `<i class="${t.k} ${t.by} v${(t.cell * 7 + Math.floor(t.cell / 6) * 3) % 4}" style="${at(t.cell)}">${BARE.has(t.k) && MapArt.has(`t_${TILE[t.k]}_0`) ? '' : pic(ART[t.k] || '')}<b>${TURF[t.k].s}${Math.max(1, t.due - v.r + 1)}</b></i>`).join('') + M.map(m => `<i class="mine" style="${at(m.cell)}">${pic(MINE[m.n] || MINE.咒具)}</i>`).join('') + W.map(w => `<i class="wall" style="${at(w.cell)}">${pic(WALL[w.n] || WALL.石手)}</i>`).join('');
+    const key = v.r + JSON.stringify([T.map(t => [t.cell, t.k, t.by, t.due]), M.map(m => [m.cell, m.n]), W.map(w => [w.cell, w.n]), Q.map(t => [t.k, t.c, t.n, t.due])]); if (e.dataset.key === key) return; e.dataset.key = key;
+    e.innerHTML = T.map(t => `<i class="${t.k} ${t.by} v${(t.cell * 7 + Math.floor(t.cell / 6) * 3) % 4}" style="${at(t.cell)}">${BARE.has(t.k) && MapArt.has(`t_${TILE[t.k]}_0`) ? '' : pic(ART[t.k] || '')}<b>${TURF[t.k].s}${Math.max(1, t.due - v.r + 1)}</b></i>`).join('') + Q.map(t => `<i class="thing t-${t.k}" style="${at(t.c)}">${pic(THINGS[t.k]?.(t) || '')}${THING[t.k]?.show ? `<b>${THING[t.k].show(t, v)}</b>` : ''}</i>`).join('') + M.map(m => `<i class="mine" style="${at(m.cell)}">${pic(MINE[m.n] || MINE.咒具)}</i>`).join('') + W.map(w => `<i class="wall" style="${at(w.cell)}">${pic(WALL[w.n] || WALL.石手)}</i>`).join('');
     e.hidden = !e.innerHTML;
   }
   // 棋盘底下的一行说明：地上现在有什么，踩上去会怎么样
   function note(f) {
     const L = []; for (const by of ['foe', 'me']) for (const k of new Set((f.turf || []).filter(t => t.by === by).map(t => t.k))) L.push(`<span style="color:${by === 'me' ? '#8ff0d8' : '#ff9c8c'}">${by === 'me' ? '你的' : '他的'}${TURF[k].n}</span> ${TURF[k].d}`);
-    if (f.walls?.length) L.push(`<span style="color:#8ff0d8">${f.walls[0].n}</span> 谁都走不过去，躲在后面挨远处的打只有一半`); if (f.mines?.length) L.push(`<span style="color:#8ff0d8">埋着的${f.mines[0].n}</span> 他踩上去就炸`); return L.join('<br>');
+    for (const k of new Set((f.things || []).map(t => t.k))) if (THING[k]?.say) L.push(`<span style="color:${THING[k].c}">${THING[k].n}</span> ${THING[k].say}`); if (f.walls?.length) L.push(`<span style="color:#8ff0d8">${f.walls[0].n}</span> 谁都走不过去，躲在后面挨远处的打只有一半`); if (f.mines?.length) L.push(`<span style="color:#8ff0d8">埋着的${f.mines[0].n}</span> 他踩上去就炸`); return L.join('<br>');
   }
   // 一招打了哪几格：地从近到远亮一下，头像盖在上面。c 是格子，o 是从哪一格亮起
   function lit(stage, { c, o }, tone, ms) {
@@ -28554,6 +29024,116 @@ const Picker = (() => {
   const ask = o => o.ask === 'uzu' ? vortex(o) : o.ask === 'out' ? release() : film();
   return { ask, book, board, panel, tap, leave, vortex, release, film, run, get plan() { return P; } };
 })();
+</script>
+<script>
+/* opsui.js */
+/* ---------- 在棋盘上自己划 ---------- */
+// 点开一张要自己动手的牌，棋盘上就盖一层透明的板子接手指。底下画着选了什么、打得到谁、各掉多少血、人会被推到哪儿。
+// 规矩全在 ops.js 里，这里只管把手指收成一个选法、画出来、放出去，还有放的时候一拍一拍地演
+const OpUI = (() => {
+  const $ = id => document.getElementById(id);
+  const CSS = `#stage .op-pad{position:absolute;inset:0;z-index:9;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+#stage .op-pad svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#stage .op-pad text{font-family:var(--big),"PingFang SC",sans-serif;font-weight:900;text-anchor:middle;paint-order:stroke;stroke:#000;stroke-linejoin:round}
+#stage .tactics:has(.op-pad) .land,#stage .tactics:has(.op-pad) .step-glyph,#stage .tactics:has(.op-pad) .square.walk>small{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){#stage .op-pad .op-zone{animation:op-zone 1.1s ease-in-out infinite alternate}@keyframes op-zone{from{opacity:.62}to{opacity:1}}#stage .op-pad .op-num{animation:op-num .16s ease-out both}@keyframes op-num{from{opacity:0;transform:scale(1.5)}}}`;
+  let styled = 0, P = null, lastId = ''; const style = () => { if (styled) return; styled = 1; document.head.append(Object.assign(document.createElement('style'), { textContent: CSS })); };
+  const F = () => Desk.now.c.st.fight, esc = t => Desk.esc(t), at = c => [100 * (c % 6) + 50, 100 * Math.floor(c / 6) + 50];
+  // 这一步选什么。已经选够了就从最后一步重新选
+  const spec = (p = P.p) => opStep(P.K, F(), { ...P.b, opt: P.opt, p }), base = () => { let p = P.p; if (!spec(p) && p.length) p = p.slice(0, -1); const q = spec(p); return q?.t === 'cells' ? p : p; };
+  function work() {
+    const f = F(), q = spec(); P.q = q || (P.p.length ? spec(P.p.slice(0, -1)) : null); P.key = opKey(P.b, P.opt, P.p); delete P.K.on[P.key]; opOn(P.K, P.key, f); const o = P.K.on[P.key]; P.why = o ? block(P.K, f, o) : '还没选好'; P.ap = o?.apFix ?? 0; P.cost = o ? Math.round(price(f, o)) : 0;
+    const t = P.why && !/点$|^差|咒力/.test(P.why) ? null : opTry(P.K, f, P.key); P.t = t && !t.why ? t : null;
+  }
+  // 点开牌：先拿最好的那种选法摆着，直接点出招也行，自己改也行
+  function start(o) {
+    style(); const c = Desk.now.c, f = F(), K = kit(c), b = K.on[o.id]; if (!b?.op) return; const L = opOpts(K, f, b), best = opBest(K, f, b), k = best ? best.id.split(':') : null;
+    P = { id: o.id, o, b, K, r: f.r, opt: k ? k[2] : L.find(q => !q.off)?.id || '', p: k ? opRead(k[3]) : [], fresh: 1, rit: 0 }; if (best && !best.dealt && OPS[b.op].blank) P.p = []; work(); Desk.deck.op = P; Desk.deck.placing = null; Desk.deck.aim = null; Desk.deck.fold = false; Desk.deck.mover = 'me'; Desk.redeck();
+    if (!globalThis.Handy?.duel && $('stage').getBoundingClientRect().top < -40) $('stage').scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+  function stop() { P = null; if (Desk.deck.op) Desk.deck.op = null; document.querySelector('#stage .op-pad')?.remove(); }
+  // 牌重铺过以后把刚才那一张接着选上
+  function sync() {
+    const s = Desk.now.step, i = s?.key === 'act' ? s.pick.findIndex(q => q.id === P.id) : -1, o = s?.pick?.[i]; if (Desk.phase !== 'pick' || !o || o.off) return stop(); P.o = o; if (P.r !== F().r) return stop();
+    const b = [...document.querySelectorAll('#pick .deck [data-i]')].find(x => +x.dataset.i === i); if (!b) return stop(); arm(b); paint();
+  }
+  const two2 = L => L.length > 2 ? L.slice(0, 2).join('、') + '几个人' : L.join('、');
+  function told() {
+    const f = F(), t = P.t; if (P.why) return { no: 1, t: /^还没|^选的/.test(P.why) ? P.q?.say || P.why : '现在放不了，' + P.why }; if (!t) return { t: P.q?.say || '' }; const fell = f.foes.filter((u, i) => t.fell[i]).map(u => u.nm), stun = t.g.foes.filter((u, i) => u.stunAt === f.r && f.foes[i].stunAt !== f.r).map(u => u.nm);
+    const say = fell.length ? `打得倒${two2(fell)}` : t.dealt ? `一共打掉${t.dealt}血${stun.length ? '，' + two2(stun) + '少出一招' : ''}` : OPS[P.b.op].calm?.(opS(P.K, f, P.K.on[P.key])) || (P.q ? '这样放打不到人' : ''); return { t: P.fresh && P.q ? P.q.say + '。' + say : say };
+  }
+  function arm(b) {
+    const f = F(), L = opOpts(P.K, f, { ...P.b, opt: P.opt, p: P.p }), can = r => r < AP_RITUAL.length && P.ap && P.ap + r <= apLeft(f), R = Desk.deck.ritual || 0, k = P.o.ap.boost && P.ap ? { on: R > 0, n: R ? AP_RITUAL[R] + ' +' + R + '点' : '追加施法', go() { Desk.deck.ritual = can(R + 1) ? R + 1 : 0; arm(b); paint(); } } : null; if (R && !can(R)) Desk.deck.ritual = 0;
+    Glance.arm(b, { ...P.o, val: P.t?.dealt ? Math.round(P.t.dealt * AP_GAIN[Desk.deck.ritual || 0]) : '', points: P.ap + (Desk.deck.ritual || 0), cost: P.cost, off: P.why ? P.why : '', hint: told(), rit: k, opts: L.map(q => ({ ...q, on: q.id === P.opt })), ink: Desk.ink(Math.max(5, P.o.t || 5)) }, f, () => { stop(); Desk.redeck(); }); P.btn = b;
+  }
+  const redo = () => { P.fresh = 0; work(); if (P.btn?.isConnected) arm(P.btn); paint(); };
+  function opt(id) { if (!P || id === P.opt) return; P.opt = id; const t = opBest(P.K, F(), P.b, id); P.p = t ? opRead(t.id.split(':')[3]) : []; redo(); }
+  function fire() { if (!P || P.why || !P.t) { Glance.nudge(); return false; } const id = P.key, f = F(), R = Desk.deck.ritual || 0; lastId = OPS[P.b.op].again ? P.id : ''; P = null; Desk.deck.op = null; Desk.choose(id + '@' + f.at + (R ? '@' + R : '')); return true; }
+  // 一轮里能接着放的招，放完一下牌还给你开着
+  function again() { const id = lastId; lastId = ''; if (!id || P || Desk.phase !== 'pick' || Desk.now.step?.key !== 'act') return; const o = Desk.now.step.pick.find(q => q.id === id); if (o && !o.off && !Desk.deck.film && !Desk.deck.placing) start(o); }
+
+  /* ---------- 手指 ---------- */
+  const cellOf = (e, pad) => { const r = pad.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 6), y = Math.floor((e.clientY - r.top) / r.height * boardRows); return x < 0 || y < 0 || x > 5 || y >= boardRows ? -1 : x + 6 * y; };
+  // 线只点了一下：挑一条穿过那一格、打得到人最多的
+  function through(q, p, c) { const L = (OPS[P.b.op].tries?.(opS(P.K, F(), { ...P.b, opt: P.opt, p })) || []).map(v => v[p.length]).filter(v => Array.isArray(v) && v.includes(c)); let best, top = -1; for (const v of L) { const t = opTry(P.K, F(), opKey(P.b, P.opt, [...p, v])), s = t && !t.why ? t.dealt : -1; if (s > top) { top = s; best = v; } } return best || reach(q, c); }
+  // 从起点拐着弯走到 c，弯越少越好
+  function reach(q, c) { if (q.t !== 'path') return opSnap(q, [c, c]); const L = new Set(q.L), Q = [[q.from, -1, 0, []]], seen = new Set(); for (const [a, d, t, v] of Q) { if (a === c && v.length) return v; if (v.length >= q.n) continue; for (let e = 0; e < 8; e++) { const b = stepTo(a, e), n = t + (d >= 0 && e !== d ? 1 : 0), k = b + '/' + e + '/' + n; if (b < 0 || !L.has(b) || n > (q.bends ?? 9) || seen.has(k)) continue; seen.add(k); Q.push([b, e, n, [...v, b]]); } } }
+  function trace(T, done) {
+    const p = base(), q = spec(p); if (!q) return; const c = T[T.length - 1]; let v;
+    if (q.t === 'cells') { if (!done) return; const L = [...(P.p[p.length] || [])], k = L.indexOf(c); if (!q.L.includes(c) && k < 0) return miss(c); if (k >= 0 && !q.rep) L.splice(k, 1); else { if (L.length >= q.n) L.shift(); L.push(c); } P.p = L.length ? [...p, L] : p; return redo(); }
+    v = T.length < 2 && done && (q.t === 'line' || q.t === 'path') ? through(q, p, c) : T.length < 2 && !done && (q.t === 'line' || q.t === 'path') ? undefined : opSnap(q, T); if (v === undefined) return done && T.length < 2 ? miss(c) : 0; const was = P.key; P.p = [...p, v]; if (opKey(P.b, P.opt, P.p) !== was || done) redo();
+  }
+  // 点在选不了的格子上：能走就走过去，走不了那行字闪一下
+  function miss(c) { const o = Desk.now.step.pick.find(q => q.walk === 'me' && q.cell === c && q.steps === 1); if (o) { const id = P.id; lastId = id; stop(); Desk.choose(o.id); return; } Glance.nudge(); }
+  function hands(pad) {
+    let T = null; const add = e => { const c = cellOf(e, pad); if (c < 0 || !T || T[T.length - 1] === c) return false; const a = T[T.length - 1]; if (a !== undefined && cellGap(a, c) > 1) { for (const m of strokeOf(a, c, 9).slice(1)) T.push(m); if (T[T.length - 1] !== c) T.push(c); } else T.push(c); return true; };
+    pad.onpointerdown = e => { if (Desk.phase !== 'pick' || !P) return; e.preventDefault(); e.stopPropagation(); T = []; pad.setPointerCapture?.(e.pointerId); add(e); trace(T, 0); };
+    pad.onpointermove = e => { if (!T) return; for (const q of e.getCoalescedEvents?.() || [e]) add(q); if (T.length > 1) { const k = T.join(); if (k !== pad.was) { pad.was = k; trace(T, 0); } } };
+    pad.onpointerup = e => { if (!T) return; e.stopPropagation(); const L = T; T = null; pad.was = ''; trace(L, 1); }; pad.onpointercancel = () => { T = null; }; pad.onclick = e => { e.stopPropagation(); e.preventDefault(); };
+  }
+
+  /* ---------- 画在棋盘上 ---------- */
+  function paint() {
+    const map = document.querySelector('#stage .tactics'), sq = map?.querySelector('.squares'); if (!P || !sq) return; let pad = sq.querySelector('.op-pad'); if (!pad) { pad = document.createElement('div'); pad.className = 'op-pad'; sq.append(pad); hands(pad); }
+    const f = F(), t = P.t, q = P.q, col = P.b.c || TINT[P.b.ar] || '#63F7DB', v = P.p[P.p.length - 1], box = (c, x) => { const [X, Y] = at(c); return `<rect x="${X - 47}" y="${Y - 47}" width="94" height="94" ${x}/>`; }; let a = '', b = '', n = '';
+    // 能选的格子、打得到的格子
+    if (q?.L && ['cell', 'cells'].includes(q.t) && !q.aim) for (const c of q.L) a += box(c, `fill="${col}" fill-opacity=".1" stroke="${col}" stroke-opacity=".42" stroke-width="2"`);
+    if (q?.t === 'line' && q.L.length < 36) for (const c of q.L) a += box(c, `fill="${col}" fill-opacity=".09"`);
+    const zone = new Set((t?.beats || []).flatMap(k => k.R || [])); for (const c of zone) a += box(c, `class="op-zone" fill="${col}" fill-opacity=".36" stroke="#fff" stroke-opacity=".5" stroke-width="2.5"`);
+    if (q?.t === 'dir') for (const d of q.L) { const [X, Y] = at(stepTo(q.from, d)), on = v === d; a += `<g transform="translate(${X} ${Y}) rotate(${d * 45})"><path d="M-20-27 18 0-20 27-8 0Z" fill="${on ? '#fff' : col}" fill-opacity="${on ? 1 : .7}" stroke="#000" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/></g>`; }
+    // 划出来的那一道
+    const road = (L, w = 1) => { const S = L.map(at).map((p, i) => (i ? 'L' : 'M') + p.join(' ')).join(''), [X, Y] = at(L[L.length - 1]), [x, y] = at(L[L.length - 2] ?? L[0]), k = Math.atan2(Y - y, X - x) * 180 / Math.PI; return [['#000', 27], [col, 17], ['#fff', 6]].map(([c, s]) => `<path d="${S}" fill="none" stroke="${c}" stroke-width="${s * w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('') + (L.length > 1 ? `<path transform="translate(${X} ${Y}) rotate(${k})" d="M34 0-9-26-1 0-9 26Z" fill="#fff" stroke="#000" stroke-width="8" stroke-linejoin="round" paint-order="stroke"/>` : ''); };
+    for (const w of P.p) if (Array.isArray(w) && q?.t !== 'cells' && w.length) b += road(q?.t === 'path' ? [q.from, ...w] : w);
+    if (q?.t === 'cells') (P.p[P.p.length - 1] || []).forEach((c, i) => { const [X, Y] = at(c); b += `<circle cx="${X}" cy="${Y}" r="27" fill="${col}" stroke="#000" stroke-width="8" paint-order="stroke"/><text x="${X}" y="${Y + 13}" font-size="36" fill="#fff" stroke-width="7">${i + 1}</text>`; });
+    if (q?.aim && typeof v === 'number') { const L = aimRay(f, q.from, v, q.aim); if (L.length) b += road([q.from, ...L.slice(-1)], .8); }
+    else if (q?.t === 'cell' && typeof v === 'number') { const [X, Y] = at(v); b += box(v, 'fill="none" stroke="#000" stroke-width="13"') + box(v, 'fill="none" stroke="#fff" stroke-width="6"') + (v === f.cell && q.me ? `<text x="${X}" y="${Y + 46}" font-size="27" fill="#fff" stroke-width="8">${q.me}</text>` : ''); }
+    // 各掉多少血，人被挪到哪儿
+    if (t) f.foes.forEach((u, i) => {
+      if (!(u.hp > 0) || u.off || u.veil) return; const [X, Y] = at(u.cell), to = t.to[i], g = AP_GAIN[Desk.deck.ritual || 0]; if (to !== u.cell && !t.fell[i]) { const [x, y] = at(to), k = Math.atan2(y - Y, x - X) * 180 / Math.PI; b += `<path d="M${X} ${Y}L${x} ${y}" stroke="#000" stroke-width="13"/><path d="M${X} ${Y}L${x} ${y}" stroke="#FFE9A8" stroke-width="6" stroke-dasharray="14 10"/><circle cx="${x}" cy="${y}" r="38" fill="#FFE9A8" fill-opacity=".2" stroke="#FFE9A8" stroke-width="6" stroke-dasharray="17 11"/>`; }
+      if (!t.hurt[i]) return; const kill = t.fell[i], s = kill ? '打倒' : '−' + Math.round(t.hurt[i] * g); n += `<text class="op-num" x="${X}" y="${Y - 14}" font-size="${kill ? 46 : 42}" fill="${kill ? '#FFD23C' : '#fff'}" stroke-width="12" style="transform-origin:${X}px ${Y}px">${s}</text>`;
+    });
+    pad.innerHTML = `<svg viewBox="0 0 600 ${boardRows * 100}" preserveAspectRatio="none" aria-hidden="true">${a}${b}${n}</svg>`; pad.setAttribute('aria-label', P.q?.say || P.b.n);
+    const bar = map.querySelector('.mapline strong'); if (bar) { bar.textContent = P.b.n + '　' + (P.q?.say || told().t); bar.classList.remove('warning'); } const fold = map.querySelector('[data-fold]'); if (fold) fold.hidden = true;
+  }
+
+  /* ---------- 一拍一拍地演 ---------- */
+  const spot = i => { const d = $('duo'), b = d.getBoundingClientRect(), s = $('stage').getBoundingClientRect(), dx = (d.clientWidth - 9) / 6, dy = (d.clientHeight - 20) / boardRows, w = Math.max(18, Math.min(96, Math.floor(dx * .76), Math.floor(dy - 16))); return [b.left - s.left + 6 + (i % 6 + .5) * dx - 1.5, b.top - s.top + 23 + (Math.floor(i / 6) + .5) * dy - 9, w / 104, dx]; };
+  function run(e, k, later) {
+    const f = F(), B = e.beats || [], pts = L => (L || []).map(spot), eye = id => { const el = $(id), i = +id.slice(3); return id === 'e-me' ? { id: 'me', c: el?.style.color || '', s: 1 } : { id: f.foes[i]?.id, c: el?.style.color || '', s: -1 }; }; let t = 40, n = 0;
+    Desk.blow(e.n, e.t, 'me up'); $('e-me')?.classList.remove('cast'); $('e-me')?.getBoundingClientRect(); if (!e.bell) $('e-me')?.classList.add('cast');
+    const show = (v, L = []) => { Desk.view = v; Desk.gauge(1); Desk.realm(); for (const h of L) { const el = $('e-f' + h.i); if (h.stop) { Desk.pop('e-f' + h.i, '碰不到', ' shut'); continue; } if (!h.v) continue; el?.classList.remove('hit', 'cast', 'numb'); el?.getBoundingClientRect(); el?.classList.add('hit'); } };
+    if (!B.length) later(() => show(e.s), 200);
+    for (const [j, b] of B.entries()) {
+      const ms = b.ms || 620, land = b.land ?? .5, last = j === B.length - 1, heavy = b.big || b.hits.some(h => h.v > f.foes[h.i].hpM * .16); n = b.chain || n;
+      later(() => { const to = b.to !== undefined ? 'e-f' + b.to : b.hits[0] ? 'e-f' + b.hits[0].i : 'e-me'; Fx.lit = !!b.R; if (b.R?.length) GROUND.lit($('stage'), { c: b.R, o: (b.P || b.R)[0] }, b.c || '#63f7db', Math.max(420, ms * .8) * k); Fx.play(b.fx, 'e-me', to, b.c || '', b.z || 1, ms * k, { a: eye('e-me'), b: eye(to), P: pts(b.P), Q: pts(b.Q), R: pts(b.R), d: b.d, n: b.n, edge: b.edge, keep: b.keep, w: b.w, o: b.o }); if (b.chain > 1) Desk.blow('连锁 ×' + b.chain, Math.min(14, 7 + b.chain), 'me up'); else if (b.name) Desk.blow(b.name, b.t || e.t, 'me up'); }, t);
+      later(() => { show(b.s, b.hits); if (heavy) Desk.quake(); }, t + ms * land); t += last ? ms : Math.max(140, ms * Math.min(1, b.step ?? land + .3));
+    }
+    later(() => { show(e.s); (e.pop || []).forEach(([id, s], i) => setTimeout(() => Desk.pop(id, s, ' trait'), i * 150)); if (e.fell > 1) Desk.blow(two(e.fell) + '个一起倒下', 14, 'me up'); }, Math.max(t - 120, 160));
+    return (t + (e.pop?.length ? 420 : 160) + (e.fell > 1 ? 500 : 0)) * k;
+  }
+  return { start, stop, sync, paint, fire, opt, run, again, get on() { return P; } };
+})();
+globalThis.OpUI = OpUI;
 </script>
 <script>
 /* handy.js */
@@ -28777,7 +29357,7 @@ globalThis.Glance = (() => {
 #glance .st-d{flex:none;max-height:calc(var(--ln,2)*18px);margin-bottom:auto!important;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--ln,2);font-size:13px;line-height:18px;color:#d5cebf}
 #glance .gl-foot{flex:none;display:flex;align-items:center;gap:8px;min-width:0}#glance .gl-foot p{flex:1;min-width:0}#glance .gl-foot button{position:relative;flex:none;height:25px;margin:-3px 0;padding:0 9px;border:1px solid #7a6aa8;border-radius:2px;background:#262038;color:#dccfff;font:700 12.5px/1 "PingFang SC","Noto Sans SC",system-ui,sans-serif;white-space:nowrap}#glance .gl-foot button::after{content:"";position:absolute;inset:-9px -6px}#glance .gl-foot button.on{background:#5a45a0;border-color:#c3adff;color:#fff}
 #glance .gl-say>.gl-foot{padding-right:10px}
-#glance .st-more{display:none}#glance .st-do{flex:none;font-size:13.5px;line-height:19px;font-weight:700;color:#7ff5de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#glance .st-do.no{color:#ffb08f}
+#glance .gl-opts{display:flex;gap:5px;flex:none}#glance .gl-say>.gl-opts{padding:0 10px 8px}#glance .gl-opts button{flex:1 1 0;min-width:0;min-height:34px;padding:3px 4px;border:1px solid #6b6252;border-radius:2px;background:#211e26;color:#ded5c3;font:700 14px/16px "PingFang SC","Noto Sans SC",system-ui,sans-serif;pointer-events:auto}#glance .gl-opts small{display:block;font:500 11px/14px "PingFang SC",system-ui,sans-serif;color:#b9b2a5}#glance .gl-opts [aria-pressed=true]{background:#f1e7d2;border-color:#fff;color:#120e10}#glance .gl-opts [aria-pressed=true] small{color:#5b5245}#glance .gl-opts [disabled]{opacity:.42}#glance.strip .gl-opts{margin:2px 0 auto}#glance .st-more{display:none}#glance .st-do{flex:none;font-size:13.5px;line-height:19px;font-weight:700;color:#7ff5de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#glance .st-do.no{color:#ffb08f}
 #glance .st-btn.one{grid-template-rows:1fr;padding-block:26px}#glance .st-btn{display:grid;grid-template-rows:1fr 34px;gap:4px;padding:6px 6px 6px 4px}#glance .st-btn button{min-width:0;width:100%;margin:0;padding:0;border:1px solid #6b6252;border-radius:2px;background:#211e26;color:#d9d1c1;font:700 14px/1.2 "PingFang SC","Noto Sans SC",system-ui,sans-serif}
 #glance .st-btn [data-fire]{background:#c42b20;border-color:#f0695b;color:#fff8ec;font:900 19px/1.1 var(--big);letter-spacing:.06em}#glance .st-btn [data-fire][disabled]{background:#26222b;border-color:#4a4552;color:#8d8797}
 #glance.strip.open{align-items:start}#glance.strip.open .st-say{max-height:inherit;overflow:auto;overscroll-behavior:contain;padding-bottom:12px}#glance.strip.open .st-d{display:block;overflow:visible;max-height:none;font-size:14.5px;line-height:22px}#glance.strip.open .st-more{display:block;font-size:14px;line-height:21px;color:#b9b2a5}#glance.strip.open .st-more p{margin-top:8px}#glance.strip.open .st-btn{grid-template-rows:60px 38px}
@@ -28789,7 +29369,8 @@ globalThis.Glance = (() => {
     box = document.createElement('div'); box.id = 'glance'; box.hidden = true; box.setAttribute('role', 'tooltip'); document.body.append(box);
     // 看着介绍的时候点别处就收起来。点在棋盘上只收，不会顺带走一步，点浮窗自己也收
     addEventListener('click', e => {
-      if (!armed || e.target.closest?.('.deck [data-i],.pet-act')) return; const own = e.target.closest?.('#glance'), map = e.target.closest?.('.tactics');
+      if (!armed || e.target.closest?.('.deck [data-i],.pet-act,.op-pad')) return; const own = e.target.closest?.('#glance'), map = e.target.closest?.('.tactics');
+      if (own && e.target.closest('[data-opt]')) { e.stopPropagation(); e.preventDefault(); return OpUI.opt(e.target.closest('[data-opt]').dataset.opt); } if (item?.op && own && !duel()) { e.stopPropagation(); e.preventDefault(); return e.target.closest('[data-rit]') ? item.rit.go() : fire(); }
       // 手机上点棋盘交给「瞄准」，点说明展开来看全文，点别处收起来
       if (duel()) {
         if (map) return; if (!own) return drop(); e.stopPropagation(); e.preventDefault();
@@ -28819,19 +29400,21 @@ globalThis.Glance = (() => {
   const then = o => o.risk ? '它上场会先打你，再点一下才真叫' : o.ap?.charge ? '再点一下开始蓄力' : o.ask === 'film' ? '再点一下排动作' : o.ask === 'uzu' ? '再点一下挑咒灵' : o.ask === 'out' ? '再点一下挑一只' : o.fuseAsk ? '再点一下选素材' : o.summon || o.cells?.length > 1 ? '再点一下，去棋盘上选位置' : '再点一下出招';
   // 最底下一行：接下来点哪儿，右边是追加施法，点一下多花一点，打得更重
   const foot = (k, h, o) => `<div class="gl-foot"><p class="${k}${h.no ? ' no' : ''}">${esc(h.t)}</p>${o.rit ? `<button type="button" data-rit ${o.rit.on ? 'class="on"' : ''}>${esc(o.rit.n)}</button>` : ''}</div>`;
+  // 出招以前先挑一样的那种招，几个按钮排成一排
+  const opts = o => o.opts?.length ? `<div class="gl-opts">${o.opts.map(q => `<button type="button" data-opt="${esc(q.id)}" aria-pressed="${!!q.on}"${q.off ? ' disabled' : ''}>${esc(q.n)}${q.d ? `<small>${esc(q.d)}</small>` : ''}</button>`).join('')}</div>` : '';
   function words(o, touch) {
     const { chips, main, rest } = facts(o), ap = o.ask === 'film' ? '每8帧1点' : o.ask === 'out' ? '1到3点' : o.ap?.charge ? `共要${o.ap.full}点` : `${o.points ?? o.ap?.cost ?? 0}点`;
     return `<div class="gl-say"><div class="gl-in"><div class="gl-top"><b>${esc(o.n)}</b>${o.val ? `<i><small>${o.all ? '每人' : '伤害'}</small>${o.val}</i>` : o.up ? `<i>${esc(o.up)}</i>` : ''}</div>`
       + `<div class="gl-chips"><span class="ap">${ap}</span>${o.cost ? `<span class="ce">${o.cost}咒力</span>` : ''}${o.pay ? `<span>${{ 袋: '用血袋', 命: '流自己的血', 造血: '现造血' }[o.pay] || esc(o.pay)}</span>` : ''}${o.ap?.rank ? `<span>${esc(o.ap.rank)}</span>` : ''}${chips.map(t => `<span>${esc(t)}</span>`).join('')}</div>`
       + (main || o.trick || o.d ? `<p>${esc(main || (o.trick || o.d) + '。')}</p>` : '') + (o.volt ? `<p>${esc(o.volt)}。</p>` : '') + (o.next ? `<p class="gl-up"><b>往上练</b>${esc(o.next)}。</p>` : '') + (rest ? `<p class="gl-rest">${esc(rest)}</p>` : '')
-      + `</div>${o.hint ? foot('gl-do', o.hint, o) : o.off ? `<p class="gl-do no">现在用不了，${esc(o.off)}</p>` : touch ? `<p class="gl-do">${then(o)}</p>` : ''}</div>`;
+      + `</div>${opts(o)}${o.hint ? foot('gl-do', o.hint, o) : o.off ? `<p class="gl-do no">现在用不了，${esc(o.off)}</p>` : touch ? `<p class="gl-do">${then(o)}</p>` : ''}</div>`;
   }
   const duel = () => document.documentElement.classList.contains('duel'), phone = () => duel() && innerWidth < innerHeight;
   // 棋盘底下到招式分类上面正好空着一条，说明就铺在那儿。点一下说明就往下展开，看全文
   function strip(o) {
     const { chips, main, rest } = facts(o), ap = o.ask === 'film' ? '每8帧1点' : o.ask === 'out' ? '1到3点' : o.ap?.charge ? `共要${o.ap.full}点` : `${o.points ?? o.ap?.cost ?? 0}点`, d = main || (o.trick || o.d || '') + '。', h = o.hint || { t: then(o) }, go = o.ap?.charge ? '蓄力' : o.summon || o.cells?.length > 1 ? '选位置' : o.ask ? '接着选' : '出招';
-    return `<div class="st-say"><p class="st-top"><b>${esc(o.n)}</b>${o.val ? `<i>${o.val}</i>` : o.up ? `<i>${esc(o.up)}</i>` : ''}<span>${ap}</span>${o.cost ? `<span>${o.cost}咒力</span>` : ''}${o.span && o.range ? `<span>${esc(o.range)}</span>` : ''}</p><p class="st-d">${esc(d)}</p>`
-      + `<div class="st-more">${o.volt ? `<p>${esc(o.volt)}。</p>` : ''}${o.next ? `<p class="gl-up"><b>往上练</b>${esc(o.next)}。</p>` : ''}${rest || chips.length ? `<p>${esc([chips.length ? '算' + chips.join('、') + '。' : '', rest].join(''))}</p>` : ''}</div>${foot('st-do', h, o)}</div>`
+    return `<div class="st-say"><p class="st-top"><b>${esc(o.n)}</b>${o.val ? `<i>${o.val}</i>` : o.up ? `<i>${esc(o.up)}</i>` : ''}<span>${ap}</span>${o.cost ? `<span>${o.cost}咒力</span>` : ''}${o.span && o.range ? `<span>${esc(o.range)}</span>` : ''}</p>${opts(o) || `<p class="st-d">${esc(d)}</p>`}`
+      + `<div class="st-more">${o.opts?.length ? `<p>${esc(d)}</p>` : ''}${o.volt ? `<p>${esc(o.volt)}。</p>` : ''}${o.next ? `<p class="gl-up"><b>往上练</b>${esc(o.next)}。</p>` : ''}${rest || chips.length ? `<p>${esc([chips.length ? '算' + chips.join('、') + '。' : '', rest].join(''))}</p>` : ''}</div>${foot('st-do', h, o)}</div>`
       + (h.alone ? '<div class="st-btn one"><button type="button" data-x>取消</button></div>' : `<div class="st-btn"><button type="button" data-fire ${o.off ? 'disabled' : ''}>${go}</button><button type="button" data-x>取消</button></div>`);
   }
   // 展开就是往下长，字有多少长多少，底下放不下了才在里面滑
@@ -28871,7 +29454,7 @@ globalThis.Glance = (() => {
        box.innerHTML = strip(o); box.className = 'armed strip'; box.dataset.t = top + 'px'; box.dataset.b = low + 'px';
       box.style.cssText = `left:7px;right:7px;top:${top}px;bottom:${low}px;--ln:${Math.max(1, Math.min(5, Math.floor((innerHeight - low - top - 60) / 18)))};${o.ink ? '--c:' + o.ink : ''}`; box.hidden = false; return;
     }
-    box.className = ''; const fresh = box.hidden; box.innerHTML = words(o, touch) + (touch && duel() ? '' : chart(f, o, Math.max(11, Math.min(20, Math.floor((room - 62) / boardRows))))); box.style.cssText = `width:${W}px;left:${Math.max(7, Math.min(L, innerWidth - W - 7))}px;${under ? `top:${R.bottom + 8}px` : `bottom:${innerHeight - edge + 8}px`};--h:${Math.max(140, room)}px;${o.ink ? '--c:' + o.ink : ''}`;
+    box.className = ''; const fresh = box.hidden; box.innerHTML = words(o, touch) + (touch && duel() || o.op ? '' : chart(f, o, Math.max(11, Math.min(20, Math.floor((room - 62) / boardRows))))); box.style.cssText = `width:${W}px;left:${Math.max(7, Math.min(L, innerWidth - W - 7))}px;${under ? `top:${R.bottom + 8}px` : `bottom:${innerHeight - edge + 8}px`};--h:${Math.max(140, room)}px;${o.ink ? '--c:' + o.ink : ''}`;
     box.classList.toggle('armed', touch); box.classList.toggle('pop', fresh); box.hidden = false;
   }
   function shut() { clearTimeout(timer); if (!box) return; box.hidden = true; card?.classList.remove('peek'); card?.removeAttribute('aria-describedby'); card = item = undo = null; armed = ''; }
@@ -29727,7 +30310,7 @@ function queue(to) {
 // 轮到你了：上面写着对手接下来要放什么，下面是眼下能出的招
 const TABS = ['术式', '拳脚', '辅助', '队友', '咒具'];
 function arms() {
-  deck.inspect=false;deck.placing=null;Picker.leave();
+  deck.inspect=false;deck.placing=null;Picker.leave();OpUI.stop();
   const st = now.step, c = now.c, f = c.st.fight, box = $('pick'), p = st.plan, first = last !== 'act', crowdy = f.foes.filter(u => !u.off).length > 1 || f.pals.some(p => p.hp > 0), heat = f.amber + (f.scale || 0), got = arms.lvl, src = f.amber > (arms.amb || 0) ? 'amber' : 'scale'; clearTimeout(timer); arms.lvl = heat; arms.amb = f.amber;
   last = 'act'; focus = -1; set('pick'); chained = false; $('cast').className = ''; panel(); paint(c); realm(); fall();
   $('ask').textContent = (f.chooseRecall?'咒力不足，请收回式神 · ':shadowBill(kit(now.c),f)?'维持 '+shadowBill(kit(now.c),f)+'/轮 · ':'')+`剩${apLeft(f)}行动点` + (p.quiet ? '' : '，') + (p.quiet ? '' : p.delayed ? p.nm+' → '+p.to+(p.n==='火山口'?' · 下轮末喷发':' · 下轮末落下') : p.moving ? p.nm+' · '+(p.tied?'被束缚，够不着'+p.to:p.to?'目标'+p.to:'待命') : p.through ? p.nm + ' · ' + p.through : p.call ? `${crowdy ? p.nm : '对手'}要叫出` : crowdy ? `${p.nm}${p.to ? (p.all && p.to === '你' && f.pals.some(p => p.hp > 0) ? '要对你们这一片' : `要对${p.to}`) + '放' : '要'}` : p.miss ? '不可侵会挡下来' : '对手要放'); word(p.val ? `${p.n} ${p.val}` : p.n, p.dom ? 12 : 10); $('go').textContent = '替我出招';
@@ -30014,6 +30597,7 @@ let touched='mouse';
 const firstTap=(e,id)=>!!globalThis.Glance&&touched!=='mouse'&&e.detail>0&&Glance.armed!==id;
 function lookAt(button,o){
   const f=now.c.st.fight;
+  if(o.op&&!o.off)return OpUI.start(o);
   if(Glance.slim()){
     // 召唤、挪东西这种要选落点的牌，点牌的同时就把能选的格子亮出来
     const spots=o.off||o.risk||o.ap?.charge?null:o.qi&&o.cells?.length>1?{count:1,cells:o.cells}:o.summon&&!o.fuseAsk&&!o.ask?{count:o.summon}:null;
@@ -30047,6 +30631,8 @@ function aimPaint(o,f,spot=[]){
 }
 // 换了目标、走了一步，牌重铺过，把刚才那一招再选上
 function reAim(){
+  if(deck.op)return OpUI.sync();
+  OpUI.again();if(deck.op)return;
   const a=deck.aim,f=now.c.st?.fight;if(!a)return;deck.aim=null;
   if(phase!=='pick'||now.step?.key!=='act'||a.r!==f.r||deck.placing&&deck.placing.id!==a.id||deck.film||!Glance.slim())return;
   const o=now.step.pick.find(q=>q.id===a.id);if(!o||o.off&&!TOO_FAR.test(o.off))return;
@@ -30604,7 +31190,7 @@ function reel(T) {
   const b = w.children[T.findIndex(t => t.g === arms.tab)]; if (b && w.scrollWidth>w.clientWidth+4 && w.at !== arms.tab) { w.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - w.clientWidth / 2, behavior: w.at === undefined || calm.matches ? 'instant' : 'smooth' }); w.at = arms.tab; }
   edges(w);
 }
-function toTab(g) { clearTimeout(timer);deck.aim=null;deck.placing=null; deck.mover='me';arms.tab=g; deck(); }
+function toTab(g) { clearTimeout(timer);deck.aim=null;deck.placing=null;OpUI.stop(); deck.mover='me';arms.tab=g; deck(); }
 // 旁白只说谁做了什么，掉了多少血看各自的血条
 const nameOfActor = (f, e) => e.mute ? '' : e.by === 'me' ? e.k === 'call' && !e.wild || e.full ? '' : '你' : e.by === 'wild' ? f.wild.nm : (e.by === 'pal' ? f.pals : f.foes)[e.i].nm;
 const brief = (c, e) => ({ t: actOf(nameOfActor(c.st.fight, e), e) + '。', k: e.by === 'foe' ? 'foe' : '' });
@@ -30620,7 +31206,7 @@ $('fuse-g').onclick = e => { const b = e.target.closest('[data-mix]'); if (!b) r
 $('fuse-ok').onclick = () => { $('fuse').close(); chooseSpawn('fz:' + tamedOf(now.c).filter(id => mixing.includes(id)).join('+'),'嵌合兽',1); };
 function choose(id) {
   globalThis.Glance?.shut();if(!String(id).startsWith('walk_'))deck.aim=null;
-  deck.placing=null;Picker.leave();
+  deck.placing=null;Picker.leave();OpUI.stop();
   if(now.c.st.fight.chooseRecall&&!now.step.pick.some(o=>o.id===id))return;
   const from = mark(now.c.st.fight); clearTimeout(timer);
   advance('!' + id); last = 'act'; keep(); perform(from, now.c.st.fight.log);
@@ -30737,6 +31323,7 @@ function scene(e) {
   // 排好的一整套动作、预定、把人定在画格里，还有收服，各演各的
   const both = (a, b, x) => ({ a: whoseEye(f, a), b: whoseEye(f, b), ...x });
   if (e.film) return Picker.run(e, k, later);
+  if (e.op) return OpUI.run(e, k, later);
   if (e.booked) { show(); blow(e.n, 10, 'me up'); on(src, 'cast'); Fx.play('book', src, src, '', 1, 1000 * k, both(src, src, { acts: e.booked })); return 960 * k; }
   if (e.still) { show(); blow(e.n, 4, ''); Fx.play('still', 'e-me', 'e-me', '', 1, 1000 * k, { a: { id: 'me', s: 1 }, b: { id: 'me', c: $('e-me').style.color || '', s: 1 } }); later(() => pop('e-me', '停住了', ' shut'), 260); return 1050 * k; }
   if (e.frozen) { show(); blow(e.n, 10, 'me up'); Fx.play('still', 'e-me', src, '', 1, 1050 * k, both('e-me', src)); on(src, 'numb'); return 1030 * k; }
@@ -32250,7 +32837,7 @@ $('pick').onclick = e => {
   const to = e.target.closest('[data-to]'); if (to) return to.disabled ? 0 : queue(+to.dataset.to);
   const b = e.target.closest('[data-i]'); if (!b) return; clearTimeout(timer); const st = now.step, o = st.pick[b.dataset.i];
   if (staying && now.c.st?.ph === 'way') { S.way = o.id === 'hand' ? 1 : 2; staying = 0; label(); }
-  if (st.key === 'act') { if (firstTap(e, o.id)) { lookAt(b, asCast(o)); if (o.risk) deck.sure = o.id; return; } if (o.off || deck.placing?.id === o.id && Glance.armed === o.id) return deck.aim ? Glance.drop() : 0; if(deck.inspect)return showCastZone(o); if (o.risk && deck.sure !== o.id) { deck.sure = o.id; b.classList.add('sure'); b.querySelector('small').textContent = '再点一次'; return say([{ t: o.tip + '。真要叫它就再点一次。', k: 'foe' }]); } if (o.fuseAsk) return fuseOpen(); if (o.ask) return Picker.ask(o);
+  if (st.key === 'act') { if (firstTap(e, o.id)) { lookAt(b, asCast(o)); if (o.risk) deck.sure = o.id; return; } if (o.off || deck.placing?.id === o.id && Glance.armed === o.id) return deck.aim ? Glance.drop() : 0; if(deck.inspect)return showCastZone(o); if (o.risk && deck.sure !== o.id) { deck.sure = o.id; b.classList.add('sure'); b.querySelector('small').textContent = '再点一次'; return say([{ t: o.tip + '。真要叫它就再点一次。', k: 'foe' }]); } if (o.fuseAsk) return fuseOpen(); if (o.op) return OpUI.on?.id === o.id ? OpUI.fire() : OpUI.start(o); if (o.ask) return Picker.ask(o);
     const extra = o.ap.boost ? deck.ritual || 0 : 0, f = now.c.st.fight;
     if (extra && o.ap.cost + extra > apLeft(f)) return;
     if(o.qi && o.cells){ if(o.cells.length<2)return choose(o.id+'@'+now.c.st.fight.at+'@0@'+o.cells[0]); clearTimeout(timer); deck.placing={id:o.id,name:o.n,count:1,spots:[],cells:o.cells}; deck.fold=false; deck.mover='me'; deck(); return $('stage').scrollIntoView({block:'start',behavior:'instant'}); }

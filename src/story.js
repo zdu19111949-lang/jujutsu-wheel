@@ -1108,7 +1108,7 @@ function renew(j, grant = 1) {
 }
 // 自己选的存成 !id，转出来的存成 id
 // 挑完才有的招：嵌合兽挑材料，咒灵挑哪一只、挑几只，投射排动作。牌还在手上才算数
-const asked = (step, k) => { const m = /^(fz|js|uz|fr):/.exec(k)?.[1], o = m && step.pick?.find(x => (m === 'fz' ? x.id === 'fz' : x.ask === { js: 'out', uz: 'uzu', fr: 'film' }[m]) && !x.off); return o ? { ...o, id: k } : null; };
+const asked = (step, k) => { const m = /^(fz|js|uz|fr|op):/.exec(k)?.[1], o = m && step.pick?.find(x => (m === 'op' ? x.id === k.split(':')[1] : m === 'fz' ? x.id === 'fz' : x.ask === { js: 'out', uz: 'uzu', fr: 'film' }[m]) && !x.off); return o ? { ...o, id: k } : null; };
 const seek = (step, id) => { const s = String(id), own = s[0] === '!', k = own ? s.slice(1) : s; return (own && step.pick?.find(x => String(x.id) === k && !x.off)) || step.list.find(x => String(x.id) === k) || step.more?.(k) || (own && asked(step, k)) ; };
 // 哪一个年代：奈良、平安、江户、明治、现代
 const dynasty = c => { const y = c.st?.path?.length ? whenOf(c) : 0; return !y ? 'modern' : y < 794 ? 'nara' : y < 1200 ? 'heian' : y < 1868 ? 'edo' : y < 1926 ? 'meiji' : 'modern'; };

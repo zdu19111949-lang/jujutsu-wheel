@@ -14,7 +14,7 @@ for(const [k,[ms,land]] of Object.entries(ArtFx.SHOWN)){assert.ok(ms>=500&&ms<=3
 const at=(c,r)=>[6+65*(c+.5),185+65*(r+.5),.38],spots=[[at(1,2),at(4,2)],[at(4,1),at(1,3)],[at(2,5),at(2,0)],[at(0,0),at(1,0)],[at(3,3),at(3,3)]];
 let shown=0;for(const [n,k,o] of looks.values())for(const [a,b] of spots)for(let i=0;i<=16;i++){
   const p=Math.min(.9999,i/16);st.depth=0;pen0.globalAlpha=1;
-  try{Fx.paint(pen,402,575,k,a,b,p,'',1,777+i,{a:{id:'me',c:'#F247A8',s:1},b:{id:'nanami',s:-1},m:'soul',o},()=>{})}catch(e){assert.fail(`${n}（${k}）画到 ${p.toFixed(2)} 出错：${e.message}`)}
+  try{Fx.paint(pen,402,575,k,a,b,p,'',1,777+i,{a:{id:'me',c:'#F247A8',s:1},b:{id:'nanami',s:-1},m:'soul',o,P:[[...a,65],[...b,65]],Q:[[...b,65]],R:[[...b,65],[...a,65]],d:1,n:2,keep:2},()=>{})}catch(e){assert.fail(`${n}（${k}）画到 ${p.toFixed(2)} 出错：${e.message}`)}
   assert.equal(st.depth,0,`${n}（${k}）save 和 restore 对不上`);shown++;
 }
 // 领域：底画一次，后面每一帧都要画得出来。没有正式名字的按术式找，有名字的按 Realm.OF 找
