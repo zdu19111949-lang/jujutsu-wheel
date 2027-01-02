@@ -38,7 +38,7 @@ const HABIT = {
   escort: ['手下还站着的时候，挨打少四成', '别的咒灵还站着的时候，挨打少四成'],
   flip: ['越重的招打上去越轻，越轻的反而越疼'],
   banner: ['一轮换一个字。风，多出一招。林，打完这一轮回一成血。火，出手重五成。山，挨打只掉三成半，谁也推不动它'],
-  feud: ['第六天魔王和沙门信玄同时在场，打一片的招连对方一起打。先倒下的那只会被另一只吞掉，吞完回三成血，每轮多出一招，对方的本事也归它用', '死对头的事先放一边，它眼下只听你的'],
+  twoface: ['血掉到一半，两张脸一起睁开眼睛，往后每轮多出一招'],
   profane: ['退魔之剑砍上去只是普通一刀，反转外放一点用都没有'],
 };
 {
@@ -54,15 +54,19 @@ const HABIT = {
 }
 // 队友和放出来的咒灵名字跟当对手的时候不一样，找到同一个人就用同一条
 const QSET = {}, QUIRK_WHO = {}, quirkId = id => QUIRK_OF[id] ? id : QUIRK_WHO[id] ??= Object.keys(QUIRK_OF).find(k => FOE[k]?.who === id) || (QUIRK_OF[FOE[id]?.like] ? FOE[id].like : '');
-const quirkOf = u => QUIRK_OF[quirkId(u.jar || u.id)] || null, qk = u => QSET[(u.jar || u.id) + (u.ext ? '+' + u.ext : '')] ??= Object.fromEntries([...(quirkOf(u)?.[0] || '').split('+'), ...(u.ext ? QUIRK_OF[u.ext][0].split('+') : [])].filter(Boolean).map(m => [m, 1]));
+const quirkOf = u => QUIRK_OF[quirkId(u.jar || u.id)] || null, qk = u => QSET[u.jar || u.id] ??= Object.fromEntries((quirkOf(u)?.[0] || '').split('+').filter(Boolean).map(m => [m, 1]));
 // 两样要紧的单独列一条，不跟招牌本事挤在一段里
-const ASIDE = { profane: '不怕正能量', feud: '死对头' };
-const quirkTell = (u, mine) => { const q = quirkOf(u), L = q && q[0].split('+'), say = m => HABIT[m][mine ? HABIT[m].length - 1 : 0]; return q && { n: q[1], d: [q[2], ...L.filter(m => !ASIDE[m]).map(say)].join('。'), more: L.filter(m => ASIDE[m]).map(m => [ASIDE[m], say(m)]) }; };
+const ASIDE = { profane: '不怕正能量', banner: '风林火山', twoface: '两张脸' };
+const quirkTell = (u, mine) => { const q = quirkOf(u), L = q && q[0].split('+'), say = m => HABIT[m][mine ? HABIT[m].length - 1 : 0]; const own = m => !ASIDE[m] || ASIDE[m] === q[1]; return q && { n: q[1], d: [q[2], ...L.filter(own).map(say)].join('。'), more: L.filter(m => !own(m)).map(m => [ASIDE[m], say(m) + (m === 'banner' && !mine && q[3]?.flags ? '。旗上是哪个字，就只出那个字的招。' + FLAGS.map(k => `${k}是${listOf(q[3].flags[k])}`).join('；') : '')]) }; };
 const quirkEye = (f, u) => u === f ? 'e-me' : f.foes.includes(u) ? 'e-f' + f.foes.indexOf(u) : 'e-p' + f.pals.indexOf(u);
 const quirkMates = (f, u) => (f.foes.includes(u) ? foesUp(f).map(i => f.foes[i]) : palsUp(f).map(i => f.pals[i])).filter(q => q !== u);
 // 风林火山：一轮换一个字，从第一轮的风开始转。放出来的咒灵从上场那一轮算
 const FLAGS = ['风', '林', '火', '山'], FLAG_DO = { 风: '这一轮多出一招', 林: '这一轮打完回一成血', 火: '这一轮出手重五成', 山: '这一轮挨打只掉三成半，谁也推不动它' }, FLAG_HUE = { 风: '#8FE6C8', 林: '#9BD36A', 火: '#FF8A1E', 山: '#D8C08A' };
 const flagOf = (f, u, r = f.r) => qk(u).banner ? FLAGS[Math.max(0, r - (u.q0 || 1)) % 4] : '', rooted = (f, u) => pinnedHere(f, u) || flagOf(f, u) === '山';
+// 招多的那几个先挑这一场还没有出过的，免得翻来覆去就那两招
+const unshown = (u, o) => !!quirkOf(u)?.[3]?.flags && !(u.did || '').includes('|' + o.n);
+// 旗上是哪个字，就只出那个字的招
+const inFlag = (f, u, o) => { const L = quirkOf(u)?.[3]?.flags, k = L && flagOf(f, u); return !k || o.dom || o.heal || o.spare || L[k].includes(o.n); };
 // 你的招有多重：拿一记拳脚当尺子。别人的看要缓几招
 const heftCd = o => o.cd > 1 ? 2.2 : o.cd ? 1.5 : 1, hitKey = (f, s, o) => (s === f ? 'me' : s.id) + o.id;
 
@@ -132,16 +136,6 @@ function quirkWalk(K, f, u, from, n, x) {
   }
 }
 
-// 死对头：打一片的招不管里头站着谁，另一只在那儿也照样挨
-const FEUD = .6, FOIL = { maou: 'shingen', shingen: 'maou' };
-function feudHit(K, f, u, o, area, base, hits, x, pop) {
-  if (!qk(u).feud || !area?.area || o.dom) return;
-  for (const j of foesUp(f)) {
-    const q = f.foes[j]; if (q === u || !qk(q).feud || !area.cells.includes(q.cell)) continue;
-    const v = hurtFoe(q, Math.max(1, Math.round(base * FEUD * quirkIn(f, q, u, o, heftCd(o))))); if (v) { hits.push({ i: j, v }); pop.push(['e-f' + j, '误伤']); x.push(`${q.nm}也在里头，跟着掉了${v}血`); }
-  }
-}
-
 /* ---------- 一轮结束、倒下的时候 ---------- */
 function quirkBell(K, f, rec) {
   for (const i of foesUp(f)) {
@@ -166,16 +160,11 @@ function quirkBell(K, f, rec) {
 function quirkFall(K, f, log) {
   f.foes.forEach((u, i) => {
     const q = qk(u), n = quirkOf(u)?.[1], x = [], hits = [], pop = [['e-f' + i, n]], say = d => { if (log) log.push({ by: 'foe', i, mute: 1, n, d, k: 'tick', t: 9, x, hits, pop, s: mark(f) }); }; if (!n || u.off || u.ate) return;
-    if (u.hp > 0) { if (q.split && !u.qd && u.hp * 2 <= u.hpM) { u.qd = 1; u.m++; x.push('往后每轮多出一招，每招只有六成半'); say(`${u.nm}断成了两截，各打各的`); } return; }
+    if (u.hp > 0) { if (q.split && !u.qd && u.hp * 2 <= u.hpM) { u.qd = 1; u.m++; x.push('往后每轮多出一招，每招只有六成半'); say(`${u.nm}断成了两截，各打各的`); }
+      if (q.twoface && !u.qd && u.hp * 2 <= u.hpM) { u.qd = 1; u.m++; if (log) log.push({ by: 'foe', i, mute: 1, n: '两张脸', d: `${u.nm}的两张脸一起睁开了眼睛，左边烧着红火，右边烧着青火`, k: 'tick', fx: 'twoface', ms: 1300, t: 12, x: ['往后每轮多出一招'], hits: [], pop: [], s: mark(f) }); }
+      return; }
     if (q.undying && !u.qd) { u.qd = 1; u.hp = Math.max(1, Math.round(u.hpM * .3)); u.bf = {}; u.dom = 0; say(quirkOf(u)[3]?.up || `${u.nm}倒下去又站了起来`); retarget(f); return; }
     if (u.qf) return; u.qf = 1;
-    let w = q.feud && !u.ext && f.foes.find(w => w !== u && qk(w).feud && !w.ext && !w.qf && !w.off && !w.ate);
-    if (w) {
-      // 一招把两只都打倒了，就看谁先张嘴，轮着来
-      const both = w.hp <= 0; let v = u; if (both && f.r % 2) { [v, w] = [w, v]; w.qf = 0; v.qf = 1; }
-      const a = f.foes.indexOf(v), j = f.foes.indexOf(w), k = quirkOf(v)[1], h = Math.min(w.hpM - Math.max(0, w.hp), Math.round(w.hpM * .3)); w.hp = Math.max(0, w.hp) + h; w.ext = quirkId(v.id); w.m++; w.ce = Math.min(w.ceM, w.ce + Math.round(w.ceM * .4)); f.at = j;
-      if (log) log.push({ by: 'foe', i: a, mute: 1, n: '吞', d: `${both ? `两只一起倒了下去，${w.nm}还剩最后一口气，张嘴` : w.nm}把${v.nm}整个吞了下去，${k}从这一刻起归它用`, k: 'tick', fx: 'soulgulp', ms: 1300, t: 12, x: [h > 0 ? `回了${h}血，往后每轮多出一招` : '往后每轮多出一招'], hits: [{ i: j, v: 0 }], pop: [['e-f' + j, k]], s: mark(f) }); return;
-    }
     if (q.burst) {
       const near = w => w.cell !== undefined && cellGap(w.cell, u.cell) < 2, W = worth(u.F);
       if (near(f) && !wallUp(f)) { const v = hurtMe(f, Math.min(f.hp - 1, Math.round(f.hpM * .2), Math.max(1, Math.round(W * 1.05 * soak(K, f, u))))); if (v) hits.push({ me: 1, v }); }
@@ -195,7 +184,7 @@ function quirkGone(f, p, x) {
   return false;
 }
 // 放出来的掉到一半血，断成两截：接下来每轮再跟一招
-const quirkSplit = (p, x) => { if (qk(p).split && !p.qd && p.hp > 0 && p.hp * 2 <= p.hpM) { p.qd = 1; p.twice = 1; x.push(`${p.nm}断成了两截，往后每轮出两招`); } };
+const quirkSplit = (p, x) => { if (qk(p).twoface && !p.qd && p.hp > 0 && p.hp * 2 <= p.hpM) { p.qd = 1; p.twice = 1; x.push(`${p.nm}的两张脸一起睁开了眼睛，往后每轮出两招`); } if (qk(p).split && !p.qd && p.hp > 0 && p.hp * 2 <= p.hpM) { p.qd = 1; p.twice = 1; x.push(`${p.nm}断成了两截，往后每轮出两招`); } };
 
 /* ---------- 写在眼睛旁边的几个字 ---------- */
 const DEED_TIP = { 推: '顶开1格', 拉: '拽近1格', 钉: '钉住一轮', 吸: '吸血三成', 偷: '偷1行动点', 预: '下轮末落下' };

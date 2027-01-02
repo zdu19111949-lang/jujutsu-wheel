@@ -135,7 +135,7 @@ const WIDE = new Set(('镰异断 杂物齐飞 群刺 鸦群 龙 扫弦 独奏 �
   + '借来的咒言 黑洞 多重魂·拨体 反重力 重压 弹珠 漫才舞台 洒下的光 邪去侮之梯 前一具身体的术式 火砾虫 极之番·陨 树根 大浪 死累累涌军 虫潮 提问 电磁波 磁暴 万雷 落帐 自制咒具 咒骸助阵 游云 神武解 龙骨 万里锁 宿傩的斩击 极之番 放出恐惧 徒手拆墙').split(' '));
 
 // 对手的招也一样，你有队友在场的时候会一起挨打
-const FWIDE = new Set(('天下布武 赤备冲阵 火烧比叡山 尖叫 咒力放出 飞石 天狗倒 酒雾 百鬼 怨雷 包围 人墙 山崩 地鸣 横扫 多臂 轰坑 埋符 最大输出 掀顶 苍 虚式·茈 咒灵群 化身玉藻前 极之番·漩涡 鸦群 大斧 瓦落瓦落 爆炸吧 不许动 失控 掀楼 满象 簪 苅祓 镰异断 大祓炮 多重魂·拨体 火砾虫 极之番·陨 树根 供花 死累累涌军 海水 翅王 超新星 反重力机构 霜凪 直瀑 解 斩断世界的斩击 尾焰 针雨 尖刺 断臂 眼球 '
+const FWIDE = new Set(('天下布武 赤备冲阵 魔佛合掌 六天坠 本能寺 火烧比叡山 尖叫 咒力放出 飞石 天狗倒 酒雾 百鬼 怨雷 包围 人墙 山崩 地鸣 横扫 多臂 轰坑 埋符 最大输出 掀顶 苍 虚式·茈 咒灵群 化身玉藻前 极之番·漩涡 鸦群 大斧 瓦落瓦落 爆炸吧 不许动 失控 掀楼 满象 簪 苅祓 镰异断 大祓炮 多重魂·拨体 火砾虫 极之番·陨 树根 供花 死累累涌军 海水 翅王 超新星 反重力机构 霜凪 直瀑 解 斩断世界的斩击 尾焰 针雨 尖刺 断臂 眼球 '
   + '菜刀 再契象 满地惊雷 冰沙冲击波 追踪弹 宇守罗弹 轨迹 虫潮 液态金属 车轮战 合围 烟手 关门 八种式神 脱兔 列阵 箭雨 压寺 围堵 冲锋 齐射 鬼打墙 时间放慢 重力 光 有重量的杀意 威压 神武解 扑压 结阵 吐虫 酸水 '
   + '冲水 缠山 百足 毒雾 翻海 九尾 狐火 地裂 蛛丝 骨雨 牙响 八首 吞山 围砍 投矛 拳雨 大祓 纸式神 合击 齐斩 排枪 咒物箱 尸群 兔群 堆成山 大水 围捕').split(' ').concat(...WIDE_BY));
 
@@ -370,7 +370,7 @@ function myMoves(c) {
   // 从别人身上学来、吃来的招
   (c.extra || []).forEach((x, i) => { if (needsShadow(x.n)) return; const cost = noCE(c) ? 0 : Math.round((4 + 7 * x.p) * SWELL(S.out || 1) * save), had = out.length; add('x' + i, x.n, x.d, x.p, { k: x.k || (wayOf(x.n) === 'ce' ? 'art' : 'hit'), cd: x.p >= 1.9 ? 2 : 1, cost, ...(x.weak ? { weak: x.weak } : 0), ...(noCE(c) ? { gi: 4 } : 0) }); if (out.length > had) out[out.length - 1].g0 = 1; });
   vowMoves(c, add);
-  if (c.branch?.id === 'maou') MAOU.forEach(([n, d, p, x], i) => { add('x7' + i, n, d, p, { k: 'art', cost: noCE(c) ? 0 : Math.round((4 + 7 * p) * SWELL(S.out || 1) * save), ...x }); if (out[out.length - 1].id === 'x7' + i) out[out.length - 1].g0 = 1; });
+  if (c.branch?.id === 'maou') [...MAOU, ...(c.st?.flags?.includes(ATE_MONK) ? MAOU2 : [])].forEach(([n, d, p, x], i) => { add('x7' + i, n, d, p, { k: 'art', cost: noCE(c) ? 0 : Math.round((4 + 7 * p) * SWELL(S.out || 1) * save), ...x }); if (out[out.length - 1].id === 'x7' + i) out[out.length - 1].g0 = 1; });
   if (c.trait?.id === 'thunder') {
     add('discharge', '放电', '把身上的咒力往四周一放，电弧顺着地面窜到了每个人脚下', 1.2, { k: 'wave', volt: 2, wide: 1, cd: 2, t: 9 });
     if (!hasArt(c, 'amber')) add('callbolt', '引雷', '抬手往下一压，留在对手身上的电荷引着雷劈了下来', 1.5, { k: 'art', zap: 1, pierce: 1, cd: 1, t: 10 });
@@ -1013,7 +1013,7 @@ function newFight(c, id, e, crew = []) {
   // 剧情里身边有厉害的人分担，对手落到你头上的那一份就轻：头一个数是出手轻多少，后一个数是血剩几成
   if (e.soft) { const u = foes[0]; u.F -= e.soft[0]; u.hpM = u.hp = Math.round(u.hpM * e.soft[1]); }
   // 新宿决战：对面一个人扛一屋子人，多出一招，血也厚
-  if (e.more) foes[0].m += e.more; if (e.tough) for (const u of foes) { u.hpM = Math.round(u.hpM * e.tough); if (!u.off) u.hp = u.hpM; }
+  if (e.more) foes[0].m += e.more; if (e.acts) foes[0].m = Math.max(e.acts, foes[0].m); if (e.tough) for (const u of foes) { u.hpM = Math.round(u.hpM * e.tough); if (!u.off) u.hp = u.hpM; }
   if (e.cut) { const u = foes[0]; u.F -= e.tire || 0; u.hp = Math.round(u.hpM * e.cut); u.ce = Math.round(u.ceM * (.35 + .65 * e.cut)); }
   const hpM = Math.round(bulk(c.power, S.body, S.out, S.cap, blendOf(c).mid) * H * MINE * (c.art?.id==="shadow"?.92:1)), ceM = Math.round(tank(S.cap) * (1 + sum(guardsOf(c).filter((g, i, L) => !g.wear || !L.some((x, j) => j < i && x.k === g.k)).map(g => g.ring || 0))));
   // 普通战斗由玩家开场。咒灵被多人围猎时，敌方只抢开局第一招。
@@ -1810,7 +1810,7 @@ function enemyDecision(K,f,i,forced){
   const lock=others.find(t=>forced!=null&&forced!=='w'&&String(t.to)===String(forced));
   const focus=lock?[lock]:targets;
   const can=o=>o.cost<=u.ce && !(o.tech&&u.burn) && !(u.cd[o.id]>0) &&
-    !(o.ten&&!f.ten) && !muted(u,o) && !(u.float&&contactMove(o)) && !((isMeteor(o)||isVent(u,o))&&f.meteors?.some(m=>m.by==='foe'&&m.i===i&&!!m.vent===isVent(u,o)));
+    !(o.ten&&!f.ten) && inFlag(f,u,o) && !muted(u,o) && !(u.float&&contactMove(o)) && !((isMeteor(o)||isVent(u,o))&&f.meteors?.some(m=>m.by==='foe'&&m.i===i&&!!m.vent===isVent(u,o)));
   const moves=k.his.filter(can);
   if(u.regrow&&u.id==='mahoraga')return wheelHunt(f,i,targets,lock,moves);
   const contact=moves.filter(o=>!o.spare&&contactMove(o));
@@ -1870,6 +1870,7 @@ function enemyDecision(K,f,i,forced){
       if(lock&&all)v*=.18;
       const step=need?(o.n==='直撞'?approachPlan(f,u,q,o):pending.get(key))?.cell:undefined;
       if(step!=null&&dangerCost(f,step,true)>dangerCost(f,u.cell,true))v*=.45;
+      if(!o.spare&&unshown(u,o))v*=1.6;
       if(v>score){score=v;best={o,to,step};lethal=finish}
     }
   }
@@ -1978,7 +1979,7 @@ function foeAct(K, f, i, to, log, fall) {
     else if(e&&rooted(f,u)&&cellGap(u.cell,(p||f).cell)>1)e.d=pinnedHere(f,u)?'被捆在原地，够不着人':'坐在原地，一动也不动';
     return done();
   }
-  if (o.cd) u.cd[o.id] = o.cd; u.ce = Math.max(0, u.ce - o.cost);
+  if (o.cd) u.cd[o.id] = o.cd; u.ce = Math.max(0, u.ce - o.cost); if (o.base && !o.spare && unshown(u, o)) u.did = (u.did || '') + '|' + o.n;
   }
   // 你预定了一套动作的话，他这一招刚出手你就动了
   const cue=!fall&&filmCue(K,f,i,o,to,log);
@@ -2045,7 +2046,6 @@ function foeAct(K, f, i, to, log, fall) {
   if(o.n==='苍'||o.n==='赫')for(const h of hits)if(h.v&&!h.stop&&(h.me||h.p!==undefined))shiftCell(f,u,h.me?f:f.pals[h.p],o.n==='赫',x);
   resolveElements(K, f, affinity(o, u), hits, x, true);
   if (!fall || o.base) knackFoe(K, f, u, o, hits, fall ? fall.cell : (p || f).cell, x);
-  feudHit(K, f, u, o, area, base, hits, x, pop);
   if (area?.kind === 'rush' && u.hp > 0) lunge(f, u, p || f); quirkDone(f, u, o, x); if (K.tr === 'eyes') (f.read ||= {})[o.n] = 1;
   retarget(f); done();
 }
@@ -2700,15 +2700,20 @@ function startFight(c, id) {
   if (wall) note(c, `${wall.nm}的无下限一直撑着，等他术式熔断，不然只有领域和专门破术式的招碰得到他。`); if (wheel) note(c, '式神的牙和爪子算斩击，冲撞和踩压算打击，跟你自己的招算在一起，同一类打到第二下就只剩四成，往后更轻。' + (c.kind.id !== 'curse' ? '' : c.branch?.id === 'maou' ? '它的退魔之剑砍在你身上只是普通一刀。' : '它的退魔之剑专克咒灵，砍中你要转一次盘。'));
   // 手机上只露最后一句，最要紧的放在后面说
   if(f.foes.some(u=>u.regrow))note(c,'魔虚罗会抢先动手，每出一次手都能先追过来，谁离得近就打谁。'+(!e.rite&&c.art?.id!=='shadow'?'':'一样近它先打脱兔，让脱兔贴着边跑，能把它引到贯牛冲得到的那条线上，引过去以前别捆住它。')+'一下打不死它，法阵就转一格，刚才的伤合上一半，出手再重两成，同一类的招往后也不怎么疼了。要用它没挨过的狠招一口气打死它，十五轮之内打不倒就算输。');
-  { const A = f.foes.find(u => qk(u).profane), B = f.foes.find(u => qk(u).banner), two = f.foes.filter(u => qk(u).feud).length > 1;
+  { const A = f.foes.find(u => qk(u).profane), B = f.foes.find(u => qk(u).banner);
     if (A && c.kind.id !== 'curse') note(c, `${A.nm}不怕正能量，退魔之剑和反转外放对它都没有用。`);
-    if (B) note(c, `${B.nm}背后插着四面旗，一轮翻一面。风，多出一招；林，打完回血；火，出手最重；山，怎么打都不怎么掉血。`);
-    if (two) note(c, '它们两只是死对头，打一片的招连对方一起打，你站好位置就能让它们互相伤。先倒下的那只会被剩下的那只吞掉，本事也一起归它。'); }
+    if (B) note(c, `${B.nm}背后插着四面旗，一轮翻一面${quirkOf(B)[3]?.flags ? '，翻到哪个字就出哪个字的招' : ''}。风，多出一招；林，打完回血；火，出手最重；山，怎么打都不怎么掉血。`); }
   if (f.two) note(c, f.ten ? '宿傩头上悬着法阵，挨过的招再打就没那么疼。魔虚罗活着的话，他换回原身以后还能接着用十种影法术。' + (c.kind.id !== 'curse' ? '' : c.branch?.id === 'maou' ? '退魔之剑砍在你身上只是普通一刀。' : '退魔之剑专克咒灵，砍中你要转一次盘。') : '魔虚罗已经被五条悟的茈打碎了，别的式神他还叫得出来。他还会换回原身再打一场。');
+  if (e.feast) feast(f, e.feast);
   // 下棋还是转盘，先问一句；一直用转盘的人直接转
   if (betAsks(c)) { if (c.way === 2) betOn(c); else st.ph = 'way'; } else fightOn(c);
 }
-function fightOn(c) { const st = c.st, f = st.fight; st.ph = 'act'; const K = kit(c), log = []; K.dice = luckOf(c); K.spin = 1; const w = flow(K, f, log); tellLog(c, K, log); if (w === 2) st.ph = 'bout'; else if (w) settleFight(c, w); }
+// 一开场，它当着你的面把死对头吞下去。换脸要等吞完
+function feast(f, who) {
+  const u = f.foes[0], busy = busyCells(f), from = adjacentTiles(u.cell).filter(j => !busy.has(j)).sort((a, b) => cellGap(b, f.cell) - cellGap(a, f.cell) || a - b)[0] ?? u.cell, nm = FOE[who].n;
+  f.intro = { by: 'foe', i: 0, mute: 1, n: '吞', d: `${u.nm}把${nm}整个吞了下去，半边脸变成了他的样子`, k: 'tick', fx: 'soulgulp', how: { who }, from, ms: 2000, t: 12, x: ['他的旗和骑兵从这一刻起全归它用'], hits: [{ i: 0, v: 0 }], pop: [], s: mark(f) };
+}
+function fightOn(c) { const st = c.st, f = st.fight; st.ph = 'act'; const K = kit(c), log = f.intro ? [f.intro] : []; f.intro = null; K.dice = luckOf(c); K.spin = 1; const w = flow(K, f, log); tellLog(c, K, log); if (w === 2) st.ph = 'bout'; else if (w) settleFight(c, w); }
 const FAV = { rush: 'fight', throw: 'fight', punch: 'out', bite: 'body', fist: 'body', flash: 'out', flashg: 'out', mend: 'ctl', out: 'ctl', aid: 'ctl', domain: 'ctl', open: 'ctl' };
 function doMove(c, key) {
   const [id, at, ritual, spots] = key.split('@'), f = c.st.fight; f.log = [];

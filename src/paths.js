@@ -60,9 +60,10 @@ function eatStep(c) {
   return { key: 'eat', head: '要不要吞下去', title: '要不要吞下去', btn: '吞下去吗', ms: .6, ask: '', askPick: (c.gut || 0) > 2 ? '你肚子里还有没消化完的东西，再吃容易闹肚子。吞下去吗？' : '对手倒在你面前。吞下去吗？', list: L, pick: L, put: o => { if (o.id === '-') { c.st.ph = 'grow'; return; } c.st.eat = o.id; c.st.ph = 'digest'; } };
 }
 function digestStep(c) {
-  const id = c.st.eat, nm = foeOf(c, id).nm, g = c.gut || 0, m = moveFrom(c, id), k = topStat(c, id), ring = id === 'fingerb';
+  const id = c.st.eat, nm = foeOf(c, id).nm, g = c.gut || 0, m = id === 'shingen' && c.branch?.id === 'maou' ? null : moveFrom(c, id), k = topStat(c, id), ring = id === 'fingerb';
   return { key: 'digest', title: '消化得怎么样', btn: '看消化得怎么样', ms: .6, ask: g ? `肚子里还压着${CN[Math.min(10, g)]}顿没消化的。` : '', list: [{ id: 'bad', n: '消化不良', t: 2, w: 8 + 10 * g }, k && { id: 'one', n: nameOf(k) + '涨一级', s: '消化了', t: 7, w: 50 }, k && { id: 'two', n: nameOf(k) + '涨两级', s: '吃得干净', t: 10, w: 28 * knack(c, .1) + (ring ? 40 : 0) }, m && { id: 'move', n: '吃到' + m.n, s: '吃到一招', t: 12, w: 20 }].filter(Boolean), put: o => {
     c.gut = g + 1; c.st.eat = ''; note(c, `你张开嘴，把${nm}整个吞了下去。`);
+    if (id === 'shingen' && c.branch?.id === 'maou' && !c.st.flags.includes(ATE_MONK)) { c.st.flags.push(ATE_MONK); note(c, '他的半张脸长在了你脸上，他的骑兵、绳子和那只青手从今往后全归你用。', 'up'); }
     if (o.id === 'bad') { note(c, `${nm}的咒力在你肚子里横冲直撞，你吐了三天，连自己的咒力都捋不顺了。`); apply(c, { ctl: -1 }); return turn(c); }
     c.fed = (c.fed || 0) + 1; if (o.id === 'move') { gainMove(c, m); if (k) apply(c, { [k]: 1 }); } else apply(c, { [k]: o.id === 'two' ? 2 : 1 }); turn(c);
   } };

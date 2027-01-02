@@ -199,7 +199,6 @@ const PURGE = {
 };
 // 会一起上的对手，按事件写，冒号前面是领头的那个
 const PACK = {
-  sk9: { maou: ['shingen'] }, mw1: { maou: ['shingen'] }, mw2: { maou: ['shingen'] },
   n1: { ekiki: ['ekiki', 'ekiki'], g3: ['g4'], g2: ['ekiki'] }, d4: { guard: ['guard', 'guard'] }, e5: { s1: ['s2'], fuji1: ['s2'] }, e12: { curser1: ['thug'], s2: ['s3'] }, e15: { gokyo: ['fuji1'], fuji1: ['fuji1'] },
   i2: { kamoG: ['kamoG', 's2'], s1: ['kamoG'], s2: ['s3'] }, i7: { curserS: ['curser1', 'thug'], curser1: ['thug', 'thug'], sg: ['g1'], g1: ['g2'] }, i8: { kamoG: ['s2', 's2'], s1: ['kamoG'], s2: ['s3'] },
   b1: { curserS: ['curser1'], curser1: ['thug', 'thug'], thug: ['thug'] }, b4: { guard: ['guard', 's2'], s1: ['s2'], s2: ['s3'] }, p2: { kokun: ['bayer'], bayer: ['kokun'] }, p5: { gojo06: ['geto06'], s2: ['s3'] },
@@ -216,7 +215,7 @@ const PACK = {
 };
 // 平常的任务里，这些对手有一半的时候不是一个人来的
 const MOB = {
-  fly: ['fly', 'fly'], g4: ['fly', 'fly'], g3: ['g4', 'g4'], g2: ['g3', 'g3'], g1h: ['g2', 'g3'], g1: ['g1h', 'g2'], sg: ['g1', 'g1h'], tengu: ['sg'], shuten: ['tengu'], sutoku: ['sg', 'sg'], maou: ['shingen'], shingen: ['maou'], thug: ['thug'], curser1: ['thug', 'thug'], curserS: ['curser1', 'thug'], overseas: ['curserS'],
+  fly: ['fly', 'fly'], g4: ['fly', 'fly'], g3: ['g4', 'g4'], g2: ['g3', 'g3'], g1h: ['g2', 'g3'], g1: ['g1h', 'g2'], sg: ['g1', 'g1h'], tengu: ['sg'], shuten: ['tengu'], sutoku: ['sg', 'sg'], maou: ['sekiga'], thug: ['thug'], curser1: ['thug', 'thug'], curserS: ['curser1', 'thug'], overseas: ['curserS'],
   s3: ['s3'], s2: ['s3', 's3'], s1: ['s2', 's3'], warden: ['s1', 's1'], fuji1: ['s2'], sekiga: ['sekiga', 'sekiga'], saigoG: ['saigoG', 'saigoG'], samurai: ['samurai'], kamoG: ['s2', 's2'], kaizo: ['kaizo', 'kaizo'], ekiki: ['ekiki', 'ekiki'],
   kappa: ['kappa'], mukade: ['g2', 'g2'], gyuki: ['g1h'], tsuchi: ['g1'], orochi8: ['sg'], kukuru: ['kukuru', 'kukuru'], nobu: ['kukuru', 'kukuru'], hei: ['kukuru'], choju: ['kukuru'], ranta: ['kukuru'], jinichi: ['hei'], ogi: ['hei'],
   sohei: ['sohei'], kebii: ['kebii', 'kebii'], raiko: ['kebii'], jstar: ['fuji1'], ninja: ['ninja'], batto: ['batto', 'batto'], dealer: ['thug'], priest: ['thug', 'thug'], runaway: ['runaway'],
