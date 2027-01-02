@@ -4867,6 +4867,7 @@ function retold(c, id) {
 
   if (id === 'pact') return pactSays(c);
   if (id === 'eve17') return eveSays(c);
+  if (id === 'y08' && saveG(c) && s === 'B') return '2008年，道上的人换了一茬。盘星教一直没有等来新的教主，信徒一天比一天少。';
   if (id === 'yuta' && saveG(c) && s === 'B') return '高专收了一个背着特级过咒怨灵的学生，悬赏单第二天就挂了出来，价钱高得没有人敢信。';
   if (id === 'finger' && s !== 'C' && !flagged(c, 'host') && tags(c).has('trait:vessel')) return '仙台的一所高中里放着一根两面宿傩的手指，封条让学生揭开了，附近的咒灵正在往那边挤。';
   if (id === 'parade' && saveG(c)) return '夏油杰没有叛逃，这一年的圣诞夜却还是没能安静下来。盘星教剩下的人把多年囤积的咒灵一口气放进了新宿和京都。';
