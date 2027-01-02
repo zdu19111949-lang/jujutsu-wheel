@@ -996,7 +996,7 @@ function newFoe(c, ids, i, H, more) {
 // 事件里写好会和你一起上的人，最多两个。排出场顺序的那几场照名单的先后来，其余的挑最能打的
 function matesOf(c, e, ids) { const was = c.st.ev; c.st.ev = e; const l = allies(c, ids).filter(a => a.inEv && !HAND[a.id]); c.st.ev = was; if (e.at !== undefined) l.sort((a, b) => e.ally.indexOf(a.id) - e.ally.indexOf(b.id)); return l.slice(0, e.mates || 2); }
 // 新宿的宿傩要打两遍。第二个身体和魔虚罗先排在后面，轮到了才上场：off 是 1 还没有上场，2 已经换掉了
-const MAKO = { hp: .42, hit: 1, lid: .15 };
+const MAKO = { hp: .42, hit: 1, lid: .15 }, AGO = { hp: .5 };
 // 魔虚罗自己当对手（调伏、御前比武、模拟器）：血照宿傩一发「开」打得死来定，一招够狠就能一下打死它，不堆血也不锁伤害，强在出手和适应。
 // 打不死的那一下，法阵一转就合上一半（mend），出手再重（grow，最多转五格）。它先动手（first），比你高两档（up），多出一招（acts），每出一次手都能先追过来（chase）
 const RITE = { hp: .8, mend: .5, grow: .2, up: 2, first: 1, acts: 1, chase: 1 };
@@ -1004,14 +1004,14 @@ const wheelMend = (u, v, x) => { if (!u.regrow || !v || u.hp <= 0) return; const
 const wheelRage = u => 1 + (u.regrow ? RITE.grow : u.mako ? .1 : 0) * Math.min(5, u.cog || 0);
 function second(c, e, foes, H, more) {
   const u = foes[0]; u.lid = MAKO.lid; const wait = (id, x) => { const q = Object.assign(newFoe(c, [id], 0, H, x), { off: 1, hp: 0, lid: MAKO.lid, pace: paceOf(c, foeOf(c, id).v, id)[0] }); foes.push(q); return q; }, q = wait(e.two || 'sukunaO', more); u.next = 1; if (e.bare) { u.bare = 1; u.thin = .75; return; }
-  Object.assign(wait('mahoraga', more * MAKO.hp), { m: 1, thin: MAKO.hit, mako: 1 }); u.tn = q.tn = 1; u.ring = { learn: {}, fit: [], cog: 0, turn: 0 };
+  Object.assign(wait('mahoraga', more * MAKO.hp), { m: 1, thin: MAKO.hit, mako: 1 }); if (e.trio) Object.assign(wait('k_agito', more * AGO.hp), { m: 1, ago: 1 }); u.tn = q.tn = 1; u.ring = { learn: {}, fit: [], cog: 0, turn: 0 };
 }
 // crew 是跟着一起上的对手，有交情的人在场就直接站到你这边
 function newFight(c, id, e, crew = []) {
   const S = c.stats, H = HP, ids = [id, ...crew], v = foeOf(c, id).v, lv = rctLv(c), [n] = paceOf(c, v, id);
   const mates = e.kill === 0 ? [] : matesOf(c, e, ids), D = e.kill === 0 || e.solo ? [] : dollsOut(c), pals = [...mates.map(a => newPal(a, H, e.full)), ...D.map(d => newDoll(c, d, H))], crowd = mates.length + sum(D.map(d => .25 * clamp(worth(dollLv(c, d)) / worth(c.power), .1, 1))), thin = thinOf(ids.map(x => fpow(foeOf(c, x)))), foes = ids.map((_, i) => newFoe(c, ids, i, H, 1)), ease = soften(c), two = id === 'sukunaT'; if (two) second(c, e, foes, H, 1); if (ease) for (const u of foes) if (FOE[u.id].who === 'sukuna') { u.F -= .35 * ease; u.hpM = Math.round(u.hpM * (1 - .06 * ease)); if (!u.off) u.hp = u.hpM; }
   // 剧情里身边有厉害的人分担，对手落到你头上的那一份就轻：头一个数是出手轻多少，后一个数是血剩几成
-  if (e.soft) { const u = foes[0]; u.F -= e.soft[0]; u.hpM = u.hp = Math.round(u.hpM * e.soft[1]); }
+  if (e.soft) for (const u of e.trio ? foes : [foes[0]]) { u.F -= e.soft[0]; u.hpM = Math.round(u.hpM * e.soft[1]); if (!u.off) u.hp = u.hpM; }
   // 新宿决战：对面一个人扛一屋子人，多出一招，血也厚
   if (e.more) foes[0].m += e.more; if (e.acts) foes[0].m = Math.max(e.acts, foes[0].m); if (e.tough) for (const u of foes) { u.hpM = Math.round(u.hpM * e.tough); if (!u.off) u.hp = u.hpM; }
   if (e.cut) { const u = foes[0]; u.F -= e.tire || 0; u.hp = Math.round(u.hpM * e.cut); u.ce = Math.round(u.ceM * (.35 + .65 * e.cut)); }
@@ -1020,7 +1020,7 @@ function newFight(c, id, e, crew = []) {
   const ambushed = isK(c) && crew.length > 0 && /^(hunt|siege)\d+$/.test(e.id);
   const quickAp = blessed(c, 'first') ? 2 : 0, f = { id, ap: 6 + quickAp, apMax: 6 + quickAp, see: blessed(c, 'see') ? 1 : 0, grit: blessed(c, 'tough') ? 1 : 0, thin: thin * thin, F: foes[0].F + .3 * crew.length, big: !!e.big, kill: e.kill ?? 1, r: 1, n: crew.length ? Math.max(2, n) : n, first: ambushed ? 'foe' : 'me', at: 0, foes, pals, q: [], hpM, hp: Math.round(hpM * (c.st.hurt ? .75 : 1)), ceM, ce: ceM,
     burn: 0, dom: 0, domS: 0, ward: 0, guard: 1, rise: 1, fguard: 1, zone: 0, arm: '', hold: 0, amp: 0, daze: 0, dazed: 0, wild: null, last: '', streak: 0, heals: 0, fix: 0, took: 0, amber: 0, dash: 0, keep: 0, multi: castsFor(c), chain: '', scale: 0, slit: 0, bag: bleeds(c) ? bagOf(c) : 0, make: bleeds(c) && lv ? clamp(Math.floor(lv / 3), 1, 5) : 0, saves: (lv >= 14 ? 2 : lv >= 10 ? 1 : 0) + (relicOf(c, 'ward') ? 1 : 0) + (blessed(c, 'tough') ? 1 : 0), shield: relicOf(c, 'ward')?.n || '', honed: 0, raged: 0, aegis: 0, lift: -1, liftN: 0, risen: 0, used: {}, cd: {}, fav: {}, flash: 0, hist: [], log: [] };
-  if (two) { f.two = 1; f.r0 = 0; f.ten = foes[0].tn ? 1 : 0; }
+  if (two) { f.two = 1; f.r0 = 0; f.ten = foes[0].tn ? 1 : 0; if (e.trio) f.trio = e.trio; }
   // 单独挑战魔虚罗从中场出发，需引敌至边线才能打满直撞。宿傩战和己方式神沿用各自规则。
   if(id==='mahoraga'&&ids.length===1){
     const boss=foes[0];
@@ -1745,6 +1745,8 @@ function wound(q, v, o, x, pop, eye, area=!!(o?.wide||o?.dom||o?.sweep)) {
 const tailOf = q => q.no > 1 ? '·' + ('二三四五六七八九'[q.no - 2] || q.no) : '';
 const downOf = q => q.jar ? `${q.nm}被祓除了，肚子里少了一只` : isDoll(q) ? `${q.nm}散了架，零件滚了一地` : q.id === 'k_well' ? `${q.nm}化成了一滩影子，结好手影还能再叫` : SK[q.id] ? `${q.nm}被打散了，这一场再也叫不回来` : `${q.nm}倒了下去，被人拖到了后面`;
 // 队列只管次数和强制目标。预告、转盘、实际出手都从当前盘面算同一份决定。
+// 和五条悟一起打宿傩的那一场，五条悟还站没站着
+const gojoUp = f => !!f.trio && f.pals.some(p => p.id === 'gojo' && p.hp > 0 && !p.off);
 const makoWaits = f => !!f.ten && f.foes.some(q => q.mako && q.off === 1);
 function projectedPalHit(K,f,i,o,q,all){
   const u=f.foes[i];
@@ -1808,7 +1810,9 @@ function enemyDecision(K,f,i,forced){
   if(f.wild?.hp>0)others.push({q:f.wild,to:'w'});
   const targets=submerged(f)?others:[hero,...others];
   const lock=others.find(t=>forced!=null&&forced!=='w'&&String(t.to)===String(forced));
-  const focus=lock?[lock]:targets;
+  // 和五条悟一起上的那一场：宿傩和魔虚罗盯着五条悟，颚吐盯着你。五条悟倒下了才一起来打你
+  const eyed=!u.ago&&gojoUp(f)&&others.find(t=>t.q.id==='gojo');
+  const focus=lock?[lock]:eyed?[eyed]:targets;
   const can=o=>o.cost<=u.ce && !(o.tech&&u.burn) && !(u.cd[o.id]>0) &&
     !(o.ten&&!f.ten) && inFlag(f,u,o) && !muted(u,o) && !(u.float&&contactMove(o)) && !((isMeteor(o)||isVent(u,o))&&f.meteors?.some(m=>m.by==='foe'&&m.i===i&&!!m.vent===isVent(u,o)));
   const moves=k.his.filter(can);
@@ -1999,10 +2003,14 @@ function foeAct(K, f, i, to, log, fall) {
     if (u.chant) x.push('四臂出拳的同时，腹部的嘴开始咏唱');
   }
   // 法阵从他头上换到魔虚罗头上，先前适应过的都还记着
-  if (o.call) { const j = f.foes.findIndex(q => q.mako), q = f.foes[j], r = u.ring; q.off = 0; q.hp = q.hpM; if (r) Object.assign(q, r); u.ring = null; f.q.unshift('f' + j); if (e) e.call = j; x.push(r?.fit.length || r?.turn ? '法阵换到了它头上，你刚才用过的招它都记着' : '法阵换到了它头上'); return done(); }
+  if (o.call) { const j = f.foes.findIndex(q => q.mako), q = f.foes[j], r = u.ring; q.off = 0; q.hp = q.hpM; if (r) Object.assign(q, r); u.ring = null; f.q.unshift('f' + j); if (e) e.call = j; x.push(r?.fit.length || r?.turn ? '法阵换到了它头上，你刚才用过的招它都记着' : '法阵换到了它头上');
+    // 和五条悟一起上的那一场，颚吐跟着魔虚罗一起出来
+    const a = f.foes.findIndex(q => q.ago && q.off === 1); if (a >= 0) { const g = f.foes[a]; g.off = 0; g.hp = g.hpM; f.q.push('f' + a); if (e) e.also = a; x.push(`颚吐也从影子里扑了出来，这下是${CN[1 + palsUp(f).length]}对${CN[foesUp(f).length]}`); } return done(); }
   if (o.heal) { const h = Math.min(u.hpM - u.hp, Math.round(u.hpM * o.heal * WANE ** u.heals * (u.soul ? .5 : 1) * cureBuff(u))); u.heals++; u.hp += h; if (e) e.h = h; cleanse(u); return done(); }
   if (f.dom && KICKER.has(u.id) && o.spare && u.ce > 0) { const h = Math.min(u.hpM - u.hp, Math.round(u.hpM * REGROW)); if (h > 0) { u.hp += h; if (e) e.d = '硬吃着你的领域，一边用反转术式把伤口长回去，一边一脚把你踢飞了出去'; x.push(`长回了${h}血`); } }
   if (o.dom) {
+    // 五条悟还站着，他会同时展开无量空处，两边撞在一起一块儿碎掉
+    if (!f.dom && gojoUp(f)) { scorch(u, 2); if (e) e.mute = 1; x.push('五条悟同时展开了无量空处，两个领域撞在一起全碎了，谁的必中都没有落下来'); pop.push(['e-f' + i, '领域碎了']); return done(); }
     if (f.dom) {
       const r = verdict(f, clashOdds(f.domS, k.domS)); if (e) { e.clash = r; e.vs = i; e.mute = 1; e.d = { win: `${u.nm}的领域刚合上就被你压得粉碎，术式当场熔断`, tie: '两个领域同时碎了，两边的术式都熔断了', lose: `你的领域被${u.nm}碾得粉碎，术式当场熔断` }[r]; }
       if (r === 'win') { scorch(u, 2); if (inDen(f, 'infinity')) freeze(K, f, [i], x); return done(); } if (r === 'tie') { f.dom = 0; f.burn = 2; scorch(u, 2); return done(); }
@@ -2116,7 +2124,7 @@ function wildAct(K,f,log){
 // 十影宿傩倒下以后换回原身，满血接着打。魔虚罗一倒，十种影法术也跟着断了
 function arise(K, f, log) {
   if (!f.two) return; const rec = e => { if (log) log.push({ by: '', pop: [], hits: [], ...e, s: mark(f) }); }, m = f.ten ? f.foes.find(q => q.mako && !q.off && q.hp <= 0) : null, u = f.foes[0], j = u.next, q = f.foes[j];
-  if (m) { f.ten = 0; for (const v of f.foes) v.ring = null; rec({ k: 'note', n: '魔虚罗倒下了', x: [u.off || u.hp <= 0 ? '魔虚罗碎在了影子里，宿傩再也用不了十种影法术' : '魔虚罗碎在了影子里，宿傩换回原身以后就用不了十种影法术了'] }); m.off = 2; retarget(f); }
+  if (m) { f.ten = 0; for (const v of f.foes) v.ring = null; rec({ k: 'note', n: '魔虚罗倒下了', x: [u.off || u.hp <= 0 ? '魔虚罗碎在了影子里，宿傩再也用不了十种影法术' : '魔虚罗碎在了影子里，宿傩换回原身以后就用不了十种影法术了'] }); m.off = 2; const a = f.foes.find(q => q.ago && !q.off); if (a) { a.off = 2; if (a.hp > 0) rec({ k: 'note', n: '颚吐散了', x: ['十种影法术断了，颚吐跟着散回了影子里'] }); a.hp = 0; } retarget(f); }
   if (u.off || u.hp > 0) return;
   u.off = 2; u.dom = 0; f.ward = 0; q.off = 0; q.hp = q.hpM; q.cell=u.cell; q.ring = u.ring; u.ring = null; f.at = j; f.n = q.pace; f.r0 = f.r - 1; f.q = f.q.map(s => s.startsWith('f0') ? 'f' + j + s.slice(2) : s);
   rec({ k: 'form', i: j, n: q.nm, x: ['宿傩长出四条手臂和第二张嘴，换回了原身', f.ten ? '魔虚罗还在，十种影法术他接着用' : '魔虚罗没了，他不再用十种影法术'] });

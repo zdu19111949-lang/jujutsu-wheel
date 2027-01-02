@@ -370,11 +370,11 @@ function backTurn() {
   redo(); { const st = now.c.st; st.backs = Math.max(st.backs || 0, S.rew.all); if (st.fight) st.fight.rew = S.rew.n; } keep(); last = ''; field.key = ''; $('go').style.visibility = ''; arms(); say([{ t: `倒回第${t.r}轮了，这一盘还能倒回${'零一两三'[backLeft(now.c, k)]}次。` }]);
 }
 function queue(to) {
-  const L = now.step.pick, at = queue.at = to ?? L.indexOf(L.reduce((a, b) => b.w > a.w ? b : a)), q = queueOf(now.c)[at], pals = matesOf(now.c, L[at], L[at].foe).map(a => WHO[a.id].n), mate = new Set(pals), row = [0, 1, 1, 2, 3, 4, 6][at];
+  const L = now.step.pick, at = queue.at = to ?? L.indexOf(L.reduce((a, b) => b.w > a.w ? b : a)), q = queueOf(now.c)[at], pals = q.out ? [] : matesOf(now.c, L[at], L[at].foe).map(a => WHO[a.id].n), mate = new Set(pals), row = [0, 1, 1, 2, 3, 4, 6][at];
   const R = lineNames(now.c).map((n, i) => `<button data-to="${at === [2, 3, 4, 5, 6, 6][i] && i < 1 ? 1 : [2, 3, 4, 5, 6, 6][i]}" class="${i < row ? 'gone' : ''}${mate.has(n) ? ' mate' : ''}"><b>${n}</b><small>${mate.has(n) ? '和你一起打' : i < row ? '先上' : ''}</small></button>`);
   R.splice(row, 0, `<div class="me"><b>你</b><small>${q.s}上</small><button data-to="${at - 1}" aria-label="往前挪"${at ? '' : ' disabled'}>▲</button><button data-to="${at + 1}" aria-label="往后挪"${at < 6 ? '' : ' disabled'}>▼</button></div>`);
   const bar = v => `<s><i style="width:${v}%"></i></s>`;
-  $('pick').className = 'queue'; $('pick').innerHTML = `<div class="line">${R.join('')}</div><div class="left"><span>${q.then ? `轮到你时，十影宿傩剩${q.left}%血，后面还有原身` : `轮到你时，原身宿傩剩${q.left}%血`}</span>${q.then ? `<div class="two">${bar(q.left)}${bar(q.then)}</div>` : bar(q.left)}<small>${esc(q.say)}${pals.length ? pals.join('和') + '跟你一起上。' : at ? '' : '没有人帮你。'}</small></div><button data-i="${at}" class="all"><b>就排在这里</b></button>`;
+  $('pick').className = 'queue'; $('pick').innerHTML = `<div class="line">${R.join('')}</div><div class="left"><span>${q.then ? `轮到你时，十影宿傩剩${q.left}%血，后面还有原身` : `轮到你时，原身宿傩剩${q.left}%血`}</span>${q.then ? `<div class="two">${bar(q.left)}${bar(q.then)}</div>` : bar(q.left)}<small>${esc(q.say)}${q.out ? '' : pals.length ? pals.join('和') + '跟你一起上。' : at ? '' : '没有人帮你。'}</small></div><button data-i="${at}" class="all"${q.out ? ' disabled' : ''}><b>${q.out ? '换个位置' : q.id === 'x14' ? '让五条悟看看' : '就排在这里'}</b></button>`;
 }
 /* ---------- 打斗 ---------- */
 // 轮到你了：上面写着对手接下来要放什么，下面是眼下能出的招
@@ -1383,7 +1383,9 @@ function scene(e) {
   focus = ours ? H[0]?.i ?? -1 : e.i ?? -1; if (e.join !== undefined || e.wild || e.call !== undefined) { view = oldHp(e.s, view); field(c, f, view); }
   const v = Math.max(0, ...H.map(h => (h.v || 0) + (h.chase || 0))); $('ask').textContent = nm; word(v ? `${e.n} ${v}` : e.n, e.t);
   const tough = H[0]?.me ? f.hpM : H[0]?.w ? f.wild.hpM : H[0]?.p !== undefined ? f.pals[H[0].p].hpM : f.foes[H[0]?.i ?? 0].hpM, z = Math.min(1.7, .75 + (H[0]?.v || 0) / tough * 2.4), low = e.c || (ours ? '' : '#FF3B30');
-  if (e.call !== undefined) { const id = 'e-f' + e.call; blow('魔虚罗', 12, 'foe'); Fx.play('storm', id, id, '#C9CBD6', 1, 800 * k); on(id, 'cast'); quake(); show(); return 1000 * k; }
+  if (e.call !== undefined) { const id = 'e-f' + e.call; blow('魔虚罗', 12, 'foe'); Fx.play('storm', id, id, '#C9CBD6', 1, 800 * k); on(id, 'cast'); quake(); show(); if (e.also === undefined) return 1000 * k;
+    // 颚吐跟着出来，人数也喊一声
+    const a = 'e-f' + e.also; later(() => { blow('颚吐', 12, 'foe'); Fx.play('storm', a, a, '#FFD95A', 1, 700 * k); on(a, 'cast'); quake(); }, 800); later(() => blow((e.x || []).join('').match(/这下是(.+)$/)?.[1] || '', 13, ''), 1700); return 2600 * k; }
   if (e.wild) { show();shadowArrival(f,'wild',k);later(()=>{blow('魔虚罗',12,'');quake()},600);return 1050*k; }
   // 排好的一整套动作、预定、把人定在画格里，还有收服，各演各的
   const both = (a, b, x) => ({ a: whoseEye(f, a), b: whoseEye(f, b), ...x });

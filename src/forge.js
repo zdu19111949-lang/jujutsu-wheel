@@ -164,7 +164,7 @@ function unfeeling(c) { const m = c.st.made; if (m.g > 5) { m.n = 3; c.st.ph = '
 function marked(c) { const m = c.st.made; if (m.q.length < m.n && quirkList(c).length) c.st.ph = 'mark'; else if (m.g > 5) c.st.ph = 'fgift'; else stow(c); }
 // 做完了收进包里，装不下就挑一件留在家里
 function stow(c) {
-  const { n: _, name, ...m } = c.st.made, g = { n: name || '', ...m }; c.st.made = null; c.gear ||= []; g.n ||= gearName(c, g); c.gear.push(g); c.st.forged = g;
+  const { n: _, name, ...m } = c.st.made, g = { n: name || '', ...m }; c.st.made = null; c.gear ||= []; g.n ||= gearName(c, g); c.gear.push(g); c.st.forged = g; if (g.g > 4) (c.st.did ||= {}).smith = 1;
   note(c, `你${g.g > 5 ? '炼出了神兵' : `做出了${GRADE[g.g]}咒具`}${g.n}，${worthOf(c, g)}${g.q.length ? `，特性是${listOf(g.q.map(x => QK[x].n))}` : '，没有带上特性'}${g.a ? `，还会${RK[g.a].n}` : ''}。`, 'up');
   if (g.g > 5) flag(c, `亲手炼出神兵${g.n}`);
   shelve(c, g);

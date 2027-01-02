@@ -6,7 +6,7 @@
   const seen = (c, t, L) => L.some(k => c.st.seen?.[t + k]), won = (...L) => (W, R, c) => seen(c, 'won_', L), saw = (...L) => (W, R, c) => seen(c, 'ev_', L), kept = (...L) => (W, R, c) => L.some(k => lifeOk(c, k)), all = (...L) => (W, R, c) => L.every(k => lifeOk(c, k));
   const went = (c, id) => c.st.path.includes(id) && c.st.path.indexOf(id) <= c.st.i, been = id => (W, R, c) => went(c, id), good = E => E && !E.dead && (E.t ?? 8) > 5, out = (W, E) => good(E) && (!W.first || !!W.done);
   // 从哪一年以前开局：古代也算
-  const from = (c, id) => { const p = c.st.path[0], i = MODERN.indexOf(p); return !!NODES[p]?.old || i >= 0 && i <= MODERN.indexOf(id); }, pals = c => Object.values(c.st.rel || {}).filter(r => BOND[r.k]?.g).length, notes = c => (c.st.flags || []).length, human = c => c.kind?.id === 'human';
+  const from = (c, id) => { const p = c.st.path[0], i = MODERN.indexOf(p); return !!NODES[p]?.old || i >= 0 && i <= MODERN.indexOf(id); }, pals = c => Object.values(c.st.rel || {}).filter(r => BOND[r.k]?.g).length, notes = c => (c.st.flags || []).length, labs = c => LABS.filter(l => (c.lab?.[l.id] || 0) > 0).length, human = c => c.kind?.id === 'human';
   const SUK = ['x1', 'x1a', 'x1c', 'x1d', 'x1e', 'x2', 'x14', 'x11', 'x13', 'X2'], suk = c => seen(c, 'won_', SUK), sukAny = (W, R, c) => suk(c) || ['book', 'head', 'hold', 'yback', 'mback'].some(k => R.past.includes('xm_sukuna.' + k));
   const nightOf = c => c.st.night?.drunk ? 0 : LIVES.filter(F => F.at === 'shibuya' && lifeOk(c, F.id)).length;
   const put = (g, ...L) => FEATS.push(...L.map(f => ({ g, ...f }))), hard = o => ({ ...o, lv: 1 }), easy = o => ({ ...o, lv: 0 });
@@ -16,6 +16,7 @@
     { id: 'f_toji', at: '怀玉篇', n: '伏黑甚尔活了下来', d: '2006年拦在五条悟和伏黑甚尔中间，伏黑甚尔活着回去带孩子了', ok: done('让伏黑甚尔活了下来') },
     { id: 'rice', at: '怀玉篇', now: 1, n: '灰原雄活着回来', d: '2007年夏天进山接应灰原雄，他没有死在那次任务里', ok: or(done('haibara.live'), kept('haibara')) },
     { id: 'cage', at: '怀玉篇', now: 1, n: '玉未折', d: '2007年夏天去村子里找夏油杰，他没有杀人，也没有离开高专', ok: or(done('village.hold', 'village.ask'), (W, R, c) => flagged(c, 'geto')) },
+    { id: 'jade', at: '怀玉篇', now: 1, n: '完璧', d: '同一局里天内理子和灰原雄都活着，夏油杰也没有离开高专', ok: (W, R, c) => lifeOk(c, 'riko') && lifeOk(c, 'haibara') && flagged(c, 'geto') },
     { id: 'f_girls', at: '怀玉篇', n: '带走菜菜子和美美子', d: '2007年半夜撬开那只木笼，把菜菜子和美美子带出了村子', ok: done('把菜菜子和美美子带出了村子') },
     { id: 'bells', at: '百鬼夜行', now: 1, n: '百鬼夜行没有发生', d: '2007年留住夏油杰，或者2017年赶在他动手以前把他拦下，圣诞夜什么事都没有出', ok: been('eve17') },
     { id: 'pole', at: '百鬼夜行', now: 1, n: '提前走空的新宿', d: '夏油杰提醒过你圣诞节别待在新宿，平安夜你守在车站，把认识的人都劝回了家', ok: saw('hx1') },
@@ -37,7 +38,7 @@
     { id: 'sisters', at: '死灭回游', now: 1, n: '真希和真依都活着', d: '闯进禅院家的咒灵坑，把真希和真依一起救了出来', ok: or(done('zenin.both', 'zn_pit.both'), kept('mai')) },
     { id: 'f_tsumiki', at: '死灭回游', n: '伏黑津美纪醒了过来', d: '把万从伏黑津美纪的身体里赶了出去，她醒过来先问惠在哪里', ok: done('把津美纪的身体抢了回来') },
     { id: 'morning', at: '死灭回游', now: 1, n: '天元没有被带走', d: '在薨星宫拦下羂索，九十九由基也活了下来', ok: or(won('c5'), kept('yuki')) },
-    { id: 'f_gojo', at: '新宿决战', n: '五条悟活过新宿', d: '新宿决战里接住倒下的五条悟，他被抢救了回来', ok: done('从宿傩刀下救回了五条悟') },
+    { id: 'f_gojo', at: '新宿决战', n: '向北', d: '新宿决战里接住倒下的五条悟，他被抢救了回来', ok: done('从宿傩刀下救回了五条悟') },
     { id: 'f_choso', at: '新宿决战', n: '胀相活了下来', d: '新宿决战里替胀相挡住宿傩的火，他没有被烧成灰', ok: done('从宿傩的火里救出了胀相') },
     { id: 'f_yuka', at: '2086年', n: '乙骨忧花的病好了', d: '2086年替乙骨忧花找到大夫，治好了她的病', ok: done('治好了乙骨忧花的病') },
     { id: 'f_hot', at: '2086年', n: '虎杖悠仁的火锅店', d: '2086年劝住要把自己关进忌库的虎杖悠仁，他留在外面开了一家火锅店', ok: done('让虎杖悠仁留在了外面') },
@@ -51,14 +52,17 @@
     { id: 'veil', now: 1, n: '拦住里香', d: '乙骨忧太刚转学那年里香失控，你在五条悟赶回来以前拦住了她', ok: won('y3') },
     { id: 'pine', now: 1, n: '第六天魔王又来了', d: '在江户时代的安土城，或者2018年的本能寺，祓除第六天魔王', ok: or(done('nobu_castle.hold', 'nobu_hachi.hold'), won('mw1', 'mw2')) },
     { id: 'f_maho', n: '一个人调伏魔虚罗', d: '没有别人帮忙，打赢魔虚罗，把它收进了自己的影子', ok: done('一个人调伏了魔虚罗') },
+    { id: 'orochi', now: 1, n: '天丛云', d: '把八颗头全都砍下来，祓除八岐大蛇', ok: did('orochi') },
     { id: 'frames', now: 1, n: '打下禅院直哉', d: '在死灭回游的樱岛结界里，打赢变成咒灵的禅院直哉', ok: won('c4') },
     { id: 'after', now: 1, n: '了结羂索', d: '新宿决战那天，羂索正被高羽史彦拉着演漫才，你从后台摸过去打赢了他', ok: won('x4') },
     { id: 'early', n: '羂索没等到新宿', d: '新宿决战还没有开始，羂索就已经死了', ok: (W, R) => W.ken === 'dead' && !R.past.some(k => /^xm_/.test(k) && k.endsWith('.dead')) },
     { id: 'megumi', now: 1, n: '打赢宿傩', d: '在新宿决战里亲手打赢两面宿傩', ok: sukAny },
+    { id: 'last1', now: 1, n: '我打宿傩？', d: '前面的人全都上过了，新宿决战里你排在最后一个，打赢了宿傩', ok: won('x1e') },
     { id: 'f_solo', n: '替五条悟上场', d: '新宿决战里走在五条悟前面，一个人打赢全盛的宿傩', ok: done('代替五条悟战胜了全盛的两面宿傩') },
-    { id: 'f_duo', n: '和五条悟一起打赢', d: '新宿决战里和五条悟两个打一个，打赢全盛的宿傩', ok: done('和五条悟联手打赢了全盛的两面宿傩') },
+    { id: 'two3', now: 1, n: '是二对三', d: '过了五条悟的实力鉴定，和他一起去打宿傩、魔虚罗和颚吐', ok: saw('x14') },
+    { id: 'f_duo', n: '会赢的', d: '和五条悟一起打赢了全盛的宿傩', ok: done('和五条悟联手打赢了全盛的两面宿傩') },
     { id: 'f_stab', n: '从背后捅宿傩一刀', d: '在宿傩身边等了两个月，新宿决战的最后从背后捅了他一刀', ok: done('在最后关头从背后捅了宿傩一刀') },
-    { id: 'satoru', now: 1, n: '打赢五条悟', d: '新宿决战里抢在宿傩前面上场，打赢五条悟', ok: won('x12') },
+    { id: 'satoru', now: 1, n: '生在没有我的时代的凡夫', d: '新宿决战里抢在宿傩前面上场，打赢五条悟', ok: won('x12') },
     { id: 'throne', now: 1, n: '新的诅咒之王', d: '新宿决战里当着五条悟的面向宿傩挑战，把诅咒之王的位子抢了过来', ok: won('x13') },
     { id: 'light', now: 1, n: '东京决斗', d: '2086年的东京决斗，打赢达布拉、玛鲁和虎杖悠仁里的一个', ok: won('z1', 'z2', 'z7', 'z8') },
     { id: 'f_maru', n: '和玛鲁一起想办法', d: '2086年打赢玛鲁以后，陪他去给船上的五万人找能住的地方', ok: done('赢了玛鲁，又和他一起想办法') },
@@ -82,6 +86,10 @@
     { id: 'bun', n: '咒灵活过新宿', d: '你是一只咒灵，新宿决战打完以后还好好地活着', ok: (W, R, c, E) => W.side === 'curse' && out(W, E) },
     { id: 'wanted', n: '诅咒师活过新宿', d: '你是诅咒师，活着走出了新宿决战', ok: (W, R, c, E) => W.side === 'user' && out(W, E) },
     { id: 'door', now: 1, n: '总监部你说了算', d: '身份是咒术高层，在总监部亲手拍过一次板', ok: saw('i9', 'p4', 'y4', 'f4', 'v5') },
+    { id: 'tyrant', now: 1, n: '天与暴君', d: '你是一点咒力都没有的天与咒缚，在新宿决战里亲手打赢了宿傩', ok: (W, R, c) => c.heaven?.id === 'zero' && suk(c) },
+    { id: 'doctor', now: 1, n: '咒术博士', d: '学会咒术科学，延寿、移植术式、咒胎、改造自己和咒物这五种实验全都做成过', p: c => [labs(c), 5, '种'], ok: (W, R, c) => labs(c) > 4 },
+    { id: 'smith1', now: 1, n: '刀匠', d: '亲手做出一件特级咒具', ok: did('smith') },
+    { id: 'pupils', n: '桃李满天下', d: '一局里教过三个徒弟，活着走到了最后', p: c => [c.st.taught || 0, 3, '个'], ok: (W, R, c, E) => (c.st.taught || 0) > 2 && good(E) },
     { id: 'suguru', now: 1, n: '跟着夏油杰走', d: '2007年夏天没有拦夏油杰，跟着他一起离开了高专', ok: saw('g9') },
     { id: 'noise', n: '和天元同化', d: '你是星浆体，自己走进薨星宫，和天元融为一体', ok: (W, R, c, E) => E?.n === '天元' },
     { id: 'f_host', n: '你吞下了手指', d: '抢在虎杖悠仁前面吞下宿傩的手指，成了宿傩的容器', ok: done('代替虎杖悠仁成了宿傩的容器') },
@@ -98,6 +106,7 @@
     { id: 'mess', n: '原作面目全非', d: '一局里的大事记写满了十五条', p: c => [notes(c), 15, '条'], ok: W => W.far > 14 },
     { id: 'look', n: '和原作一模一样', d: '从2006年或者更早开局，一个人都没有救下来，照着原作走到了新宿决战以后', ok: (W, R, c, E) => out(W, E) && (c.st.rd ? !W.far : !saved(c).length && from(c, 'plasma')) },
     { id: 'nobody', n: '查无此人', d: '从涩谷事变以前开局，大事记里一条都没有，活着走出了新宿决战', ok: (W, R, c, E) => W.fame < 1 && from(c, 'bridge') && out(W, E) },
+    { id: 'south', n: '向南', d: '死在新宿决战里', ok: (W, R, c, E) => !!E?.dead && c.st.path[c.st.i] === 'shinjuku' },
     { id: 'dead1', n: '死过一次', d: '随便哪一局，死过一次就算', ok: (W, R, c, E) => !!E?.dead || (c.lives || 0) > 0 },
   );
 
@@ -108,7 +117,7 @@
     { id: 'o_hunt', now: 1, n: '平安时代打赢宿傩', d: '平安时代朝廷讨伐两面宿傩，你打赢了四条手臂的他', ok: or(done('he_hunt.win'), won('e9')) },
     { id: 'o_meal', now: 1, n: '接住宿傩一刀', d: '新尝祭上给宿傩敬酒，他当场动了手，你接住了那一刀', ok: won('e16') },
     { id: 'o_ship', now: 1, n: '森兰丸活了下来', d: '本能寺起火那一夜，把森兰丸拉出了火场', ok: kept('ranmaru') },
-    { id: 'fifty', now: 1, n: '本能寺的第六天魔王', d: '本能寺起火那一夜，祓除刚出生的第六天魔王', ok: won('sk9') },
+    { id: 'fifty', now: 1, n: '他化自在天', d: '本能寺起火那一夜，祓除刚出生的第六天魔王', ok: won('sk9') },
     { id: 'o_peace', now: 1, n: '两位家主都活着', d: '江户时代的御前比武，五条家和禅院家的家主都活了下来', ok: or(W => W.duel === 'peace', or(done('在御前比武里击败魔虚罗，两位家主都活了下来'), kept('heads'))) },
     { id: 'f_mine', n: '矿山底下的十一个人', d: '江户时代下到塌掉的矿山里，背出了十一个人', ok: done('从矿山底下背出了十一个人') },
     { id: 'o_held', now: 1, n: '打赢石流龙', d: '江户时代在仙台和石流龙打一场，把他的咒力炮迎面顶了回去', ok: or(done('ed_ryu.held'), won('d8')) },

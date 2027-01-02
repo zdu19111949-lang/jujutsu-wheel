@@ -215,4 +215,20 @@ const LINE_CALM = ['五条悟', '九十九由基', '秤金次', '乙骨忧太', 
   x1: { n: '接在九十九由基后面', say: '五条悟和九十九由基都已经打过了，他刚换回原身。', e: { ally: ['yuji', 'yuta', 'maki', 'todo'], d: '五条悟倒下之后，九十九由基召来凰轮冲了上去，也被他打了下来。宿傩活动着新长出来的四条手臂，脚下的新宿已经是一片平地，他抬头看向了你。' } },
   x1c: { n: '接在秤金次后面', say: '他陪秤金次耗掉了不少咒力，出手比刚才轻。', e: { d: '秤金次连中三次大奖，拖着宿傩打了十二分钟，最后被人抬了下去。宿傩刚躲开虎杖悠仁的拳头，你就从侧面冲了上去。' } },
 };
-const queueOf = c => lmQueue(c, netQueue(c, c.st?.calm ? LINEUP.map(q => CALM[q.id] ? { ...q, ...CALM[q.id], e: { ...q.e, ...CALM[q.id].e } } : q) : LINEUP)), lineNames = c => (((L, z) => z?.first ? [z.first, ...L.slice(1)] : L)(c.st?.calm ? LINE_CALM : webOn(c) ? LINE.map(n => n === '日车宽见' && netOut(c, 'higuruma') ? '秤金次' : n === '鹿紫云一' && netOut(c, 'kashimo') ? '日下部笃也' : n) : LINE, lmEvent(c, 'line'))).map(n => lmSwap(c, n));
+/* ---------- 实力鉴定 ---------- */
+// 想和五条悟一起打宿傩，先让他那双眼睛看一遍，越强越容易过。过不了的回去重新排队；只差一口气的，他会替你多打掉宿傩一截血
+const gaugeP = c => 1 / (1 + Math.exp((13 - c.power) / 1.2)), gaugeList = c => { const p = gaugeP(c), top = p * clamp((c.power - 13) / 6, .04, .6), no = 1 - p; return [{ id: 'ace', n: '第二个最强', t: 13, w: 100 * top }, { id: 'ok', n: '跟得上', t: 11, w: 100 * (p - top) }, { id: 'near', n: '差一口气', t: 7, w: 55 * no }, { id: 'drag', n: '会拖后腿', t: 3, w: 45 * no }]; };
+const GAUGE_SAY = {
+  ace: '五条悟看了你很久，把眼罩塞进了口袋，说今天不用分神护着谁，可以放开了打。',
+  ok: '五条悟看了你一会儿，点了点头，说跟得上，只是要离他远一点，别被卷进去。',
+  near: '五条悟看了你一会儿，说就差一口气。他让你排到后面去，答应先替你多打掉宿傩一截血。',
+  drag: '五条悟只看了一眼就把眼罩戴了回去，说你上去他还得分神护着你，他一个人反而打得开。你只好回去重新排队。',
+};
+function gaugeStep(c) {
+  return { key: 'gauge', head: '实力鉴定', title: '实力鉴定', btn: '让五条悟看看', ms: .9, ask: '', list: gaugeList(c), put: o => {
+    const st = c.st; st.seen.gauge = o.id; note(c, GAUGE_SAY[o.id], o.id === 'ace' || o.id === 'ok' ? 'up' : ''); if (o.id === 'near' || o.id === 'drag') { st.ph = 'order'; return; }
+    const e = orderList(c).find(e => e.id === 'x14'); doEvent(c, o.id === 'ace' ? { ...e, full: e.full * 1.2 } : e);
+  } };
+}
+const gauged = (c, L) => { const g = c.st?.seen?.gauge; return L.map(q => q.id === 'x14' ? g === 'near' || g === 'drag' ? { ...q, out: 1, say: '五条悟说你还跟不上，这里没有你的位置。' } : { ...q, say: `排在这里要先过五条悟的实力鉴定，你有${Math.round(gaugeP(c) * 100)}%能过。` } : q.id === 'x1a' && g === 'near' ? { ...q, left: 22, say: '五条悟替你多打掉了他一截血。', e: { ...q.e, cut: .22 } } : q); };
+const queueOf = c => gauged(c, lmQueue(c, netQueue(c, c.st?.calm ? LINEUP.map(q => CALM[q.id] ? { ...q, ...CALM[q.id], e: { ...q.e, ...CALM[q.id].e } } : q) : LINEUP))), lineNames = c => (((L, z) => z?.first ? [z.first, ...L.slice(1)] : L)(c.st?.calm ? LINE_CALM : webOn(c) ? LINE.map(n => n === '日车宽见' && netOut(c, 'higuruma') ? '秤金次' : n === '鹿紫云一' && netOut(c, 'kashimo') ? '日下部笃也' : n) : LINE, lmEvent(c, 'line'))).map(n => lmSwap(c, n));

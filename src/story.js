@@ -504,7 +504,7 @@ function rival(c, e) {
   const l = foeList(c, e), top = l.reduce((x, y) => y.w > x.w ? y : x); return { n: top.n + (top.id === 'sukunaT' ? '，打完还有原身' : ''), t: top.t, more: l.length > 1 ? l.length : 0, lo: Math.min(...l.map(o => o.t)), hi: Math.max(...l.map(o => o.t)), sneak: !!e.boost, risk: e.held || e.job && !e.solo && !e.deadly ? 0 : e.kill ?? 1 };
 }
 // 打宿傩的时候自己排第几个上，越往后他身上的伤越多
-const orderList = c => queueOf(c).map((q, i) => { const e = { ...here(c).ev.find(e => e.id === 'x1'), ...q.e, id: q.id, w: Math.exp(-(((q.lv - c.power) / 2.2) ** 2)) + .02 }; return lazy({ ...e, at: i, go: q.n, n: q.n, s: q.s, t: q.t }, () => ''); });
+const orderList = c => queueOf(c).map((q, i) => { const e = { ...here(c).ev.find(e => e.id === 'x1'), ...q.e, id: q.id, w: q.out ? 0 : Math.exp(-(((q.lv - c.power) / 2.2) ** 2)) + .02, ...(q.out ? { off: 1 } : {}) }; return lazy({ ...e, at: i, go: q.n, n: q.n, s: q.s, t: q.t }, () => ''); });
 function hint(c, e) {
   if (e.line) return '自己排第几个上';
   const side = e.turn ? `，转投${e.turn === 'A' ? '术师' : '诅咒师'}` : ''; if (rival(c, e)) return side.slice(1);
@@ -662,6 +662,8 @@ function won(c) {
   if (e.any && f.kill !== 0 && FOE[f.id].who) note(c, `有人赶来把${FOE[f.id].n}背走了，你没有再追。`);
   if (e.rite) { c.shiki = [...tamedOf(c), e.rite]; if (e.flag) flag(c, e.flag); if (SHIKI.some(q => q.fuse && q.fuse.includes(e.rite) && q.fuse.every(x => c.shiki.includes(x)))) note(c, '鵺、大蛇、圆鹿和虎葬都到齐了。会了扩张术式，把这四种嵌合起来就是颚吐。', 'up'); turn(c); st.fight = f; return; }
   if (e.flag) flag(c, e.flag); if (e.saves) rescued(c, e.saves); neverCame(c, e); meet(c, st.later); if (e.winup) apply(c, e.winup); if (e.up) apply(c, e.up);
+  // 赢来的特级咒具。咒灵拿不了刀，把剑吞下去长咒强
+  if (e.trove) { if (isK(c)) apply(c, { out: 1 }); else rollGear(c, 5, ...e.trove); }
   for (const u of f.foes) { const w = FOE[u.id].who; if (w && st.rel[w]?.k === 'nemesis') st.rel[w].k = 'rival'; }
   if (e.ghost !== undefined) { const m = moveFrom(c, 'ghost' + e.ghost); if (m) gainMove(c, m); }
   if (e.rev) delete st.grudge?.[grudgeKey(f.id)]; else if (e.any && f.kill !== 0 && FOE[f.id].who) holdGrudge(c, f.id);
@@ -1019,7 +1021,8 @@ function storyNext(c) {
     case 'post': return postStep(c);
     case 'shot': return shotStep(c);
     case 'track': return trackStep(c);
-    case 'order': { const L = orderList(c); return { key: 'order', title: '出场顺序', btn: '排出场顺序', ms: .85, ask: '', list: L, pick: L, askPick: '高专的人排好了队，一个接一个地上。你站第几个？', put: o => doEvent(c, o) }; }
+    case 'order': { const L = orderList(c); return { key: 'order', title: '出场顺序', btn: '排出场顺序', ms: .85, ask: '', list: L, pick: L, askPick: '高专的人排好了队，一个接一个地上。你站第几个？', put: o => { if (o.id !== 'x14') return doEvent(c, o); st.ph = 'gauge'; note(c, '你说想和五条悟一起上。五条悟摘下眼罩，要先看看你跟不跟得上他和宿傩。'); } }; }
+    case 'gauge': return gaugeStep(c);
     case 'foe': {
       const L = foeList(c, st.ev), own = L.length > 1;
       return { key: 'foe', head: '选择对手', title: '选择对手', btn: '选择对手', ms: .75, ask: '', list: L, askPick: '你想对上谁？', pick: own ? L.map(o => lazy({ ...o, go: o.n }, () => '')) : null, put: o => startFight(c, o.id) };
