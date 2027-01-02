@@ -20,16 +20,16 @@ globalThis.Handy = (() => {
 .handy #stage.bout #wheel{top:calc(50px + var(--vista));--d:calc(var(--side) + 12px)}
 .handy #stage.fight .mapline{top:calc(44px - var(--board-top))!important;bottom:auto!important;left:calc(3px - var(--board-left))!important;width:calc(var(--stw) - 6px)!important;height:21px;min-height:0!important;padding:0 5px!important;gap:7px!important;background:linear-gradient(90deg,#0b0c10b3,#0b0c1000 42%,#0b0c1000 58%,#0b0c10b3)!important;border:0!important;font-size:11.5px!important;text-shadow:0 0 2px #000,0 1px 3px #000,0 0 6px #000c}.handy #stage.fight .mapline.goal{background:#0b0c10a6!important}
 .handy #stage .mapline.goal .map-hint{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px!important}.handy #stage .mapline.goal .coin{width:20px;height:20px;margin:0}.handy.roomy #stage .mapline.goal .coin{position:absolute;top:187px;right:0;width:34px;height:34px}.handy #stage .mapline [data-fold]{display:none}.handy #stage .mapline :is(.map-unit,.map-hint,strong){max-width:none!important;font-size:11.5px!important}
-.handy #stage .square.walk>:is(small,.step-glyph){display:none}
+.handy #stage .square.walk>small{display:none}.handy #stage .step-glyph{width:44%;height:44%}
 .handy #stage .mapline strong{min-width:0}.handy #stage .mapline [data-cancelspawn]{min-height:21px;padding:0 10px;color:#ffd9a0;border-left:1px solid #a38d72}
 .handy .fight #turns{inset:71px auto 6px 3px;width:32px;height:auto;flex-direction:column;justify-content:flex-start;gap:3px}
 .handy .fight #turns li{width:23px;height:23px}.handy .fight #turns .on{width:29px;height:29px}.handy .fight #turns .cut{width:18px;height:2px;margin:1px 0}
-.handy .fight :is(#b-menu,#b-art),.handy #side button,.handy.duel .pick~#say #go{position:absolute;inset:auto 3px auto auto;width:34px;min-width:0;height:36px;margin:0;padding:0;display:grid;place-items:center;text-align:center;white-space:normal;border:1px solid #6a6152;border-radius:2px;background:#14120fdd;color:#efe6d3;font:700 12px/14px "PingFang SC","Noto Sans SC",system-ui,sans-serif;letter-spacing:0;-webkit-tap-highlight-color:transparent}
-.handy .fight #b-menu{top:71px}.handy .fight #b-art{top:191px;font-size:0;line-height:0}.handy .fight #b-art::after{content:"头像";font:700 12px/14px "PingFang SC","Noto Sans SC",system-ui,sans-serif}.handy .fight #b-art[hidden]{display:none}
+.handy .fight #b-menu,.handy #side button,.handy.duel .pick~#say #go{position:absolute;inset:auto 3px auto auto;width:34px;min-width:0;height:36px;margin:0;padding:0;display:grid;place-items:center;text-align:center;white-space:normal;border:1px solid #6a6152;border-radius:2px;background:#14120fdd;color:#efe6d3;font:700 12px/14px "PingFang SC","Noto Sans SC",system-ui,sans-serif;letter-spacing:0;-webkit-tap-highlight-color:transparent}
+.handy .fight #b-menu{top:71px}
 .handy .fight #b-menu{align-content:center;gap:2px;background:var(--bone);border:0;color:#000;clip-path:none;font-weight:900}.handy .fight #b-menu::before{width:15px;height:10px;background:linear-gradient(#000 2px,transparent 0 4px,#000 0 6px,transparent 0 8px,#000 0)}.handy .fight #b-menu.run{background:var(--red)}.handy .fight #b-menu.run::before{width:10px;height:10px;background:#000}
 #side{display:none}.handy.duel .fight #side{display:block;position:absolute;z-index:3;top:151px;right:0;width:37px}
 .handy #side button{position:relative;inset:auto;margin:0 0 4px}.handy #side button[aria-pressed=true]{background:#a2e8ec;border-color:#a2e8ec;color:#071d21}
-.handy #side .undo{position:absolute;top:120px;right:3px;color:#ffe3a6;border-color:#7a6536}.handy #side .undo[aria-disabled=true]{opacity:.45}.handy #side .undo[hidden],.handy:not(.roomy) #side .undo{display:none}.handy.duel .fight:not(.pick) #side{opacity:.35;pointer-events:none}
+.handy #side .undo{position:absolute;top:40px;right:3px;color:#ffe3a6;border-color:#7a6536}.handy #side .undo[aria-disabled=true]{opacity:.45}.handy #side .undo[hidden],.handy:not(.roomy) #side .undo{display:none}.handy.duel .fight:not(.pick) #side{opacity:.35;pointer-events:none}
 .handy.duel .pick~#say #go{top:111px;right:3px;z-index:3;background:#3a1512;border-color:#c9503f;color:#fff1df}
 .handy.duel main{position:relative;display:flex;flex-direction:column;height:calc(var(--vh)*100);overflow:hidden}
 .handy.duel :is(#card,#more){display:none}.handy.duel #stage{flex:none}
@@ -54,7 +54,7 @@ globalThis.Handy = (() => {
 .handy.duel #pick.moves .apbar{order:1;display:flex;flex-wrap:wrap;gap:5px 6px!important;padding:0!important;border:0;background:none}
 .handy.duel #pick.moves .apbar>strong{font-size:13px!important;line-height:32px;white-space:nowrap}
 .handy.duel #pick.moves .apbar>select{display:none}
-.handy.duel #pick.moves .apbar:has(.unit-order:not([hidden]))>strong+span{display:none!important}.handy.duel #pick.moves .apbar>[data-endturn]{order:6;height:32px;min-height:0!important;padding:0 12px!important;font-size:14px}
+.handy.duel #pick.moves .apbar:has(.unit-order:not([hidden]))>strong+span{display:none!important}.handy.duel #pick.moves .apbar>.go{margin-left:2px!important}.handy.duel #pick.moves .apbar>[data-endturn]{order:6;height:32px;min-height:0!important;padding:0 12px!important;font-size:14px}
 .handy.duel #pick.moves .apbar>[data-back]{height:32px;min-height:0!important;padding:0 8px!important;font-size:12.5px;white-space:nowrap}.handy.duel.roomy #pick.moves .apbar>[data-back],.handy.duel #pick.moves .apbar>:is([data-inspect],[data-region]),.handy.duel #pick.moves .apbar:not([data-tip])>div:first-of-type{display:none}
 .handy.duel #pick.moves .apbar>.mks{order:7;flex:1 0 100%;flex-wrap:nowrap!important;gap:4px!important;overflow-x:auto;scrollbar-width:none;font-size:11px!important}
 .handy.duel #pick.moves .apbar>.mks>*{flex:none;padding:1px 6px!important;font-size:11px!important;line-height:16px;white-space:nowrap!important}
@@ -78,6 +78,7 @@ globalThis.Handy = (() => {
 .handy.duel #pick .deck [data-i]>*{flex:none}.handy.duel #pick .deck [data-i]>div{font-size:min(11.5px,11cqi)!important;line-height:14px!important}
 .handy.duel #pick .deck>:is(.ground-note,label){grid-column:1/-1}.handy.duel #pick .deck>.ground-note{padding:2px 2px 0}
 .handy.duel #pick .pet-panel{display:grid;grid-template-columns:1fr auto;gap:4px 6px;padding:7px 8px}.handy.duel #pick .pet-panel button{container-type:normal}.handy.duel #pick .pet-panel>*{grid-column:1/-1}.handy.duel #pick .pet-panel p{margin:0}.handy.duel #pick .pet-title{grid-column:1}.handy.duel #pick .pet-title button,.handy.duel #pick .pet-panel button.auto-cast{flex:none;width:auto;height:30px;min-height:0;padding:0 9px;font-size:12.5px;line-height:28px;white-space:nowrap}.handy.duel #pick .pet-panel button.auto-cast{grid-area:1/2}.handy.duel #pick .pet-buttons button{min-height:0;padding:6px 9px}
+@media(max-width:385px){.handy.duel #pick.moves .unit-order:not([hidden]) :is(button,select){max-width:64px;padding:0 3px;font-size:11.5px}.handy.duel #pick.moves .apbar>[data-endturn]{padding:0 8px!important}}
 @media(max-width:919px) and (orientation:landscape){
 :root.handy{--side:max(190px,min(var(--vh)*100 - 76px,54vw - 80px));--stw:calc(var(--side) + 80px);--vista:0px!important}:root.handy.tall{--side:max(150px,min((var(--vh)*100 - 76px)*.75,54vw - 80px))}
 .handy.duel main{flex-direction:row}.handy.duel #stage.fight{width:var(--stw);height:calc(var(--vh)*100)!important}

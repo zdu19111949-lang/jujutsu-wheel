@@ -77,13 +77,15 @@ test('浸湿后优先打雷伤',()=>{
  K.foes[0].his=[a,b];assert.equal(enemyDecision(K,f,0).o,a);
  f.wetUntil=f.r;assert.equal(enemyDecision(K,f,0).o,b);
 });
-test('首次免费、第二次扣一点、禁止第三次及跨轮刷新',()=>{
+test('步数走完以前都免费，走完再走一步扣一点，只有一次，跨轮刷新',()=>{
  assert.deepEqual([1,5,6,9,10,15].map(bodySteps),[1,1,2,2,3,3]);
  const {c,f}=duel();c.stats.body=6;
  const before=f.ap;
  doMove(c,'walk_me_14');assert.equal(f.ap,before);assert.equal(stepsLeft(f,f),1);
- assert(fieldSteps(f).filter(o=>o.walk==='me').every(o=>o.ap.cost===1));
- doMove(c,'walk_me_15');assert.equal(f.ap,before-1);assert.equal(stepsLeft(f,f),0);
+ assert(fieldSteps(f).filter(o=>o.walk==='me').every(o=>o.ap.cost===0&&o.steps===1));
+ doMove(c,'walk_me_15');assert.equal(f.ap,before);assert.equal(stepsLeft(f,f),0);
+ assert(fieldSteps(f).filter(o=>o.walk==='me').every(o=>o.ap.cost===1&&o.steps===1));
+ doMove(c,'walk_me_14');assert.equal(f.ap,before-1);
  assert(!fieldSteps(f).some(o=>o.walk==='me'));f.r++;assert.equal(stepsLeft(f,f),2);
  f.pinUntil=f.r;assert(!fieldSteps(f).some(o=>o.walk==='me'));
 });
@@ -120,7 +122,10 @@ test('替我出招会先走近再打',()=>{
 test('最后一点移动直接结束回合，式神独立计费',()=>{
  const {c,K,f}=duel();const p=K.recruit('k_dog');p.cell=14;f.pals=[p];f.ap=1;
  doMove(c,'walk_p0_8');assert.equal(f.ap,1);assert(fieldSteps(f).some(o=>o.walk==='me'&&!o.ap.cost));
- const r=f.r;doMove(c,'walk_p0_7');assert(f.r>r||f.hp<=0||f.ask);assert(f.log.some(e=>e.by==='foe'));
+ const r=f.r;doMove(c,'walk_p0_7');
+ // 步数走完再走一步要花掉最后那一点，这一轮就结束
+ for(let n=0;n<4&&f.r===r&&f.hp>0&&!f.ask;n++){const q=fieldSteps(f).find(o=>o.walk==='p0'&&o.steps===1);if(!q)break;doMove(c,q.id)}
+ assert(f.r>r||f.hp<=0||f.ask);assert(f.log.some(e=>e.by==='foe'));
 });
 test('直线贯穿不打侧面，扇形有方向，追踪最多三人，领域覆盖全场',()=>{
  const {f,u}=duel();f.cell=12;u.cell=14;
@@ -209,9 +214,9 @@ test('贯牛一键对位后直撞，禁止越过障碍和束缚',()=>{
  commandPet(K,f,preview.id,[]);assert.equal(p.cell,preview.step);assert.equal(f.ap,before);
  assert.equal(ox().off,'这一轮出过手了');
 });
-test('玉犬第二次走位随指令结算，扣一点后确实咬到目标',()=>{
+test('玉犬还有步数的时候扑过去不花点，步数走完再扑扣一点，都真咬得到',()=>{
  const {c,K,f,u}=duel();const p=K.recruit('k_dog');p.cell=7;f.cell=0;u.cell=16;f.pals=[p];f.q.unshift('p0');
- doMove(c,'walk_p0_14');const before=f.ap,cmd=petOrders(kit(c),f).find(a=>a.n==='撕咬');
+ doMove(c,'walk_p0_14');assert.equal(petOrders(kit(c),f).find(a=>a.n==='撕咬').ap.cost,0);p.stepsUsed=9;const before=f.ap,cmd=petOrders(kit(c),f).find(a=>a.n==='撕咬');
  assert.equal(cmd.ap.cost,1);assert(!cmd.off);const hp=u.hp;doMove(c,cmd.id);assert.equal(f.ap,before-1);assert(u.hp<hp);assert.equal(p.cell,cmd.setup);
 });
 test('贯牛甩头击退与预览一致，受阻停止，直撞接续助跑',()=>{

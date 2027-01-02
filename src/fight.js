@@ -565,7 +565,7 @@ function wayIn(f,o){
 }
 // 试算的时候先把人挪过去，返回那一步走路的编号
 function stepIn(g,p){
-  if(g.movedRound===g.r)g.ap=apLeft(g)-1;const n=p.length,cell=p[n-1];strideTo(g,g,cell,n);return 'walk_me_'+cell;
+  if(moveFee(g,g))g.ap=apLeft(g)-1;const n=p.length,cell=p[n-1];strideTo(g,g,cell,n);return 'walk_me_'+cell;
 }
 function apBlock(K, f, o) {
   if (o.qi) return qiBlock(f, o);
@@ -619,7 +619,7 @@ function petRoute(f,p,t,m){
   if(!contactMove(m)||cellGap(p.cell,t.cell)<=1)return {};
   if(pinnedHere(f,p))return {off:'被捆住了，过不去'};
   if(p.stay)return {off:'留守中，点「允许跟进」'};
-  const allowance=walkAllowance(f,p),fee=+(p.movedRound===f.r);
+  const allowance=walkAllowance(f,p),fee=moveFee(f,p);
   if(m.n==='直撞'){
     const direct=oxLine(f,p,t);
     if(!direct.wait)return {line:direct.cells};
@@ -635,7 +635,7 @@ function petRoute(f,p,t,m){
   }
   const route=walkPath(f,p,t);
   if(!route)return {off:'过去的路被挡住了'};
-  if(route.length>allowance)return {off:'差'+(route.length-allowance)+'格，这一次最多走'+allowance+'格'};
+  if(route.length>allowance)return {off:'差'+(route.length-allowance)+'格，这一轮还能走'+allowance+'步'};
   return {setup:route.at(-1),n:route.length,fee};
 }
 function petOrders(K,f){
@@ -770,18 +770,19 @@ function strideCap(f,u){
   const body=u.bodyTier??FOE[u.id]?.v?.[0]??(SK[u.id]?f.bodyTier:5);
   return bodySteps(body);
 }
+// 一轮能走几步看体质，一步是身边八格里的一格。走一步少一步，打完再接着走也行
 function stepsLeft(f,u){
   const cap=strideCap(f,u);
   if(u.regrow&&RITE.chase)return cap;
-  return u.movedRound===f.r?(u.paidMoveRound===f.r?0:Math.max(0,cap-(u.stepsUsed??cap))):cap;
+  return u.movedRound===f.r?Math.max(0,cap-(u.stepsUsed??cap)):cap;
 }
-// 八向等距，无穿人。按最短可走路线扣步数，强制位移不走这里。
+// 八向等距，无穿人。按最短可走路线扣步数，强制位移不走这里。步数走完了还能花1点行动点再走一步，一轮就这一次
 function walkAllowance(f,u){
   if(u.id==='k_ox')return boardSize-1;
-  if(u.movedRound!==f.r)return strideCap(f,u);
-  if(u.paidMoveRound===f.r)return 0;
-  return Math.max(1,stepsLeft(f,u));
+  return stepsLeft(f,u)||+(u.paidMoveRound!==f.r);
 }
+// 接下来这一步要花几点行动点
+const moveFee=(f,u)=>+(u.id==='k_ox'?u.movedRound===f.r:!stepsLeft(f,u));
 function strideMap(f,u,limit,prev){
   const mine=u===f||f.pals.includes(u);
   if(u.id==='k_ox')return oxSteps(f,u,limit);
@@ -799,11 +800,11 @@ function strideMap(f,u,limit,prev){
 }
 function strideTo(f,u,cell,n=strideMap(f,u,boardSize*boardRows).get(cell)){
   if(!n)throw Error('不可达的落点');
-  if(u.movedRound===f.r)u.paidMoveRound=f.r;
+  if(moveFee(f,u))u.paidMoveRound=f.r;
   u.stepsUsed=(u.movedRound===f.r?u.stepsUsed??strideCap(f,u):0)+n;
   u.movedRound=f.r;u.cell=cell;
 }
-const canStride = (f,u) => stepsLeft(f,u)>0 && !(f.pals.includes(u)&&u.movedRound===f.r) && !u.stay && !pinnedHere(f,u);
+const canStride = (f,u) => stepsLeft(f,u)>0 && !u.stay && !pinnedHere(f,u);
 function dangerCost(f,cell,enemy=false){
   let cost=0;
   for(const m of f.meteors||[]){
@@ -917,7 +918,6 @@ function approachPlan(f,u,t,o) {
   if(u.stay)return {wait:true,name:'留守'};
   if(pinnedHere(f,u))return {wait:true,name:'被束缚'}; if(rooted(f,u))return {wait:true,name:'不动如山'};
   if(o.n==='直撞'&&f.pals.includes(u))return oxLine(f,u,t);
-  if(f.pals.includes(u)&&u.movedRound===f.r)return {wait:true,name:'这一轮走过了'};
   if(!stepsLeft(f,u))return {wait:true,name:'走不动了'};
   if(o.n==='直撞')return oxLine(f,u,t);
   const path=rooted(f,u)?null:touch?walkPath(f,u,t):spanPath(f,u,t,sp);
@@ -933,7 +933,7 @@ function fieldSteps(f){
     if(a.pal!==undefined)steps.push({id:'position_'+a.key+'_'+(a.u.stay?'auto':'stay'),walk:a.key,order:a.u.stay?'auto':'stay',n:a.u.stay?'自动跟进':'原地留守',ap:{cost:0},w:1});
     if(a.pal!==undefined && SK[a.u.id])steps.push({id:'autocast_'+a.key+'_'+(a.u.autoAct?'off':'on'),walk:a.key,order:'cast',n:a.u.autoAct?'关闭自动出招':'开启自动出招',ap:{cost:0},w:1});
     if(pinnedHere(f,a.u))continue;
-    const left=walkAllowance(f,a.u),cost=+(a.u.movedRound===f.r);
+    const left=walkAllowance(f,a.u),cost=moveFee(f,a.u);
     for(const [cell,n] of strideMap(f,a.u,left)){
       steps.push({id:'walk_'+a.key+'_'+cell,walk:a.key,cell,steps:n,n:(cost?'再移动':'移动')+n+'格',ap:{cost},w:1});
     }
@@ -952,7 +952,7 @@ function takeStep(K,f,o,log){
   const cost=o.ap.cost,ghost=f.foes.find(u=>u.hp>0&&u.veil&&u.cell===o.cell);
   const from=actor.u.cell,x=[];
   // 走到了藏着人的那一格：撞上去，人站在前一格，他也藏不住了
-  if(ghost){const prev=new Map();strideMap(f,actor.u,o.steps,prev);const back=prev.get(o.cell);if(back!==undefined&&back!==actor.u.cell)strideTo(f,actor.u,back,o.steps-1);else{actor.u.movedRound=f.r;actor.u.stepsUsed=o.steps;}qiShow(f,ghost,x,(actor.u===f?'你':actor.name)+'一头撞在什么东西上，那里站着个人');}
+  if(ghost){const prev=new Map();strideMap(f,actor.u,o.steps,prev);const back=prev.get(o.cell);if(back!==undefined&&back!==actor.u.cell)strideTo(f,actor.u,back,o.steps-1);else{const was=actor.u.movedRound===f.r?actor.u.stepsUsed||0:0;if(cost)actor.u.paidMoveRound=f.r;actor.u.movedRound=f.r;actor.u.stepsUsed=was+o.steps;}qiShow(f,ghost,x,(actor.u===f?'你':actor.name)+'一头撞在什么东西上，那里站着个人');}
   else strideTo(f,actor.u,o.cell,o.steps);
   if(cost)f.ap=apLeft(f)-cost;
   if(actor.u===f)quirkWalk(K,f,f,from,o.steps,x);else tread(f,actor.u,trail(f,actor.u,from,actor.u.cell),x);if(actor.u===f && f.apCharge){delete f.apCharge;x.push('移动中断了蓄力')}
