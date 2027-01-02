@@ -141,7 +141,7 @@ function nightWay(c, F, o) {
 }
 function nightRest(c) {
   const st = c.st, N = st.night, K = c.kind.id === 'curse', A = st.side === 'A';
-  const Q = !st.hurt ? EVE_IDLE : NIGHT_MEND[A ? 'A' : K ? 'K' : rctLv(c) ? 'R' : 'M']; note(c, say1(c, Q));
+  const Q = !st.hurt ? K ? EVE_IDLE_K : EVE_IDLE : NIGHT_MEND[A ? 'A' : K ? 'K' : rctLv(c) ? 'R' : 'M']; note(c, say1(c, Q));
   if (st.hurt && (A || K || rctLv(c))) st.hurt = 0; N.f = 0; if (A) N.at = 'up'; nightNext(c);
 }
 
@@ -166,14 +166,16 @@ function nightPass(c, to) {
 // 这一段没有人管的那些人：多半照原著走。前面办成的事（N.x）会让他们自己撑过去的机会大一些
 function eveSettle(c, L, ids) {
   const st = c.st, N = st.night, r = k => hash([N.seed, k].join()) % 1000 / 1000; st.life ||= {};
-  if (ids.includes('awake') && !flagged(c, 'host')) N.suk = r('awake') < clamp(.1 + .22 * (N.x.awake || 0) + (gojoOut(c) ? .2 : 0), .02, .95) ? 0 : 1;
+  // 手指是你陪着漏瑚喂下去的，宿傩就一定会醒
+  if (ids.includes('awake') && !flagged(c, 'host')) N.suk = evWon(c, 'sn5') ? 1 : r('awake') < clamp(.1 + .22 * (N.x.awake || 0) + (gojoOut(c) ? .2 : 0), .02, .95) ? 0 : 1;
   // 照出事的先后讲，你这一段做过别的事，就先交代一句这些是同时发生的
-  let told = 0; const tell = t => { if (!told++ && N.did === N.k) note(c, '这段时间里，别的地方也出了事。'); note(c, t); };
+  let told = 0; const tell = (F, t) => { if (!hears(c, F)) return; if (!told++ && N.did === N.k) note(c, '这段时间里，别的地方也出了事。'); note(c, t); };
   for (const F of [...L].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))) {
     if (['toge', 'girls2', 'jogo', 'haruta'].includes(F.id) && !sukUp(c) || ['todo', 'miwa'].includes(F.id) && st.seen.won_sn26) { st.life[F.id] = 'ok'; continue; }
-    const ok = r(F.id) < clamp((F.id === 'gojo' ? .01 : .07) + .15 * (N.x[F.id] || 0) + .06 * leadOf(c, F), 0, .7); st.life[F.id] = ok ? 'ok' : 'no'; tell(NIGHT_HEAR[F.id] && F.id !== 'gojo' ? NIGHT_HEAR[F.id][ok ? 1 : 0] : sayOf(c, ok ? F.ok : F.no)); if (ok && F.id === 'gojo') st.tags.add('f:gojofree');
+    const ok = r(F.id) < clamp((F.id === 'gojo' ? .01 : .07) + .15 * (N.x[F.id] || 0) + .06 * leadOf(c, F), 0, .7); st.life[F.id] = ok ? 'ok' : 'no'; tell(F, NIGHT_HEAR[F.id] && F.id !== 'gojo' ? NIGHT_HEAR[F.id][ok ? 1 : 0] : sayOf(c, ok ? F.ok : F.no)); if (ok && F.id === 'gojo') st.tags.add('f:gojofree');
   }
 }
+const EVE_IDLE_K = ['你躲在大屏幕后面，看着底下的人跑来跑去。', '你缩在高架桥底下，听着地底一阵一阵地震。', '你钻进一家没有人的电影院，在最后一排趴了一会儿。', '你蹲在路灯顶上，谁也没有抬头看你。'];
 const EVE_IDLE = ['你找了一段没有人的楼梯坐下来，把气喘匀了。', '你靠着墙坐了一会儿，听着头顶的楼一声一声地响。', '你躲进一间空屋子，把身上的伤重新扎紧。', '你在台阶上坐了下来，有人递给你半瓶水。'];
 // 每一段开头那句话：现在到了哪一步，他们下一步要干什么
 function eveSay(c, k) {

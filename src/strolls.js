@@ -227,7 +227,7 @@ DAILY.push(
 const jot = (c, t) => c.st.ch[c.st.ch.length - 1].p.push({ t: t, k: '' });
 // 眼下会碰上的，没碰过的里面挑几样
 function sceneList(c) {
-  const id = c.st.path[c.st.i], n = NODES[id], T = tags(c), era = n.old ? 'O' : n.ship ? 'Z' : 'M', L = SCENES.filter(e => { const at = e.at.split(' '); return (at.includes(era) || at.includes(id)) && fits(c, e, T) && !c.st.seen[e.id] && !(c.st.calm && e.id === 'm_v22') && !e.do.some(d => d.slice(1).some(r => Object.keys(r[2]?.rel || {}).some(q => buried(c, q) || unwoken(c, q)))); });
+  const id = c.st.path[c.st.i], n = NODES[id], T = tags(c), era = n.old ? 'O' : n.ship ? 'Z' : 'M', L = SCENES.filter(e => { const at = e.at.split(' '); return (at.includes(era) || at.includes(id)) && fits(c, e, T) && !c.st.seen[e.id] && (sees(c) || !/咒/.test(JSON.stringify(e))) && !(c.st.calm && e.id === 'm_v22') && !e.do.some(d => d.slice(1).some(r => Object.keys(r[2]?.rel || {}).some(q => buried(c, q) || unwoken(c, q)))); });
   return some(c, L, 7).map(e => ({ id: e.id, n: e.n, t: e.t, w: e.w }));
 }
 // 做完一件事，路上有四成机会碰见点什么，不另外花时间

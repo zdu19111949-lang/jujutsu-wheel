@@ -117,7 +117,7 @@ function heirCome(c) {
 }
 // 走进新的节点
 function pupilsEnter(c) {
-  const st = c.st, p = st.path, i = st.i; if (!i) { if (c.branch?.id === 'teacher' && c.kind.id !== 'curse') for (const o of some(c, pupilPool(c).map(id => ({ id, w: 1 })), here(c).old ? 3 : 2)) { (st.pup ||= {})[o.id] = { g: 1, y: whenOf(c) }; st.rel[o.id] = { k: 'pupil', lv: 1 }; st.taught = (st.taught || 0) + 1; } if (pupilsOf(c).length) note(c, `${pupNames(c)}跟着你学本事。`, 'rel'); return; }
+  const st = c.st, p = st.path, i = st.i; if (!i) { if (c.branch?.id === 'teacher' && c.kind.id !== 'curse') for (const o of some(c, pupilPool(c).map(id => ({ id, w: 1 })), here(c).old ? 3 : 2)) { (st.pup ||= {})[o.id] = { g: 1, y: whenOf(c) }; st.rel[o.id] = { k: 'pupil', lv: 1 }; st.taught = (st.taught || 0) + 1; } const P = pupilsOf(c); if (P.length) { note(c, `早几年你收下了${CN[P.length].replace('二', '两')}个徒弟。${P.map(id => WHO[id].m).join('')}`); note(c, `${pupNames(c)}跟着你学本事。`, 'rel'); } return; }
   pupilsAge(c, 0); for (const id of pupilsOf(c)) st.pup[id].g += .25; heirCome(c);
 }
 Object.assign(ROADS, { take: takePupil, pupil: pupilPick, pupilup: pupilTeach });

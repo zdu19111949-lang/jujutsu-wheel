@@ -55,14 +55,16 @@ const hunted = c => pathJob(c, { id: 'hunt' + c.fame, n: '来祓除你的人', f
 
 /* ---------- 咒灵：吞噬 ---------- */
 const eatable = c => { const f = c.st.fight, e = c.st.ev; return isK(c) && f && f.kill !== 0 && !e.rite && !e.catch ? [...new Set(f.foes.filter(u => u.off !== 1).map(u => u.id))].filter(id => !(e.any && FOE[id].who) && !/^sukuna/.test(id)) : []; };
+// 后面还要出场的人吃不掉，只来得及咬上一口
+const onlyBite = id => !!FOE[id].who && !(CURSED.has(id) && !KIN.has(FOE[id].who)), eatSay = (c, id) => onlyBite(id) ? `咬${foeOf(c, id).nm}一口` : '吞下' + foeOf(c, id).nm;
 function eatStep(c) {
-  const L = [...eatable(c).map(id => { const k = topStat(c, id); return { id, n: '吞下' + foeOf(c, id).nm, s: foeOf(c, id).nm.slice(0, 5), go: '吞下' + foeOf(c, id).nm, t: clamp(foeGrade(id), 3, 12), w: 60, h: k ? `${nameOf(k)}会涨，还可能吃到他的一招` : '可能吃到他的一招' }; }), { id: '-', n: '不吃', go: '不吃，琢磨刚才那一仗', t: 5, w: 30, h: '走战后提升的转盘' }];
+  const L = [...eatable(c).map(id => { const k = topStat(c, id); return { id, n: eatSay(c, id), s: foeOf(c, id).nm.slice(0, 5), go: eatSay(c, id), t: clamp(foeGrade(id), 3, 12), w: 60, h: k ? `${nameOf(k)}会涨，还可能吃到他的一招` : '可能吃到他的一招' }; }), { id: '-', n: '不吃', go: '不吃，琢磨刚才那一仗', t: 5, w: 30, h: '走战后提升的转盘' }];
   return { key: 'eat', head: '要不要吞下去', title: '要不要吞下去', btn: '吞下去吗', ms: .6, ask: '', askPick: (c.gut || 0) > 2 ? '你肚子里还有没消化完的东西，再吃容易闹肚子。吞下去吗？' : '对手倒在你面前。吞下去吗？', list: L, pick: L, put: o => { if (o.id === '-') { c.st.ph = 'grow'; return; } c.st.eat = o.id; c.st.ph = 'digest'; } };
 }
 function digestStep(c) {
   const id = c.st.eat, nm = foeOf(c, id).nm, g = c.gut || 0, m = id === 'shingen' && c.branch?.id === 'maou' ? null : moveFrom(c, id), k = topStat(c, id), ring = id === 'fingerb';
-  return { key: 'digest', title: '消化得怎么样', btn: '看消化得怎么样', ms: .6, ask: g ? `肚子里还压着${CN[Math.min(10, g)]}顿没消化的。` : '', list: [{ id: 'bad', n: '消化不良', t: 2, w: 8 + 10 * g }, k && { id: 'one', n: nameOf(k) + '涨一级', s: '消化了', t: 7, w: 50 }, k && { id: 'two', n: nameOf(k) + '涨两级', s: '吃得干净', t: 10, w: 28 * knack(c, .1) + (ring ? 40 : 0) }, m && { id: 'move', n: '吃到' + m.n, s: '吃到一招', t: 12, w: 20 }].filter(Boolean), put: o => {
-    c.gut = g + 1; c.st.eat = ''; note(c, `你张开嘴，把${nm}整个吞了下去。`);
+  return { key: 'digest', title: '消化得怎么样', btn: '看消化得怎么样', ms: .6, ask: g ? `肚子里还压着${CN[Math.min(10, g)].replace('二', '两')}顿没消化的。` : '', list: [{ id: 'bad', n: '消化不良', t: 2, w: 8 + 10 * g }, k && { id: 'one', n: nameOf(k) + '涨一级', s: '消化了', t: 7, w: 50 }, k && { id: 'two', n: nameOf(k) + '涨两级', s: '吃得干净', t: 10, w: 28 * knack(c, .1) + (ring ? 40 : 0) }, m && { id: 'move', n: '吃到' + m.n, s: '吃到一招', t: 12, w: 20 }].filter(Boolean), put: o => {
+    c.gut = g + 1; c.st.eat = ''; note(c, onlyBite(id) ? `你扑上去咬了${nm}一口，还没有来得及咬第二口，就有人赶来把${nm}救走了。` : `你张开嘴，把${nm}整个吞了下去。`);
     if (id === 'shingen' && c.branch?.id === 'maou' && !c.st.flags.includes(ATE_MONK)) { c.st.flags.push(ATE_MONK); note(c, '他的半张脸长在了你脸上，他的骑兵、绳子和那只青手从今往后全归你用。', 'up'); }
     if (o.id === 'bad') { note(c, `${nm}的咒力在你肚子里横冲直撞，你吐了三天，连自己的咒力都捋不顺了。`); apply(c, { ctl: -1 }); return turn(c); }
     c.fed = (c.fed || 0) + 1; if (o.id === 'move') { gainMove(c, m); if (k) apply(c, { [k]: 1 }); } else apply(c, { [k]: o.id === 'two' ? 2 : 1 }); turn(c);
@@ -224,7 +226,8 @@ const relicStep = c => { const g = c.ghosts[c.st.gh], w = 'ghost' + c.st.gh; ret
 function comingFoes(c) {
   const st = c.st, inPre = st.next === 'who' || st.next === 'month', at = st.i + (inPre ? 0 : 1), n = NODES[st.path[at]]; if (!n || n.pact || !n.ev) return null;
   const T = tags(c), cnt = {}; for (const e of n.ev) if (e.foe && (!e.s || e.s.includes(st.side)) && fits(c, { ...e, lv: null }, T)) for (const f of e.foe) if (!(FOE[f].who && (good(c, FOE[f].who)))) cnt[f] = (cnt[f] || 0) + (e.big ? 3 : 1);
-  const L = Object.keys(cnt).sort((a, b) => Math.abs(fpow(FOE[a]) - c.power - 1) - cnt[a] - (Math.abs(fpow(FOE[b]) - c.power - 1) - cnt[b])).slice(0, 5); return L.length ? { at, n, L } : null;
+  // 比你弱得多的不用专门去查
+  const big = Object.keys(cnt).filter(f => FOE[f].who || fpow(FOE[f]) > c.power - 2.5), L = (big.length ? big : Object.keys(cnt)).sort((a, b) => Math.abs(fpow(FOE[a]) - c.power - 1) - cnt[a] - (Math.abs(fpow(FOE[b]) - c.power - 1) - cnt[b])).slice(0, 5); return L.length ? { at, n, L } : null;
 }
 // 到时候自己也抽不开身的，约不来
 const prepFriends = (c, at) => castOf(c).filter(id => good(c, id) && !HAND[id] && !tiedUp(c, id) && !(({ shibuya: ['gojo'], shinjuku: ['gojo', 'kashimo'] })[c.st.path[at]] || []).includes(id));
@@ -331,7 +334,7 @@ const canStudy = c => ['sorcerer', 'human'].includes(c.kind.id) && !bodyOnly(c) 
 const restLeft = c => { const s = lifeSpan(c); return s === Infinity ? s : s ? Math.max(0, Math.floor(s - trueAge(c))) : 0; };
 const canOutlive = c => { const e = c.st?.end; return !!e && !e.dead && !e.over && e.n !== '天元' && restLeft(c) >= 1; };
 // 把已经写好的结局先收起来，从那一天接着活。j 是存成数据的角色
-function outlive(j) { const st = j.st, P = st.ch[st.ch.length - 1].p; if (P.length && P[P.length - 1].t === st.end.d) P.pop(); st.end0 = st.end; delete st.end; st.ph = st.next = 'rest'; if (st.rest?.at !== st.i) st.rest = { at: st.i, y: 0 }; st.say = []; st.fight = st.ev = null; st.back = st.then = ''; st.hurt = 0; return j; }
+function outlive(j) { const st = j.st, P = st.ch[st.ch.length - 1].p; if (P.length && P[P.length - 1].t === st.end.d) P.pop(); st.end0 = st.end; delete st.end; st.ph = st.next = 'rest'; if (st.rest?.at !== st.i) st.rest = { at: st.i, y: 0, age: ageNow(j) }; st.say = []; st.fight = st.ev = null; st.back = st.then = ''; st.hurt = 0; return j; }
 // 说出来的岁数：满几岁说几岁
 const fullYears = c => Math.floor(trueAge(c) + 1e-6);
 // 一次花几年：寿数分成十份，延寿以后一份也跟着变长
@@ -348,7 +351,7 @@ const SUK_WON = ['亲手终结了两面宿傩', '代替五条悟战胜了全盛�
 // 大事都办完了：寿数还没用完就接着过日子，用完了才说后来怎么样
 function toEnd(c) {
   const st = c.st; lastWord(c); st.fight = st.ev = null; if (st.rest || restLeft(c) < 1) { st.ph = st.rest && restLeft(c) >= 1 ? 'rest' : 'after'; return; }
-  st.rest = { at: st.i, y: 0 }; st.ph = st.next = 'rest'; st.hurt = 0; note(c, '该办的事都办完了，往后的日子都是你自己的。');
+  st.rest = { at: st.i, y: 0, age: ageNow(c) }; st.ph = st.next = 'rest'; st.hurt = 0; note(c, '该办的事都办完了，往后的日子都是你自己的。');
 }
 // 不会老死的，除了接着过日子，还能一口气跳过去：咒灵休眠，咒骸坐着不动，人去山里隐居
 const DOZE = {

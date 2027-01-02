@@ -115,6 +115,7 @@ function heart(c, id) {
   if (x.up) apply(c, x.up); if (x.rx && !rctLv(c)) apply(c, { ctl: 1 }); else if (x.rx) { const up = train(c, x.rx); note(c, up ? `${rctName(c)}升到了${TIER[up]}。` : `${rctName(c)}熟练了不少。`, 'up'); } if (x.sew) { if (owns(c, 'golem')) sewUp(c, x.sew); else apply(c, { eff: 1 }); }
   return true;
 }
+const INVITE_K = ['你带着{n}去没有人的街上吃了一晚上恐惧。', '你约{n}找了块空地过了几招。', '你邀{n}去山里待了几天。'];
 const INVITE_SOFT = ['你约{n}出去吃了一顿饭。', '你陪{n}在街上逛了一下午。', '你帮{n}搬了一整天的东西，搬完一起坐在台阶上吃饭。'], INVITE = ['你约{n}出去吃了一顿饭。', '你拉着{n}出了一趟任务。', '你约{n}找了块空地过了几招。', '你邀{n}在街上逛了一下午。'];
 // 交情满了以后传什么本事，没写到的人按他头一回教你的东西再往深里教一遍
 const MASTER = { yaga: 'golem', maki: 'smith', toji: 'smith', kenjaku: 'science', tengen: 'barrier', shoko: 'rct', yuta: 'rct', todo: 'flash', yuji: 'flash', kusakabe: 'simple', ashiya: 'simple', miwa: 'kage', uiui86: 'kage', higuruma: 'vow', utahime: 'chant', seimei: 'shiki' };

@@ -134,11 +134,16 @@ const ARCS = [
 ];
 const ARC = Object.fromEntries(ARCS.map(a => [a.id, a]));
 const arcFits = (c, a) => { const id = c.st.path[c.st.i], n = NODES[id], era = n.old ? 'O' : n.ship ? 'Z' : 'M', at = a.at.split(' '); return (at.includes(era) || at.includes(id)) && a.s.includes(c.st.side) && (a.k ? c.kind.id === a.k : !(a.no && c.kind.id === a.no)); };
+// 头一回写在选项上的话：你要去干什么
+const ARC_GO = {
+  ring: '去秤金次的拳场打一场', vault: '去查忌库少了的那件咒具', window: '去找失踪的窗', bounty: '接下一张旧悬赏', auction: '去黑市的拍卖会', piano: '去看看楼下是谁在弹琴', village: '去人越搬越少的村子', temple: '去山寺拔那把剑', bride: '去管河神娶亲的事', alien: '送走丢的外星少年回家',
+  salt: '上那条卖盐的船', dolly: '去看那只长头发的人偶', store2: '走进停在两点的便利店', fenx: '去多出一个学生的分校代课', hut: '去雪山上的小屋过夜', radio: '去找半夜点歌的主持人', oldhouse: '搬进空了很多年的老宅', heir: '替富豪的儿子跑腿',
+};
 // 正在办的每件都列出来，手上不到两件的时候再多给一件新的
 function arcPlans(c) {
   const S = c.st.saga || {}, st = c.st, on = ARCS.filter(a => S[a.id]?.k > 0 && S[a.id].k < a.parts.length && st.i - S[a.id].at <= 1), fresh = on.length < 2 ? ARCS.filter(a => !S[a.id] && arcFits(c, a)) : [];
   const one = fresh.length ? [fresh[hash([st.i, c.first?.gift, c.branch?.id].join()) % fresh.length]] : [];
-  return [...on, ...one].map(a => { const k = S[a.id]?.k || 0; return { id: 'arc' + a.id, arc: a.id, n: a.n, t: a.t, via: 'arc', go: k ? `接着办${a.n}` : a.n, h: k ? `第${CN[k + 1]}回，一共三回，隔太久就断了` : '分三回的一件事，走完有好东西' }; });
+  return [...on, ...one].map(a => { const k = S[a.id]?.k || 0; return { id: 'arc' + a.id, arc: a.id, n: a.n, t: a.t, via: 'arc', go: k ? `接着管${a.n}的事` : ARC_GO[a.id], h: k ? `第${CN[k + 1]}回，一共三回，隔太久就断了` : '分三回的一件事，走完有好东西' }; });
 }
 function arcGive(c, x) {
   if (!x) return; if (x.up) apply(c, Object.fromEntries(Object.entries(x.up).filter(([, v]) => v))); if (x.fame && isK(c)) { c.fame = (c.fame || 0) + x.fame; c.fed = (c.fed || 0) + 1; } if (x.move) gainMove(c, { ...x.move });
