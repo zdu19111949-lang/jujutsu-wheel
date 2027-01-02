@@ -3410,7 +3410,7 @@ const PICK = {
   geto: { A: '夏油杰杀光了一个村子，你怎么办？', B: '夏油杰开始招人了，你怎么办？', C: '村子出事之后，你想去哪里？' },
   parade: '两千只咒灵同时落了下来，你去哪边？', shibuya: '涩谷的帐已经落下，今晚往哪边走？', culling: '十个结界都亮着，你往哪里去？', shinjuku: '两面宿傩就在对面，你站在哪里？', modulo3: '决斗马上开始，你要做什么？',
 };
-// 这几章平时由转盘决定，因为以前的事多出来新的路，才停下来让你自己选
+// 每件事写在选项上的说法
 const GO = {
   y1: '跟乙骨和真希去小学实习', y2: '撞开商店街的帐', y3: '去拦住里香', y4: '去投那张关键的票', y5: '替夏油杰收咒灵', y6: '去试试高专学生的深浅', y7: '坐车去市里', y8: '陪朋友去旧校舍试胆', y9: '去领里香的赏金', y10: '去占空出来的地盘',
   f1: '去仙台清掉剩下的咒灵', f2: '进少年院', f3: '去六本木的废楼', f4: '把派遣单压下来', f5: '把手指咽下去', f6: '替漏瑚望风', f7: '去抢宿傩的手指', f8: '去看一场没有人看的电影', f9: '打开衣柜看看',
@@ -4339,9 +4339,9 @@ function found(c, g) { const G = rollGear(c, g); c.st.found = 1; shelve(c, G); }
 </script>
 <script>
 /* lives.js */
-// 插手别人的命运。原著里这些人在哪个节点出事，你就能在那里伸手，救没救下来都会记着，后面的剧情和结局跟着变
-// at 在哪个节点，s 哪一边管得着，lv 大概要多强，was 原本的结局，go 选项上的说法，d 眼下的情形，ok 改了以后，no 没改成，now 一句话的近况，later 故事的后来
-// who 是哪位熟人，with 是一起跟过来的，back 从哪个节点起能再碰见，by 是先前救下的谁会让这一回更容易，if 是另外的条件，talk 是能提前说动的，say 是说动了和没说动各写一句，stay 是没改成也还见得着，tie 是帮了忙但谈不上救命，also 是连带着救下了谁，shuts 是去管这一件就顾不上的那一件，soft 是只靠说、不用打的事
+// 原著里会在哪个节点出事的人。没事还是出事，看你在那一站办了什么事、办成了没有（outcome.js），后面的剧情和结局跟着变
+// at 在哪个节点，s 哪一边管得着，lv 大概要多强，was 原本的结局，go 单独去管他的时候写在选项上的说法，d 眼下的情形，ok 没事，no 出了事，now 一句话的近况，later 故事的后来
+// who 是哪位熟人，with 是一起跟过来的，back 从哪个节点起能再碰见，by 是先前救下的谁会让这一回更容易，if 是另外的条件，talk 是能提前说动的，say 是说动了和没说动各写一句，stay 是没改成也还见得着，tie 是帮了忙但谈不上救命，also 是连带着救下了谁，soft 是只靠说、不用打的事
 // not 是赢了那一仗就不用再管，saw 是做过那件事就不会再发生
 // echo 是走到后面的节点会听到的消息
 const LIVES = [
@@ -4356,7 +4356,7 @@ const LIVES = [
   { id: 'kuroi', n: '黑井美里', who: 'kuroi', at: 'plasma', saw: ['p7'], s: 'AC', lv: 9, t: 8, by: { toji0: 1.8 }, was: '替理子断后，死在薨星宫底下', go: '去接应黑井美里', flag: '救下了黑井美里', now: '开了一家定食店', back: 'geto', later: '黑井美里开了一家定食店，卖的都是理子从小爱吃的菜。',
     d: '黑井美里让理子先走，自己留在台阶底下挡人。她手里只有一根拖把，朝她走过来的是伏黑甚尔。',
     ok: '黑井美里断了一条胳膊，命保住了。她在医务室里醒过来，头一件事就是打听理子在哪里。', no: '大家找到黑井美里的时候，她已经没有了呼吸，拖把断成了两截。' },
-  { id: 'toji', n: '伏黑甚尔', who: 'toji', at: 'plasma', saw: ['p7'], s: 'ABC', lv: 13.5, t: 11, talk: 1, say: ['你喊出了他儿子的名字，他愣了一下，往旁边让了半步。', '你喊他快走，他像是没有听见。'], by: { toji0: 2 }, not: ['p3', 'p10', 'p12', 'p13', 'p14'], was: '死在五条悟的茈下面', go: '拦在五条悟和伏黑甚尔中间', flag: '让伏黑甚尔活了下来', now: '丢了一条手臂，回去带孩子了', back: 'geto', later: '伏黑甚尔少了一条手臂，在工地上开吊车，周末还是去赌马。惠进高专的那天是他送的。',
+  { id: 'toji', n: '伏黑甚尔', who: 'toji', at: 'plasma', saw: ['p7'], s: 'ABC', lv: 13.5, t: 11, talk: 1, say: ['你喊出了他儿子的名字，他愣了一下，往旁边让了半步。', '你喊他快走，他像是没有听见。'], by: { toji0: 2 }, not: ['p3', 'p10', 'p12', 'p13', 'p14'], was: '死在五条悟的茈下面', go: '去拦住五条悟和伏黑甚尔', flag: '让伏黑甚尔活了下来', now: '丢了一条手臂，回去带孩子了', back: 'geto', later: '伏黑甚尔少了一条手臂，在工地上开吊车，周末还是去赌马。惠进高专的那天是他送的。',
     d: '五条悟浑身是血地浮在半空，指尖的茈已经成了形。伏黑甚尔平时见势不对就会走，今天他提着刀站在原地没有动。',
     ok: '茈擦着伏黑甚尔的左肩飞了过去，他丢了一条手臂，人活了下来。当天傍晚，他坐电车去接了儿子。', no: '茈从伏黑甚尔身上穿了过去。他临死前告诉五条悟，他有个儿子，过两三年就要被卖到禅院家。',
     echo: { finger: '伏黑惠填入学资料的时候，监护人那一栏写的是伏黑甚尔。' } },
@@ -4369,7 +4369,7 @@ const LIVES = [
     d: c => lifeOk(c, 'girls') ? '夏油杰走进山里的村子，看见一只空木笼，笼子边上的血还没有干。村民说里面本来关着两个妖怪。他站在村口抬起了手，天上的咒灵越聚越多。' : '夏油杰在山里的村子看见两个被关在木笼里的孩子，村民说她们是妖怪。他站在村口抬起了手，天上的咒灵越聚越多。',
     ok: c => lifeOk(c, 'girls') ? '夏油杰把手放了下来，转身下了山，回到高专以后请了一个月的假。' : '夏油杰把手放了下来。他撬开木笼，牵着两个孩子下了山，回到高专以后请了一个月的假。', no: c => `村子里一百一十二个人都死了。夏油杰${lifeOk(c, 'girls') ? '一个人' : '带着两个孩子'}离开，从此成了总监部通缉的诅咒师。`,
     echo: { finger: '夏油杰在高专带一年级，虎杖悠仁入学的头一天，他请全班吃了荞麦面。', shibuya: '夏油杰守在涩谷的地铁口，用咒灵把改造人一群一群地拦了回去。', shinjuku: '夏油杰和五条悟一起去了新宿，两个人在车上还在争谁先上。' } },
-  { id: 'girls', n: '菜菜子和美美子', stay: 1, who: 'nanako', at: 'geto', s: 'BC', lv: 7, t: 7, saw: ['g9', 'g5', 'gx1', 'g12'], if: c => !lifeOk(c, 'geto') && !c.st.life?.geto, was: '跟着夏油杰长大，后来死在涩谷', go: '半夜去撬开那只木笼', flag: '把菜菜子和美美子带出了村子', now: '住在一户普通人家', later: '菜菜子和美美子考上了东京的高中，放学以后常去原宿吃可丽饼。',
+  { id: 'girls', n: '菜菜子和美美子', stay: 1, who: 'nanako', at: 'geto', s: 'BC', lv: 7, t: 7, saw: ['g9', 'g5', 'gx1', 'g12'], if: c => !lifeOk(c, 'geto') && !c.st.life?.geto, was: '跟着夏油杰长大，后来死在涩谷', go: '去山村里放走木笼里的两个女孩', flag: '把菜菜子和美美子带出了村子', now: '住在一户普通人家', later: '菜菜子和美美子考上了东京的高中，放学以后常去原宿吃可丽饼。',
     d: '两个小女孩被村里人关在木笼里，脸上都是伤。夏油杰要过几天才会走到这个村子。',
     ok: '菜菜子和美美子被带出了山，住进了一户没有孩子的人家。两个人头一个星期天天往枕头底下藏饭团。', no: '村里人给木笼换了新锁，又派了两个人守着。几天以后，夏油杰走进了这个村子。' },
 
@@ -4377,7 +4377,7 @@ const LIVES = [
     d: '禅院真希早就有二级的实力，禅院家每次都把她的晋级申请压下来，她到现在还是四级。',
     ok: '总监部批下了真希的晋级申请。她拿着二级的证件看了一会儿，约你晚上去食堂，说她请客。', no: '申请又被原样退了回来。真希把信扔进垃圾桶，回训练场接着练刀。' },
 
-  { id: 'getoD', away: c => c.st.seen.ev_h2, n: '夏油杰', who: 'geto', at: 'parade', s: 'ABC', lv: 13.5, t: 12, talk: 1, say: ['你挡在巷口，求五条悟再给他一次机会。', '五条悟听你说完，摇了摇头。'], if: c => !lifeOk(c, 'geto'), not: ['h4', 'h6'], was: '在圣诞夜死在五条悟手里', go: '赶去巷子里见夏油杰', flag: '让夏油杰活过了圣诞夜', now: '藏在高专地下', back: 'train', tag: 'getobody', later: '夏油杰在高专地下住了几年，后来换了个名字出来，帮五条悟带学生。',
+  { id: 'getoD', away: c => c.st.seen.ev_h2, n: '夏油杰', who: 'geto', kin: ['gojo'], at: 'parade', s: 'ABC', lv: 13.5, t: 12, talk: 1, say: ['你挡在巷口，求五条悟再给他一次机会。', '五条悟听你说完，摇了摇头。'], if: c => !lifeOk(c, 'geto'), not: ['h4', 'h6'], was: '在圣诞夜死在五条悟手里', go: '赶去巷子里见夏油杰', flag: '让夏油杰活过了圣诞夜', now: '藏在高专地下', back: 'train', tag: 'getobody', later: '夏油杰在高专地下住了几年，后来换了个名字出来，帮五条悟带学生。',
     d: '夏油杰少了一条手臂，靠着巷子的墙坐在地上。五条悟从巷口走了进来，他们已经十年没有好好说过话。',
     ok: '五条悟没有动手。他给总监部的报告上写着尸骨无存，夏油杰被他藏进了高专地下的房间。', no: '五条悟对夏油杰说了最后一句话，然后送走了他。' },
   { id: 'body', brain: 1, n: '夏油杰的遗体', at: 'parade', s: 'AC', lv: 6, t: 8, kin: ['gojo', 'shoko'], talk: 1, say: ['你找到家入硝子，把那个缝合线的人告诉了她。', '你说有人会来抢遗体，五条悟说停尸间外面有结界，让你放心。'], if: c => !lifeOk(c, 'geto') && !lifeOk(c, 'getoD'), not: ['h4', 'h6'], was: '被羂索拿去换脑', go: '守着夏油杰的遗体', flag: '看着夏油杰下葬，没让任何人碰他的遗体', now: '葬在了老家的山坡上', later: '夏油杰葬在了老家的山坡上，五条悟每年都去看他。',
@@ -4388,17 +4388,17 @@ const LIVES = [
     ok: '秤金次那一拳打在了墙上。他没有被停学，星绮罗罗也跟着留了下来。', no: '那个高层被打断了鼻梁，秤金次当场停学。他带着星绮罗罗去了栃木，开了一间地下拳场。',
     echo: { shibuya: '帐一落下来，秤金次就带着星绮罗罗从高专赶到了涩谷。' } },
 
-  { id: 'yujiF', n: '虎杖悠仁', who: 'yuji', at: 'finger', s: 'AC', lv: 10, t: 10, if: c => !flagged(c, 'host'), was: '死在少年院，心脏被宿傩掏出来', go: '回少年院找虎杖悠仁', flag: '少年院那天没有让虎杖悠仁死掉', now: '没有死过那一回',
+  { id: 'yujiF', n: '虎杖悠仁', who: 'yuji', at: 'finger', s: 'AC', lv: 10, t: 10, if: c => !flagged(c, 'host'), was: '死在少年院，心脏被宿傩掏出来', go: '去少年院找虎杖悠仁', flag: '少年院那天没有让虎杖悠仁死掉', now: '没有死过那一回',
     d: '虎杖悠仁为了让伏黑惠他们先撤，把身体交给了宿傩。宿傩掏出虎杖的心脏扔在地上，拿这个要挟他不许换回来。',
     ok: '虎杖悠仁抢回身体的时候，心脏还在胸口里。他淋着雨走出少年院，第二天发起了高烧。', no: '虎杖悠仁换回来的时候胸口是空的，他倒在了伏黑惠面前。过了两个月，他才从五条悟的地下室里走出来。' },
-  { id: 'okazaki', n: '冈崎正', at: 'finger', s: 'AC', lv: 7.5, t: 6, was: '死在少年院里', go: '把冈崎正背出来', flag: '把冈崎正从少年院背了出来', now: '出院以后重新做人', later: '冈崎正后来在汽修厂上班，逢年过节会给高专寄一箱橘子。',
+  { id: 'okazaki', n: '冈崎正', at: 'finger', s: 'AC', lv: 7.5, t: 6, was: '死在少年院里', go: '进少年院背冈崎正出来', flag: '把冈崎正从少年院背了出来', now: '出院以后重新做人', later: '冈崎正后来在汽修厂上班，逢年过节会给高专寄一箱橘子。',
     d: '冈崎正的妈妈在少年院门口等消息。里面还困着五个人，整栋楼都成了咒灵的生得领域。',
     ok: '冈崎正是被背出来的，断了两条腿，人还清醒。他妈妈跟着救护车去了医院。', no: '大家只找到了冈崎正的上半身。虎杖悠仁想把他带回去交给他妈妈，没有来得及。' },
 
-  { id: 'nagi', n: '吉野凪', who: 'nagi', at: 'mahito', s: 'ABC', lv: 8, t: 7, talk: 1, say: ['你给吉野凪打了电话，让她今晚把窗户锁好，什么东西都别碰。', '吉野凪以为你是推销的，挂了你的电话。'], also: 'junpei', saw: ['m2', 'm4'], if: c => !lifeOk(c, 'junpei'), was: '被宿傩的手指引来的咒灵杀死', go: '去吉野家收走那根手指', flag: '救下了吉野凪', now: '好好活着', back: 'event', later: '吉野凪把烟戒了，过年的时候请高专的人去家里吃了一顿火锅。',
+  { id: 'nagi', n: '吉野凪', who: 'nagi', at: 'mahito', s: 'ABC', lv: 8, t: 7, talk: 1, say: ['你给吉野凪打了电话，让她今晚把窗户锁好，什么东西都别碰。', '吉野凪以为你是推销的，挂了你的电话。'], also: 'junpei', saw: ['m2', 'm4'], if: c => !lifeOk(c, 'junpei'), was: '被宿傩的手指引来的咒灵杀死', go: '去吉野家收走宿傩的手指', flag: '救下了吉野凪', now: '好好活着', back: 'event', later: '吉野凪把烟戒了，过年的时候请高专的人去家里吃了一顿火锅。',
     d: '有人把一根宿傩的手指放进了吉野顺平家。他妈妈趴在饭桌上睡着了，附近的咒灵正顺着味道往这边聚。',
     ok: '那根手指被收走了，吉野凪一觉睡到天亮。顺平没有再去找真人，过了一个星期，他自己跑到高专来，问能不能学怎么对付咒灵。', no: '吉野顺平回到家，客厅里都是血。他抱着妈妈坐了一夜，天亮以后去了学校。' },
-  { id: 'junpei', n: '吉野顺平', who: 'junpei', at: 'mahito', s: 'ABC', lv: 10.5, t: 10, talk: 1, say: ['你赶在真人前面把他叫出了教学楼，让他先听你把话说完。', '你提前找到吉野顺平，他说自己的事自己会处理。'], was: '被真人改造，死在虎杖面前', go: '抢在真人前面拉住吉野顺平', flag: '救下了吉野顺平', now: '转进了高专', later: '吉野顺平毕业以后去拍恐怖片，虎杖悠仁每一部都去电影院看。',
+  { id: 'junpei', n: '吉野顺平', who: 'junpei', at: 'mahito', s: 'ABC', lv: 10.5, t: 10, talk: 1, say: ['你赶在真人前面把他叫出了教学楼，让他先听你把话说完。', '你提前找到吉野顺平，他说自己的事自己会处理。'], was: '被真人改造，死在虎杖面前', go: '赶在真人前面找到吉野顺平', flag: '救下了吉野顺平', now: '转进了高专', later: '吉野顺平毕业以后去拍恐怖片，虎杖悠仁每一部都去电影院看。',
     d: '虎杖悠仁在里樱高校的走廊里劝住了吉野顺平，叫他一起去高专。真人走下楼梯，朝顺平的肩膀伸出了手。',
     ok: '真人的手没有碰到顺平。虎杖悠仁背着他跑出了学校，过了一个星期，他办了转学手续。', no: c => flagged(c, 'host') ? '真人把吉野顺平变成了一只怪物。虎杖悠仁抱着他喊了很久，谁也救不回来。' : '真人把吉野顺平变成了一只怪物。虎杖悠仁求宿傩救他，宿傩没有答应。',
     echo: { event: '吉野顺平转进了高专一年级，交流会那天坐在场边替大家记分。' } },
@@ -4464,21 +4464,21 @@ const LIVES = [
     d: '总监部说夜蛾正道唆使五条悟和夏油杰引起了涩谷事变，判了他死刑。乐岩寺嘉伸带人堵住了他，要他交出制作突变咒骸的方法。',
     ok: '夜蛾正道躲进了天元的结界，胖达守在入口，没有让一个人进去。', no: '夜蛾正道临死前把方法告诉了乐岩寺。胖达赶到的时候，他已经没有了呼吸。',
     echo: { train: '夜蛾正道托胖达带给你一本图纸，里面写着他做咒骸的全部心得。' } },
-  { id: 'mai', n: '禅院真依', who: 'mai', at: 'culling', or: 'november', s: 'AC', lv: 11, t: 10, by: { naobito: 1.4 }, saw: ['c6', 'c4'], was: '把命留给真希', go: '闯进禅院家的咒灵坑', flag: '把真希和真依一起带出了禅院家', now: '在医院养伤', back: 'train', later: '真依在京都开了一间射击馆，真希每个月都去，枪法一直没有长进。',
+  { id: 'mai', n: '禅院真依', who: 'mai', at: 'culling', or: 'november', s: 'AC', lv: 11, t: 10, by: { naobito: 1.4 }, saw: ['c6', 'c4'], was: '把命留给真希', go: '去禅院家的咒灵坑里救真希和真依', flag: '把真希和真依一起带出了禅院家', now: '在医院养伤', back: 'train', later: '真依在京都开了一间射击馆，真希每个月都去，枪法一直没有长进。',
     d: '禅院扇砍伤了自己的两个女儿，把她们扔进了关咒灵的坑。真依抱着昏过去的真希，打算把自己的命也给她。',
     ok: '真希和真依都被救了出来。真依住了三个星期的院，真希把病房当成了训练场。', no: '真依给真希留下一把刀，死在了坑里。真希提着那把刀走出来，一夜之间灭掉了禅院家。' },
-  { id: 'tsumiki', n: '伏黑津美纪', who: 'tsumiki', at: 'culling', s: 'AC', lv: 13, t: 12, by: { hana: .8 }, saw: ['c14'], was: '被万占着身体，死在宿傩手里', go: '去找伏黑津美纪', flag: '把津美纪的身体抢了回来', now: '回到了自己的身体里', back: 'train', later: '伏黑津美纪回去把高中念完了，每天早上给惠做便当。',
+  { id: 'tsumiki', n: '伏黑津美纪', who: 'tsumiki', at: 'culling', s: 'AC', lv: 13, t: 12, by: { hana: .8 }, was: '被万占着身体，死在宿傩手里', go: '去找伏黑津美纪', flag: '把津美纪的身体抢了回来', now: '回到了自己的身体里', back: 'train', later: '伏黑津美纪回去把高中念完了，每天早上给惠做便当。',
     d: '伏黑津美纪醒了过来，看上去和从前一样。她进了结界以后才露出真面目，占着她身体的是千年前的术师万。',
     ok: '天使的光照了一整夜，把万从津美纪的身体里赶了出去。津美纪醒过来，先问惠在哪里。', no: '宿傩杀死了万，津美纪也没有活下来。伏黑惠从那以后不再抵抗宿傩。',
     echo: { shinjuku: '伏黑惠知道姐姐还活着，一直在宿傩身体里跟他抢手脚。宿傩出手比平时慢了一些。' } },
-  { id: 'hana', n: '来栖华', stay: 1, who: 'hana', at: 'culling', s: 'AC', lv: 12.5, t: 11, was: '被宿傩咬掉一条手臂', go: '拽住来栖华', flag: '保住了来栖华的手臂', now: '两条手臂都在', back: 'train', later: '来栖华和天使去各地找受肉的人，愿意回去的就送他们回去。',
+  { id: 'hana', n: '来栖华', stay: 1, who: 'hana', at: 'culling', s: 'AC', lv: 12.5, t: 11, was: '被宿傩咬掉一条手臂', go: '去来栖华身边守着', flag: '保住了来栖华的手臂', now: '两条手臂都在', back: 'train', later: '来栖华和天使去各地找受肉的人，愿意回去的就送他们回去。',
     d: '宿傩顶着伏黑惠的脸向来栖华道谢，来栖华信了，飞过去抱住了他。宿傩张开了嘴。',
     ok: '来栖华被撞开，宿傩咬了个空。她收起翅膀落到了地上，两条手臂都在。', no: '宿傩咬掉了来栖华的一条手臂，她从高处摔了下去，在医院躺到了决战那天。',
     echo: { shinjuku: '来栖华赶到了新宿，天使的光照在宿傩身上，他的伤口长得很慢。' } },
   { id: 'yuki', n: '九十九由基', who: 'yuki', at: 'culling', s: 'A', lv: 14.5, t: 12, was: '把自己变成黑洞，还是没有带走羂索', go: '下到薨星宫去', flag: '九十九由基活了下来，天元没有被带走', now: '守着薨星宫', later: '九十九由基骑着摩托又出了国，每到一个地方就寄一张明信片回来。',
     d: '羂索走下薨星宫的台阶，来带走天元。胀相已经倒下，九十九由基打算把自己变成黑洞，跟羂索同归于尽。',
     ok: '九十九由基没有用上最后那一招，羂索放弃天元，退了出去。', no: '九十九由基变成了黑洞，薨星宫塌了一半。羂索用反重力挡了下来，带走了天元。' },
-  { id: 'naoya', n: '禅院直哉', who: 'naoya', at: 'culling', or: 'november', s: 'AB', lv: 10, t: 7, if: c => !lifeOk(c, 'mai'), saw: ['c4'], was: '死在走廊里，变成咒灵回来', go: '把禅院直哉拖出走廊', flag: '把禅院直哉拖出了禅院家', now: '在医院里躺着', back: 'train', later: '禅院直哉一个人住在空了的禅院家，每天早上自己扫院子。',
+  { id: 'naoya', n: '禅院直哉', who: 'naoya', at: 'culling', or: 'november', s: 'AB', lv: 10, t: 7, if: c => !lifeOk(c, 'mai'), saw: ['c4'], was: '死在走廊里，变成咒灵回来', go: '把禅院直哉拖出禅院家', flag: '把禅院直哉拖出了禅院家', now: '在医院里躺着', back: 'train', later: '禅院直哉一个人住在空了的禅院家，每天早上自己扫院子。',
     d: '禅院直哉被真希打得站不起来，在走廊里往外爬。真希的母亲拿着一把菜刀跟在他后面。',
     ok: '禅院直哉被拖出了禅院家，在医院住了两个月。', no: '禅院直哉背上挨了一刀，死在了走廊里。几天以后，他变成咒灵出现在了樱岛。' },
 
@@ -4503,14 +4503,14 @@ const LIVES = [
     ok: '乙骨忧太的刀砍偏了，羂索捂着脖子从后门离开。', no: '乙骨忧太砍下了羂索的头。' },
 
   /* 古代 */
-  { id: 'fusa', n: '藤原房前', at: 'nara1', s: 'AC', lv: 7, t: 7, was: '和三个兄弟一样死于天花', go: '去藤原家看看房前', flag: '从疫鬼手里救下了藤原房前', now: '病好了，脸上留了一片麻子', later: '藤原房前活到了七十多岁，他立下家规，子孙见了术师都要行礼。',
+  { id: 'fusa', n: '藤原房前', at: 'nara1', s: 'AC', lv: 7, t: 7, was: '和三个兄弟一样死于天花', go: '去藤原家给房前驱疫', flag: '从疫鬼手里救下了藤原房前', now: '病好了，脸上留了一片麻子', later: '藤原房前活到了七十多岁，他立下家规，子孙见了术师都要行礼。',
     d: '藤原家四兄弟里，最先病倒的是房前。家里人都躲了出去，床边蹲着一只疫鬼，正往他脸上吹气。',
     ok: '房前脸上留下了一片麻子，病好了。他这一支后来成了藤原北家。', no: '房前死在了四月，三个兄弟也没有撑过这一年。',
     echo: { nara2: '藤原房前派人给你送来了大佛开眼那天的请帖，座位排在很靠前的地方。' } },
-  { id: 'hoshi', n: '头一个星浆体', at: 'nara2', s: 'AC', lv: 8, t: 8, talk: 1, say: ['你半夜坐到姑娘门口，告诉她难波有船。', '你劝了半夜，姑娘说她要是走了，天元就会死，不肯跟你走。'], soft: 1, kin: ['tengen'], was: '和天元融为一体', go: '去见那个姑娘', flag: '放走了天元的头一个星浆体', now: '去了难波', later: '姑娘在难波卖鱼为生，活到了八十岁。',
+  { id: 'hoshi', n: '头一个星浆体', at: 'nara2', s: 'AC', lv: 8, t: 8, talk: 1, say: ['你半夜坐到姑娘门口，告诉她难波有船。', '你劝了半夜，姑娘说她要是走了，天元就会死，不肯跟你走。'], soft: 1, kin: ['tengen'], was: '和天元融为一体', go: '去见被选出来同化的姑娘', flag: '放走了天元的头一个星浆体', now: '去了难波', later: '姑娘在难波卖鱼为生，活到了八十岁。',
     d: '天元的身体撑不了多久，周围的人替他找来了一个姑娘，说两个人融为一体，他就能重新变回原样。姑娘哭了一夜，没有人问过她愿不愿意。',
     ok: '姑娘坐船去了难波。天元知道以后，没有让人去追。', no: '第二天，天元的身体恢复了原样，那个姑娘不见了。' },
-  { id: 'genin', n: '罗生门下的下人', at: 'heian1', s: 'AC', lv: 4.5, t: 5, talk: 1, say: ['你把他拉到路边的粥摊坐下。', '你跟他说了半天的话，他一直盯着楼上的亮光看。'], soft: 1, easy: 1, was: '抢走老太婆的衣服，去做强盗', go: '请他吃一碗热粥', flag: '没让罗生门下的下人做强盗', now: '跟着你挑行李、喂马', later: '那个下人后来在罗生门底下开了一间粥铺。',
+  { id: 'genin', n: '罗生门下的下人', at: 'heian1', s: 'AC', lv: 4.5, t: 5, talk: 1, say: ['你把他拉到路边的粥摊坐下。', '你跟他说了半天的话，他一直盯着楼上的亮光看。'], soft: 1, easy: 1, was: '抢走老太婆的衣服，去做强盗', go: '请罗生门底下的下人吃一碗热粥', flag: '没让罗生门下的下人做强盗', now: '跟着你挑行李、喂马', later: '那个下人后来在罗生门底下开了一间粥铺。',
     d: '罗生门底下坐着一个被主人赶出来的下人。他身上没有钱，正在犹豫是饿死还是去做强盗，楼上有个老太婆在拔死人的头发。',
     ok: '下人吃了两碗粥，第二天就跟着你走了，替你挑行李、喂马。', no: '下人抢走了老太婆的衣服，跑进了夜里。',
     echo: { heian2: '从罗生门跟着你的那个下人听说要讨伐宿傩，把行李收拾好，说什么也要跟你一起去。' } },
@@ -4523,16 +4523,16 @@ const LIVES = [
   { id: 'heads', n: '两位家主', who: 'gojoE', with: ['zeninE'], at: 'edo1', s: 'AC', lv: 13, t: 11, not: ['d1'], was: '在御前比武里同归于尽', go: '冲进场子里拉开两位家主', flag: '救下了御前比武的两位家主', now: '住在同一间屋子里养伤', back: 'edo2', later: '两位家主年年约在一起下棋，两家的小辈也跟着走动了起来。',
     d: '禅院家主把魔虚罗叫了出来，五条家主的无下限被劈开了。两个人都已经站不稳，谁也不肯认输。',
     ok: '两位家主都活了下来，躺在同一间屋子里养了半年的伤。', no: '两位家主同归于尽，五条家和禅院家从此结了仇。' },
-  { id: 'mine', n: '矿山底下的人', at: 'edo2', s: 'AC', lv: 7, t: 6, saw: ['d9'], was: '被埋在塌掉的矿山里', go: '下矿山救人', flag: '从矿山底下背出了十一个人', now: '回家种地去了', later: '从矿山里出来的人在洞口立了一块碑，上面刻着你的名字。',
+  { id: 'mine', n: '矿山底下的人', at: 'edo2', s: 'AC', lv: 7, t: 6, was: '被埋在塌掉的矿山里', go: '下矿山救人', flag: '从矿山底下背出了十一个人', now: '回家种地去了', later: '从矿山里出来的人在洞口立了一块碑，上面刻着你的名字。',
     d: '矿山塌了三天，底下还有人在敲石头。藩主嫌里面怨气太重，已经下令封洞。',
     ok: '有十一个人被背了出来，最小的那个才九岁。', no: '敲石头的声音在第五天停了，藩主让人把洞口填上了。' },
-  { id: 'youth', n: '推荐信上的年轻人', at: 'edo3', s: 'ABC', lv: 10.5, t: 7, talk: 1, say: ['你教了年轻人怎么躲过那头一道雷。', '年轻人说他等这一天等了三年，让你别拦他。'], was: '死在鹿紫云一的雷底下', go: '替那个年轻人挡一下', flag: '从鹿紫云一的雷底下拉回了一个年轻人', now: '回老家练刀去了', later: '那个年轻人后来开了一间道场，收了上百个徒弟。',
+  { id: 'youth', n: '推荐信上的年轻人', at: 'edo3', s: 'ABC', lv: 10.5, t: 7, talk: 1, say: ['你教了年轻人怎么躲过那头一道雷。', '年轻人说他等这一天等了三年，让你别拦他。'], was: '死在鹿紫云一的雷底下', go: '去找推荐信上的年轻人', flag: '从鹿紫云一的雷底下拉回了一个年轻人', now: '回老家练刀去了', later: '那个年轻人后来开了一间道场，收了上百个徒弟。',
     d: '羂索的推荐信上除了你，还有一个刚满二十岁的年轻人。他在雨里等鹿紫云一，握刀的手抖个不停。',
     ok: '年轻人断了一根锁骨，鹿紫云一让他过二十年再来。', no: '年轻人挨了一道雷，再也没有起来。' },
-  { id: 'mother', n: '九相图的母亲', at: 'meiji1', s: 'AC', lv: 10.5, t: 9, was: '被关进寺院，再也没有出来', go: '半夜翻进那座寺院', flag: '从加茂宪伦的寺院里救出了九相图的母亲', now: '住在海边的渔村', later: '九相图的母亲在渔村住了三十年，每年七月都放九盏河灯。',
+  { id: 'mother', n: '九相图的母亲', at: 'meiji1', s: 'AC', lv: 10.5, t: 9, was: '被关进寺院，再也没有出来', go: '半夜翻进寺院救那个女人', flag: '从加茂宪伦的寺院里救出了九相图的母亲', now: '住在海边的渔村', later: '九相图的母亲在渔村住了三十年，每年七月都放九盏河灯。',
     d: '那个女人怀上了第九个孩子。加茂宪伦把她锁在正殿里，吩咐下人今晚不要靠近。',
     ok: '女人被背下了山，住进了海边的渔村。', no: '寺院的灯再也没有亮过，加茂宪伦带走了九只罐子。' },
-  { id: 'nine', n: '九个孩子', stay: 1, tie: 'debt', who: 'choso', at: 'meiji2', s: 'AC', lv: 8, t: 8, talk: 1, say: ['你把九个孩子的来历讲给看守听，他听完半天没有说话。', '你去跟看守商量，他说上面有规矩，一盏灯都不许点。'], soft: 1, kin: ['tengen'], was: '被编上号，关进忌库', go: '给九个孩子留一盏灯', flag: '给忌库里的九个孩子留了一盏灯', now: '每天都有人陪他们说话', later: '胀相醒过来以后，还记得当年有人天天跟他们说话。',
+  { id: 'nine', n: '九个孩子', stay: 1, tie: 'debt', who: 'choso', at: 'meiji2', s: 'AC', lv: 8, t: 8, talk: 1, say: ['你把九个孩子的来历讲给看守听，他听完半天没有说话。', '你去跟看守商量，他说上面有规矩，一盏灯都不许点。'], soft: 1, kin: ['tengen'], was: '被编上号，关进忌库', go: '请看守给九个孩子留一盏灯', flag: '给忌库里的九个孩子留了一盏灯', now: '每天都有人陪他们说话', later: '胀相醒过来以后，还记得当年有人天天跟他们说话。',
     d: '九只罐子今晚就要送进忌库。最大的那个孩子隔着玻璃，动了一下手指。',
     ok: '忌库里给他们留了一盏灯，看守每天都会进去陪他们说几句话。', no: '九只罐子贴上封条，在黑暗里放了一百五十年。' },
 
@@ -4565,19 +4565,18 @@ const passed = (c, id) => BURIED.some(k => c.st.life?.[k] === 'no' && LIFE[k].wh
 // 没管成的这些事，人都还在，结局里不能说成没能救下来。虎杖悠仁那回自己又活了过来，真希跟真依一起出了禅院家也就不用再提推荐信
 const STILL_HERE = new Set(['toji0', 'girls', 'maki2', 'body', 'hakari', 'mole', 'nobara', 'gojo', 'toge', 'todo', 'miwa', 'hana', 'plan', 'genin', 'nine', 'panda86', 'yuji86']), moot = (c, id) => id === 'yujiF' || id === 'maki2' && lifeOk(c, 'mai');
 const saved = c => LIVES.filter(F => lifeOk(c, F.id));
-// 同一站里有先有后的几件事，按发生的先后排。去管后面那一件，前面还没有管的就照原来的路走了
+// 同一站里有先有后的几件事，按发生的先后讲
 const TURNS = { plasma: 'kuroi riko toji', geto: 'haibara girls geto', parade: 'getoD body', finger: 'okazaki yujiF', mahito: 'nagi junpei', bridge: 'bros mecha', culling: 'yaga mai naoya yuki hana tsumiki', november: 'mai naoya', shinjuku: 'gojo24 kashimo24 kenjaku24 choso24 uraume24' };
 const turnAt = (c, id) => (TURNS[c.st.path[c.st.i]] || '').split(' ').indexOf(id), byTurn = (c, L) => L.map((F, i) => [turnAt(c, F.id), i, F]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
-const before = (c, id) => { const k = turnAt(c, id); return k < 1 ? [] : riskNow(c).filter(F => { const i = turnAt(c, F.id); return i >= 0 && i < k; }); };
 // 咒灵只会去管同类，还有跟它有交情的人。刚从古代醒过来的人谁都不认识，只管得了见过面的人。毫不知情的人管不到术师那边的事，除非是街坊邻居出了事，或者当事人跟你有交情，或者你正跟着他们走。看不见咒灵的时候，只管得了人对人做的事
 const OPEN_TO_ALL = new Set('fusa genin hoshi mother mine daiku youth nine girls nagi junpei okazaki kanamori sendai tunnel fisher shrine'.split(' ')), PLAIN_EYES = new Set('genin hoshi mother nine girls'.split(' '));
 const inReach = (c, F) => c.kind?.id === 'curse' ? [F.who, ...(F.with || []), ...(F.kin || [])].some(q => q && (KIN.has(q) || NOT_MAN.has(q) || good(c, q))) : !(c.st.path[c.st.i] === 'shinjuku' && ['x8', 'x9', 'xx1'].some(x => c.st.seen['ev_' + x])) && !(c.st.reborn && ['culling', 'november'].includes(c.st.path[c.st.i]) && ![F.who, ...(F.with || []), ...(F.kin || [])].some(q => q && c.st.rel[q])) && (c.branch?.id !== 'none' || c.kind?.id !== 'human' || !!c.art || c.st.side === 'B' || (sees(c) || PLAIN_EYES.has(F.id)) && (OPEN_TO_ALL.has(F.id) || c.st.camp === 'guard' && F.at === 'plasma' || !!c.known?.includes(F.id) || [F.who, ...(F.kin || [])].some(q => q && good(c, q))));
 // 管不到的事，认识的人会听说，不认识的就一直不知道
-const hears = (c, F) => inReach(c, F) || !!(F.who && c.st.rel[F.who]);
-// 眼下这个节点还有谁会出事。认识的人排前面，最多列五个
-function atRisk(c, all) {
-  const st = c.st, at = st.path[st.i], L = byTurn(c, LIVES.filter(F => lifeAt(c, F, at) && !(F.brain && noBrain(c)) && !(F.game && st.calm) && F.s.includes(st.side) && !st.life?.[F.id] && !lifeOk(c, F.id) && !F.not?.some(x => st.seen['won_' + x]) && !F.saw?.some(x => st.seen['ev_' + x]) && (!F.if || F.if(c)))).map(F => lifeFor(c, F));
-  if (all || L.length < 6) return L; const pick = some(c, L.map(F => ({ F, w: (F.who && good(c, F.who) ? 6 : 1) * (F.who && c.st.rel[F.who] && !good(c, F.who) ? .5 : 1) * F.t })), 5).map(o => o.F); return L.filter(F => pick.includes(F));
+const hears = (c, F) => inReach(c, F) || !!(F.who && c.st.rel[F.who]) || F.id === 'gojo24' && c.st.side === 'A';
+// 眼下这个节点还有谁会出事
+function atRisk(c) {
+  const st = c.st, at = st.path[st.i];
+  return byTurn(c, LIVES.filter(F => lifeAt(c, F, at) && !(F.brain && noBrain(c)) && !(F.game && st.calm) && F.s.includes(st.side) && !st.life?.[F.id] && !lifeOk(c, F.id) && !F.not?.some(x => st.seen['won_' + x]) && !F.saw?.some(x => st.seen['ev_' + x]) && (!F.if || F.if(c)))).map(F => lifeFor(c, F));
 }
 // 羂索不在了，有几个人的事要换一种说法
 // 跟着夏油杰下到薨星宫的那一回，黑井美里留在了电梯口，打完了才回得去找她
@@ -4596,88 +4595,20 @@ const THERE = { riko: 'gojo geto kuroi', kuroi: 'gojo riko', haibara: 'nanami', 
 // 特级咒灵和宿傩那边的，只肯帮自己人，不会去救人
 const OWN_KIND = new Set(['jogo', 'hanami', 'dagon', 'mahito', 'uraume', 'sukuna', 'haruta', 'juzo']);
 // 去帮忙的熟人：不能是自己也正在出事的那几个
-function helper(c, F, talk) {
-  const busy = new Set([...atRisk(c, 1).flatMap(x => [x.who, ...(x.with || [])]), F.who, 'kenjaku', ...`${VS[F.id] || ''} ${THERE[F.id] || ''}`.split(' ')]);
+function helper(c, F, talk, out) {
+  const busy = new Set([...atRisk(c).flatMap(x => [x.who, ...(x.with || [])]), F.who, 'kenjaku', ...`${VS[F.id] || ''} ${THERE[F.id] || ''}`.split(' ')]);
   // 宿傩占着虎杖悠仁身体的那一段，托不了他
   if (nightOn(c) && c.st.night.k === 2 && sukUp(c)) busy.add('yuji');
-  return castOf(c).filter(id => good(c, id) && !busy.has(id) && !(OWN_KIND.has(id) && !OWN_KIND.has(F.who)) && !(nightOn(c) && c.st.night.out.includes(id)) && !tiedUp(c, id) && !isKid(c, id) && (talk || !HAND[id] && canFight(c, id))).map(id => ({ id, L: Math.min(allyLv(c, id), c.power + 3) - .6 + .4 * (c.st.rel[id].lv - 1) })).sort((a, b) => b.L - a.L)[0];
-}
-function waysOf(c, F) {
-  if (!inReach(c, F)) return [];
-  const st = c.st, H = st.hands, out = [], pct = p => Math.round(p * 100) + '%', r = F.who && st.rel[F.who], here1 = H.me && !F.away?.(c), add = (id, n, go, p, t, x) => out.push({ id, n, go, p, t, w: 1 + p * 9, h: `${pct(p)}能成${x || ''}`, ...(id === 'me' ? { me: 1 } : {}) });
-  const kin = (F.kin || []).some(x => good(c, x)), near = r && BOND[r.k].g ? r.lv : 0;
-  if (F.soft) {
-    if (here1) add('talk', '自己去说', '自己去说', clamp((F.easy ? .62 : .3) + .03 * (c.power - F.lv) + (near ? .12 + .13 * near : kin ? .15 : 0) + .07 * leadOf(c, F), .08, .9), 9, near ? '，他信得过你' : '');
-    if (H.pal) { const q = helper(c, F, 1); if (q) add('p' + q.id, '托' + WHO[q.id].n.slice(0, 5), `托${WHO[q.id].n}去说`, clamp(.24 + .1 * st.rel[q.id].lv + (F.easy ? .3 : 0) + .07 * leadOf(c, F), .08, .8), 7); }
-    return out;
-  }
-  const duel = nightOn(c) && here1 && nightDuel(c, F); if (duel) out.push({ id: 'fight', n: '正面打一场', go: '正面打一场', p: chance(c, F, c.power, .9), t: 12, w: 6, ev: duel, h: '打赢了人就救下来了' });
-  if (here1 && !st.hurt) add('me', '自己去', '自己去', chance(c, F, c.power, .94), 10, F.lv > c.power - 1.5 ? '，你可能会受伤' : '');
-  // 嘴上劝得动几分，看你们熟不熟
-  if (here1 && F.talk) add('talk', '提前说动', '提前把话说清楚', clamp((near ? .3 + .15 * near : kin ? .42 : .14) + .07 * leadOf(c, F), .05, .85), 7, near ? '，他信得过你' : kin ? '' : '，你们还不熟');
-  for (const d of dollsOut(c)) if (!H.doll.includes(d.u)) add('d' + d.u, '派' + d.n, `让${d.n}去`, chance(c, F, dollLv(c, d) - .4, .8), 6, '，没成的话它可能会散架');
-  if (H.pal) { const q = helper(c, F); if (q) add('p' + q.id, '托' + WHO[q.id].n.slice(0, 5), `托${WHO[q.id].n}去`, chance(c, F, q.L, .85), 8); }
-  return out;
-}
-const riskNow = c => { const st = c.st, L = atRisk(c, 1).map(F => F.id); return (st.risk || []).filter(id => L.includes(id)).map(id => lifeFor(c, LIFE[id])); };
-const handsLeft = c => { const H = c.st.hands; return !!H && (H.me && (!c.st.hurt || riskNow(c).some(F => F.talk)) || dollsOut(c).some(d => !H.doll.includes(d.u)) || H.pal); };
-const openLives = c => riskNow(c).filter(F => !c.st.tried?.includes(F.id) && waysOf(c, F).length);
-
-/* ---------- 伸手 ---------- */
-function meddleStep(c) {
-  const st = c.st, O = openLives(c), L = O.map(F => { const W = waysOf(c, F), best = W.reduce((a, b) => b.p > a.p ? b : a), B = before(c, F.id).filter(x => O.some(y => y.id === x.id)); return { id: F.id, n: F.n, s: F.n.slice(0, 7), go: F.go, t: F.t, w: 2 + 8 * best.p, h: `${F.plan ? `没有人管的话，${F.n}会` : `${F.n}原本会`}${F.was}。${best.go}有${Math.round(best.p * 100)}%能成${c.known?.includes(F.id) ? '，上一世你见过这件事' : ''}${B.length ? `。这件事发生得晚，去管它就来不及救${B.map(x => x.n).join('和')}了` : ''}` }; });
-  L.push({ id: '-', n: '不再插手', go: '不再插手', t: 3, w: 4, h: '剩下的人照原来的路走' });
-  return { key: 'meddle', head: st.pre ? '轮到你之前' : st.tried?.length ? '还来得及管谁' : '还有人要出事', title: '还来得及管谁', btn: '看看还有谁要出事', ms: .6, ask: '', list: L, pick: L, askPick: st.tried?.length ? '你手上还腾得出人，还要管谁？' : (st.pre ? '他们都排在你前面，等你上场就晚了。' : `${here(c).n}这边还有人会出事，`) + (dollsOut(c).length || castOf(c).some(id => good(c, id) && !HAND[id]) ? '你可以自己去，也可以派人去。' : '你一个人只来得及管一个。'), put: o => { if (o.id === '-') return settleLives(c); st.whose = o.id; const k = 'sc_' + o.id; if (!st.seen[k]) { st.seen[k] = 1; jot(c, (st.tried?.length ? '' : '另一头，') + sceneOf(c, lifeFor(c, LIFE[o.id]))); } st.ph = 'how'; } };
-}
-function howStep(c) {
-  const st = c.st, F = lifeFor(c, LIFE[st.whose]), W = waysOf(c, F), L = [...W, { id: '<', n: '先管别人', go: '先看看别人', t: 3, w: .2, h: '' }];
-  // 先前能托的人现在不能托了，一个办法都没有就回去看别的
-  if (!W.length && nightOn(c)) { st.ph = 'night'; return storyNext(c); }
-  if (!W.length) { st.ph = 'meddle'; if (!openLives(c).length) settleLives(c); return storyNext(c); }
-  return { key: 'how', head: F.n, title: F.n, btn: '怎么办', ms: .5, ask: '', list: W, pick: L, askPick: sceneOf(c, F), put: o => { if (nightOn(c) && nightWay(c, F, o)) return; if (o.id === '<') { st.ph = 'meddle'; return; } st.way = o.id; st.odds = o.p; const H = st.hands; if (o.id === 'me' || o.id === 'talk') H.me = 0; else if (o.id[0] === 'd') H.doll.push(+o.id.slice(1)); else H.pal = 0; (st.tried ||= []).push(F.id); st.ph = 'fatal';
-    // 去管这一件，比它早的那几件就照原来的路走了，在时间轴上记在前头
-    const B = before(c, F.id).filter(x => x.id !== F.id); if (B.length) { const P = st.ch[st.ch.length - 1].p, d = sceneOf(c, F), i = P.findIndex(x => x.t.endsWith(d)), T = B.map(x => { const t = { t: lostSay(c, x), k: '' }; (st.life ||= {})[x.id] = 'no'; x.hit?.(c); return t; }); if (i >= 0) P[i] = { ...P[i], t: d }; P.splice(i < 0 ? P.length : i, 0, ...T); st.say.push(...T); }
-  } };
-}
-const WAY = {
-  me: ['你丢下手边的事赶了过去。', '你一路打到了跟前。', '你抢在最后一刻冲了进去。'], doll: ['{d}跑得比你快，先一步冲了进去。', '你让{d}去，它点点头就没了影。'], pal: ['{d}接到你的消息，马上就赶了过去。', '{d}正好在附近，听你说完就动了身。'],
-  tell: ['{d}去说了一整天，回来的时候嗓子都哑了。', '{d}二话没说就出了门，天黑才回来。'],
-};
-// 没有赶上的另外说，不能前一句说冲了进去，后一句人已经不在了
-const WAY_NO = {
-  me: ['你丢下手边的事往那边赶，到的时候还是晚了一步。', '你在半路上被人拦了下来，没有能赶到跟前。', '你拼了命往那边跑，还是没有来得及。'], doll: ['{d}跑得比你快，还是晚了一步。', '{d}在半路上被拦了下来，没有能赶到跟前。'], pal: ['{d}接到你的消息就赶了过去，可是晚了一步。', '{d}在路上被别的事拖住了，没有能赶到跟前。'],
-  tell: ['{d}去说了一整天，对方没有听进去。', '{d}说得嗓子都哑了，还是没有用。'],
-};
-function fatalStep(c) {
-  const st = c.st, F = lifeFor(c, LIFE[st.whose]), w = st.way, p = st.odds, me = w === 'me', tough = me && F.lv > c.power - 1.5, d = w[0] === 'd' ? dollById(c, +w.slice(1)) : null, nm = d ? d.n : w[0] === 'p' ? WHO[w.slice(1)].n : F.n;
-  const L = [{ id: 'yes', n: F.soft || w === 'talk' ? '说动了' : '救下来了', t: 12, w: p * (tough ? 70 : 100) }, tough && { id: 'yes2', n: '救下来了，你受了伤', s: '你受了伤', t: 9, w: p * 30 }, { id: 'no', n: F.soft || w === 'talk' ? '没有说动' : '没赶上', t: 3, w: (1 - p) * (tough ? 60 : d ? 50 : 100) }, tough && { id: 'no2', n: '没赶上，你也受了伤', s: '也受了伤', t: 1, w: (1 - p) * 40 }, d && { id: 'no3', n: `没赶上，${d.n}散了架`, s: '散了架', t: 1, w: (1 - p) * 50 }].filter(o => o && o.w > 0);
-  return { key: 'fatal', title: F.go, btn: '看结果', ms: .7, ask: '', list: L, put: o => {
-    const ok = o.id[0] === 'y', W = ok ? WAY : WAY_NO, say = w === 'talk' ? [F.say[ok ? 0 : 1]] : me ? W.me : d ? W.doll : F.soft ? W.tell : W.pal;
-    note(c, say1(c, say).replace('{d}', nm) + sayOf(c, ok ? F.ok : F.no)); (st.life ||= {})[F.id] = ok ? 'ok' : 'no'; if (!ok) F.hit?.(c);
-    if (ok) { if (!F.quiet && F.flag) flag(c, F.flag); if (F.tag) st.tags.add('f:' + F.tag); if (F.also && !lifeOk(c, F.also)) { const A = LIFE[F.also]; st.life[A.id] = 'ok'; flag(c, A.flag); if (A.who) thank(c, A.who); } for (const q of [F.who, ...(F.with || [])]) if (q && WHO[q]) thank(c, q, F.quiet, F.tie); }
-    if (o.id === 'yes2' || o.id === 'no2') { st.hurt = 1; note(c, '你自己也受了重伤，得躺一阵子。', 'down'); } if (o.id === 'no3') (st.wreck ||= []).push(d.u);
-    if (nightOn(c)) { if (me || w === 'talk') return nightNext(c); st.ph = 'night'; return; }
-    st.ph = 'meddle'; if (!handsLeft(c) || !openLives(c).length) settleLives(c);
-  } };
+  return castOf(c).filter(id => id !== out && good(c, id) && !busy.has(id) && !(OWN_KIND.has(id) && !OWN_KIND.has(F.who)) && !(nightOn(c) && c.st.night.out.includes(id)) && !tiedUp(c, id) && !isKid(c, id) && (talk || !HAND[id] && canFight(c, id))).map(id => ({ id, L: Math.min(allyLv(c, id), c.power + 3) - .6 + .4 * (c.st.rel[id].lv - 1) })).sort((a, b) => b.L - a.L)[0];
 }
 // 救过命的人往后把你当自己人
 function thank(c, id, soft, tie) { if (aloof(c, id)) return; const st = c.st, r = st.rel[id]; if (soft) return bond(c, id, 'pal'); if (tie && (!r || !BOND[r.k].g)) { st.rel[id] = { k: tie, lv: 1 }; note(c, `${WHO[id].n}欠了你一份人情。`, 'rel'); return; } if (r && (tie || ['friend', 'partner', 'savior'].includes(r.k))) { r.lv = Math.min(3, r.lv + 1); note(c, `你和${WHO[id].n}的交情又深了一层。`, 'rel'); return; } st.rel[id] = { k: 'savior', lv: Math.max(2, r?.lv || 0) }; note(c, `和${WHO[id].n}成了${BOND.savior.as}。`, 'rel'); }
-// 没管到的人照原来的路走
-// 打宿傩要排队：排在你前面的人，在你上场之前就出事了，所以先问你救不救。排在你后面的，你把宿傩打倒了就不会出事
+// 打宿傩要排队：排在你前面的人在你上场之前就倒下了（outcome.js 的 beforeYou），排在你后面的，你把宿傩打倒了就不会出事
 const SUK_AT = { x2: 0, x14: 0, x1a: 1, x1: 2, x1c: 3, x1d: 4, x1e: 6, x10: 6 }, SUK_DIE = { gojo24: .5, kashimo24: 1.5, choso24: 5 };
 const NOT_NOW = { kashimo24: '宿傩倒得早，鹿紫云一没有轮上。', choso24: '宿傩先倒在了你手里，那道火没有射出来，胀相好好地站在虎杖悠仁旁边。', toge: '宿傩没有机会展开领域，狗卷棘的两只手都还在。', girls2: '宿傩已经把身体还了回去，菜菜子和美美子没有找到他。', jogo: '宿傩已经把身体还了回去，漏瑚找不到人打，自己离开了涩谷。' };
-function beforeYou(c, e) {
-  const st = c.st, at = SUK_AT[e.id]; if (!at || st.path[st.i] !== 'shinjuku' || st.seen.queued) return false; st.seen.queued = 1;
-  st.risk = atRisk(c, 1).map(F => F.id).filter(id => SUK_DIE[id] < at); st.tried = []; st.hands = { me: 1, doll: [], pal: 1 }; if (!openLives(c).length) { st.risk = st.tried = st.hands = null; return false; }
-  st.pre = e; st.ev = null; st.ph = 'meddle'; return true;
-}
 function neverCame(c, e) {
-  const st = c.st, at = SUK_AT[e.id], L = e.id === 's8' ? ['toge', 'girls2', 'jogo'] : at !== undefined && st.path[st.i] === 'shinjuku' && e.id !== 'x10' ? Object.keys(SUK_DIE).filter(id => SUK_DIE[id] > at) : [], R = atRisk(c, 1).map(F => F.id);
+  const st = c.st, at = SUK_AT[e.id], L = e.id === 's8' ? ['toge', 'girls2', 'jogo'] : at !== undefined && st.path[st.i] === 'shinjuku' && e.id !== 'x10' ? Object.keys(SUK_DIE).filter(id => SUK_DIE[id] > at) : [], R = atRisk(c).map(F => F.id);
   for (const id of L) { const F = LIFE[id]; if (st.life?.[id] || lifeOk(c, id) || F.saw?.some(x => st.seen['ev_' + x]) || F.if && !F.if(c) || F.game && st.calm) continue; (st.life ||= {})[id] = 'ok'; if (R.includes(id)) note(c, NOT_NOW[id]); }
-}
-function settleLives(c) {
-  if (c.st.pre) { const st = c.st, e = st.pre; st.life ||= {}; for (const F of riskNow(c)) { st.life[F.id] = 'no'; note(c, lostSay(c, F)); } st.pre = st.hands = st.tried = st.risk = null; return doEvent(c, e); }
-  const st = c.st, L = riskNow(c); st.life ||= {};  for (const F of atRisk(c, 1)) st.life[F.id] = 'no'; for (const F of L) { if (hears(c, F)) note(c, lostSay(c, F)); F.hit?.(c); } st.hands = st.tried = st.risk = null; turn(c);
 }
 // 走到新的节点，听到那些人的消息
 function echoes(c, id) {
@@ -4787,7 +4718,7 @@ const RETOLD = {
 const GONE_G = new Set(['h3', 'h4', 'h5', 'h6', 'g2', 'g5', 'g7', 'g9', 'y5', 'y6']), GONE_B = new Set(['s7', 't5', 'x4', 'x7']);
 // 这个节点眼下有哪些事
 // 同一件事，术师这边有人一起去，别人是自己去的
-const SIDED = { e9: { A: { go: '跟剩下的人一起打两面宿傩', d: '日月星进队和五虚将倒下了一大半，还站得起来的只剩下三个人。宿傩放下手里的碗站起来，四条手臂一张开，两边的山壁就开始往下塌石头，山里的鸟兽拼命往外逃。' }, X: { ally: [] } },
+const SIDED = { c14: { A: { win: '万倒在了湖边，御所湖结界里再也没有人敢挡你的路。' }, C: { win: '万倒在了湖边，御所湖结界里再也没有人敢挡你的路。' } }, e9: { A: { go: '跟剩下的人一起打两面宿傩', d: '日月星进队和五虚将倒下了一大半，还站得起来的只剩下三个人。宿傩放下手里的碗站起来，四条手臂一张开，两边的山壁就开始往下塌石头，山里的鸟兽拼命往外逃。' }, X: { ally: [] } },
   p9: { K: { go: '去抢海水浴场底下的地盘', d: '海水浴场底下住着一只咒灵，最近总有人溺水。你也看上了那片海，夜里顺着下水道游了过去。', win: '那片海归了你。你吃东西比它小心，那个夏天再也没有人溺水。' } } };
 // 同一件事，上学的人和上班的人碰上的样子不一样
 const teen = c => flesh(c) && ageNow(c) < 19;
@@ -4881,7 +4812,7 @@ const shotStep = c => { const p = shotRate(c) * 100; return { key: 'shot', title
   if (ok) rescued(c, 'riko'); else (st.life ||= {}).riko = 'no';
   doEvent(c, { ...e, d: '', win: '甚尔撞穿了薨星宫的大门，再也没有站起来。' + (ok ? '天内理子没有去同化，几天以后坐飞机离开了东京，夏油杰和五条悟一直送到了登机口。' : '夏油杰抱起天内理子，一步一步往上走。'), lose: '甚尔把你和夏油杰打倒在地，' + (ok ? '回头再找天内理子，她已经从另一条通道跑出去了。几天以后，她坐飞机离开了东京。' : '扛起天内理子的遗体去盘星教领钱了。') });
 } }; };
-// 主线里把人救了下来，和插手救下来的一样记着
+// 主线里把人救了下来，和单独去救下来的一样记着
 function rescued(c, ids) { const st = c.st; for (const id of ids.split(' ')) { const F = LIFE[id]; if (lifeOk(c, id) || st.life?.[id]) continue; (st.life ||= {})[id] = 'ok'; flag(c, F.flag); if (F.who) thank(c, F.who); } }
 // 接了悬赏的那一边，天内理子最后还是死在了甚尔手里
 function afterCamp(c) { const st = c.st; if (st.camp !== 'hunt' || here(c) !== NODES.plasma || st.life?.riko) return; (st.life ||= {}).riko = 'no'; note(c, LIFE.riko.no); }
@@ -4953,13 +4884,13 @@ const queueOf = c => gauged(c, c.st?.calm ? LINEUP.map(q => CALM[q.id] ? { ...q,
 </script>
 <script>
 /* plans.js */
-// 各人自己的打算。第一版的骨架不动，只往「还有谁要出事」里添人：你改了谁的命，别人原来的主意就落空了，他们换一个办法接着干
+// 各人自己的打算。第一版的骨架不动，只往会出事的人里添几个：你改了谁的命，别人原来的主意就落空了，他们换一个办法接着干
 // 一条就是一件事。plan 里 at 是可能在哪几个节点动手（挑一个），p 是这一局会不会动手（不写就是一定），if 是因为什么，why 是节点开头那句话：谁、为了什么、要干什么。剩下的跟 LIVES 一样写
 // 没有人管，他就办成了。办成以后先前救下的人会再丢一次，写在 lives.js 的 UNDO 里
 const PLANS = [
   /* ---------- 盘星教、禅院家 ---------- */
   { id: 'megu', plan: { at: ['geto'], if: c => lifeOk(c, 'toji'), why: '伏黑甚尔没有死，原本说好要卖给禅院家的儿子，他一直没有送过去。禅院家等不及了，派人提着钱找上了门。' },
-    n: '伏黑惠', who: 'toji', s: 'ABC', lv: 7, t: 8, soft: 1, stay: 1, say: ['你把伏黑惠叫到了他跟前。', '你劝了他半天，他的眼睛一直没有离开那只箱子。'], was: '被父亲卖进禅院家', go: '去伏黑甚尔家里劝他', flag: '没让伏黑甚尔卖掉儿子', now: '跟着父亲过日子', later: '伏黑甚尔还在工地上开吊车，伏黑惠每个月回去看他一次，每次都给他带一份便当。',
+    n: '伏黑惠', who: 'toji', s: 'ABC', lv: 7, t: 8, soft: 1, stay: 1, say: ['你把伏黑惠叫到了他跟前。', '你劝了他半天，他的眼睛一直没有离开那只箱子。'], was: '被父亲卖进禅院家', go: '去劝伏黑甚尔别卖儿子', flag: '没让伏黑甚尔卖掉儿子', now: '跟着父亲过日子', later: '伏黑甚尔还在工地上开吊车，伏黑惠每个月回去看他一次，每次都给他带一份便当。',
     d: '禅院家的人提着一箱现金坐在伏黑甚尔家里，要带走会十种影法术的伏黑惠。甚尔昨天刚把生活费输光。',
     ok: '伏黑甚尔把箱子从窗户扔了下去，当天夜里就带着两个孩子搬了家。', no: '伏黑甚尔收下了箱子。伏黑惠被送进禅院家的那天，五条悟赶到，把他带了出来。' },
   { id: 'riko2', plan: { at: ['yuta'], if: c => lifeOk(c, 'riko'), why: '天内理子没有死，盘星教咽不下这口气，又凑了五千万，请人去国外找她。' },
@@ -4981,21 +4912,21 @@ const PLANS = [
     d: '天内理子回冲绳过假期，一个人坐在海边。有个额头带缝合线的女人在她旁边坐了下来，手已经按住了她的肩膀。',
     ok: '天内理子当天晚上就坐上了回去的飞机，五条悟一直把她送到了家门口。', no: '天内理子再也没有接过电话。一个星期以后有人在东京看见了她，额头上多了一圈缝合线。' },
   { id: 'geto_u', plan: { at: ['finger', 'mahito'], if: c => lifeOk(c, 'getoD') && !lifeOk(c, 'geto'), why: '五条悟的报告上写着夏油杰尸骨无存，羂索不信。他查了半年，查到人就藏在高专地下。' },
-    n: '夏油杰', who: 'geto', s: 'ABC', lv: 12.5, t: 12, was: '在高专地下被羂索找到', go: '赶去高专地下', flag: '替夏油杰挡住了羂索', now: '换了一个更深的房间藏着', later: '夏油杰在高专地下住了几年，后来换了个名字出来，帮五条悟带学生。',
+    n: '夏油杰', who: 'geto', s: 'ABC', lv: 12.5, t: 12, was: '在高专地下被羂索找到', go: '赶去高专地下帮夏油杰', flag: '替夏油杰挡住了羂索', now: '换了一个更深的房间藏着', later: '夏油杰在高专地下住了几年，后来换了个名字出来，帮五条悟带学生。',
     d: '房间外面的符纸一张接一张地烧了起来，羂索推开了门。夏油杰少了一条手臂，身边一只咒灵都没有。',
     ok: '羂索听见楼上的脚步声，转身走了。夏油杰当天夜里就换了一个房间，这一次只有五条悟知道在哪里。', no: '五条悟推开门的时候，房间里已经没有人了，床单上的血还是热的。' },
 
   /* ---------- 替涩谷做准备的那几个 ---------- */
   { id: 'sendai', plan: { at: ['event'], if: c => lifeOk(c, 'junpei'), why: '吉野顺平活了下来，真人觉得没有玩够。他打听到虎杖悠仁是仙台人，坐车去了杉泽第三高校。' },
-    n: '佐佐木和井口', s: 'AC', lv: 9, t: 7, kin: ['yuji'], was: '被真人改造成怪物', go: '赶去仙台', flag: '在仙台救下了虎杖悠仁的学姐和学长', now: '还在仙台上学', later: '佐佐木和井口考上了同一所大学，又在里面办了一个灵异社。',
+    n: '佐佐木和井口', s: 'AC', lv: 9, t: 7, kin: ['yuji'], was: '被真人改造成怪物', go: '赶去仙台救佐佐木和井口', flag: '在仙台救下了虎杖悠仁的学姐和学长', now: '还在仙台上学', later: '佐佐木和井口考上了同一所大学，又在里面办了一个灵异社。',
     d: '虎杖悠仁从前的学姐佐佐木和学长井口正在灵异社里翻旧杂志。真人推开门，说他也想加入。',
     ok: '真人还没有碰到他们，就被打出了窗外。佐佐木第二天给虎杖悠仁打电话，说社里来过一个怪人。', no: '虎杖悠仁回到仙台，认出了那两个怪物身上的校服。从那天起，他每天都练到站不起来。' },
   { id: 'shrine', plan: { at: ['mahito', 'event'], p: .5, why: c => `漏瑚要${noBrain(c) ? '' : '在涩谷'}叫醒两面宿傩，让他来当咒灵的王。十根手指还没有凑齐，他正在一座山一座山地找。` },
-    n: '神社的祖孙', s: 'AC', lv: 11, t: 8, was: '和神社一起被漏瑚烧掉', go: '赶去山里的神社', flag: '抢在漏瑚前面拿到了一根手指', now: '搬到山下住了', later: '老宫司在山下重新盖了一座小神社，里面什么都没有供。', echo: { shibuya: '漏瑚少拿到一根手指，宿傩就算在涩谷醒过来，也待不了那么久。' },
+    n: '神社的祖孙', s: 'AC', lv: 11, t: 8, was: '和神社一起被漏瑚烧掉', go: '赶去山里的神社拿手指', flag: '抢在漏瑚前面拿到了一根手指', now: '搬到山下住了', later: '老宫司在山下重新盖了一座小神社，里面什么都没有供。', echo: { shibuya: '漏瑚少拿到一根手指，宿傩就算在涩谷醒过来，也待不了那么久。' },
     d: '有一根宿傩的手指供在山里的神社，守着它的只有老宫司和他的孙女。漏瑚已经走到了石阶底下，两边的树全着了火。',
     ok: '老宫司把手指交给了高专，带着孙女从后山下来了。漏瑚扑了个空，把整座神社烧成了灰。', no: '山火烧了三天三夜，祖孙两个都没有下来，手指也不见了。' },
   { id: 'tunnel', plan: { at: ['mahito', 'bridge'], p: .5, why: c => noBrain(c) ? '真人想看看一千个改造人站在一起是什么样子，人数还差得远，最近每天夜里都在地铁里抓人。' : '真人要带一千个改造人去涩谷，人数还差得远，最近每天夜里都在地铁里抓人。' },
-    n: '末班车上的人', s: 'AC', lv: 10.5, t: 7, kin: ['nanami'], was: '被真人做成改造人', go: '进隧道去救人', flag: '把末班车上的人从真人手里救了出来', now: '都平安回了家', later: '末班车的司机调去开白天的车，每次进隧道以前都要先按一声喇叭。', echo: { shibuya: '真人带来的改造人比他打算的少了一批，七海建人那边轻松了不少。' },
+    n: '末班车上的人', s: 'AC', lv: 10.5, t: 7, kin: ['nanami'], was: '被真人做成改造人', go: '进隧道救末班车上的人', flag: '把末班车上的人从真人手里救了出来', now: '都平安回了家', later: '末班车的司机调去开白天的车，每次进隧道以前都要先按一声喇叭。', echo: { shibuya: '真人带来的改造人比他打算的少了一批，七海建人那边轻松了不少。' },
     d: '末班车开进隧道以后就没有再出来，车上有六十多个人。真人坐在铁轨上，正一个一个地把他们叫下车。',
     ok: '六十多个人顺着铁轨跑了出来，最后一个是司机。真人换了一条线路，再也没有抓到过这么多人。', no: '末班车第二天停在了车库里，车厢里全是血，一个人都没有。' },
   { id: 'fisher', plan: { at: ['event', 'bridge'], p: .55, why: c => `陀艮还没有长成。漏瑚要${noBrain(c) ? '' : '在10月31日以前'}让它吃饱，给它挑了一个海边的渔村。` },
@@ -5008,7 +4939,7 @@ const PLANS = [
     ok: '虎杖悠仁扛着两个昏过去的处刑人下了山。五条悟回来以后，一脚踢开了总监部的大门。', no: '虎杖悠仁挨了三刀，是自己爬下山的，在医院里躺了半个月。' },
 
   /* ---------- 替新宿做准备的那几个 ---------- */
-  { id: 'mai2', plan: { at: ['train'], if: c => lifeOk(c, 'mai') && !lifeOk(c, 'naoya') && !c.st.seen.won_c9, why: '真希和真依活着离开了禅院家。禅院直哉咽不下这口气，带着躯俱留队去抓她们回来。' },
+  { id: 'mai2', plan: { at: ['train'], if: c => lifeOk(c, 'mai') && !lifeOk(c, 'naoya') && !lifeOk(c, 'naobito') && !c.st.seen.won_c9, why: '真希和真依活着离开了禅院家。禅院直哉咽不下这口气，带着躯俱留队去抓她们回来。' },
     n: '禅院真依', who: 'mai', s: 'AC', lv: 12, t: 11, was: '替真希挡刀，死在病房里', go: '去医院帮真希', flag: '和真希一起打退了禅院直哉', now: '在医院养伤', later: '真依在京都开了一间射击馆，真希每个月都去，枪法一直没有长进。',
     d: '真依的伤还没有好，住在郊外的医院里。禅院直哉带着人包围了整栋楼，真希提着刀守在病房门口。',
     ok: '真希把禅院直哉从三楼踢了下去，躯俱留队当场就散了。', no: '真依替真希挡了一刀，没有撑到天亮。她把剩下的咒力全给了姐姐。' },
@@ -5270,7 +5201,7 @@ function afterEv(c, id) {
 
 // 这几个节点原来没有人等着你去救
 const MORE_LIVES = [
-  { id: 'daiku', n: '盖大殿的老木匠', at: 'edo3', s: 'AC', lv: 8, t: 7, saw: ['mw3'], was: '和他盖的大殿一起被烧掉', go: '去着火的大殿里背老木匠', flag: '从着火的大殿里背出了老木匠', now: '歇了一个月，又回去上大梁', later: '十几年以后，比叡山的根本中堂也重新盖了起来，领头的就是老木匠的徒弟。',
+  { id: 'daiku', n: '盖大殿的老木匠', at: 'edo3', s: 'AC', lv: 8, t: 7, was: '和他盖的大殿一起被烧掉', go: '去着火的大殿里背老木匠', flag: '从着火的大殿里背出了老木匠', now: '歇了一个月，又回去上大梁', later: '十几年以后，比叡山的根本中堂也重新盖了起来，领头的就是老木匠的徒弟。',
     d: '天海和尚照着比叡山在上野盖了一座寺院，大殿刚上完梁，半夜里就着了火。盖大殿的老木匠六岁那年从比叡山的大火里逃下山，一家人只剩下他一个。他说上一回他跑了，这一回要守着自己盖的房子，谁去拉他都不肯出来。',
     ok: '你拆开后墙钻了进去，把老木匠从大梁底下背了出来。天亮以后他坐在地上数剩下的柱子，数完说还能接着盖。', no: '屋顶塌下来的时候，老木匠还在里面往柱子上泼水。第二年接着盖大殿的，是他的两个徒弟。' },
   { id: 'hotta', n: '一级术师堀田', at: 'y00', s: 'AC', lv: 8.5, t: 8, was: '死在术师杀手手里', go: '去救被术师杀手盯上的堀田', flag: '从术师杀手手里救下了堀田', now: '把甚尔怎么动手都讲给了你听', later: '堀田退下来以后，在高专教学生怎么防备没有咒力的对手。',
@@ -5634,7 +5565,7 @@ function eveSwap(c) {
 <script>
 /* night.js */
 /* ---------- 涩谷的一夜 ---------- */
-// 一晚上分四段。每段先说一句眼下到了哪一步，你去一个地方，还能托一个人去另一处，没有人管的就照原著走
+// 一晚上分四段。每段先说一句眼下到了哪一步，你去一个地方，办成了那里的人就没事，别处照原著走
 // T 是四个时候，NET 是哪些人在哪一段出事（照出事的先后排），LIFE 是去哪里救他们
 const EVE = {
   T: ['八点半', '九点四十', '十点五十', '十一点二十'], NET: [['hanami', 'gojo'], ['dagon', 'naobito', 'awake'], ['girls2', 'jogo', 'haruta', 'toge', 'nanami', 'nobara'], ['todo', 'mahito', 'miwa']],
@@ -5721,7 +5652,7 @@ const nightPush = (c, id) => nightOn(c) ? c.st.night.x[id] || 0 : 0;
 function nightItems(c) {
   const st = c.st, N = st.night, T = tags(c), out = [], fit = (lo, hi, at) => N.k >= lo && N.k <= hi ? { at } : null;
   const pool = [...evsOf(c).filter(e => !e.hid && !gone(c, e, T)), ...(flagged(c, 'host') ? [HOST_RISE] : []), ...NIGHT_NEW.filter(e => !e.if || e.if(c))].filter(e => !st.seen['ev_' + e.id] && !(st.hurt && e.foe && e.id !== 's14') && fits(c, { ...e, lv: e.id === 's9' ? null : e.lv && [e.lv[0] - 1.5, 99] }, T));
-  const R = atRisk(c, 1).filter(F => EVE.LIFE[F.id] && !st.tried.includes(F.id) && (!['toge', 'girls2', 'jogo', 'haruta'].includes(F.id) || sukUp(c)) && !(F.id === 'miwa' && gojoOut(c)));
+  const R = atRisk(c).filter(F => EVE.LIFE[F.id] && !st.seen['sc_' + F.id] && (!['toge', 'girls2', 'jogo', 'haruta'].includes(F.id) || sukUp(c)) && !(F.id === 'miwa' && gojoOut(c)));
   for (const e of pool) {
     if (Object.values(NIGHT_DUEL).includes(e.id) || e.id === 's8' && !sukUp(c)) continue;
     const [lo, hi, at] = nightSpec(e.id), x = fit(lo, hi, at); if (!x) continue; const { at: _, if: __, ...v } = e;
@@ -5729,7 +5660,7 @@ function nightItems(c) {
   }
   // 一段连歇着一共摆七条，要出事的人先摆
   const most = Math.max(2, 6 - R.filter(F => EVE.LIFE[F.id][0] === N.k).length); if (out.length > most) { const MUST = ['sn3', 'sn4', 's8', 's14', 'sn26', 's4'], v = x => (MUST.includes(x.id) ? 9 : 0) + hash([N.seed, N.k, x.id].join()) % 1000 / 1000; out.sort((a, b) => v(b) - v(a)); out.length = most; }
-  for (const F of R) { const [k, at] = EVE.LIFE[F.id]; if (N.k === k && waysOf(c, F).length) out.push({ at, id: 'L' + F.id, F }); }
+  for (const F of R) { const [k, at] = EVE.LIFE[F.id]; if (N.k === k && inReach(c, F) && (nightDuel(c, F) || myWay(c, F))) out.push({ at, id: 'L' + F.id, F }); }
   // 五条悟出来了，羂索正往隧道里跑
   if (N.k === EVE.T.length - 1 && st.side === 'A' && gojoOut(c) && !noBrain(c) && !st.hurt && !evWon(c, 's7')) out.push({ at: 'tn', id: 'K4', e: { ...brainEv(c, THEN.K4), s: '' } });
   return out;
@@ -5738,7 +5669,7 @@ const nightDuel = (c, F) => { const id = NIGHT_DUEL[F.id], T = tags(c), e = id &
 const nightLast = N => N.f > 1 ? `今晚打了${(CN[N.f] || String(N.f)).replace('二', '两')}场` : N.f ? '今晚打了一场' : '';
 const nightTire = N => N.drunk ? Math.min(.24, .08 * N.f) : Math.min(.4, .13 * N.f);
 function nightStart(c) {
-  const st = c.st, drunk = drunkOn(c); kidAway(c); st.tried = []; st.risk = null; st.hands = { me: 1, doll: [], pal: 1 };
+  const st = c.st, drunk = drunkOn(c); kidAway(c);
   st.night = { seed: hash([st.seed, 'night'].join()), k: 0, at: { A: 'up', B: 'b5', C: 'b1' }[st.side], f: 0, calm: 0, x: {}, why: {}, out: [], map: !drunk && st.saga?.window?.k === 3 && st.side !== 'B' ? 1 : 0, last: '', done: 0, ...(drunk ? { drunk: 1, got: [], beat: [], home: [] } : {}) };
   if (drunk) return note(c, drunkSay(c, 0));
   for (const [id, x] of [['fisher', { naobito: .8 }], ['tunnel', { nanami: .8 }], ['shrine', { awake: 1.2 }], ['bros', { awake: 1 }], ['mecha', { nanami: .5, nobara: .5, naobito: .5 }]]) if (lifeOk(c, id)) for (const k in x) st.night.x[k] = (st.night.x[k] || 0) + x[k]; note(c, eveSay(c, 0));
@@ -5750,29 +5681,25 @@ function nightStep(c) {
   if (!I.length && !st.hurt && !N.f) { nightRest(c); return storyNext(c); }
   const L = I.map(x => {
     const where = NIGHT_AT[x.at], spec = x.e && nightSpec(x.id);
-    if (x.F) { const W = waysOf(c, x.F), b = W.reduce((a, b) => b.p > a.p ? b : a); return { id: x.id, n: x.F.n, s: x.F.n.slice(0, 7), go: x.F.go, t: x.F.t, w: 4 + 8 * b.p, where, h: `${x.F.n}原本会${x.F.was}` }; }
+    if (x.F) { const E = nightDuel(c, x.F), o = E ? null : myWay(c, x.F); return lazy({ id: x.id, n: x.F.n, s: x.F.n.slice(0, 7), go: x.F.go, t: x.F.t, w: 4 + 8 * (o?.p ?? .5), where, ...(E ? { ev: E } : {}) }, () => o ? wayHint(c, x.F, o) : ''); }
     return lazy({ ...x.e, id: x.id, go: x.e.go || GO[x.id] || x.e.n, where }, () => [hint(c, !x.e.foe && N.calm ? { ...x.e, up: null } : x.e), spec[4]].filter(Boolean).join('。'));
   });
   const heal = st.hurt && (st.side === 'A' || c.kind.id === 'curse' || rctLv(c));
   L.push({ id: '~', n: '歇一会儿', s: '歇一会儿', go: heal ? '先把伤治好' : '找个地方歇一会儿', t: 3, w: st.hurt ? 14 : 2 + 2 * N.f, h: heal ? '养好伤，体力也恢复' : N.f ? `恢复体力，不然下一仗只有${Math.round((1 - nightTire(N)) * 100)}%的血` : `什么都不做，等到${next}` });
-  const late = I.filter(x => x.F).map(x => x.F.n), ask = (late.length ? `没有人管的话，${listOf(late)}在${next}以前就会出事。` : '') + (st.hurt ? '你受了伤，打不了仗。' : '') + (st.hands.pal && late.length && castOf(c).some(id => good(c, id) && !HAND[id] && !N.out.includes(id)) ? '你去一个地方，还能托一个人去别处。' : '你去哪里？');
+  const ask = (st.hurt ? '你受了伤，打不了仗。' : '') + '你去哪里？';
   return { key: 'night', head: T[k], title: T[k], btn: '接着走', ms: .7, ask: '', askPick: ask, list: L, pick: L, dense: L.length > 7 ? 1 : 0, clock: { k, at: NIGHT_AT[N.at], f: nightLast(N) }, put: o => nightGo(c, o.id) };
 }
 function nightGo(c, id) {
   const st = c.st, N = st.night; if (id === '~') return nightRest(c);
   let x = nightItems(c).find(x => x.id === id); if (!x) { st.ph = 'night'; return; }
-  if (x.F) { st.whose = x.F.id; if (!st.seen['sc_' + x.F.id]) { st.seen['sc_' + x.F.id] = 1; jot(c, sceneOf(c, x.F)); } st.ph = 'how'; return; }
+  // 去管一个人：打得起来的就打，打不起来的转一次
+  if (x.F) {
+    const F = x.F, E = nightDuel(c, F); st.seen['sc_' + F.id] = 1; N.did = N.k; N.at = x.at; note(c, sceneOf(c, F));
+    if (E) { N.last = E.id; N.duel = F.id; return doEvent(c, { ...E, d: '' }); } const o = myWay(c, F) || { id: 'me', p: .1 }; st.whose = F.id; st.way = o.id; st.odds = o.p; st.ph = 'fatal'; return;
+  }
   N.at = x.at; N.last = id;
   // 一晚上能长的本事有限，不动手的事只有头一件算
   const e = { ...x.e, ...(NIGHT_D[id] ? { d: NIGHT_D[id] } : {}) }; if (!e.foe && N.calm++) delete e.up; doEvent(c, e);
-}
-// 选好了派谁去。返回 1 就是这里已经接手了，不用再走平常那一套
-function nightWay(c, F, o) {
-  const st = c.st, N = st.night, mine = ['me', 'talk', 'fight'].includes(o.id); if (o.id === '<') { st.ph = 'night'; return 1; }
-  if (!mine) { if (o.id[0] === 'p') N.out.push(o.id.slice(1)); return 0; }
-  const at = EVE.LIFE[F.id][1];
-  N.did = N.k;
-  N.at = at; if (o.id !== 'fight') return 0; st.tried.push(F.id); N.last = o.ev.id; N.duel = F.id; doEvent(c, { ...o.ev, d: '' }); return 1;
 }
 function nightRest(c) {
   const st = c.st, N = st.night, K = c.kind.id === 'curse', A = st.side === 'A';
@@ -5794,7 +5721,7 @@ const nightNext = c => { nightPass(c, c.st.night.k + 1); if (nightOn(c)) c.st.ph
 function nightPass(c, to) {
   const st = c.st, N = st.night;
   while (N.k < to && !N.done) {
-    if (N.drunk) drunkSettle(c); else { const ids = EVE.NET[N.k], L = atRisk(c, 1).filter(F => ids.includes(F.id)); eveSettle(c, L, ids); } N.k++; st.hands.me = st.hands.pal = 1;
+    if (N.drunk) drunkSettle(c); else { const ids = EVE.NET[N.k], L = atRisk(c).filter(F => ids.includes(F.id)); eveSettle(c, L, ids); } N.k++;
     if (N.k >= EVE.T.length) return nightEnd(c); note(c, N.drunk ? drunkSay(c, N.k) : eveSay(c, N.k));
   }
 }
@@ -5804,10 +5731,10 @@ function eveSettle(c, L, ids) {
   // 手指是你陪着漏瑚喂下去的，宿傩就一定会醒
   if (ids.includes('awake') && !flagged(c, 'host')) N.suk = evWon(c, 'sn5') ? 1 : r('awake') < clamp(.1 + .22 * (N.x.awake || 0) + (gojoOut(c) ? .2 : 0), .02, .95) ? 0 : 1;
   // 照出事的先后讲，你这一段做过别的事，就先交代一句这些是同时发生的
-  let told = 0; const tell = (F, t) => { if (!hears(c, F)) return; if (!told++ && N.did === N.k) note(c, '这段时间里，别的地方也出了事。'); note(c, t); };
+  let told = 0; const tell = (F, t) => { if (!hears(c, F)) return; if (!told++ && N.did === N.k) note(c, elsewhere(c)); note(c, t); };
   for (const F of [...L].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))) {
     if (['toge', 'girls2', 'jogo', 'haruta'].includes(F.id) && !sukUp(c) || ['todo', 'miwa'].includes(F.id) && st.seen.won_sn26) { st.life[F.id] = 'ok'; continue; }
-    const ok = r(F.id) < clamp((F.id === 'gojo' ? .01 : .07) + .15 * (N.x[F.id] || 0) + .06 * leadOf(c, F), 0, .7); st.life[F.id] = ok ? 'ok' : 'no'; tell(F, NIGHT_HEAR[F.id] && F.id !== 'gojo' ? NIGHT_HEAR[F.id][ok ? 1 : 0] : sayOf(c, ok ? F.ok : F.no)); if (ok && F.id === 'gojo') st.tags.add('f:gojofree');
+    const ok = r(F.id) < clamp((F.id === 'gojo' ? .01 : .07) + .15 * (N.x[F.id] || 0) + .06 * leadOf(c, F) + (helper(c, F) ? .14 : 0), 0, .7); st.life[F.id] = ok ? 'ok' : 'no'; tell(F, NIGHT_HEAR[F.id] && F.id !== 'gojo' ? NIGHT_HEAR[F.id][ok ? 1 : 0] : sayOf(c, ok ? F.ok : F.no)); if (ok && F.id === 'gojo') st.tags.add('f:gojofree');
   }
 }
 const EVE_IDLE_K = ['你躲在大屏幕后面，看着底下的人跑来跑去。', '你缩在高架桥底下，听着地底一阵一阵地震。', '你钻进一家没有人的电影院，在最后一排趴了一会儿。', '你蹲在路灯顶上，谁也没有抬头看你。'];
@@ -5823,7 +5750,7 @@ function eveSay(c, k) {
 }
 // 天亮了，把这一晚谁活着、谁没回来说一遍，再接着往下走
 function nightEnd(c) {
-  const st = c.st, N = st.night; N.done = 1; if (N.drunk) { drunkEnd(c); st.meddled = 1; st.hands = st.tried = st.risk = null; return turn(c); } for (const F of atRisk(c, 1)) (st.life ||= {})[F.id] = 'no'; st.meddled = 1; st.hands = st.tried = st.risk = null;
+  const st = c.st, N = st.night; N.done = 1; if (N.drunk) { drunkEnd(c); st.meddled = 1; return turn(c); } for (const F of atRisk(c)) (st.life ||= {})[F.id] = 'no'; st.meddled = 1;
   const P = ['gojo', 'nanami', 'nobara', 'naobito', 'toge', 'todo'], ok = P.filter(id => lifeOk(c, id)).map(id => LIFE[id].n), dead = ['nanami'].filter(id => st.life?.[id] === 'no' && !lifeOk(c, id)).map(id => LIFE[id].n);
   if (st.side !== 'B') note(c, '天亮的时候，帐已经散了。' + (ok.length ? `${listOf(ok)}平安走出了涩谷。` : '') + (dead.length ? `${listOf(dead)}没有回来。` : ''));
   else note(c, '天亮的时候，涩谷已经空了。' + (gojoOut(c) ? '五条悟还活着，这一晚算是白忙了。' : '五条悟不在了，往后的日子会好过很多。'));
@@ -5979,23 +5906,168 @@ function drunkEnd(c) {
 const SOBER_UP = [['涩谷塌了半个区', '涩谷站前多了一个大坑'], ['涩谷塌掉的那几条街还封着', '涩谷站前那条街还封着']], soberUp = (c, t) => t && c.st?.night?.drunk ? SOBER_UP.reduce((s, [a, b]) => s.replace(a, b), t) : t;
 </script>
 <script>
-/* meanwhile.js */
-/* ---------- 你的事和别人的事中间那一句 ---------- */
-// 办完自己的事，紧接着问还有谁要出事。中间发生过什么先说一句，不然人名凭空冒出来，前后接不上
-// 节点、边、还有谁没定下来、看过哪几件就不用再说、话
-const MEANWHILE = [
-  ['geto', 'A', 'haibara', 'g1', '没过几天，七海建人和灰原雄也进了山，他们接的是一个二级任务。'],
-  ['parade', 'ABC', 'getoD', 'h4 h6', '同一天夜里，夏油杰一个人打进了高专，被乙骨忧太和里香轰掉了一条手臂。'],
-  ['finger', 'AC', 'yujiF okazaki', 'f2', c => flagged(c, 'host') ? '五条悟一出差，上面就把一年级的两个学生派去了少年院。' : c.st.side === 'C' ? '学校里有个叫虎杖悠仁的学生吞下了一根宿傩的手指，没过多久，他就和两个同学一起被派去了少年院。' : (tags(c).has('trait:vessel') ? '虎杖悠仁吞下了那根手指，进了高专。' : '') + '五条悟一出差，上面就把虎杖悠仁和两个同学派去了少年院。'],
-  ['mahito', 'ABC', 'nagi junpei', 'm2 m4 m6 mx1 mx3', '真人找到了一个叫吉野顺平的高中生，教会了他怎么用自己的术式。'],
-  ['event', 'A', 'guards', 'k2 k3 k5', '团体赛打到一半，花御从树林里闯了进来，真人趁乱摸去了忌库。'],
-  ['bridge', 'AC', 'mecha', 'r2', '十月十九日，与幸吉做完了最后一笔交易，换到了一具健康的身体。'],
-  ['bridge', 'ABC', 'bros', 'r1 r6', '坏相和血涂也找到了八十八桥，在桥底下碰上了高专的一年级。'],
-  ['shinjuku', 'AC', 'gojo24 kashimo24 choso24', 'x0 x1 x1a x1c x1d x1e x2 x14', '五条悟和宿傩从中午打到了傍晚，后面的人一个接一个顶了上去。'],
-];
-function meanwhile(c) {
-  const st = c.st;  const L = riskNow(c).map(F => F.id), at = st.path[st.i], T = MEANWHILE.filter(([n, s, who, seen]) => n === at && s.includes(st.side) && who.split(' ').some(id => L.includes(id)) && !seen.split(' ').some(id => st.seen['ev_' + id])).map(r => sayOf(c, r[4]));
-  if (T.length) note(c, T.join(''));
+/* outcome.js */
+/* ---------- 一站办得怎么样，决定谁没事 ---------- */
+// 一站只办一件事。这件事办成了，跟它有关的人就没事，后面那句话说清楚是怎么没事的。没有办成，或者你去了别处，就照原来的路走
+// 事件自己的旗子跟这个人的旗子一样的（比如八十八桥打赢了救下坏相和血涂），win 里已经说明白了，不用再写在这里
+const DECIDES = {
+  yb3: { hotta: '名单上的下一个是一级术师堀田，他因为这条规矩捡回了一条命。' },
+  p14: { kuroi: '黑井美里留在电梯口挡过甚尔，你们回去找到她的时候还有一口气。家入硝子缝了一整夜，她断了一条胳膊，命保住了。' },
+  f2: { okazaki: '困在里面的冈崎正也被你们背了出来，断了两条腿，人还清醒。他妈妈跟着救护车去了医院。' },
+  f4: { yujiF: '三天以后，五条悟亲自带着一年级的学生进了少年院，虎杖悠仁平平安安地走了出来。' },
+  mx3: { junpei: '没过多久，有人把一根宿傩的手指放进了吉野家，顺平的妈妈没有撑到天亮。他头一个来找的人是你，你陪他坐了一整天。他没有去找真人，过了一个星期，自己跑到高专去问能不能学怎么对付咒灵。' },
+  k3: { guards: '你赶到忌库的时候，真人已经拿着六根手指和三具咒胎九相图走了。两个看守倒在地上还有气，家入硝子把他们救了回来。' },
+  k5: { guards: '墙上的符纸一变红，你就往忌库跑。真人已经拿着六根手指和三具咒胎九相图走了，两个看守倒在地上还有气，家入硝子把他们救了回来。' },
+  h2: { hakari: '收拾战场的时候，有个保守派的高层嫌秤金次的术式上不了台面，当着众人的面叫他滚。你按住了秤金次的拳头，那一拳打在了墙上，他没有被停学。' },
+  h3: { getoD: '五条悟提前脱了身，赶回高专的时候，乙骨忧太和里香刚轰掉夏油杰的一条手臂，总监部的人还没有到。五条悟没有动手，他把夏油杰藏进了高专地下的房间，给总监部的报告上写的是尸骨无存。' },
+  c8: { yaga: '桌上压着一份处刑令，上面写的是夜蛾正道。你连夜把消息递了出去，他躲进了天元的结界，胖达守在入口，没有让一个人进去。' },
+  c14: { tsumiki: '你把昏过去的万背出了结界。天使的光照了一整夜，把她从伏黑津美纪的身体里赶了出去。津美纪醒过来，先问惠在哪里。' },
+  x7: { kenjaku24: '乙骨忧太没有能进得了门。羂索陪高羽史彦演完了整场漫才，从后门离开了。' },
+  e10: { uro: '挖坑的时候你们就听见了风声，藤原家要找人担下打败仗的罪，挑中了乌鹭亨子。你当天夜里送她离开了平安京，藤原家对外说她死在了山里。' },
+  e16: { yorozu: '万趁乱冲进大殿，扑到了宿傩身上，里梅的冰刃全对准了她的后背。宿傩正在兴头上，没有动手，你把她拽出了大殿。' },
+  d9: { mine: '挖到第五天，底下还活着的十一个人都被背了出来，最小的那个才九岁。' },
+  d14: { youth: '推荐信上还有一个刚满二十岁的年轻人，本来排在你后面。鹿紫云一打过了瘾，没有再去见他，他回老家练刀去了。' },
+  mw3: { daiku: '盖大殿的老木匠也没有事。起火的时候他不肯走，说要守着自己盖的房子，是你把他从大梁底下背出来的。' },
+  i10: { nine: '你跟上面的人磨了半年，他们总算答应在忌库里给九个孩子留一盏灯。看守每天都会进去，陪他们说几句话。' },
+};
+// 上面那句话里顺带说了结局的人，后面不用再说一遍
+const HUSH = { mx3: 'nagi' };
+// 先前救下的人，到了这里会自己把事情办成
+const BECAUSE = {
+  mecha: { mole: '与幸吉早就把交货的日子告诉了高专，真人刚动手，五条悟就站到了水坝上。' },
+  mai: { naobito: '禅院直毗人的伤刚养好，他听见动静赶了过来，叫人打开了坑门。' },
+  tsumiki: { hana: '来栖华没有受伤，她在御所湖边上找到了万。' },
+  gojo24: { plan: '乙骨忧太和家入硝子就等在两条街以外，马上赶了过去。' },
+  choso24: { bros: '坏相和血涂从两边冲了上来，三个人一起挡在了前面。' },
+};
+// 没有现成的事可以办，就单独摆出来让你去。要动手的写上对面是谁，and 是你怎么动的手，lv 是大概要多强；不写的转一次，看你赶不赶得上、说不说得动
+const GO_FOE = {
+  toji0: { foe: ['g1', 'g1h'], as: '坑里的咒灵', and: '你跟着跳了下去。', win: '甚尔跟你一起爬出了坑，当天夜里就离开了禅院家，嘴角缝了四针。他问清楚你叫什么，说这份人情以后一定还。' },
+  kanamori: { foe: ['curserS', 'curser1'], as: '教主的手下', and: '守着电梯的是夏油杰的手下。' },
+  riko2: { foe: ['curserS'], and: '你先一步拦在了楼道里。' },
+  war17: { foe: ['sg2'], big: 1, kill: 2, lv: 7, and: '你冲了上去，要先把围着学生的咒灵清掉。' },
+  geto_h: { foe: ['kenjaku'], big: 1, kill: 1, lv: 8, ally: ['geto'], and: '你赶到的时候，夏油杰已经被逼到了墙边。', win: '夏油杰放出虹龙，把隧道顶撞穿了一个大洞，带着你飞了出去。羂索没有追上来，站在洞底下看着你们离开。' },
+  geto_h2: { foe: ['kenjaku'], big: 1, kill: 1, lv: 8, ally: ['geto'], and: '你陪着夏油杰一起走了进去。' },
+  geto_u: { foe: ['kenjaku'], big: 1, kill: 1, lv: 8, and: '你挡在了床前面。' },
+  riko_h: { foe: ['kenjaku'], big: 1, kill: 1, lv: 8, and: '你从堤坝上跳下去，把她拉到了身后。' },
+  you_h: { foe: ['kenjaku'], big: 1, kill: 1, lv: 0, and: '' },
+  nagi: { foe: ['g1', 'g1h'], and: '你赶到的时候，头一只已经爬上了阳台。' },
+  okazaki: { foe: ['g1', 'g1h'], and: '你从后面的围墙翻了进去。' },
+  sendai: { foe: ['mahitoA'], big: 1, kill: 2, lv: 5.5, and: '你从窗户跳进去，拦在了两个学生前面。' },
+  shrine: { foe: ['jogo'], big: 1, kill: 2, lv: 7, and: '你在石阶中间拦住了它。', win: '漏瑚没有能走完那条石阶。老宫司带着孙女从后山下来，把手指交给了高专，神社还是烧成了灰。' },
+  tunnel: { foe: ['mahitoA'], big: 1, kill: 2, lv: 5.5, and: '你顺着隧道走进去，挡在了还没有下车的人前面。' },
+  fisher: { foe: ['dagon'], big: 1, kill: 2, lv: 6, and: '你让村里的人先往山上走，自己留在了码头。' },
+  north: { foe: ['warden'], big: 1, kill: 1, lv: 5.5, ally: ['yuji'], and: '你赶到的时候，虎杖悠仁的肩膀上已经挨了一刀。' },
+  mecha: { foe: ['mahitoB'], big: 1, kill: 2, lv: 7, ally: ['mecha'], and: '你顺着闸门跳了下去。' },
+  yaga: { foe: ['gaku'], big: 1, kill: 1, lv: 5, and: '你护着夜蛾正道往外冲，乐岩寺嘉伸的电吉他先响了。' },
+  mai: { foe: ['ogi'], kill: 1, lv: 5, and: '你踢开坑口的铁门跳了下去，禅院扇提着刀追了进来。' },
+  mai2: { foe: ['naoya'], big: 1, kill: 2, lv: 6, ally: ['maki'], and: '你从楼梯冲了上去，跟她站到了一起。' },
+  bath: { foe: ['uraume'], big: 1, kill: 2, lv: 6.5, and: '你拦在了她和忌库中间。' },
+  fusa: { foe: ['ekiki'], and: '你伸手把它扯了下来。' },
+};
+GO_FOE.geto_f = GO_FOE.geto_h;
+Object.assign(PACK, {
+  Ltoji0: { g1: ['g2', 'g2'], g1h: ['g2', 'g3'] }, Lkanamori: { curserS: ['thug'], curser1: ['thug', 'thug'] }, Lriko2: { curserS: ['curser1', 'thug'] }, Lwar17: { sg2: ['sg3', 'g1'] }, Lnagi: { g1: ['g2', 'g3'], g1h: ['g2', 'g2'] }, Lokazaki: { g1: ['g2'], g1h: ['g2', 'g3'] },
+  Ltunnel: { mahitoA: ['kaizoB'] }, Lnorth: { warden: ['so2'] }, Lyaga: { gaku: ['s1', 's2'] }, Lmai: { ogi: ['g1', 'g2'] }, Lmai2: { naoya: ['kukuru', 'kukuru'] },
+});
+// 这几个人要先认识，或者要先站到那一边，才轮得到你去管。写 0 的是已经有别的事管着他们
+const KNOWN_ONLY = {
+  riko: 0, kuroi: 0, gojo24: 0, kashimo24: 0, choso24: 0, kenjaku24: 0, toji: c => !!c.st.rel.toji || lifeOk(c, 'toji0'), bros: c => c.st.side === 'B' || ['choso', 'eso', 'kechizu'].some(q => c.st.rel[q]), naoya: c => c.st.side === 'B' || !!c.st.rel.naoya || c.clan?.id === 'zenin',
+  getoD: c => good(c, 'geto') || good(c, 'gojo'), body: c => good(c, 'geto') || good(c, 'gojo') || good(c, 'shoko'), yujiF: c => !!c.st.rel.yuji, geto: c => !!c.st.rel.geto,
+};
+
+/* ---------- 你去哪里 ---------- */
+// 你自己去，办得成有几分。靠嘴的看你们熟不熟，靠身手的看你有多强，先前救下的人也会让这一回更容易
+function myWay(c, F) {
+  const r = F.who && c.st.rel[F.who], near = r && BOND[r.k].g ? r.lv : 0, kin = (F.kin || []).some(x => good(c, x)), lead = .07 * leadOf(c, F);
+  if (F.soft) return { id: 'talk', p: clamp((F.easy ? .7 : .48) + .03 * (c.power - F.lv) + (near ? .1 + .1 * near : kin ? .14 : 0) + lead, .15, .93) };
+  const W = []; if (!c.st.hurt) W.push({ id: 'me', p: chance(c, F, c.power + 1, .94) }); if (F.talk) W.push({ id: 'talk', p: clamp((near ? .38 + .14 * near : kin ? .46 : .24) + lead, .1, .88) });
+  return W.sort((a, b) => b.p - a.p)[0] || null;
+}
+const KNEW = '上一世你见过这件事', wayHint = (c, F, o) => `有${Math.round(o.p * 100)}%能${o.id === 'talk' ? '说动' : '办成'}${c.known?.includes(F.id) ? '，' + KNEW : ''}`;
+function lifeEv(c, F) {
+  const W = GO_FOE[F.id], e = { id: 'L' + F.id, life: F.id, n: F.n, go: F.go, s: '', where: '', w: 8 }, d = sceneOf(c, F);
+  if (W && c.power >= (W.lv || 0) - 1.5) { const foe = F.id === 'tunnel' && c.st.path[c.st.i] === 'bridge' ? ['mahitoB'] : W.foe, lead = leadOf(c, F); return lazy({ ...e, t: F.t, d: d + (W.and || ''), foe, kill: W.kill ?? 1, win: W.win || sayOf(c, F.ok), ...(W.big ? { big: 1 } : {}), ...(W.as ? { as: W.as } : {}), ...(W.ally ? { ally: W.ally } : {}), ...(lead > 0 ? { soft: [Math.min(1.5, lead * .6), 1] } : {}) }, () => c.known?.includes(F.id) ? KNEW : ''); }
+  const o = myWay(c, F); return o && o.p >= .1 ? lazy({ ...e, t: F.t, d }, () => wayHint(c, F, o)) : null;
+}
+// 这件事办成了管得到哪几个人
+const decided = (c, e) => [...Object.keys(DECIDES[e.id] || {}), ...(HUSH[e.id] || '').split(' '), ...(e.flag ? LIVES.filter(F => F.flag === e.flag).map(F => F.id) : [])];
+const canDo = c => { const T = tags(c); return evsOf(c).filter(e => !e.hid && fits(c, { ...e, lv: e.lv && [e.lv[0] - 1.5, e.lv[1] + 1] }, T) && !gone(c, e, T)); };
+// 眼下能单独去管的人，最多摆三件。别人冲着他来的排前面，认识的其次
+function lifeOpts(c) {
+  const st = c.st; if (st.meddled || ['shibuya', 'pact'].includes(st.path[st.i])) return [];
+  const by = new Set(canDo(c).flatMap(e => decided(c, e))), L = atRisk(c).filter(F => !by.has(F.id) && !F.away?.(c) && inReach(c, F) && (!(F.id in KNOWN_ONLY) || KNOWN_ONLY[F.id] && KNOWN_ONLY[F.id](c)));
+  const v = F => (F.plan ? 4 : 0) + (F.who && good(c, F.who) ? 3 : F.who && st.rel[F.who] ? 2 : 0) + hash([st.i, F.id, c.log?.length].join()) % 100 / 100, top = [...L].sort((a, b) => v(b) - v(a));
+  const out = []; for (const F of top) { if (out.length > 2) break; const e = lifeEv(c, F); if (e) out.push([F, e]); } return L.flatMap(F => out.filter(o => o[0] === F).map(o => o[1]));
+}
+
+/* ---------- 办成了 ---------- */
+function lifeWon(c, F, t) {
+  const st = c.st; if (t) note(c, t); (st.life ||= {})[F.id] = 'ok'; if (!F.quiet && F.flag && !flagged(c, F.flag) && !st.flags.includes(F.flag)) flag(c, F.flag); if (F.tag) st.tags.add('f:' + F.tag);
+  if (F.also && !lifeOk(c, F.also)) { const A = LIFE[F.also]; st.life[A.id] = 'ok'; flag(c, A.flag); if (A.who) thank(c, A.who); }
+  for (const q of [F.who, ...(F.with || [])]) if (q && WHO[q]) thank(c, q, F.quiet, F.tie);
+}
+function decide(c, e) {
+  const st = c.st, D = DECIDES[e.id] || {}, at = st.path[st.i], open = F => F && lifeAt(c, F, at) && F.s.includes(st.side) && !st.life?.[F.id] && !lifeOk(c, F.id) && !(F.brain && noBrain(c)) && !(F.game && st.calm) && (!F.if || F.if(c));
+  if (nightOn(c)) return; if (e.life) { const F = LIFE[e.life]; if (!st.life?.[F.id]) lifeWon(c, lifeFor(c, F)); return; }
+  for (const id in D) if (open(LIFE[id])) lifeWon(c, lifeFor(c, LIFE[id]), sayOf(c, D[id])); for (const id of (HUSH[e.id] || '').split(' ')) if (id && !st.life?.[id] && !lifeOk(c, id)) (st.life ||= {})[id] = 'no';
+}
+// 赶不赶得上、说不说得动，转一次
+const WAY = { ok: ['你丢下手边的事赶了过去。', '你一路赶到了跟前。', '你抢在最后一刻冲了进去。'], no: ['你丢下手边的事往那边赶，到的时候还是晚了一步。', '你在半路上被人拦了下来，没有能赶到跟前。', '你拼了命往那边跑，还是没有来得及。'] };
+// 本来就站在旁边的，不能说成从别处赶过去
+const WAY_OWN = {
+  hana: ['你一直守在她旁边，抢先一步冲了上去。', '你就守在她旁边，可是宿傩比你快了一步。'], yorozu: ['你从席上冲了出去，抓住她的后领就往外拖。', '你刚从席上站起来，冰刃就已经落了下去。'], heads: ['你跳进场子，隔在了两个人中间。', '你跳进场子的时候，两个人已经打出了最后一下。'],
+  mother: ['你从后墙翻了进去，撬开了正殿的锁。', '你翻进寺院的时候，正殿的灯已经灭了。'], hotta: ['你一路赶到了高架桥底下。', ''],
+};
+function fatalStep(c) {
+  const st = c.st, F = lifeFor(c, LIFE[st.whose]), talk = F.soft || st.way === 'talk', p = st.odds, tough = !talk && F.lv > c.power - 1.5;
+  const L = [{ id: 'yes', n: talk ? '说动了' : '赶上了', t: 12, w: p * (tough ? 70 : 100) }, tough && { id: 'yes2', n: '赶上了，你受了伤', s: '你受了伤', t: 9, w: p * 30 }, { id: 'no', n: talk ? '没有说动' : '没有赶上', t: 3, w: (1 - p) * (tough ? 60 : 100) }, tough && { id: 'no2', n: '没有赶上，你也受了伤', s: '也受了伤', t: 1, w: (1 - p) * 40 }].filter(o => o && o.w > 0);
+  return { key: 'fatal', title: F.go, btn: '看结果', ms: .7, ask: '', list: L, put: o => {
+    const ok = o.id[0] === 'y', t = (talk && F.say ? F.say[ok ? 0 : 1] : WAY_OWN[F.id]?.[ok ? 0 : 1] ?? say1(c, WAY[ok ? 'ok' : 'no'])) + sayOf(c, ok ? F.ok : F.no); st.life ||= {};
+    if (ok) { lifeWon(c, F, t); if (!nightOn(c)) apply(c, talk ? { ctl: 1 } : { body: 1 }); } else { note(c, t); st.life[F.id] = 'no'; F.hit?.(c); }
+    if (o.id === 'yes2' || o.id === 'no2') { st.hurt = 1; note(c, '你自己也受了重伤，得躺一阵子。', 'down'); }
+    if (nightOn(c)) return nightNext(c); turn(c);
+  } };
+}
+// 守在新宿的战场边上往外抬人，能抬回来几个看这一转
+function pullStep(c) {
+  const st = c.st, R = atRisk(c), L = ['choso24', 'kashimo24', 'gojo24'].map(id => R.find(F => F.id === id)).filter(Boolean); if (!L.length) { turn(c); return storyNext(c); }
+  const P = L.map(F => clamp(({ choso24: .66, kashimo24: .48, gojo24: .34 }[F.id]) + .03 * (c.power - 7) + .07 * leadOf(c, F) + (Object.keys(BECAUSE[F.id] || {}).some(k => lifeOk(c, k)) ? .4 : 0), .1, .95)), W = []; let q = 1; P.forEach((p, i) => { W.push(q * (1 - p)); q *= p; }); W.push(q);
+  return { key: 'pull', title: '抬回来了几个人', btn: '冲进去抬人', ms: .8, ask: '', list: W.map((w, i) => ({ id: 'n' + i, n: i ? i > 1 && i === L.length ? `${i > 2 ? '三' : '两'}个人都抬回来了` : `抬回来${i > 1 ? '两' : '一'}个人` : '一个都没有赶上', s: i ? '抬回来' + '一两三'[i - 1] + '个' : '都没赶上', t: [3, 8, 11, 13][i], w: 100 * w })), put: o => {
+    const n = +o.id.slice(1); st.life ||= {}; for (const F of byTurn(c, L)) if (L.indexOf(F) < n) lifeWon(c, F, sceneOf(c, F) + sayOf(c, F.ok)); else { note(c, lostSay(c, F)); st.life[F.id] = 'no'; } turn(c);
+  } };
+}
+
+/* ---------- 你没有去管的 ---------- */
+// 这几件不办也没有出什么事，只是照旧，就不用再提。里梅的事要等宿傩倒下才说得到，写在 paths.js 的 lastWord 里
+const AS_USUAL = new Set(['maki2', 'mole', 'plan', 'panda86', 'nine', 'yuka', 'uraume24']);
+// 讲别处的事以前先交代一句，几种说法轮着来
+const ELSEWHERE = ['这段时间里，别的地方也出了事。', '你在这边忙着的时候，别的地方也出了事。', '别处的消息也陆续传了过来。'], ELSE_AT = { heian3: '宴席散场以前，大殿里还出了一件事。', edo1: '比武场上的结果也出来了。', shinjuku: '战场上的消息陆续传了过来。' }, elsewhere = c => ELSE_AT[c.st.path[c.st.i]] || ELSEWHERE[(c.st.i + (c.st.night?.k || 0)) % ELSEWHERE.length];
+const PAL_SAY = ['{d}跟你交情好，听到消息就替你赶了过去。', '{d}离得近，你一个电话打过去，他马上就动了身。'], PAL_OLD = ['{d}跟你交情好，听到消息就替你赶了过去。'], DOLL_SAY = ['你派出去的{d}先一步赶到了。'];
+// 熟人和咒骸会替你跑一趟，本事够得着才算数，一站只跑一件。只有挡住人、把人背出来这一类事他们办得了。五条悟哪里都忙，不算在里面
+const RUNS = new Set('haibara okazaki nagi guards mecha yaga mai mai2 bath riko2 sendai shrine tunnel fisher north mine fusa'.split(' '));
+function runner(c, L) {
+  let best = null; const K = L.filter(F => RUNS.has(F.id) && inReach(c, F));
+  for (const F of K) { const q = helper(c, F, 0, 'gojo'), p = q ? chance(c, F, q.L, .85) : 0; if (p >= .6 && (!best || p > best.p)) best = { F, p, nm: WHO[q.id].n, say: here(c).old ? PAL_OLD : PAL_SAY }; for (const d of dollsOut(c)) { const p = chance(c, F, dollLv(c, d) - .4, .8); if (p >= .6 && (!best || p > best.p)) best = { F, p, nm: d.n, say: DOLL_SAY }; } }
+  return best;
+}
+function othersGo(c, L, tell) {
+  const st = c.st, due = F => Object.keys(BECAUSE[F.id] || {}).find(k => lifeOk(c, k)), run = runner(c, L.filter(F => !due(F))); st.life ||= {};
+  for (const F of L) {
+    if (st.life[F.id] || F.if && !F.if(c)) continue; const k = due(F), why = k ? BECAUSE[F.id][k] : run?.F.id === F.id ? say1(c, run.say).replace('{d}', run.nm) : '';
+    if (why) { netLife(c, F.id, 'ok'); if (hears(c, F)) tell(sceneOf(c, F) + why + sayOf(c, F.ok)); } else { st.life[F.id] = 'no'; if (hears(c, F) && !AS_USUAL.has(F.id)) tell(lostSay(c, F)); F.hit?.(c); }
+  }
+}
+function settleRest(c) {
+  const st = c.st, R = atRisk(c); let told = 0; st.life ||= {};
+  // 自己去过、没有办成的那一件先说完
+  for (const F of R) if (st.seen['sc_' + F.id]) { st.life[F.id] = 'no'; note(c, lostSay(c, F)); F.hit?.(c); }
+  othersGo(c, R, t => { if (!told++) note(c, elsewhere(c)); note(c, t); });
+}
+// 打宿傩要排队：排在你前面的人，在你上场之前就倒下了
+function beforeYou(c, e) {
+  const st = c.st, at = SUK_AT[e.id]; if (!at || st.path[st.i] !== 'shinjuku' || st.seen.queued) return; st.seen.queued = 1;
+  othersGo(c, atRisk(c).filter(F => SUK_DIE[F.id] < at), t => note(c, t));
 }
 </script>
 <script>
@@ -8194,7 +8266,7 @@ const SUK_WON = ['亲手终结了两面宿傩', '代替五条悟战胜了全盛�
   if (st.flags.some(f => SUK_WON.includes(f)) || ['x10', 'x11', 'x12', 'x13'].some(id => evWon(c, id))) return;
   const host = flagged(c, 'host'), nail = `天黑以前，钉崎野蔷薇${st.life?.nobara === 'no' ? '在医院里醒了过来，' : ''}把钉子敲进了最后一根手指。宿傩僵住的那一下，${host ? '乙骨忧太和禅院真希一起' : '虎杖悠仁一拳'}把他从伏黑惠的身体里打了出来。`;
   const away = st.side === 'C' || evWon(c, 'x8');
-  note(c, (away ? '新宿那边的事，是你后来才听说的。' : '') + nail + (st.side === 'B' ? '宿傩散成了一地的灰，高专的人赢了这一仗。' + (away ? '' : '你趁他们忙着救人，离开了新宿。') : (host ? '宿傩散成了一地的灰。' : '他问宿傩要不要再回到自己身体里，宿傩没有答应，散成了一地的灰。') + (evWon(c, 'x3') ? '里梅听见那边没了声音，坐在雪里再也没有动。' : '') + '伏黑惠睁开了眼睛，这一仗打完了。'));
+  note(c, (away ? '新宿那边的事，是你后来才听说的。' : '') + nail + (st.side === 'B' ? '宿傩散成了一地的灰，高专的人赢了这一仗。' + (st.life?.uraume24 === 'no' ? '里梅守在他倒下的地方不肯离开，等高专的人走到跟前，地上只剩下一层没有化的冰。' : '') + (away || st.seen.ev_Luraume24 ? '' : '你趁他们忙着救人，离开了新宿。') : (host ? '宿傩散成了一地的灰。' : '他问宿傩要不要再回到自己身体里，宿傩没有答应，散成了一地的灰。') + (evWon(c, 'x3') ? '里梅听见那边没了声音，坐在雪里再也没有动。' : '') + '伏黑惠睁开了眼睛，这一仗打完了。'));
 }
 // 大事都办完了：寿数还没用完就接着过日子，用完了才说后来怎么样
 function toEnd(c) {
@@ -9262,7 +9334,7 @@ function enter(c) {
   // 签约那回见过他的人，叫得出他的名字。本事不够的人还上不了那份名单
   if (id === 'edo3') { if (st.rel.kenjaku || st.path.slice(0, st.i).includes('pact') || st.seen.ken_eye) t = t.replace('有个额头带缝合线的人到处', '羂索到处'); if (c.power < 6.5) t = t.replace('今年这份名单上有你', '那份名单已经换了好几张'); }
   if (id === 'yuta' && flagged(c, 'geto') && st.side === 'A') t += '夏油杰也来看他，隔着窗户和五条悟争论里香到底算不算特级。';
-  if (st.i) jarPass(c, id); note(c, t);  if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); clanEye(c, id); echoes(c, id); afterEv(c, id); kenSays(c, id); planEnter(c, id); nightEcho(c, id); photoed(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
+  if (st.i) jarPass(c, id); note(c, t);  if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); clanEye(c, id); echoes(c, id); afterEv(c, id); kenSays(c, id); planEnter(c, id); nightEcho(c, id); photoed(c, id); st.twice = st.meddled = 0;
   st.fresh = 1; st.month = 0; st.fight = null; st.ev = null; const first = !st.i || st.land; st.land = 0; st.days = !first || n.pact ? 0 : PRE[id] ?? 2; st.next = id === 'train' ? 'month' : 'who';
   // 中间那三个年代只挑往哪边去，不再另外安排日子
   if (!first && QUICK.has(id) || id === 'shibuya') st.next = 'ev';
@@ -9461,7 +9533,7 @@ function eventList(c) {
   const n = here(c), T = tags(c);
   const l = evsOf(c).filter(e => !e.own && fits(c, e, T) && !gone(c, e, T)).map(e => ({ ...e, s: '', w: e.w * (e.flag ? 1.7 : 1) }));
   if (n === NODES.shibuya && flagged(c, 'host')) l.push({ ...HOST_RISE });
-  l.push(common(c));
+  l.push(...lifeOpts(c), common(c));
   return l;
 }
 // 提示等到真要显示的时候才写
@@ -9476,21 +9548,20 @@ function rival(c, e) {
 // 打宿傩的时候自己排第几个上，越往后他身上的伤越多
 const orderList = c => queueOf(c).map((q, i) => { const e = { ...here(c).ev.find(e => e.id === 'x1'), ...q.e, id: q.id, w: q.out ? 0 : Math.exp(-(((q.lv - c.power) / 2.2) ** 2)) + .02, ...(q.out ? { off: 1 } : {}) }; return lazy({ ...e, at: i, go: q.n, n: q.n, s: q.s, t: q.t }, () => ''); });
 function hint(c, e) {
-  if (e.line) return '自己排第几个上';
+  if (e.line) return '自己排第几个上'; if (e.life) return e.h;
   const side = e.turn ? `，转投${e.turn === 'A' ? '术师' : '诅咒师'}` : ''; if (rival(c, e)) return side.slice(1);
   const up = Object.keys(e.up || {}).map(nameOf);
   return '不用动手' + ({ awaken: '，觉醒成术师', zero: '，咒力归零，体质和体术大涨', twin: '，天赋和四项属性一起涨' }[e.fx] || '') + (e.give ? '，学会' + SKILLS.find(s => s.id === e.give).n : '') + (up.length ? `，${up.join('、')}会涨` : '') + (e.end ? '，故事到此为止' : '') + side;
 }
-// 关键节点给你挑的几件事：能改变历史的排前面，实力差一点也让你去，再留一条不用拼命的路
+// 关键节点给你挑的几件事：能改变历史的排前面，实力差一点也让你去，再留一条不用拼命的路。没有现成的事管得到、又轮得到你去管的人，单独摆在后面
 function pickList(c) {
-  const id = c.st.path[c.st.i], q = PICK[id]; if (!q) return null;
-  const T = tags(c), all = evsOf(c).filter(e => !e.hid && fits(c, { ...e, lv: e.lv && [e.lv[0] - 1.5, e.lv[1] + 1] }, T) && !gone(c, e, T));
-  if (id === 'shibuya' && flagged(c, 'host')) all.push(HOST_RISE);
-  const rank = e => (e.line ? 9 : 0) + (e.tag ? 5 : 0) + (e.flag ? 4 : 0) + (e.own ? 4 : 0) + (e.big ? 1 : 0) + e.w * .05, sorted = [...all].sort((a, b) => rank(b) - rank(a));
-  const L = sorted.slice(0, 4), calm = sorted.find(e => !e.foe && !e.own); if (calm && !L.includes(calm)) L.push(calm); else if (sorted[4]) L.push(sorted[4]);
+  const id = c.st.path[c.st.i]; if (!PICK[id]) return null; const own = lifeOpts(c);
+  const all = canDo(c).filter(e => !(e.id === 'g7' && own.some(o => o.life === 'girls'))); if (id === 'shibuya' && flagged(c, 'host')) all.push(HOST_RISE);
+  const rank = e => (e.line ? 9 : 0) + (e.tag ? 5 : 0) + (e.flag || DECIDES[e.id] ? 4 : 0) + (e.own ? 4 : 0) + (e.big ? 1 : 0) + e.w * .05, sorted = [...all].sort((a, b) => rank(b) - rank(a)), top = clamp(5 - own.length, 2, 4);
+  const L = sorted.slice(0, top), calm = sorted.find(e => !e.foe && !e.own); if (calm && !L.includes(calm)) L.push(calm); else if (sorted[top]) L.push(sorted[top]);
   // 写好的不够四件，再添一件平常的任务。打大仗的那一天没有人还去接平常的任务
-  const plain = L.length < (['parade', 'shibuya', 'shinjuku', 'modulo3'].includes(id) ? 2 : 4) ? [common(c)] : [];
-  return L.length + plain.length > 1 ? [...all.filter(e => L.includes(e)), ...plain].map(e => lazy({ ...e, s: '', go: e.go || GO[e.id] || COMMON_GO[e.id] || e.n, where: '' }, () => hint(c, e))) : null;
+  const plain = L.length + own.length < (['parade', 'shibuya', 'shinjuku', 'modulo3'].includes(id) ? 2 : 4) ? [common(c)] : [];
+  return L.length + own.length + plain.length > 1 ? [...[...all.filter(e => L.includes(e)), ...plain].map(e => lazy({ ...e, s: '', go: e.go || GO[e.id] || COMMON_GO[e.id] || e.n, where: '' }, () => hint(c, e))), ...own] : null;
 }
 const ASK = c => { const id = c.st.path[c.st.i], q = PICK[id]; if (here(c) === NODES.geto && flagged(c, 'geto')) return '这个夏天你想做什么？'; return typeof q === 'string' ? q : q[c.st.side]; };
 function foeOf(c, id) {
@@ -9580,11 +9651,11 @@ function special(c, fx) {
   if (fx === 'twin') { const T = c.stats.gift; c.stats.gift = Math.min(12, T + 2); if (c.stats.gift > T) note(c, `天赋从${GIFT[T]}升到了${GIFT[c.stats.gift]}。`, 'up'); apply(c, { body: 1, fight: 1, out: 1, cap: 1 }); }
 }
 function doEvent(c, e) {
-  const st = c.st; if (beforeYou(c, e)) return; if (e.rite) { if (!st.spot) { st.ph = 'spot'; return; } st.spot = ''; } if (st.invite && !e.job && e.foe && st.inviteAt === st.i && !tiedUp(c, st.invite) && !e.foe.some(x => FOE[x].who === st.invite)) { e = { ...e, ally: [st.invite, ...(e.ally || []).filter(x => x !== st.invite)] }; st.invite = ''; }
+  const st = c.st; beforeYou(c, e); if (e.rite) { if (!st.spot) { st.ph = 'spot'; return; } st.spot = ''; } if (st.invite && !e.job && e.foe && st.inviteAt === st.i && !tiedUp(c, st.invite) && !e.foe.some(x => FOE[x].who === st.invite)) { e = { ...e, ally: [st.invite, ...(e.ally || []).filter(x => x !== st.invite)] }; st.invite = ''; }
   st.ev = e; st.seen[e.id] = st.seen['ev_' + e.id] = 1; let d = soberUp(c, e.d);
   if (flagged(c, 'host')) { if (e.id === 'c9') d = '总监部恢复了你的死刑，禅院直哉抢着来领这份功劳，在废弃的楼群里截住了你们。'; if (e.id === 'k2') d = d.replace('狗卷棘的喉咙已经喊出了血', '宿傩在你体内笑出了声'); }
   if (e.id === 't2' && flagged(c, 'gojofree')) d = d.replace('五条悟从狱门疆里出来之后，先去了一趟总监部', '涩谷的事一结束，五条悟就去了一趟总监部');
-  note(c, d); if (e.eyes && !sees(c)) st.seen.eyes = 2;
+  if (e.life === 'uraume24') lastWord(c); note(c, d); if (e.eyes && !sees(c)) st.seen.eyes = 2; if (e.life) { st.seen['sc_' + e.life] = 1; if (!e.foe) { const o = myWay(c, LIFE[e.life]) || { id: 'me', p: .1 }; st.whose = e.life; st.way = o.id; st.odds = o.p; st.ph = 'fatal'; return; } }
   if (e.fx) special(c, e.fx);
   const foes = new Set((e.foe || []).map(f => FOE[f].who)), split = [{}, {}];
   for (const id in e.rel || {}) split[foes.has(id) ? 1 : 0][id] = e.rel[id];
@@ -9594,7 +9665,7 @@ function doEvent(c, e) {
   if (e.end) return finale(c, '天元', '你走进了薨星宫，和天元融为一体。从那天起全日本的结界都由你撑着，哪里冒出咒灵你都知道，还会提前给附近的学生报信。', 9);
   if (e.flag && !e.foe) flag(c, e.flag);
   if (e.foe && spared(c, e)) { if (owed(c, e)) { note(c, e.owedText); st.seen.tojiOut = 1; if (e.flag) flag(c, e.flag); if (e.saves) rescued(c, e.saves); } else note(c, e.safeText); e.foe = null; }
-  if (!e.foe) st.seen['won_' + e.id] = 1;
+  if (!e.foe) { st.seen['won_' + e.id] = 1; decide(c, e); if (e.id === 'x5') { st.ph = 'pull'; return; } }
   // 只有一个对手就不用选了
   if (e.foe) { const L = foeList(c, e); if (L.length < 2) startFight(c, L[0].id); else st.ph = 'foe'; } else turn(c);
 }
@@ -9610,8 +9681,7 @@ function turn(c) {
   if (st.ev?.then && st.won) { st.then = st.ev.then; st.ev = null; st.fight = null; st.ph = 'more'; return; }
   st.fight = null; if (st.ph === 'over') return; if (nightOn(c)) return nightTurn(c); afterCamp(c);
   if (!st.meddled) {
-    st.meddled = 1; kidAway(c);  st.risk = atRisk(c).map(F => F.id); st.tried = []; st.hands = { me: 1, doll: [], pal: 1 }; if (openLives(c).length) { meanwhile(c); st.ev = null; st.ph = 'meddle'; return; }
-    st.life ||= {}; for (const F of atRisk(c, 1)) { if (F.who && st.rel[F.who]) note(c, lostSay(c, F)); st.life[F.id] = 'no'; } st.risk = st.tried = st.hands = null;
+    st.meddled = 1; kidAway(c); settleRest(c);
   }
   if (morgueDue(c)) { st.seen.k1 = 1; st.then = 'K1'; st.ev = null; st.ph = 'more'; return; }
   if (st.rest && !st.path[st.i + 1]) { st.ev = null; st.ph = 'rest'; return; }
@@ -9634,7 +9704,7 @@ function won(c) {
   if (f.wild?.hp > 0) note(c, '魔虚罗打完了人，自己沉回了你的影子里。');
   if (e.any && f.kill !== 0 && FOE[f.id].who) note(c, `有人赶来把${FOE[f.id].n}背走了，你没有再追。`);
   if (e.rite) { c.shiki = [...tamedOf(c), e.rite]; if (e.flag) flag(c, e.flag); if (SHIKI.some(q => q.fuse && q.fuse.includes(e.rite) && q.fuse.every(x => c.shiki.includes(x)))) note(c, '鵺、大蛇、圆鹿和虎葬都到齐了。会了扩张术式，把这四种嵌合起来就是颚吐。', 'up'); turn(c); st.fight = f; return; }
-  if (e.flag) flag(c, e.flag); if (e.saves) rescued(c, e.saves); neverCame(c, e); meet(c, st.later); if (e.winup) apply(c, e.winup); if (e.up) apply(c, e.up);
+  if (e.flag) flag(c, e.flag); if (e.saves) rescued(c, e.saves); decide(c, e); neverCame(c, e); meet(c, st.later); if (e.winup) apply(c, e.winup); if (e.up) apply(c, e.up);
   // 赢来的特级咒具。咒灵拿不了刀，把剑吞下去长咒强
   if (e.trove) { if (isK(c)) apply(c, { out: 1 }); else rollGear(c, 5, ...e.trove); }
   for (const u of f.foes) { const w = FOE[u.id].who; if (w && st.rel[w]?.k === 'nemesis') st.rel[w].k = 'rival'; }
@@ -9906,8 +9976,9 @@ function storyNext(c) {
     case 'spot': return spotStep(c);
     case 'eyes': return eyesStep(c);
     case 'ten': return tenStep(c);
-    case 'meddle': return meddleStep(c);
-    case 'how': return howStep(c);
+    // 先前的存档停在那张单子上的，照现在的办法接着走
+    case 'meddle': case 'how': { const e = st.pre; st.pre = st.hands = st.tried = st.risk = null; if (nightOn(c)) { st.ph = 'night'; return storyNext(c); } if (e) { st.seen.queued = 0; doEvent(c, e); return storyNext(c); } settleRest(c); turn(c); return storyNext(c); }
+    case 'pull': return pullStep(c);
     case 'fatal': return fatalStep(c);
     case 'visit': { const L = visitList(c); return { key: 'visit', head: '去找谁', title: '去找谁', btn: '去找谁', ms: .6, ask: '', askPick: '这一天你想去找谁？', list: L, pick: L, put: o => { st.visit = 1; if (o.id === '+') { st.ph = 'who'; return; } st.who = o.id; note(c, say1(c, c.kind.id === 'curse' ? SEEK_K : ['dislike', 'nemesis', 'hunt'].includes(st.rel[o.id]?.k) ? SEEK_BAD : SEEK).replace(/\{n\}/g, WHO[o.id].n)); st.ph = 'bond'; } }; }
     // 感悟心得，走战后提升那一套，机会小一些
@@ -10026,7 +10097,7 @@ const OLDNAME = new RegExp(Object.keys(RENAMED).join('|') + '|(?:化身)?玉藻�
 function offOld(c) {
   delete c.web; delete c.road; const st = c.st; if (!st) return; const R = st.rd; delete st.web; delete st.w; delete st.lostW; delete st.rd; if (/^(lm|road)/.test(st.ph)) st.ph = 'turn'; if (!R) return;
   const y = R.day ? 1970 + R.day / 365.2425 : 0, own = pathOf(c.era.id), L = y > 1989 && !own.some(id => WHEN[id] > y - .02) ? [...MODERN] : own, k = y ? L.findIndex(id => WHEN[id] >= y - .02) : 0;
-  Object.assign(st, { path: L, i: st.end || k < 0 ? L.length - 1 : k - 1, ph: 'turn', fight: null, ev: null, days: 0, next: 'turn', meddled: 0, hurt: 0, risk: null, tried: null, hands: null, night: null }); st.life ||= {}; st.seen ||= {};
+  Object.assign(st, { path: L, i: st.end || k < 0 ? L.length - 1 : k - 1, ph: 'turn', fight: null, ev: null, days: 0, next: 'turn', meddled: 0, hurt: 0, night: null }); st.life ||= {}; st.seen ||= {};
   if (!st.end && st.ch?.length) st.ch[st.ch.length - 1].p.push({ t: '一天一天过的那一版剧情去掉了，这一局从离这一天最近的那一站接着往下走。', k: '' });
 }
 function revive(j) {
@@ -23785,7 +23856,7 @@ function folkPage() {
   const li = r => { const id = r.id, g = r.b.g, H = HEART[id], done = st.seen['heart_' + id], help = r.b.p > 0 && (HAND[id] ? '打起来会来搭把手' : `打起来能上场，评级${TIER[clamp(gradeOf(palLv(c, id)), 1, MAX)]}`), more = r.k === 'pupil' ? r.lv > 2 ? '已经出师了' : '多教几回，交情会更深' : done ? '该教的已经教过你了' : H && g ? r.lv < 2 ? '再处深一层会教你东西' : '下次见面会教你东西' : ''; return `<li><b>${esc(WHO[id].n)}${tail(id)}</b><em style="color:${r.b.c}">${r.b.n}${g ? `<i>${pip(r.lv)}</i>` : ''}</em>${help || more ? `<p>${[help, more].filter(Boolean).join('，')}。</p>` : ''}</li>`; };
   const F = lastOf(c).filter(o => o.ok).map(o => o.F), N = lastOf(c).filter(o => !o.ok && st.seen['sc_' + o.F.id]).map(o => o.F), fate = (F, ok) => `<li><b>${F.n}</b><p>${ok ? `<s>${F.was}</s>${F.now}` : F.was}</p></li>`;
   $('folk-b').innerHTML = (R.length ? `<h2>交情</h2><ul class="gears">${R.map(li).join('')}</ul>` : '') + (F.length ? `<h2>被你改了命的人</h2><ul class="gears fates">${F.map(x => fate(x, 1)).join('')}</ul>` : '') + (N.length ? `<h2>没能改变的</h2><ul class="gears fates">${N.map(x => fate(x)).join('')}</ul>` : '')
-    + '<h2>怎么插手</h2><p>每个时间节点的大事办完以后，会看到身边还有谁要出事。你自己能去一次，带出门的咒骸每具能去一次，还能托一个朋友跑一趟。你越强、交情越深，越容易成。先前救下来的人，后面的事也会跟着变。</p><h2>怀玉篇和羂索</h2><p>2006年先选阵营。选了保卫天内理子，转盘决定你跟着五条悟，还是跟着夏油杰和理子。跟着五条悟，打赢甚尔她就没事。跟着夏油杰，先看你来不来得及反应那一枪，她死没死都要接着打甚尔。</p><p>2007年转盘决定夏油杰会不会黑化。天内理子活着最要紧，甚尔打没打赢排第二，你和夏油杰的交情也算一点。</p><p>夏油杰不叛逃，羂索就等不到他要的身体。实力到了弱特，平时也可以自己去找羂索，打赢了就除掉了他。涩谷之前没有了羂索，五条悟不会被封印，死灭回游也不会发生。</p>';
+    + '<h2>谁的命会变</h2><p>每一站你只办一件事。办成了，跟这件事有关的人就没事。没有办成，或者你去了别处，他们就照原作的路走。比如百鬼夜行那天你打退了米格尔，五条悟就能提前赶回高专，夏油杰也就活了下来。</p><p>先前救下来的人，后面会自己去救别人。本事够大的朋友和你派出去的咒骸，偶尔也会替你跑一趟。</p><h2>怀玉篇和羂索</h2><p>2006年先选阵营。选了保卫天内理子，转盘决定你跟着五条悟，还是跟着夏油杰和理子。跟着五条悟，打赢甚尔她就没事。跟着夏油杰，先看你来不来得及反应那一枪，她死没死都要接着打甚尔。</p><p>2007年转盘决定夏油杰会不会黑化。天内理子活着最要紧，甚尔打没打赢排第二，你和夏油杰的交情也算一点。</p><p>夏油杰不叛逃，羂索就等不到他要的身体。实力到了弱特，平时也可以自己去找羂索，打赢了就除掉了他。涩谷之前没有了羂索，五条悟不会被封印，死灭回游也不会发生。</p>';
   $('folk').showModal(); $('folk').scrollTop = 0;
 }
 // 同一个人出过好几回事，只看最后那一回
@@ -24583,16 +24654,23 @@ hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 /* ---------- 开始界面和公告 ---------- */
 // 最新的写在最前面，版本号和日期跟着第一条走。写给玩家看，一条说一件事，点三下大眼睛那个不写
 const PATCH_NOTES = [
+  { v: '2.4', d: '2027.01.02', l: [
+    '办完一站的事，不会再弹出一张单子问你要不要去救谁了。一站只办一件事，办成了，跟这件事有关的人就没事，没有办成就照原作的路走🧐',
+    '比如百鬼夜行那天你打退了米格尔，五条悟就能提前赶回高专，夏油杰也就活了下来',
+    '从前要单独点开去救的人，现在跟别的事一起摆在那一站的选项里，大半都要真的打一场，打赢了人就没事',
+    '先前救下来的人会自己去帮后面的人。劝动了五条悟带上乙骨忧太，他在新宿倒下的时候就有人接得住',
+    '跟你交情好、本事又够的朋友，还有你派出去的咒骸，偶尔会替你跑一趟',
+    '涩谷那一晚和新宿决战也照这个办法改了。守在新宿场边抬伤员的话，转一次盘看能抬回来几个人'
+  ] },
   { v: '2.3.1', d: '2027.01.02', l: [
     '平常的小任务和分三回的支线也都对上了，河神娶亲打的就是河神，琴盖里伸出来的那双手也不会变成别的东西🧐',
     '没有名字的特级咒灵、特级诅咒师和特别一级术师各多了几档，你越强，碰见的对手也越强',
     '咒骸有了自己的结局，放下刀投到宿傩门下的人也有了',
-    '已经在场的人和正好脱不开身的人，不能再托他去救人。大仗那天也不会有人来找你闲坐',
+    '大仗那天不会再有人来找你闲坐',
     '死了的人不会再来找你练拳，也不会在结局里拎着甜点来喝下午茶了'
   ] },
   { v: '2.3', d: '2027.01.02', l: [
     '以前分了好几批写的剧情现在只剩一套，旧的全删了，从奈良一直到2086年每一站都重新读了一遍，前后对不上的地方都改掉了🧐',
-    '同一站里好几个人要出事的时候，按谁先谁后排好。先去救后面的那一个，前面的就来不及了，选项上会写明白',
     '你碰见的对手都跟那件事对得上，说的是罗生门的鬼，打的就是罗生门的鬼',
     '毫不知情的普通人一开始看不见咒灵，头一回被逼到跟前才看得见，看得见以后才能练咒力和觉醒术式',
     '咒灵只会去管同类和跟它有交情的人，也吃不掉后面还要出场的人，只咬得上一口',

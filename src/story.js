@@ -326,7 +326,7 @@ function enter(c) {
   // 签约那回见过他的人，叫得出他的名字。本事不够的人还上不了那份名单
   if (id === 'edo3') { if (st.rel.kenjaku || st.path.slice(0, st.i).includes('pact') || st.seen.ken_eye) t = t.replace('有个额头带缝合线的人到处', '羂索到处'); if (c.power < 6.5) t = t.replace('今年这份名单上有你', '那份名单已经换了好几张'); }
   if (id === 'yuta' && flagged(c, 'geto') && st.side === 'A') t += '夏油杰也来看他，隔着窗户和五条悟争论里香到底算不算特级。';
-  if (st.i) jarPass(c, id); note(c, t);  if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); clanEye(c, id); echoes(c, id); afterEv(c, id); kenSays(c, id); planEnter(c, id); nightEcho(c, id); photoed(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
+  if (st.i) jarPass(c, id); note(c, t);  if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); clanEye(c, id); echoes(c, id); afterEv(c, id); kenSays(c, id); planEnter(c, id); nightEcho(c, id); photoed(c, id); st.twice = st.meddled = 0;
   st.fresh = 1; st.month = 0; st.fight = null; st.ev = null; const first = !st.i || st.land; st.land = 0; st.days = !first || n.pact ? 0 : PRE[id] ?? 2; st.next = id === 'train' ? 'month' : 'who';
   // 中间那三个年代只挑往哪边去，不再另外安排日子
   if (!first && QUICK.has(id) || id === 'shibuya') st.next = 'ev';
@@ -525,7 +525,7 @@ function eventList(c) {
   const n = here(c), T = tags(c);
   const l = evsOf(c).filter(e => !e.own && fits(c, e, T) && !gone(c, e, T)).map(e => ({ ...e, s: '', w: e.w * (e.flag ? 1.7 : 1) }));
   if (n === NODES.shibuya && flagged(c, 'host')) l.push({ ...HOST_RISE });
-  l.push(common(c));
+  l.push(...lifeOpts(c), common(c));
   return l;
 }
 // 提示等到真要显示的时候才写
@@ -540,21 +540,20 @@ function rival(c, e) {
 // 打宿傩的时候自己排第几个上，越往后他身上的伤越多
 const orderList = c => queueOf(c).map((q, i) => { const e = { ...here(c).ev.find(e => e.id === 'x1'), ...q.e, id: q.id, w: q.out ? 0 : Math.exp(-(((q.lv - c.power) / 2.2) ** 2)) + .02, ...(q.out ? { off: 1 } : {}) }; return lazy({ ...e, at: i, go: q.n, n: q.n, s: q.s, t: q.t }, () => ''); });
 function hint(c, e) {
-  if (e.line) return '自己排第几个上';
+  if (e.line) return '自己排第几个上'; if (e.life) return e.h;
   const side = e.turn ? `，转投${e.turn === 'A' ? '术师' : '诅咒师'}` : ''; if (rival(c, e)) return side.slice(1);
   const up = Object.keys(e.up || {}).map(nameOf);
   return '不用动手' + ({ awaken: '，觉醒成术师', zero: '，咒力归零，体质和体术大涨', twin: '，天赋和四项属性一起涨' }[e.fx] || '') + (e.give ? '，学会' + SKILLS.find(s => s.id === e.give).n : '') + (up.length ? `，${up.join('、')}会涨` : '') + (e.end ? '，故事到此为止' : '') + side;
 }
-// 关键节点给你挑的几件事：能改变历史的排前面，实力差一点也让你去，再留一条不用拼命的路
+// 关键节点给你挑的几件事：能改变历史的排前面，实力差一点也让你去，再留一条不用拼命的路。没有现成的事管得到、又轮得到你去管的人，单独摆在后面
 function pickList(c) {
-  const id = c.st.path[c.st.i], q = PICK[id]; if (!q) return null;
-  const T = tags(c), all = evsOf(c).filter(e => !e.hid && fits(c, { ...e, lv: e.lv && [e.lv[0] - 1.5, e.lv[1] + 1] }, T) && !gone(c, e, T));
-  if (id === 'shibuya' && flagged(c, 'host')) all.push(HOST_RISE);
-  const rank = e => (e.line ? 9 : 0) + (e.tag ? 5 : 0) + (e.flag ? 4 : 0) + (e.own ? 4 : 0) + (e.big ? 1 : 0) + e.w * .05, sorted = [...all].sort((a, b) => rank(b) - rank(a));
-  const L = sorted.slice(0, 4), calm = sorted.find(e => !e.foe && !e.own); if (calm && !L.includes(calm)) L.push(calm); else if (sorted[4]) L.push(sorted[4]);
+  const id = c.st.path[c.st.i]; if (!PICK[id]) return null; const own = lifeOpts(c);
+  const all = canDo(c).filter(e => !(e.id === 'g7' && own.some(o => o.life === 'girls'))); if (id === 'shibuya' && flagged(c, 'host')) all.push(HOST_RISE);
+  const rank = e => (e.line ? 9 : 0) + (e.tag ? 5 : 0) + (e.flag || DECIDES[e.id] ? 4 : 0) + (e.own ? 4 : 0) + (e.big ? 1 : 0) + e.w * .05, sorted = [...all].sort((a, b) => rank(b) - rank(a)), top = clamp(5 - own.length, 2, 4);
+  const L = sorted.slice(0, top), calm = sorted.find(e => !e.foe && !e.own); if (calm && !L.includes(calm)) L.push(calm); else if (sorted[top]) L.push(sorted[top]);
   // 写好的不够四件，再添一件平常的任务。打大仗的那一天没有人还去接平常的任务
-  const plain = L.length < (['parade', 'shibuya', 'shinjuku', 'modulo3'].includes(id) ? 2 : 4) ? [common(c)] : [];
-  return L.length + plain.length > 1 ? [...all.filter(e => L.includes(e)), ...plain].map(e => lazy({ ...e, s: '', go: e.go || GO[e.id] || COMMON_GO[e.id] || e.n, where: '' }, () => hint(c, e))) : null;
+  const plain = L.length + own.length < (['parade', 'shibuya', 'shinjuku', 'modulo3'].includes(id) ? 2 : 4) ? [common(c)] : [];
+  return L.length + own.length + plain.length > 1 ? [...[...all.filter(e => L.includes(e)), ...plain].map(e => lazy({ ...e, s: '', go: e.go || GO[e.id] || COMMON_GO[e.id] || e.n, where: '' }, () => hint(c, e))), ...own] : null;
 }
 const ASK = c => { const id = c.st.path[c.st.i], q = PICK[id]; if (here(c) === NODES.geto && flagged(c, 'geto')) return '这个夏天你想做什么？'; return typeof q === 'string' ? q : q[c.st.side]; };
 function foeOf(c, id) {
@@ -644,11 +643,11 @@ function special(c, fx) {
   if (fx === 'twin') { const T = c.stats.gift; c.stats.gift = Math.min(12, T + 2); if (c.stats.gift > T) note(c, `天赋从${GIFT[T]}升到了${GIFT[c.stats.gift]}。`, 'up'); apply(c, { body: 1, fight: 1, out: 1, cap: 1 }); }
 }
 function doEvent(c, e) {
-  const st = c.st; if (beforeYou(c, e)) return; if (e.rite) { if (!st.spot) { st.ph = 'spot'; return; } st.spot = ''; } if (st.invite && !e.job && e.foe && st.inviteAt === st.i && !tiedUp(c, st.invite) && !e.foe.some(x => FOE[x].who === st.invite)) { e = { ...e, ally: [st.invite, ...(e.ally || []).filter(x => x !== st.invite)] }; st.invite = ''; }
+  const st = c.st; beforeYou(c, e); if (e.rite) { if (!st.spot) { st.ph = 'spot'; return; } st.spot = ''; } if (st.invite && !e.job && e.foe && st.inviteAt === st.i && !tiedUp(c, st.invite) && !e.foe.some(x => FOE[x].who === st.invite)) { e = { ...e, ally: [st.invite, ...(e.ally || []).filter(x => x !== st.invite)] }; st.invite = ''; }
   st.ev = e; st.seen[e.id] = st.seen['ev_' + e.id] = 1; let d = soberUp(c, e.d);
   if (flagged(c, 'host')) { if (e.id === 'c9') d = '总监部恢复了你的死刑，禅院直哉抢着来领这份功劳，在废弃的楼群里截住了你们。'; if (e.id === 'k2') d = d.replace('狗卷棘的喉咙已经喊出了血', '宿傩在你体内笑出了声'); }
   if (e.id === 't2' && flagged(c, 'gojofree')) d = d.replace('五条悟从狱门疆里出来之后，先去了一趟总监部', '涩谷的事一结束，五条悟就去了一趟总监部');
-  note(c, d); if (e.eyes && !sees(c)) st.seen.eyes = 2;
+  if (e.life === 'uraume24') lastWord(c); note(c, d); if (e.eyes && !sees(c)) st.seen.eyes = 2; if (e.life) { st.seen['sc_' + e.life] = 1; if (!e.foe) { const o = myWay(c, LIFE[e.life]) || { id: 'me', p: .1 }; st.whose = e.life; st.way = o.id; st.odds = o.p; st.ph = 'fatal'; return; } }
   if (e.fx) special(c, e.fx);
   const foes = new Set((e.foe || []).map(f => FOE[f].who)), split = [{}, {}];
   for (const id in e.rel || {}) split[foes.has(id) ? 1 : 0][id] = e.rel[id];
@@ -658,7 +657,7 @@ function doEvent(c, e) {
   if (e.end) return finale(c, '天元', '你走进了薨星宫，和天元融为一体。从那天起全日本的结界都由你撑着，哪里冒出咒灵你都知道，还会提前给附近的学生报信。', 9);
   if (e.flag && !e.foe) flag(c, e.flag);
   if (e.foe && spared(c, e)) { if (owed(c, e)) { note(c, e.owedText); st.seen.tojiOut = 1; if (e.flag) flag(c, e.flag); if (e.saves) rescued(c, e.saves); } else note(c, e.safeText); e.foe = null; }
-  if (!e.foe) st.seen['won_' + e.id] = 1;
+  if (!e.foe) { st.seen['won_' + e.id] = 1; decide(c, e); if (e.id === 'x5') { st.ph = 'pull'; return; } }
   // 只有一个对手就不用选了
   if (e.foe) { const L = foeList(c, e); if (L.length < 2) startFight(c, L[0].id); else st.ph = 'foe'; } else turn(c);
 }
@@ -674,8 +673,7 @@ function turn(c) {
   if (st.ev?.then && st.won) { st.then = st.ev.then; st.ev = null; st.fight = null; st.ph = 'more'; return; }
   st.fight = null; if (st.ph === 'over') return; if (nightOn(c)) return nightTurn(c); afterCamp(c);
   if (!st.meddled) {
-    st.meddled = 1; kidAway(c);  st.risk = atRisk(c).map(F => F.id); st.tried = []; st.hands = { me: 1, doll: [], pal: 1 }; if (openLives(c).length) { meanwhile(c); st.ev = null; st.ph = 'meddle'; return; }
-    st.life ||= {}; for (const F of atRisk(c, 1)) { if (F.who && st.rel[F.who]) note(c, lostSay(c, F)); st.life[F.id] = 'no'; } st.risk = st.tried = st.hands = null;
+    st.meddled = 1; kidAway(c); settleRest(c);
   }
   if (morgueDue(c)) { st.seen.k1 = 1; st.then = 'K1'; st.ev = null; st.ph = 'more'; return; }
   if (st.rest && !st.path[st.i + 1]) { st.ev = null; st.ph = 'rest'; return; }
@@ -698,7 +696,7 @@ function won(c) {
   if (f.wild?.hp > 0) note(c, '魔虚罗打完了人，自己沉回了你的影子里。');
   if (e.any && f.kill !== 0 && FOE[f.id].who) note(c, `有人赶来把${FOE[f.id].n}背走了，你没有再追。`);
   if (e.rite) { c.shiki = [...tamedOf(c), e.rite]; if (e.flag) flag(c, e.flag); if (SHIKI.some(q => q.fuse && q.fuse.includes(e.rite) && q.fuse.every(x => c.shiki.includes(x)))) note(c, '鵺、大蛇、圆鹿和虎葬都到齐了。会了扩张术式，把这四种嵌合起来就是颚吐。', 'up'); turn(c); st.fight = f; return; }
-  if (e.flag) flag(c, e.flag); if (e.saves) rescued(c, e.saves); neverCame(c, e); meet(c, st.later); if (e.winup) apply(c, e.winup); if (e.up) apply(c, e.up);
+  if (e.flag) flag(c, e.flag); if (e.saves) rescued(c, e.saves); decide(c, e); neverCame(c, e); meet(c, st.later); if (e.winup) apply(c, e.winup); if (e.up) apply(c, e.up);
   // 赢来的特级咒具。咒灵拿不了刀，把剑吞下去长咒强
   if (e.trove) { if (isK(c)) apply(c, { out: 1 }); else rollGear(c, 5, ...e.trove); }
   for (const u of f.foes) { const w = FOE[u.id].who; if (w && st.rel[w]?.k === 'nemesis') st.rel[w].k = 'rival'; }
@@ -970,8 +968,9 @@ function storyNext(c) {
     case 'spot': return spotStep(c);
     case 'eyes': return eyesStep(c);
     case 'ten': return tenStep(c);
-    case 'meddle': return meddleStep(c);
-    case 'how': return howStep(c);
+    // 先前的存档停在那张单子上的，照现在的办法接着走
+    case 'meddle': case 'how': { const e = st.pre; st.pre = st.hands = st.tried = st.risk = null; if (nightOn(c)) { st.ph = 'night'; return storyNext(c); } if (e) { st.seen.queued = 0; doEvent(c, e); return storyNext(c); } settleRest(c); turn(c); return storyNext(c); }
+    case 'pull': return pullStep(c);
     case 'fatal': return fatalStep(c);
     case 'visit': { const L = visitList(c); return { key: 'visit', head: '去找谁', title: '去找谁', btn: '去找谁', ms: .6, ask: '', askPick: '这一天你想去找谁？', list: L, pick: L, put: o => { st.visit = 1; if (o.id === '+') { st.ph = 'who'; return; } st.who = o.id; note(c, say1(c, c.kind.id === 'curse' ? SEEK_K : ['dislike', 'nemesis', 'hunt'].includes(st.rel[o.id]?.k) ? SEEK_BAD : SEEK).replace(/\{n\}/g, WHO[o.id].n)); st.ph = 'bond'; } }; }
     // 感悟心得，走战后提升那一套，机会小一些
@@ -1090,7 +1089,7 @@ const OLDNAME = new RegExp(Object.keys(RENAMED).join('|') + '|(?:化身)?玉藻�
 function offOld(c) {
   delete c.web; delete c.road; const st = c.st; if (!st) return; const R = st.rd; delete st.web; delete st.w; delete st.lostW; delete st.rd; if (/^(lm|road)/.test(st.ph)) st.ph = 'turn'; if (!R) return;
   const y = R.day ? 1970 + R.day / 365.2425 : 0, own = pathOf(c.era.id), L = y > 1989 && !own.some(id => WHEN[id] > y - .02) ? [...MODERN] : own, k = y ? L.findIndex(id => WHEN[id] >= y - .02) : 0;
-  Object.assign(st, { path: L, i: st.end || k < 0 ? L.length - 1 : k - 1, ph: 'turn', fight: null, ev: null, days: 0, next: 'turn', meddled: 0, hurt: 0, risk: null, tried: null, hands: null, night: null }); st.life ||= {}; st.seen ||= {};
+  Object.assign(st, { path: L, i: st.end || k < 0 ? L.length - 1 : k - 1, ph: 'turn', fight: null, ev: null, days: 0, next: 'turn', meddled: 0, hurt: 0, night: null }); st.life ||= {}; st.seen ||= {};
   if (!st.end && st.ch?.length) st.ch[st.ch.length - 1].p.push({ t: '一天一天过的那一版剧情去掉了，这一局从离这一天最近的那一站接着往下走。', k: '' });
 }
 function revive(j) {

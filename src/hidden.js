@@ -89,7 +89,7 @@ const RETOLD = {
 const GONE_G = new Set(['h3', 'h4', 'h5', 'h6', 'g2', 'g5', 'g7', 'g9', 'y5', 'y6']), GONE_B = new Set(['s7', 't5', 'x4', 'x7']);
 // 这个节点眼下有哪些事
 // 同一件事，术师这边有人一起去，别人是自己去的
-const SIDED = { e9: { A: { go: '跟剩下的人一起打两面宿傩', d: '日月星进队和五虚将倒下了一大半，还站得起来的只剩下三个人。宿傩放下手里的碗站起来，四条手臂一张开，两边的山壁就开始往下塌石头，山里的鸟兽拼命往外逃。' }, X: { ally: [] } },
+const SIDED = { c14: { A: { win: '万倒在了湖边，御所湖结界里再也没有人敢挡你的路。' }, C: { win: '万倒在了湖边，御所湖结界里再也没有人敢挡你的路。' } }, e9: { A: { go: '跟剩下的人一起打两面宿傩', d: '日月星进队和五虚将倒下了一大半，还站得起来的只剩下三个人。宿傩放下手里的碗站起来，四条手臂一张开，两边的山壁就开始往下塌石头，山里的鸟兽拼命往外逃。' }, X: { ally: [] } },
   p9: { K: { go: '去抢海水浴场底下的地盘', d: '海水浴场底下住着一只咒灵，最近总有人溺水。你也看上了那片海，夜里顺着下水道游了过去。', win: '那片海归了你。你吃东西比它小心，那个夏天再也没有人溺水。' } } };
 // 同一件事，上学的人和上班的人碰上的样子不一样
 const teen = c => flesh(c) && ageNow(c) < 19;
@@ -183,7 +183,7 @@ const shotStep = c => { const p = shotRate(c) * 100; return { key: 'shot', title
   if (ok) rescued(c, 'riko'); else (st.life ||= {}).riko = 'no';
   doEvent(c, { ...e, d: '', win: '甚尔撞穿了薨星宫的大门，再也没有站起来。' + (ok ? '天内理子没有去同化，几天以后坐飞机离开了东京，夏油杰和五条悟一直送到了登机口。' : '夏油杰抱起天内理子，一步一步往上走。'), lose: '甚尔把你和夏油杰打倒在地，' + (ok ? '回头再找天内理子，她已经从另一条通道跑出去了。几天以后，她坐飞机离开了东京。' : '扛起天内理子的遗体去盘星教领钱了。') });
 } }; };
-// 主线里把人救了下来，和插手救下来的一样记着
+// 主线里把人救了下来，和单独去救下来的一样记着
 function rescued(c, ids) { const st = c.st; for (const id of ids.split(' ')) { const F = LIFE[id]; if (lifeOk(c, id) || st.life?.[id]) continue; (st.life ||= {})[id] = 'ok'; flag(c, F.flag); if (F.who) thank(c, F.who); } }
 // 接了悬赏的那一边，天内理子最后还是死在了甚尔手里
 function afterCamp(c) { const st = c.st; if (st.camp !== 'hunt' || here(c) !== NODES.plasma || st.life?.riko) return; (st.life ||= {}).riko = 'no'; note(c, LIFE.riko.no); }
