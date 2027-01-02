@@ -195,8 +195,8 @@ const allyLv = (c, id) => isPupil(id) ? pupilLv(c, id) : id === 'maki' && lifeOk
 // 术式熔断的时候，这些招都用不了
 const isTech = id => /^[mbw]\d/.test(id) || /^(ext|max|rev|domain|open)/.test(id);
 // 电荷：带电的咒力每打中一下就留一层，攒满五层能把人电麻，落雷一口气全引爆
-const VOLT = 5, HEAVEN_N = '零一二三';
-// 附魔：开了幻兽琥珀，每一招后面都跟着一道雷，叠到几重就按哪一档加
+const VOLT = 5;
+// 开了幻兽琥珀，拳脚和黑闪后面都跟着一道雷
 const BOLT = [0, .3, .5, .75];
 const domName = c => c.art?.dom || '';
 // 御厨子：解和捌都砍中过的人才算调理好了，这时候才能对他咏唱开
@@ -340,12 +340,8 @@ function myMoves(c) {
       if (reDone(art) && !k) for (const q of ['ext', 'max', 'rev']) own.add(q);
       (MOVES[art] || []).forEach(([n, d, p, need], j) => {
         const i = k * 10 + j, id = 'm' + i;
-        if (art === 'amber') {
-          if (j < 2) return put(id, n, d, p, { tech: false, ...(j ? { k: 'jab', volt: 2 } : { k: 'sky', zap: 1, pierce: 1 }) });
-          if (endless(c)) return put(id, n, BEAST_K[Math.min(4, f.used[id] || 0)], .6, { k: 'amber', form: 1, mold: .08, quick: 2, cd: 0, cost: costOf(c, id, 1.4) });
-          if (!c.st.tags.has('last') || f.amber) return put(id, n, d, 2, { k: 'amber', form: 3, mold: .3, quick: 2, life: 1, once: 1, cost: costOf(c, id, 1.4) });
-          return;
-        }
+        // 变身一辈子只有一次，咒灵每一场都能变
+        if (n === '幻兽琥珀') { if (!k) own.add('last'); if (f.amber || !endless(c) && c.st.tags.has('last')) return; return put(id, n, d, p, { op: n, ...OPS[n].x, ...(endless(c) ? 0 : { life: 1 }) }); }
         if (n === '赤鳞跃动') { const up = f.scale || 0; return put(id, up ? '赤鳞跃动·载' : n, up ? '把血全催到了眼睛里，对手的动作一下子慢了下来' : d, 0, { k: 'scale', gear: 1, quick: 8, t: up ? 12 : 10, c: '#FF3B4E', blood: 1, cost: costOf(c, id, .9) }); }
         if (n === '不可侵') return put(id, f.hold ? '解除不可侵' : n, f.hold ? '收起了不可侵' : d, 0, { k: 'ward', hold: 1, quick: 16, t: 12, cost: holdCost(c) });
         if (n === '苍·附拳') return put(id, n, d, 0, { k: 'rise', blue: 1, quick: 512, t: 10, cost: costOf(c, id, 1.1) });
@@ -356,7 +352,7 @@ function myMoves(c) {
         const q = out[out.length - 1]; [q.n, q.d] = eraMove(c, art, n, d, j);
       });
       if (art === 'spirit') jarMoves(c, k * 10, put); if (art === 'frame') filmMoves(c, k * 10, put);
-      if (art === 'amber' && (endless(c) || f.amber || !c.st.tags.has('last'))) BEAST.forEach(([n, d, p, x], i) => put('b' + i, n, d, p, x));
+      if (art === 'amber' && f.amber) BEAST.forEach(([n, d, p], i) => put('b' + i, n, d, p, { op: n, ...OPS[n].x }));
     });
     for (const k of ['ext', 'max', 'rev']) if (owns(c, k) && !own.has(k)) { if (c.art.id === 'infinity' && (k === 'ext' || k === 'max')) {
       // 最大输出是苍的咏唱效果。扩张术式仍单独提供牵引。
@@ -971,7 +967,7 @@ function kit(c) {
   c.st.fight.bodyTier=c.stats.body; c.st.fight.st={body:c.stats.body,fight:c.stats.fight,out:c.stats.out,cap:c.stats.cap,ctl:c.stats.ctl,eff:c.stats.eff}; if (hasJar(c)) c.st.fight.jar ||= { ...c.jar };
   settleCells(c.st.fight);
   const f = c.st.fight, mine = myMoves(c), lv = rctLv(c), pk = {};
-  return { c, mine, lines: noCE(c) ? {} : Object.fromEntries(lineArts(c).map(a => [a, c.lines3?.[a] || [0, 0, 0]])), ctl: c.stats.ctl || 0, jar: hasJar(c) ? { g: c.grade, late: jarLate(c), max: jarMax(c.stats.ctl || 1), sim: !!c.st.sim } : null, film: filmKit(c, ['二十四帧', '冻结一秒'].map(n => mine.find(o => o.ar === 'frame' && !o.film && o.n0 === n))), shadowRate:SWELL(c.stats.out||1)*thrift(c)*(lineLv(c, 'shadow',0)?.7:1), stock: hasArt(c, 'shadow') ? fuseStock(c) : [], practice: c.apPractice || {}, on: { ...Object.fromEntries(fieldSteps(f).map(o=>[o.id,o])), ...Object.fromEntries(mine.map(o => [o.id, o])), ...Object.fromEntries(qiActs(c, f).map(o => [o.id, o])), apEnd: { id:'apEnd', pass:1, n:'结束行动' } }, fire: mine.find(o => o.fire)?.base || 0, boost: c.st.ev?.boost || 1, bane: c.kind.id === 'curse' && c.branch?.id !== 'maou', curse: c.kind.id === 'curse', edge: blessed(c, 'edge') ? 1 : 0, zero: noCE(c), tune: tuneOf(c), cores: coresOf(c), sp: Math.max(value(c, 'rush', 1), c.art && !noCE(c) ? value(c, 'm0', 1) : 0), tr: c.trait?.id, volts: c.trait?.id === 'thunder' ? 1 : 0, bolt: c.trait?.id === 'thunder' ? Math.round(value(c, 'haunt', 5.5) * favorOf(c, 'ce')) : 0, revive: { soulbody: .4, spare: .5 }[c.trait?.id] || 0, ceGen: ({ bound: .3, core: .15 }[c.trait?.id] || 0) + tuneOf(c).ce, hpGen: c.trait?.id === 'fairy' ? .1 : 0, rika: c.trait?.id === 'haunt' ? value(c, 'haunt', 2.4) : 0, favor: favorMap(c), nimble: noCE(c) ? DODGE * frame(c) : 0, fixN: fixOf(lv), rt: lv ? c.rt : '', regen: lv ? regenOf(lv, c.rt) : 0, amber: hasArt(c, 'amber'), last: hasArt(c, 'amber') && !endless(c), blood: bleeds(c), makeCost: Math.round(9 * SWELL(blendOf(c).C) * thrift(c)), pow: c.power, dot: dotOf(c.power),
+  return { c, mine, lines: noCE(c) ? {} : Object.fromEntries(lineArts(c).map(a => [a, c.lines3?.[a] || [0, 0, 0]])), ctl: c.stats.ctl || 0, jar: hasJar(c) ? { g: c.grade, late: jarLate(c), max: jarMax(c.stats.ctl || 1), sim: !!c.st.sim } : null, film: filmKit(c, ['二十四帧', '冻结一秒'].map(n => mine.find(o => o.ar === 'frame' && !o.film && o.n0 === n))), shadowRate:SWELL(c.stats.out||1)*thrift(c)*(lineLv(c, 'shadow',0)?.7:1), stock: hasArt(c, 'shadow') ? fuseStock(c) : [], practice: c.apPractice || {}, on: { ...Object.fromEntries(fieldSteps(f).map(o=>[o.id,o])), ...Object.fromEntries(mine.map(o => [o.id, o])), ...Object.fromEntries(qiActs(c, f).map(o => [o.id, o])), apEnd: { id:'apEnd', pass:1, n:'结束行动' } }, fire: mine.find(o => o.fire)?.base || 0, boost: c.st.ev?.boost || 1, bane: c.kind.id === 'curse' && c.branch?.id !== 'maou', curse: c.kind.id === 'curse', edge: blessed(c, 'edge') ? 1 : 0, zero: noCE(c), tune: tuneOf(c), cores: coresOf(c), sp: Math.max(value(c, 'rush', 1), c.art && !noCE(c) ? value(c, 'm0', 1) : 0), tr: c.trait?.id, volts: c.trait?.id === 'thunder' ? 1 : 0, bolt: c.trait?.id === 'thunder' ? Math.round(value(c, 'haunt', 5.5) * favorOf(c, 'ce')) : 0, revive: { soulbody: .4, spare: .5 }[c.trait?.id] || 0, ceGen: ({ bound: .3, core: .15 }[c.trait?.id] || 0) + tuneOf(c).ce, hpGen: c.trait?.id === 'fairy' ? .1 : 0, rika: c.trait?.id === 'haunt' ? value(c, 'haunt', 2.4) : 0, favor: favorMap(c), nimble: noCE(c) ? DODGE * frame(c) : 0, fixN: fixOf(lv), rt: lv ? c.rt : '', regen: lv ? regenOf(lv, c.rt) : 0, amber: hasArt(c, 'amber'), blood: bleeds(c), makeCost: Math.round(9 * SWELL(blendOf(c).C) * thrift(c)), pow: c.power, dot: dotOf(c.power),
     hold: holdCost(c), guards: guardsOf(c), punch: value(c, 'rush', 1), ghost: (g => g && { n: g.n, v: gearHit(c, g) * halfOf(g) * favorOf(c, 'body'), thru: g.q.some(q => q === 'tangle' || q === 'seal') })(relicOf(c, 'ghost')), casts: castsFor(c), flash: flashRate(c), domS: c.art ? gripOf(c.stats.out || 0, c.stats.eff || 0, owns(c, 'barrier'), owns(c, 'open')) : 0, tick: value(c, 'domain', 1) * favorOf(c, 'ce'), art: !!c.art,
     foes: f.foes.map((u, i) => {
       const v = FOE[u.id].v, his = foeMoves(c, u);
@@ -1071,7 +1067,7 @@ const myLeft = f => f.q.filter(s => s === 'me').length;
 // 选中的那个倒下了，就换成剩下的人里血最少的
 const retarget = f => { if (aimAt(f).hp > 0) return; const l = foesUp(f); if (l.length) f.at = l.reduce((a, b) => f.foes[b].hp < f.foes[a].hp ? b : a); };
 const openBy = f => f.foes.findIndex(u => u.hp > 0 && u.dom > 0);
-const canDom = (K, f, i) => { const u = f.foes[i], k = K.foes[i]; return u.hp > 0 && !!k.domS && !u.dom && (!u.burn || k.fixer > u.fix) && k.his.some(o => o.dom && o.cost <= u.ce && !(u.cd[o.id] > 1)); };
+const canDom = (K, f, i) => { const u = f.foes[i], k = K.foes[i]; return u.hp > 0 && !!k.domS && !u.dom && (!u.burn || k.fixer > u.fix && !(u.lit >= f.r)) && k.his.some(o => o.dom && o.cost <= u.ce && !(u.cd[o.id] > 1)); };
 // 谁的领域会和你撞上：已经开着的，或者开得出来的人里最硬的那个
 const domRival = (K, f) => { const d = openBy(f); return d >= 0 ? d : foesUp(f).filter(i => canDom(K, f, i)).reduce((a, b) => a < 0 || K.foes[b].domS > K.foes[a].domS ? b : a, -1); };
 
@@ -1083,10 +1079,10 @@ const mark = f => ({ film: f.film ? 1 : 0, things: f.things, op: f.op,  submerge
 const BLUE = 1.5, DRAG = .85, blued = (f, o) => !!f.blue && !f.burn && !o.gi && !!(o.fist || o.need || o.k === 'hit' && !o.tech);
 // 这一招眼下算哪一类：体招裹上苍就成了混合。天与咒缚按这个给加成
 const wayNow = (f, o) => o.way === 'body' && blued(f, o) ? 'mix' : o.way, favored = (K, f, o) => K.favor[wayNow(f, o)] || 0;
-// 附魔还在不在，术式熔断的时候会退掉
+// 幻兽的样子还在不在，术式熔断的时候会退掉
 const lit = (K, f) => K.amber && f.amber > 0 && !f.burn;
 // 附在这一招后面的雷有多重
-const boltOf = (K, f, o, v) => v && lit(K, f) && !o.help && !o.form ? Math.round(v * BOLT[f.amber]) : 0;
+const boltOf = (K, f, o, v) => v && lit(K, f) && !o.help ? Math.round(v * BOLT[f.amber]) : 0;
 // 落雷会引爆电荷，附了魔的黑闪也会
 const blast = (K, f, o) => o.zap || o.need && lit(K, f);
 // 这一招打中了留几层电荷
@@ -1190,7 +1186,7 @@ function aims(K,f,o,u=f,origin=u.cell){
 function power1(K, f, o, u = aimAt(f), k = 1) {
   if (f.known?.includes(o.id)) k *= .5;
   if (!o.base || stuck(f, o, u)) return 0; if (o.flat) return Math.max(1, Math.round(o.base * adapted(u, wheelKey(u, o, myAffinity(K, f, o)))));
-  let v = o.base * elementScale(f, u, myAffinity(K, f, o)) * adapted(u, wheelKey(u, o, myAffinity(K, f, o))) * f.rise * (o.pierce || coreThru(K, f, o, u) ? 1 : f.fguard) * coreHit(K, f, o, u) * heat(f) * gearOf(f, o) * (blued(f, o) ? BLUE : 1) * (1 + favored(K, f, o)) * K.tune.hit * (o.way !== 'ce' ? K.tune.fist : 1) * (u.knows === o.id ? .72 : 1) * (u.intel === 'hit' ? 1.18 : 1) * vowHit(f, o) * (u.vow ? 1.2 : 1) * hitBuff(f) * takeBuff(u) * quirkIn(f, u, f, o, o.base / Math.max(1, K.punch)) * fedBy(f, o, u) * knackHit(K, f, o, u);
+  let v = o.base * elementScale(f, u, myAffinity(K, f, o)) * adapted(u, wheelKey(u, o, myAffinity(K, f, o))) * f.rise * (o.pierce || coreThru(K, f, o, u) ? 1 : f.fguard) * coreHit(K, f, o, u) * heat(f) * gearOf(f, o) * (blued(f, o) ? BLUE : 1) * (1 + favored(K, f, o)) * K.tune.hit * (o.way !== 'ce' ? K.tune.fist : 1) * (u.knows === o.id ? .72 : 1) * (u.intel === 'hit' ? 1.18 : 1) * vowHit(f, o) * (u.vow ? 1.2 : 1) * hitBuff(f) * takeBuff(u) * quirkIn(f, u, f, o, o.base / Math.max(1, K.punch)) * fedBy(f, o, u) * knackHit(K, f, o, u) * opHit(K, f, o, u);
   if (K.boost > 1 && f.r === 1) v *= K.boost; if (K.edge && f.hp < f.hpM * .3) v *= 1.3;
   if (blast(K, f, o)) v *= 1 + .2 * u.volt; if (u.crack) v *= 1 + .04 * u.crack;
   if (f.dom && o.tech && !o.dom) v *= 1.25;
@@ -1232,7 +1228,6 @@ function block(K, f, o) {
   if (o.hold && f.burn) return '术式熔断';
   if (o.blue && f.blue) return '-';
   if (o.dom && f.dom) return '领域开着'; if (o.gear && f.scale > 1) return '开到头了';
-  if (o.lvl > f.amber) return !f.amber && (o.lvl === 1 || K.last) ? '先开幻兽琥珀' : `叠到${HEAVEN_N[o.lvl]}重才能用`;
   if (o.all > u.volt && !f.burn) return `还差${o.all - u.volt}层电荷`; if (o.lift && f.lift === o.tool && f.liftN > 0) return `还能挡${f.liftN}下`; if (o.quick & f.dash) return o.hold ? (f.hold ? '维持中' : '已解除') : '这一轮用过了';
   if (o.tech && f.burn) return '术式熔断'; if (o.fire && u.slit !== 3 && !inDen(f, 'shrine')) return ['先用解和捌', '还差捌', '还差解'][u.slit];
   if (o.blood && K.blood && f.hp <= f.hpM * DROP * purse(K, f, o.blood).life + 1) return '血快流干了';
@@ -1331,7 +1326,7 @@ function act(K, f, id, log, fall) {
   if (o.vow) return swear(K, f, o, log, e);
   if (sworn(f, 'one') === 1 && o.base) { f.vow = { ...f.vow, one: 2 }; x.push('束缚兑现了，从下一轮起术式熔断两轮'); }
   quirkAsk(f, o, T, x);
-  if (tied(f, o)) f.multi--; if (o.tech && !o.quick) f.chain = id;
+  if (tied(f, o)) f.multi--; if (o.tech && !o.quick) f.chain = id; opHands(K, f, o, x);
   f.ce -= cost; if (o.blood) bleed(K, f, o.blood, x);
   if (id === 'fix') { f.burn = 0; f.fix++; if (log) { x.push('术式又能用了'); log.push({ ...e, s: mark(f) }); } return; }
   for (const k in f.cd) if (f.cd[k] && K.paidAP) f.cd[k]--;
@@ -1442,16 +1437,8 @@ function act(K, f, id, log, fall) {
   if (o.blue) { f.blue = 1; x.push('往后空手的拳脚和黑闪都重50%，打中了还会把对手扯得站不稳'); }
   if (o.quick) f.dash |= o.quick; if (o.first && o.tool !== undefined) f.dash |= o.first;
   if (o.gear) { f.scale++; if (f.scale === 1) { f.ap = apLeft(f) + 1; f.apMax = (f.apMax || 6) + 1; } if (e) e.gear = f.scale; x.push(f.scale === 1 ? '拳脚重了一半，往后每一轮多1点行动点' : '看清了对手的每一个动作，往后挨打少30%'); }
-  // 附魔：咒灵每多开一次就往上叠一重，一辈子只能开一次的人一步到顶
-  if (o.form) {
-    const was = f.amber, u = aimAt(f); f.amber = Math.min(3, f.amber + o.form); const h = Math.min(f.hpM - f.hp, Math.round(f.hpM * o.mold)); f.hp += h; if (e) { e.n = `幻兽琥珀·${HEAVEN_N[f.amber]}重`; if (h) e.h = h; }
-    if (was === 3) u.volt = Math.min(VOLT, u.volt + 2);
-    const got = BEAST.filter(b => b[3].lvl > was && b[3].lvl <= f.amber).map(b => b[0]);
-    x.push(...(was === 3 ? ['电荷又多了两层'] : o.life ? ['往后每一招都附着最重的雷', '谁碰你谁被电', '五招雷法全都能用了'] : [['', '往后每一招都附着雷，打中还会留下电荷', '附着的雷更重了，谁碰你谁也被电', '附着的雷又重了一截'][f.amber], got.join('、') + '能用了']));
-    if (e) e.form = f.amber;
-  }
   if (blast(K, f, o)) for (const i of T) { const u = f.foes[i]; if (u.volt) { x.push(`${T.length > 1 ? u.nm + '身上的' : ''}${u.volt}层电荷一起炸开了`); hitOf(i).boom = u.volt; u.volt = 0; } } if (o.all) T.forEach(i => f.foes[i].volt = 0);
-  const add = o.form ? 0 : chargeOf(K, f, o);
+  const add = chargeOf(K, f, o);
   if (add) for (const i of live) { const u = f.foes[i], was = u.volt; u.volt = Math.min(VOLT, was + add); hitOf(i).zap = 1; if (lit(K, f) && was < VOLT && u.volt === VOLT) stun(i, '被电麻了'); const d = skyfall(K, f, i, x); if (d) { hitOf(i).chase = (hitOf(i).chase || 0) + d; if (u.hp > 0) stun(i, '被电麻了'); } }
   if (o.daze) for (const i of live) stun(i, '被劈得动弹不得');
   if (T.length) { let sum = 0; for (const i of live) { let d = boltOf(K, f, o, hitOf(i).v); if (d) { d = hurtFoe(f.foes[i], d); hitOf(i).chase = (hitOf(i).chase || 0) + d; sum += d; } } if (sum) x.push(`附着的雷又劈掉${sum}血`); }
@@ -1963,7 +1950,7 @@ function brace(K, f, i, v, x, pop) {
 }
 // 烧坏了脑子的对手先把脑子修好再出手
 function patchUp(K, f, i, log) {
-  const u = f.foes[i], k = K.foes[i]; if (!(u.hp > 0 && u.burn && !u.raw && u.fix < k.fixer && u.ce >= k.fixCost)) return;
+  const u = f.foes[i], k = K.foes[i]; if (!(u.hp > 0 && u.burn && !u.raw && !(u.lit >= f.r) && u.fix < k.fixer && u.ce >= k.fixCost)) return;
   u.burn = 0; u.fix++; u.ce -= k.fixCost; if (log) log.push({ by: 'foe', i, n: '修脑', d: '抬手按了按太阳穴，用反转术式把烧坏的大脑修好了', k: 'fix', t: 12, x: [], hits: [], s: mark(f) });
 }
 function foeAct(K, f, i, to, log, fall) {
@@ -2479,7 +2466,7 @@ function advise(K, f) {
 }
 /* ---------- 接进剧情 ---------- */
 // 眼下能出的招，用不了的也列着，写上为什么
-const RANK = { art: 0, bolt: 0, amber: 0, fire: 0, dom: 1, fix: 2, heal: 3, dark: 5, hit: 6, cut: 6, rise: 7, ward: 7, holy: 8, call: 9 }, rankOf = o => o.form || o.hold || o.blue ? -1 : o.id === 'rest' ? 4 : /^[mbw]\d|^(ext|max|rev)$/.test(o.id) ? 0 : o.k === 'art' ? 7 : RANK[o.k] ?? 7;
+const RANK = { art: 0, bolt: 0, amber: 0, fire: 0, dom: 1, fix: 2, heal: 3, dark: 5, hit: 6, cut: 6, rise: 7, ward: 7, holy: 8, call: 9 }, rankOf = o => o.life || o.hold || o.blue ? -1 : o.id === 'rest' ? 4 : /^[mbw]\d|^(ext|max|rev)$/.test(o.id) ? 0 : o.k === 'art' ? 7 : RANK[o.k] ?? 7;
 // 按钮上只写一个最要紧的词，长说明按住才看得到
 function tagOf(K, f, o, ch) {
   if(o.hideInShadow)return '免疫·结束';
@@ -2491,7 +2478,7 @@ function tagOf(K, f, o, ch) {
   if (o.hold) return f.hold ? '停止维持' : `每轮${K.hold}`; if (o.wild) return '会先打你'; if (o.thru && !o.dom && f.foes.some(walled)) return '打得穿';
   if (o.fuseAsk) return '挑材料'; if (o.join) return SK[o.join] && f.pals.some(p => p.id === o.join && p.hp > 0 && !p.off) ? '再来一只' : SK[o.join]?.tg || '上场'; if (o.pack) return '再打一轮'; if (o.dom) return d >= 0 ? `胜${Math.round(clashOdds(K.domS + o.inv, K.foes[d].domS).win * 100)}%` : o.void ? '定住' : o.den === 'shadow' ? '重复召唤' : '必中';
   if (o.evade) return '躲一下'; if (o.counter) return `还${K.punch}血`; if (o.fly) return '先出招'; if (o.king || o.rika) return '不占招'; if (o.blue) return '拳脚+50%'; if (o.gear) return '强化'; if (o.need) return '回复'; if (o.id === 'mend') return o.first && !(f.dash & o.first) ? '不占招' : ''; if (o.aid) return f.pals[aidWho(f)]?.hp > 0 ? '回血' : '拉起来';
-  if (o.form) return o.life ? '仅一次' : f.amber < 3 ? '附魔' : '电荷'; if (o.slit && K.fire) return u.slit & o.slit ? '' : '调理';
+  if (o.slit && K.fire) return u.slit & o.slit ? '' : '调理';
   if (o.zap) return u.volt ? '引爆' : ''; if (o.all) return '电麻'; if (o.volt && ch && u.volt < VOLT) return '电荷';
   if (o.rest) return f.ceM ? '回咒力' : '减伤'; if (o.ward && d >= 0) return '挡必中'; if (o.glove) return '手甲'; if (o.soul) return heals ? '断回血' : '';
   return [['sear', '灼烧'], ['crack', '碎骨'], ['quick', '不占招'], ['fry', '烧咒力'], ['seal', '封术式'], ['drain', '吸咒力'], ['fill', '回满'], ['weak', '削弱'], ['guard', '减伤'], ['rise', '蓄力'], ['after', '蓄力']].find(x => o[x[0]])?.[1] || AIL[buffOf(o)]?.n || (o.heal ? '回血' : o.life || o.once && !o.help ? '仅一次' : '');
@@ -2526,7 +2513,6 @@ function menu(c, K, f) {
     { const t = o.hideInShadow ? '钻进影子里，这一轮谁都打不着你，你自己也不能再动' : buffTip(o); if (t) does.push(t); } if (o.hideInShadow) mind.push('只能当这一轮的头一招，隔两轮才能再钻，式神照样会挨打');
     if (o.weak && bare) does.push(o.weak > .49 && o.weak < .51 ? '对手下一招减半' : `对手下一招轻${P(1 - o.weak)}`); if (o.ward && K.foes.some(k => k.domS)) does.push('挡住领域必中'); else if (o.guard && !o.rest) does.push(o.guard > .49 && o.guard < .51 ? '下次挨打减半' : `下次挨打轻${P(1 - o.guard)}`);
     if (o.gear) { does.push(f.scale ? '拳脚和兵器多80%，别的招多35%，挨打少30%' : '一直管到打完。拳脚和兵器多50%，别的招多20%，每一轮多出一招'); if (!f.scale) mind.push('每一轮再耗一份血'); } if (o.spill) does.push('溢出来的力量会灼伤对手');
-    if (o.form) does.push(o.life ? '这一战剩下的每一招都附着最重的雷' : f.amber < 3 ? `叠到${HEAVEN_N[f.amber + 1]}重，每一招附带${P(BOLT[f.amber + 1])}的雷，解锁${BEAST.filter(b => b[3].lvl === f.amber + 1).map(b => b[0]).join('、')}，回8%血` : '回8%血，电荷加两层');
     if (o.need && lit(K, f)) does.push('引爆全部电荷'); if (o.zap) does.push(u.volt ? `引爆${two(u.volt)}层电荷，防不住` : '电荷越多越重'); if (o.sear && bare) does.push('接着烧两轮'); if (o.crack && bare) does.push(u.crack < 3 ? '不管他怎么防都一样疼，往后每招还会更重' : '不管他怎么防都一样疼');
     if (o.evade || o.counter || o.fly) { does.push(o.evade ? '对手的下一招打空' : o.counter ? `这一轮里每挨一下，出手的人掉${K.punch}血` : '这一轮剩下的招马上连着出，下一轮也排在所有人前面'); mind.push('闪身、反击、飞掠一轮选一样'); }
     if (o.fry) does.push('烧掉对手咒力'); if (o.all) does.push('引爆全部电荷，再电麻一次');
@@ -2555,7 +2541,7 @@ function menu(c, K, f) {
     if (o.arm) mind.push(`用的是${o.arm}`); if (o.quirk) mind.push(o.frail ? `每用一次有${breakOf(o.frail)}会破损` : '不会破损');
     const q = o.blood && K.blood ? purse(K, f, o.blood) : null; if (q) mind.push([q.bag && `用掉${two(q.bag)}袋血`, q.make && `花${q.make * K.makeCost}咒力造血`, q.life && `流掉自己${P(DROP * q.life)}的血`].filter(Boolean).join('，'));
     const raw = power1(K, f, o, u, n), top = topOf(u, o); if (raw > top) mind.push(`他一下最多掉${top}血`);
-    const ch = off || o.form ? 0 : chargeOf(K, f, o), full = ch && lit(K, f) && u.volt < VOLT && u.volt + ch >= VOLT;
+    const ch = off ? 0 : chargeOf(K, f, o), full = ch && lit(K, f) && u.volt < VOLT && u.volt + ch >= VOLT;
     if (tied(f, o)) mind.push('跟在上一个术式后面，咒力只花60%'); if (ap.charge) mind.push('行动点不够，这一轮先攒着，下一轮补够了再点一次就放出来。中间一下挨掉四分之一的血，或者改用别的招，就白攒了');
     if (!o.after && K.flash && o.base && !o.tech && melee(o)) mind.push(`有${breakOf(Math.max(0, sparkOf(K, f) + (o.spark || 0)))}打出黑闪，伤害接近翻倍，回咒力也回血`);
     if (o.base && ringOf(u)) { const a = myAffinity(K, f, o), left = adapted(u, wheelKey(u, o, a)); if (left < 1) mind.push(`他已经适应了${wheelKind(u, o, a) || '这一招'}，打上去只剩${Math.max(1, Math.round(left * 100))}%`); }

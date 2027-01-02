@@ -284,9 +284,9 @@ knacks({ run: .1 }, '二十四帧'); knacks({ after: ['二十四帧', .25] }, '�
 knacks({ settle: .8 }, '爆炸吧'); knacks({ flee: 2, collide: .35 }, '飞出去'); knacks({ edge: .3 }, '虹龙'); knacks({ riposte: .8 }, '假想怨灵'); knacks({ turf: ['miasma', 'wide', '残秽'] }, '咒灵群');
 knacks({ snap: 1 }, '借来的咒言'); knacks({ mimic: .9 }, '现学现用'); knacks({ alt: .35 }, '刀上换术式'); knacks({ edge: .3 }, '加重一拳'); knacks({ bounce: .6 }, '凰轮'); knacks({ gather: 1, pay: .1 }, '黑洞');
 knacks({ low: .3 }, '触碰'); knacks({ riposte: .6 }, '改变自身'); knacks({ bounce: .5 }, '多重魂·拨体'); knacks({ float: 1 }, '反重力'); knacks({ floaty: .4 }, '重压');
-knacks({ collide: .4 }, '列车门'); knacks({ coin: 1 }, '弹珠'); knacks({ revenge: .35 }, '法槌'); knacks({ rob: 1 }, '没收'); knacks({ near: .25 }, '带电的棍');
-knacks({ coin: 1 }, '吐槽'); knacks({ hull: .1, tossbad: 1 }, '没事人'); knacks({ stall: 1 }, '漫才舞台'); knacks({ turf: ['light', 'wide'] }, '洒下的光'); knacks({ purge: 1 }, '抹消术式'); knacks({ onturf: ['light', .35] }, '邪去侮之梯');
-knacks({ riposte: .6 }, '死不了'); knacks({ wall: [2, '结界'] }, '随手的结界'); knacks({ mimic: .8 }, '前一具身体的术式'); knacks({ snap: 1 }, '千年的眼力');
+knacks({ collide: .4 }, '列车门'); knacks({ coin: 1 }, '弹珠'); knacks({ revenge: .35 }, '法槌'); knacks({ rob: 1 }, '没收');
+knacks({ coin: 1 }, '吐槽'); knacks({ hull: .1, tossbad: 1 }, '没事人'); knacks({ stall: 1 }, '漫才舞台');
+knacks({ riposte: .6 }, '死不了'); knacks({ wall: [2, '结界'] }, '随手的结界');
 knacks({ turf: ['fire', 'plus', '熔岩'] }, '火山口'); knacks({ after: ['火山口', .3] }, '火砾虫'); knacks({ wall: [1, '树根', 'back'] }, '树根'); knacks({ turf: ['bloom', 'plus'] }, '咒之种子'); knacks({ onturf: ['bloom', .35] }, '供花');
 knacks({ turf: ['water', 'wide'] }, '大浪'); knacks({ onturf: ['water', .3] }, '死累累涌军'); knacks({ alone: .3 }, '棺木'); knacks({ after: ['棺木', .3] }, '数三声'); knacks({ stretch: 1 }, '虫潮'); knacks({ echo: .4 }, '烂生刀');
 knacks({ riposte: .8 }, '提问'); knacks({ after: ['提问', .35] }, '剪刀');

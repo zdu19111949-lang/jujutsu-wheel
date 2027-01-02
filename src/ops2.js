@@ -112,7 +112,7 @@ OPS['多重魂·拨体'] = {
   run(S) { const n = { a: 1, b: 3, c: 5 }[S.opt], ray = aimRay(S.f, S.me, S.p[0], 5), at = ray.findIndex(c => S.who(c) >= 0), c = at < 0 ? ray[ray.length - 1] ?? S.me : ray[at]; S.add('men', -n); const R = n > 1 ? nearOf(c, 1) : [c]; S.beat('souls', { P: [S.me, c], R, to: at < 0 ? undefined : S.who(c), gap: at < 0 ? c : undefined, ms: 1250, land: .5, c: '#9FE0D0', z: .9 + n * .12, big: n > 1 }); for (const i of S.on(R)) S.hit(i, S.cell(i) === c ? { 1: .75, 3: 1.75, 5: 2.9 }[n] : { 3: .9, 5: 2 }[n] || 0); },
   after: (S, L) => { const k = L.filter(i => S.dead(i)).length; if (k) { S.add('men', k); S.say('倒下的人也被改成了改造人'); } }, tip: S => ['把改造人捏成一团当炮弹射出去。捏得越多越重，捏三个以上落地还会炸一圈', '', `还有${two(S.n('men')) || '零'}个`]
 };
-OPBELL.soul = (K, f, rec) => { const W = (f.walls || []).filter(w => w.n === '改造人' && w.due >= f.r), L = W.filter(w => foesUp(f).some(i => cellGap(f.foes[i].cell, w.cell) <= 1)); if (L.length) opTick(K, f, rec, 'soul', { op: '触碰', n: '改造人', d: '吐出来的改造人扑在了身边的人身上' }, S => { for (const w of L.slice(0, 4)) { S.beat('opsweep', { P: [w.cell], R: nearOf(w.cell, 1), all: 1, ms: 460, land: .45, c: '#9FE0D0' }); for (const i of S.near(w.cell, 1)) S.hit(i, .26 * (S.lv(2) > 1 ? 2 : 1)); } }); };
+OPBELL.soul = (K, f, rec) => { const W = (f.walls || []).filter(w => w.n === '改造人' && w.due >= f.r), L = W.filter(w => foesUp(f).some(i => cellGap(f.foes[i].cell, w.cell) <= 1)); if (L.length) opTick(K, f, rec, 'soul', { op: '触碰', n: '改造人', d: '你吐出来的改造人扑在了身边的人身上' }, S => { for (const w of L.slice(0, 4)) { S.beat('opsweep', { P: [w.cell], R: nearOf(w.cell, 1), all: 1, ms: 460, land: .45, c: '#9FE0D0' }); for (const i of S.near(w.cell, 1)) S.hit(i, .26 * (S.lv(2) > 1 ? 2 : 1)); } }); };
 OPWORTH.soul = (K, f) => .025 * (f.op?.men || 0) + sum(f.foes.map(u => u.hp > 0 && u.bent < 8 ? .09 * bentOf(u) : 0)) + .03 * (f.walls || []).filter(w => w.n === '改造人').length + .5 * (f.hull?.v || 0) / f.hpM;
 
 /* ---------- 不义游戏 ---------- */
@@ -219,5 +219,5 @@ OPS.冰墙 = {
   run(S) { const L = S.p[0]; S.beat('oprise', { P: L, o: 'ice', ms: 620, land: .5, c: '#8FE0FF' }); wallsUp(S, L, '冰墙', 2); for (const i of [...new Set(L.flatMap(c => S.near(c, 1)))]) chillUp(S, i); S.say(`立起${two(L.length)}格冰墙`); },
   tip: () => ['在地上划一道，冰墙就立在那儿，谁都走不过去，躲在后面挨远处的打只有一半。挨着墙的人多冻一层', '', '']
 };
-OPBELL.ice = (K, f, rec) => { if (K.lines.ice[0] < 3) return; const H = foesUp(f).filter(i => iceAt(f, f.foes[i].cell)); if (H.length) opTick(K, f, rec, 'ice', { op: '霜凪', n: '寒气', d: '脚底下的冰顺着腿往上爬' }, S => { for (const i of H) chillUp(S, i); }); };
+OPBELL.ice = (K, f, rec) => { if (K.lines.ice[0] < 3) return; const H = foesUp(f).filter(i => iceAt(f, f.foes[i].cell)); if (H.length) opTick(K, f, rec, 'ice', { op: '霜凪', n: '寒气', d: '冰面上的寒气顺着对手的腿往上爬' }, S => { for (const i of H) chillUp(S, i); }); };
 OPWORTH.ice = (K, f) => sum(f.foes.map(u => u.hp > 0 ? .05 * (u.cold || 0) + (frozen(f, u) ? .1 : 0) : 0)) + .008 * Math.min(12, iceCells(f).length) + .04 * foesUp(f).filter(i => iceAt(f, f.foes[i].cell)).length;

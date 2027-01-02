@@ -130,7 +130,7 @@ function opBest(K, f, o, opt) {
 // 「替我出招」：每张牌的每种选法都比一比。够不着的贴身招，先算上走过去那一步
 function opAdvise(K, f, consider) {
   { const G = new Set(Object.keys(OPGO).filter(a => K.lines?.[a]).flatMap(a => OPGO[a](K, f))); if (G.size && !f.apCharge) for (const o of fieldSteps(f)) if (o.walk === 'me' && o.cell != null && G.has(o.cell) && !o.ap.cost) consider(o.id, cloneF(f), .15); }
-  for (const o of K.mine) { if (!o.op || OPS[o.op].hush) continue; if (!block(K, f, o)) for (const id of opIdeas(K, f, o)) { opOn(K, id, f); if (!block(K, f, K.on[id])) consider(id, cloneF(f)); } if (!OPS[o.op].close || S_near(f)) continue; const to = pinnedHere(f, f) || submerged(f) ? null : walkPath(f, f, aimAt(f)); if (!to?.length || to.length > walkAllowance(f, f)) continue; const g = cloneF(f), via = stepIn(g, to), k = { ...K, on: { ...K.on }, opBox: null }; if (block(k, g, o)) continue; const t = opBest(k, g, o); if (t) { opOn(k, t.id, g); if (!block(k, g, k.on[t.id])) consider(t.id, g, 0, via, k); } }
+  for (const o of K.mine) { if (!o.op || OPS[o.op].hush || o.life && !(f.big && f.F > K.pow - 1)) continue; if (!block(K, f, o)) for (const id of opIdeas(K, f, o)) { opOn(K, id, f); if (!block(K, f, K.on[id])) consider(id, cloneF(f)); } if (!OPS[o.op].close || S_near(f)) continue; const to = pinnedHere(f, f) || submerged(f) ? null : walkPath(f, f, aimAt(f)); if (!to?.length || to.length > walkAllowance(f, f)) continue; const g = cloneF(f), via = stepIn(g, to), k = { ...K, on: { ...K.on }, opBox: null }; if (block(k, g, o)) continue; const t = opBest(k, g, o); if (t) { opOn(k, t.id, g); if (!block(k, g, k.on[t.id])) consider(t.id, g, 0, via, k); } }
 }
 const S_near = f => foesUp(f).some(i => cellGap(f.cell, f.foes[i].cell) <= 1);
 const opWorth = (K, f) => sum((f.things || []).map(t => THING[t.k]?.worth?.(f, t) || 0)) + sum(Object.keys(K.lines || {}).map(a => OPWORTH[a]?.(K, f) || 0));
@@ -140,7 +140,7 @@ function opBell(K, f, rec) {
   for (const a in OPBELL) if (K.lines?.[a]) OPBELL[a](K, f, rec); if (f.things?.some(t => t.due <= f.r)) f.things = f.things.filter(t => t.due > f.r);
 }
 // 一轮结束的时候地上的东西自己打一下，写法跟出招一样
-function opTick(K, f, rec, art, q, fn) { const b = K.mine.find(o => o.ar === art && o.op === q.op) || K.mine.find(o => o.ar === art && o.base); if (!b) return; const S = opS(K, f, { ...b, n: q.n, n0: q.n, base: q.base ?? b.base }, 1); fn(S); S.shut(); const H = Object.values(S.sums); if (H.length || S.x.length || S.beats.length) rec({ by: 'me', ar: art, n: q.n, d: q.d, k: 'art', t: q.t || 9, op: 1, bell: 1, beats: S.beats, x: S.x, pop: S.pop }, H); }
+function opTick(K, f, rec, art, q, fn) { const b = K.mine.find(o => o.ar === art && o.op === q.op) || K.mine.find(o => o.ar === art && o.base); if (!b) return; const S = opS(K, f, { ...b, n: q.n, n0: q.n, base: q.base ?? b.base }, 1); fn(S); S.shut(); const H = Object.values(S.sums); if (H.length || S.x.length || S.beats.length) rec({ by: 'me', ar: art, n: q.n, d: q.d, full: 1, k: 'art', t: q.t || 9, op: 1, bell: 1, beats: S.beats, x: S.x, pop: S.pop }, H); }
 // 对手这一下打在你身上，或者停在了你面前
 const opStruck = (K, f, i, o, v, x, pop) => { for (const a in OPSTRUCK) if (K.lines?.[a]) OPSTRUCK[a](K, f, i, o, v, x, pop); };
 // 他这一下本来打得到你，被你骗过去了；你走到了一格上，脚边有东西

@@ -396,7 +396,7 @@ const ARTS = {
     { id: 'gravity', n: '反重力机构', by: '虎杖香织、羂索', w: 8, t: 8, d: '能抵消周围几米内的重力，反转过来就是把人压进地里的重压。', rev: '重力', p: 1.2 },
     { id: 'gamble', n: '坐杀博徒', by: '秤金次', w: 8, t: 10, d: '领域是一台弹珠机，抽中大奖后的4分11秒里咒力无限，受了伤会自动修复。', dom: '坐杀博徒', built: 1, p: 1.5 },
     { id: 'court', n: '诛伏赐死', by: '日车宽见', w: 8, t: 10, d: '领域是一座法庭，判对方有罪就能没收术式，判了死刑还会发给你处刑人之剑。', dom: '诛伏赐死', built: 1, p: 1.5 },
-    { id: 'amber', n: '幻兽琥珀', by: '鹿紫云一', w: 8, t: 10, d: '把身体改造成能释放各种电磁现象的形态，一生只能用一次，用完身体就会崩毁。', p: 1.4 },
+    { id: 'amber', n: '幻兽琥珀', by: '鹿紫云一', w: 8, t: 10, d: '咒力天生带电，打中人会留下电荷，攒够了就引来落雷。术式本身能把身体拆成雷、重新拼成幻兽，一辈子只能用一次。', p: 1.4 },
     { id: 'comic', n: '超人', by: '高羽史彦', w: 6, t: 12, d: '你打心底觉得好笑的事都会变成现实，连羂索都拿它没办法。', p: 1.8 },
     { id: 'ladder', n: '邪去侮之梯', by: '天使', w: 8, t: 10, d: '能抹消任何术式的光，照在受肉的古代术师身上尤其致命。', p: 1.4 },
     { id: 'undying', n: '不死', by: '天元', w: 7, t: 8, d: '不会死，但是照样会老，老过了头就会进化成不再是人的东西。', p: .7 },
@@ -412,7 +412,7 @@ const ARTS = {
   },
 };
 // 还没重做的术式先收起来，转盘上、三下眼睛里、多出来的刻印里都抽不到。已经拿着它们的存档照样能打。重做好一种，就从这里拿走一种
-const RESTED = new Set('tsukumo orizuki beast reverse freeze miracle melody glare hands fists flame bomb hair doll gpen rot solo hakuna receipt star5 seance sky track warp gravity amber comic ladder undying brain'.split(' '));
+const RESTED = new Set('tsukumo orizuki beast reverse freeze miracle melody glare hands fists flame bomb hair doll gpen rot solo hakuna receipt star5 seance sky track warp gravity comic undying'.split(' '));
 ARTS.origin.man = { ...ARTS.special.find(a => a.id === 'soul') };
 
 // 特殊体质：先抽有没有，再抽是哪一种
@@ -563,7 +563,7 @@ const COMBOS = [
   { if: c => c.art?.id === 'blood' && c.trait?.id === 'hybrid', n: '不会失血的赤血操术', p: .4, d: '咒力可以直接变成血液，赤血操术最怕的失血对你不成问题。' },
   { if: c => c.art?.id === 'copy' && c.trait?.id === 'haunt', n: '里香的外部储存', p: .2, d: '缠着你的怨灵能替你存放复制来的术式和咒力，等于乙骨忧太的完整配置。' },
   { if: c => c.art?.id === 'blast' && c.stats.out >= 10, n: '全屏炮击', p: .5, d: '咒力强度高到这个份上，随手一发就是石流龙那种推平街区的炮击。' },
-  { if: c => c.art?.id === 'amber' && c.kind?.id === 'curse', n: '开不完的幻兽琥珀', p: .6, d: '鹿紫云一辈子只能开一次，因为开完肉体就会垮。你的身体本来就是咒力捏出来的，垮了再长回来就行，想开几次就开几次。' },
+  { if: c => c.art?.id === 'amber' && c.kind?.id === 'curse', n: '开不完的幻兽琥珀', p: .6, d: '鹿紫云一辈子只能开一次，因为开完肉体就会垮。你的身体本来就是咒力捏出来的，垮了再长回来就行，每一场都能再变一次。' },
   { if: c => c.art?.id === 'shadow', n: '魔虚罗', p: .15, d: '第十种式神从来没有人调伏过。没调伏也叫得出来，只是它站起来先把你拍到场边，调伏了才听你的。' },
   { if: c => c.art?.id === 'shadow' && c.era?.id === 'keicho', n: '御前比武的当事人', d: '禅院家主就是在这一年召出魔虚罗，和带着六眼的五条家主同归于尽，用的正是你的术式。' },
   { if: c => c.art?.id === 'build' && c.skills.some(s => s.id === 'smith'), n: '凭空锻造', p: .15, d: '材料可以自己造，咒具也可以自己打，要省着用的只有咒力。' },

@@ -166,12 +166,12 @@ function playKid(c) { const d = kidOf(c); c.love = Math.min(5, (c.love ?? 3) + 2
 const graftP = c => [0, .25, .45, .65, .85][labLv(c, 'graft')], canGraft = c => labLv(c, 'graft') > 0 && canSeal(c) && c.st.fight?.kill !== 0 && !c.st.ev?.rite && !!prize(c);
 function graftStep(c) {
   const x = prize(c), p = graftP(c), L = [{ id: 'yes', n: '取下' + x.a.n, go: `取下他的${x.a.n}`, t: 12, w: 60, h: `${Math.round(p * 100)}%能成，失败会伤到咒操` }, { id: '-', n: '算了', go: '算了', t: 4, w: 30, h: '' }];
-  return { key: 'graft', head: '移植术式', title: '移植术式', btn: '动手吗', ms: .6, ask: '', askPick: `${foeOf(c, x.id).nm}倒在你面前，身上刻着${x.a.n}。要不要把它取下来？`, list: L, pick: L, put: o => { if (o.id === '-') return afterWin(c, 1); c.st.ph = 'graftroll'; } };
+  return { key: 'graft', head: '移植术式', title: '移植术式', btn: '动手吗', ms: .6, ask: '', askPick: `${foeOf(c, x.id).nm}倒在你面前，身上刻着${x.a.n}。要不要把它取下来？`, list: L, pick: L, put: o => { if (o.id === '-') return afterWin(c, 2); c.st.ph = 'graftroll'; } };
 }
 const graftRoll = c => { const x = prize(c), p = graftP(c) * 100, burn = [0, 12, 7, 3, 0][labLv(c, 'graft')]; return { key: 'graftroll', title: '移植' + x.a.n, btn: '看接没接上', ms: .9, ask: '', list: [{ id: 'yes', n: '接上了', t: 13, w: p }, { id: 'no', n: '没接上', t: 3, w: 100 - p - burn }, burn && { id: 'burn', n: '烧坏了刻印', t: 1, w: burn }].filter(Boolean), put: o => {
   if (o.id === 'yes') gainArt(c, x.a.id);
   else { note(c, '取下来的刻印在你手上化成了一滩水，你的手抖了半个月。'); apply(c, { ctl: o.id === 'burn' ? -2 : -1 }); if (o.id === 'burn' && c.arts?.length) { const id = c.arts.pop(); c.arted = c.arts.length; note(c, `反冲的咒力烧掉了你身上的另一道刻印，${artById(id).n}再也用不出来了。`, 'down'); } }
-  afterWin(c, 1);
+  afterWin(c, 2);
 } }; };
 
 /* ---------- 从前玩过的角色 ---------- */
@@ -322,7 +322,8 @@ function secretStep(c) {
 
 /* ---------- 接进剧情 ---------- */
 // 打赢以后先看能不能取术式，再看能不能吃，最后才是战后提升
-function afterWin(c, k = 0) { const st = c.st; if (!k && canGraft(c)) { st.ph = 'graft'; return; } st.ph = eatable(c).length ? 'eat' : 'grow'; }
+// 先问换不换身体，再问取不取他的刻印
+function afterWin(c, k = 0) { const st = c.st; if (k < 1 && wearList(c).length) { st.ph = 'wear'; return; } if (k < 2 && canGraft(c)) { st.ph = 'graft'; return; } st.ph = eatable(c).length ? 'eat' : 'grow'; }
 /* ---------- 余生 ---------- */
 // 结局以后还没活完的那些年，可以接着花。每花几年先转一次有没有特殊事件，转到了就多出几次做研究的工夫
 const YEARS = {

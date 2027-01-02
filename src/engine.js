@@ -204,14 +204,15 @@ function artsFor(c) {
   return ARTS[c.tier].filter(a => !absent(c, a.id)).map(a => {
     let w = a.w;
     if (a.clan) w *= a.clan === clan ? 3 : .5;
-    if (c.kind.id === 'curse') w *= { ladder: 0, undying: .3, brain: .4, soul: 2 }[a.id] ?? 1;
+    if (c.kind.id === 'curse') w *= { ladder: 0, undying: .3, soul: 2 }[a.id] ?? 1;
+    if (a.id === 'brain' && !flesh(c)) w = 0;
     if (c.branch.id === 'awake') w *= { court: 2.5, comic: 2.5, gamble: 1.5, brain: 0, undying: 0, shrine: .5 }[a.id] ?? 1;
     if (c.branch.id === 'vessel') w *= { amber: 2.5, ladder: 2.5, court: 0, comic: 0, gamble: 0 }[a.id] ?? 1;
     return { ...a, w };
   }).filter(a => a.w > 0);
 }
 // 多出来的刻印很少见。受肉体和突变咒骸的身体里本来就不止一个人，换脑和模仿靠的也是别人的术式
-const sealRate = c => (blessed(c, 'twin') ? 6 : 1) * ({ vessel: 2, mutant: 3 }[c.branch.id] || 1) * (['brain', 'copy'].includes(c.art.id) ? 2 : 1);
+const sealRate = c => (blessed(c, 'twin') ? 6 : 1) * ({ vessel: 2, mutant: 3 }[c.branch.id] || 1) * (c.art.id === 'copy' ? 2 : 1);
 function traitRate(c) {
   return TRAIT_RATE[c.clan?.id] || TRAIT_RATE[c.branch.id] || TRAIT_RATE[c.kind.id] || TRAIT_RATE.base;
 }
@@ -308,6 +309,8 @@ function nextStep(c) {
   // 有术式的人接着看身上有几道刻印，多出来的每一道都再抽一个
   if (c.has === undefined && c.art) {
     const extra = c.arts?.length || 0, nth = '二三四'[extra];
+    // 会换脑的人换过好几具身体，身上最少也有三道，小概率四道
+    if (c.seals === undefined && hasArt(c, 'brain')) return { key: 'seals', title: '身上有几道刻印', ask: '你换过好几具身体，每一具身体的术式都留了下来，身上最少也刻着三道。', list: [{ ...SEALS[2], w: 88 }, { ...SEALS[3], w: 12 }], put: o => { c.seals = SEALS.findIndex(x => x.id === o.id); } };
     if (c.seals === undefined) return {
       key: 'seals', title: '身上有几道刻印', ask: `绝大多数${{ curse: '咒灵', corpse: '咒骸' }[c.kind.id] || '人'}身上只有一道刻印，多一道就多一个生得术式。`,
       list: SEALS.map((o, i) => ({ ...o, w: i ? o.w * sealRate(c) : o.w })).filter((o, i) => i || !fated(c)), put: o => { c.seals = SEALS.findIndex(x => x.id === o.id); },
@@ -315,7 +318,7 @@ function nextStep(c) {
     if (extra < c.seals) {
       const W = tierW(c), due = fated(c) && !extra, pool = t => due ? ARTS.clan.filter(a => a.id === FATE_ART.find(x => x !== c.art.id && (c.wish || x !== FATE_ART[0]))) : artList({ ...c, tier: t }).filter(a => !hasArt(c, a.id));
       if (!c.xtier) return { key: 'xtier', title: `第${nth}道刻印是什么档次`, ask: '多出来的刻印也是先看档次，再抽具体是哪一个。', list: (due ? ['clan'] : Object.keys(W).filter(id => id !== 'none' && pool(id).length)).map(id => ({ id, ...ART_TIERS[id], w: W[id] || 1 })), put: o => { c.xtier = o.id; } };
-      return { key: 'xart', title: `抽取第${nth}个生得术式`, ask: ART_TIERS[c.xtier].d, list: pool(c.xtier), put: o => { c.arts = [...(c.arts || []), o.id]; c.xtier = null; } };
+      return { key: 'xart', title: `抽取第${nth}个生得术式`, ask: ART_TIERS[c.xtier].d, list: pool(c.xtier), put: o => { c.arts = [...(c.arts || []), o.id]; c.xtier = null; if (o.id === 'brain') c.seals = Math.max(c.seals, 2); } };
     }
   }
   if (c.has === undefined && blessed(c, 'bound') && flesh(c)) { c.has = true; c.trait = TRAITS.person.find(t => t.id === 'heaven'); }

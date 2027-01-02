@@ -20,7 +20,7 @@ const Maker = (() => {
         const A = opts.arts = allArtsOf(c), can = L.some(o => o.id === 'none'); arts = (p.arts ? p.arts.filter(id => A.some(a => a.id === id)) : null);
         if (arts && !arts.length && !can) arts = null; opts.bare = can; o = arts ? arts.length ? at(A.find(a => a.id === arts[0]).tier) || { id: A.find(a => a.id === arts[0]).tier, n: '', w: 1, t: 1 } : at('none') : roll(L);
       } else if (s.key === 'art') o = arts && at(arts[0]) || (arts = null, roll(L));
-      else if (s.key === 'seals') o = arts ? L[Math.min(arts.length, L.length) - 1] : L[0];
+      else if (s.key === 'seals') o = arts ? L.find(q => q.id === 's' + arts.length) || L[0] : L[0];
       else if (s.key === 'xtier') o = at(opts.arts.find(a => a.id === arts[c.arts?.length + 1 || 1])?.tier) || roll(L);
       else if (s.key === 'xart') o = at(arts[c.arts?.length + 1 || 1]) || roll(L);
       else if (s.key === 'has') { opts.trait = traitList(c); const y = p.trait === undefined ? roll(L).id === 'yes' : opts.trait.some(t => t.id === p.trait); o = at(y ? 'yes' : 'no'); }

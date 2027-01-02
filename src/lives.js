@@ -216,7 +216,7 @@ const lostNow = (c, id) => { const st = c.st, at = st.path[st.i]; return LIVES.s
 // 古代死了的人，那一辈子里就见不着了。被羂索做成咒物的，要等到死灭回游才会再站起来
 const goneOld = (c, id) => !!NODES[c.st.path[c.st.i]]?.old && LIVES.some(F => F.who === id && !F.stay && c.st.life?.[F.id] === 'no' && NODES[F.at]?.old);
 // 已经死了的人，平时的小事里也不会再出现
-const BURIED = 'riko kuroi toji haibara getoD junpei nagi mecha nanami nobara naobito jogo hanami dagon mahito haruta yaga mai tsumiki yuki naoya girls2 riko2 geto_h geto_h2 riko_h geto_u mai2 gojo24 kashimo24 choso24'.split(' '), buried = (c, id) => BURIED.some(k => c.st.life?.[k] === 'no' && LIFE[k].who === id) || longGone(c, id);
+const BURIED = 'riko kuroi toji haibara getoD junpei nagi mecha nanami nobara naobito jogo hanami dagon mahito haruta yaga mai tsumiki yuki naoya girls2 riko2 geto_h geto_h2 riko_h geto_u mai2 gojo24 kashimo24 choso24'.split(' '), buried = (c, id) => wornOff(c, id) || BURIED.some(k => c.st.life?.[k] === 'no' && LIFE[k].who === id) || longGone(c, id);
 // 原著里到了这时候已经不在的人，你没有改掉他的命，就算你没有听说，他也不在了。那件大事根本没有发生的，不算
 const longGone = (c, id) => { const at = orderOf(c.st.path[c.st.i]); return at >= 0 && LIVES.some(F => F.who === id && !F.plan && BURIED.includes(F.id) && orderOf(F.at) >= 0 && orderOf(F.at) < at && !lifeOk(c, F.id) && (!F.if || F.if(c)) && !(F.at === 'culling' && c.st.calm) && !(F.at === 'parade' && c.st.path.includes('eve17'))); };
 // 人物关系里标出来：剧情里已经死了的人。昏迷、受伤、断了手的都还在
@@ -240,7 +240,7 @@ function atRisk(c) {
 // 羂索不在了，有几个人的事要换一种说法
 // 跟着夏油杰下到薨星宫的那一回，黑井美里留在了电梯口，打完了才回得去找她
 const KUROI_UP = { lv: 7, was: '流干了血，死在电梯口', go: '背黑井美里上去找家入硝子', d: '黑井美里送到电梯口就停了下来，一个人替你们挡后面。伏黑甚尔是从她身上跨过去追下来的，她躺在血里，还有一口气。', ok: '家入硝子缝了一整夜。黑井美里断了一条胳膊，命保住了，她醒过来头一件事就是打听理子在哪里。', no: '你们回到电梯口的时候，黑井美里已经没有了呼吸，那根拖把断成了两截。' };
-const lifeFor = (c, F) => F.id === 'kuroi' && (c.st.seen.ev_p14 || c.st.seen.ev_p13 && !c.st.seen.won_p13) ? { ...F, ...KUROI_UP } : F.id === 'mahito' && !noBrain(c) && !inGeto(c) ? { ...F, was: '被羂索拿走术式' } : F.nb && (noBrain(c)) ? { ...F, ...F.nb } : F;
+const lifeFor = (c, F) => wornOff(c, F.who) ? { ...F, was: '被你换走了身体', no: '' } : F.id === 'kuroi' && (c.st.seen.ev_p14 || c.st.seen.ev_p13 && !c.st.seen.won_p13) ? { ...F, ...KUROI_UP } : F.id === 'mahito' && !noBrain(c) && !inGeto(c) ? { ...F, was: '被羂索拿走术式' } : F.nb && (noBrain(c)) ? { ...F, ...F.nb } : F;
 const sayOf = (c, x) => typeof x === 'function' ? x(c) : x, sceneOf = (c, F) => sayOf(c, F.d);
 
 /* ---------- 派谁去 ---------- */

@@ -286,7 +286,7 @@ function say(list, more, max = 9) {
 // 抽到术式的时候说一声它擅长打一个还是打一群
 const reachOf = id => { const L = [...(MOVES[id] || []), ...(id === 'amber' ? BEAST : [])], w = L.filter(m => fromName(m[0]) ?? WIDE.has(m[0])).length; return !L.length ? '' : !w ? '招式都是冲着一个人去的。' : w === L.length ? '每一招都打得到一群人。' : w * 2 > L.length ? '打一群人比打一个人更拿手。' : '单打和群攻的招都有。'; };
 // 咒灵抽到幻兽琥珀，规矩和人不一样
-const tellOf = (o, c) => (o.by ? `${o.d}（${o.by}）` : o.d) + (Parts.whole() ? PLAY3[o.id] || ARTX[o.id]?.t || (o.by ? reachOf(o.id) : '') : '') + (Parts.whole() && lineTold(c, o.id) ? `练到了${lineTold(c, o.id)}。` : '') + (o.id === 'amber' && c?.kind?.id === 'curse' ? '不过你是咒灵，身体垮了还能再长回来，想开几次就开几次。' : '');
+const tellOf = (o, c) => (o.by ? `${o.d}（${o.by}）` : o.d) + (Parts.whole() ? PLAY3[o.id] || ARTX[o.id]?.t || (o.by ? reachOf(o.id) : '') : '') + (Parts.whole() && lineTold(c, o.id) ? `练到了${lineTold(c, o.id)}。` : '') + (o.id === 'amber' && c?.kind?.id === 'curse' ? '不过你是咒灵，身体垮了还能再长回来，每一场都能变一次。' : '');
 // 手点：换盘途中、刚停下的一瞬间不响应，免得把下一抽也点掉
 function tap() { if (phase === 'swap' || (phase === 'done' || phase === 'card') && performance.now() - landed < 260) return; press(); }
 function press() {
@@ -1426,11 +1426,6 @@ function scene(e) {
   }
 
   if (e.k === 'tick') { (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 200)); if (!e.mum) blow(e.n, e.t, (ours ? 'me' : 'foe') + (e.ms ? ' up' : '')); if (e.from !== undefined) { const face = fu => dress($('e-f' + e.i), foeFace(f.foes[e.i], e.i, { fu })); gauge(); realm(); face(0); later(() => { emptySpot(e.from); fx(e.fx, '', z, e.ms, undefined, { o: e.how }); }, 450); later(() => { show(); face(1); }, 450 + e.ms * .72); return (450 + e.ms) * k; } show(); hurt(); fx(e.fx || 'tick', e.c || (me || e.ms ? '' : '#FF3B30'), z, e.ms || 460, undefined, e.how && { o: e.how }); return (e.ms || 430) * k; }
-  // 变身：天先黑下来，雷砸在自己身上，再亮出是第几重
-  if (e.form) {
-    Fx.play('amber', src, dst, '#5CEBFF', .8 + e.form * .2, 1000 * k); on(src, 'cast'); later(() => { blow(e.n, '#5CEBFF', ''); quake(); }, 160);
-    later(() => { show(); on(dst, 'hit'); Fx.play('spark', src, dst, '#5CEBFF', 1, 480 * k); }, 560); return 1200 * k;
-  }
   // 有专属画面的招，招名挪到上面去，别压着画面
   const aim = Math.max(0, H.findIndex(h => me ? h.i === e.at : e.by === 'foe' ? e.to === 'w' ? h.w : typeof e.to === 'number' ? h.p === e.to : h.me : 0)), got = x => x && Fx.has(x[0]) ? x : null, kin0 = got(artShown(f, e, src, ids[aim] || dst)), art = typeof kin0?.[1] === 'object' && kin0;
   const self = !ids.length, kin = kin0 || e.k !== 'dark' && e.k !== 'dom' && got(kinShown(f, e, H)), [mine, form2] = kin || !self && e.k !== 'dark' && e.k !== 'dom' && got(shownAs(f, e)) || [], kind = e.fx || (e.id === 'rest' ? 'ward' : mine || LOOK[e.k] || e.k), [run, land] = ArtFx.SHOWN[kind] || SHOWN[kind] || [700, 0];
@@ -1605,7 +1600,7 @@ function paint(c, st) {
     dollSkills(d); hexagon(d); lock(st); log(c); ties(c); line(c); $('fin').hidden = true; return;
   }
   const tale = S.on, up = c.st?.ups || {};
-  cell('kind', who(c), (c.branch || c.kind)?.t);
+  cell('kind', who(c) + (c.st?.worn?.length ? `，现在用着${c.st.worn.at(-1).n}的身体` : ''), (c.branch || c.kind)?.t);
   cell('sex', sexText(c), 7); cell('age', ageText(c), 7); $('r-pair').hidden = tale && !c.sex && c.age === undefined;
   cell('clan', c.clan ? c.clan.n : c.kind && c.kind.id !== 'sorcerer' ? '无' : null, c.clan?.t ?? 1);
   cell('art', artOf(c), c.art ? c.art.t : c.tier && c.tier !== 'none' && !c.lost ? ART_TIERS[c.tier].t : 1, c.lost?.n);
@@ -2077,7 +2072,7 @@ function mood(c, f, v) {
   const inf = '#8FB0FF'; eye.classList.toggle('held', !!v.hold); f.foes.forEach((x, i) => $('e-f' + i)?.classList.toggle('held', !!v.foes[i].wall && v.foes[i].hp > 0)); f.pals.forEach((x, i) => $('e-p' + i)?.classList.toggle('held', !!x.wall && v.pals[i]?.hp > 0));
   const gds = armedOf(guardsOf(c), v), gw = gds.filter(g => g.wear), gh = gds.find(g => g.hits && !g.wear);
   const stuckOn = f.foes.flatMap((x, i) => { const r = fartOf(x.id), n = v.foes[i].fc; return r && n && v.foes[i].hp > 0 && r.do !== 'ramp' && r.do !== 'jack' ? [[`${r.n}${n}/${r.max}`, '#FF9A92']] : []; });
-  const BF = b => buffShow(b).map(o => [`${o.n} ${o.r}轮`, o.c]); put($('s-me'), [...elementBadges(v, v), v.evade > 0 && ['闪身', '#8FF0FF'], v.counter > 0 && ['反击', '#FFC83D'], v.fly > 0 && ['飞掠', '#8FF0FF'], v.apLoss > 0 && [`下轮少${v.apLoss}点`, '#FF9A92'], v.apLoss < 0 && [`下轮多${-v.apLoss}点`, '#8FE6A8'], ...knackShow(v), ...BF(v.bf), ...vowsOf(v).map(o => [o.n, '#E3B7FF']), ...stuckOn, ...coreShow(c, v).map(o => [`${o.n}${o.v}`, o.v >= o.max ? '#FFC83D' : '#C9D4FF']), v.bank > 0 && [`定格${v.bank}`, '#A3EEFF'], v.jack > 0 && [`大奖${v.jack}轮`, '#FDC42A'], v.aegis > 0 && ['刀枪不入', '#D1F7FD'], gh && [`${gh.k}还能挡${v.liftN}下`, '#A9BBFF'], gw.length && [`${gw.length > 1 ? '贴身' : gw[0].k} −${Math.round((1 - gw.reduce((a, g) => a * (1 - g.cut), 1)) * 100)}%`, '#A9BBFF'], v.hold && ['无下限', inf], v.blue > 0 && ['苍附拳', '#6E9BFF'], v.amp > 0 && v.foes.some(u => u.wall) && ['裹着展延', W], on && [`琥珀${'一二三'[v.amber - 1]}重`, Y], amber && v.amber > 0 && v.burn && ['雷光熄了', '#8C8E9B'], sc > 0 && [sc > 1 ? '赤鳞·载' : '赤鳞', '#FF7583'], v.multi > 0 && c.art && [`同时施术${v.multi}`, W], bleeds(c) && [v.bag ? `血袋${v.bag}` : v.make ? `能造血${v.make}次` : '在流自己的血', '#FF7583'], v.guard < 1 && ['减伤', W], v.rise > 1 && ['蓄力', '#FFC83D'], v.fguard < 1 && ['招式减半', R], v.slit === 3 && ['被调理好了', O], v.ward && v.foes.some(u => u.dom) && ['挡住必中', W]]);
+  const BF = b => buffShow(b).map(o => [`${o.n} ${o.r}轮`, o.c]); put($('s-me'), [...elementBadges(v, v), v.evade > 0 && ['闪身', '#8FF0FF'], v.counter > 0 && ['反击', '#FFC83D'], v.fly > 0 && ['飞掠', '#8FF0FF'], v.apLoss > 0 && [`下轮少${v.apLoss}点`, '#FF9A92'], v.apLoss < 0 && [`下轮多${-v.apLoss}点`, '#8FE6A8'], ...knackShow(v), ...BF(v.bf), ...vowsOf(v).map(o => [o.n, '#E3B7FF']), ...stuckOn, ...coreShow(c, v).map(o => [`${o.n}${o.v}`, o.v >= o.max ? '#FFC83D' : '#C9D4FF']), v.bank > 0 && [`定格${v.bank}`, '#A3EEFF'], v.jack > 0 && [`大奖${v.jack}轮`, '#FDC42A'], v.aegis > 0 && ['刀枪不入', '#D1F7FD'], gh && [`${gh.k}还能挡${v.liftN}下`, '#A9BBFF'], gw.length && [`${gw.length > 1 ? '贴身' : gw[0].k} −${Math.round((1 - gw.reduce((a, g) => a * (1 - g.cut), 1)) * 100)}%`, '#A9BBFF'], v.hold && ['无下限', inf], v.blue > 0 && ['苍附拳', '#6E9BFF'], v.amp > 0 && v.foes.some(u => u.wall) && ['裹着展延', W], on && ['变成幻兽', Y], amber && v.amber > 0 && v.burn && ['雷光熄了', '#8C8E9B'], sc > 0 && [sc > 1 ? '赤鳞·载' : '赤鳞', '#FF7583'], v.multi > 0 && c.art && [`同时施术${v.multi}`, W], bleeds(c) && [v.bag ? `血袋${v.bag}` : v.make ? `能造血${v.make}次` : '在流自己的血', '#FF7583'], v.guard < 1 && ['减伤', W], v.rise > 1 && ['蓄力', '#FFC83D'], v.fguard < 1 && ['招式减半', R], v.slit === 3 && ['被调理好了', O], v.ward && v.foes.some(u => u.dom) && ['挡住必中', W]]);
   const bolts = n => `<svg viewBox="0 0 96 18" preserveAspectRatio="xMaxYMid" class="${n > 4 ? 'full' : ''}" role="img" aria-label="电荷${n}层">${[0, 1, 2, 3, 4].map(i => `<path class="${i < n ? 'on' : ''}" transform="translate(${i * 19 + 3})" d="M10 0 1 10h6l-3 8L15 7H9Z"/>`).join('')}</svg>`;
   put($('s-foe'), one ? [...elementBadges(v, u), ...quirkShow(f.foes[A[0] ?? 0], u, v.r), ...knackShow(v, u), ...(u.hp > 0 ? BF(u.bf) : []), ...coreShow(c, v, u).map(o => [`${o.n}${o.v}`, o.v >= o.max ? '#FF8A1E' : '#FFD9A0']), u.vow && ['立了束缚', '#E3B7FF'], u.clap && ['能换位', '#A9BBFF'], u.fc > 0 && ['ramp', 'jack'].includes(fartOf(f.foes[A[0] ?? 0].id)?.do) && [`${fartOf(f.foes[A[0] ?? 0].id).n}${u.fc}`, '#FFB0A8'], u.wall ? ['无下限', inf] : f.foes[A[0] ?? 0].wall && u.hp > 0 && ['碰得到了', '#FFC83D'], (amber || now.c.trait?.id === 'thunder') && [bolts(u.volt), Y], cook && u.slit && [['', '还差捌', '还差解', '调理好了'][u.slit], O], u.crack && [`碎骨${u.crack}`, '#fff'], u.sear && [`灼烧${u.sear}`, '#FF8A1E'], u.chill > 0 && [`结霜${u.chill}`, '#A3EEFF'], u.zip > 0 && [`电荷${u.zip}`, '#FEDF80'], u.numb && [u.numb > 1 ? '动不了' : '电麻', Y], u.weak < 1 && ['招式减半', W]] : []);
   // 好几个对手的时候，状态缩成一两个字贴在各自眼睛上，底下写着他接下来要放的招
@@ -2965,6 +2960,14 @@ hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 /* ---------- 开始界面和公告 ---------- */
 // 最新的写在最前面，版本号和日期跟着第一条走。写给玩家看，一条说一件事，点三下大眼睛那个不写
 const PATCH_NOTES = [
+  { v: '2.5', d: '2027.01.02', l: [
+    '幻兽琥珀、邪去侮之梯和换脑重做好了，三种都放回了转盘🧐',
+    '幻兽琥珀：把如意棍插在棋盘上，雷就在你和棍子之间来回走，走位的时候把对手夹在中间。打中人会留下电荷，攒满五层，雷自己就劈下来。变身还是一辈子只有一次，变了以后多出四种雷法',
+    '邪去侮之梯：挑一列，光从天上照下来，站在光里的人放不出术式，光每一轮还会挪一列。你还能点名抹掉对手的一招，这一场他再也放不出来。受肉的人挨到光会多疼50%',
+    '换脑：开局身上最少有三道刻印，小概率是四道。打赢了有术式的人，可以换进他的身体，他的术式就归你。一具身体上最多刻得下四道，刻满了就挑一道抹掉',
+    '会换脑的人同一轮里换着术式用，会越打越重。对手快不行的时候，也能当场就换进去',
+    '五条悟、伏黑惠、乙骨忧太这些后面还有戏的人，要等到新宿决战才换得进去。你换过身体的人，不会再出现在后面的故事里'
+  ] },
   { v: '2.4.1', d: '2027.01.02', l: [
     '招式、式神、束缚和咒灵本事里的数字全部改成了百分比，原来写几成、几折的地方都没有了🧐'
   ] },

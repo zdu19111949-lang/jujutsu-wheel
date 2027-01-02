@@ -1434,7 +1434,7 @@ const ARTS = {
     { id: 'gravity', n: '反重力机构', by: '虎杖香织、羂索', w: 8, t: 8, d: '能抵消周围几米内的重力，反转过来就是把人压进地里的重压。', rev: '重力', p: 1.2 },
     { id: 'gamble', n: '坐杀博徒', by: '秤金次', w: 8, t: 10, d: '领域是一台弹珠机，抽中大奖后的4分11秒里咒力无限，受了伤会自动修复。', dom: '坐杀博徒', built: 1, p: 1.5 },
     { id: 'court', n: '诛伏赐死', by: '日车宽见', w: 8, t: 10, d: '领域是一座法庭，判对方有罪就能没收术式，判了死刑还会发给你处刑人之剑。', dom: '诛伏赐死', built: 1, p: 1.5 },
-    { id: 'amber', n: '幻兽琥珀', by: '鹿紫云一', w: 8, t: 10, d: '把身体改造成能释放各种电磁现象的形态，一生只能用一次，用完身体就会崩毁。', p: 1.4 },
+    { id: 'amber', n: '幻兽琥珀', by: '鹿紫云一', w: 8, t: 10, d: '咒力天生带电，打中人会留下电荷，攒够了就引来落雷。术式本身能把身体拆成雷、重新拼成幻兽，一辈子只能用一次。', p: 1.4 },
     { id: 'comic', n: '超人', by: '高羽史彦', w: 6, t: 12, d: '你打心底觉得好笑的事都会变成现实，连羂索都拿它没办法。', p: 1.8 },
     { id: 'ladder', n: '邪去侮之梯', by: '天使', w: 8, t: 10, d: '能抹消任何术式的光，照在受肉的古代术师身上尤其致命。', p: 1.4 },
     { id: 'undying', n: '不死', by: '天元', w: 7, t: 8, d: '不会死，但是照样会老，老过了头就会进化成不再是人的东西。', p: .7 },
@@ -1450,7 +1450,7 @@ const ARTS = {
   },
 };
 // 还没重做的术式先收起来，转盘上、三下眼睛里、多出来的刻印里都抽不到。已经拿着它们的存档照样能打。重做好一种，就从这里拿走一种
-const RESTED = new Set('tsukumo orizuki beast reverse freeze miracle melody glare hands fists flame bomb hair doll gpen rot solo hakuna receipt star5 seance sky track warp gravity amber comic ladder undying brain'.split(' '));
+const RESTED = new Set('tsukumo orizuki beast reverse freeze miracle melody glare hands fists flame bomb hair doll gpen rot solo hakuna receipt star5 seance sky track warp gravity comic undying'.split(' '));
 ARTS.origin.man = { ...ARTS.special.find(a => a.id === 'soul') };
 
 // 特殊体质：先抽有没有，再抽是哪一种
@@ -1601,7 +1601,7 @@ const COMBOS = [
   { if: c => c.art?.id === 'blood' && c.trait?.id === 'hybrid', n: '不会失血的赤血操术', p: .4, d: '咒力可以直接变成血液，赤血操术最怕的失血对你不成问题。' },
   { if: c => c.art?.id === 'copy' && c.trait?.id === 'haunt', n: '里香的外部储存', p: .2, d: '缠着你的怨灵能替你存放复制来的术式和咒力，等于乙骨忧太的完整配置。' },
   { if: c => c.art?.id === 'blast' && c.stats.out >= 10, n: '全屏炮击', p: .5, d: '咒力强度高到这个份上，随手一发就是石流龙那种推平街区的炮击。' },
-  { if: c => c.art?.id === 'amber' && c.kind?.id === 'curse', n: '开不完的幻兽琥珀', p: .6, d: '鹿紫云一辈子只能开一次，因为开完肉体就会垮。你的身体本来就是咒力捏出来的，垮了再长回来就行，想开几次就开几次。' },
+  { if: c => c.art?.id === 'amber' && c.kind?.id === 'curse', n: '开不完的幻兽琥珀', p: .6, d: '鹿紫云一辈子只能开一次，因为开完肉体就会垮。你的身体本来就是咒力捏出来的，垮了再长回来就行，每一场都能再变一次。' },
   { if: c => c.art?.id === 'shadow', n: '魔虚罗', p: .15, d: '第十种式神从来没有人调伏过。没调伏也叫得出来，只是它站起来先把你拍到场边，调伏了才听你的。' },
   { if: c => c.art?.id === 'shadow' && c.era?.id === 'keicho', n: '御前比武的当事人', d: '禅院家主就是在这一年召出魔虚罗，和带着六眼的五条家主同归于尽，用的正是你的术式。' },
   { if: c => c.art?.id === 'build' && c.skills.some(s => s.id === 'smith'), n: '凭空锻造', p: .15, d: '材料可以自己造，咒具也可以自己打，要省着用的只有咒力。' },
@@ -1829,14 +1829,15 @@ function artsFor(c) {
   return ARTS[c.tier].filter(a => !absent(c, a.id)).map(a => {
     let w = a.w;
     if (a.clan) w *= a.clan === clan ? 3 : .5;
-    if (c.kind.id === 'curse') w *= { ladder: 0, undying: .3, brain: .4, soul: 2 }[a.id] ?? 1;
+    if (c.kind.id === 'curse') w *= { ladder: 0, undying: .3, soul: 2 }[a.id] ?? 1;
+    if (a.id === 'brain' && !flesh(c)) w = 0;
     if (c.branch.id === 'awake') w *= { court: 2.5, comic: 2.5, gamble: 1.5, brain: 0, undying: 0, shrine: .5 }[a.id] ?? 1;
     if (c.branch.id === 'vessel') w *= { amber: 2.5, ladder: 2.5, court: 0, comic: 0, gamble: 0 }[a.id] ?? 1;
     return { ...a, w };
   }).filter(a => a.w > 0);
 }
 // 多出来的刻印很少见。受肉体和突变咒骸的身体里本来就不止一个人，换脑和模仿靠的也是别人的术式
-const sealRate = c => (blessed(c, 'twin') ? 6 : 1) * ({ vessel: 2, mutant: 3 }[c.branch.id] || 1) * (['brain', 'copy'].includes(c.art.id) ? 2 : 1);
+const sealRate = c => (blessed(c, 'twin') ? 6 : 1) * ({ vessel: 2, mutant: 3 }[c.branch.id] || 1) * (c.art.id === 'copy' ? 2 : 1);
 function traitRate(c) {
   return TRAIT_RATE[c.clan?.id] || TRAIT_RATE[c.branch.id] || TRAIT_RATE[c.kind.id] || TRAIT_RATE.base;
 }
@@ -1933,6 +1934,8 @@ function nextStep(c) {
   // 有术式的人接着看身上有几道刻印，多出来的每一道都再抽一个
   if (c.has === undefined && c.art) {
     const extra = c.arts?.length || 0, nth = '二三四'[extra];
+    // 会换脑的人换过好几具身体，身上最少也有三道，小概率四道
+    if (c.seals === undefined && hasArt(c, 'brain')) return { key: 'seals', title: '身上有几道刻印', ask: '你换过好几具身体，每一具身体的术式都留了下来，身上最少也刻着三道。', list: [{ ...SEALS[2], w: 88 }, { ...SEALS[3], w: 12 }], put: o => { c.seals = SEALS.findIndex(x => x.id === o.id); } };
     if (c.seals === undefined) return {
       key: 'seals', title: '身上有几道刻印', ask: `绝大多数${{ curse: '咒灵', corpse: '咒骸' }[c.kind.id] || '人'}身上只有一道刻印，多一道就多一个生得术式。`,
       list: SEALS.map((o, i) => ({ ...o, w: i ? o.w * sealRate(c) : o.w })).filter((o, i) => i || !fated(c)), put: o => { c.seals = SEALS.findIndex(x => x.id === o.id); },
@@ -1940,7 +1943,7 @@ function nextStep(c) {
     if (extra < c.seals) {
       const W = tierW(c), due = fated(c) && !extra, pool = t => due ? ARTS.clan.filter(a => a.id === FATE_ART.find(x => x !== c.art.id && (c.wish || x !== FATE_ART[0]))) : artList({ ...c, tier: t }).filter(a => !hasArt(c, a.id));
       if (!c.xtier) return { key: 'xtier', title: `第${nth}道刻印是什么档次`, ask: '多出来的刻印也是先看档次，再抽具体是哪一个。', list: (due ? ['clan'] : Object.keys(W).filter(id => id !== 'none' && pool(id).length)).map(id => ({ id, ...ART_TIERS[id], w: W[id] || 1 })), put: o => { c.xtier = o.id; } };
-      return { key: 'xart', title: `抽取第${nth}个生得术式`, ask: ART_TIERS[c.xtier].d, list: pool(c.xtier), put: o => { c.arts = [...(c.arts || []), o.id]; c.xtier = null; } };
+      return { key: 'xart', title: `抽取第${nth}个生得术式`, ask: ART_TIERS[c.xtier].d, list: pool(c.xtier), put: o => { c.arts = [...(c.arts || []), o.id]; c.xtier = null; if (o.id === 'brain') c.seals = Math.max(c.seals, 2); } };
     }
   }
   if (c.has === undefined && blessed(c, 'bound') && flesh(c)) { c.has = true; c.trait = TRAITS.person.find(t => t.id === 'heaven'); }
@@ -2322,11 +2325,11 @@ const MOVES = {
   gravity: [['反重力', '让周围的重力消失，对手浮在半空使不上力', 1.2], ['重压', '把术式反转过来，将对手整个压进了地板', 1.8, 'rev']],
   gamble: [['列车门', '让电车的车门从两侧夹了过去', .9], ['弹珠', '把咒力弹珠弹了出去', .42], ['转盘', '转了一次转盘', 0], ['大奖', '裹着满身的咒力一拳砸了下去', 1.9]],
   court: [['法槌', '把法槌抡圆了砸下去', 1.1], ['没收', '让式神当庭审他', 1.1], ['处刑人之剑', '握着处刑人之剑刺了出去，碰到就是死', 2.3]],
-  amber: [['落雷', '把积在对手身上的电荷一次放掉，一道雷劈了下来', 1.4], ['带电的棍', '用长棍连戳三下，每一下都带着电', 1], ['幻兽琥珀', '解放了一生只能用一次的术式，全身化成了雷的形状', 2.7, 'last']],
+  amber: [['插棍', '把如意棍掷了出去，一道雷从你身上一直走到棍子那里', 1], ['带电的棍', '用长棍连戳三下，每一下都带着电', 1.1], ['落雷', '把积在对手身上的电荷一次放掉，一道雷劈了下来', 1.3], ['幻兽琥珀', '解放了刻在身上的术式，全身化成了雷的形状', 1.3, 'last']],
   comic: [['吐槽', '一记吐槽的巴掌把对手抽飞了出去', 1.4], ['没事人', '被卡车撞过之后裹着绷带又站了起来', 1.3], ['漫才舞台', '把战场变成了漫才舞台，对手只能接你的梗', 2.1]],
-  ladder: [['洒下的光', '展开翅膀从高处洒下光来', 1], ['抹消术式', '一指点过去，对手的术式凭空没了', 1.8], ['邪去侮之梯', '让光柱从天上落下来，把对手整个罩住', 2.2]],
+  ladder: [['洒下的光', '展开翅膀从高处洒下光来', 1], ['抹消术式', '一指点过去，对手的术式凭空没了', 1.2], ['邪去侮之梯', '让光柱从天上落下来，把一整列照得雪亮', 1.9], ['展翅', '展开翅膀飞了起来，落在了另一头', 0]],
   undying: [['死不了', '被贯穿胸口还站着，反手抓住了对手的手腕', 1], ['随手的结界', '随手立起一面结界，把对手撞得头晕眼花', 1]],
-  brain: [['前一具身体的术式', '用出了上一具身体留下来的术式', 1.4], ['千年的眼力', '一眼看穿了对手术式的漏洞', 1.1]],
+  brain: [['千年的眼力', '一眼看穿了对手术式的漏洞', .5], ['前一具身体的术式', '用出了从前那具身体留下来的术式', 1.2], ['换脑', '揭开头盖骨，把自己的脑子换进了对手的身体', 1]],
   volcano: [['火山口', '在对手脚下开出了火山口', 1.3], ['火砾虫', '放出火砾虫，在对手耳边炸开', 1], ['极之番·陨', '把燃烧的巨岩从天上拽了下来', 2.2, 'max']],
   flora: [['树根', '让树根从对手脚下穿了出来', 1], ['咒之种子', '把花苞种进对手体内，一点点吸走他的咒力', 1.3], ['供花', '借走整片草木的生命，聚成了一发咒力炮', 1.8]],
   tide: [['大浪', '卷起一道浪，把对手拍在了墙上', 1], ['死累累涌军', '放出数不清的鱼形式神啃了上去', 1.7]],
@@ -2334,16 +2337,13 @@ const MOVES = {
   roach: [['虫潮', '放出了铺天盖地的蟑螂', 1], ['烂生刀', '用烂生刀砍中对手，伤口里孵出了新的虫子', 1.5]],
   ask: [['提问', '问了对手一个问题，他僵在原地不敢乱动', .9], ['剪刀', '让剪刀凭空合拢在对手身上', 1.2]],
 };
-// 幻兽琥珀是附魔：开了之后每一招都附着雷，再解锁下面这几招。lvl 是要开到几重
+// 变成幻兽以后多出来的四种雷法，打法写在 ops4.js
 const BEAST = [
-  ['电磁波', '张嘴放出一道电磁波，照到的东西当场化成了气', 1.4, { lvl: 1, sear: .15, cd: 1, k: 'wave' }],
-  ['共振', '摸准了对手身上的频率，一声吼过去，连骨头带护身的咒力一起碎了', .9, { lvl: 1, crack: 1, pierce: 1, k: 'sonic' }],
-  ['雷速', '整个人变成一道雷光，对手还没看清，身上已经多了十几个窟窿', .5, { lvl: 1, quick: 1, k: 'blink' }],
-  ['磁暴', '把全身的电拧成一股往外一放，对手身上的咒力当场乱成了一团麻', .8, { lvl: 2, fry: .08, weak: .5, cd: 3, k: 'storm' }],
-  ['万雷', '仰起头吼了一声，满天的雷顺着五层电荷一起砸了下来', 4.4, { lvl: 3, all: 5, pierce: 1, daze: 1, cd: 0, k: 'rain' }],
+  ['电磁波', '张嘴放出一道电磁波，照到的东西当场化成了气', 1.3],
+  ['共振', '摸准了对手身上的频率，一声吼过去，连骨头带护身的咒力一起碎了', 1.2],
+  ['雷速', '整个人变成一道雷光，从对手身上穿了过去', 1],
+  ['万雷', '仰起头吼了一声，满天的雷跟着砸了下来', 1.6]
 ];
-// 咒灵开完身体不会垮，烧坏了再长回来，所以每一轮都能接着开
-const BEAST_K = ['把身体整个拆成了雷，重新拼出一头幻兽的样子', '又开了一次幻兽琥珀，刚才烧焦的半边身子还没落地就长了回来', '再一次把自己烧成雷光，身体垮了又长，长好了接着烧', '连身体长没长好都懒得看，紧接着就开了下一次幻兽琥珀', '第五次把身体拆成了雷，对手已经不知道该往哪里打了'];
 const DOMAIN_LINE = {
   无量空处: '展开无量空处，对手的脑子被无限的信息塞满，站在原地动弹不得',
   嵌合暗翳庭: '展开嵌合暗翳庭，脚下全成了影子的海',
@@ -2514,7 +2514,7 @@ const CHILL = 3, ELEM = [
 // 神兵独有的本事，别的等级转不到。贴身的神兵本事也减半，拿在手里的神兵不用举起来也有
 const RELIC = [
   { id: 'ward', n: '替主挡死', d: '你倒下的那一刻，它会自己挡上来接住要命的那一击', e: () => '一场一次，血留到20%', x: () => ({}) },
-  { id: 'ghost', n: '自己杀敌', d: '里面住着一个灵，不用你动手也会自己飞出去', e: h => `每一轮打完再打对手一下，有它自己伤害的${h < 1 ? '两' : '四'}成重`, x: () => ({}) },
+  { id: 'ghost', n: '自己杀敌', d: '里面住着一个灵，不用你动手也会自己飞出去', e: h => `每一轮打完再打对手一下，有它自己伤害的${h < 1 ? 20 : 40}%重`, x: () => ({}) },
   { id: 'hone', n: '越战越利', d: '沾的血越多越锋利，打完这一场才会消下去', e: h => `每打中一下就重${N(5 * h)}%，最多叠到${N(50 * h)}%`, x: h => ({ hone: .05 * h }) },
   { id: 'rend', n: '斩碎领域', d: '再硬的结界也挡不住它', e: h => `对手开着领域的时候打中他，领域当场塌掉，术式熔断${h < 1 ? '一' : '两'}轮`, x: h => ({ rend: h < 1 ? 1 : 2 }) },
   { id: 'eat', n: '吞食咒力', d: '靠吃咒力活着，打中谁就吃谁的', e: h => `把对手的咒力吸过来喂给你，一次最多${N(10 * h)}%`, x: h => ({ drain: .1 * h }) },
@@ -2526,7 +2526,7 @@ const RELIC_D = [
   { id: 'regen', n: '生生不息', d: '只要你还剩一口气，伤口就会自己长回去', e: h => `每一轮打完回${N(7 * h)}%血`, x: h => ({ cure: .07 * h }) },
   { id: 'mirror', n: '以牙还牙', d: '打在它身上的力气会原路弹回去', e: h => `挨的打有${N(30 * h)}%还给对手`, x: h => ({ back: .3 * h }) },
   { id: 'sanct', n: '诸法不侵', d: '领域合上的时候，你站的那一小块地方不归它管', e: h => h < 1 ? '领域打在你身上轻一半' : '领域的必中碰不到你', x: h => h < 1 ? { net: .5 } : { sanct: 1 } },
-  { id: 'rock', n: '岿然不动', d: '再重的招也掀不翻你', e: h => `单独一招最多打掉你${h < 1 ? '四' : '两'}成血`, x: h => ({ rock: .2 / h }) },
+  { id: 'rock', n: '岿然不动', d: '再重的招也掀不翻你', e: h => `单独一招最多打掉你${h < 1 ? 40 : 20}%的血`, x: h => ({ rock: .2 / h }) },
   { id: 'gulp', n: '饮尽咒力', d: '对手的咒力打在它身上，就被它喝了进去', e: h => `每挨一下，把对手的咒力吸过来喂给你，一次最多${N(10 * h)}%`, x: h => ({ gulp: .1 * h }) },
   { id: 'rage', n: '越挨越硬', d: '挨的打越多，它就长得越厚', e: h => `每挨一下防御多${N(2 * h)}%，最多叠到${N(20 * h)}%`, x: h => ({ rage: .02 * h }) },
 ];
@@ -4610,7 +4610,7 @@ const lostNow = (c, id) => { const st = c.st, at = st.path[st.i]; return LIVES.s
 // 古代死了的人，那一辈子里就见不着了。被羂索做成咒物的，要等到死灭回游才会再站起来
 const goneOld = (c, id) => !!NODES[c.st.path[c.st.i]]?.old && LIVES.some(F => F.who === id && !F.stay && c.st.life?.[F.id] === 'no' && NODES[F.at]?.old);
 // 已经死了的人，平时的小事里也不会再出现
-const BURIED = 'riko kuroi toji haibara getoD junpei nagi mecha nanami nobara naobito jogo hanami dagon mahito haruta yaga mai tsumiki yuki naoya girls2 riko2 geto_h geto_h2 riko_h geto_u mai2 gojo24 kashimo24 choso24'.split(' '), buried = (c, id) => BURIED.some(k => c.st.life?.[k] === 'no' && LIFE[k].who === id) || longGone(c, id);
+const BURIED = 'riko kuroi toji haibara getoD junpei nagi mecha nanami nobara naobito jogo hanami dagon mahito haruta yaga mai tsumiki yuki naoya girls2 riko2 geto_h geto_h2 riko_h geto_u mai2 gojo24 kashimo24 choso24'.split(' '), buried = (c, id) => wornOff(c, id) || BURIED.some(k => c.st.life?.[k] === 'no' && LIFE[k].who === id) || longGone(c, id);
 // 原著里到了这时候已经不在的人，你没有改掉他的命，就算你没有听说，他也不在了。那件大事根本没有发生的，不算
 const longGone = (c, id) => { const at = orderOf(c.st.path[c.st.i]); return at >= 0 && LIVES.some(F => F.who === id && !F.plan && BURIED.includes(F.id) && orderOf(F.at) >= 0 && orderOf(F.at) < at && !lifeOk(c, F.id) && (!F.if || F.if(c)) && !(F.at === 'culling' && c.st.calm) && !(F.at === 'parade' && c.st.path.includes('eve17'))); };
 // 人物关系里标出来：剧情里已经死了的人。昏迷、受伤、断了手的都还在
@@ -4634,7 +4634,7 @@ function atRisk(c) {
 // 羂索不在了，有几个人的事要换一种说法
 // 跟着夏油杰下到薨星宫的那一回，黑井美里留在了电梯口，打完了才回得去找她
 const KUROI_UP = { lv: 7, was: '流干了血，死在电梯口', go: '背黑井美里上去找家入硝子', d: '黑井美里送到电梯口就停了下来，一个人替你们挡后面。伏黑甚尔是从她身上跨过去追下来的，她躺在血里，还有一口气。', ok: '家入硝子缝了一整夜。黑井美里断了一条胳膊，命保住了，她醒过来头一件事就是打听理子在哪里。', no: '你们回到电梯口的时候，黑井美里已经没有了呼吸，那根拖把断成了两截。' };
-const lifeFor = (c, F) => F.id === 'kuroi' && (c.st.seen.ev_p14 || c.st.seen.ev_p13 && !c.st.seen.won_p13) ? { ...F, ...KUROI_UP } : F.id === 'mahito' && !noBrain(c) && !inGeto(c) ? { ...F, was: '被羂索拿走术式' } : F.nb && (noBrain(c)) ? { ...F, ...F.nb } : F;
+const lifeFor = (c, F) => wornOff(c, F.who) ? { ...F, was: '被你换走了身体', no: '' } : F.id === 'kuroi' && (c.st.seen.ev_p14 || c.st.seen.ev_p13 && !c.st.seen.won_p13) ? { ...F, ...KUROI_UP } : F.id === 'mahito' && !noBrain(c) && !inGeto(c) ? { ...F, was: '被羂索拿走术式' } : F.nb && (noBrain(c)) ? { ...F, ...F.nb } : F;
 const sayOf = (c, x) => typeof x === 'function' ? x(c) : x, sceneOf = (c, F) => sayOf(c, F.d);
 
 /* ---------- 派谁去 ---------- */
@@ -5315,7 +5315,7 @@ Object.assign(NODES.train.in, {
 // 羂索没有按原来的路拿到夏油杰的身体，他后来是怎么办的
 function kenSays(c, id) {
   const st = c.st; if (noBrain(c)) return;
-  if (id === 'finger' && st.path.indexOf('parade') >= 0 && flagged(c, 'getobody') && !lifeOk(c, 'getoD') && !freeG(c)) note(c, '夏油杰的遗体已经烧成了灰，羂索等了十年的那具身体没有了。他换了一张谁都不认识的脸，去找漏瑚和真人合作，说他有办法封住五条悟。', 'web');
+  if (id === 'finger' && st.path.indexOf('parade') >= 0 && flagged(c, 'getobody') && !lifeOk(c, 'getoD') && !freeG(c)) note(c, wornOff(c, 'geto') ? '羂索等了十年的那具身体，现在穿在你身上。他到处找夏油杰的遗体都没有找到，只好换了一张谁都不认识的脸，去找漏瑚和真人合作，说他有办法封住五条悟。' : '夏油杰的遗体已经烧成了灰，羂索等了十年的那具身体没有了。他换了一张谁都不认识的脸，去找漏瑚和真人合作，说他有办法封住五条悟。', 'web');
   if (['event', 'bridge'].includes(id) && (lifeOk(c, 'geto_u') || lifeOk(c, 'geto_f')) && !st.seen.kenface) { st.seen.kenface = 1; note(c, '羂索没有拿到夏油杰的身体。他换了一张谁都不认识的脸，继续跟漏瑚和真人商量怎么封住五条悟。', 'web'); }
   if (id === 'shibuya' && st.life?.riko_h === 'no') note(c, '羂索已经换上了天内理子的身体。今晚他要拿这张脸，换五条悟愣住的那一下。', 'web');
   else if (id === 'shibuya' && !inGeto(c)) note(c, '羂索没有夏油杰的身体，拿不出能让五条悟愣住的东西，就打算用站台上的几千个普通人来换那一分钟。', 'web');
@@ -6313,11 +6313,11 @@ const ARTX = {
   gravity: { w: 0.8, on: 'foe', n: '重力', max: 4, gain: { 反重力: 2 }, per: { weak: .06 }, pop: { 重压: .24 }, t: '他身上的重力乱成一团，出手越来越轻，重压把加在他身上的一次压到底。' },
   gamble: { w: 1.05 },
   court: { w: 1.25 },
-  amber: { w: 1.88, on: 'me', n: '', max: 0, t: '' },
+  amber: { w: 1.15 },
+  ladder: { w: 1.25 },
+  brain: { w: 1.1 },
   comic: { w: 0.58, on: 'me', n: '笑点', max: 5, hurt: 1, gain: { 吐槽: 1 }, per: { take: .07 }, pop: { 漫才舞台: .2 }, cheat: 3, t: '你觉得好笑的事都会成真。挨打也算笑点，攒到三层，要命的那一下也只是个梗。' },
-  ladder: { w: 1.2, on: 'foe', n: '抹消', max: 3, gain: { 洒下的光: 1 }, per: { weak: .08, dot: .06 }, pop: { 邪去侮之梯: .2 }, full: { seal: 1, clear: 1 }, t: '光照到的地方，术式一点点被抹掉，照满三次他的术式就熔断了。' },
   undying: { w: 0.7, on: 'me', n: '结界', max: 5, round: 1, gain: { 随手的结界: 2 }, per: { take: .06, leech: .008 }, cheat: 5, t: '结界一轮轮往外长，挨打越来越轻，血自己往回涨。长满五层，倒下了也会再站起来。' },
-  brain: { w: 1.24, on: 'me', n: '看穿', max: 4, seen: 1, gain: { 千年的眼力: 2 }, per: { hit: .05, take: .035 }, t: '活了一千年什么都见过，对手每用一次术式你就看得更透，打得更重，挨得更轻。' },
   volcano: { w: 1.2, on: 'foe', n: '熔岩', max: 5, gain: { 火山口: 2, 火砾虫: 2 }, per: { dot: .15 }, pop: { '极之番·陨': .28 }, t: '脚下的地面化成熔岩，他每一轮都在烧，陨落下来的时候整片熔岩一起炸开。' },
   flora: { w: 1.34, on: 'foe', n: '种子', max: 4, grow: 1, gain: { 咒之种子: 1, 树根: 1 }, per: { dot: .05, leech: .009 }, pop: { 供花: .32 }, t: '种子在他身体里自己发芽，吸他的力气来补你的血，供花把长出来的全抽回来打出去。' },
   tide: { w: 1.36, on: 'me', n: '水位', max: 6, round: 1, gain: { 大浪: 1 }, per: { hit: .05 }, pop: { 死累累涌军: .16 }, t: '水位每一轮都在涨，水越深，你的招越重。' },
@@ -6518,17 +6518,17 @@ const AIL = {
 };
 const BUFF_BY = {}; const buffs = (id, names) => names.split(' ').forEach(n => BUFF_BY[n] ||= id);
 buffs('bleed', '颚吐 镰异断 獬豸 解 捌 穿血 苅祓 飞钉 簪 菜刀 剪刀 虎爪 一刀 斩鬼刀 居合 拦腰砍 长柄刀 连斩 扑杀 磨尖的游云 牙齿手雷 第七发子弹 大斧 撕扯 宇守罗弹 群刺 撕咬 巨口 飞石 箭雨 骨雨 白骨巨掌 刀刃手 车轮战 拔刀 毒牙 降下拳师 刀上换术式');
-buffs('burn', '火刃 续刃 火山口 火砾虫 熔岩掌 狐火 断臂 极之番·陨 开 尾焰 落雷 全力放出 直射 大祓炮 推进器重拳');
+buffs('burn', '火刃 续刃 火山口 火砾虫 熔岩掌 狐火 断臂 极之番·陨 开 尾焰 落雷 电磁波 全力放出 直射 大祓炮 推进器重拳');
 buffs('poison', '毒触手 溅血 朽 翅王 毒酒 毒雾 毒刀 烂生刀 棺木 数三声 吐虫 酸水 虫潮 咒之种子 酒雾 超新星 血书 死累累涌军');
 buffs('weak', '鵺 麒麟 一掌 重压 重力 反重力 反重力机构 压顶 满象 里香 尖叫 威压 诅咒缠身 有重量的杀意 大水 大浪 直瀑 霜凪 咒杀 苍 缠手 树根 骨笛 地鸣 百鬼 相邻的星 虹龙 缠山 影中突袭');
-buffs('crack', '拳雨 七比三 瓦落瓦落 贯牛 四臂 掀顶 砸落 钝面 三倍音速 灵魂打击 触碰 推山拳 共鸣 一次放空 激震掌 山崩 释魂刀 处刑人之剑 重手 飞膝 液态金属 碎空 直撞 凰轮 加重一拳 重拳 轰坑 卸臂 遍杀即灵体 列车门 卡车 叠加加速 赫 吞山 收绳 正拳 掀楼 连环掌 焦眉之赳 攥紧 牛角 带到半空 标星 绞杀');
-buffs('leak', '吞咽 咒灵群 蛛丝 尸群 借术式 天逆鉾 前一具身体的术式 咒力放出 极之番·漩涡 埋符 抹消术式 杂物齐飞 鸦群 多重魂·拨体');
-buffs('mute', '不许动 法槌 冻结一秒 提问 扭转天空 鬼打墙 定住伤口 邪去侮之梯 烟手 瞪视 借来的咒言 没收 闭眼 不知井底 扫弦');
+buffs('crack', '共振 拳雨 七比三 瓦落瓦落 贯牛 四臂 掀顶 砸落 钝面 三倍音速 灵魂打击 触碰 推山拳 共鸣 一次放空 激震掌 山崩 释魂刀 处刑人之剑 重手 飞膝 液态金属 碎空 直撞 凰轮 加重一拳 重拳 轰坑 卸臂 遍杀即灵体 列车门 卡车 叠加加速 赫 吞山 收绳 正拳 掀楼 连环掌 焦眉之赳 攥紧 牛角 带到半空 标星 绞杀');
+buffs('leak', '吞咽 咒灵群 蛛丝 尸群 借术式 天逆鉾 咒力放出 极之番·漩涡 埋符 抹消术式 杂物齐飞 鸦群 多重魂·拨体');
+buffs('mute', '不许动 法槌 冻结一秒 提问 扭转天空 鬼打墙 定住伤口 烟手 瞪视 借来的咒言 没收 闭眼 不知井底 扫弦');
 buffs('might', '起舞 踏拍 加快节奏 四臂连拳 弹珠 漫才舞台 降下暴君 赤鳞跃动 吐槽 四臂 连踢 现学现用 改变自身 大奖 合击 化身玉藻前');
 buffs('shell', '灵龟 伞盖 冰墙 虫铠 披天 守圈 没事人 人墙 硬吃重击 假想怨灵 随手的结界 列阵 剑山盾 水幕 落帐 简易领域');
-buffs('regen', '死不了 攒下的运气 供花 洒下的光 调和 献血 两天一夜');
-buffs('thorn', '贴身换拳 尖刺 针雨 带电的棍 以伤换伤 赤缚');
-buffs('charge', '合掌 千年的眼力 咒力灌注 独奏 完整仪式 大祓 双式神');
+buffs('regen', '死不了 攒下的运气 供花 调和 献血 两天一夜');
+buffs('thorn', '贴身换拳 尖刺 针雨 以伤换伤 赤缚');
+buffs('charge', '合掌 咒力灌注 独奏 完整仪式 大祓 双式神');
 buffs('keen', '高空索敌 死死盯住 二十四帧 拍手 假拍 闪身 读分镜 跨步 投射咒法 掠空 急转');
 // 杂兵和随从的招
 buffs('bleed', '扑脸 利爪 泥爪 咬柱 薙刀 投枪 斧劈 偷刺 劈砍 突刺 齐斩 投矛 细刃 咒刀 围砍 飞箭 齐射 排枪 神风 爆炸吧 斩断世界的斩击');
@@ -7948,9 +7948,9 @@ knacks({ run: .1 }, '二十四帧'); knacks({ after: ['二十四帧', .25] }, '�
 knacks({ settle: .8 }, '爆炸吧'); knacks({ flee: 2, collide: .35 }, '飞出去'); knacks({ edge: .3 }, '虹龙'); knacks({ riposte: .8 }, '假想怨灵'); knacks({ turf: ['miasma', 'wide', '残秽'] }, '咒灵群');
 knacks({ snap: 1 }, '借来的咒言'); knacks({ mimic: .9 }, '现学现用'); knacks({ alt: .35 }, '刀上换术式'); knacks({ edge: .3 }, '加重一拳'); knacks({ bounce: .6 }, '凰轮'); knacks({ gather: 1, pay: .1 }, '黑洞');
 knacks({ low: .3 }, '触碰'); knacks({ riposte: .6 }, '改变自身'); knacks({ bounce: .5 }, '多重魂·拨体'); knacks({ float: 1 }, '反重力'); knacks({ floaty: .4 }, '重压');
-knacks({ collide: .4 }, '列车门'); knacks({ coin: 1 }, '弹珠'); knacks({ revenge: .35 }, '法槌'); knacks({ rob: 1 }, '没收'); knacks({ near: .25 }, '带电的棍');
-knacks({ coin: 1 }, '吐槽'); knacks({ hull: .1, tossbad: 1 }, '没事人'); knacks({ stall: 1 }, '漫才舞台'); knacks({ turf: ['light', 'wide'] }, '洒下的光'); knacks({ purge: 1 }, '抹消术式'); knacks({ onturf: ['light', .35] }, '邪去侮之梯');
-knacks({ riposte: .6 }, '死不了'); knacks({ wall: [2, '结界'] }, '随手的结界'); knacks({ mimic: .8 }, '前一具身体的术式'); knacks({ snap: 1 }, '千年的眼力');
+knacks({ collide: .4 }, '列车门'); knacks({ coin: 1 }, '弹珠'); knacks({ revenge: .35 }, '法槌'); knacks({ rob: 1 }, '没收');
+knacks({ coin: 1 }, '吐槽'); knacks({ hull: .1, tossbad: 1 }, '没事人'); knacks({ stall: 1 }, '漫才舞台');
+knacks({ riposte: .6 }, '死不了'); knacks({ wall: [2, '结界'] }, '随手的结界');
 knacks({ turf: ['fire', 'plus', '熔岩'] }, '火山口'); knacks({ after: ['火山口', .3] }, '火砾虫'); knacks({ wall: [1, '树根', 'back'] }, '树根'); knacks({ turf: ['bloom', 'plus'] }, '咒之种子'); knacks({ onturf: ['bloom', .35] }, '供花');
 knacks({ turf: ['water', 'wide'] }, '大浪'); knacks({ onturf: ['water', .3] }, '死累累涌军'); knacks({ alone: .3 }, '棺木'); knacks({ after: ['棺木', .3] }, '数三声'); knacks({ stretch: 1 }, '虫潮'); knacks({ echo: .4 }, '烂生刀');
 knacks({ riposte: .8 }, '提问'); knacks({ after: ['提问', .35] }, '剪刀');
@@ -8135,12 +8135,12 @@ function playKid(c) { const d = kidOf(c); c.love = Math.min(5, (c.love ?? 3) + 2
 const graftP = c => [0, .25, .45, .65, .85][labLv(c, 'graft')], canGraft = c => labLv(c, 'graft') > 0 && canSeal(c) && c.st.fight?.kill !== 0 && !c.st.ev?.rite && !!prize(c);
 function graftStep(c) {
   const x = prize(c), p = graftP(c), L = [{ id: 'yes', n: '取下' + x.a.n, go: `取下他的${x.a.n}`, t: 12, w: 60, h: `${Math.round(p * 100)}%能成，失败会伤到咒操` }, { id: '-', n: '算了', go: '算了', t: 4, w: 30, h: '' }];
-  return { key: 'graft', head: '移植术式', title: '移植术式', btn: '动手吗', ms: .6, ask: '', askPick: `${foeOf(c, x.id).nm}倒在你面前，身上刻着${x.a.n}。要不要把它取下来？`, list: L, pick: L, put: o => { if (o.id === '-') return afterWin(c, 1); c.st.ph = 'graftroll'; } };
+  return { key: 'graft', head: '移植术式', title: '移植术式', btn: '动手吗', ms: .6, ask: '', askPick: `${foeOf(c, x.id).nm}倒在你面前，身上刻着${x.a.n}。要不要把它取下来？`, list: L, pick: L, put: o => { if (o.id === '-') return afterWin(c, 2); c.st.ph = 'graftroll'; } };
 }
 const graftRoll = c => { const x = prize(c), p = graftP(c) * 100, burn = [0, 12, 7, 3, 0][labLv(c, 'graft')]; return { key: 'graftroll', title: '移植' + x.a.n, btn: '看接没接上', ms: .9, ask: '', list: [{ id: 'yes', n: '接上了', t: 13, w: p }, { id: 'no', n: '没接上', t: 3, w: 100 - p - burn }, burn && { id: 'burn', n: '烧坏了刻印', t: 1, w: burn }].filter(Boolean), put: o => {
   if (o.id === 'yes') gainArt(c, x.a.id);
   else { note(c, '取下来的刻印在你手上化成了一滩水，你的手抖了半个月。'); apply(c, { ctl: o.id === 'burn' ? -2 : -1 }); if (o.id === 'burn' && c.arts?.length) { const id = c.arts.pop(); c.arted = c.arts.length; note(c, `反冲的咒力烧掉了你身上的另一道刻印，${artById(id).n}再也用不出来了。`, 'down'); } }
-  afterWin(c, 1);
+  afterWin(c, 2);
 } }; };
 
 /* ---------- 从前玩过的角色 ---------- */
@@ -8291,7 +8291,8 @@ function secretStep(c) {
 
 /* ---------- 接进剧情 ---------- */
 // 打赢以后先看能不能取术式，再看能不能吃，最后才是战后提升
-function afterWin(c, k = 0) { const st = c.st; if (!k && canGraft(c)) { st.ph = 'graft'; return; } st.ph = eatable(c).length ? 'eat' : 'grow'; }
+// 先问换不换身体，再问取不取他的刻印
+function afterWin(c, k = 0) { const st = c.st; if (k < 1 && wearList(c).length) { st.ph = 'wear'; return; } if (k < 2 && canGraft(c)) { st.ph = 'graft'; return; } st.ph = eatable(c).length ? 'eat' : 'grow'; }
 /* ---------- 余生 ---------- */
 // 结局以后还没活完的那些年，可以接着花。每花几年先转一次有没有特殊事件，转到了就多出几次做研究的工夫
 const YEARS = {
@@ -8544,6 +8545,57 @@ function pupilsEnter(c) {
 }
 Object.assign(ROADS, { take: takePupil, pupil: pupilPick, pupilup: pupilTeach });
 const pupilPlans = c => [pupilsOf(c).length && { id: 'pup', n: '教徒弟', t: 9, via: 'pupil', go: '教徒弟', h: `${pupNames(c)}，教得越久交情越深，打起来能叫来帮忙` }, canTake(c) && { id: 'take', n: '收徒弟', t: 9, via: 'take', go: '收徒弟', h: `有人想跟着你学，最多带${CN[PUPIL_MAX]}个` }].filter(Boolean);
+</script>
+<script>
+/* wear.js */
+/* ---------- 换脑：换进打败的人的身体 ---------- */
+// 会换脑的人打赢了有术式的人，可以换进他的身体，把他的术式拿过来。身上最多刻四道，满了就抹掉一道
+// 没有名字的人身上刻着什么：c 是常见的，s 是强力的，x 是强力的再加上几家相传的，写着名字的就是那一种。没写的人身上没有术式
+const BODY_HAS = { kamoG: 'blood', hei: 'frame', jinichi: 'fists', curser1: 'c', s2: 'c', s1: 'c', guard: 'c', fuji1: 'c', onmyo: 'c', ninja: 'c', dollman: 'c', kidold: 'c', warden: 'c', curserS: 's', cu2: 's', so2: 's', so3: 's', gokyo: 's', priest: 's', jstar: 's', cu3: 'x', so4: 'x', oni: 'x', noname: 'x', overseas: 'x' };
+// 有名有姓的人到了哪一站才换得进去。没写的都要等到新宿决战，在那以前故事里还用得着他们。羂索和宿傩的身体谁也换不进去
+const BODY_FROM = { uro: 'culling', ryu: 'culling', dhruv: 'culling', reggie: 'culling', hazenoki: 'culling', haba: 'culling', hanyu: 'culling', charles: 'culling', choju: 'culling', ranta: 'culling', ogi: 'culling', jinichi: 'culling', naobito: 'culling', eso: 'bridge', kechizu: 'bridge', ogami: 'shibuya', awasaka: 'shibuya', haruta: 'shibuya', geto17: 'parade' };
+const BODY_NO = new Set(['kenjaku', 'sukuna', 'yorozu', 'uraume', 'mecha', 'hana']);
+const wornOff = (c, who) => !!who && !!c.st?.worn?.some(w => w.who === who);
+const bodyOf = id => { if (FOE[id].art) return artById(FOE[id].art); const nm = [FOE[id].n, WHO[FOE[id].who]?.n].filter(Boolean); return allArts.find(a => a.by && MOVES[a.id] && nm.some(n => a.by.split('、').some(b => n.includes(b)))); };
+// 这个人身上刻着哪种术式。没有名字的人，同一站里看几遍都是同一种
+function wearArt(c, id) {
+  if (!FOE[id] || CURSED.has(id) || BODY_NO.has(FOE[id].who || id)) return null; const k = BODY_HAS[id]; if (!k) return bodyOf(id) || null; if (k.length > 1) return artById(k);
+  const L = [...(k === 'c' ? ARTS.common : ARTS.strong), ...(k === 'x' ? ARTS.clan.filter(a => ['blood', 'frame', 'speech'].includes(a.id)) : [])].filter(a => !absent(c, a.id) && !RESTED.has(a.id) && !hasArt(c, a.id)); return L.length ? L[hash([...Object.values(c.first || {}), c.st.i, id].join('|')) % L.length] : null;
+}
+const bodyDue = (c, id) => { if (BODY_HAS[id] && id !== 'jinichi') return true; const at = c.st.path[c.st.i]; if (c.st.sim) return true; if (here(c).old) return false; return WHEN[at] > 2019 || orderOf(at) >= orderOf(BODY_FROM[id] || BODY_FROM[FOE[id].who] || 'shinjuku'); };
+// 这一场能不能换进他的身体：切磋不行，一站只能换一次，已经会的术式不用换
+function wearOk(c, id) { const st = c.st, f = st?.fight; if (!f || !hasArt(c, 'brain') || noCE(c) || !flesh(c) || f.kill === 0 || st.ev?.rite || st.wornAt === st.i && !st.sim) return false; const a = wearArt(c, id); return !!a && !hasArt(c, a.id) && bodyDue(c, id); }
+const wearList = c => { const f = c.st.fight; if (!f || c.st.sim || !hasArt(c, 'brain')) return []; const pick = f.op?.wear, L = [...new Set(f.foes.filter(u => u.off !== 1).map(u => u.id))].filter(id => wearOk(c, id)); return (L.includes(pick) ? [pick] : L).map(id => ({ id, a: wearArt(c, id), nm: foeOf(c, id).nm })).sort((x, y) => foeGrade(y.id) - foeGrade(x.id)).slice(0, 3); };
+const bodyName = (id, nm) => FOE[id].who || !BODY_HAS[id] ? nm : '那个' + nm;
+function wearStep(c) {
+  const L = wearList(c), at = c.st.fight.op?.wear, O = L.map((x, i) => ({ id: 'w' + i, n: `换进${bodyName(x.id, x.nm)}的身体`, go: `换进${bodyName(x.id, x.nm)}的身体`, t: 12, w: 50, h: `拿到他的${x.a.n}。${x.a.d}`, x })), P = at && L.length === 1 && L[0].id === at ? O : [...O, { id: '-', n: '不换', go: '留着现在这具身体', t: 4, w: 30, h: '' }];
+  return { key: 'wear', head: '换脑', title: '换脑', btn: '换身体', ms: .6, ask: '', askPick: at && P.length === 1 ? `你已经换进了${P[0].x.nm}的身体，他的术式正在一点点变成你的。` : `${L.length > 1 ? '他们倒' : L[0].nm + '倒'}在你面前，身体还是热的。要不要换进去？换了以后，他的术式也归你。`, list: P, pick: P, put: o => {
+    if (o.id === '-') { const f = c.st.fight; if (c.st.ev?.any && FOE[f.id].who) note(c, `有人赶来把${FOE[f.id].n}背走了，你没有再追。`); return afterWin(c, 1); }
+    const q = L[+o.id.slice(1)]; if (canSeal(c)) return wearOn(c, q); c.st.wearing = q.id; c.st.ph = 'wearcut';
+  } };
+}
+// 四道都刻满了，先抹掉一道才刻得下新的。主术式和换脑本身抹不掉
+function wearCut(c) {
+  const q = wearList(c).find(x => x.id === c.st.wearing), L = (c.arts || []).filter(id => id !== 'brain').map(id => ({ id, n: `抹掉${artById(id).n}`, go: `抹掉${artById(id).n}`, t: 8, w: 30, h: lineTold(c, id) ? `你已经练到了${lineTold(c, id)}` : '' })), P = [...L, { id: '-', n: '不换了', go: '留着现在这四道', t: 4, w: 30, h: '' }];
+  return { key: 'wearcut', head: '换脑', title: '抹掉哪一道刻印', btn: '抹掉', ms: .6, ask: '', askPick: `一具身体上最多刻得下四道术式，你已经刻满了。想要${q?.a.n || '他的术式'}，就得抹掉一道。`, list: P, pick: P, put: o => {
+    c.st.wearing = ''; if (o.id === '-' || !q) return afterWin(c, 1); c.arts = c.arts.filter(id => id !== o.id); note(c, `你把身上的${artById(o.id).n}抹掉了。`, 'down'); wearOn(c, q);
+  } };
+}
+const GETO_LAID = '看着夏油杰下葬，没让任何人碰他的遗体';
+function wearOn(c, { id, a, nm }) {
+  const st = c.st, who = FOE[id].who, [body, , , fight] = FOE[id].v || [], name = bodyName(id, nm); st.wornAt = st.i; st.worn = [...(st.worn || []), { id, who: who || (BODY_HAS[id] && id !== 'jinichi' ? '' : id), n: nm, a: a.id, i: st.i }];
+  note(c, id === 'geto17' ? '你背着夏油杰的遗体往山下走，走到一半停了下来，把自己的脑子换了进去。再睁开眼的时候，你用绷带缠住了这张脸，没有让五条悟看见。' : `你揭开自己的头盖骨，把脑子换进了${name}的身体里。再睁开眼的时候，你顶着他的脸，额头上多了一道缝合线。`);
+  c.arts = [...(c.arts || []), a.id]; c.arted = (c.arted || 0) + 1; if (a.id === 'spirit') c.jar ||= {}; note(c, `他的生得术式${a.n}归了你。${thenD(c, a).d}`, 'up');
+  // 他的身子骨比你好，你也跟着结实一点
+  const up = {}; if (body > c.stats.body) up.body = 1; if (fight > c.stats.fight) up.fight = 1; if (Object.keys(up).length) apply(c, up);
+  if (who === 'gojo' && c.trait?.id !== 'eyes') { c.trait = TRAITS.person.find(t => t.id === 'eyes'); note(c, '这具身体带着六眼，你看见的咒力一下子清楚了十倍。', 'up'); }
+  if (who || !BODY_HAS[id]) { flag(c, `换进了${nm}的身体，得到了${a.n}`); if (who) { delete st.rel[who]; for (const F of LIVES) if (F.who === who && !st.life?.[F.id] && !lifeOk(c, F.id) && (orderOf(F.at) >= orderOf(st.path[st.i]) || F.id === 'getoD')) { (st.life ||= {})[F.id] = 'no'; st.seen['sc_' + F.id] = 1; } } }
+  if (id === 'geto17') { st.flags = st.flags.filter(x => x !== GETO_LAID); const h = st.ch[st.ch.length - 1]; if (h.flag === GETO_LAID) h.flag = st.flags.at(-1); h.p = h.p.filter(p => !p.t?.includes(GETO_LAID)); }
+  afterWin(c, 1);
+}
+Object.assign(ROADS, { wear: wearStep, wearcut: wearCut });
+// 事情里提到的人身体已经被你换走了，这件事就不会再发生
+const wornIn = (c, e) => !!c.st?.worn?.length && (!!e.foe?.length && e.foe.every(i => wornOff(c, FOE[i].who || i)) || c.st.worn.some(w => w.who && WHO[w.who] && [e.n, e.go, typeof e.d === 'string' ? e.d : ''].some(t => t?.includes(WHO[w.who].n))));
 </script>
 <script>
 /* arcs.js */
@@ -9404,7 +9456,7 @@ function dailyList(c) {
   return l.length ? l : [{ id: 'quiet', n: '平静的日子', w: 1, t: 3, d: '这段日子什么都没有发生，你难得睡了几个好觉。' }];
 }
 // 前面的事改变之后，有些事不会再发生
-const gone = (c, e, T) => !!c.jar && !!e.foe?.length && e.foe.every(i => jarHas(c.jar, FOE[i].who)) || flagged(c, 'geto') && GONE_G.has(e.id) || noBrain(c) && GONE_B.has(e.id) || e.id === 's8' && flagged(c, 'host') || e.id === 'f1' && T.has('trait:vessel');
+const gone = (c, e, T) => wornIn(c, e) || !!c.jar && !!e.foe?.length && e.foe.every(i => jarHas(c.jar, FOE[i].who)) || flagged(c, 'geto') && GONE_G.has(e.id) || noBrain(c) && GONE_B.has(e.id) || e.id === 's8' && flagged(c, 'host') || e.id === 'f1' && T.has('trait:vessel');
 // 两件大事之间隔得越久，能安排的事越多
 const SPAN = { y90: 1, y00: 0, plasma: 1, y08: 0, yuta: 1, geto: 1, mahito: 1, event: 1, bridge: 1, shibuya: 1, culling: 1, november: 1, train: 1, shinjuku: 1, pact: 1 };
 // 刚穿越过来的那个节点，动手之前有多少空闲。有的一睁眼就是大事当天
@@ -9640,6 +9692,8 @@ function foeList(c, e) {
   if (e.kill !== 0) { const k = ids.filter(i => !(FOE[i].who && good(c, FOE[i].who))); if (k.length) ids = k; }
   // 收进肚子里的那几个不会再冒出来
   if (c.jar) { const k = ids.filter(i => !jarHas(c.jar, FOE[i].who)); if (k.length) ids = k; }
+  // 身体已经被你换走的人也一样
+  if (c.st.worn) { const k = ids.filter(i => !wornOff(c, FOE[i].who || i)); if (k.length) ids = k; }
   // 谁领头都是同一伙人的，只留最强的那个来领头
   const G = ids.map(i => [i, ...crewOf(c, e, i)]), same = (a, b) => [...a].sort().join() === [...b].sort().join(), strong = i => fpow(foeOf(c, i));
   const L = G.filter((g, i) => !G.some((o, j) => j !== i && same(o, g) && (strong(o[0]) > strong(g[0]) || strong(o[0]) === strong(g[0]) && j < i))).map(g => { const i = g[0], f = foeOf(c, i), F = fpow(f) + .25 * (g.length - 1), r = f.who && c.st.rel[f.who], n = gangName(c, g), s = f.n.replace(/^.*的(?=.{3,})/, ''); return { id: i, n, s: g.length < 2 ? s.slice(0, 7) : n.length < 8 ? n : s.slice(0, 5) + (CURSED.has(i) ? '一群' : '一伙'), w: cnt[i] * ((r ? { nemesis: 4, hunt: 2.5 }[r.k] || 1 : 1) * Math.exp(-(((F - c.power + (e.any ? .5 : .1)) / (e.any ? 2.1 : 1.6)) ** 2)) + (e.any ? .0004 : .015)), t: foeGrade(i), d: `对手是${n}，${g.length > 1 ? '领头的' : ''}评级${TIER[foeGrade(i)]}。` }; });
@@ -9682,7 +9736,7 @@ function whatList(c) {
 }
 function fateList(c) {
   const st = c.st, k = st.fight.kill, e = st.ev, help = allies(c).length || Object.keys(st.rel).some(id => good(c, id));
-  const spare = c.art?.id === 'brain' || c.trait?.id === 'spare';
+  const spare = hasArt(c, 'brain') || c.trait?.id === 'spare';
   return FATE.map(o => {
     let w = o.w[k] * (e?.job && !e.solo && !e.deadly && (o.id === 'dead' || o.id === 'scar') ? 0 : 1), x = { ...o };
     if (o.id === 'dead') { w *= (blessed(c, 'tough') ? .35 : 1) * (owns(c, 'rct') ? .45 : 1) * (help ? .75 : 1) * (c.art?.id === 'undying' ? .03 : 1) * (endless(c) ? .5 : 1); if (e?.catch) { w = 34; x.n = '被收服'; } else if (spare) { x.id = 'spare'; x.n = '换一具身体'; x.t = 8; } else if (c.kind.id === 'curse') x.n = '被祓除'; }
@@ -9755,7 +9809,7 @@ function won(c) {
   const win = typeof e.win === 'object' && e.win ? e.win[f.id] || e.win[''] : e.win;
   note(c, jarEnd(c, f, win) || F_(c, say1(c, f.kill === 0 ? TALK.spar : TALK.end))); jarTell(c, f);
   if (f.wild?.hp > 0) note(c, '魔虚罗打完了人，自己沉回了你的影子里。');
-  if (e.any && f.kill !== 0 && FOE[f.id].who) note(c, `有人赶来把${FOE[f.id].n}背走了，你没有再追。`);
+  if (e.any && f.kill !== 0 && FOE[f.id].who && !wearList(c).length) note(c, `有人赶来把${FOE[f.id].n}背走了，你没有再追。`);
   if (e.rite) { c.shiki = [...tamedOf(c), e.rite]; if (e.flag) flag(c, e.flag); if (SHIKI.some(q => q.fuse && q.fuse.includes(e.rite) && q.fuse.every(x => c.shiki.includes(x)))) note(c, '鵺、大蛇、圆鹿和虎葬都到齐了。会了扩张术式，把这四种嵌合起来就是颚吐。', 'up'); turn(c); st.fight = f; return; }
   if (e.flag) flag(c, e.flag); if (e.saves) rescued(c, e.saves); decide(c, e); neverCame(c, e); meet(c, st.later); if (e.winup) apply(c, e.winup); if (e.up) apply(c, e.up);
   // 赢来的特级咒具。咒灵拿不了刀，把剑吞下去长咒强
@@ -9780,7 +9834,7 @@ function awaken(c) {
 function lost(c) {
   const st = c.st, f = st.fight; st.won = 0; st.loss++; if (!st.ev.job) st.ch[st.ch.length - 1].win = 0;
   // 被自己叫出来的魔虚罗一拳打死，没有落败之后那一转。有备用身体的人还能换一具
-  if (f.doom && c.art?.id !== 'brain' && c.trait?.id !== 'spare') { const nm = foeOf(c, (f.foes.find(u => u.hp > 0) || f.foes[0]).id).nm; return finale(c, '死在自己的影子手里', `魔虚罗收回拳头，转身朝${nm}走了过去。${c.kind.id === 'curse' ? '你的身体从胸口开始散成了黑灰。' : '你倒在自己的影子里，再也没有站起来。'}`, 2, 1); }
+  if (f.doom && !hasArt(c, 'brain') && c.trait?.id !== 'spare') { const nm = foeOf(c, (f.foes.find(u => u.hp > 0) || f.foes[0]).id).nm; return finale(c, '死在自己的影子手里', `魔虚罗收回拳头，转身朝${nm}走了过去。${c.kind.id === 'curse' ? '你的身体从胸口开始散成了黑灰。' : '你倒在自己的影子里，再也没有站起来。'}`, 2, 1); }
   // 旁边有人看着，输了也伤不着
   if (st.ev.held && f.kill !== 0) { note(c, st.ev.lose || F_(c, say1(c, TALK.down))); jarTell(c, f); awaken(c); st.ph = 'grow'; return; }
   note(c, F_(c, say1(c, f.kill === 0 ? TALK.sparLose : TALK.down))); jarTell(c, f);
@@ -9801,7 +9855,7 @@ function fate(c, o) {
     if (st.ev?.rite && c.kind.id !== 'curse') return finale(c, `停在${n.n}`, `${foe.nm}收了手，慢慢沉回了影子里。你躺在地上，看着天一点一点亮起来，没有能再站起来。`, 2, 1);
     return finale(c, c.kind.id === 'curse' ? '被祓除' : `停在${n.n}`, sk ? '宿傩说你打得漂亮，他这辈子都不会忘记你，说完就转身去找下一个人。你倒在满地碎石中间，再也没有站起来。' : c.kind.id === 'curse' ? `${foe.nm}收了手。你的身体从伤口开始散成黑灰，风一吹就什么都没有剩下。` : c.kind.id === 'corpse' ? `${foe.nm}收了手。你的核碎成了两半，棉花撒了一地，再也没有动过。` : `${foe.nm}收了手。你靠着断墙坐了下去，血流了一地，等有人赶到的时候已经没有了呼吸。`, 2, 1);
   }
-  if (o.id === 'spare') { note(c, c.art?.id === 'brain' ? '你的身体当场就没了。半个月后，一个额头上带着缝合线的人推开医院的门走了出来，那是换了一具身体的你。' : '你的身体碎了一地。远处的库房里，另一具一模一样的身体睁开了眼睛。'); apply(c, { body: -1 }); }
+  if (o.id === 'spare') { note(c, hasArt(c, 'brain') ? '你的身体当场就没了。半个月后，一个额头上带着缝合线的人推开医院的门走了出来，那是换了一具身体的你。' : '你的身体碎了一地。远处的库房里，另一具一模一样的身体睁开了眼睛。'); apply(c, { body: -1 }); }
   const flesh = c.kind.id === 'human' || c.kind.id === 'sorcerer';
   if (o.id === 'away') note(c, say1(c, fit(c, TALK.away)));
   if (o.id === 'hurt') { if (rct) note(c, '你断了七八处骨头，好在会用反转术式，天亮之前就全长好了。'); else { note(c, say1(c, flesh ? TALK.hurt : TALK.hurtX)); st.hurt = 1; } }
@@ -9823,7 +9877,7 @@ const SEAL = {
 };
 const sealOf = c => ({ ...SEAL.flesh, ...SEAL[c.kind.id] });
 // 不会老死的那几种，不用签约，自己走到后面的年代：咒灵、咒骸，还有天元那样的不死和羂索那样的换脑
-const foreverOf = c => c.kind.id === 'curse' || c.kind.id === 'corpse' ? c.kind.id : ['undying', 'brain'].includes(c.art?.id) ? c.art.id : labLv(c, 'life') > 2 ? 'lab' : '';
+const foreverOf = c => c.kind.id === 'curse' || c.kind.id === 'corpse' ? c.kind.id : hasArt(c, 'undying') ? 'undying' : hasArt(c, 'brain') ? 'brain' : labLv(c, 'life') > 2 ? 'lab' : '';
 // 寿数：一出生就定下来的，体质好、会反转术式的人活得久一些，延寿能把它拉长几倍。身体里住着别人的不算
 const lifeSpan = c => {
   if (foreverOf(c)) return Infinity; if (!flesh(c) || c.age === undefined || c.branch?.id === 'vessel') return 0;
@@ -10234,7 +10288,7 @@ function replay(base, picks, on) {
     for (auto(); step && used < picks.length; used++, auto()) {
       let o = seek(step, picks[used]);
       // 先前抽到一半的角色没转过刻印那一盘，当成只有一道，后面的照旧
-      if (!o && step.key === 'seals') { take(step.list[0]); o = seek(step, picks[used]); }
+      if (!o && step.key === 'seals') { const was = SEALS.find(x => x.id === picks[used]); if (was) o = was; else { take(step.list[0]); o = seek(step, picks[used]); } }
       if (!o) break; take(o, String(picks[used])[0] === '!');
     }
     if (step) return { c, step, used };
@@ -10687,7 +10741,7 @@ function opBest(K, f, o, opt) {
 // 「替我出招」：每张牌的每种选法都比一比。够不着的贴身招，先算上走过去那一步
 function opAdvise(K, f, consider) {
   { const G = new Set(Object.keys(OPGO).filter(a => K.lines?.[a]).flatMap(a => OPGO[a](K, f))); if (G.size && !f.apCharge) for (const o of fieldSteps(f)) if (o.walk === 'me' && o.cell != null && G.has(o.cell) && !o.ap.cost) consider(o.id, cloneF(f), .15); }
-  for (const o of K.mine) { if (!o.op || OPS[o.op].hush) continue; if (!block(K, f, o)) for (const id of opIdeas(K, f, o)) { opOn(K, id, f); if (!block(K, f, K.on[id])) consider(id, cloneF(f)); } if (!OPS[o.op].close || S_near(f)) continue; const to = pinnedHere(f, f) || submerged(f) ? null : walkPath(f, f, aimAt(f)); if (!to?.length || to.length > walkAllowance(f, f)) continue; const g = cloneF(f), via = stepIn(g, to), k = { ...K, on: { ...K.on }, opBox: null }; if (block(k, g, o)) continue; const t = opBest(k, g, o); if (t) { opOn(k, t.id, g); if (!block(k, g, k.on[t.id])) consider(t.id, g, 0, via, k); } }
+  for (const o of K.mine) { if (!o.op || OPS[o.op].hush || o.life && !(f.big && f.F > K.pow - 1)) continue; if (!block(K, f, o)) for (const id of opIdeas(K, f, o)) { opOn(K, id, f); if (!block(K, f, K.on[id])) consider(id, cloneF(f)); } if (!OPS[o.op].close || S_near(f)) continue; const to = pinnedHere(f, f) || submerged(f) ? null : walkPath(f, f, aimAt(f)); if (!to?.length || to.length > walkAllowance(f, f)) continue; const g = cloneF(f), via = stepIn(g, to), k = { ...K, on: { ...K.on }, opBox: null }; if (block(k, g, o)) continue; const t = opBest(k, g, o); if (t) { opOn(k, t.id, g); if (!block(k, g, k.on[t.id])) consider(t.id, g, 0, via, k); } }
 }
 const S_near = f => foesUp(f).some(i => cellGap(f.cell, f.foes[i].cell) <= 1);
 const opWorth = (K, f) => sum((f.things || []).map(t => THING[t.k]?.worth?.(f, t) || 0)) + sum(Object.keys(K.lines || {}).map(a => OPWORTH[a]?.(K, f) || 0));
@@ -10697,7 +10751,7 @@ function opBell(K, f, rec) {
   for (const a in OPBELL) if (K.lines?.[a]) OPBELL[a](K, f, rec); if (f.things?.some(t => t.due <= f.r)) f.things = f.things.filter(t => t.due > f.r);
 }
 // 一轮结束的时候地上的东西自己打一下，写法跟出招一样
-function opTick(K, f, rec, art, q, fn) { const b = K.mine.find(o => o.ar === art && o.op === q.op) || K.mine.find(o => o.ar === art && o.base); if (!b) return; const S = opS(K, f, { ...b, n: q.n, n0: q.n, base: q.base ?? b.base }, 1); fn(S); S.shut(); const H = Object.values(S.sums); if (H.length || S.x.length || S.beats.length) rec({ by: 'me', ar: art, n: q.n, d: q.d, k: 'art', t: q.t || 9, op: 1, bell: 1, beats: S.beats, x: S.x, pop: S.pop }, H); }
+function opTick(K, f, rec, art, q, fn) { const b = K.mine.find(o => o.ar === art && o.op === q.op) || K.mine.find(o => o.ar === art && o.base); if (!b) return; const S = opS(K, f, { ...b, n: q.n, n0: q.n, base: q.base ?? b.base }, 1); fn(S); S.shut(); const H = Object.values(S.sums); if (H.length || S.x.length || S.beats.length) rec({ by: 'me', ar: art, n: q.n, d: q.d, full: 1, k: 'art', t: q.t || 9, op: 1, bell: 1, beats: S.beats, x: S.x, pop: S.pop }, H); }
 // 对手这一下打在你身上，或者停在了你面前
 const opStruck = (K, f, i, o, v, x, pop) => { for (const a in OPSTRUCK) if (K.lines?.[a]) OPSTRUCK[a](K, f, i, o, v, x, pop); };
 // 他这一下本来打得到你，被你骗过去了；你走到了一格上，脚边有东西
@@ -10816,7 +10870,7 @@ OPS['虚式·茈'] = {
   run(S) { const R = bandCells(S.me, S.p[0], true), calm = S.n('calm'); S.beat('opzi2', { P: [S.me, S.p[0]], R, ms: 1500, land: .5, c: '#B36BFF', z: 2, big: 1 }); S.f.walls = (S.f.walls || []).filter(w => !R.includes(w.cell)); for (const i of S.on(R)) S.hit(i, 1 + .25 * calm); if (calm) S.set('calm', 0); if (!S.on(R).length && !Object.keys(S.sums).length) S.say('茈从空地上抹了过去'); },
   tip: S => ['苍和赫在手上直接撞到一起，面前三格宽的一条全部抹掉，墙也留不住', '', S.lv(2) ? `攒了${two(S.n('calm')) || '零'}层，每一层重25%${S.lv(2) > 1 ? '，少花1点行动点' : ''}` : '要花一整轮的行动点。先放苍再放赫也能合成茈，还便宜1点']
 };
-OPBELL.infinity = (K, f, rec) => { for (const t of (f.things || []).filter(t => t.k === 'blue')) if (foesUp(f).some(i => cellGap(f.foes[i].cell, t.c) <= 2)) opTick(K, f, rec, 'infinity', { op: '苍', n: '苍', d: '的苍还留在那儿，又把人往它那边拖了一把', base: t.v, t: 10 }, S => { S.beat('opao', { P: [t.c], Q: S.near(t.c, 2).map(S.cell), ms: 640, land: .6, c: '#4C7DFF' }); aoPull(S, t.c, S.lv(0) > 1 ? .8 : .4); }); };
+OPBELL.infinity = (K, f, rec) => { for (const t of (f.things || []).filter(t => t.k === 'blue')) if (foesUp(f).some(i => cellGap(f.foes[i].cell, t.c) <= 2)) opTick(K, f, rec, 'infinity', { op: '苍', n: '苍', d: '你的苍还留在那儿，又把人往它那边拖了一把', base: t.v, t: 10 }, S => { S.beat('opao', { P: [t.c], Q: S.near(t.c, 2).map(S.cell), ms: 640, land: .6, c: '#4C7DFF' }); aoPull(S, t.c, S.lv(0) > 1 ? .8 : .4); }); };
 OPSTRUCK.infinity = (K, f, i, o, v, x, pop) => { if (v || !f.hold || !K.lines.infinity[2] || o.dom) return; const n = f.op?.calm || 0; if (n > 2) return; f.op = { ...f.op, calm: n + 1 }; x.push(`你攒了${two(n + 1)}层，下一发茈重${breakOf(.25 * (n + 1))}`); pop.push(['e-me', `攒${n + 1}层`]); };
 OPWORTH.infinity = (K, f) => .05 * (f.op?.calm || 0);
 
@@ -11035,7 +11089,7 @@ OPS['多重魂·拨体'] = {
   run(S) { const n = { a: 1, b: 3, c: 5 }[S.opt], ray = aimRay(S.f, S.me, S.p[0], 5), at = ray.findIndex(c => S.who(c) >= 0), c = at < 0 ? ray[ray.length - 1] ?? S.me : ray[at]; S.add('men', -n); const R = n > 1 ? nearOf(c, 1) : [c]; S.beat('souls', { P: [S.me, c], R, to: at < 0 ? undefined : S.who(c), gap: at < 0 ? c : undefined, ms: 1250, land: .5, c: '#9FE0D0', z: .9 + n * .12, big: n > 1 }); for (const i of S.on(R)) S.hit(i, S.cell(i) === c ? { 1: .75, 3: 1.75, 5: 2.9 }[n] : { 3: .9, 5: 2 }[n] || 0); },
   after: (S, L) => { const k = L.filter(i => S.dead(i)).length; if (k) { S.add('men', k); S.say('倒下的人也被改成了改造人'); } }, tip: S => ['把改造人捏成一团当炮弹射出去。捏得越多越重，捏三个以上落地还会炸一圈', '', `还有${two(S.n('men')) || '零'}个`]
 };
-OPBELL.soul = (K, f, rec) => { const W = (f.walls || []).filter(w => w.n === '改造人' && w.due >= f.r), L = W.filter(w => foesUp(f).some(i => cellGap(f.foes[i].cell, w.cell) <= 1)); if (L.length) opTick(K, f, rec, 'soul', { op: '触碰', n: '改造人', d: '吐出来的改造人扑在了身边的人身上' }, S => { for (const w of L.slice(0, 4)) { S.beat('opsweep', { P: [w.cell], R: nearOf(w.cell, 1), all: 1, ms: 460, land: .45, c: '#9FE0D0' }); for (const i of S.near(w.cell, 1)) S.hit(i, .26 * (S.lv(2) > 1 ? 2 : 1)); } }); };
+OPBELL.soul = (K, f, rec) => { const W = (f.walls || []).filter(w => w.n === '改造人' && w.due >= f.r), L = W.filter(w => foesUp(f).some(i => cellGap(f.foes[i].cell, w.cell) <= 1)); if (L.length) opTick(K, f, rec, 'soul', { op: '触碰', n: '改造人', d: '你吐出来的改造人扑在了身边的人身上' }, S => { for (const w of L.slice(0, 4)) { S.beat('opsweep', { P: [w.cell], R: nearOf(w.cell, 1), all: 1, ms: 460, land: .45, c: '#9FE0D0' }); for (const i of S.near(w.cell, 1)) S.hit(i, .26 * (S.lv(2) > 1 ? 2 : 1)); } }); };
 OPWORTH.soul = (K, f) => .025 * (f.op?.men || 0) + sum(f.foes.map(u => u.hp > 0 && u.bent < 8 ? .09 * bentOf(u) : 0)) + .03 * (f.walls || []).filter(w => w.n === '改造人').length + .5 * (f.hull?.v || 0) / f.hpM;
 
 /* ---------- 不义游戏 ---------- */
@@ -11142,7 +11196,7 @@ OPS.冰墙 = {
   run(S) { const L = S.p[0]; S.beat('oprise', { P: L, o: 'ice', ms: 620, land: .5, c: '#8FE0FF' }); wallsUp(S, L, '冰墙', 2); for (const i of [...new Set(L.flatMap(c => S.near(c, 1)))]) chillUp(S, i); S.say(`立起${two(L.length)}格冰墙`); },
   tip: () => ['在地上划一道，冰墙就立在那儿，谁都走不过去，躲在后面挨远处的打只有一半。挨着墙的人多冻一层', '', '']
 };
-OPBELL.ice = (K, f, rec) => { if (K.lines.ice[0] < 3) return; const H = foesUp(f).filter(i => iceAt(f, f.foes[i].cell)); if (H.length) opTick(K, f, rec, 'ice', { op: '霜凪', n: '寒气', d: '脚底下的冰顺着腿往上爬' }, S => { for (const i of H) chillUp(S, i); }); };
+OPBELL.ice = (K, f, rec) => { if (K.lines.ice[0] < 3) return; const H = foesUp(f).filter(i => iceAt(f, f.foes[i].cell)); if (H.length) opTick(K, f, rec, 'ice', { op: '霜凪', n: '寒气', d: '冰面上的寒气顺着对手的腿往上爬' }, S => { for (const i of H) chillUp(S, i); }); };
 OPWORTH.ice = (K, f) => sum(f.foes.map(u => u.hp > 0 ? .05 * (u.cold || 0) + (frozen(f, u) ? .1 : 0) : 0)) + .008 * Math.min(12, iceCells(f).length) + .04 * foesUp(f).filter(i => iceAt(f, f.foes[i].cell)).length;
 </script>
 <script>
@@ -11280,7 +11334,7 @@ OPS.凰轮 = {
   tip: S => [`把凰轮当球踢出去，碰到场边弹回来，最多弹${S.lv(1) ? '五' : '三'}次，路上的人和墙全撞一遍`, '', '踢之前能加几层质量，加得越多越重']
 };
 OPS.黑洞 = {
-  x: { k: 'art', t: 16, cd: 0, thru: 1, pierce: 1 }, ap: () => 4, why: S => S.f.hp > S.f.hpM * (S.lv(2) ? .6 : .4) ? `血剩${S.lv(2) ? '六' : '四'}成才能放` : S.things('hole').length ? '黑洞还开着' : '', tries: () => [[]],
+  x: { k: 'art', t: 16, cd: 0, thru: 1, pierce: 1 }, ap: () => 4, why: S => S.f.hp > S.f.hpM * (S.lv(2) ? .6 : .4) ? `血剩${S.lv(2) ? 60 : 40}%才能放` : S.things('hole').length ? '黑洞还开着' : '', tries: () => [[]],
   run(S) { S.beat('hole', { P: [S.me], ms: 1700, land: .5, c: '#B07CFF', z: 1.8, big: 1 }); S.put('hole', S.me, { due: S.f.r + (S.lv(2) > 1 ? 4 : 2), v: S.o.base }); holePull(S, S.me, 1); }, tip: S => ['质量加到尽头，脚下张开一个黑洞，全场的人每一轮被拖近两格，拖到身边就碾碎', '', `开着的时候每一轮流掉你一点血${S.lv(2) > 2 ? '，你已经不怕了' : ''}`]
 };
 function holePull(S, c, m) { for (const i of S.near(c, 9)) S.draw(i, c, 2); for (const i of S.near(c, 1)) S.hit(i, m); }
@@ -11406,6 +11460,194 @@ OPS.瓦落瓦落 = {
   run(S) { const c = S.p[0], q = S.p[1] ?? 1, R = nearOf(c, S.lv(1) ? 2 : 1); S.beat('collapse', { P: [c], R, to: S.who(c) >= 0 ? S.who(c) : undefined, gap: S.who(c) < 0 ? c : undefined, ms: 1250, land: .48, c: '#F0C24B', z: 1.3 + q * .2, big: 1 }); for (const i of S.on(R)) { S.hit(i, [.65, 1, 1.6][q] * overTime(S.K, S.f)); if (S.lv(1) > 1 && !S.dead(i)) S.stun(i, '被碎石埋住了'); } S.turf('rubble', R, .3); S.say(q > 1 ? '墙正好从七比三的地方断开' : q ? '墙塌的位置差了一点' : '墙塌偏了'); }, tip: () => ['把整面墙敲碎，碎石裹着咒力塌在选好的那一片上，地上全是碎石，踩上去会绊住脚', '', '敲之前也要停尺子，停得越准越重']
 };
 OPBELL.ratio = (K, f) => { if (K.lines.ratio[2] > 1 && roundsOf(f) + 1 >= 3) f.apLoss = (f.apLoss || 0) - 1; };
+</script>
+<script>
+/* ops4.js */
+/* ---------- 幻兽琥珀、邪去侮之梯、换脑 ---------- */
+
+/* ---------- 幻兽琥珀 ---------- */
+// 电荷记在对手身上的 volt，棍子是场上的一件东西 staff，变过身以后 f.amber 是 3
+LINES.amber = [
+  ['如意棍', ['雷每走一趟，挨到的人多留一层电荷。', '每一轮结束的时候，雷在你和棍子之间走两趟，原来是一趟。', '雷走过去的时候往两边散开，紧挨着那条线的人也会挨到。']],
+  ['电荷', ['落雷每引爆一层电荷，比原来再重30%。', '落雷劈完以后，他身上还留着两层电荷。', '落雷会接着跳到两格之内的另一个人身上，给他留下三层电荷。']],
+  ['幻兽', ['变身以后，每一轮多1点行动点。', '变身以后出手再重25%。', '变身以后头一次要倒下的时候，雷会把身体重新接起来，血回到30%。']]
+];
+const AMB = '#5CEBFF', staffOf = f => (f.things || []).find(t => t.k === 'staff'), beastOn = f => f.amber > 0 && !f.burn, beastPow = S => beastOn(S.f) ? S.lv(2) > 1 ? 1.5 : 1.2 : 1;
+// 雷从 a 走到 c 经过哪几格，wide 是往两边各散开一格
+const boltRun = (a, c, wide) => { const L = a === c ? [] : lineCells(a, c); return wide ? [...new Set(L.flatMap(j => [j, ...adjacentTiles(j)]))].filter(j => j !== a) : L; };
+const mainBase = (K, n, m) => Math.max(1, Math.round((K.mine.find(o => o.op === n)?.base || K.sp || 1) * m));
+THING.staff = { n: '如意棍', r: 99, c: AMB, say: '每一轮结束，雷在你和棍子之间走一趟，站在这条线上的人都会挨到', worth: (f, t) => .03 + .07 * Math.min(2, foesUp(f).filter(i => boltRun(f.cell, t.c).includes(f.foes[i].cell)).length) };
+// 打中这几个人，再给他们各留几层电荷。攒满五层，雷自己就劈下来
+function shock(S, I, m, n, q) { const H = I.filter(i => { S.hit(i, (typeof m === 'function' ? m(i) : m) * beastPow(S), q); return S.sums[i] && !S.sums[i].stop; }); charge(S, H, n + (beastOn(S.f) ? 1 : 0)); return H; }
+function charge(S, I, n, deep = 0) { const L = I.filter(i => S.f.foes[i].hp > 0); for (const i of L) { const u = S.f.foes[i]; u.volt = Math.min(VOLT, (u.volt || 0) + n); } const F = L.filter(i => S.f.foes[i].volt >= VOLT); if (F.length) skyBolt(S, F, deep); }
+// 落雷：躲不掉，墙也挡不住，电荷越多越重
+function skyBolt(S, I, deep = 0) {
+  const { f } = S, V = I.map(i => f.foes[i].volt), b = mainBase(S.K, '落雷', 1), top = Math.max(...V), at = I.map(S.cell); S.beat('opsky', { P: at, R: at, n: top, ms: 760, land: .3, c: AMB, z: .9 + top * .08, big: top > 3 });
+  I.forEach((i, k) => { f.foes[i].volt = 0; S.hit(i, 1, { base: Math.max(1, Math.round(b * (.25 + .21 * V[k] * (S.lv(1) ? 1.3 : 1)) * beastPow(S))), pierce: 1 }); });
+  I.forEach((i, k) => { if (S.dead(i)) return; S.say(`${f.foes[i].nm}身上的${two(V[k])}层电荷引来一道雷`); if (V[k] >= VOLT) S.stun(i, '被电麻了'); if (S.lv(1) > 1) f.foes[i].volt = 2; });
+  if (S.lv(1) > 2 && deep < 2) { const c = S.cell(I[0]), j = S.near(c, 2).find(j => !I.includes(j)); if (j !== undefined) { S.beat('opvolt', { P: [c, S.cell(j)], Q: [S.cell(j)], ms: 420, land: .4, c: AMB }); S.hit(j, 1, { base: Math.max(1, Math.round(b * .25)), pierce: 1 }); charge(S, [j], 3, deep + 1); } }
+}
+// 雷在你和棍子之间走一趟
+function current(S, m) { const t = staffOf(S.f); if (!t || t.c === S.me) return; const w = S.lv(0) > 2, L = boltRun(S.me, t.c, w), I = S.on(L); S.beat('opvolt', { P: [S.me, t.c], Q: I.map(S.cell), R: L, w: w ? 3 : 1, ms: 620, land: .4, c: AMB }); shock(S, I, m, S.lv(0) ? 2 : 1, { base: mainBase(S.K, '插棍', m * beastPow(S)) }); }
+// 点的那一格站着人，棍子就插到他背后
+const landing = (S, c) => { if (!S.busy(c)) return c; const d = dirTo(S.me, c), b = d < 0 ? -1 : stepTo(c, d); return b >= 0 && !S.busy(b) ? b : adjacentTiles(c).filter(j => !S.busy(j)).sort((x, y) => cellGap(y, S.me) - cellGap(x, S.me))[0] ?? c; };
+OPS.插棍 = {
+  x: { k: 'art', t: 9, cd: 0 }, ap: () => 2, pick: S => S.p.length ? null : { t: 'cell', L: battleTiles.filter(c => c !== S.me && !wallCells(S.f).includes(c)), say: staffOf(S.f) ? '点一格，棍子从原地飞过去。点棍子，它就飞回你手里' : '点一格，把棍子掷过去插下' },
+  tries(S) { const t = staffOf(S.f), C = S.up.map(S.cell), n = c => { const L = new Set(boltRun(S.me, c, S.lv(0) > 2)), F = t ? new Set(boltRun(t.c, c)) : L; return C.filter(c => L.has(c)).length + .8 * C.filter(c => F.has(c)).length; }; return [...battleTiles.filter(c => c !== S.me && !S.busy(c)).map(c => [c, n(c)]).filter(q => q[1]).sort((a, b) => b[1] - a[1] || cellGap(a[0], S.me) - cellGap(b[0], S.me)).slice(0, 7).map(q => [q[0]]), ...(t ? [[t.c]] : [])]; },
+  run(S) {
+    const t = staffOf(S.f), c = S.p[0], back = !!t && t.c === c, from = t ? t.c : S.me, to = back ? S.me : landing(S, c), L = boltRun(from, to); S.beat('opstaff', { P: [from, to], R: L, ms: 620, land: .5, c: AMB }); shock(S, S.on(L), .7, 1);
+    if (back) { S.drop(t); return S.say('棍子打着转飞回了你手里'); } if (t) S.swap(t, { c: to }); else S.put('staff', to, { due: 99 }); S.say('棍子插在了地上'); current(S, .6);
+  },
+  tip: S => ['把如意棍掷出去插在地上，路上的人全挨打，接着一道雷从你身上走到棍子那里，站在中间的人都会挨到，还会留下电荷', '', staffOf(S.f) ? '棍子插在场上。只要它还插着，每一轮结束雷都会再走一趟' : '棍子插着的时候，每一轮结束雷都会再走一趟']
+};
+OPS.带电的棍 = {
+  x: { k: 'hit', t: 8, cd: 0 }, ap: () => 2, reach: S => staffOf(S.f) ? 1 : 2, close: 1, pick: S => S.p.length ? null : foePick(S, staffOf(S.f) ? 1 : 2, '点一个人'), tries: S => foeTries(S, staffOf(S.f) ? 1 : 2),
+  run(S) { const i = S.who(S.p[0]), bare = !!staffOf(S.f); if (bare) { S.name = '带电的拳头'; S.tell = '棍子不在手里，你贴上去连打了十几拳，每一拳都带着电'; } S.beat(bare ? 'opfist' : 'jab', { P: [S.me, S.p[0]], to: i, ms: 820, land: .34, c: AMB, z: 1.1 }); shock(S, [i], 1.1, 2); },
+  tip: S => [staffOf(S.f) ? '棍子插出去了，就用带电的拳头打身边的人，留下两层电荷' : '用长棍连戳三下，够得着两格远，留下两层电荷', '', '一个人身上攒满五层电荷，雷会自己劈下来，还会让他少出一招']
+};
+OPS.落雷 = {
+  x: { k: 'sky', t: 10, cd: 0, pierce: 1 }, ap: () => 2, why: S => S.up.some(i => S.f.foes[i].volt) ? '' : '还没有人身上带着电荷', tries: () => [[]],
+  run(S) { skyBolt(S, S.up.filter(i => S.f.foes[i].volt)); },
+  tip: S => ['不等攒满，现在就把所有人身上的电荷一起引爆。电荷越多，这道雷越重，躲到哪里都会劈中', '', S.up.filter(i => S.f.foes[i].volt).map(i => `${S.f.foes[i].nm}身上有${two(S.f.foes[i].volt)}层`).join('，')]
+};
+OPS.幻兽琥珀 = {
+  x: { k: 'amber', t: 14, cd: 0, once: 1, last: 0 }, ap: () => 1, why: S => S.f.amber ? '已经变过身了' : '', tries: () => [[]],
+  run(S) { const { f } = S, R = nearOf(S.me, 1); S.beat('amber', { P: [S.me], R, ms: 1500, land: .46, c: AMB, z: 1.15, big: 1 }); f.amber = 3; if (S.lv(2)) { f.ap = apLeft(f) + 1; f.apMax = (f.apMax || 6) + 1; } shock(S, S.near(S.me, 1), .7, 1); S.heal(.3, '身体拆成了雷，又重新拼好，'); S.say('往后你的雷都更重，拳脚和黑闪打中人也会再劈一道雷，电磁波、共振、雷速和万雷都能用了'); },
+  tip: S => [endless(S.K.c) ? '把身体拆成雷，重新拼成一头幻兽，血当场回30%。这一场剩下的时候出手都更重，还多出四种雷法。你的身体垮了还能再长，所以每一场都能变一次' : '把身体拆成雷，重新拼成一头幻兽，血当场回30%。这一场剩下的时候出手都更重，还多出四种雷法。这个术式一辈子只能用一次', '', '变了以后有电磁波、共振、雷速、万雷']
+};
+OPS.电磁波 = {
+  x: { k: 'wave', t: 12, cd: 1 }, ap: () => 2, pick: S => S.p.length ? null : aimPick(S, 9, '点人或者点一个方向'), tries: aimTries,
+  run(S) { const { f } = S, c = S.p[0], R = wideBand(S.me, c, 1); S.beat('opwave', { P: [S.me, c], R, w: 3, ms: 1100, land: .42, c: AMB, z: 1.2, big: 1 }); f.walls = (f.walls || []).filter(w => !R.includes(w.cell)); shock(S, S.on(R), 1.15, 1); },
+  tip: () => ['张嘴放出一道电磁波，三格宽，一直照到场边，照到的人烧起来，挡路的墙当场化成了气', '', '']
+};
+OPS.共振 = {
+  x: { k: 'sonic', t: 12, cd: 1, pierce: 1 }, ap: () => 2, reach: () => 2, tries: () => [[]],
+  run(S) { const { f } = S, R = nearOf(S.me, 2), I = S.near(S.me, 2), V = I.map(i => f.foes[i].volt || 0); S.beat('opsonic', { P: [S.me], Q: I.map(S.cell), R, ms: 980, land: .42, c: AMB, z: 1.2, big: 1 }); f.walls = (f.walls || []).filter(w => !R.includes(w.cell)); for (const i of I) f.foes[i].hull = null; shock(S, I, i => .75 + .13 * V[I.indexOf(i)], 1); I.forEach((i, k) => { if (V[k] > 2) S.stun(i, '从骨头里被震散了架'); }); },
+  tip: () => ['摸准每个人身上的频率吼一声，两格之内的人都会挨到，护盾和墙一起震碎', '', '身上电荷越多，震得越重。带着三层以上的人会少出一招']
+};
+const dashWalk = (S, t) => { const W = new Set(wallCells(S.f)), v = []; let at = S.me; for (let g = 0; at !== t && g < 5; g++) { const b = adjacentTiles(at).filter(j => j !== S.me && !W.has(j) && !v.includes(j) && cellGap(j, t) < cellGap(at, t)).sort((x, y) => manhattan6(x, t) - manhattan6(y, t))[0]; if (b === undefined) return null; v.push(b); at = b; } return at === t ? v : null; };
+OPS.雷速 = {
+  x: { k: 'blink', t: 10, cd: 0 }, ap: () => 1, again: 1, pick: S => S.p.length ? null : { t: 'path', from: S.me, n: 6, L: battleTiles.filter(c => c !== S.me && !wallCells(S.f).includes(c)), say: '拉一条线，能从人身上穿过去，停在空格上' }, bad: S => S.busy(S.p[0][S.p[0].length - 1]) ? '停下的那一格得是空的' : '',
+  tries(S) { const out = []; for (const i of S.up) { const v = dashWalk(S, S.cell(i)); if (!v) continue; for (const c of adjacentTiles(S.cell(i)).filter(c => !S.busy(c) && !v.includes(c)).sort((a, b) => cellGap(b, S.me) - cellGap(a, S.me)).slice(0, 2)) out.push([[...v, c]]); } return out; },
+  run(S) { const V = S.p[0]; S.beat('opdash', { P: [S.me, ...V], Q: S.on(V).map(S.cell), R: V, ms: 480 + V.length * 40, land: .5, c: AMB }); const I = S.on(V); S.go(V[V.length - 1]); shock(S, I, .6, 1); if (!I.length) S.say('你化成一道雷换了个地方站'); },
+  tip: () => ['把自己变成一道雷，照着你画的路冲过去，最多六格，路上穿过的人都会挨到', '', '']
+};
+OPS.万雷 = {
+  x: { k: 'rain', t: 14, cd: 3, pierce: 1 }, ap: () => 4, pick: S => S.p.length ? null : { t: 'cells', n: 6, rep: 1, end: 0, L: battleTiles.filter(c => !wallCells(S.f).includes(c)), say: '点六下，每一下落一道雷，同一格能点好几次' },
+  tries(S) { const C = S.up.map(S.cell); return [...C.map(c => [Array(6).fill(c)]), ...(C.length > 1 ? [[Array.from({ length: 6 }, (_, k) => C[k % C.length])]] : [])]; },
+  run(S) { const T = S.p[0], n = {}; for (const c of T) n[c] = (n[c] || 0) + 1; const C = Object.keys(n).map(Number), R = [...new Set(C.flatMap(c => nearOf(c, 1)))], I = S.on(R), m = i => C.reduce((a, c) => a + (c === S.cell(i) ? .4 : cellGap(c, S.cell(i)) < 2 ? .14 : 0) * n[c], 0); S.beat('opsky', { P: C, R, n: 6, all: 1, ms: 1500, land: .44, c: AMB, z: 1.5, big: 1 }); const H = I.filter(i => { S.hit(i, m(i) * beastPow(S)); return !S.sums[i].stop; }); for (const k of [...new Set(H.map(i => n[S.cell(i)] || 1))].sort()) charge(S, H.filter(i => (n[S.cell(i)] || 1) === k), k); },
+  tip: () => ['仰头吼一声，满天的雷跟着砸下来。一共六道，落在哪里由你点，六道全砸在一个人头上也行', '', '紧挨着落点的人也会被电到']
+};
+// 一轮结束：雷在你和棍子之间走一趟，攒满的电荷也在这时候引爆
+OPBELL.amber = (K, f, rec) => {
+  const t = staffOf(f), full = () => foesUp(f).filter(i => f.foes[i].volt >= VOLT), hit = t && foesUp(f).some(i => boltRun(f.cell, t.c, K.lines.amber[0] > 2).includes(f.foes[i].cell)); if (!f.burn && hit) opTick(K, f, rec, 'amber', { op: '插棍', n: '棍子引雷', d: '雷在你和插着的棍子之间又走了一趟', t: 9 }, S => { for (let k = 0; k < (S.lv(0) > 1 ? 2 : 1) && S.up.some(i => !S.dead(i)); k++) current(S, .5); });
+  if (!f.burn && full().length) opTick(K, f, rec, 'amber', { op: '落雷', n: '落雷', d: '攒满的电荷自己把雷引了下来', t: 10 }, S => skyBolt(S, full()));
+};
+OPSLIP.amber = (K, f, i, o, v, hits, x, pop) => { if (K.lines.amber[2] < 3 || !beastOn(f) || f.op?.knit || v < f.hp) return false; f.op = { ...f.op, knit: 1 }; f.hp = Math.round(f.hpM * .3); hits.push({ me: 1, v: 0, stop: 1, miss: '雷接住了' }); x.push('你的身体被打散了，散开的雷又一根根接了回去，你重新站了起来'); pop.push(['e-me', '重新站起来']); return true; };
+OPWORTH.amber = (K, f) => .02 * sum(foesUp(f).map(i => f.foes[i].volt || 0)) + (f.amber ? .9 : 0);
+
+/* ---------- 邪去侮之梯 ---------- */
+LINES.ladder = [
+  ['光柱', ['光柱在场上多留一轮。', '光柱变成两列宽，原来是一列。', '光柱每一轮结束时照到人的那一下重60%。']],
+  ['抹消', ['抹掉一招的时候，把他的咒力也抹掉15%。', '一场能抹掉三招，原来是两招。', '被你抹掉过术式的人，往后挨你的光都多疼30%。']],
+  ['羽翼', ['展翅落地的时候，脚下洒开一圈光。', '站在自己洒的光里，每一轮结束回5%的血。', '每一轮头一次展翅不花行动点。']]
+];
+// 受肉的人：身体是别人的，光照上去格外疼。在他们自己的年代里身体还是原装的，不算
+const HOLY = '#FFE9A0', RISEN = new Set(['sukuna', 'kashimo', 'yorozu', 'uro', 'ryu', 'uraume', 'dhruv', 'eso', 'kechizu', 'choso']), risen = (S, i) => { const id = S.f.foes[i].id; return !here(S.K.c).old && RISEN.has(FOE[id]?.who || id); };
+const wipeTop = S => S.lv(1) > 1 ? 3 : 2, holy = (S, i, m) => S.hit(i, m * (risen(S, i) ? 1.5 : 1) * (S.n('wing') === S.f.r ? 1.2 : 1) * (S.lv(1) > 2 && S.f.foes[i].wiped ? 1.3 : 1)), beamCols = (x, w) => battleTiles.filter(c => c % 6 >= x && c % 6 < x + w), beamOf = f => (f.things || []).find(t => t.k === 'jacob');
+// 光照着谁，谁身上的好状态、护盾、开着的领域都没了，到下一轮结束之前放不出术式
+function blaze(S, i, m) { const { f } = S, u = f.foes[i]; holy(S, i, m); if (S.dead(i)) return; for (const id of Object.keys(u.bf || {})) if (AIL[id].good) delete u.bf[id]; u.hull = null; if (u.dom) { u.dom = 0; f.ward = 0; S.say(`${u.nm}的领域被光照散了`); } if (S.K.foes[i].zero) return; u.burn = Math.max(u.burn, 2); u.lit = f.r + 1; S.say(`${u.nm}的术式被光抹住了，到下一轮结束都放不出来`); S.mark('e-f' + i, '术式抹住'); }
+THING.jacob = { n: '光柱', r: 3, c: HOLY, say: '站在里面的人放不出术式。每一轮结束，光柱照你定的方向挪一列，照到的人再挨一下', show: (t, v) => Math.max(1, t.due - v.r + 1), worth: (f, t) => .05 + .16 * foesUp(f).filter(i => beamCols(beamNext(t), t.w).includes(f.foes[i].cell)).length };
+const beamNext = t => Math.max(0, Math.min(6 - t.w, t.x + t.d));
+OPS.洒下的光 = {
+  x: { k: 'art', t: 9, cd: 0 }, ap: () => 2, pick: S => S.p.length ? null : { t: 'cell', L: nearOf(S.me, 5).filter(c => !wallCells(S.f).includes(c)), say: '点一格，光洒在它和周围一圈' },
+  tries(S) { const q = OPS.洒下的光.pick(S).L, C = S.up.map(S.cell); return q.map(c => [c, C.filter(j => cellGap(c, j) < 2).length * 3 + (cellGap(c, S.me) < 2 ? 1 : 0) + (C.includes(c) ? .5 : 0)]).filter(r => r[1] >= 3).sort((a, b) => b[1] - a[1]).slice(0, 7).map(r => [r[0]]); },
+  run(S) { const c = S.p[0], R = nearOf(c, 1); S.beat('lightfall', { gap: c, R, ms: 1250, land: .46, c: HOLY, z: 1.1 }); for (const i of S.on(R)) holy(S, i, 1); S.turf('light', R, .3, 3); if (R.includes(S.me)) S.heal(.06, '光也照在你身上，'); },
+  tip: () => ['光洒在九格里，照到的人都会挨打。光会在地上留三轮，站在里面的对手术式轻35%', '', '你自己也站在里面的话，血回6%']
+};
+// 眼下对着的这个人有哪几招术式还没被抹掉。领域算一招
+const wipeAt = S => { const L = S.near(S.me, 5).filter(S.seen); return L.includes(S.f.at) ? S.f.at : L[0] ?? -1; }, wipeList = S => { const i = wipeAt(S); if (i < 0 || S.n('wiped') >= wipeTop(S)) return []; const u = S.f.foes[i], seen = new Set(); return S.K.foes[i].his.filter(o => (o.tech || o.dom) && o.way !== 'body' && !(u.cd[o.id] > 50) && !seen.has(o.n) && seen.add(o.n)).sort((a, b) => (b.dom ? 99 : b.base || 0) - (a.dom ? 99 : a.base || 0)).slice(0, 5); };
+OPS.抹消术式 = {
+  x: { k: 'art', t: 12, cd: 0, once: 0, seal: 0, pierce: 1 }, ap: () => 2, reach: () => 5, opts: S => [...wipeList(S).map((o, k) => ({ id: 'abcde'[k], n: o.n, d: '这一场他再也放不出来' })), { id: 'z', n: '抹掉好状态', d: '不抹招，打得重一些' }], tries: () => [[]], hear: S => { const i = wipeAt(S); return i < 0 ? '' : S.n('wiped') >= wipeTop(S) ? `这一场已经抹掉${two(S.n('wiped'))}招，不能再多了` : !wipeList(S).length ? `${S.f.foes[i].nm}身上没有能抹掉的术式` : `抹掉${S.f.foes[i].nm}的哪一招？这一场还能抹${two(wipeTop(S) - S.n('wiped'))}招`; },
+  run(S) {
+    const { f } = S, i = wipeAt(S); if (i < 0) return; const u = f.foes[i], o = wipeList(S)['abcde'.indexOf(S.opt)]; S.beat('erase', { to: i, P: [S.me], R: [S.cell(i)], ms: 1300, land: .5, c: HOLY }); holy(S, i, o ? .6 : 1.1); for (const id of Object.keys(u.bf || {})) if (AIL[id].good) delete u.bf[id]; u.hull = null; if (!o || S.dead(i)) return;
+    u.cd = { ...u.cd, ...Object.fromEntries(S.K.foes[i].his.filter(q => q.n === o.n).map(q => [q.id, 99])) }; u.wiped = (u.wiped || 0) + 1; S.add('wiped', 1); if (o.dom && u.dom) { u.dom = 0; f.ward = 0; scorch(u, 2); } if (S.lv(1)) u.ce = Math.max(0, u.ce - Math.round(u.ceM * .15)); S.name = `抹消${o.n}`; S.say(`${u.nm}的${o.n}被抹掉了，这一场再也放不出来`); S.mark('e-f' + i, '抹掉一招');
+  },
+  tip: S => ['伸手一指，从他会的术式里挑一招抹掉，这一场他再也放不出来。领域也能抹', '', `一场最多抹掉${two(wipeTop(S))}招，已经抹掉${two(S.n('wiped')) || '零'}招`]
+};
+OPS.邪去侮之梯 = {
+  x: { k: 'art', t: 14, cd: 3, pierce: 1 }, ap: () => 4, opts: () => [{ id: 'l', n: '往左移' }, { id: 'r', n: '往右移' }, { id: 's', n: '停着不动' }], pick: S => S.p.length ? null : { t: 'cell', L: battleTiles, say: '点一列，光从天上照下来' },
+  tries(S) { const w = S.lv(0) > 1 ? 2 : 1; return [...new Set(S.up.flatMap(i => Array.from({ length: w }, (_, k) => S.cell(i) % 6 - k)))].filter(x => x >= 0 && x <= 6 - w).map(x => [x]); },
+  run(S) {
+    const { f } = S, w = S.lv(0) > 1 ? 2 : 1, x = Math.min(6 - w, S.p[0] % 6), R = beamCols(x, w), d = { l: -1, r: 1, s: 0 }[S.opt]; S.drop(t => t.k === 'jacob'); S.beat('opshaft', { P: [S.me], R, w, ms: 1700, land: .46, c: HOLY, z: 1.4, big: 1 });
+    const was = (f.walls || []).length + (f.turf || []).length; f.walls = (f.walls || []).filter(q => !R.includes(q.cell)); f.turf = (f.turf || []).filter(t => t.by === 'me' || !R.includes(t.cell)); f.meteors = (f.meteors || []).filter(m => m.by !== 'foe'); if (was > f.walls.length + f.turf.length) S.say('这一列上的墙和他铺在地上的东西都没了');
+    for (const i of S.on(R)) blaze(S, i, 1); S.put('jacob', R[0], { x, w, d, due: f.r + 2 + (S.lv(0) ? 1 : 0) }); S.say(d ? `光柱留在场上，每一轮往${d < 0 ? '左' : '右'}挪一列` : '光柱留在原地');
+  },
+  tip: S => [`让光柱从天上落下来，照住${S.lv(0) > 1 ? '两列' : '一列'}。照到的人放不出术式，墙、护盾、好状态和开着的领域全都散掉。光柱留${S.lv(0) ? '四' : '三'}轮，每一轮还会挪一列`, '', '受肉的人挨这道光多疼50%']
+};
+OPS.展翅 = {
+  x: { k: 'rise', t: 8, cd: 0 }, ap: S => S.lv(2) > 2 && !opTimes(S.f, '展翅') ? 0 : 1, again: 1, hush: 1, pick: S => S.p.length ? null : { t: 'cell', L: battleTiles.filter(c => !S.busy(c)), say: '点一格空地，飞过去' }, tries: S => { const c = battleTiles.find(c => !S.busy(c)); return c === undefined ? [] : [[c]]; },
+  run(S) { const c = S.p[0], from = S.me; S.beat('opwing', { P: [from, c], ms: 760, land: .72, c: HOLY }); S.go(c); S.set('wing', S.f.r); S.say('你落在了新的地方，这一轮你的光都重20%'); if (S.lv(2)) S.turf('light', nearOf(c, 1), .3, 3); },
+  tip: () => ['展开翅膀，飞到场上任何一格空地，墙和地上的东西都拦不住你。飞过以后，这一轮你的光都重20%', '', '']
+};
+OPBELL.ladder = (K, f, rec) => {
+  const t = beamOf(f); if (t) opTick(K, f, rec, 'ladder', { op: '邪去侮之梯', n: '光柱', d: t.d ? '光柱往旁边挪了一列' : '光柱还照着原来的地方', t: 12 }, S => { const x = beamNext(t), R = beamCols(x, t.w); S.beat('opshaft', { P: [R[0]], R, w: t.w, o: 'tick', ms: 760, land: .46, c: HOLY }); S.swap(t, { x, c: R[0] }); for (const i of S.on(R)) blaze(S, i, S.lv(0) > 2 ? .56 : .35); });
+  if (K.lines.ladder[2] > 1 && f.hp > 0 && f.hp < f.hpM) { const q = turfAt(f, f.cell); if (q?.k === 'light' && q.by === 'me') f.hp = Math.min(f.hpM, f.hp + Math.round(f.hpM * .05)); }
+};
+OPWORTH.ladder = (K, f) => .1 * (f.op?.wiped || 0);
+
+/* ---------- 换脑 ---------- */
+LINES.brain = [
+  ['换用', ['同一轮里每多用一种术式，出手就重20%，原来是12%。', '一轮里用到第三种术式的时候，回1点行动点。', '从前那具身体的招少花1点行动点。']],
+  ['看穿', ['千年的眼力让他的下一招轻60%，原来是40%。', '每看穿一层，他挨你的术式多疼15%，原来是10%。', '开打的时候，每个对手都已经被你看穿了一层。']],
+  ['换身', ['对手的血不到35%就能换脑，原来是25%。', '在场上换进新身体以后，血回40%，行动点回2点。', '从前那几具身体的招，每一场都能再用一遍。']]
+];
+const BRN = '#D88CFF', bareOf = u => u.bare || 0, handsOf = f => f.op?.hands?.r === f.r ? f.op.hands.L : [];
+// 从前那几具身体会的招。k 是比这张牌本来的分量重多少
+const PAST = { 穿血: ['blood', .95], 霜凪: ['ice', .8], 解: ['shrine', .62], 追踪弹: ['blast', .9], 拍手: ['boogie', 1], 重压: ['gravity', 1], 飞出去: ['speech', 1] };
+OPSTART.brain = (c, f, L) => { const P = Object.keys(PAST).filter(n => !hasArt(c, PAST[n][0])).map((n, i) => [hash([c.st.seed, c.st.wins, c.st.loss, n, i].join('|')), n]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(q => q[1]); f.op = { ...f.op, past: P, spent: {} }; if (L[1] > 2) for (const u of f.foes) u.bare = Math.max(1, bareOf(u)); };
+// 这两招原来的写法要先挑别的，这里单写一份简单的
+const PAST_OWN = {
+  重压: { ap: () => 2, pick: S => S.p.length ? null : { t: 'cell', L: nearOf(S.me, 4).filter(c => c !== S.me), say: '点一格，重力压在它和周围一圈' }, tries: S => S.near(S.me, 4).map(i => [S.cell(i)]), run(S) { const c = S.p[0], R = nearOf(c, 1); S.beat('press', { gap: c, R, ms: 1200, land: .42, c: '#B07BFF', z: 1.1 }); for (const i of S.on(R)) { S.hit(i, S.cell(i) === c ? 1 : .8); if (!S.dead(i)) S.pin(i); } } },
+  飞出去: { ap: () => 2, reach: () => 4, pick: S => S.p.length ? null : foePick(S, 4, '点一个人，把他喝飞'), tries: S => foeTries(S, 4), run(S) { const i = S.who(S.p[0]); S.beat('opvoice', { P: [S.me], R: [S.p[0]], o: { t: '飞出去', w: 'a' }, ms: 860, land: .5, c: '#FF6FA5' }); S.hit(i, .7); if (S.dead(i)) return; const from = S.cell(i), r = S.push(i, dirTo(S.me, from), 3); S.beat('opslam', { P: [from, r.to], Q: r.met >= 0 ? [S.cell(r.met)] : [], d: r.d, edge: r.edge, ms: 480, land: .55, c: '#FF6FA5' }); S.crash(i, r, .6); } }
+};
+const pastName = S => (S.f.op?.past || [])['abc'.indexOf(S.opt)], pastLeft = (S, n) => (S.f.op?.spent?.[n] || 0) < (S.lv(2) > 2 ? 2 : 1), pastOf = S => { const n = pastName(S); return n ? PAST_OWN[n] || OPS[n] : null; };
+// 借着这张牌去放那一招：那家的路你没有练过，分量照这张牌算
+const asPast = S => { const k = PAST[pastName(S)]?.[1] || 1; return Object.create(S, { lv: { value: () => 0 }, opt: { value: '' }, hit: { value: (i, m = 1, q) => S.hit(i, m * k, q) } }); };
+OPS.前一具身体的术式 = {
+  x: { k: 'art', t: 11, cd: 0, once: 0 }, ap: S => { const O = pastOf(S); return Math.max(1, (O ? O.ap(asPast(S)) : 2) - (S.lv(0) > 2 ? 1 : 0)); }, opts: S => (S.f.op?.past || []).map((n, i) => ({ id: 'abc'[i], n, d: artById(PAST[n][0]).n, off: pastLeft(S, n) ? '' : '用过了' })),
+  pick: S => pastOf(S)?.pick?.(asPast(S)) || null, bad: S => pastOf(S)?.bad?.(asPast(S)) || '', tries: S => pastOf(S)?.tries(asPast(S)) || [[]], why: S => { const O = pastOf(S); return S.opt && O ? O.why?.(asPast(S)) || farWhy(S, O.reach?.(asPast(S))) : (S.f.op?.past || []).some(n => pastLeft(S, n)) ? '' : '从前的几招都用过了'; },
+  run(S) { const n = pastName(S), T = asPast(S); S.f.op = { ...S.f.op, spent: { ...S.f.op.spent, [n]: (S.f.op.spent?.[n] || 0) + 1 } }; S.name = n; S.tell = `想起了从前那具身体会的${artById(PAST[n][0]).n}，抬手就放了出来`; pastOf(S).run(T); },
+  tip: S => ['你换过很多具身体，每一场都会想起其中三具会的招，挑一招放出来。用过的这一场就不能再用', '', `想起来的是${listOf(S.f.op?.past || [])}`]
+};
+OPS.千年的眼力 = {
+  x: { k: 'art', t: 8, cd: 0, rise: 0 }, ap: () => 1, again: 1, pick: S => S.p.length ? null : foePick(S, 9, '点一个人，把他看穿'), tries: S => S.up.filter(i => S.seen(i) && bareOf(S.f.foes[i]) < 3).map(i => [S.cell(i)]),
+  run(S) { const i = S.who(S.p[0]), u = S.f.foes[i]; S.beat('insight', { to: i, R: [S.p[0]], ms: 1050, land: .6, c: BRN }); u.bare = Math.min(3, bareOf(u) + 1); S.sums[i] ||= { i, v: 0 }; S.weak(i, S.lv(1) ? .4 : .6, '被你看穿了，'); S.say(`你把${u.nm}看穿了${two(u.bare)}层，他挨你的术式多疼${u.bare * (S.lv(1) > 1 ? 15 : 10)}%`); },
+  tip: S => ['活了一千年，什么样的术式都见过。看穿一个人以后，他的下一招会变轻，往后挨你的术式也更疼，最多看穿三层', '', S.up.filter(i => bareOf(S.f.foes[i])).map(i => `${S.f.foes[i].nm}被你看穿了${two(bareOf(S.f.foes[i]))}层`).join('，')]
+};
+const bodyBar = S => S.lv(2) ? .35 : .25, bodyNear = S => S.near(S.me, 1).filter(i => wearOk(S.K.c, S.f.foes[i].id)), bodyPick = S => bodyNear(S).filter(i => S.f.foes[i].hp <= S.f.foes[i].hpM * bodyBar(S));
+OPS.换脑 = {
+  x: { k: 'art', t: 13, cd: 0, pierce: 1 }, ap: () => 2, reach: () => 1, why: S => !S.near(S.me, 1).length ? '' : !bodyNear(S).length ? '换不进他的身体' : bodyPick(S).length ? '' : `要等他的血不到${Math.round(bodyBar(S) * 100)}%`, pick: S => S.p.length ? null : { t: 'cell', L: bodyPick(S).map(S.cell), say: '点一个人，换进他的身体' }, tries: S => bodyPick(S).map(i => [S.cell(i)]),
+  run(S) { const i = S.who(S.p[0]), u = S.f.foes[i]; S.beat('opbrain', { P: [S.me, S.p[0]], to: i, R: [S.p[0]], ms: 1500, land: .6, c: BRN, z: 1.3, big: 1 }); S.hit(i, 1, { flat: u.hp, pierce: 1 }); S.f.op = { ...S.f.op, wear: u.id }; S.say(`你换进了${u.nm}的身体，打完以后他的术式就归你`); if (S.lv(2) > 1) { S.heal(.4, '这具身体还很结实，'); S.ap(2); } },
+  tip: S => [`对手的血不到${Math.round(bodyBar(S) * 100)}%的时候，贴上去把自己的脑子换进他的身体，他当场就倒下。打赢以后，他的术式归你`, '', '咒灵和没有术式的人换不进去']
+};
+// 同一轮里换着术式用，越换越重；看穿过的人挨你的术式更疼
+const OPHIT = {}; OPHIT.brain = (K, f, o, u) => o.ar ? (1 + (K.lines.brain[0] ? .2 : .12) * handsOf(f).filter(a => a !== o.ar).length) * (1 + (K.lines.brain[1] > 1 ? .15 : .1) * bareOf(u)) : 1;
+const opHit = (K, f, o, u) => { let m = 1; for (const a in OPHIT) if (K.lines?.[a]) m *= OPHIT[a](K, f, o, u); return m; };
+// 出手以后记一笔这一轮用过哪几种术式
+function opHands(K, f, o, x) { if (!K.lines?.brain || !o.ar) return; const L = handsOf(f); if (L.includes(o.ar)) return; f.op = { ...f.op, hands: { r: f.r, L: [...L, o.ar] } }; if (L.length === 2 && K.lines.brain[0] > 1) { f.ap = Math.min(9, apLeft(f) + 1); x.push('一轮里用到了第三种术式，回了1点行动点'); } }
+OPWORTH.brain = (K, f) => .05 * sum(foesUp(f).map(i => bareOf(f.foes[i]))) + (f.op?.wear ? .3 : 0);
+
+/* ---------- 说明和小牌子 ---------- */
+Object.assign(PLAY3, {
+  amber: '把如意棍插在棋盘上，雷就在你和棍子之间来回走，走位的时候把对手夹在中间。打中人会留下电荷，攒满五层，雷自己就劈下来。', ladder: '挑一列，让光从天上照下来，站在光里的人放不出术式，光每一轮还会挪一列。他最厉害的那一招，你能点名抹掉。',
+  brain: '身上一开始就有三种以上的术式，同一轮里换着用会越打越重。打赢了有术式的人，可以换进他的身体，把他的术式拿过来。'
+});
+Object.assign(OPCHIP, {
+  amber: f => [[staffOf(f) ? '棍子插在场上' : '棍子在手里', AMB], f.amber > 0 && [f.burn ? '变身了，雷暂时放不出来' : '已经变身', '#FFD35C']],
+  ladder: (f, L) => [[`还能抹掉${two((L[1] > 1 ? 3 : 2) - (f.op?.wiped || 0)) || '零'}招`, HOLY], beamOf(f) && [`光柱还留${two(Math.max(1, beamOf(f).due - f.r + 1))}轮`, '#FFF6D8'], f.op?.wing === f.r && ['这一轮光重20%', '#FFF6D8']],
+  brain: (f, L) => [[handsOf(f).length ? `这一轮用了${two(handsOf(f).length)}种术式，再换一种重${(L[0] ? 20 : 12) * handsOf(f).length}%` : '这一轮还没有用过术式', BRN]]
+});
 </script>
 <script>
 /* lines.js */
@@ -11641,8 +11883,8 @@ const allyLv = (c, id) => isPupil(id) ? pupilLv(c, id) : id === 'maki' && lifeOk
 // 术式熔断的时候，这些招都用不了
 const isTech = id => /^[mbw]\d/.test(id) || /^(ext|max|rev|domain|open)/.test(id);
 // 电荷：带电的咒力每打中一下就留一层，攒满五层能把人电麻，落雷一口气全引爆
-const VOLT = 5, HEAVEN_N = '零一二三';
-// 附魔：开了幻兽琥珀，每一招后面都跟着一道雷，叠到几重就按哪一档加
+const VOLT = 5;
+// 开了幻兽琥珀，拳脚和黑闪后面都跟着一道雷
 const BOLT = [0, .3, .5, .75];
 const domName = c => c.art?.dom || '';
 // 御厨子：解和捌都砍中过的人才算调理好了，这时候才能对他咏唱开
@@ -11786,12 +12028,8 @@ function myMoves(c) {
       if (reDone(art) && !k) for (const q of ['ext', 'max', 'rev']) own.add(q);
       (MOVES[art] || []).forEach(([n, d, p, need], j) => {
         const i = k * 10 + j, id = 'm' + i;
-        if (art === 'amber') {
-          if (j < 2) return put(id, n, d, p, { tech: false, ...(j ? { k: 'jab', volt: 2 } : { k: 'sky', zap: 1, pierce: 1 }) });
-          if (endless(c)) return put(id, n, BEAST_K[Math.min(4, f.used[id] || 0)], .6, { k: 'amber', form: 1, mold: .08, quick: 2, cd: 0, cost: costOf(c, id, 1.4) });
-          if (!c.st.tags.has('last') || f.amber) return put(id, n, d, 2, { k: 'amber', form: 3, mold: .3, quick: 2, life: 1, once: 1, cost: costOf(c, id, 1.4) });
-          return;
-        }
+        // 变身一辈子只有一次，咒灵每一场都能变
+        if (n === '幻兽琥珀') { if (!k) own.add('last'); if (f.amber || !endless(c) && c.st.tags.has('last')) return; return put(id, n, d, p, { op: n, ...OPS[n].x, ...(endless(c) ? 0 : { life: 1 }) }); }
         if (n === '赤鳞跃动') { const up = f.scale || 0; return put(id, up ? '赤鳞跃动·载' : n, up ? '把血全催到了眼睛里，对手的动作一下子慢了下来' : d, 0, { k: 'scale', gear: 1, quick: 8, t: up ? 12 : 10, c: '#FF3B4E', blood: 1, cost: costOf(c, id, .9) }); }
         if (n === '不可侵') return put(id, f.hold ? '解除不可侵' : n, f.hold ? '收起了不可侵' : d, 0, { k: 'ward', hold: 1, quick: 16, t: 12, cost: holdCost(c) });
         if (n === '苍·附拳') return put(id, n, d, 0, { k: 'rise', blue: 1, quick: 512, t: 10, cost: costOf(c, id, 1.1) });
@@ -11802,7 +12040,7 @@ function myMoves(c) {
         const q = out[out.length - 1]; [q.n, q.d] = eraMove(c, art, n, d, j);
       });
       if (art === 'spirit') jarMoves(c, k * 10, put); if (art === 'frame') filmMoves(c, k * 10, put);
-      if (art === 'amber' && (endless(c) || f.amber || !c.st.tags.has('last'))) BEAST.forEach(([n, d, p, x], i) => put('b' + i, n, d, p, x));
+      if (art === 'amber' && f.amber) BEAST.forEach(([n, d, p], i) => put('b' + i, n, d, p, { op: n, ...OPS[n].x }));
     });
     for (const k of ['ext', 'max', 'rev']) if (owns(c, k) && !own.has(k)) { if (c.art.id === 'infinity' && (k === 'ext' || k === 'max')) {
       // 最大输出是苍的咏唱效果。扩张术式仍单独提供牵引。
@@ -12417,7 +12655,7 @@ function kit(c) {
   c.st.fight.bodyTier=c.stats.body; c.st.fight.st={body:c.stats.body,fight:c.stats.fight,out:c.stats.out,cap:c.stats.cap,ctl:c.stats.ctl,eff:c.stats.eff}; if (hasJar(c)) c.st.fight.jar ||= { ...c.jar };
   settleCells(c.st.fight);
   const f = c.st.fight, mine = myMoves(c), lv = rctLv(c), pk = {};
-  return { c, mine, lines: noCE(c) ? {} : Object.fromEntries(lineArts(c).map(a => [a, c.lines3?.[a] || [0, 0, 0]])), ctl: c.stats.ctl || 0, jar: hasJar(c) ? { g: c.grade, late: jarLate(c), max: jarMax(c.stats.ctl || 1), sim: !!c.st.sim } : null, film: filmKit(c, ['二十四帧', '冻结一秒'].map(n => mine.find(o => o.ar === 'frame' && !o.film && o.n0 === n))), shadowRate:SWELL(c.stats.out||1)*thrift(c)*(lineLv(c, 'shadow',0)?.7:1), stock: hasArt(c, 'shadow') ? fuseStock(c) : [], practice: c.apPractice || {}, on: { ...Object.fromEntries(fieldSteps(f).map(o=>[o.id,o])), ...Object.fromEntries(mine.map(o => [o.id, o])), ...Object.fromEntries(qiActs(c, f).map(o => [o.id, o])), apEnd: { id:'apEnd', pass:1, n:'结束行动' } }, fire: mine.find(o => o.fire)?.base || 0, boost: c.st.ev?.boost || 1, bane: c.kind.id === 'curse' && c.branch?.id !== 'maou', curse: c.kind.id === 'curse', edge: blessed(c, 'edge') ? 1 : 0, zero: noCE(c), tune: tuneOf(c), cores: coresOf(c), sp: Math.max(value(c, 'rush', 1), c.art && !noCE(c) ? value(c, 'm0', 1) : 0), tr: c.trait?.id, volts: c.trait?.id === 'thunder' ? 1 : 0, bolt: c.trait?.id === 'thunder' ? Math.round(value(c, 'haunt', 5.5) * favorOf(c, 'ce')) : 0, revive: { soulbody: .4, spare: .5 }[c.trait?.id] || 0, ceGen: ({ bound: .3, core: .15 }[c.trait?.id] || 0) + tuneOf(c).ce, hpGen: c.trait?.id === 'fairy' ? .1 : 0, rika: c.trait?.id === 'haunt' ? value(c, 'haunt', 2.4) : 0, favor: favorMap(c), nimble: noCE(c) ? DODGE * frame(c) : 0, fixN: fixOf(lv), rt: lv ? c.rt : '', regen: lv ? regenOf(lv, c.rt) : 0, amber: hasArt(c, 'amber'), last: hasArt(c, 'amber') && !endless(c), blood: bleeds(c), makeCost: Math.round(9 * SWELL(blendOf(c).C) * thrift(c)), pow: c.power, dot: dotOf(c.power),
+  return { c, mine, lines: noCE(c) ? {} : Object.fromEntries(lineArts(c).map(a => [a, c.lines3?.[a] || [0, 0, 0]])), ctl: c.stats.ctl || 0, jar: hasJar(c) ? { g: c.grade, late: jarLate(c), max: jarMax(c.stats.ctl || 1), sim: !!c.st.sim } : null, film: filmKit(c, ['二十四帧', '冻结一秒'].map(n => mine.find(o => o.ar === 'frame' && !o.film && o.n0 === n))), shadowRate:SWELL(c.stats.out||1)*thrift(c)*(lineLv(c, 'shadow',0)?.7:1), stock: hasArt(c, 'shadow') ? fuseStock(c) : [], practice: c.apPractice || {}, on: { ...Object.fromEntries(fieldSteps(f).map(o=>[o.id,o])), ...Object.fromEntries(mine.map(o => [o.id, o])), ...Object.fromEntries(qiActs(c, f).map(o => [o.id, o])), apEnd: { id:'apEnd', pass:1, n:'结束行动' } }, fire: mine.find(o => o.fire)?.base || 0, boost: c.st.ev?.boost || 1, bane: c.kind.id === 'curse' && c.branch?.id !== 'maou', curse: c.kind.id === 'curse', edge: blessed(c, 'edge') ? 1 : 0, zero: noCE(c), tune: tuneOf(c), cores: coresOf(c), sp: Math.max(value(c, 'rush', 1), c.art && !noCE(c) ? value(c, 'm0', 1) : 0), tr: c.trait?.id, volts: c.trait?.id === 'thunder' ? 1 : 0, bolt: c.trait?.id === 'thunder' ? Math.round(value(c, 'haunt', 5.5) * favorOf(c, 'ce')) : 0, revive: { soulbody: .4, spare: .5 }[c.trait?.id] || 0, ceGen: ({ bound: .3, core: .15 }[c.trait?.id] || 0) + tuneOf(c).ce, hpGen: c.trait?.id === 'fairy' ? .1 : 0, rika: c.trait?.id === 'haunt' ? value(c, 'haunt', 2.4) : 0, favor: favorMap(c), nimble: noCE(c) ? DODGE * frame(c) : 0, fixN: fixOf(lv), rt: lv ? c.rt : '', regen: lv ? regenOf(lv, c.rt) : 0, amber: hasArt(c, 'amber'), blood: bleeds(c), makeCost: Math.round(9 * SWELL(blendOf(c).C) * thrift(c)), pow: c.power, dot: dotOf(c.power),
     hold: holdCost(c), guards: guardsOf(c), punch: value(c, 'rush', 1), ghost: (g => g && { n: g.n, v: gearHit(c, g) * halfOf(g) * favorOf(c, 'body'), thru: g.q.some(q => q === 'tangle' || q === 'seal') })(relicOf(c, 'ghost')), casts: castsFor(c), flash: flashRate(c), domS: c.art ? gripOf(c.stats.out || 0, c.stats.eff || 0, owns(c, 'barrier'), owns(c, 'open')) : 0, tick: value(c, 'domain', 1) * favorOf(c, 'ce'), art: !!c.art,
     foes: f.foes.map((u, i) => {
       const v = FOE[u.id].v, his = foeMoves(c, u);
@@ -12517,7 +12755,7 @@ const myLeft = f => f.q.filter(s => s === 'me').length;
 // 选中的那个倒下了，就换成剩下的人里血最少的
 const retarget = f => { if (aimAt(f).hp > 0) return; const l = foesUp(f); if (l.length) f.at = l.reduce((a, b) => f.foes[b].hp < f.foes[a].hp ? b : a); };
 const openBy = f => f.foes.findIndex(u => u.hp > 0 && u.dom > 0);
-const canDom = (K, f, i) => { const u = f.foes[i], k = K.foes[i]; return u.hp > 0 && !!k.domS && !u.dom && (!u.burn || k.fixer > u.fix) && k.his.some(o => o.dom && o.cost <= u.ce && !(u.cd[o.id] > 1)); };
+const canDom = (K, f, i) => { const u = f.foes[i], k = K.foes[i]; return u.hp > 0 && !!k.domS && !u.dom && (!u.burn || k.fixer > u.fix && !(u.lit >= f.r)) && k.his.some(o => o.dom && o.cost <= u.ce && !(u.cd[o.id] > 1)); };
 // 谁的领域会和你撞上：已经开着的，或者开得出来的人里最硬的那个
 const domRival = (K, f) => { const d = openBy(f); return d >= 0 ? d : foesUp(f).filter(i => canDom(K, f, i)).reduce((a, b) => a < 0 || K.foes[b].domS > K.foes[a].domS ? b : a, -1); };
 
@@ -12529,10 +12767,10 @@ const mark = f => ({ film: f.film ? 1 : 0, things: f.things, op: f.op,  submerge
 const BLUE = 1.5, DRAG = .85, blued = (f, o) => !!f.blue && !f.burn && !o.gi && !!(o.fist || o.need || o.k === 'hit' && !o.tech);
 // 这一招眼下算哪一类：体招裹上苍就成了混合。天与咒缚按这个给加成
 const wayNow = (f, o) => o.way === 'body' && blued(f, o) ? 'mix' : o.way, favored = (K, f, o) => K.favor[wayNow(f, o)] || 0;
-// 附魔还在不在，术式熔断的时候会退掉
+// 幻兽的样子还在不在，术式熔断的时候会退掉
 const lit = (K, f) => K.amber && f.amber > 0 && !f.burn;
 // 附在这一招后面的雷有多重
-const boltOf = (K, f, o, v) => v && lit(K, f) && !o.help && !o.form ? Math.round(v * BOLT[f.amber]) : 0;
+const boltOf = (K, f, o, v) => v && lit(K, f) && !o.help ? Math.round(v * BOLT[f.amber]) : 0;
 // 落雷会引爆电荷，附了魔的黑闪也会
 const blast = (K, f, o) => o.zap || o.need && lit(K, f);
 // 这一招打中了留几层电荷
@@ -12636,7 +12874,7 @@ function aims(K,f,o,u=f,origin=u.cell){
 function power1(K, f, o, u = aimAt(f), k = 1) {
   if (f.known?.includes(o.id)) k *= .5;
   if (!o.base || stuck(f, o, u)) return 0; if (o.flat) return Math.max(1, Math.round(o.base * adapted(u, wheelKey(u, o, myAffinity(K, f, o)))));
-  let v = o.base * elementScale(f, u, myAffinity(K, f, o)) * adapted(u, wheelKey(u, o, myAffinity(K, f, o))) * f.rise * (o.pierce || coreThru(K, f, o, u) ? 1 : f.fguard) * coreHit(K, f, o, u) * heat(f) * gearOf(f, o) * (blued(f, o) ? BLUE : 1) * (1 + favored(K, f, o)) * K.tune.hit * (o.way !== 'ce' ? K.tune.fist : 1) * (u.knows === o.id ? .72 : 1) * (u.intel === 'hit' ? 1.18 : 1) * vowHit(f, o) * (u.vow ? 1.2 : 1) * hitBuff(f) * takeBuff(u) * quirkIn(f, u, f, o, o.base / Math.max(1, K.punch)) * fedBy(f, o, u) * knackHit(K, f, o, u);
+  let v = o.base * elementScale(f, u, myAffinity(K, f, o)) * adapted(u, wheelKey(u, o, myAffinity(K, f, o))) * f.rise * (o.pierce || coreThru(K, f, o, u) ? 1 : f.fguard) * coreHit(K, f, o, u) * heat(f) * gearOf(f, o) * (blued(f, o) ? BLUE : 1) * (1 + favored(K, f, o)) * K.tune.hit * (o.way !== 'ce' ? K.tune.fist : 1) * (u.knows === o.id ? .72 : 1) * (u.intel === 'hit' ? 1.18 : 1) * vowHit(f, o) * (u.vow ? 1.2 : 1) * hitBuff(f) * takeBuff(u) * quirkIn(f, u, f, o, o.base / Math.max(1, K.punch)) * fedBy(f, o, u) * knackHit(K, f, o, u) * opHit(K, f, o, u);
   if (K.boost > 1 && f.r === 1) v *= K.boost; if (K.edge && f.hp < f.hpM * .3) v *= 1.3;
   if (blast(K, f, o)) v *= 1 + .2 * u.volt; if (u.crack) v *= 1 + .04 * u.crack;
   if (f.dom && o.tech && !o.dom) v *= 1.25;
@@ -12678,7 +12916,6 @@ function block(K, f, o) {
   if (o.hold && f.burn) return '术式熔断';
   if (o.blue && f.blue) return '-';
   if (o.dom && f.dom) return '领域开着'; if (o.gear && f.scale > 1) return '开到头了';
-  if (o.lvl > f.amber) return !f.amber && (o.lvl === 1 || K.last) ? '先开幻兽琥珀' : `叠到${HEAVEN_N[o.lvl]}重才能用`;
   if (o.all > u.volt && !f.burn) return `还差${o.all - u.volt}层电荷`; if (o.lift && f.lift === o.tool && f.liftN > 0) return `还能挡${f.liftN}下`; if (o.quick & f.dash) return o.hold ? (f.hold ? '维持中' : '已解除') : '这一轮用过了';
   if (o.tech && f.burn) return '术式熔断'; if (o.fire && u.slit !== 3 && !inDen(f, 'shrine')) return ['先用解和捌', '还差捌', '还差解'][u.slit];
   if (o.blood && K.blood && f.hp <= f.hpM * DROP * purse(K, f, o.blood).life + 1) return '血快流干了';
@@ -12777,7 +13014,7 @@ function act(K, f, id, log, fall) {
   if (o.vow) return swear(K, f, o, log, e);
   if (sworn(f, 'one') === 1 && o.base) { f.vow = { ...f.vow, one: 2 }; x.push('束缚兑现了，从下一轮起术式熔断两轮'); }
   quirkAsk(f, o, T, x);
-  if (tied(f, o)) f.multi--; if (o.tech && !o.quick) f.chain = id;
+  if (tied(f, o)) f.multi--; if (o.tech && !o.quick) f.chain = id; opHands(K, f, o, x);
   f.ce -= cost; if (o.blood) bleed(K, f, o.blood, x);
   if (id === 'fix') { f.burn = 0; f.fix++; if (log) { x.push('术式又能用了'); log.push({ ...e, s: mark(f) }); } return; }
   for (const k in f.cd) if (f.cd[k] && K.paidAP) f.cd[k]--;
@@ -12888,16 +13125,8 @@ function act(K, f, id, log, fall) {
   if (o.blue) { f.blue = 1; x.push('往后空手的拳脚和黑闪都重50%，打中了还会把对手扯得站不稳'); }
   if (o.quick) f.dash |= o.quick; if (o.first && o.tool !== undefined) f.dash |= o.first;
   if (o.gear) { f.scale++; if (f.scale === 1) { f.ap = apLeft(f) + 1; f.apMax = (f.apMax || 6) + 1; } if (e) e.gear = f.scale; x.push(f.scale === 1 ? '拳脚重了一半，往后每一轮多1点行动点' : '看清了对手的每一个动作，往后挨打少30%'); }
-  // 附魔：咒灵每多开一次就往上叠一重，一辈子只能开一次的人一步到顶
-  if (o.form) {
-    const was = f.amber, u = aimAt(f); f.amber = Math.min(3, f.amber + o.form); const h = Math.min(f.hpM - f.hp, Math.round(f.hpM * o.mold)); f.hp += h; if (e) { e.n = `幻兽琥珀·${HEAVEN_N[f.amber]}重`; if (h) e.h = h; }
-    if (was === 3) u.volt = Math.min(VOLT, u.volt + 2);
-    const got = BEAST.filter(b => b[3].lvl > was && b[3].lvl <= f.amber).map(b => b[0]);
-    x.push(...(was === 3 ? ['电荷又多了两层'] : o.life ? ['往后每一招都附着最重的雷', '谁碰你谁被电', '五招雷法全都能用了'] : [['', '往后每一招都附着雷，打中还会留下电荷', '附着的雷更重了，谁碰你谁也被电', '附着的雷又重了一截'][f.amber], got.join('、') + '能用了']));
-    if (e) e.form = f.amber;
-  }
   if (blast(K, f, o)) for (const i of T) { const u = f.foes[i]; if (u.volt) { x.push(`${T.length > 1 ? u.nm + '身上的' : ''}${u.volt}层电荷一起炸开了`); hitOf(i).boom = u.volt; u.volt = 0; } } if (o.all) T.forEach(i => f.foes[i].volt = 0);
-  const add = o.form ? 0 : chargeOf(K, f, o);
+  const add = chargeOf(K, f, o);
   if (add) for (const i of live) { const u = f.foes[i], was = u.volt; u.volt = Math.min(VOLT, was + add); hitOf(i).zap = 1; if (lit(K, f) && was < VOLT && u.volt === VOLT) stun(i, '被电麻了'); const d = skyfall(K, f, i, x); if (d) { hitOf(i).chase = (hitOf(i).chase || 0) + d; if (u.hp > 0) stun(i, '被电麻了'); } }
   if (o.daze) for (const i of live) stun(i, '被劈得动弹不得');
   if (T.length) { let sum = 0; for (const i of live) { let d = boltOf(K, f, o, hitOf(i).v); if (d) { d = hurtFoe(f.foes[i], d); hitOf(i).chase = (hitOf(i).chase || 0) + d; sum += d; } } if (sum) x.push(`附着的雷又劈掉${sum}血`); }
@@ -13409,7 +13638,7 @@ function brace(K, f, i, v, x, pop) {
 }
 // 烧坏了脑子的对手先把脑子修好再出手
 function patchUp(K, f, i, log) {
-  const u = f.foes[i], k = K.foes[i]; if (!(u.hp > 0 && u.burn && !u.raw && u.fix < k.fixer && u.ce >= k.fixCost)) return;
+  const u = f.foes[i], k = K.foes[i]; if (!(u.hp > 0 && u.burn && !u.raw && !(u.lit >= f.r) && u.fix < k.fixer && u.ce >= k.fixCost)) return;
   u.burn = 0; u.fix++; u.ce -= k.fixCost; if (log) log.push({ by: 'foe', i, n: '修脑', d: '抬手按了按太阳穴，用反转术式把烧坏的大脑修好了', k: 'fix', t: 12, x: [], hits: [], s: mark(f) });
 }
 function foeAct(K, f, i, to, log, fall) {
@@ -13925,7 +14154,7 @@ function advise(K, f) {
 }
 /* ---------- 接进剧情 ---------- */
 // 眼下能出的招，用不了的也列着，写上为什么
-const RANK = { art: 0, bolt: 0, amber: 0, fire: 0, dom: 1, fix: 2, heal: 3, dark: 5, hit: 6, cut: 6, rise: 7, ward: 7, holy: 8, call: 9 }, rankOf = o => o.form || o.hold || o.blue ? -1 : o.id === 'rest' ? 4 : /^[mbw]\d|^(ext|max|rev)$/.test(o.id) ? 0 : o.k === 'art' ? 7 : RANK[o.k] ?? 7;
+const RANK = { art: 0, bolt: 0, amber: 0, fire: 0, dom: 1, fix: 2, heal: 3, dark: 5, hit: 6, cut: 6, rise: 7, ward: 7, holy: 8, call: 9 }, rankOf = o => o.life || o.hold || o.blue ? -1 : o.id === 'rest' ? 4 : /^[mbw]\d|^(ext|max|rev)$/.test(o.id) ? 0 : o.k === 'art' ? 7 : RANK[o.k] ?? 7;
 // 按钮上只写一个最要紧的词，长说明按住才看得到
 function tagOf(K, f, o, ch) {
   if(o.hideInShadow)return '免疫·结束';
@@ -13937,7 +14166,7 @@ function tagOf(K, f, o, ch) {
   if (o.hold) return f.hold ? '停止维持' : `每轮${K.hold}`; if (o.wild) return '会先打你'; if (o.thru && !o.dom && f.foes.some(walled)) return '打得穿';
   if (o.fuseAsk) return '挑材料'; if (o.join) return SK[o.join] && f.pals.some(p => p.id === o.join && p.hp > 0 && !p.off) ? '再来一只' : SK[o.join]?.tg || '上场'; if (o.pack) return '再打一轮'; if (o.dom) return d >= 0 ? `胜${Math.round(clashOdds(K.domS + o.inv, K.foes[d].domS).win * 100)}%` : o.void ? '定住' : o.den === 'shadow' ? '重复召唤' : '必中';
   if (o.evade) return '躲一下'; if (o.counter) return `还${K.punch}血`; if (o.fly) return '先出招'; if (o.king || o.rika) return '不占招'; if (o.blue) return '拳脚+50%'; if (o.gear) return '强化'; if (o.need) return '回复'; if (o.id === 'mend') return o.first && !(f.dash & o.first) ? '不占招' : ''; if (o.aid) return f.pals[aidWho(f)]?.hp > 0 ? '回血' : '拉起来';
-  if (o.form) return o.life ? '仅一次' : f.amber < 3 ? '附魔' : '电荷'; if (o.slit && K.fire) return u.slit & o.slit ? '' : '调理';
+  if (o.slit && K.fire) return u.slit & o.slit ? '' : '调理';
   if (o.zap) return u.volt ? '引爆' : ''; if (o.all) return '电麻'; if (o.volt && ch && u.volt < VOLT) return '电荷';
   if (o.rest) return f.ceM ? '回咒力' : '减伤'; if (o.ward && d >= 0) return '挡必中'; if (o.glove) return '手甲'; if (o.soul) return heals ? '断回血' : '';
   return [['sear', '灼烧'], ['crack', '碎骨'], ['quick', '不占招'], ['fry', '烧咒力'], ['seal', '封术式'], ['drain', '吸咒力'], ['fill', '回满'], ['weak', '削弱'], ['guard', '减伤'], ['rise', '蓄力'], ['after', '蓄力']].find(x => o[x[0]])?.[1] || AIL[buffOf(o)]?.n || (o.heal ? '回血' : o.life || o.once && !o.help ? '仅一次' : '');
@@ -13972,7 +14201,6 @@ function menu(c, K, f) {
     { const t = o.hideInShadow ? '钻进影子里，这一轮谁都打不着你，你自己也不能再动' : buffTip(o); if (t) does.push(t); } if (o.hideInShadow) mind.push('只能当这一轮的头一招，隔两轮才能再钻，式神照样会挨打');
     if (o.weak && bare) does.push(o.weak > .49 && o.weak < .51 ? '对手下一招减半' : `对手下一招轻${P(1 - o.weak)}`); if (o.ward && K.foes.some(k => k.domS)) does.push('挡住领域必中'); else if (o.guard && !o.rest) does.push(o.guard > .49 && o.guard < .51 ? '下次挨打减半' : `下次挨打轻${P(1 - o.guard)}`);
     if (o.gear) { does.push(f.scale ? '拳脚和兵器多80%，别的招多35%，挨打少30%' : '一直管到打完。拳脚和兵器多50%，别的招多20%，每一轮多出一招'); if (!f.scale) mind.push('每一轮再耗一份血'); } if (o.spill) does.push('溢出来的力量会灼伤对手');
-    if (o.form) does.push(o.life ? '这一战剩下的每一招都附着最重的雷' : f.amber < 3 ? `叠到${HEAVEN_N[f.amber + 1]}重，每一招附带${P(BOLT[f.amber + 1])}的雷，解锁${BEAST.filter(b => b[3].lvl === f.amber + 1).map(b => b[0]).join('、')}，回8%血` : '回8%血，电荷加两层');
     if (o.need && lit(K, f)) does.push('引爆全部电荷'); if (o.zap) does.push(u.volt ? `引爆${two(u.volt)}层电荷，防不住` : '电荷越多越重'); if (o.sear && bare) does.push('接着烧两轮'); if (o.crack && bare) does.push(u.crack < 3 ? '不管他怎么防都一样疼，往后每招还会更重' : '不管他怎么防都一样疼');
     if (o.evade || o.counter || o.fly) { does.push(o.evade ? '对手的下一招打空' : o.counter ? `这一轮里每挨一下，出手的人掉${K.punch}血` : '这一轮剩下的招马上连着出，下一轮也排在所有人前面'); mind.push('闪身、反击、飞掠一轮选一样'); }
     if (o.fry) does.push('烧掉对手咒力'); if (o.all) does.push('引爆全部电荷，再电麻一次');
@@ -14001,7 +14229,7 @@ function menu(c, K, f) {
     if (o.arm) mind.push(`用的是${o.arm}`); if (o.quirk) mind.push(o.frail ? `每用一次有${breakOf(o.frail)}会破损` : '不会破损');
     const q = o.blood && K.blood ? purse(K, f, o.blood) : null; if (q) mind.push([q.bag && `用掉${two(q.bag)}袋血`, q.make && `花${q.make * K.makeCost}咒力造血`, q.life && `流掉自己${P(DROP * q.life)}的血`].filter(Boolean).join('，'));
     const raw = power1(K, f, o, u, n), top = topOf(u, o); if (raw > top) mind.push(`他一下最多掉${top}血`);
-    const ch = off || o.form ? 0 : chargeOf(K, f, o), full = ch && lit(K, f) && u.volt < VOLT && u.volt + ch >= VOLT;
+    const ch = off ? 0 : chargeOf(K, f, o), full = ch && lit(K, f) && u.volt < VOLT && u.volt + ch >= VOLT;
     if (tied(f, o)) mind.push('跟在上一个术式后面，咒力只花60%'); if (ap.charge) mind.push('行动点不够，这一轮先攒着，下一轮补够了再点一次就放出来。中间一下挨掉四分之一的血，或者改用别的招，就白攒了');
     if (!o.after && K.flash && o.base && !o.tech && melee(o)) mind.push(`有${breakOf(Math.max(0, sparkOf(K, f) + (o.spark || 0)))}打出黑闪，伤害接近翻倍，回咒力也回血`);
     if (o.base && ringOf(u)) { const a = myAffinity(K, f, o), left = adapted(u, wheelKey(u, o, a)); if (left < 1) mind.push(`他已经适应了${wheelKind(u, o, a) || '这一招'}，打上去只剩${Math.max(1, Math.round(left * 100))}%`); }
@@ -17215,6 +17443,67 @@ ArtFx.add('miracle', K => {
 });
 </script>
 <script>
+/* fx/op-amber.js */
+// 幻兽琥珀自己动手的那几招：飞出去的如意棍、在两头之间走的雷、从天上砸下来的雷、三格宽的电磁波、震碎骨头的吼声、化成雷冲过去
+ArtFx.add('op-amber', K => {
+  const { TAU, out, lerp, rng, seg, poly, star, boom, ring, line, fork, jolt, white, spin, crack, night, sin, cos, min, max, atan2, floor, PI, def, mix, at, veil, oval, disc, shards, dust } = K; let g, W, H; K.live(v => ({ g, W, H } = v));
+  const E = '#5CEBFF', GOLD = '#E0A83A', along = (P, t) => { const n = P.length - 1, k = min(n - .0001, max(0, t * n)), i = floor(k); return n < 1 ? [P[0][0], P[0][1]] : mix(P[i], P[i + 1], k - i); };
+  // 一根两头包铜的长棍
+  const rod = (x, y, L, an, al = 1) => veil(al, () => at(x, y, an, 1, () => { line([[-L, 0], [L, 0]], '#000', 13); line([[-L, 0], [L, 0]], '#F6F2E6', 7.5); for (const m of [-1, 1]) line([[m * L, 0], [m * L * .76, 0]], GOLD, 7.5); }));
+  // 棍子打着转飞出去，落地的时候往四周放电
+  def('opstaff', 620, .5, (a, b, p, x, s) => {
+    const A = x.P[0], B = x.P[1] || A, d = A[3], q = seg(p, .02, .5), k = atan2(B[1] - A[1], B[0] - A[0]), L = d * .6, f = floor(p * 30), pos = t => [lerp(A[0], B[0], t), lerp(A[1], B[1], t) - sin(t * PI) * d * .5]; night(.26 * min(1, p * 8) * (1 - seg(p, .6, 1)));
+    if (q < 1) { const [x0, y0] = pos(q), T = Array.from({ length: 7 }, (_, i) => pos(max(0, q - (6 - i) * .05))); for (let i = 0; i < 6; i++) jolt(fork(T[i], T[i + 1], s + f * 7 + i, d * .16, 3), E, .3 + i * .09); for (let i = 0; i < 2; i++) jolt(fork([x0, y0], spin(x0, y0, d * .8, i * 3 + f), s + f * 5 + i, d * .26, 4), E, .5); for (let i = 2; i >= 0; i--) { const [X, Y] = pos(max(0, q - i * .05)); rod(X, Y, L, k + p * 34 - i * .5, i ? .24 : 1); } return; }
+    const u = seg(p, .5, 1), Y = B[1] + d * .28; dust(B[0], Y + d * .1, d * .7, u, '#8A7A80', s, 7); ring(B[0], Y, d * 1.05 * out(u), 7 * (1 - u), E, 1 - u); poly(star(B[0], Y, d * .46 * (1 - u), 8, s), '#fff', '#000', 4); for (let i = 0; i < 6; i++) jolt(fork([B[0], Y], spin(B[0], Y, d * (.4 + .6 * out(u)), i / 6 * TAU + s), s + i * 9 + f * 3, d * .26, 5), E, .8 * (1 - u));
+  });
+  // 雷在两头之间来回走，w 是三格宽的那种
+  def('opvolt', 620, .4, (a, b, p, x, s) => {
+    const A = x.P[0], B = x.P[1] || A, d = A[3], f = floor(p * 30), go = out(seg(p, .04, .34)), al = 1 - seg(p, .6, 1), wide = (x.w || 1) > 1, n = wide ? 5 : 3, k = atan2(B[1] - A[1], B[0] - A[0]) + PI / 2; night(.44 * min(1, p * 8) * al);
+    for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * d * (wide ? .62 : .16), S = [A[0] + cos(k) * o * .3, A[1] + sin(k) * o * .3], M = mix(A, B, go), T = [M[0] + cos(k) * o * (go < .9 ? 1 : .3), M[1] + sin(k) * o * (go < .9 ? 1 : .3)], C = [lerp(S[0], T[0], .5) + cos(k) * o * .7, lerp(S[1], T[1], .5) + sin(k) * o * .7], main = i === (n - 1) / 2; for (const [P, Q, z] of [[S, C, 3], [C, T, 11]]) jolt(fork(P, Q, s + f * 7 + i * 31 + z, d * .34, 6), E, (main ? 1.7 : .95) * al); }
+    for (const q of [A, B]) { disc(q[0], q[1], d * (.13 + .05 * sin(p * 90)) * al, '#fff', 3); ring(q[0], q[1], d * (.3 + .4 * out(seg(p, 0, .5))), 5 * al, E, al); }
+    const u = seg(p, .36, 1); if (u > 0) for (const [i, q] of (x.Q || []).entries()) { boom(q[0], q[1], d * .6, u, E, s + i); for (let j = 0; j < 4; j++) jolt(fork(q, spin(q[0], q[1], d * .62, j * 1.57 + i + f), s + j * 13 + f * 5, d * .24, 4), E, .7 * (1 - u)); }
+  });
+  // 从天上直着劈下来的雷，一格一道。n 是电荷有几层，all 是漫天的那一种
+  def('opsky', 760, .3, (a, b, p, x, s) => {
+    const L = x.P, d = L[0][3], f = floor(p * 28), z = .75 + min(6, x.n || 3) * .13, R = rng(s), t0 = i => x.all ? .2 + .34 * i / max(1, L.length) : .1 + .1 * i / max(1, L.length); night((x.all ? .74 : .5) * min(1, p * 9) * (1 - seg(p, .72, 1)));
+    if (x.all) for (let i = 0; i < 12; i++) { const X = R() * W, q = seg(p, R() * .5, R() * .5 + .5), Y = H * (.3 + R() * .6); if (q > 0 && q < .7) jolt(fork([X, -20], [X + (R() - .5) * 80, Y], s + f * 5 + i * 19, 60, 8), E, .7 * (1 - q)); }
+    L.forEach((q, i) => {
+      const t = t0(i), r = out(seg(p, t, t + .07)), fade = 1 - seg(p, t + .1, t + .42), u = seg(p, t + .06, min(1, t + .56)); if (r > 0 && fade > 0) for (let j = 2; j >= 0; j--) jolt(fork([q[0] + (j - 1) * d * .8, -20], [q[0] + (j - 1) * d * .1, lerp(-20, q[1] + d * .24, r)], s + f * 7 + i * 31 + j * 13, d * .62, 10), E, z * (j === 1 ? 2.1 : .9) * fade);
+      if (u > 0) { white(u < .1 ? .3 : 0); boom(q[0], q[1], d * .72 * z, u, E, s + i); crack(q[0], q[1] + d * .25, d * .9 * z, u, E, s + i, 8); ring(q[0], q[1] + d * .2, d * 1.25 * z * out(u), 8 * (1 - u), '#fff', 1 - u); }
+    });
+  });
+  // 电磁波：三格宽的一道光，里头一圈一圈往前推
+  def('opwave', 1100, .42, (a, b, p, x, s) => {
+    const A = x.P[0], B = x.P[1] || A, d = A[3], k = atan2(B[1] - A[1], B[0] - A[0]), far = max(d * 2, ...(x.R || []).map(q => (q[0] - A[0]) * cos(k) + (q[1] - A[1]) * sin(k))) + d * .7, h = d * 1.42, q = out(seg(p, .22, .44)), v = 1 - seg(p, .66, .94), e = lerp(d * .5, far, q), R = rng(s); night(.52 * min(1, p * 7) * (1 - seg(p, .74, 1)));
+    if (p < .26) { const c = seg(p, 0, .22), F = spin(A[0], A[1], d * .5, k); for (let i = 0; i < 9; i++) { const j = i / 9 * TAU, r = d * lerp(1.3, .2, (c * 1.4 + i * .11) % 1); jolt(fork(spin(F[0], F[1], r * 1.5, j), spin(F[0], F[1], r, j + .3), s + i + floor(p * 40), d * .16, 4), E, .6); } disc(F[0], F[1], d * .24 * c * (1 + .1 * sin(p * 120)), '#fff', 4); ring(F[0], F[1], d * lerp(1.1, .3, c), 4, E, c); }
+    white(p > .22 && p < .27 ? .4 : 0); if (q > 0 && v > 0) at(A[0], A[1], k, 1, () => {
+      const z = h * v; for (const [m, c] of [[1.1, '#000'], [1, E], [.74, '#CFF8FF'], [.46, '#fff']]) poly([[d * .34, -d * .13 * m], [d * 1.1, -z * m], [e, -z * m], [e + d * .34 * m, 0], [e, z * m], [d * 1.1, z * m], [d * .34, d * .13 * m]], c);
+      for (let i = 0; i < 9; i++) { const t = (i / 9 + p * 2.6) % 1, X = lerp(d * .7, e, t), y = z * min(1, .2 + t * 2.4) * .94; g.beginPath(); g.moveTo(X - y * .2, -y); g.quadraticCurveTo(X + y * .42, 0, X - y * .2, y); g.strokeStyle = i % 3 ? '#1B6B80' : '#000'; g.lineWidth = (i % 3 ? 3 : 5) * v; g.stroke(); }
+    });
+    const u = seg(p, .46, 1), G = (x.R || []).filter((_, i) => i % 2 === s % 2); if (u > 0 && u < 1) G.forEach((q, i) => { const t = seg(u, i * .03, min(1, .5 + i * .03)), m = 1 - t; if (t > 0 && m > 0) veil(m, () => { const y = q[1] + d * .3 - t * d * .5; poly([[q[0] - d * .16 * m, y], [q[0] - d * .04, y - d * (.5 + R() * .3) * m], [q[0] + d * .05, y - d * .2 * m], [q[0] + d * .15 * m, y - d * .34 * m], [q[0] + d * .17 * m, y]], i % 2 ? '#FF8A1E' : '#FFD24A', '#000', 3.4); }); });
+  });
+  // 共振：一圈圈抖着的吼声推出去，挨到的人从骨头里裂开
+  def('opsonic', 980, .42, (a, b, p, x, s) => {
+    const A = x.P[0], d = A[3], far = d * 2.75; night(.42 * min(1, p * 8) * (1 - seg(p, .7, 1)));
+    for (let i = 0; i < 8; i++) { const q = seg(p, .06 + i * .055, .48 + i * .055); if (q <= 0 || q >= 1) continue; const r = far * out(q), P = Array.from({ length: 61 }, (_, j) => { const t = j / 60 * TAU; return spin(A[0], A[1], r * (1 + .045 * sin(t * 20 + i * 2 + p * 60)), t); }); veil((1 - q) ** .6, () => { line(P, '#000', 11); line(P, i % 2 ? '#fff' : E, 6); }); }
+    const u = seg(p, .38, 1); if (u > 0) for (const [i, q] of (x.Q || []).entries()) { const j = d * .09 * (1 - u) * sin(p * 170 + i); crack(q[0] + j, q[1], d * .95, u, '#fff', s + i, 9); shards(q[0] + j, q[1], d * 1.05, u, ['#F6F2E6', '#D8D2C0', '#fff'], s + i, 11); ring(q[0], q[1], d * .9 * out(u), 6 * (1 - u), E, 1 - u); }
+  });
+  // 雷速：照着画好的路冲过去，路上留一道雷
+  def('opdash', 640, .5, (a, b, p, x, s) => {
+    const P = x.P.length > 1 ? x.P : [x.P[0], x.P[0]], d = P[0][3], n = P.length - 1, q = seg(p, .05, .54), al = 1 - seg(p, .68, 1), f = floor(p * 30); night(.36 * min(1, p * 8) * al);
+    for (let j = 0; j < 3; j++) { const R = rng(s + j * 17 + f * 3), L = []; for (let i = 0; i <= n * 3; i++) { const t = i / (n * 3); if (t > q) break; const [X, Y] = along(P, t), o = i % 3 ? 1 : .3; L.push([X + (R() - .5) * d * .42 * o, Y + (R() - .5) * d * .42 * o]); } if (L.length > 1) jolt(L, E, (j ? .9 : 1.9) * al); }
+    if (q < 1) { const [X, Y] = along(P, q); poly(star(X, Y, d * .6, 9, s + f), E, '#000', 6); poly(star(X, Y, d * .36, 7, s + f + 3), '#fff'); }
+    (x.Q || []).forEach((c, i) => { const u = seg(p, .36 + i * .04, 1); if (u <= 0) return; boom(c[0], c[1], d * .6, u, E, s + i); const k = i * 1.3 + .6; for (const m of [-1, 1]) line([spin(c[0], c[1], d * .8 * out(u), k + (m > 0 ? 0 : PI)), c], '#fff', 6 * (1 - u)); });
+    const u = seg(p, .54, 1), Z = P[n]; if (u > 0) { ring(Z[0], Z[1], d * .9 * out(u), 6 * (1 - u), E, 1 - u); for (let i = 0; i < 5; i++) jolt(fork(Z, spin(Z[0], Z[1], d * (.35 + .4 * u), i * 1.26 + f), s + i * 7 + f, d * .2, 4), E, .6 * (1 - u)); }
+  });
+  // 棍子不在手里的时候用的带电的拳头
+  def('opfist', 820, .34, (a, b, p, x, s) => {
+    const A = x.P[0], B = x.P[1] || b, d = A[3], k = atan2(B[1] - A[1], B[0] - A[0]), f = floor(p * 30), R = rng(s); night(.28 * min(1, p * 8) * (1 - seg(p, .7, 1)));
+    for (let i = 0; i < 9; i++) { const t = .04 + i * .075, q = seg(p, t, t + .12), u = seg(p, t + .08, t + .34), o = (R() - .5) * d * .7, E0 = [A[0] + cos(k) * d * .3 - sin(k) * o, A[1] + sin(k) * d * .3 + cos(k) * o], E1 = [B[0] - cos(k) * d * .16 - sin(k) * o * .8, B[1] - sin(k) * d * .16 + cos(k) * o * .8]; if (q > 0 && q < 1) { const M = mix(E0, E1, out(q)); line([mix(E0, E1, max(0, out(q) - .5)), M], '#000', d * .28); line([mix(E0, E1, max(0, out(q) - .5)), M], E, d * .17); oval(M[0], M[1], d * .17, d * .15, '#F2C9B0', '#000', 5, k); } if (u > 0 && u < 1) { poly(star(E1[0], E1[1], d * .34 * (1 - u * .6), 8, s + i), i % 2 ? '#fff' : E, '#000', 4); for (let j = 0; j < 2; j++) jolt(fork(E1, spin(E1[0], E1[1], d * .55, i * 1.9 + j * 2.6), s + i * 5 + j + f, d * .2, 4), E, .6 * (1 - u)); } }
+  });
+});
+</script>
+<script>
 /* fx/op-blood.js */
 // 赤血操术自己动手的那几招：凝血珠、拐弯的穿血、一颗接一颗的超新星
 ArtFx.add('op-blood', K => {
@@ -17237,6 +17526,23 @@ ArtFx.add('op-blood', K => {
   def('opnova', 500, .35, (a, b, p, x, s) => {
     const [X, Y, , d] = x.P[0], sh = seg(p, .05, .3), u = seg(p, .3, 1); if (u <= 0) { bead(X, Y, d * .22 * (1 - .5 * sh) * (1 + .1 * sin(p * 60))); ring(X, Y, d * (.9 - .6 * sh), 3, '#FF8D98', sh); return; }
     white(u < .1 ? .16 : 0); for (let i = 0; i < 12; i++) { const k = i / 12 * TAU + s % 5, l = d * (i % 2 ? 1.1 : 1.62) * out(u * 1.7); tape([spin(X, Y, l * .28 + d * .5 * u, k), spin(X, Y, l, k)], d * .24 * (1 - u), .5, C, '#000', 2); } poly(star(X, Y, d * .5 * (1 - u), 9, s), '#fff', '#000', 4); ring(X, Y, d * 1.7 * out(u), 9 * (1 - u), '#FF5C6C', 1 - u); splat(X, Y, d * 1.5, u, C, s + 3, 13);
+  });
+});
+</script>
+<script>
+/* fx/op-brain.js */
+// 换脑：额头上的缝合线拆开，脑子飞进对面那个人的身体里
+ArtFx.add('op-brain', K => {
+  const { TAU, out, lerp, rng, seg, boom, ring, line, fork, white, tape, night, sin, cos, min, max, floor, PI, def, back, veil, cord, sprite, put } = K; let g; K.live(v => ({ g } = v));
+  sprite('swapbrain', [['M-6-34C-24-44-44-28-42-10C-52 4-42 24-26 26C-18 36-4 34 0 26C4 34 18 36 26 26C42 24 52 4 42-10C44-28 24-44 6-34C4-38-4-38-6-34Z', '#F29BB2'], ['M0-34V26M-14-28C-26-24-26-12-14-10M-36-8C-26-10-22 0-30 6M-12 2C-22 6-20 18-10 18M14-28C26-24 26-12 14-10M36-8C26-10 22 0 30 6M12 2C22 6 20 18 10 18', 0, '#B2526E', 4]]);
+  const BRN = '#D88CFF';
+  // 一道缝合线：q 缝到哪儿，op 是往两边张开多少
+  const seam = (x, y, w, q, op, al) => { if (q <= 0 || al <= 0) return; veil(al, () => { const P = Array.from({ length: 13 }, (_, i) => { const t = i / 12 * q; return [x + (t - .5) * w, y - sin(t * PI) * w * .16]; }); if (op > 0) { g.beginPath(); P.forEach(([X, Y], i) => i ? g.lineTo(X, Y - sin(i / 12 * PI) * op) : g.moveTo(X, Y)); [...P].reverse().forEach(([X, Y], i) => g.lineTo(X, Y + sin(i / 12 * PI) * op * .5)); g.closePath(); g.fillStyle = '#C2305A'; g.fill(); g.strokeStyle = '#000'; g.lineWidth = 2.6; g.stroke(); } else cord(P, '#E8607E', w * .05, 1.4); for (let i = 1; i < 12; i += 2) { const [X, Y] = P[i], o = op * sin(i / 12 * PI); line([[X - 1, Y - o - w * .07], [X + 1, Y + o * .5 + w * .07]], '#000', 5); line([[X - 1, Y - o - w * .06], [X + 1, Y + o * .5 + w * .06]], '#F6F2E6', 2.2); } }); };
+  def('opbrain', 1500, .6, (a, b, p, x, s) => {
+    const A = x.P[0], B = x.P[1] || b, d = A[3], ya = A[1] - d * .2, yb = B[1] - d * .2, q = seg(p, .26, .58), e = q * q * (3 - 2 * q), X = lerp(A[0], B[0], e), Y = lerp(ya - d * .25, yb - d * .1, e) - sin(e * PI) * d * 1.5, R = rng(s), f = floor(p * 26), al = 1 - seg(p, .88, 1); night(.7 * min(1, p * 6) * (1 - seg(p, .82, 1)));
+    seam(A[0], ya, d * .66, seg(p, 0, .1), d * .2 * back(seg(p, .1, .24)) * (1 - seg(p, .6, .72)), 1 - seg(p, .74, .84));
+    if (p > .14 && p < .62) { const z = d * (.5 + .22 * sin(seg(p, .14, .3) * PI / 2)) * (1 - .35 * seg(p, .52, .62)), up = back(seg(p, .14, .26)), y = q > 0 ? Y : lerp(ya, ya - d * .25, up); const T = Array.from({ length: 9 }, (_, i) => { const t = max(0, e - (8 - i) * .035); return [lerp(A[0], B[0], t), lerp(ya - d * .25, yb - d * .1, t) - sin(t * PI) * d * 1.5]; }); if (q > 0) { tape(T, 1, d * .5, BRN, '#000', 2); tape(T, 1, d * .2, '#fff', '', 0); } for (let i = 0; i < 6; i++) line(fork([X + (i - 2.5) * z * .12, y + z * .28], [X + (i - 2.5) * z * .22 - (B[0] - A[0]) * .06 * sin(e * PI), y + z * (.62 + .2 * R())], s + i + f, z * .2, 4), i % 2 ? BRN : '#F29BB2', 3); put('swapbrain', X, y, z * 1.25, { an: sin(p * 16) * .2 * (1 + q) }); }
+    const u = seg(p, .58, 1); if (u > 0) { white(u < .08 ? .5 : 0); boom(B[0], yb, d * .7, min(.999, u * 1.3), BRN, s); for (let i = 0; i < 3; i++) ring(B[0], B[1], d * (1.5 - i * .3) * out(seg(u, i * .12, .7 + i * .12)), 7 * (1 - u), i % 2 ? '#fff' : BRN, 1 - u); seam(B[0], yb, d * .7, out(seg(u, .2, .62)), 0, al); for (let i = 0; i < 8; i++) { const k = i / 8 * TAU + s, r = d * (.5 + .5 * out(u)); line(fork([B[0] + cos(k) * d * .42, B[1] + sin(k) * d * .42], [B[0] + cos(k) * r, B[1] + sin(k) * r], s + i * 5 + f, d * .16, 4), i % 2 ? BRN : '#fff', 3.4 * (1 - u)); } }
   });
 });
 </script>
@@ -17289,6 +17595,35 @@ ArtFx.add('op-infinity', K => {
       for (let i = 0; i < 20; i++) { const t = R() * q, o = (R() - .5) * 1.5 * h; g.fillStyle = i % 3 ? '#A23BFF' : '#E5C8FF'; g.beginPath(); g.arc(lerp(F[0], E[0], t) + nx * o, lerp(F[1], E[1], t) + ny * o, 1.5 + R() * 3.5, 0, TAU); g.fill(); } for (const m of [-1, 1]) for (let i = 0; i < 3; i++) { const t = (i + .5) / 3 * q; jolt(fork([lerp(F[0], E[0], max(0, t - .14)) + nx * m * h, lerp(F[1], E[1], max(0, t - .14)) + ny * m * h], [lerp(F[0], E[0], t + .1) + nx * m * h, lerp(F[1], E[1], t + .1) + ny * m * h], s + fl * 5 + i * 9, 22, 5), m > 0 ? '#FF4B6A' : '#6E8CFF', .7 * al); } g.globalAlpha = 1; }
     if (q < 1) { ball(X, Y, h * .98, VIO); for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(X, Y, h * (1.14 + i * .13), h * (.32 + i * .1), p * 9 + i, .2, 4.8); g.strokeStyle = i % 2 ? '#fff' : '#D9A8FF'; g.lineWidth = 3; g.stroke(); } }
     const u = seg(p, .6, 1); if (u > 0) { ring(E[0], E[1], h * 2.2 * out(u), 15 * (1 - u), '#A23BFF', 1 - u); rays(E[0], E[1], h * 1.8, u, '#D9A8FF', s, 16); }
+  });
+});
+</script>
+<script>
+/* fx/op-ladder.js */
+// 邪去侮之梯自己动手的那几招：照住一整列的光柱、飞起来换个地方
+ArtFx.add('op-ladder', K => {
+  const { TAU, out, lerp, rng, seg, poly, ring, line, white, night, sin, cos, min, max, PI, def, mug, io, back, at, veil, oval, dust, sprite, put, cover, FACE } = K; let g, WHO; K.live(v => ({ g, WHO } = v));
+  sprite('ladwing', [['M-46 20C-40-20-10-44 50-46C44-34 34-28 26-26C36-24 38-20 40-16C30-10 20-8 12-8C20-4 22 0 22 6C10 10 0 10-8 8C-4 14-4 18-6 24C-18 26-34 26-46 20Z', '#FFFDF4'], ['M-34 12C-24-12 0-28 26-34M-28 16C-16 2 4-8 24-14M-24 20C-16 12-4 6 8 4', 0, '#D8C98A', 3]]);
+  const HOLY = '#FFE9A0', wings = (x, y, z, op, f, al = 1) => { if (op <= .02) return; for (const m of [-1, 1]) at(x + m * z * .2, y - z * .1, m * (-.15 + f), 1, () => put('ladwing', m * z * .62 * op, -z * .22 * op, z * 1.3 * op, { flip: m < 0, al, o: 2.8 })); };
+  // 光柱从天上落到一整列上，横档一级一级往下走。tick 是每一轮挪过去的那一下
+  def('opshaft', 1700, .46, (a, b, p, x, s) => {
+    const R = x.R || x.P, d = R[0][3], X0 = min(...R.map(q => q[0])) - d * .5, X1 = max(...R.map(q => q[0])) + d * .5, cx = (X0 + X1) / 2, w = X1 - X0, Y1 = max(...R.map(q => q[1])) + d * .52, tick = x.o === 'tick', q = tick ? out(seg(p, .04, .3)) : seg(p, .3, .43) ** 1.5, f = seg(p, tick ? .6 : .84, 1), al = 1 - f, r = rng(s), me = x.P?.[0]; night((tick ? .34 : .74) * min(1, p * 5) * (1 - f));
+    if (!tick && me) { const z = a[2] * 104; wings(me[0], me[1], z, back(seg(p, .02, .16)) * (1 - seg(p, .88, .98)), sin(p * 20) * .12); oval(me[0], me[1] - z * .74, z * .34, z * .1, '', '#000', 7); oval(me[0], me[1] - z * .74, z * .34, z * .1, '', HOLY, 3.6); }
+    if (!tick && p > .08 && p < .5) { const t = out(seg(p, .08, .32)), y = max(26, Y1 - d * 6.6); veil(1 - seg(p, .42, .5), () => { for (let i = 0; i < 3; i++) oval(cx, y + i * 4, w * (.95 - i * .22) * t, w * (.2 - i * .045) * t, '', i % 2 ? '#fff' : HOLY, 5 - i); for (let i = 0; i < 16; i++) { const k = i / 16 * TAU + p * 3; line([[cx + cos(k) * w * .8 * t, y + sin(k) * w * .17 * t], [cx + cos(k) * w * 1.15 * t, y + sin(k) * w * .24 * t]], HOLY, 3); } }); }
+    if (q > 0 && al > 0) veil(al, () => {
+      const Y = lerp(-20, Y1, q), box = (m, c, o) => { g.save(); g.globalAlpha *= o; g.fillStyle = c; g.beginPath(); g.moveTo(cx - w * .5 * m, -20); g.lineTo(cx + w * .5 * m, -20); g.lineTo(cx + w * .5 * m, Y); g.quadraticCurveTo(cx, Y + d * .16 * m, cx - w * .5 * m, Y); g.closePath(); g.fill(); g.restore(); }; box(1.1, '#000', .5); box(1, HOLY, .66); box(.74, '#fff', .6); box(.4, '#fff', .9);
+      for (const m of [-1, 1]) line([[cx + m * w * .38, -20], [cx + m * w * .38, Y]], '#C9A23A', 5); for (let i = 0; i < 9; i++) { const t = (p * (tick ? 1.8 : 1.5) + i / 9) % 1, y = lerp(-10, Y1, t); if (y < Y) { line([[cx - w * .38, y], [cx + w * .38, y]], '#8A661C', 8); line([[cx - w * .38, y], [cx + w * .38, y]], '#FFF6D0', 4.4); } }
+    });
+    white(!tick && p > .42 && p < .47 ? .6 : 0); const u = seg(p, tick ? .3 : .44, 1); if (u > 0 && u < 1) { oval(cx, Y1 - d * .05, w * (.5 + .7 * out(u)), d * (.14 + .2 * out(u)), '', HOLY, 7 * (1 - u)); dust(cx, Y1, w * .8, u, '#FFF6D8', s, 9);
+      // 被光抹掉的东西碎成一格一格的白方块往上飘
+      for (let i = 0; i < (tick ? 10 : 22); i++) { const X = X0 + r() * w, Y = lerp(Y1 - d * 5.6, Y1, r()), t = (u * 1.3 + r() * .5) % 1, z = d * (.06 + r() * .09) * (1 - t); if (z > 1) veil(al * (1 - t), () => poly([[X - z, Y - t * d - z], [X + z, Y - t * d - z], [X + z, Y - t * d + z], [X - z, Y - t * d + z]], i % 3 ? '#fff' : HOLY, '#000', 2.4)); } }
+  });
+  // 展翅：带着人画一道弧线飞过去
+  def('opwing', 760, .72, (a, b, p, x, s) => {
+    const A = x.P[0], B = x.P[1] || A, d = A[3], z = a[2] * 104, q = io(seg(p, .1, .7)), X = lerp(A[0], B[0], q), Y = lerp(A[1], B[1], q) - sin(q * PI) * d * 1.5, al = 1 - seg(p, .9, 1), r = rng(s); night(.24 * min(1, p * 8) * (1 - seg(p, .7, 1)));
+    for (let i = 0; i < 12; i++) { const t = r() * q, FX = lerp(A[0], B[0], t) + (r() - .5) * d * .7, FY = lerp(A[1], B[1], t) - sin(t * PI) * d * 1.5 + (p - t * .6) * d * 1.1, k = seg(p, t * .6, t * .6 + .5); if (k > 0 && k < 1) veil(1 - k, () => at(FX, FY, sin(p * 9 + i) * .9, 1, () => { oval(0, 0, d * .15, d * .05, '#FFFDF4', '#000', 3); line([[-d * .13, 0], [d * .13, 0]], '#D8C98A', 2); })); }
+    if (p < .72) { cover(a); oval(lerp(A[0], B[0], q), lerp(A[1], B[1], q) + z * .46, z * .34 * (1 - .4 * sin(q * PI)), z * .1, 'rgba(0,0,0,.4)'); wings(X, Y, z, back(seg(p, 0, .12)), sin(p * 34) * .34); mug(WHO, X, Y, FACE * a[2]); }
+    const u = seg(p, .7, 1); if (u > 0) { wings(B[0], B[1], z, 1 - seg(p, .8, .96), .1, al); ring(B[0], B[1] + d * .2, d * .95 * out(u), 6 * (1 - u), HOLY, 1 - u); dust(B[0], B[1] + d * .42, d * .6, u, '#FFF6D8', s, 7); }
   });
 });
 </script>
@@ -20607,12 +20942,14 @@ const GROUND = (() => {
     crow: () => `<path fill="#1B2140" ${line} d="M8 38C14 24 26 20 36 24L48 20 42 30C40 42 28 46 18 44L6 48Z"/><path fill="#2B3566" ${line} d="M18 32C24 24 34 26 36 34 30 40 24 40 18 32Z"/><circle cx="39" cy="26" r="2.8" fill="#FF3B30"/>`,
     hole: () => `<circle cx="30" cy="30" r="20" fill="#05020C" stroke="#B07CFF" stroke-width="3"/><ellipse cx="30" cy="30" rx="27" ry="8" fill="none" stroke="#fff" stroke-width="2.6" transform="rotate(-20 30 30)"/><ellipse cx="30" cy="30" rx="23" ry="5" fill="none" stroke="#B07CFF" stroke-width="2.4" transform="rotate(-20 30 30)"/>`,
     sword: () => `<path fill="#E8EEF8" ${line} d="M27 4H33V36L30 44 27 36Z"/><path fill="#C9A24B" ${line} d="M19 12H41V17H19Z"/><path fill="#3A2A5A" ${line} d="M27 2H33V12H27Z"/><path d="M14 50C22 44 38 44 46 50" fill="none" stroke="#F247A8" stroke-width="3.4" stroke-linecap="round"/>`,
+    staff: () => `<path d="M30 3V47" stroke="#000" stroke-width="12" stroke-linecap="round"/><path d="M30 3V47" stroke="#F6F2E6" stroke-width="6.4" stroke-linecap="round"/><path d="M30 5V11M30 38V45" stroke="#E0A83A" stroke-width="6.4"/><ellipse cx="30" cy="50" rx="13" ry="4.4" fill="#3A3344" ${line}/><path d="M13 12 21 20 15 23 24 33M47 9 39 19 46 23 37 34" fill="none" stroke="#000" stroke-width="6" stroke-linejoin="round"/><path d="M13 12 21 20 15 23 24 33M47 9 39 19 46 23 37 34" fill="none" stroke="#5CEBFF" stroke-width="2.8" stroke-linejoin="round"/>`,
+    jacob: t => `<defs><linearGradient id="jacob-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#FFE9A0" stop-opacity="0"/><stop offset=".16" stop-color="#FFE9A0" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity=".62"/><stop offset=".84" stop-color="#FFE9A0" stop-opacity=".5"/><stop offset="1" stop-color="#FFE9A0" stop-opacity="0"/></linearGradient></defs><rect width="60" height="360" fill="url(#jacob-g)"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<path d="M15 ${22 + i * 40}H45" stroke="#7A5A1C" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M15 ${20 + i * 40}H45" stroke="#FFF8E0" stroke-width="4" stroke-linecap="round"/>`).join('')}<path d="M9 0V360M51 0V360" stroke="#FFE9A0" stroke-width="2.4"/>${t.d ? `<path d="${t.d < 0 ? 'M15 168 1 180 15 192' : 'M45 168 59 180 45 192'}" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="${t.d < 0 ? 'M15 168 1 180 15 192' : 'M45 168 59 180 45 192'}" fill="none" stroke="#FFD24A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}`,
     rika: () => `<path fill="#EDE3FF" ${line} d="M12 52C8 30 16 8 30 8S52 30 48 52C42 46 36 54 30 48 24 54 18 46 12 52Z"/><circle cx="23" cy="26" r="4.4" fill="#1B1030"/><circle cx="37" cy="26" r="4.4" fill="#1B1030"/><path d="M20 37C26 43 34 43 40 37" fill="none" stroke="#1B1030" stroke-width="3.4" stroke-linecap="round"/>`,
   };
   const css = `#stage .ground-layer{display:none;position:absolute;z-index:1;pointer-events:none;top:calc(var(--board-top) + 23px);left:var(--board-left);width:var(--board-size);height:var(--board-size);grid-template:repeat(6,1fr)/repeat(6,1fr);gap:3px}
 #stage.fight:not(.bout) .ground-layer:not([hidden]){display:grid}
 .ground-layer i{position:relative;min-width:0;min-height:0;border-radius:3px;box-shadow:inset 0 0 0 1.5px #63f7db99;background:#0c1a2255}
-.ground-layer .foe{box-shadow:inset 0 0 0 1.5px #ff6d5ccc;background:#2a0d1255}.ground-layer .wall{box-shadow:none;background:none}.ground-layer .thing{box-shadow:none;background:none}.ground-layer .t-blue svg{inset:-21%;width:142%;height:142%}.ground-layer .t-rika{transform:translate(-30%,-44%) scale(1.5)}.ground-layer .mine{box-shadow:none;background:none;border:1.5px dashed #ffd98a99;border-radius:50%;margin:12%}
+.ground-layer .foe{box-shadow:inset 0 0 0 1.5px #ff6d5ccc;background:#2a0d1255}.ground-layer .wall{box-shadow:none;background:none}.ground-layer .thing{box-shadow:none;background:none}.ground-layer .t-blue svg{inset:-21%;width:142%;height:142%}.ground-layer .t-jacob svg{inset:0;width:100%;height:100%;filter:none}.ground-layer .t-jacob b{top:0;bottom:auto}.ground-layer .t-rika{transform:translate(-30%,-44%) scale(1.5)}.ground-layer .mine{box-shadow:none;background:none;border:1.5px dashed #ffd98a99;border-radius:50%;margin:12%}
 .ground-layer svg{position:absolute;inset:2%;width:96%;height:96%;overflow:visible;filter:drop-shadow(0 1px 1px #000a)}
 .ground-layer b{position:absolute;right:1px;bottom:0;padding:0 3px;font:800 10px/13px system-ui;color:#fff;background:#090c14d9;border-radius:2px}
 @media(prefers-reduced-motion:no-preference){.ground-layer .fire{animation:ground-glow 1.1s ease-in-out infinite alternate}@keyframes ground-glow{from{opacity:.84}to{opacity:1}}.ground-layer .fire svg{animation:ground-fire .9s ease-in-out infinite alternate;transform-origin:50% 95%}.ground-layer .water svg,.ground-layer .light svg,.ground-layer .miasma svg{animation:ground-sway 2.4s ease-in-out infinite alternate}@keyframes ground-fire{from{transform:scaleY(.93)}to{transform:scaleY(1.05) skewX(-2deg)}}@keyframes ground-sway{from{opacity:.82;transform:translateY(1px)}to{opacity:1;transform:translateY(-1px)}}}`;
@@ -20624,8 +20961,8 @@ const GROUND = (() => {
   function paint(stage, v) {
     let e = stage.querySelector('.ground-layer'); const T = v.turf || [], M = v.mines || [], W = v.walls || [], Q = v.things || []; if (!e && !T.length && !M.length && !W.length && !Q.length) return;
     if (!e) { e = document.createElement('div'); e.className = 'ground-layer'; e.setAttribute('aria-hidden', 'true'); const s = document.createElement('style'); s.textContent = css + tiles(); stage.append(s); const ink = stage.querySelector('.board-ink'); ink ? ink.after(e) : stage.prepend(e); }
-    const key = v.r + JSON.stringify([T.map(t => [t.cell, t.k, t.by, t.due]), M.map(m => [m.cell, m.n]), W.map(w => [w.cell, w.n]), Q.map(t => [t.k, t.c, t.n, t.due])]); if (e.dataset.key === key) return; e.dataset.key = key;
-    e.innerHTML = T.map(t => `<i class="${t.k} ${t.by} v${(t.cell * 7 + Math.floor(t.cell / 6) * 3) % 4}" style="${at(t.cell)}">${BARE.has(t.k) && MapArt.has(`t_${TILE[t.k]}_0`) ? '' : pic(ART[t.k] || '')}<b>${TURF[t.k].s}${Math.max(1, t.due - v.r + 1)}</b></i>`).join('') + Q.map(t => `<i class="thing t-${t.k}" style="${at(t.k === 'rika' ? v.cells?.me ?? v.cell ?? t.c : t.c)}">${pic(THINGS[t.k]?.(t) || '')}${THING[t.k]?.show ? `<b>${THING[t.k].show(t, v)}</b>` : ''}</i>`).join('') + M.map(m => `<i class="mine" style="${at(m.cell)}">${pic(MINE[m.n] || MINE.咒具)}</i>`).join('') + W.map(w => `<i class="wall" style="${at(w.cell)}">${pic(WALL[w.n] || WALL.石手)}</i>`).join('');
+    const key = v.r + JSON.stringify([T.map(t => [t.cell, t.k, t.by, t.due]), M.map(m => [m.cell, m.n]), W.map(w => [w.cell, w.n]), Q.map(t => [t.k, t.c, t.n, t.due, t.w])]); if (e.dataset.key === key) return; e.dataset.key = key;
+    e.innerHTML = T.map(t => `<i class="${t.k} ${t.by} v${(t.cell * 7 + Math.floor(t.cell / 6) * 3) % 4}" style="${at(t.cell)}">${BARE.has(t.k) && MapArt.has(`t_${TILE[t.k]}_0`) ? '' : pic(ART[t.k] || '')}<b>${TURF[t.k].s}${Math.max(1, t.due - v.r + 1)}</b></i>`).join('') + Q.map(t => `<i class="thing t-${t.k}" style="${t.k === 'jacob' ? `grid-area:1/${t.x + 1}/${boardRows + 1}/${t.x + 1 + t.w}` : at(t.k === 'rika' ? v.cells?.me ?? v.cell ?? t.c : t.c)}">${t.k === 'jacob' ? `<svg viewBox="0 0 60 360" preserveAspectRatio="none" aria-hidden="true">${THINGS.jacob(t)}</svg>` : pic(THINGS[t.k]?.(t) || '')}${THING[t.k]?.show ? `<b>${THING[t.k].show(t, v)}</b>` : ''}</i>`).join('') + M.map(m => `<i class="mine" style="${at(m.cell)}">${pic(MINE[m.n] || MINE.咒具)}</i>`).join('') + W.map(w => `<i class="wall" style="${at(w.cell)}">${pic(WALL[w.n] || WALL.石手)}</i>`).join('');
     e.hidden = !e.innerHTML;
   }
   // 棋盘底下的一行说明：地上现在有什么，踩上去会怎么样
@@ -21509,7 +21846,7 @@ const Maker = (() => {
         const A = opts.arts = allArtsOf(c), can = L.some(o => o.id === 'none'); arts = (p.arts ? p.arts.filter(id => A.some(a => a.id === id)) : null);
         if (arts && !arts.length && !can) arts = null; opts.bare = can; o = arts ? arts.length ? at(A.find(a => a.id === arts[0]).tier) || { id: A.find(a => a.id === arts[0]).tier, n: '', w: 1, t: 1 } : at('none') : roll(L);
       } else if (s.key === 'art') o = arts && at(arts[0]) || (arts = null, roll(L));
-      else if (s.key === 'seals') o = arts ? L[Math.min(arts.length, L.length) - 1] : L[0];
+      else if (s.key === 'seals') o = arts ? L.find(q => q.id === 's' + arts.length) || L[0] : L[0];
       else if (s.key === 'xtier') o = at(opts.arts.find(a => a.id === arts[c.arts?.length + 1 || 1])?.tier) || roll(L);
       else if (s.key === 'xart') o = at(arts[c.arts?.length + 1 || 1]) || roll(L);
       else if (s.key === 'has') { opts.trait = traitList(c); const y = p.trait === undefined ? roll(L).id === 'yes' : opts.trait.some(t => t.id === p.trait); o = at(y ? 'yes' : 'no'); }
@@ -21696,9 +22033,15 @@ const Rules = (() => {
     const has = id => hasArt(c, id);
     return (c.art && !noCE(c) ? lineArts(c).map(a => pathCard(c, a)).join('') : '') + (has('shrine') ? card('御厨子', '#FF5A4E', P('手指在棋盘上划过去就是一记解，划过的格子会留下刀口，再划到同一格上就多一层，一层比一层疼。捌按在人身上是照着他的硬度切，按在地上就朝四面八方裂开，也会留下刀口。','开要等这一场里解和捌都放过一次才放得出来。箭落在一格刀口上，火会顺着连在一起的刀口全烧过去，所以先把刀口划成一片再放最值。伏魔御厨子展开以后，打完一轮全场就都是刀口，再放开能把整个场子烧起来。')) : '')
       + (has('amber') ? card('幻兽琥珀', '#FFD35C',
-        P('幻兽琥珀是给你的攻击加上雷，开它不占出招，每一轮能开一次。开了以后，拳脚、术式、黑闪和领域打中人都会再劈一道雷，还会在对手身上留一层电荷，攒满五层就把他电麻，让他少出一招。落雷和黑闪能把电荷一口气引爆，每一层多打20%。',
-          endless(c) ? '你每再开一次就往上叠一重，还能回8%的血。叠满三重以后接着开，每次会多留两层电荷。' : '这一辈子只能开一次，一开就是三重，能撑到这一场打完。', '术式熔断的时候，身上的雷会先退掉。'),
-        grid(['', '附带的雷', '多出来的招'], [['一重', '30%', '电磁波、共振、雷速'], ['二重', '50%，谁碰你谁也挨电', '磁暴'], ['三重', '75%', '万雷']])) : '')
+        P('你的咒力天生带电，打中人就会在他身上留下电荷。一个人攒满五层，雷会自己劈下来，躲到哪里都会劈中，他还会少出一招。没有攒满的时候，也能用落雷把所有人身上的电荷一起引爆。',
+          '如意棍插在场上以后，雷会在你和棍子之间走一趟，每一轮结束再走一趟。你走到哪里，这条线就跟到哪里，所以走位的时候把对手夹在中间最划算。棍子不在手里的时候，你就用带电的拳头打身边的人。',
+          endless(c) ? '幻兽琥珀把身体拆成雷，重新拼成一头幻兽。变了以后拳脚和黑闪都会再劈一道雷，打中人多留一层电荷，还多出电磁波、共振、雷速、万雷四招。你的身体垮了还能再长，所以每一场都能变一次。' : '幻兽琥珀把身体拆成雷，重新拼成一头幻兽，一辈子只能用一次，能撑到这一场打完。变了以后拳脚和黑闪都会再劈一道雷，打中人多留一层电荷，还多出电磁波、共振、雷速、万雷四招。', '术式熔断的时候，身上的雷会先退掉。')) : '')
+      + (has('ladder') ? card('邪去侮之梯', '#FFE9A0',
+        P('光柱落下来的那一列，墙、对手铺在地上的东西、护盾、好状态和开着的领域全都会散掉，照到的人到下一轮结束之前放不出术式。光柱留在场上，每一轮结束照你定的方向挪一列，照到谁谁再挨一下。',
+          '抹消术式是从对手会的术式里点名抹掉一招，这一场他再也放不出来，领域也能抹。一场能抹掉几招看你练到了哪里。', '受肉的人身体是别人的，挨到光会多疼50%。宿傩、鹿紫云一、万、乌鹭亨子、石流龙、里梅、多鲁布、胀相、坏相和血涂都算。在他们自己的年代里碰上，身体还是原装的，就没有这个说法。')) : '')
+      + (has('brain') ? card('换脑', '#D88CFF',
+        P('会换脑的人开局最少有三道刻印，小概率是四道，也就是换脑再加上两三种别的术式。同一轮里换着术式用，每多一种，出手就再重一些。',
+          '打赢了有术式的人，可以换进他的身体，他的术式就归你。一站只能换一次，切磋的时候不能换，咒灵和没有术式的人换不进去。一具身体上最多刻得下四道术式，刻满了就要抹掉一道再刻新的。', '后面还有戏的人，像五条悟、伏黑惠、乙骨忧太，要等到新宿决战才换得进去。你换过身体的人不会再出现在后面的故事里。')) : '')
       + (c.jar && has('spirit') ? card('咒灵操术', '#B18CFF',
         P('打咒灵的时候可以不打散它，收进肚子里留着。评级比你低两级以上的，满血就能收，跟你差不多强的要先打到只剩30%的血。你的咒灵把别的咒灵打倒了，也会叼回来给你。平时走到哪儿都能收，空闲的日子还能专门去收，点面板上咒灵那一行可以翻图鉴。',
           '收下来的咒灵能放到场上替你打，它会自己出招，被祓除了就少一只，能同时放几只看咒操。攒到五百只，你自己就会悟出极之番·漩涡。漩涡放多少只都行，伤害是它们总血量的百分之一，用掉就没了。里头要是有准一级以上的，还能抽出它的一招来放一次。')) : '')
@@ -22030,7 +22373,7 @@ function say(list, more, max = 9) {
 // 抽到术式的时候说一声它擅长打一个还是打一群
 const reachOf = id => { const L = [...(MOVES[id] || []), ...(id === 'amber' ? BEAST : [])], w = L.filter(m => fromName(m[0]) ?? WIDE.has(m[0])).length; return !L.length ? '' : !w ? '招式都是冲着一个人去的。' : w === L.length ? '每一招都打得到一群人。' : w * 2 > L.length ? '打一群人比打一个人更拿手。' : '单打和群攻的招都有。'; };
 // 咒灵抽到幻兽琥珀，规矩和人不一样
-const tellOf = (o, c) => (o.by ? `${o.d}（${o.by}）` : o.d) + (Parts.whole() ? PLAY3[o.id] || ARTX[o.id]?.t || (o.by ? reachOf(o.id) : '') : '') + (Parts.whole() && lineTold(c, o.id) ? `练到了${lineTold(c, o.id)}。` : '') + (o.id === 'amber' && c?.kind?.id === 'curse' ? '不过你是咒灵，身体垮了还能再长回来，想开几次就开几次。' : '');
+const tellOf = (o, c) => (o.by ? `${o.d}（${o.by}）` : o.d) + (Parts.whole() ? PLAY3[o.id] || ARTX[o.id]?.t || (o.by ? reachOf(o.id) : '') : '') + (Parts.whole() && lineTold(c, o.id) ? `练到了${lineTold(c, o.id)}。` : '') + (o.id === 'amber' && c?.kind?.id === 'curse' ? '不过你是咒灵，身体垮了还能再长回来，每一场都能变一次。' : '');
 // 手点：换盘途中、刚停下的一瞬间不响应，免得把下一抽也点掉
 function tap() { if (phase === 'swap' || (phase === 'done' || phase === 'card') && performance.now() - landed < 260) return; press(); }
 function press() {
@@ -23171,11 +23514,6 @@ function scene(e) {
   }
 
   if (e.k === 'tick') { (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 200)); if (!e.mum) blow(e.n, e.t, (ours ? 'me' : 'foe') + (e.ms ? ' up' : '')); if (e.from !== undefined) { const face = fu => dress($('e-f' + e.i), foeFace(f.foes[e.i], e.i, { fu })); gauge(); realm(); face(0); later(() => { emptySpot(e.from); fx(e.fx, '', z, e.ms, undefined, { o: e.how }); }, 450); later(() => { show(); face(1); }, 450 + e.ms * .72); return (450 + e.ms) * k; } show(); hurt(); fx(e.fx || 'tick', e.c || (me || e.ms ? '' : '#FF3B30'), z, e.ms || 460, undefined, e.how && { o: e.how }); return (e.ms || 430) * k; }
-  // 变身：天先黑下来，雷砸在自己身上，再亮出是第几重
-  if (e.form) {
-    Fx.play('amber', src, dst, '#5CEBFF', .8 + e.form * .2, 1000 * k); on(src, 'cast'); later(() => { blow(e.n, '#5CEBFF', ''); quake(); }, 160);
-    later(() => { show(); on(dst, 'hit'); Fx.play('spark', src, dst, '#5CEBFF', 1, 480 * k); }, 560); return 1200 * k;
-  }
   // 有专属画面的招，招名挪到上面去，别压着画面
   const aim = Math.max(0, H.findIndex(h => me ? h.i === e.at : e.by === 'foe' ? e.to === 'w' ? h.w : typeof e.to === 'number' ? h.p === e.to : h.me : 0)), got = x => x && Fx.has(x[0]) ? x : null, kin0 = got(artShown(f, e, src, ids[aim] || dst)), art = typeof kin0?.[1] === 'object' && kin0;
   const self = !ids.length, kin = kin0 || e.k !== 'dark' && e.k !== 'dom' && got(kinShown(f, e, H)), [mine, form2] = kin || !self && e.k !== 'dark' && e.k !== 'dom' && got(shownAs(f, e)) || [], kind = e.fx || (e.id === 'rest' ? 'ward' : mine || LOOK[e.k] || e.k), [run, land] = ArtFx.SHOWN[kind] || SHOWN[kind] || [700, 0];
@@ -23351,7 +23689,7 @@ function paint(c, st) {
     dollSkills(d); hexagon(d); lock(st); log(c); ties(c); line(c); $('fin').hidden = true; return;
   }
   const tale = S.on, up = c.st?.ups || {};
-  cell('kind', who(c), (c.branch || c.kind)?.t);
+  cell('kind', who(c) + (c.st?.worn?.length ? `，现在用着${c.st.worn.at(-1).n}的身体` : ''), (c.branch || c.kind)?.t);
   cell('sex', sexText(c), 7); cell('age', ageText(c), 7); $('r-pair').hidden = tale && !c.sex && c.age === undefined;
   cell('clan', c.clan ? c.clan.n : c.kind && c.kind.id !== 'sorcerer' ? '无' : null, c.clan?.t ?? 1);
   cell('art', artOf(c), c.art ? c.art.t : c.tier && c.tier !== 'none' && !c.lost ? ART_TIERS[c.tier].t : 1, c.lost?.n);
@@ -23823,7 +24161,7 @@ function mood(c, f, v) {
   const inf = '#8FB0FF'; eye.classList.toggle('held', !!v.hold); f.foes.forEach((x, i) => $('e-f' + i)?.classList.toggle('held', !!v.foes[i].wall && v.foes[i].hp > 0)); f.pals.forEach((x, i) => $('e-p' + i)?.classList.toggle('held', !!x.wall && v.pals[i]?.hp > 0));
   const gds = armedOf(guardsOf(c), v), gw = gds.filter(g => g.wear), gh = gds.find(g => g.hits && !g.wear);
   const stuckOn = f.foes.flatMap((x, i) => { const r = fartOf(x.id), n = v.foes[i].fc; return r && n && v.foes[i].hp > 0 && r.do !== 'ramp' && r.do !== 'jack' ? [[`${r.n}${n}/${r.max}`, '#FF9A92']] : []; });
-  const BF = b => buffShow(b).map(o => [`${o.n} ${o.r}轮`, o.c]); put($('s-me'), [...elementBadges(v, v), v.evade > 0 && ['闪身', '#8FF0FF'], v.counter > 0 && ['反击', '#FFC83D'], v.fly > 0 && ['飞掠', '#8FF0FF'], v.apLoss > 0 && [`下轮少${v.apLoss}点`, '#FF9A92'], v.apLoss < 0 && [`下轮多${-v.apLoss}点`, '#8FE6A8'], ...knackShow(v), ...BF(v.bf), ...vowsOf(v).map(o => [o.n, '#E3B7FF']), ...stuckOn, ...coreShow(c, v).map(o => [`${o.n}${o.v}`, o.v >= o.max ? '#FFC83D' : '#C9D4FF']), v.bank > 0 && [`定格${v.bank}`, '#A3EEFF'], v.jack > 0 && [`大奖${v.jack}轮`, '#FDC42A'], v.aegis > 0 && ['刀枪不入', '#D1F7FD'], gh && [`${gh.k}还能挡${v.liftN}下`, '#A9BBFF'], gw.length && [`${gw.length > 1 ? '贴身' : gw[0].k} −${Math.round((1 - gw.reduce((a, g) => a * (1 - g.cut), 1)) * 100)}%`, '#A9BBFF'], v.hold && ['无下限', inf], v.blue > 0 && ['苍附拳', '#6E9BFF'], v.amp > 0 && v.foes.some(u => u.wall) && ['裹着展延', W], on && [`琥珀${'一二三'[v.amber - 1]}重`, Y], amber && v.amber > 0 && v.burn && ['雷光熄了', '#8C8E9B'], sc > 0 && [sc > 1 ? '赤鳞·载' : '赤鳞', '#FF7583'], v.multi > 0 && c.art && [`同时施术${v.multi}`, W], bleeds(c) && [v.bag ? `血袋${v.bag}` : v.make ? `能造血${v.make}次` : '在流自己的血', '#FF7583'], v.guard < 1 && ['减伤', W], v.rise > 1 && ['蓄力', '#FFC83D'], v.fguard < 1 && ['招式减半', R], v.slit === 3 && ['被调理好了', O], v.ward && v.foes.some(u => u.dom) && ['挡住必中', W]]);
+  const BF = b => buffShow(b).map(o => [`${o.n} ${o.r}轮`, o.c]); put($('s-me'), [...elementBadges(v, v), v.evade > 0 && ['闪身', '#8FF0FF'], v.counter > 0 && ['反击', '#FFC83D'], v.fly > 0 && ['飞掠', '#8FF0FF'], v.apLoss > 0 && [`下轮少${v.apLoss}点`, '#FF9A92'], v.apLoss < 0 && [`下轮多${-v.apLoss}点`, '#8FE6A8'], ...knackShow(v), ...BF(v.bf), ...vowsOf(v).map(o => [o.n, '#E3B7FF']), ...stuckOn, ...coreShow(c, v).map(o => [`${o.n}${o.v}`, o.v >= o.max ? '#FFC83D' : '#C9D4FF']), v.bank > 0 && [`定格${v.bank}`, '#A3EEFF'], v.jack > 0 && [`大奖${v.jack}轮`, '#FDC42A'], v.aegis > 0 && ['刀枪不入', '#D1F7FD'], gh && [`${gh.k}还能挡${v.liftN}下`, '#A9BBFF'], gw.length && [`${gw.length > 1 ? '贴身' : gw[0].k} −${Math.round((1 - gw.reduce((a, g) => a * (1 - g.cut), 1)) * 100)}%`, '#A9BBFF'], v.hold && ['无下限', inf], v.blue > 0 && ['苍附拳', '#6E9BFF'], v.amp > 0 && v.foes.some(u => u.wall) && ['裹着展延', W], on && ['变成幻兽', Y], amber && v.amber > 0 && v.burn && ['雷光熄了', '#8C8E9B'], sc > 0 && [sc > 1 ? '赤鳞·载' : '赤鳞', '#FF7583'], v.multi > 0 && c.art && [`同时施术${v.multi}`, W], bleeds(c) && [v.bag ? `血袋${v.bag}` : v.make ? `能造血${v.make}次` : '在流自己的血', '#FF7583'], v.guard < 1 && ['减伤', W], v.rise > 1 && ['蓄力', '#FFC83D'], v.fguard < 1 && ['招式减半', R], v.slit === 3 && ['被调理好了', O], v.ward && v.foes.some(u => u.dom) && ['挡住必中', W]]);
   const bolts = n => `<svg viewBox="0 0 96 18" preserveAspectRatio="xMaxYMid" class="${n > 4 ? 'full' : ''}" role="img" aria-label="电荷${n}层">${[0, 1, 2, 3, 4].map(i => `<path class="${i < n ? 'on' : ''}" transform="translate(${i * 19 + 3})" d="M10 0 1 10h6l-3 8L15 7H9Z"/>`).join('')}</svg>`;
   put($('s-foe'), one ? [...elementBadges(v, u), ...quirkShow(f.foes[A[0] ?? 0], u, v.r), ...knackShow(v, u), ...(u.hp > 0 ? BF(u.bf) : []), ...coreShow(c, v, u).map(o => [`${o.n}${o.v}`, o.v >= o.max ? '#FF8A1E' : '#FFD9A0']), u.vow && ['立了束缚', '#E3B7FF'], u.clap && ['能换位', '#A9BBFF'], u.fc > 0 && ['ramp', 'jack'].includes(fartOf(f.foes[A[0] ?? 0].id)?.do) && [`${fartOf(f.foes[A[0] ?? 0].id).n}${u.fc}`, '#FFB0A8'], u.wall ? ['无下限', inf] : f.foes[A[0] ?? 0].wall && u.hp > 0 && ['碰得到了', '#FFC83D'], (amber || now.c.trait?.id === 'thunder') && [bolts(u.volt), Y], cook && u.slit && [['', '还差捌', '还差解', '调理好了'][u.slit], O], u.crack && [`碎骨${u.crack}`, '#fff'], u.sear && [`灼烧${u.sear}`, '#FF8A1E'], u.chill > 0 && [`结霜${u.chill}`, '#A3EEFF'], u.zip > 0 && [`电荷${u.zip}`, '#FEDF80'], u.numb && [u.numb > 1 ? '动不了' : '电麻', Y], u.weak < 1 && ['招式减半', W]] : []);
   // 好几个对手的时候，状态缩成一两个字贴在各自眼睛上，底下写着他接下来要放的招
@@ -24711,6 +25049,14 @@ open(null);
 /* ---------- 开始界面和公告 ---------- */
 // 最新的写在最前面，版本号和日期跟着第一条走。写给玩家看，一条说一件事，点三下大眼睛那个不写
 const PATCH_NOTES = [
+  { v: '2.5', d: '2027.01.02', l: [
+    '幻兽琥珀、邪去侮之梯和换脑重做好了，三种都放回了转盘🧐',
+    '幻兽琥珀：把如意棍插在棋盘上，雷就在你和棍子之间来回走，走位的时候把对手夹在中间。打中人会留下电荷，攒满五层，雷自己就劈下来。变身还是一辈子只有一次，变了以后多出四种雷法',
+    '邪去侮之梯：挑一列，光从天上照下来，站在光里的人放不出术式，光每一轮还会挪一列。你还能点名抹掉对手的一招，这一场他再也放不出来。受肉的人挨到光会多疼50%',
+    '换脑：开局身上最少有三道刻印，小概率是四道。打赢了有术式的人，可以换进他的身体，他的术式就归你。一具身体上最多刻得下四道，刻满了就挑一道抹掉',
+    '会换脑的人同一轮里换着术式用，会越打越重。对手快不行的时候，也能当场就换进去',
+    '五条悟、伏黑惠、乙骨忧太这些后面还有戏的人，要等到新宿决战才换得进去。你换过身体的人，不会再出现在后面的故事里'
+  ] },
   { v: '2.4.1', d: '2027.01.02', l: [
     '招式、式神、束缚和咒灵本事里的数字全部改成了百分比，原来写几成、几折的地方都没有了🧐'
   ] },
@@ -24863,11 +25209,13 @@ const PATCH_NOTES = [
   };
   badge();
 }
+// 会换脑的人身上最少三道刻印，另外两道每次随便挑
+const simHands=()=>{const L=['common','strong','clan','special'].flatMap(t=>ARTS[t]).filter(a=>reDone(a.id)&&a.id!=='brain'&&!RESTED.has(a.id)).map(a=>[Math.random(),a.id]).sort((a,b)=>a[0]-b[0]);return L.slice(0,2).map(q=>q[1])};
 function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly,lines}){
   newChar.wish=art; newChar.boon=[];
   const picks=[]; let res;
   for(let i=0;i<90;i++){res=replay(null,picks,false);if(!res.step)break;let s=res.step;let o=s.list.find(q=>q.id===art)||s.list.find(q=>q.id==='sorcerer')||s.list[0];picks.push(o.id)}
-  const c=res.c; c.art=artById(art);c.arts=[]; c.trait=null;c.heaven=null;
+  const c=res.c; c.art=artById(art);c.arts=art==='brain'?simHands():[]; c.trait=null;c.heaven=null;
   for(const k of Object.keys(c.stats))c.stats[k]=lv;
   c.trait=art==='infinity'?TRAITS.person.find(q=>q.id==='eyes'):null;
   c.era=ERAS.find(q=>q.id==='culling');c.age=17;c.boon=[];c.shiki=art==='shadow'?[...shiki]:[];c.seals=0;c.has=true;c.clan=CLANS.find(q=>q.id==='none');

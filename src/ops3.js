@@ -131,7 +131,7 @@ OPS.凰轮 = {
   tip: S => [`把凰轮当球踢出去，碰到场边弹回来，最多弹${S.lv(1) ? '五' : '三'}次，路上的人和墙全撞一遍`, '', '踢之前能加几层质量，加得越多越重']
 };
 OPS.黑洞 = {
-  x: { k: 'art', t: 16, cd: 0, thru: 1, pierce: 1 }, ap: () => 4, why: S => S.f.hp > S.f.hpM * (S.lv(2) ? .6 : .4) ? `血剩${S.lv(2) ? '六' : '四'}成才能放` : S.things('hole').length ? '黑洞还开着' : '', tries: () => [[]],
+  x: { k: 'art', t: 16, cd: 0, thru: 1, pierce: 1 }, ap: () => 4, why: S => S.f.hp > S.f.hpM * (S.lv(2) ? .6 : .4) ? `血剩${S.lv(2) ? 60 : 40}%才能放` : S.things('hole').length ? '黑洞还开着' : '', tries: () => [[]],
   run(S) { S.beat('hole', { P: [S.me], ms: 1700, land: .5, c: '#B07CFF', z: 1.8, big: 1 }); S.put('hole', S.me, { due: S.f.r + (S.lv(2) > 1 ? 4 : 2), v: S.o.base }); holePull(S, S.me, 1); }, tip: S => ['质量加到尽头，脚下张开一个黑洞，全场的人每一轮被拖近两格，拖到身边就碾碎', '', `开着的时候每一轮流掉你一点血${S.lv(2) > 2 ? '，你已经不怕了' : ''}`]
 };
 function holePull(S, c, m) { for (const i of S.near(c, 9)) S.draw(i, c, 2); for (const i of S.near(c, 1)) S.hit(i, m); }

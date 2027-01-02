@@ -343,7 +343,7 @@ function dailyList(c) {
   return l.length ? l : [{ id: 'quiet', n: '平静的日子', w: 1, t: 3, d: '这段日子什么都没有发生，你难得睡了几个好觉。' }];
 }
 // 前面的事改变之后，有些事不会再发生
-const gone = (c, e, T) => !!c.jar && !!e.foe?.length && e.foe.every(i => jarHas(c.jar, FOE[i].who)) || flagged(c, 'geto') && GONE_G.has(e.id) || noBrain(c) && GONE_B.has(e.id) || e.id === 's8' && flagged(c, 'host') || e.id === 'f1' && T.has('trait:vessel');
+const gone = (c, e, T) => wornIn(c, e) || !!c.jar && !!e.foe?.length && e.foe.every(i => jarHas(c.jar, FOE[i].who)) || flagged(c, 'geto') && GONE_G.has(e.id) || noBrain(c) && GONE_B.has(e.id) || e.id === 's8' && flagged(c, 'host') || e.id === 'f1' && T.has('trait:vessel');
 // 两件大事之间隔得越久，能安排的事越多
 const SPAN = { y90: 1, y00: 0, plasma: 1, y08: 0, yuta: 1, geto: 1, mahito: 1, event: 1, bridge: 1, shibuya: 1, culling: 1, november: 1, train: 1, shinjuku: 1, pact: 1 };
 // 刚穿越过来的那个节点，动手之前有多少空闲。有的一睁眼就是大事当天
@@ -579,6 +579,8 @@ function foeList(c, e) {
   if (e.kill !== 0) { const k = ids.filter(i => !(FOE[i].who && good(c, FOE[i].who))); if (k.length) ids = k; }
   // 收进肚子里的那几个不会再冒出来
   if (c.jar) { const k = ids.filter(i => !jarHas(c.jar, FOE[i].who)); if (k.length) ids = k; }
+  // 身体已经被你换走的人也一样
+  if (c.st.worn) { const k = ids.filter(i => !wornOff(c, FOE[i].who || i)); if (k.length) ids = k; }
   // 谁领头都是同一伙人的，只留最强的那个来领头
   const G = ids.map(i => [i, ...crewOf(c, e, i)]), same = (a, b) => [...a].sort().join() === [...b].sort().join(), strong = i => fpow(foeOf(c, i));
   const L = G.filter((g, i) => !G.some((o, j) => j !== i && same(o, g) && (strong(o[0]) > strong(g[0]) || strong(o[0]) === strong(g[0]) && j < i))).map(g => { const i = g[0], f = foeOf(c, i), F = fpow(f) + .25 * (g.length - 1), r = f.who && c.st.rel[f.who], n = gangName(c, g), s = f.n.replace(/^.*的(?=.{3,})/, ''); return { id: i, n, s: g.length < 2 ? s.slice(0, 7) : n.length < 8 ? n : s.slice(0, 5) + (CURSED.has(i) ? '一群' : '一伙'), w: cnt[i] * ((r ? { nemesis: 4, hunt: 2.5 }[r.k] || 1 : 1) * Math.exp(-(((F - c.power + (e.any ? .5 : .1)) / (e.any ? 2.1 : 1.6)) ** 2)) + (e.any ? .0004 : .015)), t: foeGrade(i), d: `对手是${n}，${g.length > 1 ? '领头的' : ''}评级${TIER[foeGrade(i)]}。` }; });
@@ -621,7 +623,7 @@ function whatList(c) {
 }
 function fateList(c) {
   const st = c.st, k = st.fight.kill, e = st.ev, help = allies(c).length || Object.keys(st.rel).some(id => good(c, id));
-  const spare = c.art?.id === 'brain' || c.trait?.id === 'spare';
+  const spare = hasArt(c, 'brain') || c.trait?.id === 'spare';
   return FATE.map(o => {
     let w = o.w[k] * (e?.job && !e.solo && !e.deadly && (o.id === 'dead' || o.id === 'scar') ? 0 : 1), x = { ...o };
     if (o.id === 'dead') { w *= (blessed(c, 'tough') ? .35 : 1) * (owns(c, 'rct') ? .45 : 1) * (help ? .75 : 1) * (c.art?.id === 'undying' ? .03 : 1) * (endless(c) ? .5 : 1); if (e?.catch) { w = 34; x.n = '被收服'; } else if (spare) { x.id = 'spare'; x.n = '换一具身体'; x.t = 8; } else if (c.kind.id === 'curse') x.n = '被祓除'; }
@@ -694,7 +696,7 @@ function won(c) {
   const win = typeof e.win === 'object' && e.win ? e.win[f.id] || e.win[''] : e.win;
   note(c, jarEnd(c, f, win) || F_(c, say1(c, f.kill === 0 ? TALK.spar : TALK.end))); jarTell(c, f);
   if (f.wild?.hp > 0) note(c, '魔虚罗打完了人，自己沉回了你的影子里。');
-  if (e.any && f.kill !== 0 && FOE[f.id].who) note(c, `有人赶来把${FOE[f.id].n}背走了，你没有再追。`);
+  if (e.any && f.kill !== 0 && FOE[f.id].who && !wearList(c).length) note(c, `有人赶来把${FOE[f.id].n}背走了，你没有再追。`);
   if (e.rite) { c.shiki = [...tamedOf(c), e.rite]; if (e.flag) flag(c, e.flag); if (SHIKI.some(q => q.fuse && q.fuse.includes(e.rite) && q.fuse.every(x => c.shiki.includes(x)))) note(c, '鵺、大蛇、圆鹿和虎葬都到齐了。会了扩张术式，把这四种嵌合起来就是颚吐。', 'up'); turn(c); st.fight = f; return; }
   if (e.flag) flag(c, e.flag); if (e.saves) rescued(c, e.saves); decide(c, e); neverCame(c, e); meet(c, st.later); if (e.winup) apply(c, e.winup); if (e.up) apply(c, e.up);
   // 赢来的特级咒具。咒灵拿不了刀，把剑吞下去长咒强
@@ -719,7 +721,7 @@ function awaken(c) {
 function lost(c) {
   const st = c.st, f = st.fight; st.won = 0; st.loss++; if (!st.ev.job) st.ch[st.ch.length - 1].win = 0;
   // 被自己叫出来的魔虚罗一拳打死，没有落败之后那一转。有备用身体的人还能换一具
-  if (f.doom && c.art?.id !== 'brain' && c.trait?.id !== 'spare') { const nm = foeOf(c, (f.foes.find(u => u.hp > 0) || f.foes[0]).id).nm; return finale(c, '死在自己的影子手里', `魔虚罗收回拳头，转身朝${nm}走了过去。${c.kind.id === 'curse' ? '你的身体从胸口开始散成了黑灰。' : '你倒在自己的影子里，再也没有站起来。'}`, 2, 1); }
+  if (f.doom && !hasArt(c, 'brain') && c.trait?.id !== 'spare') { const nm = foeOf(c, (f.foes.find(u => u.hp > 0) || f.foes[0]).id).nm; return finale(c, '死在自己的影子手里', `魔虚罗收回拳头，转身朝${nm}走了过去。${c.kind.id === 'curse' ? '你的身体从胸口开始散成了黑灰。' : '你倒在自己的影子里，再也没有站起来。'}`, 2, 1); }
   // 旁边有人看着，输了也伤不着
   if (st.ev.held && f.kill !== 0) { note(c, st.ev.lose || F_(c, say1(c, TALK.down))); jarTell(c, f); awaken(c); st.ph = 'grow'; return; }
   note(c, F_(c, say1(c, f.kill === 0 ? TALK.sparLose : TALK.down))); jarTell(c, f);
@@ -740,7 +742,7 @@ function fate(c, o) {
     if (st.ev?.rite && c.kind.id !== 'curse') return finale(c, `停在${n.n}`, `${foe.nm}收了手，慢慢沉回了影子里。你躺在地上，看着天一点一点亮起来，没有能再站起来。`, 2, 1);
     return finale(c, c.kind.id === 'curse' ? '被祓除' : `停在${n.n}`, sk ? '宿傩说你打得漂亮，他这辈子都不会忘记你，说完就转身去找下一个人。你倒在满地碎石中间，再也没有站起来。' : c.kind.id === 'curse' ? `${foe.nm}收了手。你的身体从伤口开始散成黑灰，风一吹就什么都没有剩下。` : c.kind.id === 'corpse' ? `${foe.nm}收了手。你的核碎成了两半，棉花撒了一地，再也没有动过。` : `${foe.nm}收了手。你靠着断墙坐了下去，血流了一地，等有人赶到的时候已经没有了呼吸。`, 2, 1);
   }
-  if (o.id === 'spare') { note(c, c.art?.id === 'brain' ? '你的身体当场就没了。半个月后，一个额头上带着缝合线的人推开医院的门走了出来，那是换了一具身体的你。' : '你的身体碎了一地。远处的库房里，另一具一模一样的身体睁开了眼睛。'); apply(c, { body: -1 }); }
+  if (o.id === 'spare') { note(c, hasArt(c, 'brain') ? '你的身体当场就没了。半个月后，一个额头上带着缝合线的人推开医院的门走了出来，那是换了一具身体的你。' : '你的身体碎了一地。远处的库房里，另一具一模一样的身体睁开了眼睛。'); apply(c, { body: -1 }); }
   const flesh = c.kind.id === 'human' || c.kind.id === 'sorcerer';
   if (o.id === 'away') note(c, say1(c, fit(c, TALK.away)));
   if (o.id === 'hurt') { if (rct) note(c, '你断了七八处骨头，好在会用反转术式，天亮之前就全长好了。'); else { note(c, say1(c, flesh ? TALK.hurt : TALK.hurtX)); st.hurt = 1; } }
@@ -762,7 +764,7 @@ const SEAL = {
 };
 const sealOf = c => ({ ...SEAL.flesh, ...SEAL[c.kind.id] });
 // 不会老死的那几种，不用签约，自己走到后面的年代：咒灵、咒骸，还有天元那样的不死和羂索那样的换脑
-const foreverOf = c => c.kind.id === 'curse' || c.kind.id === 'corpse' ? c.kind.id : ['undying', 'brain'].includes(c.art?.id) ? c.art.id : labLv(c, 'life') > 2 ? 'lab' : '';
+const foreverOf = c => c.kind.id === 'curse' || c.kind.id === 'corpse' ? c.kind.id : hasArt(c, 'undying') ? 'undying' : hasArt(c, 'brain') ? 'brain' : labLv(c, 'life') > 2 ? 'lab' : '';
 // 寿数：一出生就定下来的，体质好、会反转术式的人活得久一些，延寿能把它拉长几倍。身体里住着别人的不算
 const lifeSpan = c => {
   if (foreverOf(c)) return Infinity; if (!flesh(c) || c.age === undefined || c.branch?.id === 'vessel') return 0;
@@ -1172,7 +1174,7 @@ function replay(base, picks, on) {
     for (auto(); step && used < picks.length; used++, auto()) {
       let o = seek(step, picks[used]);
       // 先前抽到一半的角色没转过刻印那一盘，当成只有一道，后面的照旧
-      if (!o && step.key === 'seals') { take(step.list[0]); o = seek(step, picks[used]); }
+      if (!o && step.key === 'seals') { const was = SEALS.find(x => x.id === picks[used]); if (was) o = was; else { take(step.list[0]); o = seek(step, picks[used]); } }
       if (!o) break; take(o, String(picks[used])[0] === '!');
     }
     if (step) return { c, step, used };

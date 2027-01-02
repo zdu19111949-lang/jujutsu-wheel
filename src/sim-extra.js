@@ -1,8 +1,10 @@
+// 会换脑的人身上最少三道刻印，另外两道每次随便挑
+const simHands=()=>{const L=['common','strong','clan','special'].flatMap(t=>ARTS[t]).filter(a=>reDone(a.id)&&a.id!=='brain'&&!RESTED.has(a.id)).map(a=>[Math.random(),a.id]).sort((a,b)=>a[0]-b[0]);return L.slice(0,2).map(q=>q[1])};
 function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly,lines}){
   newChar.wish=art; newChar.boon=[];
   const picks=[]; let res;
   for(let i=0;i<90;i++){res=replay(null,picks,false);if(!res.step)break;let s=res.step;let o=s.list.find(q=>q.id===art)||s.list.find(q=>q.id==='sorcerer')||s.list[0];picks.push(o.id)}
-  const c=res.c; c.art=artById(art);c.arts=[]; c.trait=null;c.heaven=null;
+  const c=res.c; c.art=artById(art);c.arts=art==='brain'?simHands():[]; c.trait=null;c.heaven=null;
   for(const k of Object.keys(c.stats))c.stats[k]=lv;
   c.trait=art==='infinity'?TRAITS.person.find(q=>q.id==='eyes'):null;
   c.era=ERAS.find(q=>q.id==='culling');c.age=17;c.boon=[];c.shiki=art==='shadow'?[...shiki]:[];c.seals=0;c.has=true;c.clan=CLANS.find(q=>q.id==='none');

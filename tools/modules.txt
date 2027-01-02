@@ -34,6 +34,7 @@ foes-men.js 2
 knack.js 2
 paths.js 2
 pupils.js 2
+wear.js 2
 arcs.js 2
 jar.js 2
 film.js 2
@@ -45,6 +46,7 @@ ops.js 2
 ops1.js 2
 ops2.js 2
 ops3.js 2
+ops4.js 2
 lines.js 2
 fight.js 2
 feats.js 2

@@ -56,7 +56,7 @@ OPS['虚式·茈'] = {
   run(S) { const R = bandCells(S.me, S.p[0], true), calm = S.n('calm'); S.beat('opzi2', { P: [S.me, S.p[0]], R, ms: 1500, land: .5, c: '#B36BFF', z: 2, big: 1 }); S.f.walls = (S.f.walls || []).filter(w => !R.includes(w.cell)); for (const i of S.on(R)) S.hit(i, 1 + .25 * calm); if (calm) S.set('calm', 0); if (!S.on(R).length && !Object.keys(S.sums).length) S.say('茈从空地上抹了过去'); },
   tip: S => ['苍和赫在手上直接撞到一起，面前三格宽的一条全部抹掉，墙也留不住', '', S.lv(2) ? `攒了${two(S.n('calm')) || '零'}层，每一层重25%${S.lv(2) > 1 ? '，少花1点行动点' : ''}` : '要花一整轮的行动点。先放苍再放赫也能合成茈，还便宜1点']
 };
-OPBELL.infinity = (K, f, rec) => { for (const t of (f.things || []).filter(t => t.k === 'blue')) if (foesUp(f).some(i => cellGap(f.foes[i].cell, t.c) <= 2)) opTick(K, f, rec, 'infinity', { op: '苍', n: '苍', d: '的苍还留在那儿，又把人往它那边拖了一把', base: t.v, t: 10 }, S => { S.beat('opao', { P: [t.c], Q: S.near(t.c, 2).map(S.cell), ms: 640, land: .6, c: '#4C7DFF' }); aoPull(S, t.c, S.lv(0) > 1 ? .8 : .4); }); };
+OPBELL.infinity = (K, f, rec) => { for (const t of (f.things || []).filter(t => t.k === 'blue')) if (foesUp(f).some(i => cellGap(f.foes[i].cell, t.c) <= 2)) opTick(K, f, rec, 'infinity', { op: '苍', n: '苍', d: '你的苍还留在那儿，又把人往它那边拖了一把', base: t.v, t: 10 }, S => { S.beat('opao', { P: [t.c], Q: S.near(t.c, 2).map(S.cell), ms: 640, land: .6, c: '#4C7DFF' }); aoPull(S, t.c, S.lv(0) > 1 ? .8 : .4); }); };
 OPSTRUCK.infinity = (K, f, i, o, v, x, pop) => { if (v || !f.hold || !K.lines.infinity[2] || o.dom) return; const n = f.op?.calm || 0; if (n > 2) return; f.op = { ...f.op, calm: n + 1 }; x.push(`你攒了${two(n + 1)}层，下一发茈重${breakOf(.25 * (n + 1))}`); pop.push(['e-me', `攒${n + 1}层`]); };
 OPWORTH.infinity = (K, f) => .05 * (f.op?.calm || 0);
 
