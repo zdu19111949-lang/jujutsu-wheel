@@ -1306,7 +1306,7 @@ function stock(c, f) {
   }
 }
 // 术式定了、走到有背景的事件了，就先把画面去下，真打起来是现成的
-function ahead(c) { if (!Parts.web || !Parts.whole()) return; if (S.on) Parts.basic(); for (const id of [c.art?.id, ...(c.arts || [])]) if (id) Parts.tech(id); const at = naraPlace(c); if (at && !Parts.scenes[at]) Parts.place(at); }
+function ahead(c) { if (!Parts.web || !Parts.whole()) return; if (S.on) Parts.basic(); for (const id of [c.art?.id, ...(c.arts || [])]) if (id) Parts.tech(id); const at = naraPlace(c); if (MapArt.has(at)) MapArt.get(at); else if (at && !Parts.scenes[at]) Parts.place(at); }
 const isPet = id => /^k_/.test(id || ''), actorOf = (f, e) => (e.by === 'pal' ? f.pals : e.by === 'foe' ? f.foes : [])[e.i] || {};
 // 相传术式：谁打的就让谁的头像上去；咒言要说哪句、变成什么样
 const SELFIE = new Set(['film', 'panel', 'accel', 'edge']), SAY = { 不许动: ['不许动', 'stop'], 爆炸吧: ['爆炸吧', 'bomb'], 飞出去: ['飞出去', 'fly'], 借来的咒言: ['不许动', 'stop'], 咒言: ['不许动', 'stop'] };
@@ -1682,11 +1682,11 @@ const CAST = {
   meiji: { s1: 'pu_meiji_m_03 pu_old_f_10', s2: 'pu_meiji_m_07 pu_meiji_f_05', s3: 'pu_meiji_m_04 pu_meiji_f_03', thug: 'pu_meiji_m_05', curser1: 'pu_meiji_f_04 pu_old_m_10', curserS: 'pu_old_f_09 pu_meiji_f_10' },
   modern: { s1: 'pu_modern_m_01 pu_modern_f_07', s2: 'pu_modern_m_05 pu_modern_f_01', s3: 'np_bow pu_modern_m_04', thug: 'pu_modern_m_06 pu_modern_f_05', curser1: 'np_fur pu_modern_m_08', curserS: 'np_red pu_modern_f_10' },
 }, foeFace = (u, i, w) => u.id === 'maou' ? w?.fu === 0 ? 'maou' : 'maou_f' : CAST[u.id] || TROUPE.modern[u.id] ? u.id + '#' + i : u.id, castOf = id => { const [k, i = 0] = id.split('#'), L = ((now?.c ? TROUPE[dynasty(now.c)] : TROUPE.modern)?.[k] || CAST[k])?.split(' '); return L && FACE0[L[i % L.length]] || ''; };
-const faceId = i => { i = i.replace(/^j_|#\d+$/g, ''); const id = FOE[i]?.who || i; return SAME[WHO[id]?.n || FOE[id]?.nm || FOE[id]?.n] || id; }, faceOf = id => { const k = faceId(id), late = k === SAME['禅院真希'] && now?.c?.st && whenOf(now.c) >= WHEN.shibuya; return FACE[k] || useArt && (late && FACE0.maki_late || id === 'sukunaT' && FACE0.sukuna_ten || k === 'gojo' && FACE0[gojoLook(id)] || (id === 'geto06' || id === 'geto07' || id === 'geto' && now?.c?.st && whenOf(now.c) < WHEN.geto) && FACE0.geto_young || k === SAME['羂索'] && now?.c?.st && Math.floor(whenOf(now.c) / 100) === 18 && FACE0.kamo_meiji || FACE0[k] || impOf(k) || castOf(id)) || stitchFace(k); }, thumb = id => { const s = faceOf(id); return s ? `<img class="fc" src="${s}" alt="" loading="lazy" onerror="this.remove()">` : ''; };
+const faceId = i => { i = i.replace(/^j_|#\d+$/g, ''); const id = FOE[i]?.who || i; return SAME[WHO[id]?.n || FOE[id]?.nm || FOE[id]?.n] || id; }, faceOf = id => { const k = faceId(id), late = k === SAME['禅院真希'] && now?.c?.st && whenOf(now.c) >= WHEN.shibuya; return FACE[k] || useArt && (late && FACE0.maki_late || id === 'sukunaT' && FACE0.sukuna_ten || k === 'gojo' && FACE0[gojoLook(id)] || (id === 'geto06' || id === 'geto07' || id === 'geto' && now?.c?.st && whenOf(now.c) < WHEN.geto) && FACE0.geto_young || k === SAME['羂索'] && now?.c?.st && Math.floor(whenOf(now.c) / 100) === 18 && FACE0.kamo_meiji || k === SAME['羂索'] && now?.c?.st?.path && !now.c.st.sim && !inGeto(now.c) && FACE0.kenjaku_old || id === 'sg' && now?.c?.st?.ev?.id === 'f2' && FACE0.sg_juvenile || FACE0[k] || impOf(k) || castOf(id)) || stitchFace(k); }, thumb = id => { const s = faceOf(id); return s ? `<img class="fc" src="${s}" alt="" loading="lazy" onerror="this.remove()">` : ''; };
 // 图到了没有。没到就去下，先留着眼珠子，下完再把等着它的那几只换上
 const DREW = new Set(), coming = {}, drew = s => { if (s.startsWith('data:') || DREW.has(s)) return true; coming[s] ||= Object.assign(new Image(), { onload() { DREW.add(s); document.querySelectorAll('.eye[data-due]').forEach(e => { if (faceOf(e.dataset.due) === s) dress(e, e.dataset.due); }); }, onerror() { setTimeout(() => { delete coming[s]; }, 5000); }, src: s }); return false; };
 // 自带头像原本朝哪边：打起来我方要朝右看、对面朝左看，反了的就翻过来。正脸的不动
-const LOOK_L = new Set('k_dog k_dog_b k_dog_h k_agito k_elephant k_hare geto toji utahime ijichi naobito mai yaga riko yuki naoya kirara higuruma kashimo hakari kamoN maki_late kusakabe shoko k_tiger k_nue k_orochi k_deer jinichi ogi nobu kenjaku24 kenjaku kenjakuX kenjakuT geto_young kamo_meiji uraume todo panda86 hanami miwa momo mecha ino nanako haruta juzo larue kong eso yorozu uro yuka amai gojo_child gojo_young gojo_white gojo_shinjuku'.split(' ')), LOOK_R = new Set('sukuna nobara maki mahito meimei low_10 teke'.split(' ')), looksL = k => LOOK_L.has(k) || /^(pu|np)_(?!back)/.test(k) || !LOOK_R.has(k) && !!FOE[k] && typeof isFiend === 'function' && isFiend(k) && !FOE[k].who;
+const LOOK_L = new Set('k_dog k_dog_b k_dog_h k_agito k_elephant k_hare geto toji utahime ijichi naobito mai yaga riko yuki naoya kirara higuruma kashimo hakari kamoN maki_late kusakabe shoko k_tiger k_nue k_orochi k_deer jinichi ogi nobu kenjaku24 kenjaku kenjaku_old kenjakuX kenjakuT sg_juvenile geto_young kamo_meiji uraume todo panda86 hanami miwa momo mecha ino nanako haruta juzo larue kong eso yorozu uro yuka amai gojo_child gojo_young gojo_white gojo_shinjuku'.split(' ')), LOOK_R = new Set('sukuna nobara maki mahito meimei low_10 teke'.split(' ')), looksL = k => LOOK_L.has(k) || /^(pu|np)_(?!back)/.test(k) || !LOOK_R.has(k) && !!FOE[k] && typeof isFiend === 'function' && isFiend(k) && !FOE[k].who;
 Fx.face = id => { const s = id === 'k_dog_h' ? faceOf(id) || faceOf('k_dog_b') : faceOf(id); if (!s || !drew(s)) return null; const k = Object.keys(FACE0).find(k => FACE0[k] === s); return { src: s, left: looksL(k), right: LOOK_R.has(k) }; };
 function dress(e, id) {
   e?.parentElement?.classList.toggle('makora',id==='mahoraga');
@@ -2491,6 +2491,7 @@ function naraPlace(c){
  const st=c?.st,id=st?.ev?.id;
  if(st?.sim)return Object.hasOwn(naraPlaces,c.battleScene)?c.battleScene:'';
  if(st?.rd){const s=groundOf(c);return Object.hasOwn(naraPlaces,s)?s:'';}
+ const far=typeof mapPlace==='function'?mapPlace(c):'';if(far&&Object.hasOwn(naraPlaces,far))return far;
  const chapter=st?.path?.[st.i],own=typeof NODES==='undefined'?'':NODES[chapter]?.ev?.find(e=>e.id===id)?.place;
  if(own&&Object.hasOwn(naraPlaces,own))return own;
  if(chapter==='edo2'&&['d8','d9','d10','d11','d13'].includes(id))return id;
@@ -2516,6 +2517,7 @@ function commonPlace(st,chapter='',id){
  const L=COMMON[age][typeof isFiend==='function'&&!isFiend(foe)?1:0].split(' ');let h=7;for(const q of chapter+id+(st.days??''))h=(h*31+q.charCodeAt(0))>>>0;
  return L[h%L.length];
 }
+const nightAgain=()=>{if(arena)nightStreet()};
 function nightStreet(){
   const stage=$('stage');
   let road=$('night-street');
@@ -2562,8 +2564,8 @@ function nightStreet(){
     road=document.createElement('canvas');road.id='night-street';road.setAttribute('aria-hidden','true');stage.prepend(road);
   }
   // 每处背景一个文件，在 src/scenes/ 里。没下完先画夜雨路口，到了马上换
-  const fq=now?.c?.st?.fight,rows=fq?.rows||6,mood=sceneMood(fq),scene=naraPlace(now?.c),gate=!!scene,draw=Parts.scenes[scene],spot=fq?.qi&&PLACES[QI[fq.qi]?.scene]?QI[fq.qi].scene:!gate&&now?.c?.st?.rd?groundOf(now.c):'';
-  if(gate&&!draw)Parts.place(scene)?.then(ok=>{if(ok&&arena)nightStreet()});
+  const fq=now?.c?.st?.fight,rows=fq?.rows||6,mood=sceneMood(fq),scene=naraPlace(now?.c),gate=!!scene,map=MapArt.has(scene),art=map?MapArt.get(scene,nightAgain):null,draw=map?art&&((g,w,h,l,t,s,lead,id,tall)=>MapArt.draw(art,g,w,h,l,t,s,tall,lead)):Parts.scenes[scene],spot=fq?.qi&&PLACES[QI[fq.qi]?.scene]?QI[fq.qi].scene:gate||!now?.c?.st?'':now.c.st.rd?groundOf(now.c):mapPlace(now.c);
+  if(gate&&!map&&!draw)Parts.place(scene)?.then(ok=>{if(ok&&arena)nightStreet()});
   stage.classList.toggle('long',rows>6);
   stage.classList.toggle('south-gate',gate);
   const w=stage.clientWidth,h=stage.clientHeight,d=Math.min(2,devicePixelRatio||1);
@@ -2578,7 +2580,7 @@ function nightStreet(){
   road.dataset.size=key;road.width=Math.round(w*d);road.height=Math.round(h*d);
   const g=road.getContext('2d'),sx=(side+3)/6,sy=sx;
   g.scale(d,d);
-  if(draw){draw(g,w,h,left-1.5,top+21.5,side+3,handy?44:foot===60?78:62,scene);return}
+  if(draw){draw(g,w,h,left-1.5,top+21.5,side+3,handy?44:foot===60?78:62,scene,tall+3);return}
   if(PLACES[spot]){paintScene(g,w,h,left-1.5,top+21.5,side+3,tall+3,spot,mood);return}
   g.fillStyle='#101b25';g.fillRect(0,0,w,h);
   g.save();g.translate(left-1.5,top+21.5);g.scale(sx,sy);
@@ -2657,6 +2659,8 @@ function nightStreet(){
   for(const [at,color] of [[0,'#040710'],[.16,'#07101b99'],[.4,'#060b1122'],[.78,'#080b1422'],[1,'#03050cf5']])shade.addColorStop(at,color);
   rect(0,0,w,h,shade);
 }
+// GPT 画的地图，名字在 maps.js 里，网页版那一份到得晚
+Parts.then(()=>Object.assign(naraPlaces,MAP_NAMES));
 function scenery() {
   if(arena)nightStreet();
   const st = $('stage'), W = st.clientWidth, H = st.clientHeight; let d = '', y = H * .34, row = 0;

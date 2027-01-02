@@ -25,8 +25,9 @@ Realm.add('tide', ({ TAU, wash, disc, dots }) => ({
     wash(g, W, H, [0, '#0B49C8'], [.44, '#8FEBFF'], [.45, '#0A6FB8'], [1, '#032A5C']); disc(g, W * .5, H * .3, Math.min(W, H) * .2, '#fff'); dots(g, W, H * .44, 'rgba(255,255,255,.55)', (x, y) => 3.4 * y * (1 - Math.abs(x - .5)));
     g.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 26; i++) { const y = H * (.455 + r() ** 2 * .3), w = 6 + r() * 60 * (y / H); g.fillRect(W * .5 + (r() - .5) * W * (y / H - .2) * 2 - w / 2, y, w, 1.4); }
   },
-  fx(g, W, H, t, q) {
+  fx(g, W, H, t, q, base, tone, sand) {
     for (let i = 0; i < 6; i++) { const T = 1.6 + q(i) * 1.2, u = t / T + q(i + 9), n = Math.floor(u), p = u - n, x0 = W * q(i * 7 + n * 3), dir = i % 2 ? 1 : -1, x = x0 + dir * (p - .5) * W * .4, y = H * (.72 - Math.sin(p * Math.PI) * .42), a = Math.atan2(-Math.cos(p * Math.PI) * 1.3, dir); g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#021226'; const s = 10 + q(i + 30) * 12; g.beginPath(); g.moveTo(s, 0); g.quadraticCurveTo(0, -s * .62, -s, 0); g.lineTo(-s * 1.6, -s * .5); g.lineTo(-s * 1.6, s * .5); g.lineTo(-s, 0); g.quadraticCurveTo(0, s * .62, s, 0); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(s * .55, -s * .1, s * .1, 0, TAU); g.fill(); g.restore(); }
-    for (let j = 0; j < 4; j++) { const y = H * (.66 + j * .1), w = 38 + j * 16, off = (t * (14 + j * 9) * (j % 2 ? 1 : -1)) % w; g.beginPath(); g.moveTo(-w, H + 9); for (let x = -w * 2 + off; x < W + w * 2; x += w) { g.lineTo(x, y); g.quadraticCurveTo(x + w * .2, y - w * .42, x + w * .62, y - w * .2); g.quadraticCurveTo(x + w * .45, y + 2, x + w, y); } g.lineTo(W + w, H + 9); g.closePath(); g.fillStyle = ['#0F8AD0', '#0A6BB0', '#074F8C', '#04366A'][j]; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.6 + j * .5; g.stroke(); }
+    // 底下铺的是沙滩那张图，就不再画海浪
+    if (!sand) for (let j = 0; j < 4; j++) { const y = H * (.66 + j * .1), w = 38 + j * 16, off = (t * (14 + j * 9) * (j % 2 ? 1 : -1)) % w; g.beginPath(); g.moveTo(-w, H + 9); for (let x = -w * 2 + off; x < W + w * 2; x += w) { g.lineTo(x, y); g.quadraticCurveTo(x + w * .2, y - w * .42, x + w * .62, y - w * .2); g.quadraticCurveTo(x + w * .45, y + 2, x + w, y); } g.lineTo(W + w, H + 9); g.closePath(); g.fillStyle = ['#0F8AD0', '#0A6BB0', '#074F8C', '#04366A'][j]; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.6 + j * .5; g.stroke(); }
   },
 }));

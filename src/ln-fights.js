@@ -82,8 +82,9 @@ const SPOTS = [
 const SPOT_OLD = { nara: ['n5', 'n2', 'n11', 'n3'], heian: ['e7', 'e4', 'e2', 'e19'], sengoku: ['d6', 'd17', 'mw1'], edo: ['d5', 'd17', 'd18'], meiji: ['i5', 'i3', 'i8'] };
 function groundOf(c) {
   const st = c.st, R = st?.rd; if (!R) return ''; if (st.ev?.at) return st.ev.at; const old = R.w.era ? 1 : 2, P = (st.ch[st.ch.length - 1]?.p || []).map(x => x.t).filter(t => !/^第.{1,3}轮，/.test(t)).slice(-6);
+  if (old === 2) { const id = mapSpot([...P].reverse().concat(R.t || '')); if (id) return id; }
   for (const t of [...P.reverse(), R.t || '']) { let best = -1, id = ''; for (const x of SPOTS) { if (!x[old]) continue; const G = [...t.matchAll(new RegExp(x[0].source, 'g'))], i = G.length ? G[G.length - 1].index : -1; if (i > best) { best = i; id = x[old]; } } if (id) return id; }
   if (R.w.era) { const L = SPOT_OLD[R.w.era]; return L[hash([st.i, R.day].join()) % L.length]; }
-  return R.day >= dayNo('2018-12-20') ? 'snow' : R.w.cull === 'on' ? 'wall' : '';
+  return R.day >= dayNo('2018-12-20') ? 'z90' : R.w.cull === 'on' ? 'z86' : '';
 }
 RD_ANY.hunt0 = { pan: 'hunt' };

@@ -61,7 +61,7 @@ function fill(h,n,body){
   if(!spot(n).test(h))throw Error('index.html 缺少 <!--'+n+'--> 的位置');
   return h.replace(spot(n),()=>body===null?'':`<!--${n}-->\n${body}\n<!--/${n}-->\n`);
 }
-const pics=()=>fs.readdirSync('pic').filter(n=>n.endsWith('.webp')).sort();
+const pics=()=>fs.readdirSync('pic').filter(n=>n.endsWith('.webp')).sort(),maps=()=>fs.readdirSync('map').filter(n=>n.endsWith('.webp')).sort();
 const loom=fs.existsSync('tools/loom.cjs')?require('./loom.cjs').blocks():'';
 const FACE=(url,x='')=>`@font-face{font-family:Stamp;src:url(${url}) format("woff2");font-weight:900;font-display:swap${x}}`, CHANT=url=>`@font-face{font-family:Zhouci;src:url(${url}) format('woff2')}`;
 // 特效小文件开头那一行写着用到哪些画笔，这里照正文重新排一遍，加了新画法不用自己去改那一行
@@ -71,13 +71,14 @@ const head=s=>s.replace(/^(ArtFx\.add\('[\w-]+', K => \{\n)  const \{[^}]*\} = K
   return a+`  const { ${use(KIT).join(', ')} } = K;`+(pen?` let ${pen}; K.live(v => ({ ${pen} } = v));`:'')+'\n'+body+'});';
 });
 function web(){
-  const S=stage.open(),parts={fx:{},scenes:{},pic:{}},cut=JSON.parse(read('font/cut.json')),out={};
+  const S=stage.open(),parts={fx:{},scenes:{},pic:{},map:{}},cut=JSON.parse(read('font/cut.json')),out={};
   if(cut.from!==tag('src/stamp.woff2'))throw Error('src/stamp.woff2 换过了，要重新切片：python3 tools/font.py cut');
   for(const f of stage.pieces()){
     const [d,n]=f.split('/'),got=S.add(f);if(!got.length)throw Error(f+' 里没有登记任何画面');
     parts[d][n.slice(0,-3)]=[tag('src/'+f),got.join(' ')];
   }
   for(const n of pics())parts.pic[n.slice(0,-5)]=tag('pic/'+n);
+  for(const n of maps())parts.map[n.slice(0,-5)]=tag('map/'+n);
   // 推演文本一个年代一个文件，跟代码一起装
   const woven=[...loom.matchAll(/<script type="text\/plain" id="loom-([\w-]+)">([\s\S]*?)<\/script>/g)].map(([,id,s])=>{const f='src/loom/'+id+'.js';out[f]=`(globalThis.LOOM_DATA||={})['${id}']=${s};\n`;return [f,crypto.createHash('sha1').update(out[f]).digest('hex').slice(0,8),s.length];});
   const mods=w=>ORDER.filter(n=>+WAVE[n]===w).map(n=>['src/'+n,tag('src/'+n),read('src/'+n).length]);
@@ -86,18 +87,19 @@ function web(){
   h=fill(h,'preload',code.filter(x=>x[2]===1).map(([u])=>`<link rel="preload" as="script" href="${u}">`).join('\n'));
   h=fill(h,'fonts','<style>\n'+cut.list.map(([f,r])=>FACE(`font/${f}?v=${tag('font/'+f)}`,';unicode-range:'+r)).join('\n')+'\n'+CHANT('src/chant.woff2?v='+tag('src/chant.woff2'))+'\n</style>');
   const list=o=>'{\n'+Object.entries(o).map(([k,v])=>`${JSON.stringify(k)}:${JSON.stringify(v)}`).join(',\n')+'}';
-  h=fill(h,'code',`<script>\nwindow.PARTS={fx:${list(parts.fx)},scenes:${list(parts.scenes)},pic:${JSON.stringify(parts.pic)}};\nwindow.CODE=${JSON.stringify(code)};\n${read('tools/boot.js')}</script>`);
+  h=fill(h,'code',`<script>\nwindow.PARTS={fx:${list(parts.fx)},scenes:${list(parts.scenes)},pic:${JSON.stringify(parts.pic)},map:${JSON.stringify(parts.map)}};\nwindow.CODE=${JSON.stringify(code)};\n${read('tools/boot.js')}</script>`);
   out['index.html']=h;return out;
 }
 function offline(h,sim){
   const faces=JSON.stringify(Object.fromEntries(pics().map(n=>[n.slice(0,-5),data('pic/'+n,'image/webp')])));
+  const ground=JSON.stringify(Object.fromEntries(maps().map(n=>[n.slice(0,-5),data('map/'+n,'image/webp')])));
   const block=(n,s)=>`<script>\n/* ${n} */\n${s}</script>`,all=[];
   for(const n of ORDER){all.push(block(n,render(n,sim)));if(n==='artfx.js')for(const f of stage.pieces())all.push(block(f,render(f)));}
   h=fill(h,'preload',null);
   h=fill(h,'fonts',`<style>\n${FACE(data('src/stamp.woff2','font/woff2'))}\n${CHANT(data('src/chant.woff2','font/woff2'))}\n</style>`);
   h=fill(h,'code',(loom&&!sim?loom+'\n':'')+all.join('\n'));
   h=once(h,'href="tools/icon180.png"',`href="${data('tools/icon180.png','image/png')}"`);
-  h=h.replace('<script>',()=>`<script>window.NPC_FACES=${faces}</script><script>`);
+  h=h.replace('<script>',()=>`<script>window.NPC_FACES=${faces}</script><script>window.MAP_PICS=${ground}</script><script>`);
   if(sim){h=fill(h,'title',null);h=once(h,'<title>咒术回战转盘</title>','<title>咒术回战 对战模拟器</title>');h=once(h,'<body>\n','<body>'+read('tools/duel.html'));}
   if(/(?:src|href)="(?!data:|#)[^"$]+"/.test(h.replace(/<script>[\s\S]*?<\/script>/g,'')))throw Error('离线版还引用着别的文件');
   return h;

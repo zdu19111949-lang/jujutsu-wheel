@@ -24,15 +24,17 @@ const GROUND = (() => {
 .ground-layer .foe{box-shadow:inset 0 0 0 1.5px #ff6d5ccc;background:#2a0d1255}.ground-layer .wall{box-shadow:none;background:none}.ground-layer .mine{box-shadow:none;background:none;border:1.5px dashed #ffd98a99;border-radius:50%;margin:12%}
 .ground-layer svg{position:absolute;inset:2%;width:96%;height:96%;overflow:visible;filter:drop-shadow(0 1px 1px #000a)}
 .ground-layer b{position:absolute;right:1px;bottom:0;padding:0 3px;font:800 10px/13px system-ui;color:#fff;background:#090c14d9;border-radius:2px}
-@media(prefers-reduced-motion:no-preference){.ground-layer .fire svg{animation:ground-fire .9s ease-in-out infinite alternate;transform-origin:50% 95%}.ground-layer .water svg,.ground-layer .light svg,.ground-layer .miasma svg{animation:ground-sway 2.4s ease-in-out infinite alternate}@keyframes ground-fire{from{transform:scaleY(.93)}to{transform:scaleY(1.05) skewX(-2deg)}}@keyframes ground-sway{from{opacity:.82;transform:translateY(1px)}to{opacity:1;transform:translateY(-1px)}}}`;
+@media(prefers-reduced-motion:no-preference){.ground-layer .fire{animation:ground-glow 1.1s ease-in-out infinite alternate}@keyframes ground-glow{from{opacity:.84}to{opacity:1}}.ground-layer .fire svg{animation:ground-fire .9s ease-in-out infinite alternate;transform-origin:50% 95%}.ground-layer .water svg,.ground-layer .light svg,.ground-layer .miasma svg{animation:ground-sway 2.4s ease-in-out infinite alternate}@keyframes ground-fire{from{transform:scaleY(.93)}to{transform:scaleY(1.05) skewX(-2deg)}}@keyframes ground-sway{from{opacity:.82;transform:translateY(1px)}to{opacity:1;transform:translateY(-1px)}}}`;
+  // 火地、冰面、尖刺、花田底下铺 GPT 画的地砖，一格一块，四块轮着来
+  const TILE = { fire: 'fire', ice: 'ice', spike: 'thorns', bloom: 'vegetation' }, BARE = new Set(['fire', 'ice', 'spike']), tiles = () => Object.entries(TILE).map(([k, n]) => [0, 1, 2, 3].map(i => MapArt.has(`t_${n}_${i}`) ? `.ground-layer .${k}.v${i}{background:url(${MapArt.url(`t_${n}_${i}`)}) center/101% 101%}` : '').join('')).join('\n');
   const pic = d => `<svg viewBox="0 0 60 60" aria-hidden="true">${d}</svg>`, at = c => `grid-area:${Math.floor(c / 6) + 1}/${c % 6 + 1}`;
   let sheet;
   // v 是那一刻的样子。没有变就不重画
   function paint(stage, v) {
     let e = stage.querySelector('.ground-layer'); const T = v.turf || [], M = v.mines || [], W = v.walls || []; if (!e && !T.length && !M.length && !W.length) return;
-    if (!e) { e = document.createElement('div'); e.className = 'ground-layer'; e.setAttribute('aria-hidden', 'true'); const s = document.createElement('style'); s.textContent = css; stage.append(s); const ink = stage.querySelector('.board-ink'); ink ? ink.after(e) : stage.prepend(e); }
+    if (!e) { e = document.createElement('div'); e.className = 'ground-layer'; e.setAttribute('aria-hidden', 'true'); const s = document.createElement('style'); s.textContent = css + tiles(); stage.append(s); const ink = stage.querySelector('.board-ink'); ink ? ink.after(e) : stage.prepend(e); }
     const key = v.r + JSON.stringify([T.map(t => [t.cell, t.k, t.by, t.due]), M.map(m => [m.cell, m.n]), W.map(w => [w.cell, w.n])]); if (e.dataset.key === key) return; e.dataset.key = key;
-    e.innerHTML = T.map(t => `<i class="${t.k} ${t.by}" style="${at(t.cell)}">${pic(ART[t.k] || '')}<b>${TURF[t.k].s}${Math.max(1, t.due - v.r + 1)}</b></i>`).join('') + M.map(m => `<i class="mine" style="${at(m.cell)}">${pic(MINE[m.n] || MINE.咒具)}</i>`).join('') + W.map(w => `<i class="wall" style="${at(w.cell)}">${pic(WALL[w.n] || WALL.石手)}</i>`).join('');
+    e.innerHTML = T.map(t => `<i class="${t.k} ${t.by} v${(t.cell * 7 + Math.floor(t.cell / 6) * 3) % 4}" style="${at(t.cell)}">${BARE.has(t.k) && MapArt.has(`t_${TILE[t.k]}_0`) ? '' : pic(ART[t.k] || '')}<b>${TURF[t.k].s}${Math.max(1, t.due - v.r + 1)}</b></i>`).join('') + M.map(m => `<i class="mine" style="${at(m.cell)}">${pic(MINE[m.n] || MINE.咒具)}</i>`).join('') + W.map(w => `<i class="wall" style="${at(w.cell)}">${pic(WALL[w.n] || WALL.石手)}</i>`).join('');
     e.hidden = !e.innerHTML;
   }
   // 棋盘底下的一行说明：地上现在有什么，踩上去会怎么样

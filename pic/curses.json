@@ -63,6 +63,15 @@
     "status": "按现有敌人编号匹配"
   },
   {
+    "id": "sg_juvenile",
+    "name": "特级咒灵（少年院）",
+    "file": "sg_juvenile.webp",
+    "pool": "",
+    "archiveStatus": "已接入",
+    "era": "现代",
+    "status": "只在少年院那一仗用，别处的特级咒灵还是 sg.webp"
+  },
+  {
     "id": "tengu",
     "name": "大天狗",
     "file": "tengu.webp",

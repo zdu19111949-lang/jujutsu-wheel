@@ -10,7 +10,8 @@
 | 战斗 AI 和预演 | src/fight.js · enemyDecision、advise、forecastRound、saferStep |
 | 伤害与结算 | src/fight.js · petDamage、foeAct、bell、settleFight |
 | 棋盘、提示 | src/ui.js · fieldBoard、intentPanel、deck |
-| 战斗背景 | src/scenes/，一处一个文件。哪一处用哪张在 src/ui.js · naraPlaces、naraPlace、nightStreet |
+| 战斗背景 | 古代在 src/scenes/，一处一个文件；现代是 map/ 里的图，一处一张。哪一处用哪张在 src/maps.js · MAP_EV、MAP_SPOT、mapPlace 和 src/ui.js · naraPlaces、naraPlace、nightStreet |
+| 地砖 | map/t_*.webp，火、冰、荆棘、草各四块，在 src/ground.js 里铺 |
 | 一家术式的特效和领域 | src/fx/术式编号.js，一家一个文件，编号就是 src/data.js 里的 id。谁都会用的拳脚、兵器、护身在 src/fx/basic-*.js |
 | 特效公用的画笔、招名对照 | src/artfx.js · NAME、also 招名对照，GEAR、CRY 兵器，SELF、HELD 护身。接线在 src/ui.js · artShown、scene、stock |
 | 咒灵操术：收咒灵、放出来打、漩涡 | src/jar.js，平时怎么攒也在里面。咒灵的小像在 src/fx/imps.js |

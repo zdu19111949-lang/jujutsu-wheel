@@ -24,13 +24,16 @@ const Realm = (() => {
   const OF = { 无量空处: 'void', 伏魔御厨子: 'cut', 盖棺铁围山: 'lava', 朵颐光海: 'bloom', 荡蕴平线: 'tide', 自闭圆顿裹: 'palm', 时胞月宫殿: 'moon', 嵌合暗翳庭: 'ink', 诛伏赐死: 'court', 坐杀博徒: 'slot', 真赝相爱: 'blades', 胎藏遍野: 'roots', 三重疾苦: 'orb', '幽明异境·逆越': 'flip', 无名领域: 'street', 白峰: 'mist', 未完成的领域: 'womb', 幻兽琥珀: 'bolt' };
 
   let W = 0, H = 0, k = 1, g = null, me = null, foe = null, pos = .5, raf = 0, t0 = 0, shards = null;
+  // GPT 画得更好的几个领域铺他那一张（map/），会动的那一层照旧盖在上面
+  const PAINTED = { 伏魔御厨子: 'z76', 荡蕴平线: 'z73' };
+  const laid = (b, im) => { const s = $('stage').style, v = n => parseFloat(s.getPropertyValue(n)) || 0, S = v('--board-size'); if (S) MapArt.draw(im, b, W, H, v('--board-left') - 1.5, v('--board-top') + 21.5, S + 3, (v('--board-tall') || S) + 3, globalThis.Handy?.on ? 44 : 62, 0); return !!S; };
   const make = (o, side) => {
     const named = OF[o.name] || OF[o.art], who = o.who || o.id || o.name, own = !named && ArtFx.scene(who), key = named || (own ? who : 'shell'), art = own || ART[named] || ART.shell, base = document.createElement('canvas'); base.width = Math.round(W * k); base.height = Math.round(H * k);
-    const b = base.getContext('2d'); b.scale(k, k); let s = 7; for (const ch of o.name || key) s = (s * 31 + ch.codePointAt(0)) % 2147483646 + 1; art.bg(b, W, H, rng(s), o.tone);
+    const b = base.getContext('2d'); b.scale(k, k); let s = 7; for (const ch of o.name || key) s = (s * 31 + ch.codePointAt(0)) % 2147483646 + 1; art.bg(b, W, H, rng(s), o.tone); const im = PAINTED[o.name] && typeof MapArt === 'object' && MapArt.get(PAINTED[o.name], fresh), map = !!im && laid(b, im);
     const T = Float32Array.from({ length: 997 }, (r => () => r())(rng(s + 5))), q = i => T[((i % 997) + 997) % 997];
     // 那一幅还没下下来就先用壳顶着，到了马上换
     if (art === ART.shell) Parts.den(named, who)?.then(ok => { if (ok) fresh(); });
-    return { ...o, who, id: o.name + '|' + o.art, side, paint(g, t) { g.drawImage(base, 0, 0, W, H); g.save(); art.fx(g, W, H, t, q, base, o.tone); g.restore(); }, born: -9 };
+    return { ...o, who, id: o.name + '|' + o.art, side, paint(g, t) { g.drawImage(base, 0, 0, W, H); g.save(); art.fx(g, W, H, t, q, base, o.tone, map); g.restore(); }, born: -9 };
   };
   const fresh = () => { if (me) me = Object.assign(make(me, 'me'), { born: me.born }); if (foe) foe = Object.assign(make(foe, 'foe'), { born: foe.born }); };
   // 两个领域中间那条裂缝

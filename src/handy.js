@@ -5,16 +5,16 @@ globalThis.Handy = (() => {
   // 只跑规则的地方没有页面，屏幕和根节点等真用到了再拿
   let small, root; const $ = id => document.getElementById(id), look = () => { root ||= document.documentElement; return (small ||= matchMedia('(max-width:919px)')).matches; };
   const css = `
-:root.handy{--side:max(222px,min(100vw - 80px,var(--vh)*100 - 72px - 303px - var(--extra,0px)));--bh:var(--side);--stw:100vw}
-:root.handy.tall{--side:max(204px,min(100vw - 80px,(var(--vh)*100 - 72px - 246px - var(--extra,0px))*.75));--bh:calc(var(--side)*4/3)}
-.handy #stage.fight{height:calc(72px + var(--bh))!important;min-height:0!important;position:relative!important;top:auto;z-index:1}
+:root.handy{--side:max(222px,min(100vw - 80px,var(--vh)*100 - 72px - 303px - var(--extra,0px)));--bh:var(--side);--stw:100vw;--vista:clamp(0px,var(--vh)*100 - 72px - 303px - 14px - var(--extra,0px) - var(--side),96px)}
+:root.handy.tall{--side:max(204px,min(100vw - 80px,(var(--vh)*100 - 72px - 246px - var(--extra,0px))*.75));--bh:calc(var(--side)*4/3);--vista:clamp(0px,var(--vh)*100 - 72px - 246px - 14px - var(--extra,0px) - var(--bh),96px)}
+.handy #stage.fight{height:calc(72px + var(--vista) + var(--bh))!important;min-height:0!important;position:relative!important;top:auto;z-index:1}
 .handy #stage.fight #hud>div{height:44px;width:calc(50% - 14px);padding:2px 17px 0 8px;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%)}
 .handy #stage.fight #hud>#g-foe{padding:2px 8px 0 17px;clip-path:polygon(0 0,100% 0,100% 100%,11px 100%)}
 .handy #hud p{font-size:13px;line-height:16px}.handy #hud p span{font-size:13px}
 .handy .fight .hp{height:8px;margin-top:1px}.handy .fight .ce{height:13px;gap:5px}.handy .fight .ce u{font-size:11px;line-height:13px}
 .handy #g-n{font-size:16px;line-height:18px;padding-top:4px}.handy #g-n::after{font-size:11px;line-height:12px}
 .handy #stage .square .unit-tag{padding:0 1px 2px;font-size:clamp(9.5px,2.9cqw,12px);letter-spacing:-.3px}.handy #cast{inset:46px 0 8px}.handy .fight #when{display:none!important}.handy #menu{z-index:9}
-.handy #stage.bout #wheel{top:50px;--d:calc(var(--side) + 12px)}
+.handy #stage.bout #wheel{top:calc(50px + var(--vista));--d:calc(var(--side) + 12px)}
 .handy #stage.fight .mapline{top:calc(44px - var(--board-top))!important;bottom:auto!important;left:calc(3px - var(--board-left))!important;width:calc(var(--stw) - 6px)!important;height:21px;min-height:0!important;padding:0 5px!important;gap:7px!important;background:#0b0c10e0!important;border:0!important;font-size:11.5px!important}
 .handy #stage .mapline.goal .map-hint{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px!important}.handy #stage .mapline.goal .coin{width:20px;height:20px;margin:0}.handy.roomy #stage .mapline.goal .coin{position:absolute;top:187px;right:0;width:34px;height:34px}.handy #stage .mapline [data-fold]{display:none}.handy #stage .mapline :is(.map-unit,.map-hint,strong){max-width:none!important;font-size:11.5px!important}
 .handy #stage .square.walk>:is(small,.step-glyph){display:none}
@@ -35,12 +35,12 @@ globalThis.Handy = (() => {
 .handy.duel #say>div:first-child{display:none}
 .handy.duel #say #tell{flex:none;display:flex;flex-direction:column;justify-content:flex-end;height:19px;min-height:0!important;margin:0;overflow:hidden;font-size:12.5px;line-height:19px}
 .handy.duel #tell p{flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.handy.duel #say #tell.open{position:absolute;z-index:8;left:7px;right:7px;bottom:calc(var(--vh)*100 - 72px - var(--bh) + 3px);height:auto;max-height:calc(var(--bh) + 6px);overflow:auto;overscroll-behavior:contain;justify-content:flex-start;padding:9px 12px 10px;background:#0b0b0ff5;border:1px solid #6b6252;border-left:3px solid #d9c08c;box-shadow:0 6px 26px #000d;font-size:14px;line-height:21px}
+.handy.duel #say #tell.open{position:absolute;z-index:8;left:7px;right:7px;bottom:calc(var(--vh)*100 - 72px - var(--vista) - var(--bh) + 3px);height:auto;max-height:calc(var(--bh) + 6px);overflow:auto;overscroll-behavior:contain;justify-content:flex-start;padding:9px 12px 10px;background:#0b0b0ff5;border:1px solid #6b6252;border-left:3px solid #d9c08c;box-shadow:0 6px 26px #000d;font-size:14px;line-height:21px}
 .handy.duel #tell.open p{white-space:normal;overflow:visible}.handy.duel #tell.open p+p{margin-top:4px}
-.handy.duel .fight:not(.pick)~#say #tell{position:absolute;z-index:6;left:0;width:var(--stw);top:calc(72px + var(--bh));height:auto;min-height:112px!important;justify-content:flex-start;padding:8px 14px;background:linear-gradient(#000 84%,transparent);font-size:15px;line-height:23px}
+.handy.duel .fight:not(.pick)~#say #tell{position:absolute;z-index:6;left:0;width:var(--stw);top:calc(72px + var(--vista) + var(--bh));height:auto;min-height:112px!important;justify-content:flex-start;padding:8px 14px;background:linear-gradient(#000 84%,transparent);font-size:15px;line-height:23px}
 .handy.duel .fight:not(.pick)~#say #tell p{white-space:normal}
 .handy.duel .fight:not(.pick)~#say #go{position:absolute;z-index:7;inset:auto 8px max(8px,env(safe-area-inset-bottom)) 8px;width:auto;height:46px;background:#15161cf5;border:1px solid #8b8172;color:var(--bone);font-size:17px}
-.handy.duel .fight.bout~#say>div:first-child{display:block;position:absolute;z-index:7;left:14px;right:14px;top:calc(76px + var(--bh))}
+.handy.duel .fight.bout~#say>div:first-child{display:block;position:absolute;z-index:7;left:14px;right:14px;top:calc(76px + var(--vista) + var(--bh))}
 .handy.duel .fight.bout~#say #tell{padding-top:70px;min-height:150px!important}
 .handy.duel .fight.bout~#say #go{background:var(--red);color:#000;border:0}
 .handy.duel #pick:not([hidden]){flex:1;min-width:0;min-height:0;margin:0;display:flex;flex-direction:column;gap:5px}
@@ -76,7 +76,7 @@ globalThis.Handy = (() => {
 .handy.duel #pick .deck>:is(.ground-note,label){grid-column:1/-1}.handy.duel #pick .deck>.ground-note{padding:2px 2px 0}
 .handy.duel #pick .pet-panel{display:grid;grid-template-columns:1fr auto;gap:4px 6px;padding:7px 8px}.handy.duel #pick .pet-panel button{container-type:normal}.handy.duel #pick .pet-panel>*{grid-column:1/-1}.handy.duel #pick .pet-panel p{margin:0}.handy.duel #pick .pet-title{grid-column:1}.handy.duel #pick .pet-title button,.handy.duel #pick .pet-panel button.auto-cast{flex:none;width:auto;height:30px;min-height:0;padding:0 9px;font-size:12.5px;line-height:28px;white-space:nowrap}.handy.duel #pick .pet-panel button.auto-cast{grid-area:1/2}.handy.duel #pick .pet-buttons button{min-height:0;padding:6px 9px}
 @media(max-width:919px) and (orientation:landscape){
-:root.handy{--side:max(190px,min(var(--vh)*100 - 76px,54vw - 80px));--stw:calc(var(--side) + 80px)}:root.handy.tall{--side:max(150px,min((var(--vh)*100 - 76px)*.75,54vw - 80px))}
+:root.handy{--side:max(190px,min(var(--vh)*100 - 76px,54vw - 80px));--stw:calc(var(--side) + 80px);--vista:0px!important}:root.handy.tall{--side:max(150px,min((var(--vh)*100 - 76px)*.75,54vw - 80px))}
 .handy.duel main{flex-direction:row}.handy.duel #stage.fight{width:var(--stw);height:calc(var(--vh)*100)!important}
 .handy.duel #say{height:100%}.handy.duel .pick~#say #go{inset:111px auto auto calc(var(--stw) - 37px)}
 .handy.duel #say #tell.open{left:calc(var(--stw) + 7px);top:5px;bottom:auto;max-height:calc(100% - 10px)}
@@ -101,7 +101,7 @@ globalThis.Handy = (() => {
     const duel = on && (c.contains('pick') || c.contains('play') || c.contains('bout')); if (duel && !root.classList.contains('duel')) scrollTo(0, 0);
     root.classList.toggle('handy', on); root.classList.toggle('duel', duel); root.classList.toggle('tall', on && high > 6); if (!duel) $('tell').classList.remove('open');
   }
-  const rect = (w, h, rows = 6) => { const tile = Math.max(6, Math.floor(Math.min((w - 93) / 6, (h - 68 - 3 * rows) / rows))), side = tile * 6 + 15, tall = tile * rows + 3 * (rows - 1); return { side, tall, left: Math.floor((w - side) / 2), top: 44 + Math.max(0, Math.floor((h - 70 - tall) / 2)) }; };
+  const rect = (w, h, rows = 6) => { const tile = Math.max(6, Math.floor(Math.min((w - 93) / 6, (h - 68 - 3 * rows) / rows))), side = tile * 6 + 15, tall = tile * rows + 3 * (rows - 1); return { side, tall, left: Math.floor((w - side) / 2), top: 44 + Math.max(0, Math.floor(h - 70 - tall - (h - 70 - tall > 12 ? 2 : (h - 70 - tall) / 2))) }; };
   // 每次重铺招式以后收拾一下：地形说明和领域投多少咒力挪到招式后面，底下还有就淡出去
   const edge = d => d.classList.toggle('more', d.scrollHeight - d.scrollTop - d.clientHeight > 10);
   let was = '', rows = 0;
