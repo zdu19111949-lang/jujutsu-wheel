@@ -20,7 +20,7 @@ Parts.scene('southGate',(g,w,h,left,top,size,lead)=>{
     rect(x-a,y-a,a*2,a*2,t)
   }
   function both(draw){for(const s of [1,-1]){g.save();if(s<0){g.translate(600,0);g.scale(-1,1)}draw();g.restore()}}
-  const scale=size/600,margin=left/scale+8,roof=(top-lead-33)/scale;
+  const scale=size/600,edge=left/scale+8,roof=top/scale,far=Parts.far(top,scale,lead);let margin=edge;
   rect(0,0,w,h,'#141d25');g.save();g.translate(left,top);g.scale(scale,scale);
   rect(-margin,-roof,600+2*margin,roof+900,'#364536');
   // 木廊与边沟
@@ -96,7 +96,7 @@ Parts.scene('southGate',(g,w,h,left,top,size,lead)=>{
   g.restore();
 
   // 朱门、斗拱、瓦当与开着的门扇
-  g.save();g.scale(1,Math.max(.25,roof/164));
+  g.save();g.translate(300,0);g.scale(far,far);g.translate(-300,0);margin=(300+edge)/far-300;
   rect(-margin,-180,600+2*margin,180,'#281d24');
   rect(171,-127,258,111,ramp(0,-120,0,-15,'#331c1d','#ac4921','#f6ab48','#ffe6a6'));
   // 门内露出第二进回廊的檐口，日光从廊柱之间透过。
@@ -155,7 +155,7 @@ Parts.scene('southGate',(g,w,h,left,top,size,lead)=>{
     for(let y=-75;y<-45;y+=6)rect(x-10,y,20,1,'#d97927');
     rect(x-15,-80,30,5,'#30171d');rect(x-14,-49,28,5,'#371b21');rect(x-2,-44,4,13,'#d03819')
   }
-  g.restore();
+  g.restore();margin=edge;
   light(306,0,162,'#ffbb4b73');
   // 柱脚香炉
   for(const x of [204,396]){

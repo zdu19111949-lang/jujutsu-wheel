@@ -2582,7 +2582,10 @@ function nightStreet(){
   road.dataset.size=key;road.width=Math.round(w*d);road.height=Math.round(h*d);
   const g=road.getContext('2d'),sx=(side+3)/6,sy=sx;
   g.scale(d,d);
-  if(draw){draw(g,w,h,left-1.5,top+21.5,side+3,handy?44:foot===60?78:62,scene,tall+3);return}
+  if(draw){
+   const lead=handy?44:foot===60?78:62,T=top+21.5,k=(side+3)/600;draw(g,w,h,left-1.5,T,side+3,lead,scene,tall+3);
+   if(!map)Parts.up(g,w,T-178*k*Parts.far(T,k,lead),{b1:'#12162c',b4:'#12162c'}[scene]);
+   return}
   if(PLACES[spot]){paintScene(g,w,h,left-1.5,top+21.5,side+3,tall+3,spot,mood);return}
   g.fillStyle='#101b25';g.fillRect(0,0,w,h);
   g.save();g.translate(left-1.5,top+21.5);g.scale(sx,sy);

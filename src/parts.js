@@ -30,6 +30,10 @@ const Parts = (() => {
     // 拳脚兵器这些谁都会用，头一回开打一起下
     basic() { for (const f in fx) if (f.startsWith('basic-')) file(f); },
     scene(ids, fn) { for (const id of ids.split(' ')) SCENE[id] = fn; }, scenes: SCENE,
+    // 战斗背景里棋盘上面那一截远景：按能露出来的高度整块缩，横竖一个比例。太矮就不再缩，多出来的让血条盖住
+    far: (top, k, lead) => Math.min(1.05, Math.max(.62, (top - lead - (lead === 44 ? 0 : 33)) / k / 180)),
+    // 画不到顶的时候，把最上面那一行往上拉到头，越往上越暗：天接着是天，墙接着是墙
+    up(g, w, y, sky) { if (y <= 0) return; const t = g.getTransform(), c = g.canvas, Y = Math.min(c.height - 1, Math.ceil((y + .6) * t.d)); if (sky) { g.fillStyle = sky; g.fillRect(0, 0, w, y + .5); } else g.drawImage(c, 0, Y, c.width, 1, 0, 0, w, y + 1); const q = g.createLinearGradient(0, 0, 0, y + 6); q.addColorStop(0, '#05070cf0'); q.addColorStop(1, '#05070c00'); g.fillStyle = q; g.fillRect(0, 0, w, y + 6); },
     pics: () => Object.fromEntries(Object.entries(pic).map(([k, v]) => [k, `pic/${k}.webp?v=${v}`])),
   };
 })();

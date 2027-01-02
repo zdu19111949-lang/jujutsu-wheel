@@ -768,6 +768,10 @@ const Parts = (() => {
     // 拳脚兵器这些谁都会用，头一回开打一起下
     basic() { for (const f in fx) if (f.startsWith('basic-')) file(f); },
     scene(ids, fn) { for (const id of ids.split(' ')) SCENE[id] = fn; }, scenes: SCENE,
+    // 战斗背景里棋盘上面那一截远景：按能露出来的高度整块缩，横竖一个比例。太矮就不再缩，多出来的让血条盖住
+    far: (top, k, lead) => Math.min(1.05, Math.max(.62, (top - lead - (lead === 44 ? 0 : 33)) / k / 180)),
+    // 画不到顶的时候，把最上面那一行往上拉到头，越往上越暗：天接着是天，墙接着是墙
+    up(g, w, y, sky) { if (y <= 0) return; const t = g.getTransform(), c = g.canvas, Y = Math.min(c.height - 1, Math.ceil((y + .6) * t.d)); if (sky) { g.fillStyle = sky; g.fillRect(0, 0, w, y + .5); } else g.drawImage(c, 0, Y, c.width, 1, 0, 0, w, y + 1); const q = g.createLinearGradient(0, 0, 0, y + 6); q.addColorStop(0, '#05070cf0'); q.addColorStop(1, '#05070c00'); g.fillStyle = q; g.fillRect(0, 0, w, y + 6); },
     pics: () => Object.fromEntries(Object.entries(pic).map(([k, v]) => [k, `pic/${k}.webp?v=${v}`])),
   };
 })();
@@ -22472,13 +22476,13 @@ const MapArt = (() => {
   }
   // 照棋盘的位置铺：上面的景、六格地面、底下那一条分三段。屏幕比图宽的地方，把图翻过来接着铺，越往外越暗
   function draw(im, g, w, h, left, top, side, tall, lead, grid = 1) {
-    const u = side / 540, k = im.naturalWidth / 600, X = left - 30 * u, W = 600 * u, room = top - lead, head = room > 162 * u ? Math.min(room, 230 * u) : 162 * u, foot = Math.max(78 * u, Math.min(h - top - tall, 120 * u)), rows = Math.round(tall / side * 6);
+    const u = side / 540, k = im.naturalWidth / 600, X = left - 30 * u, W = 600 * u, head = Math.min(Math.max(162 * u, top), 178 * u), foot = Math.max(78 * u, Math.min(h - top - tall, 120 * u)), rows = Math.round(tall / side * 6);
     const lay = (x, back) => { g.save(); if (back) { g.translate(2 * x + W, 0); g.scale(-1, 1); } for (const [a, b, y, t] of [[0, 162, top - head, head], [162, 540, top, tall], [702, 78, top + tall, foot]]) g.drawImage(im, 0, a * k, 600 * k, b * k, x, y, W, t + .7); g.restore(); };
     const shade = (x0, y0, x1, y1, x, y, a, b, ...C) => { const q = g.createLinearGradient(x0, y0, x1, y1); C.forEach(([p, c]) => q.addColorStop(p, c)); g.fillStyle = q; g.fillRect(x, y, a, b); };
     g.fillStyle = '#05070c'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high';
     for (let i = 1; X - (i - 1) * W > 0; i++) lay(X - i * W, i % 2); for (let i = 1; X + i * W < w; i++) lay(X + i * W, i % 2); lay(X, 0);
     if (X > 0) { shade(0, 0, X + 24 * u, 0, 0, 0, X + 24 * u, h, [0, '#05070cf0'], [.55, '#05070c99'], [1, '#05070c00']); shade(w, 0, X + W - 24 * u, 0, X + W - 24 * u, 0, w - X - W + 24 * u, h, [0, '#05070cf0'], [.55, '#05070c99'], [1, '#05070c00']); }
-    const y0 = top - head; if (y0 > 0) shade(0, 0, 0, y0 + 30 * u, 0, 0, w, y0 + 30 * u, [0, '#05070c'], [Math.min(.95, y0 / (y0 + 30 * u)), '#05070cd0'], [1, '#05070c00']); const y1 = top + tall + foot; if (y1 < h) { g.fillStyle = '#05070c'; g.fillRect(0, y1, w, h - y1); } shade(0, top + tall, 0, Math.min(h, y1), 0, top + tall, w, Math.min(h, y1) - top - tall, [0, '#05070c00'], [1, '#05070cd8']);
+    const y0 = top - head; Parts.up(g, w, y0); const y1 = top + tall + foot; if (y1 < h) { g.fillStyle = '#05070c'; g.fillRect(0, y1, w, h - y1); } shade(0, top + tall, 0, Math.min(h, y1), 0, top + tall, w, Math.min(h, y1) - top - tall, [0, '#05070c00'], [1, '#05070cd8']);
     if (!grid) return; const s = side / 6, t = tall / rows, lines = (c, n) => { g.beginPath(); for (let i = 0; i < 7; i++) { g.moveTo(left + i * s, top); g.lineTo(left + i * s, top + tall); } for (let j = 0; j <= rows; j++) { g.moveTo(left, top + j * t); g.lineTo(left + side, top + j * t); } g.strokeStyle = c; g.lineWidth = n; g.stroke(); };
     lines('#05070c40', 2.6); lines('#fff4d63d', 1); g.beginPath(); for (let i = 0; i < 7; i++) for (let j = 0; j <= rows; j++) { const x = left + i * s, y = top + j * t; g.moveTo(x - 3.2, y); g.lineTo(x + 3.2, y); g.moveTo(x, y - 3.2); g.lineTo(x, y + 3.2); } g.strokeStyle = '#fff8e2c8'; g.lineWidth = 1.1; g.stroke();
   }
@@ -26452,7 +26456,9 @@ function stonePaving(g,left,width,height,base,palette,dy=19){
  function glow(x,y,a,c){const q=g.createRadialGradient(x,y,0,x,y,a);q.addColorStop(0,c);q.addColorStop(1,c.slice(0,7)+'00');B(x-a,y-a,a*2,a*2,q)}
  function at(x,y,angle,fn,s=1){g.save();g.translate(x,y);g.rotate(angle);g.scale(s,s);fn();g.restore()}
  function sides(fn){fn();g.save();g.translate(600,0);g.scale(-1,1);fn();g.restore()}
- const k=size/600,m=left/k+5,H=(top-lead-33)/k,W=600+2*m;
+ const k=size/600,m0=left/k+5,H=top/k,far=Parts.far(top,k,lead);let m=m0,W=600+2*m;
+ // 棋盘上面的远景整块按比例缩，不能只压高度，不然月亮和屋顶都是扁的。缩小以后照着更宽的屏幕画，两边才铺得满
+ const back=()=>{g.save();g.translate(300,0);g.scale(far,far);g.translate(-300,0);m=(300+m0)/far-300;W=600+2*m},front=()=>{g.restore();m=m0;W=600+2*m};
  const ward=id==='n1',tower=id==='n2',estate=id==='n3',market=id==='n5',road=id==='n11',altar=id==='n12';
  B(0,0,w,h,'#10151c');g.save();g.translate(left,top);g.scale(k,k);g.lineJoin='round';
  function grain(x,y,a,b,n,cols,len=4){for(let j=0;j<n;j++)E(x+r()*a,y+r()*b,.5+r()*len,.25+r()*1.15,pick(cols),-.25+r()*.5)}
@@ -26679,7 +26685,7 @@ function stonePaving(g,left,width,height,base,palette,dy=19){
     if(school)for(let j=0;j<58;j++){let x=r()*600,y=r()*620;E(x,y,r()*36,4+r()*14,'#152f2842',-.38)}
    }
    if(!sea)B(-m,0,W,740,G(0,0,600,0,'#09142974','#0918270c','#0d152675'));
-   g.save();g.scale(1,H/180);g.beginPath();g.rect(-m,-183,W,184);g.clip();
+   back();g.beginPath();g.rect(-m,-183,W,184);g.clip();
    B(-m,-183,W,185,V(-182,182,...(sea?['#1689cf','#89e5fb','#ffeec5']:school?['#447ea1','#91bcb0','#dddb9c']:['#10132a','#344565','#67809c'])));
    if(snow||porch){
     E(470,-125,32,32,'#def9ff');glow(470,-125,89,'#b4f5ff70');
@@ -26753,7 +26759,7 @@ function stonePaving(g,left,width,height,base,palette,dy=19){
      B(39,-164,3,52,'#fff3c9');P('M42 -164L86 -159L42 -145Z','#ec3525')
     })
    }
-   g.restore();
+   front();
    if(snow||school||tomb){
     sides(()=>{for(let j=0;j<14;j++){let y=j*49;stone(2,y,.65+r()*.45);if(snow){E(0,y-9,23,9,'#daecf8');if(j%3===1)tree(-13,y,45,['#263b53','#42546b','#a8c4d8','#eefaff'])}else tree(-23,y,44,tomb?blue:green)}
      if(tomb){for(let y of [50,329,585]){flame(19,y,1.35);glow(14,y,74,'#e4973f66')}}
@@ -26900,7 +26906,7 @@ function stonePaving(g,left,width,height,base,palette,dy=19){
       }
       grain(-m,0,W,714,2500,['#e9cb862f','#18152555'],3)
      }
-     g.save();g.scale(1,H/180);
+     back();
      B(-m,-186,W,188,V(-180,180,...(dawn?['#42607c','#eda778','#ffda96']:field?['#2f283f','#b45142','#efa067']:['#101328','#323958','#696882'])));
      if(temple){
       boards(-m,-182,W,187,['#28121e','#5b2523','#823b29'],19);
@@ -26962,7 +26968,7 @@ function stonePaving(g,left,width,height,base,palette,dy=19){
        roof(-m,-92,W,43);for(let x of [193,393])lamp(x,-39,.67,true)
       }
      }
-     g.restore();
+     front();
      if(temple){
       sides(()=>{for(let y of [60,231,403,570]){E(21,y,31,10,'#281420');flame(21,y,1.62);glow(20,y-43,96,'#ffa03364')}});
       steps(603,333,7,true)
@@ -27026,7 +27032,7 @@ function stonePaving(g,left,width,height,base,palette,dy=19){
       }
      }
     }
-    g.save();g.scale(1,H/180);
+    back();
     const colors=boat?['#0d1637','#305b85','#a6c1bd']:pier?['#645278','#ee8660','#ffd279']:rain?['#15132e','#4d4681','#adb4e2']:ash?['#422b41','#98494b','#ffb365']:['#387592','#9ccad5','#fbe0b1'];
     B(-m,-184,W,185,V(-182,182,...colors));
     if(mine){
@@ -27099,7 +27105,7 @@ function stonePaving(g,left,width,height,base,palette,dy=19){
       dead(332,-2,.14,1.03);dead(113,-3,-.24,.58)
      }
     }
-    g.restore();
+    front();
     if(wall){
      sides(()=>{for(let i=0;i<11;i++){let y=60*i;B(-m,y,m+24,58,'#514543');B(-m,y,m+24,42,V(y,42,'#a89983','#746e6a'));B(8,y,4,41,'#382938')};flag(4,244,.04,1.15,'#202f4c')});
      for(let j=0;j<39;j++)stone(353+r()*166,r()*129,.13+r()*.58);
@@ -27190,7 +27196,7 @@ function stonePaving(g,left,width,height,base,palette,dy=19){
      for(let j=0;j<90;j++)rubble(r()*600,r()*670,r()*.49)
     }
    }
-   g.save();g.scale(1,H/180);
+   back();
    B(-m,-185,W,187,V(-180,180,...sky));
    const sun=night?358:bridge?206:444;
    if(cold||fog){glow(sun,-123,78,'#fff9d67a');E(sun,-123,27,27,cold?'#fff6d6':'#dcdac3')}
@@ -27261,7 +27267,7 @@ function stonePaving(g,left,width,height,base,palette,dy=19){
     });
     for(let x of [145,199,333,380,467])blaze(x,-26,1.57)
    }
-   g.restore();
+   front();
    if(pit){
     for(let j=0;j<9;j++)at(504+r()*70,r()*94,-.88+r()*.74,()=>boards(-71,0,152,14,wood,13));
     sides(()=>{B(0,100,8,495,'#5c321f');for(let j=0;j<20;j++){let y=100+j*25;B(-m,y,m+19,11,'#593322');B(-m,y,m+19,3,'#bb8550')}});
@@ -27313,7 +27319,7 @@ if(march||duel||ruin){
     E(x,y,a,a*.32,'#12142018',-.13);line(x-a,y,x,y-a*.29,1,'#fcebd92a')
    }
    grain(-m,0,W,695,2300,['#fcf2da38','#11162457','#25263238'],2);
-   g.save();g.scale(1,H/180);
+   back();
    B(-m,-182,W,183,V(-182,182,...pal.slice(0,3)));
    glow(329,-97,113,'#ffd27ca3');E(329,-97,34,34,duel?'#ffde78':'#fff2d5');
    for(let i=0;i<27;i++)E(r()*600,-85-r()*80,12+r()*103,1+r()*2,'#ffe5cf38');
@@ -27353,7 +27359,7 @@ if(march||duel||ruin){
     for(let j=0;j<44;j++){let x=r()*600,y=-175+r()*150;at(x,y,r(),()=>P('M-4 -7L4 -3L7 3L-3 6Z',pal[5]),.3+r()*.95)}
     for(let j=0;j<7;j++)line(20+r()*370,-r()*150,510+r()*160,-r()*180,1,'#ffae6344')
    }
-   g.restore();
+   front();
    sides(()=>{
     B(-m,0,m+20,735,G(-m,0,20,0,'#0f1326e8',pal[5]+'99',pal[5]+'00'));
     for(let j=0;j<14;j++){
@@ -27415,7 +27421,7 @@ if(march||duel||ruin){
     }
    }
    grain(-m,0,W,645,1600,['#f8bd8b21','#120f252e'],2);
-   g.save();g.scale(1,H/180);
+   back();
    function eaves(x,y,w,h){
     B(x,y-h,w,h,V(y-h,h,'#594335','#251f21','#50342a','#1c1b20'));
     for(let i=0;i<h;i+=3)B(x,y-i,w,.85,i%2?'#ffd69037':'#100e14a3');
@@ -27496,7 +27502,7 @@ if(march||duel||ruin){
      sides(()=>{for(let x of [4,74,144])post(x,-39,9,42,'#9f6138');B(-m,-33,m+152,7,'#a16940');B(-m,-32,m+152,2,'#efbd86')})
     }
    }
-   g.restore();
+   front();
    if(shrine){
     sides(()=>{
      for(let y of [47,581])brazier(4,y,1.07);tree(-49,311,71,green);
@@ -27554,7 +27560,7 @@ if(march||duel||ruin){
     for(let i=0;i<130;i++){let x=r()*600,y=r()*650;E(x,y,r()*13,3,'#17152a40');for(let j=0;j<5;j++)line(x,y,x+15*r(),y-r()*16,1,'#be94613b')}
    }
   }
-  g.save();g.scale(1,Math.max(.45,H/180));
+  back();
   B(-m,-220,W,220,V(-190,190,...(gate?['#10182e','#4c7491','#ccd6bf']:court?['#82b3c7','#ffe4ac','#f5b87b']:['#211632','#964053','#f19b55'])));
   if(gate||moor){
    const x=gate?380:226;
@@ -27605,7 +27611,7 @@ if(march||duel||ruin){
    for(let x of [0,110,490,600])post(x,-154,21,154);
    roof(-m,-140,W,65)
   }
-  g.restore();
+  front();
   sides(()=>{
    if(gate){
     for(let y of [63,293,516]){
@@ -27661,7 +27667,9 @@ Parts.scene('n1 n2 n3 n5 n11 n12',(g,w,h,left,top,size,lead,id)=>{
  function glow(x,y,a,c){const q=g.createRadialGradient(x,y,0,x,y,a);q.addColorStop(0,c);q.addColorStop(1,c.slice(0,7)+'00');B(x-a,y-a,a*2,a*2,q)}
  function at(x,y,angle,fn,s=1){g.save();g.translate(x,y);g.rotate(angle);g.scale(s,s);fn();g.restore()}
  function sides(fn){fn();g.save();g.translate(600,0);g.scale(-1,1);fn();g.restore()}
- const k=size/600,m=left/k+5,H=(top-lead-33)/k,W=600+2*m;
+ const k=size/600,m0=left/k+5,H=top/k,far=Parts.far(top,k,lead);let m=m0,W=600+2*m;
+ // 棋盘上面的远景整块按比例缩，不能只压高度，不然月亮和屋顶都是扁的。缩小以后照着更宽的屏幕画，两边才铺得满
+ const back=()=>{g.save();g.translate(300,0);g.scale(far,far);g.translate(-300,0);m=(300+m0)/far-300;W=600+2*m},front=()=>{g.restore();m=m0;W=600+2*m};
  const ward=id==='n1',tower=id==='n2',estate=id==='n3',market=id==='n5',road=id==='n11',altar=id==='n12';
  B(0,0,w,h,'#10151c');g.save();g.translate(left,top);g.scale(k,k);g.lineJoin='round';
  function grain(x,y,a,b,n,cols,len=4){for(let j=0;j<n;j++)E(x+r()*a,y+r()*b,.5+r()*len,.25+r()*1.15,pick(cols),-.25+r()*.5)}
@@ -27794,7 +27802,7 @@ Parts.scene('n1 n2 n3 n5 n11 n12',(g,w,h,left,top,size,lead,id)=>{
  }
  B(-m,0,W,130,V(0,130,'#0e0c1aab','#10162a00'));
  // 北侧立面按实际留白调整高度。
- g.save();g.scale(1,Math.max(.55,H/180));
+ back();
  B(-m,-185,W,185,'#191725');
  if(road){
    B(-m,-185,W,185,V(-180,180,'#101730','#39728b','#9ac6b6','#334f56'));
@@ -27917,7 +27925,7 @@ Parts.scene('n1 n2 n3 n5 n11 n12',(g,w,h,left,top,size,lead,id)=>{
    for(const x of [68,531]){lamp(x,-108,1.05);for(let i=-2;i<=2;i++)flame(x+i*13,-34,1+r())}
    glow(299,-133,168,'#ffcb472f')
  }
- g.restore();
+ front();
  function basket(x,y,s,z){
   at(x,y,0,()=>{
    E(1,17,26,11,'#170e1c83');B(-21,0,42,18,G(-21,0,21,0,'#6c331b','#df9648','#68341c'));
@@ -28057,7 +28065,7 @@ Parts.scene('southGate',(g,w,h,left,top,size,lead)=>{
     rect(x-a,y-a,a*2,a*2,t)
   }
   function both(draw){for(const s of [1,-1]){g.save();if(s<0){g.translate(600,0);g.scale(-1,1)}draw();g.restore()}}
-  const scale=size/600,margin=left/scale+8,roof=(top-lead-33)/scale;
+  const scale=size/600,edge=left/scale+8,roof=top/scale,far=Parts.far(top,scale,lead);let margin=edge;
   rect(0,0,w,h,'#141d25');g.save();g.translate(left,top);g.scale(scale,scale);
   rect(-margin,-roof,600+2*margin,roof+900,'#364536');
   // 木廊与边沟
@@ -28133,7 +28141,7 @@ Parts.scene('southGate',(g,w,h,left,top,size,lead)=>{
   g.restore();
 
   // 朱门、斗拱、瓦当与开着的门扇
-  g.save();g.scale(1,Math.max(.25,roof/164));
+  g.save();g.translate(300,0);g.scale(far,far);g.translate(-300,0);margin=(300+edge)/far-300;
   rect(-margin,-180,600+2*margin,180,'#281d24');
   rect(171,-127,258,111,ramp(0,-120,0,-15,'#331c1d','#ac4921','#f6ab48','#ffe6a6'));
   // 门内露出第二进回廊的檐口，日光从廊柱之间透过。
@@ -28192,7 +28200,7 @@ Parts.scene('southGate',(g,w,h,left,top,size,lead)=>{
     for(let y=-75;y<-45;y+=6)rect(x-10,y,20,1,'#d97927');
     rect(x-15,-80,30,5,'#30171d');rect(x-14,-49,28,5,'#371b21');rect(x-2,-44,4,13,'#d03819')
   }
-  g.restore();
+  g.restore();margin=edge;
   light(306,0,162,'#ffbb4b73');
   // 柱脚香炉
   for(const x of [204,396]){
@@ -28513,17 +28521,20 @@ globalThis.Handy = (() => {
   // 只跑规则的地方没有页面，屏幕和根节点等真用到了再拿
   let small, root; const $ = id => document.getElementById(id), look = () => { root ||= document.documentElement; return (small ||= matchMedia('(max-width:919px)')).matches; };
   const css = `
-:root.handy{--side:max(222px,min(100vw - 80px,var(--vh)*100 - 72px - 303px - var(--extra,0px)));--bh:var(--side);--stw:100vw;--vista:clamp(0px,var(--vh)*100 - 72px - 303px - 14px - var(--extra,0px) - var(--side),96px)}
-:root.handy.tall{--side:max(204px,min(100vw - 80px,(var(--vh)*100 - 72px - 246px - var(--extra,0px))*.75));--bh:calc(var(--side)*4/3);--vista:clamp(0px,var(--vh)*100 - 72px - 246px - 14px - var(--extra,0px) - var(--bh),96px)}
+:root.handy{--side:max(222px,min(100vw - 80px,var(--vh)*100 - 72px - 303px - 20px - var(--extra,0px)));--bh:var(--side);--stw:100vw;--spare:calc(var(--vh)*100 - 72px - 303px - var(--extra,0px) - var(--bh));--vista:max(0px,min(var(--spare),20px),min(var(--spare) - 14px,96px))}
+:root.handy.tall{--side:max(204px,min(100vw - 80px,(var(--vh)*100 - 72px - 246px - 20px - var(--extra,0px))*.75));--bh:calc(var(--side)*4/3);--spare:calc(var(--vh)*100 - 72px - 246px - var(--extra,0px) - var(--bh))}
 .handy #stage.fight{height:calc(72px + var(--vista) + var(--bh))!important;min-height:0!important;position:relative!important;top:auto;z-index:1}
 .handy #stage.fight #hud>div{height:44px;width:calc(50% - 14px);padding:2px 17px 0 8px;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%)}
 .handy #stage.fight #hud>#g-foe{padding:2px 8px 0 17px;clip-path:polygon(0 0,100% 0,100% 100%,11px 100%)}
+/* 血条和信息栏都不垫黑板，景从后面透出来。顶上压暗一层，领域再亮字也看得清 */
+.handy #stage.fight #hud::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:68px;background:linear-gradient(#04060bd0,#04060b94 60%,#04060b00)}
+.handy #stage.fight #hud>div{background:linear-gradient(#0a0b0f8c,#0a0b0f2e)}.handy #stage.fight #hud :is(p,.ce u){text-shadow:0 0 2px #000,0 1px 3px #000,0 0 6px #000c}.handy #stage.fight #hud :is(.hp,.ce span){box-shadow:0 0 0 1px #0009}
 .handy #hud p{font-size:13px;line-height:16px}.handy #hud p span{font-size:13px}
 .handy .fight .hp{height:8px;margin-top:1px}.handy .fight .ce{height:13px;gap:5px}.handy .fight .ce u{font-size:11px;line-height:13px}
 .handy #g-n{font-size:16px;line-height:18px;padding-top:4px}.handy #g-n::after{font-size:11px;line-height:12px}
 .handy #stage .square .unit-tag{padding:0 1px 2px;font-size:clamp(9.5px,2.9cqw,12px);letter-spacing:-.3px}.handy #cast{inset:46px 0 8px}.handy .fight #when{display:none!important}.handy #menu{z-index:9}
 .handy #stage.bout #wheel{top:calc(50px + var(--vista));--d:calc(var(--side) + 12px)}
-.handy #stage.fight .mapline{top:calc(44px - var(--board-top))!important;bottom:auto!important;left:calc(3px - var(--board-left))!important;width:calc(var(--stw) - 6px)!important;height:21px;min-height:0!important;padding:0 5px!important;gap:7px!important;background:#0b0c10e0!important;border:0!important;font-size:11.5px!important}
+.handy #stage.fight .mapline{top:calc(44px - var(--board-top))!important;bottom:auto!important;left:calc(3px - var(--board-left))!important;width:calc(var(--stw) - 6px)!important;height:21px;min-height:0!important;padding:0 5px!important;gap:7px!important;background:linear-gradient(90deg,#0b0c10b3,#0b0c1000 42%,#0b0c1000 58%,#0b0c10b3)!important;border:0!important;font-size:11.5px!important;text-shadow:0 0 2px #000,0 1px 3px #000,0 0 6px #000c}.handy #stage.fight .mapline.goal{background:#0b0c10a6!important}
 .handy #stage .mapline.goal .map-hint{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px!important}.handy #stage .mapline.goal .coin{width:20px;height:20px;margin:0}.handy.roomy #stage .mapline.goal .coin{position:absolute;top:187px;right:0;width:34px;height:34px}.handy #stage .mapline [data-fold]{display:none}.handy #stage .mapline :is(.map-unit,.map-hint,strong){max-width:none!important;font-size:11.5px!important}
 .handy #stage .square.walk>:is(small,.step-glyph){display:none}
 .handy #stage .mapline strong{min-width:0}.handy #stage .mapline [data-cancelspawn]{min-height:21px;padding:0 10px;color:#ffd9a0;border-left:1px solid #a38d72}
@@ -28609,7 +28620,8 @@ globalThis.Handy = (() => {
     const duel = on && (c.contains('pick') || c.contains('play') || c.contains('bout')); if (duel && !root.classList.contains('duel')) scrollTo(0, 0);
     root.classList.toggle('handy', on); root.classList.toggle('duel', duel); root.classList.toggle('tall', on && high > 6); if (!duel) $('tell').classList.remove('open');
   }
-  const rect = (w, h, rows = 6) => { const tile = Math.max(6, Math.floor(Math.min((w - 93) / 6, (h - 68 - 3 * rows) / rows))), side = tile * 6 + 15, tall = tile * rows + 3 * (rows - 1); return { side, tall, left: Math.floor((w - side) / 2), top: 44 + Math.max(0, Math.floor(h - 70 - tall - (h - 70 - tall > 12 ? 2 : (h - 70 - tall) / 2))) }; };
+  // 棋盘上面至少给远景留二十来个像素，格子已经小到 34 的矮屏就不留了
+  const rect = (w, h, rows = 6) => { const fit = q => Math.floor(Math.min((w - 93) / 6, (h - 68 - q - 3 * rows) / rows)), tile = Math.max(6, fit(20), Math.min(fit(0), 34)), side = tile * 6 + 15, tall = tile * rows + 3 * (rows - 1); return { side, tall, left: Math.floor((w - side) / 2), top: 44 + Math.max(0, Math.floor(h - 70 - tall - (h - 70 - tall > 12 ? 2 : (h - 70 - tall) / 2))) }; };
   // 每次重铺招式以后收拾一下：地形说明和领域投多少咒力挪到招式后面，底下还有就淡出去
   const edge = d => d.classList.toggle('more', d.scrollHeight - d.scrollTop - d.clientHeight > 10);
   let was = '', rows = 0;
@@ -31721,7 +31733,10 @@ function nightStreet(){
   road.dataset.size=key;road.width=Math.round(w*d);road.height=Math.round(h*d);
   const g=road.getContext('2d'),sx=(side+3)/6,sy=sx;
   g.scale(d,d);
-  if(draw){draw(g,w,h,left-1.5,top+21.5,side+3,handy?44:foot===60?78:62,scene,tall+3);return}
+  if(draw){
+   const lead=handy?44:foot===60?78:62,T=top+21.5,k=(side+3)/600;draw(g,w,h,left-1.5,T,side+3,lead,scene,tall+3);
+   if(!map)Parts.up(g,w,T-178*k*Parts.far(T,k,lead),{b1:'#12162c',b4:'#12162c'}[scene]);
+   return}
   if(PLACES[spot]){paintScene(g,w,h,left-1.5,top+21.5,side+3,tall+3,spot,mood);return}
   g.fillStyle='#101b25';g.fillRect(0,0,w,h);
   g.save();g.translate(left-1.5,top+21.5);g.scale(sx,sy);

@@ -98,13 +98,13 @@ const MapArt = (() => {
   }
   // 照棋盘的位置铺：上面的景、六格地面、底下那一条分三段。屏幕比图宽的地方，把图翻过来接着铺，越往外越暗
   function draw(im, g, w, h, left, top, side, tall, lead, grid = 1) {
-    const u = side / 540, k = im.naturalWidth / 600, X = left - 30 * u, W = 600 * u, room = top - lead, head = room > 162 * u ? Math.min(room, 230 * u) : 162 * u, foot = Math.max(78 * u, Math.min(h - top - tall, 120 * u)), rows = Math.round(tall / side * 6);
+    const u = side / 540, k = im.naturalWidth / 600, X = left - 30 * u, W = 600 * u, head = Math.min(Math.max(162 * u, top), 178 * u), foot = Math.max(78 * u, Math.min(h - top - tall, 120 * u)), rows = Math.round(tall / side * 6);
     const lay = (x, back) => { g.save(); if (back) { g.translate(2 * x + W, 0); g.scale(-1, 1); } for (const [a, b, y, t] of [[0, 162, top - head, head], [162, 540, top, tall], [702, 78, top + tall, foot]]) g.drawImage(im, 0, a * k, 600 * k, b * k, x, y, W, t + .7); g.restore(); };
     const shade = (x0, y0, x1, y1, x, y, a, b, ...C) => { const q = g.createLinearGradient(x0, y0, x1, y1); C.forEach(([p, c]) => q.addColorStop(p, c)); g.fillStyle = q; g.fillRect(x, y, a, b); };
     g.fillStyle = '#05070c'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high';
     for (let i = 1; X - (i - 1) * W > 0; i++) lay(X - i * W, i % 2); for (let i = 1; X + i * W < w; i++) lay(X + i * W, i % 2); lay(X, 0);
     if (X > 0) { shade(0, 0, X + 24 * u, 0, 0, 0, X + 24 * u, h, [0, '#05070cf0'], [.55, '#05070c99'], [1, '#05070c00']); shade(w, 0, X + W - 24 * u, 0, X + W - 24 * u, 0, w - X - W + 24 * u, h, [0, '#05070cf0'], [.55, '#05070c99'], [1, '#05070c00']); }
-    const y0 = top - head; if (y0 > 0) shade(0, 0, 0, y0 + 30 * u, 0, 0, w, y0 + 30 * u, [0, '#05070c'], [Math.min(.95, y0 / (y0 + 30 * u)), '#05070cd0'], [1, '#05070c00']); const y1 = top + tall + foot; if (y1 < h) { g.fillStyle = '#05070c'; g.fillRect(0, y1, w, h - y1); } shade(0, top + tall, 0, Math.min(h, y1), 0, top + tall, w, Math.min(h, y1) - top - tall, [0, '#05070c00'], [1, '#05070cd8']);
+    const y0 = top - head; Parts.up(g, w, y0); const y1 = top + tall + foot; if (y1 < h) { g.fillStyle = '#05070c'; g.fillRect(0, y1, w, h - y1); } shade(0, top + tall, 0, Math.min(h, y1), 0, top + tall, w, Math.min(h, y1) - top - tall, [0, '#05070c00'], [1, '#05070cd8']);
     if (!grid) return; const s = side / 6, t = tall / rows, lines = (c, n) => { g.beginPath(); for (let i = 0; i < 7; i++) { g.moveTo(left + i * s, top); g.lineTo(left + i * s, top + tall); } for (let j = 0; j <= rows; j++) { g.moveTo(left, top + j * t); g.lineTo(left + side, top + j * t); } g.strokeStyle = c; g.lineWidth = n; g.stroke(); };
     lines('#05070c40', 2.6); lines('#fff4d63d', 1); g.beginPath(); for (let i = 0; i < 7; i++) for (let j = 0; j <= rows; j++) { const x = left + i * s, y = top + j * t; g.moveTo(x - 3.2, y); g.lineTo(x + 3.2, y); g.moveTo(x, y - 3.2); g.lineTo(x, y + 3.2); } g.strokeStyle = '#fff8e2c8'; g.lineWidth = 1.1; g.stroke();
   }

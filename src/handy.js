@@ -5,17 +5,20 @@ globalThis.Handy = (() => {
   // 只跑规则的地方没有页面，屏幕和根节点等真用到了再拿
   let small, root; const $ = id => document.getElementById(id), look = () => { root ||= document.documentElement; return (small ||= matchMedia('(max-width:919px)')).matches; };
   const css = `
-:root.handy{--side:max(222px,min(100vw - 80px,var(--vh)*100 - 72px - 303px - var(--extra,0px)));--bh:var(--side);--stw:100vw;--vista:clamp(0px,var(--vh)*100 - 72px - 303px - 14px - var(--extra,0px) - var(--side),96px)}
-:root.handy.tall{--side:max(204px,min(100vw - 80px,(var(--vh)*100 - 72px - 246px - var(--extra,0px))*.75));--bh:calc(var(--side)*4/3);--vista:clamp(0px,var(--vh)*100 - 72px - 246px - 14px - var(--extra,0px) - var(--bh),96px)}
+:root.handy{--side:max(222px,min(100vw - 80px,var(--vh)*100 - 72px - 303px - 20px - var(--extra,0px)));--bh:var(--side);--stw:100vw;--spare:calc(var(--vh)*100 - 72px - 303px - var(--extra,0px) - var(--bh));--vista:max(0px,min(var(--spare),20px),min(var(--spare) - 14px,96px))}
+:root.handy.tall{--side:max(204px,min(100vw - 80px,(var(--vh)*100 - 72px - 246px - 20px - var(--extra,0px))*.75));--bh:calc(var(--side)*4/3);--spare:calc(var(--vh)*100 - 72px - 246px - var(--extra,0px) - var(--bh))}
 .handy #stage.fight{height:calc(72px + var(--vista) + var(--bh))!important;min-height:0!important;position:relative!important;top:auto;z-index:1}
 .handy #stage.fight #hud>div{height:44px;width:calc(50% - 14px);padding:2px 17px 0 8px;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%)}
 .handy #stage.fight #hud>#g-foe{padding:2px 8px 0 17px;clip-path:polygon(0 0,100% 0,100% 100%,11px 100%)}
+/* 血条和信息栏都不垫黑板，景从后面透出来。顶上压暗一层，领域再亮字也看得清 */
+.handy #stage.fight #hud::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:68px;background:linear-gradient(#04060bd0,#04060b94 60%,#04060b00)}
+.handy #stage.fight #hud>div{background:linear-gradient(#0a0b0f8c,#0a0b0f2e)}.handy #stage.fight #hud :is(p,.ce u){text-shadow:0 0 2px #000,0 1px 3px #000,0 0 6px #000c}.handy #stage.fight #hud :is(.hp,.ce span){box-shadow:0 0 0 1px #0009}
 .handy #hud p{font-size:13px;line-height:16px}.handy #hud p span{font-size:13px}
 .handy .fight .hp{height:8px;margin-top:1px}.handy .fight .ce{height:13px;gap:5px}.handy .fight .ce u{font-size:11px;line-height:13px}
 .handy #g-n{font-size:16px;line-height:18px;padding-top:4px}.handy #g-n::after{font-size:11px;line-height:12px}
 .handy #stage .square .unit-tag{padding:0 1px 2px;font-size:clamp(9.5px,2.9cqw,12px);letter-spacing:-.3px}.handy #cast{inset:46px 0 8px}.handy .fight #when{display:none!important}.handy #menu{z-index:9}
 .handy #stage.bout #wheel{top:calc(50px + var(--vista));--d:calc(var(--side) + 12px)}
-.handy #stage.fight .mapline{top:calc(44px - var(--board-top))!important;bottom:auto!important;left:calc(3px - var(--board-left))!important;width:calc(var(--stw) - 6px)!important;height:21px;min-height:0!important;padding:0 5px!important;gap:7px!important;background:#0b0c10e0!important;border:0!important;font-size:11.5px!important}
+.handy #stage.fight .mapline{top:calc(44px - var(--board-top))!important;bottom:auto!important;left:calc(3px - var(--board-left))!important;width:calc(var(--stw) - 6px)!important;height:21px;min-height:0!important;padding:0 5px!important;gap:7px!important;background:linear-gradient(90deg,#0b0c10b3,#0b0c1000 42%,#0b0c1000 58%,#0b0c10b3)!important;border:0!important;font-size:11.5px!important;text-shadow:0 0 2px #000,0 1px 3px #000,0 0 6px #000c}.handy #stage.fight .mapline.goal{background:#0b0c10a6!important}
 .handy #stage .mapline.goal .map-hint{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px!important}.handy #stage .mapline.goal .coin{width:20px;height:20px;margin:0}.handy.roomy #stage .mapline.goal .coin{position:absolute;top:187px;right:0;width:34px;height:34px}.handy #stage .mapline [data-fold]{display:none}.handy #stage .mapline :is(.map-unit,.map-hint,strong){max-width:none!important;font-size:11.5px!important}
 .handy #stage .square.walk>:is(small,.step-glyph){display:none}
 .handy #stage .mapline strong{min-width:0}.handy #stage .mapline [data-cancelspawn]{min-height:21px;padding:0 10px;color:#ffd9a0;border-left:1px solid #a38d72}
@@ -101,7 +104,8 @@ globalThis.Handy = (() => {
     const duel = on && (c.contains('pick') || c.contains('play') || c.contains('bout')); if (duel && !root.classList.contains('duel')) scrollTo(0, 0);
     root.classList.toggle('handy', on); root.classList.toggle('duel', duel); root.classList.toggle('tall', on && high > 6); if (!duel) $('tell').classList.remove('open');
   }
-  const rect = (w, h, rows = 6) => { const tile = Math.max(6, Math.floor(Math.min((w - 93) / 6, (h - 68 - 3 * rows) / rows))), side = tile * 6 + 15, tall = tile * rows + 3 * (rows - 1); return { side, tall, left: Math.floor((w - side) / 2), top: 44 + Math.max(0, Math.floor(h - 70 - tall - (h - 70 - tall > 12 ? 2 : (h - 70 - tall) / 2))) }; };
+  // 棋盘上面至少给远景留二十来个像素，格子已经小到 34 的矮屏就不留了
+  const rect = (w, h, rows = 6) => { const fit = q => Math.floor(Math.min((w - 93) / 6, (h - 68 - q - 3 * rows) / rows)), tile = Math.max(6, fit(20), Math.min(fit(0), 34)), side = tile * 6 + 15, tall = tile * rows + 3 * (rows - 1); return { side, tall, left: Math.floor((w - side) / 2), top: 44 + Math.max(0, Math.floor(h - 70 - tall - (h - 70 - tall > 12 ? 2 : (h - 70 - tall) / 2))) }; };
   // 每次重铺招式以后收拾一下：地形说明和领域投多少咒力挪到招式后面，底下还有就淡出去
   const edge = d => d.classList.toggle('more', d.scrollHeight - d.scrollTop - d.clientHeight > 10);
   let was = '', rows = 0;

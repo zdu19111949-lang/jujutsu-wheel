@@ -11,7 +11,9 @@ Parts.scene('n1 n2 n3 n5 n11 n12',(g,w,h,left,top,size,lead,id)=>{
  function glow(x,y,a,c){const q=g.createRadialGradient(x,y,0,x,y,a);q.addColorStop(0,c);q.addColorStop(1,c.slice(0,7)+'00');B(x-a,y-a,a*2,a*2,q)}
  function at(x,y,angle,fn,s=1){g.save();g.translate(x,y);g.rotate(angle);g.scale(s,s);fn();g.restore()}
  function sides(fn){fn();g.save();g.translate(600,0);g.scale(-1,1);fn();g.restore()}
- const k=size/600,m=left/k+5,H=(top-lead-33)/k,W=600+2*m;
+ const k=size/600,m0=left/k+5,H=top/k,far=Parts.far(top,k,lead);let m=m0,W=600+2*m;
+ // 棋盘上面的远景整块按比例缩，不能只压高度，不然月亮和屋顶都是扁的。缩小以后照着更宽的屏幕画，两边才铺得满
+ const back=()=>{g.save();g.translate(300,0);g.scale(far,far);g.translate(-300,0);m=(300+m0)/far-300;W=600+2*m},front=()=>{g.restore();m=m0;W=600+2*m};
  const ward=id==='n1',tower=id==='n2',estate=id==='n3',market=id==='n5',road=id==='n11',altar=id==='n12';
  B(0,0,w,h,'#10151c');g.save();g.translate(left,top);g.scale(k,k);g.lineJoin='round';
  function grain(x,y,a,b,n,cols,len=4){for(let j=0;j<n;j++)E(x+r()*a,y+r()*b,.5+r()*len,.25+r()*1.15,pick(cols),-.25+r()*.5)}
@@ -144,7 +146,7 @@ Parts.scene('n1 n2 n3 n5 n11 n12',(g,w,h,left,top,size,lead,id)=>{
  }
  B(-m,0,W,130,V(0,130,'#0e0c1aab','#10162a00'));
  // 北侧立面按实际留白调整高度。
- g.save();g.scale(1,Math.max(.55,H/180));
+ back();
  B(-m,-185,W,185,'#191725');
  if(road){
    B(-m,-185,W,185,V(-180,180,'#101730','#39728b','#9ac6b6','#334f56'));
@@ -267,7 +269,7 @@ Parts.scene('n1 n2 n3 n5 n11 n12',(g,w,h,left,top,size,lead,id)=>{
    for(const x of [68,531]){lamp(x,-108,1.05);for(let i=-2;i<=2;i++)flame(x+i*13,-34,1+r())}
    glow(299,-133,168,'#ffcb472f')
  }
- g.restore();
+ front();
  function basket(x,y,s,z){
   at(x,y,0,()=>{
    E(1,17,26,11,'#170e1c83');B(-21,0,42,18,G(-21,0,21,0,'#6c331b','#df9648','#68341c'));
