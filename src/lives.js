@@ -217,8 +217,8 @@ const lostNow = (c, id) => { const st = c.st, at = st.path[st.i]; return LIVES.s
 const goneOld = (c, id) => !!NODES[c.st.path[c.st.i]]?.old && LIVES.some(F => F.who === id && !F.stay && c.st.life?.[F.id] === 'no' && NODES[F.at]?.old);
 // 已经死了的人，平时的小事里也不会再出现
 const BURIED = 'riko kuroi toji haibara getoD junpei nagi mecha nanami nobara naobito jogo hanami dagon mahito haruta yaga mai tsumiki yuki naoya girls2 riko2 geto_h geto_h2 riko_h geto_u mai2 gojo24 kashimo24 choso24'.split(' '), buried = (c, id) => BURIED.some(k => c.st.life?.[k] === 'no' && LIFE[k].who === id) || longGone(c, id);
-// 原著里到了这时候已经不在的人，你没有改掉他的命，就算你没有听说，他也不在了
-const longGone = (c, id) => { const at = orderOf(c.st.path[c.st.i]); return at >= 0 && LIVES.some(F => F.who === id && !F.plan && BURIED.includes(F.id) && orderOf(F.at) >= 0 && orderOf(F.at) < at && !lifeOk(c, F.id) && (!F.if || F.if(c))); };
+// 原著里到了这时候已经不在的人，你没有改掉他的命，就算你没有听说，他也不在了。那件大事根本没有发生的，不算
+const longGone = (c, id) => { const at = orderOf(c.st.path[c.st.i]); return at >= 0 && LIVES.some(F => F.who === id && !F.plan && BURIED.includes(F.id) && orderOf(F.at) >= 0 && orderOf(F.at) < at && !lifeOk(c, F.id) && (!F.if || F.if(c)) && !(F.at === 'culling' && c.st.calm) && !(F.at === 'parade' && c.st.path.includes('eve17'))); };
 // 人物关系里标出来：剧情里已经死了的人。昏迷、受伤、断了手的都还在
 const passed = (c, id) => BURIED.some(k => c.st.life?.[k] === 'no' && LIFE[k].who === id && !STILL_HERE.has(k));
 // 没管成的这些事，人都还在，结局里不能说成没能救下来。虎杖悠仁那回自己又活了过来，真希跟真依一起出了禅院家也就不用再提推荐信

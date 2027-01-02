@@ -2,7 +2,7 @@
 // st.seen.ken_eye 羂索盯上你了，st.talk 外面传了几回，st.ten 禅院家：1 听说了还没有来，2 来过了
 
 /* ---------- 羂索的名单 ---------- */
-const bornTo = c => c.clan && c.clan.id !== 'none' && !['curse', 'corpse'].includes(c.kind.id) ? c.clan.n : '';
+const bornTo = c => c.clan && !['none', 'minor'].includes(c.clan.id) && !['curse', 'corpse'].includes(c.kind.id) ? c.clan.n : '';
 function markYou(c, t) { const s = c.st.seen; if (s.ken_eye || noBrain(c) || blessed(c, 'b_card')) return; s.ken_eye = 1; note(c, t, 'web'); }
 // 开局头一个节点，世家的孩子名字已经在他的纸上了
 function clanEye(c, id) {
