@@ -4336,7 +4336,7 @@ const LIVES = [
     d: '禅院真希早就有二级的实力，禅院家每次都把她的晋级申请压下来，她到现在还是四级。',
     ok: '总监部批下了真希的晋级申请。她拿着二级的证件看了一会儿，约你晚上去食堂，说她请客。', no: '申请又被原样退了回来。真希把信扔进垃圾桶，回训练场接着练刀。' },
 
-  { id: 'getoD', away: c => c.st.seen.ev_h2, n: '夏油杰', who: 'geto', at: 'parade', s: 'ABC', lv: 13.5, t: 12, talk: 1, say: ['你挡在巷口，求五条悟再给他一次机会。', '五条悟听你说完，摇了摇头。'], if: c => !lifeOk(c, 'geto'), not: ['h4', 'h6'], was: '圣诞夜死在五条悟手里', go: '赶去巷子里见夏油杰', flag: '让夏油杰活过了圣诞夜', now: '藏在高专地下', back: 'train', tag: 'getobody', later: '夏油杰在高专地下住了几年，后来换了个名字出来，帮五条悟带学生。',
+  { id: 'getoD', away: c => c.st.seen.ev_h2, n: '夏油杰', who: 'geto', at: 'parade', s: 'ABC', lv: 13.5, t: 12, talk: 1, say: ['你挡在巷口，求五条悟再给他一次机会。', '五条悟听你说完，摇了摇头。'], if: c => !lifeOk(c, 'geto'), not: ['h4', 'h6'], was: '在圣诞夜死在五条悟手里', go: '赶去巷子里见夏油杰', flag: '让夏油杰活过了圣诞夜', now: '藏在高专地下', back: 'train', tag: 'getobody', later: '夏油杰在高专地下住了几年，后来换了个名字出来，帮五条悟带学生。',
     d: '夏油杰少了一条手臂，靠着巷子的墙坐在地上。五条悟从巷口走了进来，他们已经十年没有好好说过话。',
     ok: '五条悟没有动手。他给总监部的报告上写着尸骨无存，夏油杰被他藏进了高专地下的房间。', no: '五条悟对夏油杰说了最后一句话，然后送走了他。' },
   { id: 'body', brain: 1, n: '夏油杰的遗体', at: 'parade', s: 'AC', lv: 6, t: 8, kin: ['gojo', 'shoko'], talk: 1, say: ['你找到家入硝子，把那个缝合线的人告诉了她。', '你说有人会来抢遗体，五条悟说停尸间外面有结界，让你放心。'], if: c => !lifeOk(c, 'geto') && !lifeOk(c, 'getoD'), not: ['h4', 'h6'], was: '被羂索拿去换脑', go: '守着夏油杰的遗体', flag: '看着夏油杰下葬，没让任何人碰他的遗体', now: '葬在了老家的山坡上', later: '夏油杰葬在了老家的山坡上，五条悟每年都去看他。',
@@ -4426,7 +4426,7 @@ const LIVES = [
   { id: 'mai', n: '禅院真依', who: 'mai', at: 'culling', or: 'november', s: 'AC', lv: 11, t: 10, by: { naobito: 1.4 }, saw: ['c6', 'c4'], was: '把命留给真希', go: '闯进禅院家的咒灵坑', flag: '把真希和真依一起带出了禅院家', now: '在医院养伤', back: 'train', later: '真依在京都开了一间射击馆，真希每个月都去，枪法一直没有长进。',
     d: '禅院扇砍伤了自己的两个女儿，把她们扔进了关咒灵的坑。真依抱着昏过去的真希，打算把自己的命也给她。',
     ok: '真希和真依都被救了出来。真依住了三个星期的院，真希把病房当成了训练场。', no: '真依给真希留下一把刀，死在了坑里。真希提着那把刀走出来，一夜之间灭掉了禅院家。' },
-  { id: 'tsumiki', n: '伏黑津美纪', who: 'tsumiki', at: 'culling', s: 'AC', lv: 13, t: 12, by: { hana: .8 }, saw: ['c14'], was: '身体被万占着，死在宿傩手里', go: '去找伏黑津美纪', flag: '把津美纪的身体抢了回来', now: '回到了自己的身体里', back: 'train', later: '伏黑津美纪回去把高中念完了，每天早上给惠做便当。',
+  { id: 'tsumiki', n: '伏黑津美纪', who: 'tsumiki', at: 'culling', s: 'AC', lv: 13, t: 12, by: { hana: .8 }, saw: ['c14'], was: '被万占着身体，死在宿傩手里', go: '去找伏黑津美纪', flag: '把津美纪的身体抢了回来', now: '回到了自己的身体里', back: 'train', later: '伏黑津美纪回去把高中念完了，每天早上给惠做便当。',
     d: '伏黑津美纪醒了过来，看上去和从前一样。她进了结界以后才露出真面目，占着她身体的是千年前的术师万。',
     ok: '天使的光照了一整夜，把万从津美纪的身体里赶了出去。津美纪醒过来，先问惠在哪里。', no: '宿傩杀死了万，津美纪也没有活下来。伏黑惠从那以后不再抵抗宿傩。',
     echo: { shinjuku: '伏黑惠知道姐姐还活着，一直在宿傩身体里跟他抢手脚。宿傩出手比平时慢了一些。' } },
@@ -4499,7 +4499,7 @@ const LIVES = [
   { id: 'panda86', n: '胖达', stay: 1, tie: 'debt', who: 'panda86', at: 'modulo1', s: 'AC', lv: 8, t: 7, talk: 1, say: ['你在总监部磨了三天，把话都说尽了。', '你在总监部磨了三天，他们翻来覆去就是那一句不行。'], soft: 1, was: '独自守着忌库', go: '替胖达去总监部说情', flag: '把胖达从忌库里带了出来', now: '搬到了外面住', later: '胖达搬到了虎杖悠仁隔壁，两个人每天早上一起去公园散步。',
     d: '胖达在忌库里待了几十年，毛都褪了色。总监部不许它出门，怕船上的人看见。',
     ok: '总监部收回了禁令，胖达走出忌库，在太阳底下睡了一下午。', no: '总监部没有同意。胖达隔着门说没关系，让你下回带几本漫画来。' },
-  { id: 'yuka', n: '乙骨忧花', stay: 1, who: 'yuka', at: 'modulo2', s: 'AC', lv: 11, t: 10, talk: 1, say: ['你跟她说，哥哥总有一天会知道。', '你劝了她很久，她笑着岔开了话。'], soft: 1, kin: ['maru', 'tsurugi'], was: '撑不过半年', go: '替乙骨忧花找大夫', flag: '治好了乙骨忧花的病', now: '手术很顺利', later: '乙骨忧花当上了医生，在船上的诊所上班。',
+  { id: 'yuka', n: '乙骨忧花', stay: 1, who: 'yuka', at: 'modulo2', s: 'AC', lv: 11, t: 10, talk: 1, say: ['你跟她说，哥哥总有一天会知道。', '你劝了她很久，她笑着岔开了话。'], soft: 1, kin: ['maru', 'tsurugi'], was: '在半年以内病死', go: '替乙骨忧花找大夫', flag: '治好了乙骨忧花的病', now: '手术很顺利', later: '乙骨忧花当上了医生，在船上的诊所上班。',
     d: '乙骨忧花脑子里长了瘤，反转术式治不了，医生说最多还有半年。她没有告诉哥哥。',
     ok: '玛鲁请来了船上的医生，手术做了七个小时，瘤拿掉了。', no: '忧花不肯去医院，第二天照常去了训练场。' },
   { id: 'yuji86', n: '虎杖悠仁', who: 'yuji86', at: 'modulo3', s: 'ABC', lv: 12, t: 12, talk: 1, say: ['你跟他说，外面还有人等着吃他做的肉丸。', '你陪他坐了一下午，他听完还是摇了摇头。'], soft: 1, was: '把自己做成咒物，睡进忌库', go: '劝虎杖悠仁留下来', flag: '让虎杖悠仁留在了外面', now: '开了一家火锅店', later: '虎杖悠仁的火锅店每星期三休息，他会去给老朋友们扫墓。',
@@ -4549,7 +4549,7 @@ const sayOf = (c, x) => typeof x === 'function' ? x(c) : x, sceneOf = (c, F) => 
 const leadOf = (c, F) => sum(Object.keys(F.by || {}).filter(x => lifeOk(c, x)).map(x => F.by[x])) + (F.who && good(c, F.who) || (F.kin || []).some(x => good(c, x)) ? .7 : 0) + (F.at === 'shibuya' && F.s !== 'B' && lifeOk(c, 'mecha') ? .6 : 0) + (c.known?.includes(F.id) ? 1 : 0) + (c.st.seen.won_xa3 && /^geto_[hu]$/.test(F.id) ? 1.2 : 0) + .7 * nightPush(c, F.id);
 const chance = (c, F, L, top) => clamp(1 / (1 + Math.exp(-(L + leadOf(c, F) - F.lv) / 1.3)), .03, top);
 // 要去拦的就是这些人，不能托他们自己去
-const VS = { toji0: 'naobito', riko: 'toji gojo', kuroi: 'toji gojo', okazaki: 'gojo', north: 'gojo', hakari: 'gojo', toji: 'gojo', getoD: 'gojo', body: 'kenjaku geto', yujiF: 'sukuna gojo', nagi: 'kenjaku mahito junpei', junpei: 'mahito', guards: 'mahito gojo', mecha: 'mahito kenjaku', bros: 'yuji megumi nobara', nanami: 'mahito', nobara: 'mahito', gojo: 'kenjaku mahito jogo hanami', naobito: 'jogo', toge: 'sukuna', todo: 'mahito', girls2: 'sukuna', jogo: 'sukuna', hanami: 'gojo', dagon: 'toji', mahito: 'kenjaku yuji', yaga: 'gakuganji', mai: 'naoya naobito', tsumiki: 'yorozu sukuna megumi', hana: 'sukuna megumi', yuki: 'kenjaku choso tengen', naoya: 'maki', gojo24: 'sukuna', kashimo24: 'sukuna', choso24: 'sukuna yuji', kenjaku24: 'yuta', yorozu: 'sukuna uraume', mother: 'kenjaku', youth: 'kashimo kenjaku', hoshi: 'tengen', nine: 'kenjaku', girls: 'geto', haibara: 'nanami', mole: 'kenjaku mahito', miwa: 'kenjaku' };
+const VS = { toji0: 'naobito', riko: 'toji gojo', kuroi: 'toji gojo', okazaki: 'gojo', north: 'gojo', hakari: 'gojo yuta maki', toji: 'gojo', getoD: 'gojo yuta maki', body: 'kenjaku geto', yujiF: 'sukuna gojo', nagi: 'kenjaku mahito junpei', junpei: 'mahito', guards: 'mahito gojo', mecha: 'mahito kenjaku gojo', bros: 'yuji megumi nobara', nanami: 'mahito', nobara: 'mahito', gojo: 'kenjaku mahito jogo hanami', naobito: 'jogo', toge: 'sukuna', todo: 'mahito', girls2: 'sukuna', jogo: 'sukuna', hanami: 'gojo', dagon: 'toji', mahito: 'kenjaku yuji', yaga: 'gakuganji', mai: 'naoya naobito', tsumiki: 'yorozu sukuna megumi', hana: 'sukuna megumi', yuki: 'kenjaku choso tengen', naoya: 'maki', gojo24: 'sukuna', kashimo24: 'sukuna', choso24: 'sukuna yuji', kenjaku24: 'yuta', yorozu: 'sukuna uraume', mother: 'kenjaku', youth: 'kashimo kenjaku', hoshi: 'tengen', nine: 'kenjaku', girls: 'geto', haibara: 'nanami', mole: 'kenjaku mahito', miwa: 'kenjaku' };
 // 特级咒灵和宿傩那边的，只肯帮自己人，不会去救人
 const OWN_KIND = new Set(['jogo', 'hanami', 'dagon', 'mahito', 'uraume', 'sukuna', 'haruta', 'juzo']);
 // 去帮忙的熟人：不能是自己也正在出事的那几个
@@ -4955,7 +4955,7 @@ const PLANS = [
     d: '末班车开进隧道以后就没有再出来，车上有六十多个人。真人坐在铁轨上，正一个一个地把他们叫下车。',
     ok: '六十多个人顺着铁轨跑了出来，最后一个是司机。真人换了一条线路，再也没有抓到过这么多人。', no: '末班车第二天停在了车库里，车厢里全是血，一个人都没有。' },
   { id: 'fisher', plan: { at: ['event', 'bridge'], p: .55, why: c => `陀艮还没有长成。漏瑚要${noBrain(c) ? '' : '在10月31日以前'}让它吃饱，给它挑了一个海边的渔村。` },
-    n: '渔村的人', s: 'AC', lv: 9.5, t: 7, was: '全被陀艮吃掉', go: '去渔村把人撤上山', flag: '把渔村的人从陀艮嘴边撤了出来', now: '都搬到了山上', later: '渔村的人每年十月都往高专寄一箱鱼干。', echo: { shibuya: '陀艮没有吃饱，到了涩谷还没有完全长成。' },
+    n: '渔村的人', s: 'AC', lv: 9.5, t: 7, was: '被陀艮全部吃掉', go: '去渔村把人撤上山', flag: '把渔村的人从陀艮嘴边撤了出来', now: '都搬到了山上', later: '渔村的人每年十月都往高专寄一箱鱼干。', echo: { shibuya: '陀艮没有吃饱，到了涩谷还没有完全长成。' },
     d: '渔村里一个星期少了十一个人，海水每天夜里都会漫上码头。陀艮趴在海底下，等着今晚的大潮。',
     ok: '全村四十多个人连夜搬上了山。天亮的时候码头已经沉进海里，陀艮没有吃饱，掉头游走了。', no: '大潮退下去以后，渔村里一个人都没有了。' },
   { id: 'north', plan: { at: ['bridge'], p: .5, if: c => !flagged(c, 'host'), why: '宿傩的手指越找越多，总监部不想再等了。他们趁五条悟出国，要悄悄处死虎杖悠仁。' },
@@ -5233,7 +5233,7 @@ const MORE_LIVES = [
     d: '有人出一千万买一级术师堀田的命，接单的是禅院甚尔。堀田的车停在高架桥底下，挡风玻璃已经碎了，甚尔正从车顶上往下走。',
     ok: '禅院甚尔看见又来了一个人，算了算觉得不划算，跳下高架桥走了。堀田捂着肩膀，把他怎么跟踪、怎么等人松懈、怎么下手，从头到尾都讲给了你听。', no: '你赶到的时候，高架桥底下只剩下一辆空车。这是半年里死掉的第五个一级术师。',
     echo: { plasma: '堀田打来电话，说接下三千万那一单的就是当年的禅院甚尔。他从来不从正面动手，一定会等到所有人都以为没事了才来。' } },
-  { id: 'kanamori', n: '盘星教的金森', at: 'y08', s: 'AC', lv: 8, t: 7, if: leftG, was: '钱花光以后被夏油杰杀掉', go: '去盘星教把金森拦下来', flag: '救下了盘星教的金森', now: '把账本交给了你', later: '金森还清了债，在老家开了一间澡堂。',
+  { id: 'kanamori', n: '盘星教的金森', at: 'y08', s: 'AC', lv: 8, t: 7, if: leftG, was: '在钱花光以后被夏油杰杀掉', go: '去盘星教把金森拦下来', flag: '救下了盘星教的金森', now: '把账本交给了你', later: '金森还清了债，在老家开了一间澡堂。',
     d: '金森给盘星教捐了一年的钱，现在已经捐不出来了。夏油杰说他还有最后一点用处，让人请他到楼上去，电梯门正要关上。',
     ok: '你把金森从电梯里拉了出来，连夜送他离开了东京。他把这一年夏油杰在哪些地方收过咒灵都写了下来，交到了你手里。', no: '电梯一直升到了顶楼。第二天盘星教的登记簿上，金森的名字被划掉了。',
     echo: { parade: '金森写下来的那几个地方，高专提前清掉了一半。今晚落下来的咒灵比夏油杰打算的要少。' } },

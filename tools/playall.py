@@ -26,6 +26,7 @@ with sync_playwright() as p:
             if pics and x['ph'] in ('pick', 'card'): q.wait_for_timeout(200); q.screenshot(path=os.path.join(pics, f'{shot:03d}.png')); shot += 1
         if x['end'] and x['ph'] != 'pick': print('\n结局', x['end']); break
         if not x['on'] and ('天赋' in x['t'] or '还能选' in x['say'] + x['word'] or '选好了' in x['word'] + x['go'] or x['go'] in ('随机三个', '剩下的随机', '开始抽')): q.evaluate(TAP)
+        elif x['key'] == 'era' and x['ph'] == 'pick': q.evaluate("k=>{const B=[...document.querySelectorAll('#pick [data-era]')];if(B.some(b=>b.getAttribute('aria-pressed')==='true'))document.getElementById('go').click();else B[k%B.length].click()}", random.randrange(99))
         elif x['key'] == 'order' and x['ph'] == 'pick': q.evaluate(HIT, '就排在这里')
         elif x['key'] == 'act' and x['ph'] == 'pick': q.evaluate(HIT, '自动打完|替我打完|打到底')
         elif x['ph'] == 'pick' and x['L']: q.evaluate(PICK, random.randrange(99))
