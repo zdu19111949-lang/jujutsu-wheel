@@ -293,7 +293,7 @@ const WHO_THEN = {
 };
 const metLine = (c, id) => WHO_THEN[c.st.path[c.st.i]]?.[id] || WHO[id].m;
 function nameNow(c) {
-  const at = c.st?.path?.[c.st.i], y = WHEN[at] || (3000); if (!at || !y) return;
+  const at = c.st?.path?.[c.st.i], y = WHEN[at] || 3000; if (!at) return;
   WHO.toji.n = y < 2002 ? '禅院甚尔' : '伏黑甚尔';
 }
 

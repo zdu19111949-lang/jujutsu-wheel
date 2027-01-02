@@ -54,7 +54,7 @@ function chapStep(c) {
 const chapNow = c => { const st = c.st, h = st?.ch?.[st.ch.length - 1]; return h && h.id === st.path[st.i] ? h : { n: here(c)?.n || '' }; };
 
 // 结局的标题也跟着走：救过谁、改了什么，后来就多出一种过法。if 说的是要做到哪件事
-const notLost = (c, ...L) => !L.some(k => c.st.life?.[k] === 'no'), TWO = c => lifeOk(c, 'geto') && notLost(c, 'geto_h', 'geto_h2', 'geto_u', 'geto18', 'gojo24') && !c.st.seen.won_x12;
+const notLost = (c, ...L) => !L.some(k => c.st.life?.[k] === 'no'), TWO = c => lifeOk(c, 'geto') && notLost(c, 'geto_h', 'geto_h2', 'geto_u', 'gojo24') && !c.st.seen.won_x12;
 const MORE_ENDS = {
   A: [
     { id: 'two', n: '两个最强', w: 46, t: 12, if: TWO, d: '五条悟和夏油杰一起带新来的一年级，一个负责把教室打坏，一个负责写检讨，新生入学头一个星期都分不清到底谁更强。每年圣诞夜他们都叫上你，三个人去吃同一家拉面。' },

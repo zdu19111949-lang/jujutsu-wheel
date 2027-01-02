@@ -235,4 +235,4 @@ function gaugeStep(c) {
   } };
 }
 const gauged = (c, L) => { const g = c.st?.seen?.gauge; return L.map(q => q.id === 'x14' ? g === 'near' || g === 'drag' ? { ...q, out: 1, say: '五条悟说你还跟不上，这里没有你的位置。' } : { ...q, say: `排在这里要先过五条悟的实力鉴定，你有${Math.round(gaugeP(c) * 100)}%能过。` } : q.id === 'x1a' && g === 'near' ? { ...q, left: 22, say: '五条悟替你多打掉了他一截血。', e: { ...q.e, cut: .22 } } : q); };
-const queueOf = c => gauged(c, c.st?.calm ? LINEUP.map(q => CALM[q.id] ? { ...q, ...CALM[q.id], e: { ...q.e, ...CALM[q.id].e } } : q) : LINEUP), lineNames = c => (((L, z) => z?.first ? [z.first, ...L.slice(1)] : L)(c.st?.calm ? LINE_CALM : LINE, undefined)).map(n => n);
+const queueOf = c => gauged(c, c.st?.calm ? LINEUP.map(q => CALM[q.id] ? { ...q, ...CALM[q.id], e: { ...q.e, ...CALM[q.id].e } } : q) : LINEUP), lineNames = c => c.st?.calm ? LINE_CALM : LINE;

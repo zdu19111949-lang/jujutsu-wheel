@@ -12,17 +12,17 @@ function didFight(c, f, w) {
 }
 // 又拿到了哪几个。end 是打完了，全数一遍；平时只数自己动手的和自己在场的，别处发生的等打完再说，免得提前漏了底
 const featFits = (f, hard) => f.lv === undefined || f.lv === (hard ? 1 : 0);
-// 走第一版骨架的局没有按日子记的那本账，照着大事记和救下来的人拼一份一样的
-function plainRd(c) {
-  const st = c.st, p = st.path, S = st.seen || {}, won = (...L) => L.some(k => S['won_' + k]), been = id => p.includes(id) && p.indexOf(id) <= st.i, past = p.slice(0, st.i + 1).map(id => 'node.' + id), dead = {}, from = Math.max(0, MODERN.indexOf(p.find(id => MODERN.includes(id))));
+// 照着走过的节点、大事记和救下来的人，算出这一局走成了什么样
+function runFacts(c) {
+  const st = c.st, p = st.path, S = st.seen || {}, won = k => !!S['won_' + k], been = id => p.includes(id) && p.indexOf(id) <= st.i, past = p.slice(0, st.i + 1).map(id => 'node.' + id), dead = {}, from = Math.max(0, MODERN.indexOf(p.find(id => MODERN.includes(id))));
   for (const F of LIVES) if (F.who && (BURIED.includes(F.id) || ['gojo24', 'choso24'].includes(F.id)) && !lifeOk(c, F.id) && (st.life?.[F.id] === 'no' || !F.plan && MODERN.includes(F.at) && MODERN.indexOf(F.at) < from)) dead[F.who] = 1;
-  if (lifeOk(c, 'geto') || lifeOk(c, 'getoD') || freeG(c) && c.st.life?.geto_f !== 'no') delete dead.geto; if (won('x1', 'x1a', 'x1c', 'x1d', 'x1e', 'x2', 'x14', 'x13', 'x11')) past.push('xm_sukuna.head'); if (won('x4')) past.push('xm_ken.dead');
+  if (lifeOk(c, 'geto') || lifeOk(c, 'getoD') || freeG(c) && c.st.life?.geto_f !== 'no') delete dead.geto;
   const old = (/^(nara|heian|edo|meiji)/.exec(p[0]) || [])[1] || '', n = (st.flags || []).length, human = c.kind?.id === 'human';
-  return { past: [...past, ...(st.flags || [])], ln: {}, seen: {}, w: { first: 1, dead, far: n, fame: n + (c.fame || 0), shibuya: been('shibuya') && (p[st.i] !== 'shibuya' || st.end) ? 'done' : 0, nanami: dead.nanami ? 'dead' : 'live', nobara: st.life?.nobara === 'no' ? 'hurt' : 'live', ken: st.brain === 'dead' || won('x4') ? 'dead' : 'live', ken_on: S.ken_eye, side: c.kind?.id === 'curse' ? 'curse' : st.side === 'B' ? 'user' : human && !flagged(c, 'awaken') ? 'folk' : 'free',
-    cull: been('culling') ? 'on' : 0, old, via: !old || !p.some((id, i) => i <= st.i && MODERN.includes(id)) ? '' : st.reborn ? 'pact' : 'live', done: been('shinjuku') && st.end ? 1 : 0, gojo: dead.gojo ? 'dead' : 'live', geto: lifeOk(c, 'geto') ? 'stay' : 0 } };
+  return { past: [...past, ...(st.flags || [])], w: { dead, far: n, fame: n + (c.fame || 0), ken: st.brain === 'dead' || won('x4') ? 'dead' : 'live', ken_on: S.ken_eye, side: c.kind?.id === 'curse' ? 'curse' : st.side === 'B' ? 'user' : human && !flagged(c, 'awaken') ? 'folk' : 'free',
+    cull: been('culling') ? 'on' : 0, old, via: !old || !p.some((id, i) => i <= st.i && MODERN.includes(id)) ? '' : st.reborn ? 'pact' : 'live', done: been('shinjuku') && st.end ? 1 : 0 } };
 }
 function featNew(c, end) {
-  if (c.mine || c.st.sim) return []; const got = featList(), R = plainRd(c), k = c.st.lit, hard = isHard(c), out = [], E = c.st.end && ({ ...c.st.end, t: 8 }); c.st.lit = '';
-  for (const f of FEATS) if (!got[f.id] && featFits(f, hard) && (end || f.now || k && f.ok.keys?.includes(k)) && !(f.rd) && f.ok(R.w, R, c, E)) { got[f.id] = new Date().toISOString().slice(0, 10); out.push(f); }
+  if (c.mine || c.st.sim) return []; const got = featList(), R = runFacts(c), k = c.st.lit, hard = isHard(c), out = [], E = c.st.end && ({ ...c.st.end, t: 8 }); c.st.lit = '';
+  for (const f of FEATS) if (!got[f.id] && featFits(f, hard) && (end || f.now || k && f.ok.keys?.includes(k)) && f.ok(R.w, R, c, E)) { got[f.id] = new Date().toISOString().slice(0, 10); out.push(f); }
   if (out.length) { (c.st.won9 ||= []).push(...out.map(f => f.id)); try { localStorage.setItem(FEAT_KEY, JSON.stringify(got)); } catch {} } return out;
 }

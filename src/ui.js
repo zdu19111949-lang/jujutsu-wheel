@@ -22,7 +22,7 @@ const stir = (L, k) => '#' + [1, 3, 5].map(i => Math.round((sum(L.map(h => parse
 const SPEED = [{ n: '常规', ms: 4300, hold: 1700 }, { n: '快速', ms: 1500, hold: 800 }, { n: '瞬间', ms: 0, hold: 60 }];
 const HEX = ['out', 'ctl', 'cap', 'eff', 'fight', 'body'];
 // RULE 是数值规则的版本号，规则改了就加一：读到旧规则的存档，直接用存档里那份完整的角色接着走
-const RULE = 76, KEY = 'jujutsu-net-1', KEY4 = 'jujutsu-wheel-4', KEY3 = 'jujutsu-wheel-3', KEY1 = 'jujutsu-wheel-1';
+const RULE = 76, KEY = 'jujutsu-net-1';
 // 这几版的规则跟现在的存档对得上，不用换算
 const FITS = [59, 60, 61, 62, 63, 64, 69, 70, 71, 72, 73, 74, 75, RULE], Box = saveBox(KEY);
 
@@ -328,7 +328,7 @@ function offer() {
   }).join('');
   if (c.st?.ph === 'way') { staying = 0; box.insertAdjacentHTML('beforeend', '<button class="stay" data-stay aria-pressed="false">以后都这么打，别再问了</button>'); }
   if (st.tens) box.insertAdjacentHTML('afterbegin', tenRow(c));
-  if (st.clock) box.insertAdjacentHTML('afterbegin', `<div class="clock"><ol>${(st.clock.S || NIGHT_S).map((t, i) => `<li class="${i < st.clock.k ? 'past' : i === st.clock.k ? 'now' : ''}">${t}</li>`).join('')}</ol><p>你在${st.clock.at}${st.clock.f ? '，' + st.clock.f : ''}</p></div>`);
+  if (st.clock) box.insertAdjacentHTML('afterbegin', `<div class="clock"><ol>${EVE.T.map((t, i) => `<li class="${i < st.clock.k ? 'past' : i === st.clock.k ? 'now' : ''}">${t}</li>`).join('')}</ol><p>你在${st.clock.at}${st.clock.f ? '，' + st.clock.f : ''}</p></div>`);
 }
 // 选时代：十九个年份串在一条线上，一行五个，来回拐着往下走。点一个点，转盘就转过去，上面写那一年出了什么事，按红按钮才真的去
 const ERA_AT = { nara: '八世纪', heian: '一千年前', keicho: '1605年', kashimo: '1620年', meiji: '1870年', birth: '1989年', y90: '1991年', y00: '2000年', plasma: '2006年', geto: '2007年', y08: '2008年', yuta: '2017年春', parade: '17年12月', finger: '18年6月', event: '18年9月', shibuya: '10月31日', culling: '18年11月', shinjuku: '12月24日', modulo: '2086年' };
@@ -2929,23 +2929,9 @@ function open(s) {
   // 开头忙完了，把剩下的字也一片片下好，后面就不会先出一下别的字体
   setTimeout(async () => { if (!navigator.connection?.saveData) for (const f of [...document.fonts || []]) if (f.status === 'unloaded') await f.load().catch(() => {}); }, 3000);
 }
-// 旧存档：先用当时那一版的规则原样重放，再换算成现在的档位
-function lift(src, make) {
-  const j = document.createElement('script'); j.src = src;
-  j.onload = () => { let m = null; try { m = make(); PAST = m.past; keepPast(); put(KEY, m.S); } catch (e) { console.warn(e); } open(m?.S); };
-  j.onerror = () => open(null); document.head.append(j);
-}
 function start(d) {
   const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-  PAST = read(KEY + '-past') || [];
-  const mine = d?.v === 5 ? d : d?.picks ? null : unpackSave(read(KEY)); if (mine) return open(mine);
-  const v4 = d?.v === 4 ? d : d?.picks ? null : read(KEY4), past4 = read(KEY4 + '-past') || [];
-  if (v4 && (v4.base || v4.picks?.length || past4.length)) return lift('old4.js', () => moveV4(v4, past4));
-  const v3 = d?.v === 3 ? d : d?.picks ? null : read(KEY3), past3 = read(KEY3 + '-past') || [];
-  if (v3 && (v3.base || v3.picks?.length || past3.length)) return lift('old3.js', () => moveV3(v3, past3));
-  const v1 = d?.picks && !d.v ? d : read(KEY1);
-  if (v1 && (v1.picks?.length || v1.past?.length)) return lift('old.js', () => moveOld(v1));
-  open(null);
+  PAST = read(KEY + '-past') || []; open(d?.v === 5 ? d : d?.picks ? null : unpackSave(read(KEY)));
 }
 // 演到一半出了错不停在那里。每一步的结果都已经存好，从眼下这一步接着走；同一步错两回就不再试
 const HOME = (document.currentScript?.src || '').replace(/[^/]*$/, ''); let fell = '';
