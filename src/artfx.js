@@ -580,5 +580,117 @@ const ArtFx = (() => {
     if (m[2]) try { o = JSON.parse(m[2].replace(/([{,]\s*)(\w+)\s*:/g, '$1"$2":').replace(/'/g, '"').replace(/([:\[,]\s*-?)\.(\d)/g, '$10.$2')); } catch { o = 0; }
     NAME[n] = o ? [m[1], o] : m[1];
   }
+  // 第六天魔王。共用黑漆、朱火和金箔，按头像尺寸缩放。
+  {
+    const ink='#190F18', red='#E7331D', gold='#FFC34B', hot='#FFF4CA';
+    const phase=(p,d,w)=>max(0,min(1,(p-d)/w));
+    function local(x,y,r,s,fn){
+      g.save(); g.translate(x,y); g.rotate(r); g.scale(s,s); fn(); g.restore();
+    }
+    function shape(c,...points){
+      g.beginPath(); for(let i=0;i<points.length;i+=2) g.lineTo(points[i],points[i+1]);
+      g.closePath(); g.fillStyle=c; g.fill();
+    }
+    function dot(x,y,r,c){
+      g.fillStyle=c; g.beginPath(); g.arc(x,y,r,0,TAU); g.fill();
+    }
+    function sparks(t,n=14){
+      if(t<=0||t>=1)return;
+      for(let i=0;i<n;i++) local(0,0,i*2.4,1,()=>{
+        const d=(45+i%5*16)*out(t);
+        shape(i%2?gold:hot,d,0,d+34*(1-t),-2,d,-4*(1-t));
+      });
+    }
+    function fire(x,y,h,t){
+      local(x,y,0,h/100,()=>{
+        for(const [s,c] of [[1,red],[.73,gold],[.42,hot]]){
+          const w=sin(t)*16;
+          local(0,0,0,s,()=>shape(c,-21,0,-26,-39,-11,-30,w,-100,15,-43,24,-56,20,0));
+        }
+      });
+    }
+    function move(n,key,ms,hit,draw){
+      NAME[n]=key;
+      def(key,ms,hit,(a,b,p)=>{
+        g.save(); g.globalAlpha*=min(1,p*12,(1-p)*8);
+        const s=max(.38,b[2]);
+        draw(a,b,p,s);
+        local(b[0],b[1],0,s,()=>sparks(phase(p,hit,.31)));
+        g.restore();
+      });
+    }
+    move('三段击','azuchiGuns',1230,.35,(a,b,p,s)=>{
+      const dx=b[0]-a[0],dy=b[1]-a[1],D=hypot(dx,dy)/s;
+      local(...a.slice(0,2),atan2(dy,dx),s,()=>{
+        for(let i=0;i<3;i++){
+          const t=phase(p,i*.23,.49),u=phase(t,.38,.34);
+          if(!t||t===1)continue;
+          for(const j of [-1,0,1]){
+            const y=j*31+(i-1)*12, x=min(60,D*.4)-16*sin(PI*u);
+            local(x,y,atan2(-y,D-x),1,()=>{
+              g.fillStyle=ink;g.fillRect(-65,-6,65,12);g.fillStyle=gold;g.fillRect(-61,-3,57,3);
+              shape('#91291D',-65,0,-25,4,-68,16);
+              if(u>0&&u<1){
+                const d=hypot(D-x,y)*u;
+                shape(gold,0,-6,32,-15,19,-4,d,0,0,6);
+                shape(hot,d,0,d*.36,-3,d*.36,3);
+              }
+            });
+          }
+          local(D,0,0,1,()=>sparks(phase(t,.71,.29),9));
+        }
+      });
+    });
+    move('火烧比叡山','azuchiPeak',1520,.55,(a,b,p,s)=>{
+      local(b[0],b[1],0,s,()=>{
+        const w=min(W*.65/s,310)*out(phase(p,0,.33));
+        shape(ink,-w,54,-w*.55,-36,-w*.38,-14,0,-104,w*.6,4,w*.71,-19,w,54);
+        for(let i=-8;i<=8;i++){
+          const t=phase(p,.08+(8-abs(i))*.041,.55);
+          fire(i*w/9,56,(105+75*cos(i*2)**2)*sin(PI*t),p*25+i);
+        }
+      });
+    });
+    move('他化自在','azuchiDrain',1190,.28,(a,b,p,s)=>{
+      for(let i=0;i<9;i++){
+        const t=phase(p,i*.037,.65),v=sin(PI*t);
+        const x=lerp(b[0],a[0],t)+s*cos(i*2.4+p*6)*(55+55*v),y=lerp(b[1],a[1],t)+s*sin(i*2.4+p*6)*(55+55*v);
+        dot(x,y,s*(7+6*v),ink);dot(x,y,s*(4+5*v),i%2?red:gold);
+      }
+      local(a[0],a[1],0,a[2],()=>sparks(phase(p,.59,.41),23));
+    });
+    move('压切长谷部','azuchiEdge',940,.55,(a,b,p,s)=>{
+      local(b[0],b[1],-.32,s,()=>{
+        const y=-88+172*phase(p,.47,.16);
+        shape(ink,-146,y-14,98,y-14,144,y,-146,y);
+        shape(hot,-148,y-4,140,y,-148,y+3);
+        shape(gold,-102,y-31,-91,y-29,-91,y+20,-102,y+20);
+        if(p>.47)shape(gold,-2,-140,6,y,-4,y);
+      });
+    });
+    move('金漆头骨','azuchiSkull',1120,.57,(a,b,p,s)=>{
+      local(b[0],b[1]-s*70*(1-phase(p,.34,.28)),p*p*.85,s*out(phase(p,0,.29)),()=>{
+        dot(0,-17,49,ink);dot(0,-17,44,gold);
+        shape(gold,-39,0,39,0,24,45,-24,45);
+        for(const j of [-1,1]){
+          dot(j*19,-10,14,ink);
+          for(let i=1;i<=3;i++)g.fillStyle=ink,g.fillRect(j*i*7-1,30,3,16);
+        }
+        shape(ink,0,1,7,18,-7,18);
+        shape(hot,-38,-31,-16,-55,10,-55,-14,-48);
+        for(let i=0;i<12;i++)local(0,0,i*2.4,1,()=>{const d=50+94*phase(p,.53,.41);shape(gold,d,0,d+8,9,d+14,-5);});
+      });
+    });
+    move('敦盛','azuchiFan',970,.6,(a,b,p,s)=>{
+      local(b[0],b[1]+44*s,-1.57+1.4*(p-.5),s,()=>{
+        const w=.06+1.34*sin(PI*phase(p,0,.64));
+        for(let i=-8;i<8;i++){
+          const r=w*i/8,h=w*(i+1)/8;
+          shape(i%2?gold:red,0,0,116*cos(r),116*sin(r),116*cos(h),116*sin(h));
+          shape(ink,0,0,118*cos(r),118*sin(r),95*cos(r+.025),95*sin(r+.025));
+        }
+      });
+    });
+  }
   return { SHOWN, NAME, GEAR, CRY, SELF, HELD, DEN, scene, CS, MO, add(id, fn) { fn(K); } };
 })();
