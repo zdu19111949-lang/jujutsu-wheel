@@ -97,7 +97,7 @@ function opS(K, f, o, log) {
     pin(i) { return pinDown(f, f.foes[i], x, 2); }, weak(i, m, t) { const u = f.foes[i]; u.weak = Math.min(u.weak ?? 1, m); S.say(`${u.nm}${t || ''}下一招轻${breakOf(1 - m)}`); },
     sick(i, id, t) { const u = f.foes[i], n = u.hp > 0 && setBuff(f, u, id, K.dot); if (n) { S.say(`${u.nm}${n}`); pop.push(['e-f' + i, AIL[id].n]); } }, boon(id) { const n = setBuff(f, f, id, K.dot); if (n) { S.say(`你进入${n}`); pop.push(['e-me', AIL[id].n]); } },
     turf(k, L, m = .3, r, n) { layTurf(f, 'me', k, L, K.sp * m, x, n, r); }, heal(m, t) { const h = Math.min(f.hpM - f.hp, Math.round(f.hpM * m)); if (h > 0) { f.hp += h; S.say(`${t || ''}回了${h}血`); } return h; },
-    ap(n, t) { f.ap = Math.min(9, apLeft(f) + n); S.say(`${t || ''}回了${n}点行动点`); pop.push(['e-me', `行动点+${n}`]); },
+    ap(n, t) { f.ap = Math.min(Math.max(9, f.apMax || 6), apLeft(f) + n); S.say(`${t || ''}回了${n}点行动点`); pop.push(['e-me', `行动点+${n}`]); },
     dead: i => f.foes[i].hp <= 0, killed: () => Object.values(sums).filter(h => !h.stop && f.foes[h.i].hp <= 0).length
   };
   return S;
@@ -130,7 +130,7 @@ function opBest(K, f, o, opt) {
 // 「替我出招」：每张牌的每种选法都比一比。够不着的贴身招，先算上走过去那一步
 function opAdvise(K, f, consider) {
   { const G = new Set(Object.keys(OPGO).filter(a => K.lines?.[a]).flatMap(a => OPGO[a](K, f))); if (G.size && !f.apCharge) for (const o of fieldSteps(f)) if (o.walk === 'me' && o.cell != null && G.has(o.cell) && !o.ap.cost) consider(o.id, cloneF(f), .15); }
-  for (const o of K.mine) { if (!o.op || OPS[o.op].hush || o.life && !(f.big && f.F > K.pow - 1)) continue; if (!block(K, f, o)) for (const id of opIdeas(K, f, o)) { opOn(K, id, f); if (!block(K, f, K.on[id])) consider(id, cloneF(f)); } if (!OPS[o.op].close || S_near(f)) continue; const to = pinnedHere(f, f) || submerged(f) ? null : walkPath(f, f, aimAt(f)); if (!to?.length || to.length > walkAllowance(f, f)) continue; const g = cloneF(f), via = stepIn(g, to), k = { ...K, on: { ...K.on }, opBox: null }; if (block(k, g, o)) continue; const t = opBest(k, g, o); if (t) { opOn(k, t.id, g); if (!block(k, g, k.on[t.id])) consider(t.id, g, 0, via, k); } }
+  for (const o of K.mine) { if (!o.op || OPS[o.op].hush || o.fatal || o.life && !(f.big && f.F > K.pow - 1)) continue; if (!block(K, f, o)) for (const id of opIdeas(K, f, o)) { opOn(K, id, f); if (!block(K, f, K.on[id])) consider(id, cloneF(f)); } if (!OPS[o.op].close || S_near(f)) continue; const to = pinnedHere(f, f) || submerged(f) ? null : walkPath(f, f, aimAt(f)); if (!to?.length || to.length > walkAllowance(f, f)) continue; const g = cloneF(f), via = stepIn(g, to), k = { ...K, on: { ...K.on }, opBox: null }; if (block(k, g, o)) continue; const t = opBest(k, g, o); if (t) { opOn(k, t.id, g); if (!block(k, g, k.on[t.id])) consider(t.id, g, 0, via, k); } }
 }
 const S_near = f => foesUp(f).some(i => cellGap(f.cell, f.foes[i].cell) <= 1);
 const opWorth = (K, f) => sum((f.things || []).map(t => THING[t.k]?.worth?.(f, t) || 0)) + sum(Object.keys(K.lines || {}).map(a => OPWORTH[a]?.(K, f) || 0));

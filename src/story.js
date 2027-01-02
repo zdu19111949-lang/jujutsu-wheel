@@ -690,6 +690,15 @@ function finale(c, n, d, t, dead) {
   st.ph = 'over'; st.end = { n, d, t, dead }; delete c.past;
 }
 
+// 用过幻兽琥珀的人，这一场打完身体就碎了。会换脑的和存着备用身体的换一具接着活，不死的自己长回来。返回 1 是故事到这里就完了，2 是换过身体了
+function amberEnd(c) {
+  const st = c.st, f = st.fight, way = f?.spent && !st.sim ? amberOut(c) : 'all'; if (way === 'all') return 0;
+  if (way === 'grow') { note(c, '你身上的雷散干净以后，身体从指尖开始碎成了灰。过了一夜，地上的灰又自己聚到一起，长回了原来的样子。'); return 0; }
+  if (way === 'brain' && st.won && wearList(c).length) { st.mustWear = 1; note(c, '你身上的雷散干净以后，身体从指尖开始碎成灰。你得赶在碎光以前，换进一具新的身体。'); return 2; }
+  if (way !== 'die') { note(c, way === 'brain' ? '你身上的雷散干净以后，身体从指尖开始碎成灰。你赶在碎光以前，把脑子换进了事先备好的一具身体里，额头上又多了一道缝合线。' : '你身上的雷散干净以后，身体从指尖开始碎成灰。远处的库房里，备用的那一具身体睁开了眼睛。'); apply(c, { body: -1 }); return 2; }
+  const near = f.pals.filter(p => p.hp > 0 && WHO[p.id]).map(p => p.nm), last = !st.path[st.i + 1] && !st.ev?.job;
+  finale(c, '用完了幻兽琥珀', st.won ? `你身上的雷一条一条灭了下去，身体从指尖开始碎成灰，前后还不到一分钟。${near.length ? `${near[0]}冲过来扶你，只抓到了一把灰。` : '等有人找过来的时候，地上只插着一根棍子，棍子上还冒着电。'}` : `你把最后一道雷也放完了，${foeOf(c, (f.foes.find(u => u.hp > 0) || f.foes[0]).id).nm}还站在原地。没等对面走到跟前，你的身体就从指尖开始碎成了灰。`, st.won ? last ? 12 : st.ev?.big ? 10 : 6 : 3, 1); return 1;
+}
 function won(c) {
   const st = c.st, e = st.ev, f = st.fight; st.won = 1; st.wins++; st.seen['won_' + e.id] = 1; if (!e.job) st.ch[st.ch.length - 1].win = 1;
   // 打赢的是谁，后面的话跟着他走
@@ -697,7 +706,7 @@ function won(c) {
   note(c, jarEnd(c, f, win) || F_(c, say1(c, f.kill === 0 ? TALK.spar : TALK.end))); jarTell(c, f);
   if (f.wild?.hp > 0) note(c, '魔虚罗打完了人，自己沉回了你的影子里。');
   if (e.any && f.kill !== 0 && FOE[f.id].who && !wearList(c).length) note(c, `有人赶来把${FOE[f.id].n}背走了，你没有再追。`);
-  if (e.rite) { c.shiki = [...tamedOf(c), e.rite]; if (e.flag) flag(c, e.flag); if (SHIKI.some(q => q.fuse && q.fuse.includes(e.rite) && q.fuse.every(x => c.shiki.includes(x)))) note(c, '鵺、大蛇、圆鹿和虎葬都到齐了。会了扩张术式，把这四种嵌合起来就是颚吐。', 'up'); turn(c); st.fight = f; return; }
+  if (e.rite) { c.shiki = [...tamedOf(c), e.rite]; if (e.flag) flag(c, e.flag); if (SHIKI.some(q => q.fuse && q.fuse.includes(e.rite) && q.fuse.every(x => c.shiki.includes(x)))) note(c, '鵺、大蛇、圆鹿和虎葬都到齐了。会了扩张术式，把这四种嵌合起来就是颚吐。', 'up'); if (amberEnd(c) === 1) return; turn(c); st.fight = f; return; }
   if (e.flag) flag(c, e.flag); if (e.saves) rescued(c, e.saves); decide(c, e); neverCame(c, e); meet(c, st.later); if (e.winup) apply(c, e.winup); if (e.up) apply(c, e.up);
   // 赢来的特级咒具。咒灵拿不了刀，把剑吞下去长咒强
   if (e.trove) { if (isK(c)) apply(c, { out: 1 }); else rollGear(c, 5, ...e.trove); }
@@ -705,7 +714,7 @@ function won(c) {
   if (e.ghost !== undefined) { const m = moveFrom(c, 'ghost' + e.ghost); if (m) gainMove(c, m); }
   if (e.rev) delete st.grudge?.[grudgeKey(f.id)]; else if (e.any && f.kill !== 0 && FOE[f.id].who) holdGrudge(c, f.id);
   if (e.pays && st.rel[e.pays]) { deepen(st.rel[e.pays]); note(c, `你和${WHO[e.pays].n}的交情又深了一层。`, 'rel'); }
-  st.hurt = 0; scarWon(c); if (e.arcfx) { arcGive(c, e.arcfx); if (e.arcfx.gear) st.prizeG = e.arcfx.gear; } afterWin(c);
+  st.hurt = 0; scarWon(c); if (e.arcfx) { arcGive(c, e.arcfx); if (e.arcfx.gear) st.prizeG = e.arcfx.gear; } if (amberEnd(c) !== 1) afterWin(c);
 }
 // 被打败的时候有百分之五在生死之间开窍：咒操、咒强各涨一级，领悟一个新招。无下限头一次悟到的是赫
 const WAKE_P = 5;
@@ -722,6 +731,7 @@ function lost(c) {
   const st = c.st, f = st.fight; st.won = 0; st.loss++; if (!st.ev.job) st.ch[st.ch.length - 1].win = 0;
   // 被自己叫出来的魔虚罗一拳打死，没有落败之后那一转。有备用身体的人还能换一具
   if (f.doom && !hasArt(c, 'brain') && c.trait?.id !== 'spare') { const nm = foeOf(c, (f.foes.find(u => u.hp > 0) || f.foes[0]).id).nm; return finale(c, '死在自己的影子手里', `魔虚罗收回拳头，转身朝${nm}走了过去。${c.kind.id === 'curse' ? '你的身体从胸口开始散成了黑灰。' : '你倒在自己的影子里，再也没有站起来。'}`, 2, 1); }
+  const shed = amberEnd(c); if (shed === 1) return;
   // 旁边有人看着，输了也伤不着
   if (st.ev.held && f.kill !== 0) { note(c, st.ev.lose || F_(c, say1(c, TALK.down))); jarTell(c, f); awaken(c); st.ph = 'grow'; return; }
   note(c, F_(c, say1(c, f.kill === 0 ? TALK.sparLose : TALK.down))); jarTell(c, f);
@@ -730,9 +740,9 @@ function lost(c) {
   if (st.ev.pays && st.rel[st.ev.pays]) { st.rel[st.ev.pays].lv = 1; }
   if (st.ev.rite && (st.ev.rite !== 'mahoraga')) {  note(c, `${SK[st.ev.rite].n}钻回了影子里，下次还得从头打过。`); turn(c); st.fight = f; return; }
   // 开了窍就不用再转落败之后那一转
-  const woke = awaken(c);
+  const woke = !shed && awaken(c);
   if (woke && f.kill !== 0) note(c, '对手以为你已经断气了，转身走远。你撑着地站了起来。');
-  st.ph = f.kill === 0 || woke ? 'grow' : 'fate';
+  st.ph = f.kill === 0 || woke || shed ? 'grow' : 'fate';
 }
 function fate(c, o) {
   const st = c.st, f = st.fight, last = (f.foes.find(u => u.hp > 0) || f.foes[0]).id, foe = foeOf(c, last), rct = owns(c, 'rct'); if (st.ev?.costs) (st.life ||= {})[st.ev.costs] = 'no';
@@ -1113,6 +1123,7 @@ function revive(j) {
   c.skills = c.skills.filter(s => s.id !== 'diverge'); for (const d of c.dolls || []) d.skills = d.skills.filter(s => s !== 'diverge'); if (c.st && (c.dolls?.some(d => !d.kid) || c.sew > 0 || c.st.doll) && !c.skills.some(s => s.id === 'golem')) c.skills.push({ ...SKILLS.find(s => s.id === 'golem'), free: 1 });
   c.skills = c.skills.map(s => { const b = SKILLS.find(x => x.id === s.id) || TOOLS.find(x => x.id === s.id); return b ? { ...s, p: b.p, t: b.t } : s; });
   if (c.arts) c.arts = c.arts.filter(id => byId(allArts, id)); if (c.st) c.st.tags = new Set(c.st.tags);
+  if (typeof broodFix !== 'undefined') broodFix(c);
   // 以后要是删了哪一种咒灵，存档里收着的那几只就跟着没有了
   for (const J of [c.jar, c.st?.fight?.jar]) for (const id in J || {}) if (!FOE[id]) delete J[id];
   // 结拜和共犯不再有了，先前处成这样的换成挚友和搭档

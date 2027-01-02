@@ -286,7 +286,7 @@ function say(list, more, max = 9) {
 // 抽到术式的时候说一声它擅长打一个还是打一群
 const reachOf = id => { const L = [...(MOVES[id] || []), ...(id === 'amber' ? BEAST : [])], w = L.filter(m => fromName(m[0]) ?? WIDE.has(m[0])).length; return !L.length ? '' : !w ? '招式都是冲着一个人去的。' : w === L.length ? '每一招都打得到一群人。' : w * 2 > L.length ? '打一群人比打一个人更拿手。' : '单打和群攻的招都有。'; };
 // 咒灵抽到幻兽琥珀，规矩和人不一样
-const tellOf = (o, c) => (o.by ? `${o.d}（${o.by}）` : o.d) + (Parts.whole() ? PLAY3[o.id] || ARTX[o.id]?.t || (o.by ? reachOf(o.id) : '') : '') + (Parts.whole() && lineTold(c, o.id) ? `练到了${lineTold(c, o.id)}。` : '') + (o.id === 'amber' && c?.kind?.id === 'curse' ? '不过你是咒灵，身体垮了还能再长回来，每一场都能变一次。' : '');
+const tellOf = (o, c) => (o.by ? `${o.d}（${o.by}）` : o.d) + (Parts.whole() ? PLAY3[o.id] || ARTX[o.id]?.t || (o.by ? reachOf(o.id) : '') : '') + (Parts.whole() && lineTold(c, o.id) ? `练到了${lineTold(c, o.id)}。` : '') + (o.id === 'amber' && c?.kind?.id === 'curse' ? '不过你是咒灵，身体垮了还能再长回来，想开几次就开几次，开一次叠一重。' : '');
 // 手点：换盘途中、刚停下的一瞬间不响应，免得把下一抽也点掉
 function tap() { if (phase === 'swap' || (phase === 'done' || phase === 'card') && performance.now() - landed < 260) return; press(); }
 function press() {
@@ -1074,7 +1074,7 @@ function deck() {
   // 有急事的那一页点个小点：快不行了或者脑子烧坏了去辅助，黑闪打得出来了去拳脚，刚解锁了去术式，调理好了也去术式
   const red = geared(f) > 0, on = red || hasArt(now.c, 'amber') && f.amber > 0 && !f.burn, has = (g, k) => G[g].some(o => (o.k === k || o.id === k) && !o.off), dot = names.map((_, g) => has(g, 'fire') ? '#FF8A1E' : has(g, 'scale') ? '#FF3B4E' : f.amber < 3 && has(g, 'amber') ? '#5CEBFF' : g === 1 && has(1, 'flash') || g === 4 && has(4, 'flashg') ? '#FF3B30' : g === 2 && (f.hp < f.hpM * .4 && has(2, 'mend') || has(2, 'fix')) ? '#8CF0B0' : g === 3 && beasts && !packOf(f).length && has(3, 'call') ? '#B9B0F0' : 0);
   // 咒力后面跟着“袋”“命”“造血”的，名字多让出那几个字的位置，不然咒力会折成两行
-  const card = o => `<button data-i="${o.i}" class="${o.k === 'vow' ? 'vow ' : ''}${o.off ? 'off' : ['amber', 'scale', 'fire'].includes(o.k) || o.held || o.tie || on && o.val && o.g !== 3 ? 'own' : ''}${arms.fresh.has(o.id) ? ' new' : ''}" style="--n:${[...o.s].reduce((n, x) => n + (x < '\u2000' ? .6 : 1), 0)}${o.pay ? `;--em:${Math.ceil(String(o.cost).length * 7.2 + o.pay.length * 12 + 8)}px` : ''}${{ scale: ';--own:#B8323F', amber: ';--own:#2F7F90', fire: ';--own:#C4600E' }[o.k] || (o.held || o.tie ? ';--own:#4A63D6' : '')}"><span><b>${esc(o.s)}</b>${o.off || !o.cost ? '' : `<em>${o.cost}${o.pay ? `<u>${o.pay}</u>` : ''}</em>`}</span><span>` + (o.off ? `<small>${esc(o.off)}</small>` : `<i style="color:${on && o.val && o.g !== 3 && o.k !== 'amber' ? (red ? '#FF7583' : '#5CEBFF') : tint(Math.max(5, o.t))}">${o.val || o.up || ''}${o.val ? `<sup${o.all ? '>群'+o.count : ' class="one">单'}</sup>` : ''}</i><small>${esc(o.tag)}</small>`) + '</span>' + (o.knack ? `<span class="kn${o.knack.on ? ' on' : ''}"><span>${esc(o.knack.t)}</span>${o.knack.st ? `<u>${undefined}${[1, 2, 3].map(i => `<s class="${i <= o.knack.st.n ? 'y' : ''}"></s>`).join('')}</u>` : ''}</span>` : '') + '</button>';
+  const card = o => `<button data-i="${o.i}" class="${o.k === 'vow' ? 'vow ' : ''}${o.off ? 'off' : ['amber', 'scale', 'fire'].includes(o.k) || o.held || o.tie || on && o.val && o.g !== 3 ? 'own' : ''}${arms.fresh.has(o.id) ? ' new' : ''}" style="--n:${[...o.s].reduce((n, x) => n + (x < '\u2000' ? .6 : 1), 0)}${o.pay ? `;--em:${Math.ceil(String(o.cost).length * 7.2 + o.pay.length * 12 + 8)}px` : ''}${{ scale: ';--own:#B8323F', amber: ';--own:#2F7F90', fire: ';--own:#C4600E' }[o.k] || (o.held || o.tie ? ';--own:#4A63D6' : '')}"><span><b>${esc(o.s)}</b>${o.off || !o.cost ? '' : `<em>${o.cost}${o.pay ? `<u>${o.pay}</u>` : ''}</em>`}</span><span>` + (o.off ? `<small>${esc(o.off)}</small>` : `<i style="color:${on && o.val && o.g !== 3 && o.k !== 'amber' ? (red ? '#FF7583' : '#5CEBFF') : tint(Math.max(5, o.t))}">${o.val || o.up || ''}${o.val ? `<sup${o.all ? '>群'+o.count : ' class="one">单'}</sup>` : ''}</i><small>${esc(o.tag)}</small>`) + '</span>' + (o.knack ? `<span class="kn${o.knack.on ? ' on' : ''}"><span>${esc(o.knack.t)}</span>${o.knack.st ? `<u>${o.knack.st.w}${[1, 2, 3].map(i => `<s class="${i <= o.knack.st.n ? 'y' : ''}"></s>`).join('')}</u>` : ''}</span>` : '') + '</button>';
   const Z = red ? ['#FF3B4E', '#8A2A38'] : ['#5CEBFF', '#2F7F90']; $('pick').style.setProperty('--z', Z[0]); $('pick').style.setProperty('--own', Z[1]);
   const box = $('pick'); if (!box.querySelector('.deck')) box.innerHTML = '<div class="deck"></div><button data-all class="all"><b>后面都替我打完</b></button>';
   reel(many ? pages.map(g => ({ g, n: names[g], c: dot[g] })) : []);
@@ -2961,9 +2961,16 @@ hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 /* ---------- 开始界面和公告 ---------- */
 // 最新的写在最前面，版本号和日期跟着第一条走。写给玩家看，一条说一件事，点三下大眼睛那个不写
 const PATCH_NOTES = [
+  { v: '2.5.1', d: '2027.01.02', l: [
+    '幻兽琥珀变身以后猛了很多：血当场回50%，出手重75%，有一半的机会闪开对手的招，每一轮多3点行动点，还能多走3步。可是人的身体撑不住，打完这一场就会死，想好了再用🧐',
+    '咒灵会的是无限幻兽琥珀，想开几次就开几次，开一次叠一重，越叠越猛',
+    '咒灵操术去掉了虹龙和假想怨灵。咒灵群改成从肚子里放小咒灵出去咬人，放10只、30只、80只还是200只由你挑，放得越多咬得越重、地方越大，放出去的就没有了',
+    '第六天魔王不开枪了，也不拿朱印砸人了',
+    '有十六种小咒灵和活着的妖刀不再出现，肚子里还收着的会换成同一级的咒灵'
+  ] },
   { v: '2.5', d: '2027.01.02', l: [
     '幻兽琥珀、邪去侮之梯和换脑重做好了，三种都放回了转盘🧐',
-    '幻兽琥珀：把如意棍插在棋盘上，雷就在你和棍子之间来回走，走位的时候把对手夹在中间。打中人会留下电荷，攒满五层，雷自己就劈下来。变身还是一辈子只有一次，变了以后多出四种雷法',
+    '幻兽琥珀：把如意棍插在棋盘上，雷就在你和棍子之间来回走，走位的时候把对手夹在中间。打中人会留下电荷，攒满五层，雷自己就劈下来。变身以后还多出四种雷法',
     '邪去侮之梯：挑一列，光从天上照下来，站在光里的人放不出术式，光每一轮还会挪一列。你还能点名抹掉对手的一招，这一场他再也放不出来。受肉的人挨到光会多疼50%',
     '换脑：开局身上最少有三道刻印，小概率是四道。打赢了有术式的人，可以换进他的身体，他的术式就归你。一具身体上最多刻得下四道，刻满了就挑一道抹掉',
     '会换脑的人同一轮里换着术式用，会越打越重。对手快不行的时候，也能当场就换进去',

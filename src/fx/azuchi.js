@@ -1,4 +1,4 @@
-// 第六天魔王：三段击、压切长谷部、天下布武、黑甲突骑、火烧比叡山、他化自在，还有天下布武的领域
+// 第六天魔王：压切长谷部、天下布武、黑甲突骑、火烧比叡山、他化自在，还有天下布武的领域
 ArtFx.add('azuchi', K => {
   const { TAU, ring, jolt, white, puff, sin, cos, min, max, abs, floor, PI, def, mug, at, arc, path, orb, den, sky, ridge, land, lanes, float, pulse } = K; let g, W, H, WHO, TO; K.live(v => ({ g, W, H, WHO, TO } = v));
   // 里头的名字跟公用画笔有重的，单独圈起来
@@ -304,28 +304,6 @@ function render(g,id,p,A,B,x){
   const fade=id===2?S(0,.026)*(1-S(.962,1)):S(0,.085)*(1-S(.89,1));
  tr(0,0,0,1,()=>{
  box(0,0,960,540,'#100c10c9');
- if(id===0){
- box(0,0,960,540,grad(0,540,'#1d1015','#a41120','#540f1b','#100c10'));
- arc(700,221,154,'#f33629');crest(700,221,135,'#ff6544');
- for(let i=0;i<14;i++)tr(i*84,177+rnd(i)*95,-.14+sin(p*8+i)*.04,.6+rnd(i),()=>{box(-3,-112,6,465,black);box(0,-105,55,149,'#351117');crest(28,-70,21,'#d31c23')});
- for(let i=0;i<35;i++)arc(i*30,460+rnd(i)*60,113,black);
- unit(736,270,false);
- for(let k=0;k<3;k++){
- let start=.235+k*.228,q=S(start,start+.085),kick=pulse(start,start+.023,start+.111);
- for(let j=-1;j<=1;j++){
- let x=304+58*k-135*(1-S(.01+k*.072,.16+k*.072))-kick*29,y=137+k*134+j*30;
- tr(x,y,Math.atan2(270-y,736-x)-kick*.05,1,()=>{
- box(-570,-10,573,20,black);box(-565,-6,563,12,'#53505a');box(-565,-6,563,3,'#bda78f');
- path('#770e1c','M-570 2H-46L-52 11L-253 17L-570 36Z');
- for(let v of [-11,-75,-156,-245]){box(v,-10,7,22,gold);box(v,1,7,8,'#ac5628')}
- if(q>0&&q<1){let d=q*Math.hypot(736-x,270-y);glow(0,0,107,'#ff6741');path(gold,'M0 0L73 -23L43 -6L'+d+' 0L67 6L83 18Z');box(d*.56,-2,d*.44,4,white)}
- });
- }
- flash(736,270,cl((p-start-.074)/.18));
- for(let j=0;j<11;j++){let v=S(start,start+.32);tr(292+k*58+j*14+v*107,136+k*134+sin(j*7)*40-v*87,0,1,()=>arc(0,0,14+39*v,'#ffdcaf'),.22*sin(PI*v))}
- }
- pollen(p)
- }
  if(id===1){
  let q=S(.42,.51),cut=S(.49,.55);
  tr(0,0,0,1,()=>{arc(736,270,187,'#a41120');arc(736,270,193,gold,1);crest(736,270,149,'#d31c23')},1-cut);
@@ -367,7 +345,7 @@ function render(g,id,p,A,B,x){
  }
  },fade);g.restore()
 }
-def('azuchiGuns',2400,.31,(a,b,p,x)=>render(g,0,p,a,b,x));def('azuchiEdge',2050,.5,(a,b,p,x)=>render(g,1,p,a,b,x));def('tenkaSeal',1550,.72,(a,b,p,x)=>render(g,2,p,a,b,x));
+def('azuchiEdge',2050,.5,(a,b,p,x)=>render(g,1,p,a,b,x));def('tenkaSeal',1550,.72,(a,b,p,x)=>render(g,2,p,a,b,x));
 def('azuchiRush',2100,.605,(a,b,p,x)=>render(g,3,p,a,b,x));def('azuchiPeak',3200,3.25/5.25,(a,b,p,x)=>render(g,5,p,a,b,x));def('azuchiDesire',3000,.445,(a,b,p,x)=>render(g,6,p,a,b,x));
   })();
   for(const id of ['天下布武','maou'])den(id,()=>{sky([0,'#180b12'],[.6,'#7b1418'],[1,'#100b10']);g.fillStyle='#f33629';g.beginPath();g.arc(W*.5,H*.28,Math.min(W,H)*.2,0,TAU);g.fill();

@@ -92,7 +92,7 @@ const OpUI = (() => {
     });
     pad.innerHTML = `<svg viewBox="0 0 600 ${boardRows * 100}" preserveAspectRatio="none" aria-hidden="true">${a}${b}${n}</svg>`; pad.setAttribute('aria-label', P.q?.say || P.b.n);
     if (P.timing) { const r = Math.floor((typeof P.p[0] === 'number' ? P.p[0] : f.cell) / 6), w = P.q.w, h = 100 / boardRows; pad.insertAdjacentHTML('beforeend', `<div class="op-ruler" style="top:calc(${Math.max(1, r) * h}% - ${r ? 30 : -14}px)"><i style="left:${(.7 - w[1]) * 100}%;width:${Math.min(.3, w[1]) * 100 + w[1] * 100}%"></i><i style="left:${(.7 - w[0]) * 100}%;width:${w[0] * 200}%"></i><u style="left:33%">七</u><u style="right:12%">三</u><b></b></div>`); requestAnimationFrame(swingOn); }
-    if (OPS[P.b.op].hear) pad.insertAdjacentHTML('beforeend', `<div class="op-hear">${esc(OPS[P.b.op].hear(opS(P.K, f, P.b)))}</div>`);
+    { const t = OPS[P.b.op].hear?.(opS(P.K, f, P.b)); if (t) pad.insertAdjacentHTML('beforeend', `<div class="op-hear">${esc(t)}</div>`); }
     const bar = map.querySelector('.mapline strong'); if (bar) { bar.textContent = P.b.n + '　' + (P.q?.say || told().t); bar.classList.remove('warning'); } const fold = map.querySelector('[data-fold]'); if (fold) fold.hidden = true;
   }
 

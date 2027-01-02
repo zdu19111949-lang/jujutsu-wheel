@@ -299,7 +299,6 @@ const ArtFx = (() => {
   also('thrust', { s: '-', n: 3, L: 2.2, pole: '#5A4A3A', zap: 1, c: '#5CEBFF', blood: '#5CEBFF' }, '长棍');
   also('thrust', { s: 'nail', n: 6, L: 2.2, pole: '#3A2A3A', c: '#8E7BA8', z: 1.2 }, '蛛脚');
   // 抡起来砸
-  also('smash', { s: 'fan', z: 1.9, w: '啪', c: '#FFD23C' }, '敦盛');
   also('smash', { s: 'tree', z: 3.6, area: 1, w: '轰' }, '天狗倒');
   also('smash', { s: 'tree', z: 3.1, w: '轰' }, '巨木');
   also('smash', { s: 'club', z: 3.2, w: '咚' }, '铁棒');
@@ -580,6 +579,6 @@ const ArtFx = (() => {
     NAME[n] = o ? [m[1], o] : m[1];
   }
   // 第六天魔王那几招在 fx/azuchi.js 里
-  also('azuchiGuns', 0, '三段击'); also('azuchiEdge', 0, '压切长谷部'); also('tenkaSeal', 0, '天下布武'); also('azuchiRush', 0, '黑甲突骑'); NAME['火烧比叡山'] = 'azuchiPeak'; NAME['他化自在'] = 'azuchiDesire';
+  also('azuchiEdge', 0, '压切长谷部'); also('tenkaSeal', 0, '天下布武'); also('azuchiRush', 0, '黑甲突骑'); NAME['火烧比叡山'] = 'azuchiPeak'; NAME['他化自在'] = 'azuchiDesire';
   return { SHOWN, NAME, GEAR, CRY, SELF, HELD, DEN, scene, CS, MO, add(id, fn) { fn(K); } };
 })();

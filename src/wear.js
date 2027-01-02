@@ -18,22 +18,22 @@ function wearOk(c, id) { const st = c.st, f = st?.fight; if (!f || !hasArt(c, 'b
 const wearList = c => { const f = c.st.fight; if (!f || c.st.sim || !hasArt(c, 'brain')) return []; const pick = f.op?.wear, L = [...new Set(f.foes.filter(u => u.off !== 1).map(u => u.id))].filter(id => wearOk(c, id)); return (L.includes(pick) ? [pick] : L).map(id => ({ id, a: wearArt(c, id), nm: foeOf(c, id).nm })).sort((x, y) => foeGrade(y.id) - foeGrade(x.id)).slice(0, 3); };
 const bodyName = (id, nm) => FOE[id].who || !BODY_HAS[id] ? nm : '那个' + nm;
 function wearStep(c) {
-  const L = wearList(c), at = c.st.fight.op?.wear, O = L.map((x, i) => ({ id: 'w' + i, n: `换进${bodyName(x.id, x.nm)}的身体`, go: `换进${bodyName(x.id, x.nm)}的身体`, t: 12, w: 50, h: `拿到他的${x.a.n}。${x.a.d}`, x })), P = at && L.length === 1 && L[0].id === at ? O : [...O, { id: '-', n: '不换', go: '留着现在这具身体', t: 4, w: 30, h: '' }];
-  return { key: 'wear', head: '换脑', title: '换脑', btn: '换身体', ms: .6, ask: '', askPick: at && P.length === 1 ? `你已经换进了${P[0].x.nm}的身体，他的术式正在一点点变成你的。` : `${L.length > 1 ? '他们倒' : L[0].nm + '倒'}在你面前，身体还是热的。要不要换进去？换了以后，他的术式也归你。`, list: P, pick: P, put: o => {
+  const L = wearList(c), at = c.st.fight.op?.wear, O = L.map((x, i) => ({ id: 'w' + i, n: `换进${bodyName(x.id, x.nm)}的身体`, go: `换进${bodyName(x.id, x.nm)}的身体`, t: 12, w: 50, h: `拿到他的${x.a.n}。${x.a.d}`, x })), P = c.st.mustWear || at && L.length === 1 && L[0].id === at ? O : [...O, { id: '-', n: '不换', go: '留着现在这具身体', t: 4, w: 30, h: '' }];
+  return { key: 'wear', head: '换脑', title: '换脑', btn: '换身体', ms: .6, ask: '', askPick: c.st.mustWear ? `你的身体快碎光了，${L.length > 1 ? '他们倒' : L[0].nm + '倒'}在你面前，身体还是热的。你得马上换进去，他的术式也会归你。` : at && P.length === 1 ? `你已经换进了${P[0].x.nm}的身体，他的术式正在一点点变成你的。` : `${L.length > 1 ? '他们倒' : L[0].nm + '倒'}在你面前，身体还是热的。要不要换进去？换了以后，他的术式也归你。`, list: P, pick: P, put: o => {
     if (o.id === '-') { const f = c.st.fight; if (c.st.ev?.any && FOE[f.id].who) note(c, `有人赶来把${FOE[f.id].n}背走了，你没有再追。`); return afterWin(c, 1); }
     const q = L[+o.id.slice(1)]; if (canSeal(c)) return wearOn(c, q); c.st.wearing = q.id; c.st.ph = 'wearcut';
   } };
 }
 // 四道都刻满了，先抹掉一道才刻得下新的。主术式和换脑本身抹不掉
 function wearCut(c) {
-  const q = wearList(c).find(x => x.id === c.st.wearing), L = (c.arts || []).filter(id => id !== 'brain').map(id => ({ id, n: `抹掉${artById(id).n}`, go: `抹掉${artById(id).n}`, t: 8, w: 30, h: lineTold(c, id) ? `你已经练到了${lineTold(c, id)}` : '' })), P = [...L, { id: '-', n: '不换了', go: '留着现在这四道', t: 4, w: 30, h: '' }];
+  const q = wearList(c).find(x => x.id === c.st.wearing), L = (c.arts || []).filter(id => id !== 'brain').map(id => ({ id, n: `抹掉${artById(id).n}`, go: `抹掉${artById(id).n}`, t: 8, w: 30, h: lineTold(c, id) ? `你已经练到了${lineTold(c, id)}` : '' })), P = c.st.mustWear ? L : [...L, { id: '-', n: '不换了', go: '留着现在这四道', t: 4, w: 30, h: '' }];
   return { key: 'wearcut', head: '换脑', title: '抹掉哪一道刻印', btn: '抹掉', ms: .6, ask: '', askPick: `一具身体上最多刻得下四道术式，你已经刻满了。想要${q?.a.n || '他的术式'}，就得抹掉一道。`, list: P, pick: P, put: o => {
     c.st.wearing = ''; if (o.id === '-' || !q) return afterWin(c, 1); c.arts = c.arts.filter(id => id !== o.id); note(c, `你把身上的${artById(o.id).n}抹掉了。`, 'down'); wearOn(c, q);
   } };
 }
 const GETO_LAID = '看着夏油杰下葬，没让任何人碰他的遗体';
 function wearOn(c, { id, a, nm }) {
-  const st = c.st, who = FOE[id].who, [body, , , fight] = FOE[id].v || [], name = bodyName(id, nm); st.wornAt = st.i; st.worn = [...(st.worn || []), { id, who: who || (BODY_HAS[id] && id !== 'jinichi' ? '' : id), n: nm, a: a.id, i: st.i }];
+  const st = c.st, who = FOE[id].who, [body, , , fight] = FOE[id].v || [], name = bodyName(id, nm); st.wornAt = st.i; delete st.mustWear; st.worn = [...(st.worn || []), { id, who: who || (BODY_HAS[id] && id !== 'jinichi' ? '' : id), n: nm, a: a.id, i: st.i }];
   note(c, id === 'geto17' ? '你背着夏油杰的遗体往山下走，走到一半停了下来，把自己的脑子换了进去。再睁开眼的时候，你用绷带缠住了这张脸，没有让五条悟看见。' : `你揭开自己的头盖骨，把脑子换进了${name}的身体里。再睁开眼的时候，你顶着他的脸，额头上多了一道缝合线。`);
   c.arts = [...(c.arts || []), a.id]; c.arted = (c.arted || 0) + 1; if (a.id === 'spirit') c.jar ||= {}; note(c, `他的生得术式${a.n}归了你。${thenD(c, a).d}`, 'up');
   // 他的身子骨比你好，你也跟着结实一点

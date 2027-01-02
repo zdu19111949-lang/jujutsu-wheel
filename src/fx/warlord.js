@@ -1,6 +1,6 @@
-// 第六天魔王和沙门信玄：天下布武的朱印、赤备骑兵、缠着火龙的剑、捆人的绳子、风林火山四面旗、吞掉死对头
+// 第六天魔王和沙门信玄：赤备骑兵、缠着火龙的剑、捆人的绳子、风林火山四面旗、吞掉死对头
 ArtFx.add('warlord', K => {
-  const { TAU, out, lerp, rng, seg, poly, ring, line, fork, jolt, white, spin, splat, puff, night, slash, sin, cos, min, max, abs, PI, def, mug, io, back, hump, big, cell, dirOf, angOf, mix, bz, mid, at, veil, oval, disc, arc, cord, path, txt, spray, rocks, sparks, zone, streak, dust, fissure, smack, sprite, put, blaze, cover, FACE, comet, katana, fireball, den, frac, sky, lamp, land, lanes, lay, fall } = K; let g, W, H, TO; K.live(v => ({ g, W, H, TO } = v));
+  const { TAU, out, lerp, rng, seg, poly, ring, line, fork, jolt, white, spin, night, slash, sin, cos, min, max, abs, PI, def, mug, io, back, hump, big, cell, dirOf, angOf, mix, bz, mid, at, veil, oval, disc, arc, cord, path, txt, spray, rocks, sparks, zone, streak, dust, fissure, smack, sprite, put, blaze, cover, FACE, comet, fireball, den, frac, sky, lamp, land, lanes } = K; let g, W, H, TO; K.live(v => ({ g, W, H, TO } = v));
   const GOLD = '#E9C66B', RED = '#C8202A', NAVY = '#1B2A4E', BLUE = [['#1E3FA8', 1], ['#3F7BE8', .76], ['#9CC8FF', .5], ['#F2FAFF', .26]];
   // 红甲骑兵，朝右跑。两张，一张腿伸开，一张腿收拢
   const HORSE = legs => [
@@ -21,26 +21,6 @@ ArtFx.add('warlord', K => {
   sprite('ryutop', [['M-46-10C-70-22-84-16-92-28-72-36-52-34-36-28-44-44-60-50-70-52-50-64-26-50-14-32 10-34 30-26 46-14L50-4C38-6 34-2 28 0-8 4-34 4-46 2Z', 1], ['M-40-26C-30-40-14-44-2-40-12-34-18-30-22-26Z', '#F6E7B8'], ['M0-20a7 7 0 1 0 .1 0Z', '#FFF6D8'], ['M3-16a3.4 3.4 0 1 0 .1 0Z', '#B3122B'], ['M-8-25 14-20 10-15Z', '#1A1010'], ['M40-12a3 3 0 1 0 .1 0Z', '#1A1010'], ['M44-4 41 10 36-2ZM32-1 29 10 24 1ZM18 1 15 9 11 2Z', '#FFFDF2'], ['M46-10C62-16 70-8 78-14', 0, '#F6E7B8', 4]]);
   sprite('ryujaw', [['M-46-4C-34 8-8 14 20 10 34 8 42 4 46-2 48 10 36 20 16 22-14 24-40 16-52 2Z', 1], ['M-38-2C-20 6 10 6 30 0 24 8-16 12-38-2Z', '#8E1420'], ['M36 0 34-11 30 2ZM22 4 20-6 15 5Z', '#FFFDF2'], ['M-46 4-62 16-44 12-52 26-32 16Z', '#F6E7B8']]);
   const ryu = (x, y, z, an, open, flip, tint, al = 1) => at(x, y, an, [flip ? -1 : 1, 1], () => { put('ryujaw', -2, z * .05, z, { an: open * .5, tint, al }); put('ryutop', 0, 0, z, { an: -open * .32, tint, al }); });
-
-  // 天下布武：一方大朱印从天上砸下来，抬起来以后地上是四个字
-  const PRINT = (x, y, r, al, hot) => veil(al, () => at(x, y, 0, 1, () => {
-    g.fillStyle = '#000'; g.fillRect(-r - 3, -r - 3, r * 2 + 6, r * 2 + 6); g.fillStyle = '#B5161F'; g.fillRect(-r, -r, r * 2, r * 2); g.strokeStyle = hot > 0 ? '#FFE9A0' : '#F6D9B0'; g.lineWidth = r * .07; g.strokeRect(-r * .88, -r * .88, r * 1.76, r * 1.76);
-    [...'天下布武'].forEach((c, i) => txt(c, (i < 2 ? .42 : -.42) * r, (i % 2 ? .42 : -.42) * r, r * .78, hot > 0 ? '#FFF6D8' : '#FBE7C6', { o: .1 }));
-  }));
-  def('redseal', 1500, .4, (a, b, p, x, s) => {
-    const U = big(b), C = cell(b), fall = seg(p, .1, .4) ** 2.4, up = io(seg(p, .6, .78)), r = C * 1.35, X = b[0], Y = b[1] + U * .1, hit = seg(p, .4, .8), jig = p > .4 && p < .56 ? sin(p * 260) * 6 * (1 - seg(p, .4, .56)) : 0;
-    night(.42 * min(1, p * 8) * (1 - seg(p, .84, 1))); zone(b, hump(p, .04, .5), RED);
-    if (p < .42) veil(.55 * seg(p, .04, .38), () => oval(X, Y, r * lerp(.5, 1.05, seg(p, .04, .4)), r * lerp(.5, 1.05, seg(p, .04, .4)) * .9, '#000'));
-    if (p >= .6) PRINT(X, Y, r * .98, 1 - seg(p, .88, 1), 1 - seg(p, .6, .76));
-    if (hit > 0) { fissure(X, Y + r * .9, C * 2, hit, '#FF5A3C', s, 9); dust(X, Y + r * .9, C * 1.9, hit, '#C9A48A', s, 12); }
-    if (p > .08 && p < .8) at(X + jig, lerp(-H * .5, Y, fall) - H * 1.1 * up, 0, 1, () => {
-      const t = r * .62, hh = r * 1.1; poly([[-r * .34, -r - t], [r * .34, -r - t], [r * .22, -r - t * .5], [-r * .22, -r - t * .5]], '#7A5A1E', '#000', 7); disc(0, -r - t * 1.25, r * .3, '#A67C2C', 4); disc(-r * .1, -r - t * 1.36, r * .09, '#F4D98A', 0);
-      poly([[-r * .8, -r - t * .52], [r * .8, -r - t * .52], [r, -r], [-r, -r]], '#8C671F', '#000', 7); poly([[-r, -r], [r, -r], [r, hh - r * .1], [-r, hh - r * .1]], '#C2922F', '#000', 8); g.fillStyle = '#E8C368'; g.fillRect(-r * .94, -r * .94, r * .16, r * 1.86); g.fillStyle = '#8C671F'; g.fillRect(r * .74, -r * .96, r * .22, r * 1.9); g.fillStyle = '#B5161F'; g.fillRect(-r, r * .78, r * 2, r * .22); g.strokeStyle = '#000'; g.lineWidth = 3; g.strokeRect(-r, r * .78, r * 2, r * .22);
-      g.strokeStyle = '#6E4F14'; g.lineWidth = r * .05; g.strokeRect(-r * .66, -r * .74, r * 1.3, r * 1.3); [...'天下布武'].forEach((c, i) => txt(c, (i < 2 ? .31 : -.33) * r, (i % 2 ? .23 : -.4) * r, r * .56, '#5E4210', { o: .04 }));
-      for (let i = 0; i < 5; i++) blaze(lerp(-r, r, i / 4), -r * .96, r * .3, r * (.55 + .2 * sin(i * 2)), s + i * 7, p * 1.5, { n: 3, al: 1 - up });
-    });
-    if (p > .4 && p < .46) white(.5 * (1 - seg(p, .4, .46))); rocks(X, Y + r * .7, C * 1.9, seg(p, .4, .84), s, 12, ['#8B6A5A', '#5E463C', '#C79A80']); if (p > .62) for (let i = 0; i < 6; i++) blaze(X + lerp(-r, r, i / 5), Y + r, r * .2, r * .5 * hump(p, .62, 1), s + i * 5, p, { n: 2 });
-  });
 
   // 赤备冲阵：军配一指，一队红甲骑兵踏着影子从身后冲过去
   def('redcav', 1500, .44, (a, b, p, x, s) => {
@@ -145,19 +125,6 @@ ArtFx.add('warlord', K => {
     if (p > .5 && p < .55) white(.45); smack(X, b[1], U, seg(p, .5, .72), '#FFD23C', s, 1.3); fireball(X, b[1], C * 1.25, seg(p, .5, .9), s); for (let i = 0; i < 8; i++) blaze(X + (i - 3.5) * w * .28, b[1] + U * .95, w * .17, C * .85 * hump(p, .5, 1), s + i * 9, p * 1.4, { n: 2 });
   });
 
-  // 压切长谷部：你钻进架子底下，刀刃搁在架顶上一点一点往下压，最后连架子带人一起切开
-  def('heshikiri', 1800, .66, (a, b, p, x, s) => {
-    const U = big(b), d = dirOf(a, b), w = U * 1.1, h = U * 1.16, X = b[0], Y = b[1], on = back(seg(p, .03, .15)), lay = io(seg(p, .14, .3)), press = seg(p, .32, .62), cut = seg(p, .62, .67), open = seg(p, .67, .88), al = 1 - seg(p, .87, .97), k = .32, D = [d * cos(k), sin(k)], N = [d * sin(k), -cos(k)], tr = press > 0 && cut <= 0 ? sin(p * 330) * 3 * press : 0, FAR = U * 6;
-    night(.5 * min(1, p * 7) * (1 - seg(p, .87, 1)));
-    const box = (x0, y0, x1, y1, c) => poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], c, '#000', 5), plank = (y, r) => { box(-w * r, y - U * .08, w * r, y + U * .08, '#A86C3C'); line([[-w * r * .9, y - U * .02], [w * r * .6, y - U * .02]], 'rgba(255,226,172,.55)', 3); };
-    const shelf = () => { for (const m of [-1, 1]) box(m * w * .88 - U * .08, -h, m * w * .88 + U * .08, h, '#74482A'); for (const [u, v, c] of [[-.5, -.34, RED], [.02, -.34, '#2A2D48'], [.5, -.34, RED], [-.32, .36, '#2A2D48'], [.3, .36, RED]]) { g.beginPath(); g.arc(u * w, v * h - U * .25, U * .2, 0, PI); g.closePath(); g.fillStyle = c; g.fill(); g.strokeStyle = '#000'; g.lineWidth = 4; g.stroke(); } plank(-h, 1.08); plank(-h * .34, .94); plank(h * .36, .94); plank(h, 1.08); if (press > .2) for (let i = 0; i < 4; i++) { const u = (i - 1.5) * w * .42, l = h * (.3 + .5 * ((i * 37 % 10) / 10)) * press; line([[u, -h - U * .05], [u + U * .09, -h + l * .4], [u - U * .05, -h + l * .7], [u + U * .05, -h + l]], '#1A0E08', 3.4); } };
-    veil(al, () => { if (cut <= 0) at(X + tr * .5, Y + lerp(-U * 1.4, 0, on) + press * U * .06, 0, [1, 1 - press * .05], shelf); else for (const m of [1, -1]) { const f = open ** 1.7; g.save(); g.translate(X + (m > 0 ? d * U * 1.5 * f : -d * U * .12 * open), Y + (m > 0 ? U * 1.1 * f : 0)); g.rotate(m > 0 ? d * .62 * f : -d * .05 * open); g.beginPath(); for (const [i, u, v] of [[0, -1, 0], [1, 1, 0], [1, 1, 1], [1, -1, 1]]) g[i ? 'lineTo' : 'moveTo'](D[0] * FAR * u + N[0] * FAR * v * m, D[1] * FAR * u + N[1] * FAR * v * m); g.closePath(); g.clip(); shelf(); g.restore(); } });
-    const off = cut > 0 ? lerp(h * .86, -h * 1.5, out(cut)) : lerp(lerp(h * 2.5, h * 1.22, lay), h * .86, press ** 2), B = [X + N[0] * off + tr, Y + N[1] * off]; katana([B[0] - D[0] * U * 1.9, B[1] - D[1] * U * 1.9], d > 0 ? k : PI - k, U * 3.9, seg(p, .1, .2) * (1 - seg(p, .74, .84)));
-    sparks(B[0], B[1], U * 1.1, seg(p, .29, .42), ['#FFE9A0', '#fff'], s, 10); for (const [c, i, o, X1, Y1, z] of [['压', .34, .64, -.15, -2.35, .95 + .4 * press], ['切', .64, .9, 1.55, -1.1, 1.5]]) txt(c, min(W - U * .6, max(U * .6, X + d * X1 * U)) + tr, max(U * .8, Y + Y1 * U), U * z, c === '压' ? '#FFE9A0' : '#fff', { al: hump(p, i, o) ** .5, an: d * .12 });
-    const u = seg(p, .64, .8); if (u > 0 && u < 1) { const q = 1 - u; veil(q, () => { for (const [c, l] of [['#000', 26], [GOLD, 16], ['#fff', 7]]) line([[X - D[0] * W, Y - D[1] * W], [X + D[0] * W, Y + D[1] * W]], c, l * q ** 1.5); }); } if (p > .64 && p < .68) white(.5);
-    rocks(X, Y, U * 1.5, seg(p, .65, .95), s, 12, ['#A86C3C', '#74482A', '#D8B46A']); spray(X, Y, d > 0 ? k : PI - k, U * 2.1, seg(p, .67, .95), s, '#C8102E', 22); smack(X, Y, U, seg(p, .66, .84), '#FFD98A', s, 1.1);
-  });
-
   // 断念珠：一大串念珠绕着身子越转越快，绳子一断，一百零八颗全砸了过来
   sprite('mamadama', [['M-11-54H11V-38H-11ZM-11 38H11V54H-11Z', GOLD], ['M0-42a42 42 0 1 0 .1 0Z', RED], ['M-24-20C-16-32-4-34 6-32', 0, 'rgba(255,255,255,.75)', 9], ['M-10 20C0 26 14 22 20 10', 0, 'rgba(60,0,8,.5)', 7]]);
   def('juzu', 1800, .74, (a, b, p, x, s) => {
@@ -170,23 +137,6 @@ ArtFx.add('warlord', K => {
       else { const u = seg(p, t0 + .09, t0 + .3); if (u < 1) late.push(() => { veil(1 - seg(u, .6, 1), () => put(n, E[0] + (e1 - .5) * U * 4.4 * out(u), E[1] - (1 + e3) * U * .9 * sin(u * PI) + U * 1.2 * u * u, z, { an: i + u * 14, o: 3 })); ring(E[0], E[1], U * .62 * out(min(1, u * 3.4)), 5 * (1 - min(1, u * 3.4)), '#FFE9A0', 1 - min(1, u * 3.4)); }); }
     }
     late.forEach(f => f()); txt('一百零八', min(W - U * 1.7, max(U * 1.7, b[0])), max(U * .7, b[1] - U * 1.55), U * .74 * lerp(1.7, 1, out(seg(p, .74, .8))), '#FFD98A', { al: seg(p, .74, .77) * (1 - seg(p, .9, .98)), o: .22 }); if (p > .74 && p < .78) white(.35); smack(b[0], b[1], U, seg(p, .74, .92), '#FFD23C', s, 1.3); spray(b[0], b[1], angOf(a, b), U * 1.9, seg(p, .74, .98), s, '#C8102E', 18);
-  });
-
-  // 敦盛：金扇子展开，踩着唱词一步一步走过来，扇子一合敲在头顶
-  const fan = (x, y, r, open, an, al = 1) => veil(al, () => at(x, y, an, 1, () => { const w = 1.15 * open, n = 9; poly([[0, 0], ...Array.from({ length: n + 1 }, (_, i) => spin(0, 0, r, -PI / 2 - w + 2 * w * i / n))], '#F2C23E', '#000', 6); poly([[0, 0], ...Array.from({ length: n + 1 }, (_, i) => spin(0, 0, r * .52, -PI / 2 - w + 2 * w * i / n))], '#FBE7C6', '#000', 3); if (open > .5) disc(0, -r * .76, r * .17, '#D8202C', 3); for (let i = 0; i <= n; i++) line([[0, 0], spin(0, 0, r, -PI / 2 - w + 2 * w * i / n)], 'rgba(60,20,10,.75)', 2.4); disc(0, 0, r * .07, '#1A1416', 2); }));
-  def('atsumori', 1700, .66, (a, b, p, x, s) => {
-    const U = big(b), V = big(a), d = dirOf(a, b), R = rng(s), go = io(seg(p, .14, .58)), T = [b[0] - d * U * .95, b[1] - U * .95], P = bz(a, mid(a, T, V * 1.4), T, go), open = back(seg(p, .03, .16)) * (1 - seg(p, .56, .62)), hit = seg(p, .6, .66) ** 2, al = 1 - seg(p, .86, .97); night(.5 * min(1, p * 7) * (1 - seg(p, .86, 1)));
-    [...'人间五十年'].forEach((c, i) => { const q = seg(p, .12 + i * .09, .18 + i * .09), h = min(40, H * .11); if (q > 0) txt(c, (d > 0 ? .86 : .14) * W, H * .2 + i * h * 1.16, h * lerp(1.5, 1, out(q)), '#FFE9A0', { al: q * (1 - seg(p, .74, .84)), o: .2 }); });
-    for (let i = 0; i < 20; i++) { const t = frac(p * .9 + R()), X0 = R() * W, k = R() * 6 + p * 7; at(X0 + sin(t * 7 + i) * 16, t * H * 1.1 - 12, k, 1, () => oval(0, 0, 6.5, 3.4, '#FFC2D2', '#000', 1.6)); }
-    fan(P[0] + d * U * .5 * hit, P[1] + U * .5 * hit, V * lerp(1, .95, go), max(.06, open), d * lerp(-.5 + sin(p * 22) * .35, 1.9, hit), al); const u = seg(p, .66, .86); smack(b[0], b[1] - U * .35, U, u, '#FFD23C', s, .95); txt('啪', b[0] - d * U * .55, max(U * .7, b[1] - U * 1.75), U * .95, '#fff', { al: hump(p, .65, .88), an: d * .2 });
-  });
-
-  // 金漆头骨：贴金的头骨当酒杯，端到头顶往下倒
-  sprite('goldskull', [['M-46-12H46C48 14 34 34 22 38L20 54H-20L-22 38C-34 34-48 14-46-12Z', '#F2C23E'], ['M-46-12C-46-22 46-22 46-12C46-3-46-3-46-12Z', '#3A0A12'], ['M-40-12C-38-17 38-17 40-12C36-7-36-7-40-12Z', '#B3202C'], ['M-24 10a10 11 0 1 0 .1 0ZM24 10a10 11 0 1 0 .1 0Z', '#1A1014'], ['M0 20 6 33H-6Z', '#1A1014'], ['M-14 40V53M-5 41V54M5 41V54M14 40V53', 0, '#7A4E10', 3.4], ['M-38-2C-36 10-32 20-26 26', 0, '#FFF0B8', 5]]);
-  def('skullcup', 1450, .56, (a, b, p, x, s) => {
-    const U = big(b), d = dirOf(a, b), go = back(seg(p, .04, .28)), tip = io(seg(p, .36, .5)), al = 1 - seg(p, .84, .96), X = lerp(a[0], b[0] - d * U * .55, go), Y = lerp(a[1], b[1] - U * 1.7, go), Z = U * 1.7; night(.42 * min(1, p * 7) * (1 - seg(p, .84, 1))); const q = seg(p, .44, .58), f = seg(p, .7, .8);
-    if (q > 0 && f < 1) { const A = [X + d * Z * .4, Y + Z * .1], E = [b[0], b[1] - U * .1], n = 10, L = Array.from({ length: n + 1 }, (_, i) => { const t = lerp(f, q, i / n); return [lerp(A[0], E[0], t) + sin(t * 9 + p * 40) * 3, lerp(A[1], E[1], t * t)]; }); cord(L, '#8E1220', U * .3, 4); cord(L, '#E0485A', U * .1, 0); }
-    veil(al, () => put('goldskull', X, Y, Z, { an: d * tip * 1.25, flip: d < 0 })); const u = seg(p, .56, .92); splat(b[0], b[1] - U * .1, U * 1.5, u, '#B3202C', s, 16); smack(b[0], b[1], U, seg(p, .56, .76), '#E0485A', s, .8); puff(b[0], b[1] + U * .7, U * 1.2, u, '#7A2A48', s, 7);
   });
 
   // 两张脸一起睁眼：身子从正中间裂开一道光，左边红火右边青火，头顶两只大眼睛

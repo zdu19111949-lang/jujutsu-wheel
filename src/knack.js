@@ -281,7 +281,7 @@ knacks({ near: .3 }, '降下拳师'); knacks({ dash: 1, desper: .5 }, '降下暴
 knacks({ far: .1 }, '直射'); knacks({ ill: .1 }, '追踪弹'); knacks({ allin: .17, hop: 1 }, '全力放出'); knacks({ turf: ['track', 'line'] }, '双式神'); knacks({ onturf: ['track', .4] }, '绞杀');
 knacks({ behind: 1 }, '闪身'); knacks({ flee: 2, edge: .3 }, '带到半空'); knacks({ gather: 1 }, '苍'); knacks({ edge: .3 }, '赫'); knacks({ behind: 1, gang: .3 }, '影中突袭');
 knacks({ run: .1 }, '二十四帧'); knacks({ after: ['二十四帧', .25] }, '冻结一秒'); knacks({ cdback: 1 }, '叠加加速'); knacks({ far: .1 }, '穿血'); knacks({ ill: .1 }, '超新星');
-knacks({ settle: .8 }, '爆炸吧'); knacks({ flee: 2, collide: .35 }, '飞出去'); knacks({ edge: .3 }, '虹龙'); knacks({ riposte: .8 }, '假想怨灵'); knacks({ turf: ['miasma', 'wide', '残秽'] }, '咒灵群');
+knacks({ settle: .8 }, '爆炸吧'); knacks({ flee: 2, collide: .35 }, '飞出去'); knacks({ edge: .3 }, '虹龙'); knacks({ riposte: .8 }, '假想怨灵');
 knacks({ snap: 1 }, '借来的咒言'); knacks({ mimic: .9 }, '现学现用'); knacks({ alt: .35 }, '刀上换术式'); knacks({ edge: .3 }, '加重一拳'); knacks({ bounce: .6 }, '凰轮'); knacks({ gather: 1, pay: .1 }, '黑洞');
 knacks({ low: .3 }, '触碰'); knacks({ riposte: .6 }, '改变自身'); knacks({ bounce: .5 }, '多重魂·拨体'); knacks({ float: 1 }, '反重力'); knacks({ floaty: .4 }, '重压');
 knacks({ collide: .4 }, '列车门'); knacks({ coin: 1 }, '弹珠'); knacks({ revenge: .35 }, '法槌'); knacks({ rob: 1 }, '没收');

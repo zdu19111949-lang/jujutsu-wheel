@@ -114,8 +114,9 @@ function jarMoves(c, base, put) {
 }
 // 放出去的那只是它自己的本事，不跟着你变强变弱
 const newCurse = (id, H) => { const hpM = Math.round(jarHp(id) * H / HP * CURSE_HP); return { id: 'j_' + id, jar: id, nm: jarName(id), lv: fpow(FOE[id]), p: CURSE_P, hpM, hp: hpM, last: '', cd: {}, slit: 0, off: 0, bodyTier: FOE[id].v[0], autoAct: true }; }, CURSE_P = 1.9, CURSE_HP = .6;
-// 肚子里存得越多，咒灵群放出来的也越多，攒到四百只最多重五成
-const JAR_FULL = 400, swarmUp = f => 1 + .5 * Math.min(1, jarCount(jarFree(f)) / JAR_FULL);
+// 咒灵群只放小咒灵，就是三级以下的那些。从最弱的放起，放出去的就没有了
+const JAR_TINY = 3, jarTiny = f => { const J = jarFree(f); return sum(Object.keys(J).filter(id => foeGrade(id) <= JAR_TINY).map(id => J[id])); };
+function jarPour(f, n) { const J = jarFree(f), E = {}; for (const id of jarAll()) { if (n <= 0) break; if (!J[id] || foeGrade(id) > JAR_TINY) continue; const k = Math.min(J[id], n); E[id] = k; n -= k; } f.jar = { ...f.jar }; for (const id in E) f.jar[id] -= E[id]; return E; }
 // 有名有姓的进了你的肚子，别人就救不了他，也杀不了他了
 for (const F of LIVES) if (['mahito', 'jogo', 'hanami', 'dagon'].includes(F.who)) { const was = F.if; F.if = c => !jarHas(c.jar, F.who) && (!was || was(c)); }
 // 点名要哪一只、挑了哪些去拧漩涡，都是挑完才有的招：js:种类，uz:种类*几只+种类*几只
@@ -133,7 +134,7 @@ function jarSpend(K, f, E, x) {
   x.push(`${n}只咒灵拧成了一股，${back ? two(back) + '只又爬了回来，' : ''}肚子里还剩${jarCount(J)}只`);
   if (p) { f.drawn = p; x.push(`从${jarName(p)}身上抽出了${pullMove(p).n}，这一场能放一次`); }
 }
-// 从最弱的挑起，挑到总血量的几成为止
+// 从最弱的挑起，挑到总血量的百分之多少为止
 function jarPart(all, share) { const E = {}; let left = jarSum(all) * share; for (const id of jarAll()) { const n = Math.min(all[id] || 0, Math.floor(left / jarHp(id))); if (n > 0) { E[id] = n; left -= n * jarHp(id); } } return E; }
 // 一口气打空之前，留三只最能打的往外放，再留十只撑场面
 function jarRest(all) {

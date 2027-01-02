@@ -17,8 +17,24 @@ LINES.spirit = [
   ['漩涡', ['漩涡再重30%。', '漩涡少花2点行动点。', '拧进漩涡的咒灵，有30%会自己爬回你的肚子里。'], c => canUzu(c)]
 ];
 Object.assign(PLAY3, {
-  frame: '把一秒拆成二十四帧，在棋盘上把走、打、拍、推一个一个排好，再一口气做完。', shadow: '把式神叫到场上替你打，影子一轮一轮往外铺，铺得越开对手越难打中你。', spirit: '打到只剩一口气的咒灵能吞进肚子里，往后放出来替你打，也能全拧成一股漩涡轰出去。'
+  frame: '把一秒拆成二十四帧，在棋盘上把走、打、拍、推一个一个排好，再一口气做完。', shadow: '把式神叫到场上替你打，影子一轮一轮往外铺，铺得越开对手越难打中你。', spirit: '打到只剩一口气的咒灵能吞进肚子里。厉害的放到场上替你打，小的成群放出去咬人，也能全拧成一股漩涡轰出去，放出去咬人和拧进漩涡的都不会再回来。'
 });
+/* ---------- 咒灵群 ---------- */
+// 放多少只由玩家挑。放得越多花的行动点越多，咬的地方越大，也越重。r 是咬到落点几格之内的人，99 是全场
+const POUR = [{ id: 'a', k: 10, ap: 1, ce: .5, m: .6, r: 0 }, { id: 'b', k: 30, ap: 2, ce: 1, m: 1.1, r: 1 }, { id: 'c', k: 80, ap: 3, ce: 1.6, m: 1.85, r: 2 }, { id: 'd', k: 200, ap: 4, ce: 2.4, m: 3, r: 99 }], pourOf = S => POUR.find(q => q.id === S.opt) || POUR[0];
+OPS.咒灵群 = {
+  x: { k: 'art', t: 10, cd: 0 }, ap: S => pourOf(S).ap, ce: S => pourOf(S).ce, why: S => { const n = jarTiny(S.f); return n < 10 ? '小咒灵不到十只' : S.near(S.me, 5).length || n >= 200 ? '' : '隔得太远'; },
+  opts: S => { const n = jarTiny(S.f); return POUR.map(q => ({ id: q.id, n: `放${q.k}只`, d: ['咬一个人', '咬一圈人', '咬两圈人', '扑满全场'][POUR.indexOf(q)], off: n < q.k ? `只剩${n}只` : '' })); },
+  pick: S => S.p.length || pourOf(S).r > 9 ? null : pourOf(S).r ? { t: 'cell', L: nearOf(S.me, 5).filter(c => c !== S.me), say: '点一格，它们全往那里扑' } : foePick(S, 5, '点一个人，让它们扑上去'),
+  tries(S) { const r = pourOf(S).r; if (r > 9) return [[]]; if (!r) return foeTries(S, 5); const C = S.up.map(S.cell); return nearOf(S.me, 5).filter(c => c !== S.me).map(c => [c, C.filter(j => cellGap(c, j) <= r).length + (C.includes(c) ? .5 : 0)]).filter(q => q[1] >= 1).sort((a, b) => b[1] - a[1]).slice(0, 6).map(q => [q[0]]); },
+  run(S) {
+    const { f } = S, q = pourOf(S), all = q.r > 9, c = all ? S.cell(S.near(S.me, 99)[0]) : S.p[0], R = all ? battleTiles.filter(j => j !== S.me) : nearOf(c, q.r).filter(j => j !== S.me), I = S.on(R); S.beat('swarm', { P: [S.me, c], to: I.includes(S.who(c)) ? S.who(c) : I[0], Q: I.map(S.cell), R, n: q.k, ms: 1350 + q.k * 2, land: .5, c: '#7C6BD6', big: q.k > 50 }); jarPour(f, q.k);
+    for (const i of I) S.hit(i, q.m * (S.lv(0) > 1 ? 1.4 : 1)); S.say(`放出去的${q.k}只一只都没有回来，肚子里还剩${jarCount(f.jar)}只`); for (const i of I) jarCatch(S.K, f, i, S.x);
+  },
+  tip: S => ['从肚子里放出一群小咒灵，扑到对手身上乱咬。只放三级以下的，从最弱的放起。放得越多咬得越重，地方也越大', '', `放出去的咬完就没有了。你肚子里的小咒灵还有${jarTiny(S.f)}只`]
+};
+OPWORTH.spirit = (K, f) => K.jar && f.jar ? .0008 * Math.min(500, jarTiny(f)) : 0;
+
 // 攒层数的那几样
 function lineCore(c, r) {
   if (!KEPT.has(r.id) || !c.lines3?.[r.id]) return r; const L = [0, 1, 2].map(k => lineLv(c, r.id, k));

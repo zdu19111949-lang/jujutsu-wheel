@@ -1,13 +1,13 @@
 /* ---------- 幻兽琥珀、邪去侮之梯、换脑 ---------- */
 
 /* ---------- 幻兽琥珀 ---------- */
-// 电荷记在对手身上的 volt，棍子是场上的一件东西 staff，变过身以后 f.amber 是 3
+// 电荷记在对手身上的 volt，棍子是场上的一件东西 staff，变过身以后 f.amber 是 3，f.beast 是叠了几重，每一重加多少写在 fight.js
 LINES.amber = [
   ['如意棍', ['雷每走一趟，挨到的人多留一层电荷。', '每一轮结束的时候，雷在你和棍子之间走两趟，原来是一趟。', '雷走过去的时候往两边散开，紧挨着那条线的人也会挨到。']],
   ['电荷', ['落雷每引爆一层电荷，比原来再重30%。', '落雷劈完以后，他身上还留着两层电荷。', '落雷会接着跳到两格之内的另一个人身上，给他留下三层电荷。']],
   ['幻兽', ['变身以后，每一轮多1点行动点。', '变身以后出手再重25%。', '变身以后头一次要倒下的时候，雷会把身体重新接起来，血回到30%。']]
 ];
-const AMB = '#5CEBFF', staffOf = f => (f.things || []).find(t => t.k === 'staff'), beastOn = f => f.amber > 0 && !f.burn, beastPow = S => beastOn(S.f) ? S.lv(2) > 1 ? 1.5 : 1.2 : 1;
+const AMB = '#5CEBFF', staffOf = f => (f.things || []).find(t => t.k === 'staff'), beastOn = f => beastN(f) > 0, beastPow = S => beastOn(S.f) ? 1 + .15 * beastN(S.f) + (S.lv(2) > 1 ? .25 : 0) : 1;
 // 雷从 a 走到 c 经过哪几格，wide 是往两边各散开一格
 const boltRun = (a, c, wide) => { const L = a === c ? [] : lineCells(a, c); return wide ? [...new Set(L.flatMap(j => [j, ...adjacentTiles(j)]))].filter(j => j !== a) : L; };
 const mainBase = (K, n, m) => Math.max(1, Math.round((K.mine.find(o => o.op === n)?.base || K.sp || 1) * m));
@@ -45,10 +45,17 @@ OPS.落雷 = {
   run(S) { skyBolt(S, S.up.filter(i => S.f.foes[i].volt)); },
   tip: S => ['不等攒满，现在就把所有人身上的电荷一起引爆。电荷越多，这道雷越重，躲到哪里都会劈中', '', S.up.filter(i => S.f.foes[i].volt).map(i => `${S.f.foes[i].nm}身上有${two(S.f.foes[i].volt)}层`).join('，')]
 };
+// 一重好处写成字。人是五重一起来，咒灵一重一重往上叠
+const beastTold = n => `出手重${15 * n}%，有${Math.min(50, 10 * n)}%的机会闪开对手的招，每一轮多${Math.min(3, n)}点行动点、多走${Math.min(3, n)}步`, AMBER_END = { die: '人的身体只撑得住这一场。不管打赢打输，打完你都会死', brain: '这具身体只撑得住这一场，打完你得换一具新的', spare: '这具身体只撑得住这一场，打完你得换上备用的那一具', grow: '打完以后身体会碎掉，不过你死不了，它自己会长回来' };
 OPS.幻兽琥珀 = {
-  x: { k: 'amber', t: 14, cd: 0, once: 1, last: 0 }, ap: () => 1, why: S => S.f.amber ? '已经变过身了' : '', tries: () => [[]],
-  run(S) { const { f } = S, R = nearOf(S.me, 1); S.beat('amber', { P: [S.me], R, ms: 1500, land: .46, c: AMB, z: 1.15, big: 1 }); f.amber = 3; if (S.lv(2)) { f.ap = apLeft(f) + 1; f.apMax = (f.apMax || 6) + 1; } shock(S, S.near(S.me, 1), .7, 1); S.heal(.3, '身体拆成了雷，又重新拼好，'); S.say('往后你的雷都更重，拳脚和黑闪打中人也会再劈一道雷，电磁波、共振、雷速和万雷都能用了'); },
-  tip: S => [endless(S.K.c) ? '把身体拆成雷，重新拼成一头幻兽，血当场回30%。这一场剩下的时候出手都更重，还多出四种雷法。你的身体垮了还能再长，所以每一场都能变一次' : '把身体拆成雷，重新拼成一头幻兽，血当场回30%。这一场剩下的时候出手都更重，还多出四种雷法。这个术式一辈子只能用一次', '', '变了以后有电磁波、共振、雷速、万雷']
+  x: { k: 'amber', t: 14, cd: 0, last: 0 }, ap: S => endless(S.K.c) ? 2 : 1, why: S => S.f.kill === 0 && amberOut(S.K.c) === 'die' ? '切磋用不着拼命' : '', tries: () => [[]], tag: S => ({ all: beastN(S.f) ? '再叠一重' : '叠一重', die: '用了会死', grow: '一场一次' })[amberOut(S.K.c)] || '要换身体', hear: S => AMBER_END[amberOut(S.K.c)] || '',
+  run(S) {
+    const { f } = S, all = endless(S.K.c), R = nearOf(S.me, 1), was = f.beast || 0; S.beat('amber', { P: [S.me], R, ms: 1500, land: .46, c: AMB, z: 1.15 + .1 * Math.min(4, was), big: 1 }); f.amber = 3; f.beast = all ? was + 1 : BEAST_ALL;
+    if (!all) { const n = beastAp(S.K, f); f.ap = apLeft(f) + n; f.apMax = (f.apMax || 6) + n; f.spent = 1; }
+    shock(S, S.near(S.me, 1), .7, 1); S.heal(all ? .15 : .5, '身体拆成了雷，又重新拼好，');
+    S.say(all ? `幻兽琥珀叠到了${two(f.beast)}重，${was ? '' : '从下一轮起行动点也会变多，'}想再开随时都能开` : amberOut(S.K.c) === 'grow' ? '打完这一场你的身体会碎掉，再自己长回来' : amberOut(S.K.c) === 'die' ? '打完这一场，你的身体就会碎掉' : '打完这一场，你得换一具身体'); S.mark('e-me', all ? `幻兽${two(f.beast)}重` : '幻兽');
+  },
+  tip: S => { const n = beastN(S.f); return endless(S.K.c) ? [`把身体拆成雷，重新拼一遍，回15%的血。你的身体垮了还能再长，想开几次就开几次。每开一次叠一重，一重${beastTold(1)}`, '', `${n ? `现在叠了${two(n)}重。` : '变了以后多出四种雷法。'}闪开最多到50%，行动点和步数最多各加3`] : [`把身体拆成雷，重新拼成一头幻兽，血当场回50%。这一场里${beastTold(BEAST_ALL)}，还多出四种雷法`, '', AMBER_END[amberOut(S.K.c)]]; }
 };
 OPS.电磁波 = {
   x: { k: 'wave', t: 12, cd: 1 }, ap: () => 2, pick: S => S.p.length ? null : aimPick(S, 9, '点人或者点一个方向'), tries: aimTries,
@@ -79,7 +86,7 @@ OPBELL.amber = (K, f, rec) => {
   if (!f.burn && full().length) opTick(K, f, rec, 'amber', { op: '落雷', n: '落雷', d: '攒满的电荷自己把雷引了下来', t: 10 }, S => skyBolt(S, full()));
 };
 OPSLIP.amber = (K, f, i, o, v, hits, x, pop) => { if (K.lines.amber[2] < 3 || !beastOn(f) || f.op?.knit || v < f.hp) return false; f.op = { ...f.op, knit: 1 }; f.hp = Math.round(f.hpM * .3); hits.push({ me: 1, v: 0, stop: 1, miss: '雷接住了' }); x.push('你的身体被打散了，散开的雷又一根根接了回去，你重新站了起来'); pop.push(['e-me', '重新站起来']); return true; };
-OPWORTH.amber = (K, f) => .02 * sum(foesUp(f).map(i => f.foes[i].volt || 0)) + (f.amber ? .9 : 0);
+OPWORTH.amber = (K, f) => .02 * sum(foesUp(f).map(i => f.foes[i].volt || 0)) + (f.amber ? .3 + .2 * Math.min(3, f.beast || 1) + .04 * Math.max(0, (f.beast || 1) - 3) : 0);
 
 /* ---------- 邪去侮之梯 ---------- */
 LINES.ladder = [
@@ -179,7 +186,7 @@ Object.assign(PLAY3, {
   brain: '身上一开始就有三种以上的术式，同一轮里换着用会越打越重。打赢了有术式的人，可以换进他的身体，把他的术式拿过来。'
 });
 Object.assign(OPCHIP, {
-  amber: f => [[staffOf(f) ? '棍子插在场上' : '棍子在手里', AMB], f.amber > 0 && [f.burn ? '变身了，雷暂时放不出来' : '已经变身', '#FFD35C']],
+  amber: f => [[staffOf(f) ? '棍子插在场上' : '棍子在手里', AMB], f.amber > 0 && [f.burn ? '术式熔断，雷先退掉了' : `幻兽${two(f.beast || 1)}重，出手重${15 * (f.beast || 1)}%，闪开${Math.min(50, 10 * (f.beast || 1))}%`, '#FFD35C']],
   ladder: (f, L) => [[`还能抹掉${two((L[1] > 1 ? 3 : 2) - (f.op?.wiped || 0)) || '零'}招`, HOLY], beamOf(f) && [`光柱还留${two(Math.max(1, beamOf(f).due - f.r + 1))}轮`, '#FFF6D8'], f.op?.wing === f.r && ['这一轮光重20%', '#FFF6D8']],
   brain: (f, L) => [[handsOf(f).length ? `这一轮用了${two(handsOf(f).length)}种术式，再换一种重${(L[0] ? 20 : 12) * handsOf(f).length}%` : '这一轮还没有用过术式', BRN]]
 });
