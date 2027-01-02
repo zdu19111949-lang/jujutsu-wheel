@@ -1434,6 +1434,8 @@ function scene(e) {
   const self = !ids.length, kin = kin0 || e.k !== 'dark' && e.k !== 'dom' && got(kinShown(f, e, H)), [mine, form2] = kin || !self && e.k !== 'dark' && e.k !== 'dom' && got(shownAs(f, e)) || [], kind = e.fx || (e.id === 'rest' ? 'ward' : mine || LOOK[e.k] || e.k), [run, land] = ArtFx.SHOWN[kind] || SHOWN[kind] || [700, 0];
   Fx.lit = !!e.swath; if (e.swath && k) GROUND.lit($('stage'), e.swath, ours ? low || '#63f7db' : '#FF4A3D', Math.max(620, Math.min(run, 1100)) * k);
   blow(e.n, e.t, (ours ? 'me' : 'foe') + (PLAIN_LOOK.has(kind) ? '' : ' up')); on(src, 'cast'); (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 430));
+  // 第六天魔王把你的好状态吃掉的那一下，冒出一个紫色的欲字
+  if ((e.pop || []).some(q => q[1] === '他化自在')) later(() => Fx.play('script', src, ids[aim] || dst, '', z, 1100 * k, { o: ArtFx.NAME['他化自在'][1] }), (run * land + 160) * k);
   // 停在无下限前面的那些招：打不进去，只亮一圈
   const shut = H.filter(h => h.stop && h.cell === undefined).map(hitEye); if (shut.length) later(() => shut.forEach(id => { const m = H.find(h => hitEye(h) === id); Fx.play(m?.miss || m?.me && !e.s.hold ? 'ward' : 'halt', src, id, '', 1, 720 * k); pop(id, m?.miss || '碰不到', ' shut'); }), 260);
   if (shut.length && shut.length === H.length) { if (e.k !== 'tick') Fx.play('hit', src, dst, '#8FB0FF', .45, 420 * k); later(show, 380); return 860 * k; }
