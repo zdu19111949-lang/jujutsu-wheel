@@ -70,4 +70,4 @@ function fartBell(K, f, rec) {
 const readySwap = f => f.foes.forEach(u => { if (u.hp > 0 && fartOf(u.id)?.do === 'swap' && f.r % 2 === 0) u.clap = 1; });
 const clapped = (f, o, i, T) => !!f.foes[i].clap && T.length < 2 && !o.dom && !o.fire && !o.need;
 // 第六天魔王自己的三招：排枪、放火、把别人的东西拿来享用
-const MAOU = [['三段击', '抬手一挥，三排火枪轮着开火，枪声连成了一片', 1.3, { wide: 1, cd: 1, t: 10 }], ['火烧比叡山', '抬手一指，脚下的整座山都烧了起来', 1.75, { wide: 1, sear: .22, cd: 2, t: 11 }], ['他化自在', '把对手身上的力气拿来自己享用', .95, { drain: .1, weak: .75, cd: 1, t: 10 }]];
+const MAOU = [['天下布武', '从火里拽出一方朱印，照着对手的头顶砸了下去', 1.3, { wide: 1, cd: 1, t: 10 }], ['火烧比叡山', '抬手一指，脚下的整座山都烧了起来', 1.75, { wide: 1, sear: .22, cd: 2, t: 11 }], ['他化自在', '把对手身上的力气拿来自己享用', .95, { drain: .1, weak: .75, cd: 1, t: 10 }]];

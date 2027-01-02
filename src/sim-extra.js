@@ -27,7 +27,7 @@ function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly}){
   c.stats=stats;
   if(panelOnly)return finish(c);
   finish(c);startStory(c);c.st.i=0;c.st.sim=true;c.st.ch=[{n:'模拟对战',d:'',p:[]}];
-  c.st.ev={id:'sim',n:'模拟对战',foe:[foe],gang:group?['g2','g2']:[],ally:ally?[ally]:[],kill:1,full:1};
+  c.st.ev={id:'sim',n:'模拟对战',foe:[foe],gang:!group?[]:FOIL[foe]?[foe,FOIL[foe]]:['g2','g2'],...(group&&FOIL[foe]?{tough:.6}:{}),ally:ally?[ally]:[],kill:1,full:1};
   c.st.seed=Math.floor(Math.random()*2147483646)+1;if(art==='spirit')c.jar=jarStock(c);startFight(c,foe);return c;
 }
 const portraits={shadow:'megumi',infinity:'gojo',shrine:'sukuna',blood:'choso',frame:'naoya',volcano:'jogo',ice:'uraume',boogie:'todo',spirit:'geto'};
@@ -70,7 +70,7 @@ function drawSpans(){
  if(foe)put('',K.foes[0].his,u);
  else{const M=[...K.mine].sort((a,b)=>rankOf(a)-rankOf(b));put('',M.filter(o=>o.tech),f);if(choice.art==='shadow')for(const id of choice.shiki){const p=K.recruit(id);if(p)put(p.nm,K.pal(p),p)}put('',M.filter(o=>!o.tech),f)}
  const box=$('spans'),x=box.dataset.for===spanTab+choice.art+choice.foe?box.scrollLeft:0;box.innerHTML=G.join('');box.scrollLeft=x;box.dataset.for=spanTab+choice.art+choice.foe;
- $('spanMe').setAttribute('aria-pressed',!foe);$('spanFoe').setAttribute('aria-pressed',foe);$('trait').hidden=!q;if(q)$('trait').textContent=q.n+'：'+q.d+'。';
+ $('spanMe').setAttribute('aria-pressed',!foe);$('spanFoe').setAttribute('aria-pressed',foe);$('trait').hidden=!q;if(q)$('trait').textContent=[[q.n,q.d],...q.more].map(([n,d])=>n+'：'+d+'。').join('');
 }
 $('spanMe').onclick=()=>{spanTab='me';drawSpans()};$('spanFoe').onclick=()=>{spanTab='foe';drawSpans()};
 function syncDuel(){
@@ -78,7 +78,7 @@ function syncDuel(){
  for(const key in duelAxes){const e=$('axis_'+key),v=preview.stats[key];e.value=v;e.style.setProperty('--k',(v-1)/20*100+'%');e.previousElementSibling.textContent=TIER[v]}
  $('dLv').value=p.custom?clamp(preview.grade,LV_LOW,LV_TOP):p.lv;$('buildRead').textContent='不花点能走'+bodySteps(preview.stats.body)+'格';
  if(p.foe===p.ally)p.ally='';selectList('dAlly',['','kashimo','todo','yuta','nanami'].filter(k=>k!==p.foe),k=>k?'带上'+foeName(k):'一个人打',p.ally);
- $('dGang').disabled=p.foe==='sukunaT';if($('dGang').disabled)p.group=false;$('dGang').checked=p.group;
+ $('dGang').disabled=p.foe==='sukunaT';if($('dGang').disabled)p.group=false;$('dGang').checked=p.group;$('dGang').nextSibling.textContent=FOIL[p.foe]?'叫上'+foeName(FOIL[p.foe]):'加两只咒灵';
  $('myName').textContent=artById(p.art).n;$('oppName').textContent=foeName(p.foe);$('myPic').innerHTML=faceTag(portraits[p.art]?faceUrl(portraits[p.art]):'',artById(p.art).n);$('oppPic').innerHTML=faceTag(faceUrl(p.foe),foeName(p.foe));
  $('shPanel').hidden=p.art!=='shadow';$('owned').textContent='带哪几只式神，'+p.shiki.length+'只';
  for(const b of $('spirits').children)b.setAttribute('aria-pressed',p.shiki.includes(b.dataset.key));

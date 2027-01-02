@@ -63,7 +63,7 @@ function haul(c) {
   const st = c.st, k = st.jarN = (st.jarN || 0) + 1, B = jarBatch(c, jarRate(c) * 1.7, 'haul' + k), r = jarDice(c, 'find' + k), L = jarPool(c).filter(id => foeGrade(id) <= c.grade - 2), x = r() < .5 && L[Math.floor(r() * L.length)];
   if (x) B[x] = 1; const fresh = Object.keys(B).filter(id => !(id in JAR_W) && !(id in (c.jar || {}))).map(jarName); note(c, say1(c, HAUL[here(c).old ? 'old' : 'now']).replace('{n}', jarCount(B)) + (fresh.length > 1 ? `里头有${CN[fresh.length]?.replace('二', '两') || fresh.length}种先前没见过的，${fresh.length > 5 ? fresh.slice(0, 5).join('、') + '这些都是头一回收' : listOf(fresh)}。` : fresh.length ? `里头有一只先前没见过的${fresh[0]}。` : '')); jarPut(c, B); note(c, `肚子里现在有${jarCount(c.jar)}只咒灵。`, 'up'); jarWake(c); spent(c);
 }
-const JAR_AT = { hanako: '一所小学的厕所', teke: '郊外的道口', kuchi: '放学路上的巷子', hachi: '乡下的一户老宅', kappa: '村口的水塘', mukade: '采石场后面的山', gyuki: '海边的悬崖', umi: '渔港外头的海', tama: '深山里的石头', tsuchi: '塌了的古墓', gasha: '荒掉的战场', orochi8: '大水退下去的河口', tengu: '没有人敢砍树的山', shuten: '大江山', sutoku: '赞岐的旧陵', rashomon: '废掉的城门楼', maou: '烧塌了的寺' };
+const JAR_AT = { hanako: '一所小学的厕所', teke: '郊外的道口', kuchi: '放学路上的巷子', hachi: '乡下的一户老宅', kappa: '村口的水塘', mukade: '采石场后面的山', gyuki: '海边的悬崖', umi: '渔港外头的海', tama: '深山里的石头', tsuchi: '塌了的古墓', gasha: '荒掉的战场', orochi8: '大水退下去的河口', tengu: '没有人敢砍树的山', shuten: '大江山', sutoku: '赞岐的旧陵', rashomon: '废掉的城门楼', maou: '烧塌了的寺', shingen: '烧掉的惠林寺' };
 // 挑一只跟你差不多强、还没收过的，去打一场。打散了就没了，得留着一口气收
 function jarHunt(c) {
   const L = jarPool(c).filter(id => { const d = fpow(FOE[id]) - c.power; return d > -3.5 && d < 1.6; }).sort((a, b) => fpow(FOE[b]) - fpow(FOE[a])).slice(0, 3); if (!L.length) return null;

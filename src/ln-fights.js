@@ -10,7 +10,7 @@ Object.assign(W0, {
 
 /* ---------- 挑对手 ---------- */
 // 有自己的大事的那几位不在路上随便冒出来
-const NO_ROAM = new Set(['maou', 'shuten', 'gokyo', 'jstar', 'raiko']);
+const NO_ROAM = new Set(['maou', 'shingen', 'shuten', 'gokyo', 'jstar', 'raiko']);
 const still = (W, w) => !w || !W.dead[w] && !(w in W0 && !['live', 'school', 'stay', 'student', 'home', 'hide'].includes(W[w])) && !(w === 'yuta' && W[w] === 'home');
 // 一类对手里谁合适：离玩家的本事越近越容易碰上，up 往上挑还是往下挑。几级咒灵换成叫得出名字的那一只
 function foeBag(c, kind, up = 0) {

@@ -10,7 +10,7 @@ const FMOVE = {
   g1h: ['2多臂|分出十几条手臂同时抓了下来', '2咬柱|一口咬碎了你身后的柱子', '1潜影|沉进影子里，从你脚边冒了出来', '3横扫|抡起尾巴横扫过来，半排房子跟着倒了下去'],
   g1: ['3重拳|一拳打塌了半层楼', '2尖叫|尖叫一声，你的耳朵里全是血', '1再生|被打碎的半边身子眨眼就长了回来', '3砸落|从高处砸下来，地面裂开了十几米'],
   sg: ['2轰击|抬手就轰穿了三面墙', '2握拳|笑着接住你的拳头，慢慢收紧了手指', '3咒力放出|张嘴吐出一道咒力，你身后的山坡少了一半', 'D未完成的领域|张开还没有完成的领域，把你连着脚下的地面一起吞了进去'],
-  maou: ['3三段击|让三排火枪轮着开火，枪声连成了一片', '4火烧比叡山|抬手一指，你脚下的整座山都烧了起来', '2敦盛|唱着能乐的调子走过来，扇子一合，正敲在你的天灵盖上', 'D本能寺|把你关进了一座烧着的寺院，火从四面八方往里收'],
+  maou: ['3天下布武|从天上按下一方朱印，把你压进了地里', '4火烧比叡山|抬手一指，你脚下的整座山都烧了起来', '2敦盛|唱着能乐的调子走过来，扇子一合，正敲在你的天灵盖上', 'D本能寺|把你关进了一座烧着的寺院，火从四面八方往里收'],
   tengu: ['2羽扇|扇了一下羽扇，半座山头跟着你一起飞了出去', '3飞石|让漫山的石头像雨一样砸了下来', '2锡杖|从你眼前消失，锡杖却敲在了你后脑勺上', '4天狗倒|大笑一声，整片林子从根上断开，朝你倒了过来'],
   shuten: ['3铁棒|抡起铁棒砸下来，地面陷成了一口井', '2酒雾|喷出一口烈酒，你眼前的一切都开始打转', '2攥腰|一把攥住你的腰，往嘴边送了过去', '4百鬼|拍开酒坛，身后涌出了一整支鬼的军队'],
   sutoku: ['3血书|咬破舌尖写下一行血字，你的名字跟着烧了起来', '2怨雷|抬手一指，雷顺着你的脊背劈了下来', '2长甲|伸出长长的指甲，隔着袖子划开了你的手臂', 'D白峰|展开领域，四面全是散不开的黑雾，雾里有几百个声音一起在哭'],
@@ -199,6 +199,7 @@ const PURGE = {
 };
 // 会一起上的对手，按事件写，冒号前面是领头的那个
 const PACK = {
+  sk9: { maou: ['shingen'] }, mw1: { maou: ['shingen'] }, mw2: { maou: ['shingen'] },
   n1: { ekiki: ['ekiki', 'ekiki'], g3: ['g4'], g2: ['ekiki'] }, d4: { guard: ['guard', 'guard'] }, e5: { s1: ['s2'], fuji1: ['s2'] }, e12: { curser1: ['thug'], s2: ['s3'] }, e15: { gokyo: ['fuji1'], fuji1: ['fuji1'] },
   i2: { kamoG: ['kamoG', 's2'], s1: ['kamoG'], s2: ['s3'] }, i7: { curserS: ['curser1', 'thug'], curser1: ['thug', 'thug'], sg: ['g1'], g1: ['g2'] }, i8: { kamoG: ['s2', 's2'], s1: ['kamoG'], s2: ['s3'] },
   b1: { curserS: ['curser1'], curser1: ['thug', 'thug'], thug: ['thug'] }, b4: { guard: ['guard', 's2'], s1: ['s2'], s2: ['s3'] }, p2: { kokun: ['bayer'], bayer: ['kokun'] }, p5: { gojo06: ['geto06'], s2: ['s3'] },
@@ -215,7 +216,7 @@ const PACK = {
 };
 // 平常的任务里，这些对手有一半的时候不是一个人来的
 const MOB = {
-  fly: ['fly', 'fly'], g4: ['fly', 'fly'], g3: ['g4', 'g4'], g2: ['g3', 'g3'], g1h: ['g2', 'g3'], g1: ['g1h', 'g2'], sg: ['g1', 'g1h'], tengu: ['sg'], shuten: ['tengu'], sutoku: ['sg', 'sg'], maou: ['sekiga'], thug: ['thug'], curser1: ['thug', 'thug'], curserS: ['curser1', 'thug'], overseas: ['curserS'],
+  fly: ['fly', 'fly'], g4: ['fly', 'fly'], g3: ['g4', 'g4'], g2: ['g3', 'g3'], g1h: ['g2', 'g3'], g1: ['g1h', 'g2'], sg: ['g1', 'g1h'], tengu: ['sg'], shuten: ['tengu'], sutoku: ['sg', 'sg'], maou: ['shingen'], shingen: ['maou'], thug: ['thug'], curser1: ['thug', 'thug'], curserS: ['curser1', 'thug'], overseas: ['curserS'],
   s3: ['s3'], s2: ['s3', 's3'], s1: ['s2', 's3'], warden: ['s1', 's1'], fuji1: ['s2'], sekiga: ['sekiga', 'sekiga'], saigoG: ['saigoG', 'saigoG'], samurai: ['samurai'], kamoG: ['s2', 's2'], kaizo: ['kaizo', 'kaizo'], ekiki: ['ekiki', 'ekiki'],
   kappa: ['kappa'], mukade: ['g2', 'g2'], gyuki: ['g1h'], tsuchi: ['g1'], orochi8: ['sg'], kukuru: ['kukuru', 'kukuru'], nobu: ['kukuru', 'kukuru'], hei: ['kukuru'], choju: ['kukuru'], ranta: ['kukuru'], jinichi: ['hei'], ogi: ['hei'],
   sohei: ['sohei'], kebii: ['kebii', 'kebii'], raiko: ['kebii'], jstar: ['fuji1'], ninja: ['ninja'], batto: ['batto', 'batto'], dealer: ['thug'], priest: ['thug', 'thug'], runaway: ['runaway'],

@@ -401,7 +401,6 @@ const ArtFx = (() => {
   also('volley', { s: 'crate', n: 1, z: .9, boom: 2, spin: 1 }, '自制咒具');
   also('volley', { s: 'nail', n: 1, z: 1 }, '拔钉子');
   also('volley', { s: 'mfist', n: 1, z: 1.2, c: '#8FB8E0' }, '飞拳');
-  also('gunfire', { n: 6, r: 3, area: 1 }, '三段击');
   also('gunfire', { n: 6, area: 1 }, '齐射 排枪');
   also('gunfire', { n: 1, r: 3, snipe: 1 }, '点射');
   also('gunfire', { n: 1, snipe: 1 }, '转移');

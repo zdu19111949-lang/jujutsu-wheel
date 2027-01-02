@@ -877,6 +877,17 @@
     "status": "按现有敌人编号匹配"
   },
   {
+    "id": "shingen",
+    "name": "沙门信玄",
+    "file": "shingen.webp",
+    "grade": "特级",
+    "note": "源自世人对织田信长的恐惧。沿用原有出场条件。",
+    "pool": "",
+    "archiveStatus": "待接入",
+    "era": "战国、江户、现代",
+    "status": "Claude 画的，GPT 可以重画"
+  },
+  {
     "id": "ashigaru_ghost",
     "name": "足轻的亡魂",
     "file": "ashigaru_ghost.webp",

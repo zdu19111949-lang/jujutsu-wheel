@@ -25,7 +25,7 @@ const artLift = p => 1.04 + .23 * Math.max(0, Math.min(1, 1.5 - p));
 // 同样分量的招式也不会一模一样，各差一点
 const grain = n => 1 + (hash(n) % 61 - 30) / 750;
 // 咒灵只怕咒力：身上没有咒力的人空着手，打在咒灵身上只剩四成。会反转外放的人反过来，正能量专烧咒灵
-const CURSED = new Set(['fly', 'g4', 'g3', 'g2', 'g1h', 'g1', 'sg', 'tengu', 'shuten', 'sutoku', 'land', 'fingerb', 'rashomon', 'ikiryo', 'ekiki', 'hoso', 'nagaya', 'sekiga', 'saigoG', 'mahitoA', 'mahitoB', 'mahitoC', 'jogo', 'hanami', 'dagon', 'naoyaC', 'kurourushi', 'rika', 'hanako', 'kappa', 'teke', 'kuchi', 'hachi', 'mukade', 'gyuki', 'umi', 'tama', 'tsuchi', 'gasha', 'orochi8', 'maou', ...Object.keys(BROOD)]);
+const CURSED = new Set(['fly', 'g4', 'g3', 'g2', 'g1h', 'g1', 'sg', 'tengu', 'shuten', 'sutoku', 'land', 'fingerb', 'rashomon', 'ikiryo', 'ekiki', 'hoso', 'nagaya', 'sekiga', 'saigoG', 'mahitoA', 'mahitoB', 'mahitoC', 'jogo', 'hanami', 'dagon', 'naoyaC', 'kurourushi', 'rika', 'hanako', 'kappa', 'teke', 'kuchi', 'hachi', 'mukade', 'gyuki', 'umi', 'tama', 'tsuchi', 'gasha', 'orochi8', 'maou', 'shingen', ...Object.keys(BROOD)]);
 const BARE = new Set(['捏刀', '飞踢', '重拳']), FIST = new Set(['rush', 'throw', 'wall']), NO_HURT = '，可惜没有咒力的拳头伤不了咒灵多少';
 // 咒灵的身体垮了还能再长，幻兽琥珀想开几次就开几次
 const endless = c => hasArt(c, 'amber') && c.kind.id === 'curse';
@@ -135,7 +135,7 @@ const WIDE = new Set(('镰异断 杂物齐飞 群刺 鸦群 龙 扫弦 独奏 �
   + '借来的咒言 黑洞 多重魂·拨体 反重力 重压 弹珠 漫才舞台 洒下的光 邪去侮之梯 前一具身体的术式 火砾虫 极之番·陨 树根 大浪 死累累涌军 虫潮 提问 电磁波 磁暴 万雷 落帐 自制咒具 咒骸助阵 游云 神武解 龙骨 万里锁 宿傩的斩击 极之番 放出恐惧 徒手拆墙').split(' '));
 
 // 对手的招也一样，你有队友在场的时候会一起挨打
-const FWIDE = new Set(('三段击 火烧比叡山 尖叫 咒力放出 飞石 天狗倒 酒雾 百鬼 怨雷 包围 人墙 山崩 地鸣 横扫 多臂 轰坑 埋符 最大输出 掀顶 苍 虚式·茈 咒灵群 化身玉藻前 极之番·漩涡 鸦群 大斧 瓦落瓦落 爆炸吧 不许动 失控 掀楼 满象 簪 苅祓 镰异断 大祓炮 多重魂·拨体 火砾虫 极之番·陨 树根 供花 死累累涌军 海水 翅王 超新星 反重力机构 霜凪 直瀑 解 斩断世界的斩击 尾焰 针雨 尖刺 断臂 眼球 '
+const FWIDE = new Set(('天下布武 赤备冲阵 火烧比叡山 尖叫 咒力放出 飞石 天狗倒 酒雾 百鬼 怨雷 包围 人墙 山崩 地鸣 横扫 多臂 轰坑 埋符 最大输出 掀顶 苍 虚式·茈 咒灵群 化身玉藻前 极之番·漩涡 鸦群 大斧 瓦落瓦落 爆炸吧 不许动 失控 掀楼 满象 簪 苅祓 镰异断 大祓炮 多重魂·拨体 火砾虫 极之番·陨 树根 供花 死累累涌军 海水 翅王 超新星 反重力机构 霜凪 直瀑 解 斩断世界的斩击 尾焰 针雨 尖刺 断臂 眼球 '
   + '菜刀 再契象 满地惊雷 冰沙冲击波 追踪弹 宇守罗弹 轨迹 虫潮 液态金属 车轮战 合围 烟手 关门 八种式神 脱兔 列阵 箭雨 压寺 围堵 冲锋 齐射 鬼打墙 时间放慢 重力 光 有重量的杀意 威压 神武解 扑压 结阵 吐虫 酸水 '
   + '冲水 缠山 百足 毒雾 翻海 九尾 狐火 地裂 蛛丝 骨雨 牙响 八首 吞山 围砍 投矛 拳雨 大祓 纸式神 合击 齐斩 排枪 咒物箱 尸群 兔群 堆成山 大水 围捕').split(' ').concat(...WIDE_BY));
 
@@ -459,7 +459,7 @@ const HEALER = {
   gojo: '用反转术式把伤口当场抹平，连呼吸都没有乱', gojo06: '刚学会的反转术式把伤口一点点合上，他笑得更开心了', sukuna: '断掉的手臂眨眼就长了回来，他活动了一下手指', sukuna15: '断掉的手臂眨眼就长了回来，他活动了一下手指', sukunaT: '放出圆鹿，鹿角上的光一照，断掉的手臂又长了回来', sukunaO: '断掉的手臂眨眼就长了回来，他活动了一下手指', sukunaW: '用反转术式长好手臂，咧嘴笑了', yuta: '用反转术式接上了断掉的骨头，重新握紧了刀',
   yujiC: '用反转术式长好断掉的手指，又把拳头攥紧了', yuji86: '身上的伤自己合上了，他连看都没看一眼', kenjaku: '用反转术式止住血，还有空朝你笑了笑', dabra: '伤口里冒出一层光，再看的时候已经什么都没有了', uraume: '把伤口冻住，再用反转术式从里面一点点长好', hazenoki: '用反转术式长好炸掉的手臂，又从嘴里掏出一颗牙',
   jogo: '炸没的半边脑袋又从火里长了出来', hanami: '断掉的枝干抽出新芽，转眼又是完整的一条手臂', dagon: '把海水灌进伤口，缺掉的地方又鼓了起来', mahitoB: '把自己的灵魂重新捏了一遍，伤口就这么没了', mahitoA: '把自己的灵魂重新捏了一遍，伤口就这么没了',
-  sg: '被打碎的半边身子眨眼又长了回来', tengu: '抖掉断开的羽毛，新的翅膀又长了出来', shuten: '灌下一大口酒，伤口冒着热气合上了', maou: '走进火里，出来的时候铠甲又是完整的', sutoku: '血从地上倒流回去，他身上又是完整的一件衣服', naoyaC: '蜕掉一层壳，里面的身体一点伤都没有', kurourushi: '断口里爬出一群虫子，拼成了新的手臂', tama: '拿尾巴往伤口上一拢，皮毛又长得好好的', tsuchi: '吐出丝，把断掉的脚重新缠了回去', gasha: '从地里捡起骨头往缺口上一插，又站了起来', orochi8: '被砍掉的头又从脖子里长了出来', umi: '沉进水里，出来的时候身上已经没有伤口了',
+  sg: '被打碎的半边身子眨眼又长了回来', tengu: '抖掉断开的羽毛，新的翅膀又长了出来', shuten: '灌下一大口酒，伤口冒着热气合上了', maou: '走进火里，出来的时候铠甲又是完整的', shingen: '坐在火里念完一句经，裂开的铠甲又合上了', sutoku: '血从地上倒流回去，他身上又是完整的一件衣服', naoyaC: '蜕掉一层壳，里面的身体一点伤都没有', kurourushi: '断口里爬出一群虫子，拼成了新的手臂', tama: '拿尾巴往伤口上一拢，皮毛又长得好好的', tsuchi: '吐出丝，把断掉的脚重新缠了回去', gasha: '从地里捡起骨头往缺口上一插，又站了起来', orochi8: '被砍掉的头又从脖子里长了出来', umi: '沉进水里，出来的时候身上已经没有伤口了',
 };
 // 这几位能把熔断的术式当场修好，领域也不止开一次
 const FIXER = new Set(['gojo', 'sukuna', 'sukunaT', 'sukunaO', 'yuji86']), GREAT = new Set(['gojo', 'sukuna', 'yuji86', 'dabra']), HEALS = { sukunaT: 1, sukunaO: 2 }, OPEN = new Set(['sukuna', 'sukuna15', 'sukunaT', 'sukunaO', 'kenjaku', 'kenjakuX']);
@@ -896,7 +896,7 @@ function slapEdge(f,origin){
     .sort((a,b)=>score(a)-score(b))[0]??f.cell;
 }
 function shiftCell(f,a,b,push,x) {
-  if(b.root)return;
+  if(b.root)return; if(flagOf(f,b)==='山'){x.push(b.nm+'坐在那里，推也推不动');return;}
   const gap=cellGap(a.cell,b.cell),busy=busyCells(f);
   const i=adjacentTiles(b.cell).filter(v=>!busy.has(v)&&cellGap(v,a.cell)===gap+(push?1:-1))
     .sort((v,w)=>manhattan6(v,b.cell)-manhattan6(w,b.cell))[0];
@@ -915,15 +915,15 @@ function approachPlan(f,u,t,o) {
   const touch=contactMove(o),sp=touch||!o.base?null:castSpec(f,u,o);
   if(touch?cellGap(u.cell,t.cell)<=1:!sp||inSpan(f,sp,u.cell,t.cell))return null;
   if(u.stay)return {wait:true,name:'留守'};
-  if(pinnedHere(f,u))return {wait:true,name:'被束缚'};
+  if(pinnedHere(f,u))return {wait:true,name:'被束缚'}; if(rooted(f,u))return {wait:true,name:'不动如山'};
   if(o.n==='直撞'&&f.pals.includes(u))return oxLine(f,u,t);
   if(f.pals.includes(u)&&u.movedRound===f.r)return {wait:true,name:'这一轮走过了'};
   if(!stepsLeft(f,u))return {wait:true,name:'走不动了'};
   if(o.n==='直撞')return oxLine(f,u,t);
-  const path=pinnedHere(f,u)?null:touch?walkPath(f,u,t):spanPath(f,u,t,sp);
+  const path=rooted(f,u)?null:touch?walkPath(f,u,t):spanPath(f,u,t,sp);
   const reach=stepsLeft(f,u);
   return {cell:path?.[Math.min(path.length,reach)-1],wait:!path||path.length>reach,
-    name:!path?(pinnedHere(f,u)?'束缚中':'去路受阻'):'接近'};
+    name:!path?(pinnedHere(f,u)?'束缚中':rooted(f,u)?'不动如山':'去路受阻'):'接近'};
 }
 function fieldSteps(f){
   if(!apLeft(f))return [];
@@ -1046,8 +1046,9 @@ const packOf = f => palsUp(f).filter(i => SK[f.pals[i].id]), folkOf = f => palsU
 // 一轮的顺序：你出一招，队友跟一招，对手再动手，他们多出来的招摊到你每一招后面。人数不改变对手的出手次数，目标在行动时决定
 // 飞掠：自己的招全挪到前面
 const rush = q => [...q.filter(s => s === 'me'), ...q.filter(s => s !== 'me')];
+const gust = (f, u) => flagOf(f, u) === '风' ? 1 : 0;
 function lineup(f) {
-  const A = foesUp(f), P = palsUp(f), W = f.wild?.hp > 0, left = A.map(i => Math.max(0, f.foes[i].m - f.foes[i].numb)), acts = [], q = [], n = f.daze ? 0 : Math.max(1, f.n + (geared(f) ? 1 : 0) - (f.slow || 0)), pal = P.flatMap(i => f.pals[i].grand || f.pals[i].twice ? ['p' + i, 'p' + i] : 'p' + i);
+  const A = foesUp(f), P = palsUp(f), W = f.wild?.hp > 0, left = A.map(i => Math.max(0, f.foes[i].m + gust(f, f.foes[i]) - f.foes[i].numb)), acts = [], q = [], n = f.daze ? 0 : Math.max(1, f.n + (geared(f) ? 1 : 0) - (f.slow || 0)), pal = P.flatMap(i => f.pals[i].grand || f.pals[i].twice || gust(f, f.pals[i]) ? ['p' + i, 'p' + i] : 'p' + i);
   // 电麻、定住、慢手都只管这一轮，扣完就清掉，不然麻一下就要少一整场的招
   for (const i of A) f.foes[i].numb = 0; f.daze = f.slow = 0;
   for (let g = 0; g < 4; g++) A.forEach((i, j) => { if (left[j]-- > 0) acts.push(i); });
@@ -1974,7 +1975,7 @@ function foeAct(K, f, i, to, log, fall) {
     const wall=step==null&&f.walls?.length&&!pinnedHere(f,u)&&cellGap(u.cell,(p||f).cell)>1&&!walkPath(f,u,p||f)?f.walls.slice().sort((a,b)=>cellGap(a.cell,u.cell)-cellGap(b.cell,u.cell))[0]:null;
     if(wall){f.walls=f.walls.filter(w=>w!==wall);if(e)Object.assign(e,{n:'砸墙',d:'过不来，一拳砸碎了'+wall.n,id:'walk',k:'ward',t:5});return done()}
     if(e&&step!=null)Object.assign(e,{n:'移动',d:'调整了位置',id:'walk'});
-    else if(e&&pinnedHere(f,u)&&cellGap(u.cell,(p||f).cell)>1)e.d='被捆在原地，够不着人';
+    else if(e&&rooted(f,u)&&cellGap(u.cell,(p||f).cell)>1)e.d=pinnedHere(f,u)?'被捆在原地，够不着人':'坐在原地，一动也不动';
     return done();
   }
   if (o.cd) u.cd[o.id] = o.cd; u.ce = Math.max(0, u.ce - o.cost);
@@ -2044,6 +2045,7 @@ function foeAct(K, f, i, to, log, fall) {
   if(o.n==='苍'||o.n==='赫')for(const h of hits)if(h.v&&!h.stop&&(h.me||h.p!==undefined))shiftCell(f,u,h.me?f:f.pals[h.p],o.n==='赫',x);
   resolveElements(K, f, affinity(o, u), hits, x, true);
   if (!fall || o.base) knackFoe(K, f, u, o, hits, fall ? fall.cell : (p || f).cell, x);
+  feudHit(K, f, u, o, area, base, hits, x, pop);
   if (area?.kind === 'rush' && u.hp > 0) lunge(f, u, p || f); quirkDone(f, u, o, x); if (K.tr === 'eyes') (f.read ||= {})[o.n] = 1;
   retarget(f); done();
 }
@@ -2698,7 +2700,10 @@ function startFight(c, id) {
   if (wall) note(c, `${wall.nm}的无下限一直撑着，等他术式熔断，不然只有领域和专门破术式的招碰得到他。`); if (wheel) note(c, '式神的牙和爪子算斩击，冲撞和踩压算打击，跟你自己的招算在一起，同一类打到第二下就只剩四成，往后更轻。' + (c.kind.id !== 'curse' ? '' : c.branch?.id === 'maou' ? '它的退魔之剑砍在你身上只是普通一刀。' : '它的退魔之剑专克咒灵，砍中你要转一次盘。'));
   // 手机上只露最后一句，最要紧的放在后面说
   if(f.foes.some(u=>u.regrow))note(c,'魔虚罗会抢先动手，每出一次手都能先追过来，谁离得近就打谁。'+(!e.rite&&c.art?.id!=='shadow'?'':'一样近它先打脱兔，让脱兔贴着边跑，能把它引到贯牛冲得到的那条线上，引过去以前别捆住它。')+'一下打不死它，法阵就转一格，刚才的伤合上一半，出手再重两成，同一类的招往后也不怎么疼了。要用它没挨过的狠招一口气打死它，十五轮之内打不倒就算输。');
-  if (f.foes.some(u => qk(u).volley)) note(c, '每一轮结束，影子里的三千支铁炮会沿着它站的那一行和那一列再响一排，棋盘上画了斜线的格子都打得到。' + (c.kind.id === 'curse' ? '' : '它不怕正能量，退魔之剑和反转外放都指望不上。') + '它头一回倒下以后还会站起来。');
+  { const A = f.foes.find(u => qk(u).profane), B = f.foes.find(u => qk(u).banner), two = f.foes.filter(u => qk(u).feud).length > 1;
+    if (A && c.kind.id !== 'curse') note(c, `${A.nm}不怕正能量，退魔之剑和反转外放对它都没有用。`);
+    if (B) note(c, `${B.nm}背后插着四面旗，一轮翻一面。风，多出一招；林，打完回血；火，出手最重；山，怎么打都不怎么掉血。`);
+    if (two) note(c, '它们两只是死对头，打一片的招连对方一起打，你站好位置就能让它们互相伤。先倒下的那只会被剩下的那只吞掉，本事也一起归它。'); }
   if (f.two) note(c, f.ten ? '宿傩头上悬着法阵，挨过的招再打就没那么疼。魔虚罗活着的话，他换回原身以后还能接着用十种影法术。' + (c.kind.id !== 'curse' ? '' : c.branch?.id === 'maou' ? '退魔之剑砍在你身上只是普通一刀。' : '退魔之剑专克咒灵，砍中你要转一次盘。') : '魔虚罗已经被五条悟的茈打碎了，别的式神他还叫得出来。他还会换回原身再打一场。');
   // 下棋还是转盘，先问一句；一直用转盘的人直接转
   if (betAsks(c)) { if (c.way === 2) betOn(c); else st.ph = 'way'; } else fightOn(c);

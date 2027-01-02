@@ -138,7 +138,7 @@ function say1(c, arr) {
 const fpow = f => { const [b, o, t, a, e, g] = f.v, C = .34 * o + .26 * t + .22 * a + .18 * e, B = (b + g) / 2; return .68 * Math.max(C, B) + .32 * Math.min(C, B) + f.b; };
 const gradeOf = p => 1 + CUT.filter(x => p >= x).length;
 // 名字里写明了级别的咒灵，评级照名字来
-const foeGrade = id => ({ g4: 2, g3: 3, g2: 5, maou: 11.5 })[FOE[id].like || id] || gradeOf(fpow(FOE[id]));
+const foeGrade = id => ({ g4: 2, g3: 3, g2: 5, maou: 11.5, shingen: 11.5 })[FOE[id].like || id] || gradeOf(fpow(FOE[id]));
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const good = (c, id) => { const r = c.st.rel[id]; return r && BOND[r.k].g; };
 const owns = (c, id) => c.skills.some(s => s.id === id);
@@ -540,7 +540,7 @@ function foeList(c, e) {
   if (c.jar) { const k = ids.filter(i => !jarHas(c.jar, FOE[i].who)); if (k.length) ids = k; }
   // 谁领头都是同一伙人的，只留最强的那个来领头
   const G = ids.map(i => [i, ...crewOf(c, e, i)]), same = (a, b) => [...a].sort().join() === [...b].sort().join(), strong = i => fpow(foeOf(c, i));
-  const L = G.filter((g, i) => !G.some((o, j) => j !== i && same(o, g) && (strong(o[0]) > strong(g[0]) || strong(o[0]) === strong(g[0]) && j < i))).map(g => { const i = g[0], f = foeOf(c, i), F = fpow(f) + .25 * (g.length - 1), r = f.who && c.st.rel[f.who], n = gangName(c, g), s = f.n.replace(/^.*的(?=.{3,})/, ''); return { id: i, n, s: g.length < 2 ? s.slice(0, 7) : n.length < 8 ? n : s.slice(0, 5) + (CURSED.has(i) ? '一群' : '一伙'), w: cnt[i] * ((r ? { nemesis: 4, hunt: 2.5 }[r.k] || 1 : 1) * Math.exp(-(((F - c.power + (e.any ? .5 : .1)) / (e.any ? 2.1 : 1.6)) ** 2)) + (e.any ? .0004 : .015)), t: foeGrade(i), d: `对手是${n}，${g.length > 1 ? '领头的' : ''}评级${TIER[foeGrade(i)]}。` }; });
+  const L = G.filter((g, i) => !G.some((o, j) => j !== i && same(o, g) && (strong(o[0]) > strong(g[0]) || strong(o[0]) === strong(g[0]) && j < i))).map(g => { const i = g[0], f = foeOf(c, i), F = fpow(f) + .25 * (g.length - 1), r = f.who && c.st.rel[f.who], n = gangName(c, g), s = f.n.replace(/^.*的(?=.{3,})/, ''); return { id: i, n, s: e.both || (g.length < 2 ? s.slice(0, 7) : n.length < 8 ? n : s.slice(0, 5) + (CURSED.has(i) ? '一群' : '一伙')), w: cnt[i] * ((r ? { nemesis: 4, hunt: 2.5 }[r.k] || 1 : 1) * Math.exp(-(((F - c.power + (e.any ? .5 : .1)) / (e.any ? 2.1 : 1.6)) ** 2)) + (e.any ? .0004 : .015)), t: foeGrade(i), d: `对手是${n}，${g.length > 1 ? '领头的' : ''}评级${TIER[foeGrade(i)]}。` }; });
   if (!e.any || L.length < 5) return L;
   // 同一件事不管看几遍都是这四个
   let q = hash([e.id, c.st.i, c.st.wins, c.st.loss].join('|')) % 2147483646 + 1; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647; rnd();

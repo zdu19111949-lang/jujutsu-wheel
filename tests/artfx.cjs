@@ -20,7 +20,7 @@ let shown=0;for(const [n,k,o] of looks.values())for(const [a,b] of spots)for(let
 // 领域：底画一次，后面每一帧都要画得出来。没有正式名字的按术式找，有名字的按 Realm.OF 找
 const Q=i=>{const v=Math.sin(i*12.9898)*43758.5453;return v-Math.floor(v)},R=()=>{let k=7;return()=>(k=k*16807%2147483647)/2147483647};
 for(const id of Object.keys(ArtFx.DEN)){
-  assert.ok(ArtFx.MO[id]||id==='本能寺',id+' 的领域没有对应的术式或对手');const s=ArtFx.scene(id);st.depth=0;
+  assert.ok(ArtFx.MO[id]||['本能寺','火生三昧'].includes(id),id+' 的领域没有对应的术式或对手');const s=ArtFx.scene(id);st.depth=0;
   s.bg(pen,402,576,R());for(let i=-2;i<90;i++)s.fx(pen,402,576,i*.43,Q);
   assert.ok(!ArtFx.DEN[id].bad,id+' 的领域画不出来');assert.equal(st.depth,0,id+' 的领域 save 和 restore 对不上');
 }

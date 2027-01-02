@@ -918,7 +918,6 @@ function fieldBoard(f) {
   #stage .square.ox-move.lined{background:#ad7b283b;box-shadow:inset 0 0 0 1px #e7bc6c99}
   #stage .square.ox-move.lined>span{font-size:clamp(11px,3.2cqw,17px);color:#ffe0a3;text-shadow:0 1px 3px #000}
   #stage .square.ox-move.full-run{background:#b37c2c77;outline:2px solid #ffda87;outline-offset:-2px}
-  #stage .square.gunline{background-image:repeating-linear-gradient(45deg,#ffb75933 0 2px,transparent 2px 8px)}
   #stage .square.charge-track:not(.crater):after{content:'';position:absolute;inset:5px;border:1px dashed #ffce68aa;pointer-events:none}
   #stage .square .land.ox{background:#645021;border-color:#ffce68;top:auto;bottom:3px}
   #stage .square .land.lure{top:auto;bottom:2px;left:auto;right:2px;background:#51371c;border-color:#ffd990;color:#fff3af}
@@ -1016,9 +1015,6 @@ function fieldBoard(f) {
       if(center){b.classList.add('center');b.insertAdjacentHTML('beforeend','<b class="rockmark">'+list.filter(m=>m.cell===i).map(m=>!m.vent?'陨':m.o.n==='火山口'?'火':m.o.n[0]).join('/')+'</b>')}
     });
   }
-  // 三千铁炮：和它一行一列的格子，这一轮结束要挨枪
-  const guns=f.foes.filter(u=>u.hp>0&&!u.off&&qk(u).volley);
-  if(guns.length&&!placing)map.querySelectorAll('.square').forEach((b,i)=>{if(!guns.some(u=>u.cell!==i&&inLine(u,i)))return;b.classList.add('gunline');b.title=(b.title?b.title+' · ':'')+'本轮末会挨枪';b.setAttribute('aria-label',b.getAttribute('aria-label')+' · 本轮末会挨枪')});
   if(placing){
     const name=placing.count===2?(placing.spots.length?'玉犬·黑':'玉犬·白'):placing.name;
     map.querySelector('.mapline').innerHTML='<span class="map-unit"><span>'+esc(name)+'</span></span><strong>'+(placing.cells?'点亮着的格子':'点「召」落位 · '+(slots.length-placing.spots.length)+'格')+'</strong><button data-cancelspawn type="button">取消</button>';
@@ -1426,7 +1422,7 @@ function scene(e) {
     later(() => { show(); Fx.play('heal', 'e-me', 'e-me', '', 1.5, 900 * k); Fx.play('fix', 'e-me', 'e-me', '', 1, 900 * k); blow(c.kind.id === 'curse' ? '打不散' : '死里逃生', 8, ''); quake(); }, 1050); return 2000 * k;
   }
 
-  if (e.k === 'tick') { (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 200)); blow(e.n, e.t, (ours ? 'me' : 'foe') + (e.ms ? ' up' : '')); show(); hurt(); fx(e.fx || 'tick', e.c || (me || e.ms ? '' : '#FF3B30'), z, e.ms || 460, undefined, e.how && { o: e.how }); return (e.ms || 430) * k; }
+  if (e.k === 'tick') { (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 200)); if (!e.mum) blow(e.n, e.t, (ours ? 'me' : 'foe') + (e.ms ? ' up' : '')); show(); hurt(); fx(e.fx || 'tick', e.c || (me || e.ms ? '' : '#FF3B30'), z, e.ms || 460, undefined, e.how && { o: e.how }); return (e.ms || 430) * k; }
   // 变身：天先黑下来，雷砸在自己身上，再亮出是第几重
   if (e.form) {
     Fx.play('amber', src, dst, '#5CEBFF', .8 + e.form * .2, 1000 * k); on(src, 'cast'); later(() => { blow(e.n, '#5CEBFF', ''); quake(); }, 160);
@@ -2032,7 +2028,7 @@ function unitPage(i, pal) {
     if(u.regrow)B.push(['追击','先动手的是它。每出一次手都能先走过来，谁近打谁，斜着走也算一格。一样近就先打脱兔，再打你，脱兔贴着边跑，它也会跟到边上。身边有两个人以上就先横扫，不然先用退魔之剑，剑缓着的时候用重拳。'],['法阵','一下打不死它，法阵就转一格，刚才的伤合上一半，出手再重两成，最多翻一倍。挨过的那一类招再打只剩四成，第三下更轻，斩击、打击、火、水、雷、冰、缠绕各算一类，别的术式一招算一类。它没挨过的狠招一口气就能打死它。十五轮之内要把它打倒。']);
     for(const [name,pct] of wheelOf(u)?.l||[])B.push(['适应 · '+name,pct===101?'免疫':pct>=100?'已适应':'伤害降低'+pct+'%']);
   }
-  if (!pal) buffShow(u.bf).forEach(o => B.push([o.n, `还剩${o.r}轮，${o.d}`])); const r = pal ? FART[u.id] : fartOf(u.id); if (r) B.push([r.n, fartTell(r) + (u.fc ? `，现在${u.fc}层` : '')]); const qt = quirkTell(u, pal); if (qt) B.unshift([qt.n, qt.d]);
+  if (!pal) buffShow(u.bf).forEach(o => B.push([o.n, `还剩${o.r}轮，${o.d}`])); const r = pal ? FART[u.id] : fartOf(u.id); if (r) B.push([r.n, fartTell(r) + (u.fc ? `，现在${u.fc}层` : '')]); const qt = quirkTell(u, pal), qe = u.ext && quirkTell({ id: u.ext }); if (qe) B.unshift([qe.n, '吞下去得来的。' + qe.d]); if (qt) B.unshift([qt.n, qt.d], ...(u.ext ? qt.more.filter(m => m[0] !== ASIDE.feud) : qt.more), ...(u.ext ? qe.more.filter(m => m[0] !== ASIDE.feud) : []));
   const his = pal ? K.pal(u) : K.foes[i].his.filter(o => !(o.spare || o.ten && !f.ten || o.call && !makoWaits(f)));
   for (const o of his) { const wait = u.cd?.[o.id] > 0 ? `再缓${u.cd[o.id]}招` : !pal && (o.tech || o.dom) && u.burn ? '术式熔断' : o.fire && f.slit !== 3 ? '要先用解和捌' : ''; L.push(`<li class="${wait ? 'off' : ''}"><b style="color:${tint(Math.max(5, o.t))}">${esc(o.n)}${buffOf(o) ? `<i style="font-size:13px;margin-left:8px;color:${AIL[buffOf(o)].c}">${AIL[buffOf(o)].n}</i>` : ''}</b><em>${o.heal ? '回血' : o.call ? '召唤' : o.base}</em><p>${o.base?castArea(f,u,o,pal?aimAt(f):f,[]).label+' · ':''}${DEED[o.n]&&DEED[o.n]!=='预'?DEED_TIP[DEED[o.n]]+' · ':''}${KNACK[o.n]&&(t=>t?t+'。':'')(pal?knackSay(o,foeStats(u.jar||u.id)).join('，'):knackTell(o,u))||''}${esc(!pal&&o.n==='火山口'?'对准了地上这一格，下一轮结束才喷，走出红框就躲得开':(pal ? o.d.replace(/你/g, '对手') : o.d)+(isVent(u,o)?'。先在地上划出红圈，下一轮结束才落下来，走出去就躲得开':''))}</p>${wait ? `<small>${wait}</small>` : ''}</li>`); }
   $('unit-h').textContent = u.nm; $('unit-b').innerHTML = faceRow(pal ? petFace(u) : foeFace(u, i)) + `<div class="top"><div><p class="lv" style="color:${INK[t]}">${TIER[t]}</p>${bar('hpb', Math.max(0, u.hp), u.hpM)}${u.ceM ? bar('ceb', u.ce, u.ceM) : pal ? '' : '<p>没有咒力</p>'}${P ? `<p class="next">${P.soon ? '接下来' : '下一轮'}${P.moving?'':('要'+(P.to && P.to !== '你' ? '对' + esc(P.to) : '')+'放')}<b>${esc(P.n)}</b>${P.val ? P.val : ''}</p>` : ''}</div>${pal ? '' : '<svg id="uh" class="hx" viewBox="0 0 168 198" aria-hidden="true"></svg>'}</div>` + (B.length ? `<h2>本事</h2>${B.map(([n, d]) => `<p class="tr"><b>${esc(n)}</b>${esc(d)}。</p>`).join('')}` : '') + `<h2>招式</h2><ul class="mv">${L.join('')}</ul>`;
