@@ -1337,6 +1337,7 @@ mapPlace	maps.js	82
 MapArt	maps.js	91
 MEANWHILE	meanwhile.js	4
 meanwhile	meanwhile.js	14
+Menu	menu.js	2
 WISH	mind.js	3
 dayNo	mind.js	4
 dayCN	mind.js	5
@@ -2270,10 +2271,12 @@ featPage	ui.js	2792
 sheet	ui.js	2798
 tale	ui.js	2805
 busy	ui.js	2813
-sure	ui.js	2817
-anew	ui.js	2822
-when	ui.js	2826
-shut	ui.js	2827
+autoRun	ui.js	2816
+sure	ui.js	2819
+resetSay	ui.js	2820
+anew	ui.js	2825
+when	ui.js	2829
+shut	ui.js	2830
 copy	ui.js	2852
 held	ui.js	2859
 label	ui.js	2885

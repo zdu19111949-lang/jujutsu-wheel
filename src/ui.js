@@ -274,7 +274,7 @@ function resume(r) { park(); seat({ id: r.id, luck: r.luck, boon: r.boon || [], 
 function swapRun(fn) {
   const was = S; busy();
   try { if (fn() === false) throw 0; redo(); } catch (e) { if (e) console.warn(e); S = was; redo(); show(); return false; }
-  markTurn.k = ''; $('wheel').classList.remove('swap'); keep(); label(); for (const id of ['past', 'start']) if ($(id).open) $(id).close(); show(); scrollTo(0, 0); return true;
+  markTurn.k = ''; $('wheel').classList.remove('swap'); keep(); label(); for (const id of ['past', 'menu', 'start']) if ($(id).open) $(id).close(); show(); scrollTo(0, 0); return true;
 }
 // 走到哪了：哪一天，什么事，正打着的话打到第几轮
 const placeOf = c => { const n = here(c), f = c.st.fight; return { day: (n?.date || c.era.date).replace(/ /g, ''), n: [n?.n, f && !f.over && c.st.ph !== 'road' && `打到第${f.r}轮`].filter(Boolean).join('，') }; };
@@ -2275,7 +2275,7 @@ function ties(c) {
   if (phase === 'play') return;
   const l = kin(c), n = c.st ? lastOf(c).filter(o => o.ok && !(webOn(c) && simmed(c, o.F.id))).length : 0; const web = webOn(c) && (Object.keys(c.st.web.r).length || c.st.w?.r.length); $('ties').hidden = !l.length && !n && !web;
   $('ties').children[1].innerHTML = l.map(r => `<li${WHO[r.id].n.length + r.b.n.length > 8 ? ' style="grid-column:1/-1"' : ''}><b>${thumb(r.id)}${esc(WHO[r.id].n)}</b><span style="color:${r.b.c}">${r.b.n}${passed(c, r.id) ? '<i class="late">已故</i>' : r.b.g && r.lv > 1 ? `<i>${'●'.repeat(r.lv)}</i>` : ''}</span></li>`).join('');
-  $('b-webs').hidden = $('b-net').hidden = !web;
+  $('b-webs').hidden = !web; $('b-net').classList.toggle('dim', !web);
   $('b-folk').textContent = n ? `交情和命运，已经改了${n === 2 ? '两' : cn2(n)}个人的命` : '交情和命运';
 }
 // 一仗里每一轮谁掉了多少血，平时收起来，点开才看
@@ -2812,27 +2812,27 @@ function tale(c) {
 addEventListener('keydown', () => document.documentElement.classList.add('keys'), true); addEventListener('pointerdown', () => document.documentElement.classList.remove('keys'), true);
 const busy = () => { clearTimeout(timer); halt(); };
 $('go').onclick = tap; $('hub').onclick = $('disc').onclick = () => naming || tap();
-$('b-auto').onclick = () => { if (naming) letgo(); S.auto = !S.auto; if (S.auto) shut(); keep(); label(); if (S.auto && ['ready', 'done', 'card', 'pick'].includes(phase)) press(); if (!S.auto && phase === 'pick') clearTimeout(timer); if (!S.auto && (phase === 'card' || phase === 'done' && !chained)) clearTimeout(timer); };
-$('b-spd').onclick = () => { S.spd = (S.spd + 1) % 3; keep(); label(); };
+// 自动：转盘、选项、打架都替你走下去
+function autoRun(on) { if (naming) letgo(); S.auto = !!on; if (S.auto) shut(); keep(); label(); if (S.auto && ['ready', 'done', 'card', 'pick'].includes(phase)) press(); if (!S.auto && phase === 'pick') clearTimeout(timer); if (!S.auto && (phase === 'card' || phase === 'done' && !chained)) clearTimeout(timer); }
+// 速度；打架的规矩：每次问、都自己打、都用转盘，下一架开始算
+Menu.bind({ get now() { return now; }, get S() { return S; }, get PAST() { return PAST; }, get drawn() { return useArt; }, thumb, placeOf, whereAt, who, sexText, ageText, eraWord, artOf, esc, INK, Box, auto: autoRun, speed: v => { S.spd = v; keep(); label(); }, way: v => { S.way = v; keep(); label(); } });
 let sure = 0;
+const resetSay = on => { const b = $('b-reset'); b.dataset.sure = on ? 1 : ''; b.querySelector('b').textContent = on ? '再点一下' : '重来'; if (on) b.querySelector('small').textContent = '真要从头再转一个人就再点一下'; else Menu.paint(); };
 $('b-reset').onclick = () => {
-  if ((S.picks.length || S.base) && phase !== 'end' && Date.now() - sure > 2500) { sure = Date.now(); $('b-reset').textContent = '确定？'; setTimeout(() => $('b-reset').textContent = '重来', 2500); return; }
+  if ((S.picks.length || S.base) && phase !== 'end' && Date.now() - sure > 2500) { sure = Date.now(); resetSay(1); setTimeout(() => resetSay(0), 2500); return; }
   sure = 0; anew();
 };
 function anew() {
-  shut(); park(); busy(); S.wish = nextWish.take(); $('b-reset').textContent = '重来'; $('wheel').classList.remove('swap'); S.auto = false; label(); S.base = S.hero = null; S.picks = []; S.on = false; S.boon = S.luck = S.plus = undefined; redo(); keep(); show();
+  shut(); park(); busy(); S.wish = nextWish.take(); resetSay(0); $('wheel').classList.remove('swap'); S.auto = false; label(); S.base = S.hero = null; S.picks = []; S.on = false; S.boon = S.luck = S.plus = undefined; redo(); keep(); show();
 }
 // 有些页面要用到后下的那一半代码，没到齐就等到了再开。等的时候要是已经往下走了，就不再跳出来
 const when = fn => (...a) => { const at = now, ph = phase; if (Parts.whole('page', () => { if (now === at && phase === ph) fn(...a); })) return fn(...a); say([{ t: '这一页还在下载，好了自己会打开。' }]); };
-const shut = () => { $('menu').hidden = true; $('b-menu').setAttribute('aria-expanded', false); };
+const shut = Menu.shut;
 $('b-home').onclick = () => home();
-for (const [b, page] of [['b-save', () => past('save')], ['b-odds', odds], ['b-past', () => past('done')], ['b-rct', mendPage], ['b-net', netPage], ['b-face', facesOpen]]) $(b).onclick = () => { shut(); when(page)(); }; $('b-webs').onclick = netPage;
-// 打架的规矩：每次问、都自己打、都用转盘，下一架开始算
-$('b-way').onclick = () => { S.way = ((S.way || 0) + 1) % 3; keep(); label(); };
+for (const [b, page] of [['b-save', () => past('save')], ['b-odds', odds], ['b-past', () => past('done')], ['b-rct', mendPage], ['b-net', netPage], ['b-face', facesOpen]]) $(b).onclick = () => { if (!Parts.whole()) $(b).querySelector('small').textContent = '还在下载，下好了自己打开'; when(page)(); }; $('b-webs').onclick = netPage;
 for (const [id, page] of [['toys', dollPage], ['kit', gearPage], ['belly', () => Picker.book()]]) { $(id).onclick = when(page); $(id).onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); when(page)(); } }; } $('b-folk').onclick = folkPage;
 for (const id of ['r-rct', 'd-rct']) { $(id).onclick = when(mendPage); $(id).onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); when(mendPage)(); } }; }
-$('b-menu').onclick = () => { if (S.auto) return $('b-auto').onclick(); $('menu').hidden = false; $('b-menu').setAttribute('aria-expanded', true); };
-document.addEventListener('pointerdown', e => { if (!$('menu').hidden && !e.target.closest('#menu,#b-menu')) shut(); });
+$('b-menu').onclick = () => S.auto ? autoRun(false) : Menu.open();
 document.querySelectorAll('dialog:not(#start)').forEach(d => d.onclick = e => { const b = d.getBoundingClientRect(); if (e.target.closest('[data-close]') || e.target === d && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top)) d.close(); });
 $('past-t').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { past(b.dataset.tab); $('past').scrollTop = 0; } };
 $('past').addEventListener('close', () => { if (titleScreen.open) ready(true); });
@@ -2846,7 +2846,7 @@ $('past-b').onclick = e => {
   if (keepIt) { const x = stash(0); if (!x) { keepIt.textContent = '存满了，先删几份'; return; } past(TAB); const b = $('past-b').querySelector('[data-keep]'); if (b) b.textContent = x.again ? '这里存过了' : '存好了'; $('past-b').querySelector(`[data-k="${x.k}"]`)?.classList.add('new'); return; }
   if (del) { if (twice(del)) { PAST = PAST.filter(x => x !== r); keepPast(); past(TAB); } return; }
   if (!hit('[data-open]')) return;
-  if (playing(r)) { $('past').close(); if (titleScreen.open) titleScreen.close(); return; }
+  if (playing(r)) { $('past').close(); shut(); if (titleScreen.open) titleScreen.close(); return; }
   if (!swapRun(() => resume(r))) hit('[data-open]').textContent = '读不出来';
 };
 async function copy(b, t) {
@@ -2882,7 +2882,7 @@ $('pick').onpointerdown = e => {
 };
 $('pick').onpointerup = $('pick').onpointercancel = $('pick').onpointerleave = () => clearTimeout(hold);
 $('pick').oncontextmenu = e => { if (e.target.closest('.deck')) e.preventDefault(); };
-function label() { $('b-way').textContent = '打架 ' + ['每次问', '自己打', '转盘'][S.way || 0]; $('b-menu').textContent = S.auto ? '停下' : '菜单'; $('b-menu').classList.toggle('run', S.auto); $('b-auto').textContent = S.auto ? '自动 开' : '自动 关'; $('b-auto').setAttribute('aria-pressed', S.auto); $('b-spd').textContent = '速度 ' + SPEED[S.spd].n; }
+function label() { $('b-menu').textContent = S.auto ? '停下' : '菜单'; $('b-menu').classList.toggle('run', S.auto); Menu.paint(); }
 
 // picker.js 在另一个文件里，要用到这边的东西都从 Desk 拿
 globalThis.Desk = { get now() { return now; }, get phase() { return phase; }, get view() { return view; }, set view(v) { view = v; }, esc, deck, form, choose, chooseSpawn, redeck: () => deck(), hush: () => clearTimeout(timer), art: id => { loadFaces(); const k = faceId(id); return FACE[k] || FACE0[k] || ''; }, face: id => { const s = faceOf(id); return s && drew(s) ? s : ''; }, ink: t => INK[t], gauge, realm, field, pop, blow, quake, flashy, word };
@@ -2928,7 +2928,7 @@ function ready(stay) {
   pickLevel(stay === true && (LV !== 'go' || on) ? LV : on ? 'go' : S.hard || 0); street();
 }
 // 回到开始界面。手上这一局就停在这里
-function home() { shut(); if (S.auto) $('b-auto').onclick(); keep(); showTitleScreen(); ready(); }
+function home() { shut(); if (S.auto) autoRun(false); keep(); showTitleScreen(); ready(); }
 // 下一个能换到的天赋，写在开始按钮底下
 const nextGift = l => { const b = boonsLeft(l)[0]; return b ? `天赋「${b.n}」：${b.how.replace(/^(正常|困难)难度，/, '')}` : ''; };
 // 自己定人物。定好了直接进剧情，手上没打完的那一局照旧停进存档

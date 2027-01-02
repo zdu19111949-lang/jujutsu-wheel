@@ -130,6 +130,6 @@ function drawSceneBook(){
 }
 $('sceneBook').ontoggle=()=>{if($('sceneBook').open)drawSceneBook()};
 sceneRoute.onchange=drawSceneBook;
-$('launch').onclick=simLaunch;$('b-reset').textContent='调整阵容';$('b-reset').onclick=simLobby;
+$('launch').onclick=simLaunch;$('b-reset').querySelector('b').textContent='调整阵容';$('b-reset').querySelector('small').textContent='换术式、换对手、换地图，再打一场';$('b-reset').onclick=()=>{Menu.shut();simLobby()};
 useArt=true;FACE0=clean(window.NPC_FACES);artLabel();syncDuel();
 
