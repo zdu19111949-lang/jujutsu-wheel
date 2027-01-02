@@ -419,7 +419,7 @@ const ArtFx = (() => {
   also('fullblast', 0, '冰沙冲击波');
   also('skybreak', 0, '宇守罗弹');
   also('skytwist', 0, '扭空');
-  also('foxfire', { n: 15 }, '火烧比叡山');
+  also('hieizan', 0, '火烧比叡山');
   also('foxfire', { area: 0, n: 5 }, '高热');
   also('foxfire', { k: 'blue', n: 13 }, '狐火');
   also('sky', '', '落雷 引雷');
