@@ -33,7 +33,7 @@ const Menu = (() => {
     put('b-odds', '仗怎么打，每一格有多大');
     const lv = full && c.stats?.ctl ? rctLv(c) : 0; $('b-rct').querySelector('b').textContent = full ? rctName(c) : '反转术式';
     put('b-rct', lv ? `一次回${Math.round(playerMend(lv) * 100)}%的血，看特性和下一级` : '还不会，看看怎么学', lv ? TIER[lv] : '');
-    put('b-face', D.drawn ? '现在用画好的，能换自己的图' : '现在用眼珠子，能换画好的');
+    put('b-face', D.drawn ? '用着画好的，能换自己的图' : '用着眼珠子，能换画好的');
     put('b-home', '停在这儿，回来接着打'); if (!$('b-reset').dataset.sure && !st?.sim) put('b-reset', st && !st.end ? '这一局收进存档，从头再转一个人' : '从头再转一个人');
     $('menu-go').innerHTML = `<b>${live ? '接着打' : '接着玩'}<svg viewBox="0 0 21 25" aria-hidden="true"><path d="M1 1L20 12.5L1 24Z"/></svg></b><small>${D.esc(st ? st.end ? st.end.n : D.whereAt(c) : c.log.length ? D.whereAt(c, !c.grade) : '还没开始抽')}</small>`;
   }
