@@ -89,15 +89,17 @@ OPS.捌 = {
   tip: S => ['按在人身上，血越厚的人切得越深。按在地上，' + (S.lv(1) ? '两圈之内' : '身边一圈') + '的格子全部裂开，留下刀口', '', '']
 };
 const K0 = S => S.f;
+// 伏魔御厨子开着的时候，领域里的每一格都在挨切，一轮下来全场都是刀口
+OPBELL.shrine = (K, f) => { const b = inDen(f, 'shrine') && K.mine.find(o => o.op === '解'); if (b) cutOn(opS(K, f, b), Array.from({ length: 6 * boardRows }, (_, c) => c).filter(c => c !== f.cell)); };
 OPS.开 = {
   x: { k: 'fire', t: 14, cd: 1, c: '#FF7A1E' }, ap: S => S.lv(2) > 2 ? 2 : 4, why: S => !opEver(S.f, '解') ? '先放一次解' : !opEver(S.f, '捌') ? '先放一次捌' : !S.things('cut').length ? '地上没有刀口' : '',
   pick: S => S.p.length ? null : { t: 'cell', L: S.things('cut').map(t => t.c), say: '点一格刀口，火从那儿烧起来' },
   tries(S) { const out = [], seen = new Set(), C = new Set(S.things('cut').map(t => t.c)); for (const c of C) { if (seen.has(c)) continue; const L = spreadOf(c, j => C.has(j)); L.forEach(j => seen.add(j)); out.push([S.on(L).length ? S.cell(S.on(L)[0]) : c]); } return out; },
   run(S) {
-    const c = S.p[0], C = new Set(S.things('cut').map(t => t.c)), R = spreadOf(c, j => C.has(j)), n = R.length, m = 1 + (S.lv(2) ? .1 : .06) * (n - 1); S.beat('opkai', { P: [S.me, c], R, ms: 1700, land: .42, c: '#FF7A1E', z: 2, big: 1 });
+    const c = S.p[0], C = new Set(S.things('cut').map(t => t.c)), R = spreadOf(c, j => C.has(j)), n = R.length, m = 1 + (S.lv(2) ? .1 : .06) * Math.min(19, n - 1); S.beat('opkai', { P: [S.me, c], R, ms: 1700, land: .42, c: '#FF7A1E', z: 2, big: 1 });
     for (const i of S.on(R)) { S.hit(i, m); S.sick(i, 'burn'); } S.say(`火顺着${two(n)}格刀口烧了过去`); if (S.lv(2) < 3) S.drop(t => t.k === 'cut' && C.has(t.c) && R.includes(t.c)); S.turf('fire', R, .32, S.lv(2) > 1 ? 4 : 1);
   },
-  tip: S => [`箭落在一格刀口上，火顺着连在一起的刀口全烧过去，每多烧一格重${S.lv(2) ? '一成' : '半成多'}`, '', '解和捌都要先用过一次。地上的刀口连得越长越好']
+  tip: S => [`箭落在一格刀口上，火顺着连在一起的刀口全烧过去，每多烧一格重${S.lv(2) ? '10%' : '6%'}，最多算二十格`, '', '解和捌都要先用过一次。展开伏魔御厨子以后，整个场子都会留下刀口']
 };
 OPS.斩断世界的斩击 = {
   x: { k: 'cut', t: 16, cd: 0, thru: 1, pierce: 1 }, ap: S => S.n('chant') > 1 ? 3 : 2, hush: 0, why: S => S.n('chant') < 2 && S.n('chantR') === S.f.r ? '这一轮念过了' : '',

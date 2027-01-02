@@ -34,9 +34,11 @@ const OpUI = (() => {
     const f = F(), t = P.t, O = OPS[P.b.op]; if (P.timing) return { t: P.q.say + (P.hope?.dealt ? `，打掉${P.hope.dealt}血` : '') }; if (O.guess) return P.why && P.opt ? { no: 1, t: '现在放不了，' + P.why } : { t: P.opt ? '就交这一样，点出招' : '挑一样能戳穿他的证据' }; if (P.why) return { no: 1, t: /^还没|^选的/.test(P.why) ? P.q?.say || P.why : '现在放不了，' + P.why }; if (!t) return { t: P.q?.say || '' }; const fell = f.foes.filter((u, i) => t.fell[i]).map(u => u.nm), stun = t.g.foes.filter((u, i) => u.stunAt === f.r && f.foes[i].stunAt !== f.r).map(u => u.nm);
     const say = fell.length ? `打得倒${two2(fell)}` : t.dealt ? `一共打掉${t.dealt}血${stun.length ? '，' + two2(stun) + '少出一招' : ''}` : t.S.x[0] || (P.q ? '这样放打不到人' : ''); return { t: P.fresh && P.q ? P.q.say + '。' + say : say };
   }
+  // 电脑上没有出招那个按钮，写清楚怎么放出去
+  const byHand = h => globalThis.Handy?.duel || h.no || !h.t ? h : { ...h, t: h.t + (P.timing ? '，点一下棋盘就停' : P.t ? '，再点一下这张牌就出招' : '') };
   function arm(b) {
     const f = F(), L = opOpts(P.K, f, { ...P.b, opt: P.opt, p: P.p }), can = r => r < AP_RITUAL.length && P.ap && P.ap + r <= apLeft(f), R = Desk.deck.ritual || 0, k = P.o.ap.boost && P.ap ? { on: R > 0, n: R ? AP_RITUAL[R] + ' +' + R + '点' : '追加施法', go() { Desk.deck.ritual = can(R + 1) ? R + 1 : 0; arm(b); paint(); } } : null; if (R && !can(R)) Desk.deck.ritual = 0;
-    Glance.arm(b, { ...P.o, val: P.t?.dealt && !OPS[P.b.op].guess ? Math.round(P.t.dealt * AP_GAIN[Desk.deck.ritual || 0]) : '', points: P.ap + (Desk.deck.ritual || 0), cost: P.cost, off: P.timing ? '' : P.why ? P.why : '', go: P.timing ? '停' : '', hint: told(), rit: k, opts: L.map(q => ({ ...q, on: q.id === P.opt })), ink: Desk.ink(Math.max(5, P.o.t || 5)) }, f, () => { stop(); Desk.redeck(); }); P.btn = b;
+    Glance.arm(b, { ...P.o, val: P.t?.dealt && !OPS[P.b.op].guess ? Math.round(P.t.dealt * AP_GAIN[Desk.deck.ritual || 0]) : '', points: P.ap + (Desk.deck.ritual || 0), cost: P.cost, off: P.timing ? '' : P.why ? P.why : '', go: P.timing ? '停' : '', hint: byHand(told()), rit: k, opts: L.map(q => ({ ...q, on: q.id === P.opt })), ink: Desk.ink(Math.max(5, P.o.t || 5)) }, f, () => { stop(); Desk.redeck(); }); P.btn = b;
   }
   const redo = () => { P.fresh = 0; work(); if (P.btn?.isConnected) arm(P.btn); paint(); };
   function opt(id) { if (!P || id === P.opt) return; P.opt = id; if (OPS[P.b.op].guess) return redo(); const t = opBest(P.K, F(), P.b, id); P.p = t ? opRead(t.id.split(':')[3]) : []; redo(); }

@@ -150,7 +150,7 @@ const opBegin = (c, f) => { const L = [c.art?.id, ...(c.arts || [])].filter(a =>
 
 /* ---------- 流派 ---------- */
 // 每种术式有三条路，每条路三步。术式用得多了就悟出一步，走哪条自己挑。会扩张术式和极之番的人各多悟一步
-const LINE_AT = [0, 8, 20, 36, 56, 80, 108, 140, 176], linesOf3 = c => c.lines3 || {};
+const LINE_AT = [0, 5, 12, 20, 30, 42, 56, 72, 90], linesOf3 = c => c.lines3 || {};
 const lineGot = (c, a) => sum(c.lines3?.[a] || []), lineDue = (c, a) => { const n = c.xp3?.[a] || 0, own = a === c.art?.id ? ['ext', 'max'].filter(k => owns(c, k)).length : 0; return Math.min(9, LINE_AT.filter(v => n >= v).length + own) - lineGot(c, a); };
 const lineArts = c => [c.art?.id, ...(c.arts || [])].filter(a => a && hasLines(a)), lineNext = c => noCE(c) ? undefined : lineArts(c).find(a => lineDue(c, a) > 0 && lineCards(c, a).length);
 const lineAdd = (c, a, k) => { const L = [...(c.lines3?.[a] || [0, 0, 0])]; L[k] = Math.min(3, L[k] + 1); c.lines3 = { ...c.lines3, [a]: L }; }, lineXp = (c, a, n) => { if (hasLines(a)) c.xp3 = { ...c.xp3, [a]: (c.xp3?.[a] || 0) + n }; };
