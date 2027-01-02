@@ -145,26 +145,6 @@ ArtFx.add('warlord', K => {
     if (p > .5 && p < .55) white(.45); smack(X, b[1], U, seg(p, .5, .72), '#FFD23C', s, 1.3); fireball(X, b[1], C * 1.25, seg(p, .5, .9), s); for (let i = 0; i < 8; i++) blaze(X + (i - 3.5) * w * .28, b[1] + U * .95, w * .17, C * .85 * hump(p, .5, 1), s + i * 9, p * 1.4, { n: 2 });
   });
 
-  // 火烧比叡山：脚下拱起一整座山，把你顶到了山尖上，火从山脚一路烧上来
-  const PINE = (c, t) => [['M-4 28H4V50H-4Z', t], ['M0-52 16-24H8L22 2H12L28 32H-28L-12 2H-22L-8-24H-16Z', c]], TILE = '#31445A';
-  sprite('cedar', PINE('#3E7350', '#3A2418')); sprite('cedarburnt', PINE('#3A140C', '#120806'));
-  sprite('pagoda', [['M-3-56H3V-36H-3Z', GOLD], ['M-16-20H16V-6H-16ZM-20 6H20V22H-20ZM-25 34H25V50H-25Z', '#C8402E'], ['M-6 37H6V50H-6ZM-4 10H4V22H-4Z', '#2A0E0A'], ['M0-40 25-23 31-17H-31L-25-23Z', TILE], ['M-19-8H19L33 5 38 10H-38L-33 5Z', TILE], ['M-23 20H23L39 33 45 38H-45L-39 33Z', TILE]]);
-  def('hieizan', 2100, .64, (a, b, p, x, s) => {
-    const U = big(b), C = cell(b), R = rng(s), k = back(seg(p, .05, .24)) * (1 - seg(p, .86, .97) ** 2), Y0 = b[1] + C * 1.5, w = C * 2.4, h = max(C, min(C * 2.9, Y0 - U * 1.7)) * k, fire = seg(p, .28, .64), X = b[0] + (p > .05 && p < .24 || p > .64 && p < .78 ? sin(p * 320) * 4 : 0), al = 1 - seg(p, .93, 1), rel = t => max(0, 1 - abs(t)) ** 1.12, top = t => h * rel(t) * (1 + .05 * sin(t * 17 + 1)), pt = (t, v = 1) => [X + t * w, Y0 - top(t) * v], L = [X - dirOf(a, b) * w * .9, Y0];
-    night(.55 * min(1, p * 7) * (1 - seg(p, .9, 1))); zone(b, hump(p, .02, .4), '#FF7A1E', 2.5); cover(b, k > .02 ? 1 : 0);
-    if (k > .02) veil(al, () => {
-      const S = path(t => pt(t), -1, 1, 28), body = () => { g.beginPath(); S.forEach((P, i) => i ? g.lineTo(P[0], P[1]) : g.moveTo(P[0], P[1])); g.closePath(); };
-      if (fire > 0) for (let i = 0; i < 9; i++) { const t = (i / 8 * 2 - 1) * .9; if (rel(t) <= fire) { const P = pt(t); blaze(P[0], P[1] + C * .2, C * .3, C * (1.5 + .4 * sin(i * 2.7 + p * 8)), s + i * 13, p * 1.4, { n: 2, C: [['#7A1E0C', 1], ['#C8401A', .7]] }); } }
-      body(); g.fillStyle = '#24402F'; g.fill(); g.save(); g.clip(); poly([pt(0), [X - w, Y0], [X - w * .2, Y0]], '#33573F'); g.fillStyle = '#5E160A'; g.fillRect(X - w * 1.1, Y0 - h * 1.1 * fire, w * 2.2, h * 1.1 * fire + 9); g.globalAlpha *= fire; poly([pt(0), [X - w * .5, Y0], [X + w * .3, Y0]], '#A8300F'); g.restore(); body(); g.strokeStyle = '#000'; g.lineWidth = 6; g.lineJoin = 'round'; g.stroke();
-      Array.from({ length: 24 }, (_, i) => { const t = (R() - .5) * 1.64, v = .06 + R() * .7; return [pt(t, v), fire * 1.06 > v * rel(t), i]; }).sort((m, n) => m[0][1] - n[0][1]).forEach(([P, on, i]) => { put(on ? 'cedarburnt' : 'cedar', P[0], P[1] - C * .14, C * .44); if (on && i % 2) blaze(P[0], P[1] + C * .04, C * .11, C * .5, s + i * 7, p * 1.5, { n: 2, o: 2 }); });
-      for (const [t, v, z] of [[-.5, .66, .78], [.46, .72, .9], [.04, .4, .72]]) { const P = pt(t, v), r = v * rel(t), on = seg(fire, r, r + .15), f = seg(p, .67 + abs(t) * .12, .85) ** 1.6; at(P[0], P[1] + C * .1, (t < 0 ? -1 : 1) * f * 1.4, 1, () => { put('pagoda', 0, -C * .44 * z, C * .98 * z); if (on > 0) for (let j = 0; j < 3; j++) blaze((j - 1) * C * .17, C * .02 - j % 2 * C * .34, C * .15, C * (.66 + .2 * j) * on, s + j * 7 + t * 50, p * 1.6, { n: 2, o: 2.4 }); }); }
-      if (fire > 0) { const T = 1 - fire ** .89; for (let i = 0; i < 7; i++) { const t = (i / 6 * 2 - 1) * T; blaze(X + t * w, Y0 - h * fire * .95 + C * .06, max(C * .17, T * w * .2), C * (1.05 + .34 * sin(i * 2.4 + p * 9)), s + i * 7, p * 1.6, { n: 2 }); } for (const m of [-1, 1]) for (let i = 0; i < 6; i++) { const P = pt(lerp(1, T, i / 5) * m); blaze(P[0], P[1] + 5, C * .23, C * (.95 + .3 * sin(i * 3 + p * 7)), s + i * 11 + m, p * 1.5, { n: 2, lean: -m * .2 }); } }
-      for (let i = 0; i < 18; i++) { const q = frac(p * 1.5 + R()), u = R(); if (fire > .1) veil((1 - q) * fire, () => disc(X + (u - .5) * w * 2 + sin(q * 9 + i) * 8, Y0 - q * (h + C), 2 + 2.6 * R(), i % 3 ? '#FFB03C' : '#FF6A2A', 1.4)); else R(); }
-      const y = min(b[1], Y0 - top(0) - U * .4), e = hump(p, .6, .95); for (let i = 0; i < 5; i++) blaze(X + (i - 2) * U * .5, y + U * .62, U * .42, C * (2.1 - abs(i - 2) * .4) * e, s + i * 17, p * 1.7, { n: 3 }); mug(TO, X, y, FACE * b[2]); smack(X, y, U, seg(p, .64, .84), '#FFD23C', s, 1.3); puff(X, y - U * .6, C * 1.3, seg(p, .66, .96), '#3A2A2A', s, 9);
-    });
-    const q = seg(p, .17, .29); if (q > 0 && q < 1) comet(t => bz(a, mid(a, L, C * 1.1), L, t), q, .34, C * .17, [['#000', 1.3], ['#FF7A1E', 1], ['#FFE9A0', .45]]); dust(b[0], Y0, w, seg(p, .05, .34), '#8C7A5A', s, 9); dust(b[0], Y0, w, seg(p, .86, 1), '#5A4A44', s, 9); if (p > .64 && p < .68) white(.45);
-  });
-
   // 压切长谷部：你钻进架子底下，刀刃搁在架顶上一点一点往下压，最后连架子带人一起切开
   def('heshikiri', 1800, .66, (a, b, p, x, s) => {
     const U = big(b), d = dirOf(a, b), w = U * 1.1, h = U * 1.16, X = b[0], Y = b[1], on = back(seg(p, .03, .15)), lay = io(seg(p, .14, .3)), press = seg(p, .32, .62), cut = seg(p, .62, .67), open = seg(p, .67, .88), al = 1 - seg(p, .87, .97), k = .32, D = [d * cos(k), sin(k)], N = [d * sin(k), -cos(k)], tr = press > 0 && cut <= 0 ? sin(p * 330) * 3 * press : 0, FAR = U * 6;
