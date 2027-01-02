@@ -2,7 +2,7 @@
 // 羂索死了或者走了，就没有人给漏瑚他们出主意。涩谷还是会出事，只是起因换成了喝酒：几只特级咒灵喝多了，自己跑去找五条悟打架
 // 这一晚是纯练级的，谁都不会死。分四段，每段五条悟对上一只：你可以自己打，跟他一起打，让他打到只剩一口气你来收，也可以在旁边看
 // 诅咒师和咒灵那边：把喝醉的扛走，跟它一起打五条悟，拦住赶来的术师，或者等五条悟打完再去收
-const drunkOn = c => !webOn(c) && (c.st?.night ? !!c.st.night.drunk : noBrain(c)), suguru = c => saveG(c) && !buried(c, 'geto');
+const drunkOn = c => c.st?.night ? !!c.st.night.drunk : noBrain(c), suguru = c => saveG(c) && !buried(c, 'geto');
 // up 是自己打赢了涨什么，see 是看会了涨什么，前一项涨不动就换后一项。end 是没有人管的时候五条悟怎么把它打完，g 是夏油杰也在场的说法
 const DRUNK = [
   { who: 'hanami', foe: 'hanami', n: '花御', at: 'b5', up: ['body', 'fight'], see: ['eff', 'fight'],

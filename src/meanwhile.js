@@ -12,6 +12,6 @@ const MEANWHILE = [
   ['shinjuku', 'AC', 'gojo24 kashimo24 choso24', 'x0 x1 x1a x1c x1d x1e x2 x14', '五条悟和宿傩从中午打到了傍晚，后面的人一个接一个顶了上去。'],
 ];
 function meanwhile(c) {
-  const st = c.st; if (webOn(c)) return; const L = riskNow(c).map(F => F.id), at = st.path[st.i], T = MEANWHILE.filter(([n, s, who, seen]) => n === at && s.includes(st.side) && who.split(' ').some(id => L.includes(id)) && !seen.split(' ').some(id => st.seen['ev_' + id])).map(r => sayOf(c, r[4]));
+  const st = c.st;  const L = riskNow(c).map(F => F.id), at = st.path[st.i], T = MEANWHILE.filter(([n, s, who, seen]) => n === at && s.includes(st.side) && who.split(' ').some(id => L.includes(id)) && !seen.split(' ').some(id => st.seen['ev_' + id])).map(r => sayOf(c, r[4]));
   if (T.length) note(c, T.join(''));
 }

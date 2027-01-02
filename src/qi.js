@@ -6,6 +6,8 @@ const LAND = {
   Z: { n: '它的身子', r: 1, l: 1 }, A: { n: '搁在地上的胳膊', r: 1 }, U: { n: '翻倒的公交车', r: 1, l: 1 }, H: { n: '切成两半的车' }, V: { n: '空的冷藏车', r: 1, l: 1 }, J: { n: '门撞死的冷藏车', r: 1, l: 1 }, E: { n: '灵车', r: 1, l: 1 },
   L: { n: '庙' }, Y: { n: '式神飞过的线', hurt: .09, say: '那道亮线往里一收' }, T: { n: '大屏幕', r: 1, l: 1, push: 1 }, N: { n: '采访车', r: 1, l: 1 }, X: { n: '踩下来的脚', r: 1 }, G: { n: '跟着来的人', r: 1 },
 };
+// 一张盘分十二格，份数加起来不对就从最大的那一格里扣或者补
+const slots = L => { L = L.map(o => ({ ...o, k: Math.max(0, Math.round(o.k)) })); let n = sum(L.map(o => o.k)); const big = () => L.reduce((a, b) => b.k > a.k ? b : a); while (n > 12) { big().k--; n--; } const last = L.find(o => o.rest) || big(); if (n < 12) last.k += 12 - n; return L; };
 const QI = {}, qiOf = f => f?.qi ? QI[f.qi] : null, cellAt = (x, y) => y * 6 + x, colOf = i => i % boardSize, rowOf = i => Math.floor(i / boardSize), onBoard = (x, y) => x >= 0 && y >= 0 && x < boardSize && y < boardRows;
 const landCells = (f, k) => Object.keys(f.land || {}).filter(i => f.land[i] === k).map(Number), wardOf = (f, id) => f.kids?.find(k => k.id === id && !k.gone);
 // 开打以前把图铺好。手数和血量还用原来那一套
@@ -40,12 +42,6 @@ function qiDo(K, f, id, log) {
   // 当场要转一回盘的：先把话说出来，停下来转，转完接着走 done
   if (o.spin && K.spin) { const L = o.spin(f).filter(q => q.k > 0); f.ask = { k: 'qi', id, cell, t: o.ask || o.n, L }; if (log) log.push({ ...e, d: o.d, pend: 1, s: mark(f) }); return 2; }
   if (o.spin) { const L = o.spin(f).filter(q => q.k > 0), b = L.reduce((a, q) => q.k > a.k ? q : a); const said = o.done(K, f, b.id, x, hits, e, cell); e.full = said ? 1 : 0; e.d = said || o.d; if (log) log.push({ ...e, s: mark(f) }); return apFinish(K, f, log, false); } { const said = o.run(K, f, cell, x, hits, e); e.full = said ? 1 : 0; e.d = said || o.d || ''; } if (log) log.push({ ...e, s: mark(f) }); return apFinish(K, f, log, false);
-}
-// 救下来的人赶不赶得到：第三轮、第五轮对手动手以前转一回
-function skyStake(K, f) { if (!f.sky || f.r < 3 || f.skyN > (f.r < 5 ? 0 : 1)) return null; const L = f.pals.filter(u => u.sky && u.off); if (!L.length) return null; return { t: '谁赶来了', n: '有人来了', mute: 1, d: '街那头传过来一阵脚步声', k: 'ward', L: slots([...L.map(u => ({ id: 'sky_' + u.id, n: u.nm, k: Math.min(4, Math.floor(9 / L.length)), t: 12 })), { id: 'sky_', n: '还没有人来', k: Math.max(3, 12 - L.length * Math.min(4, Math.floor(9 / L.length))), t: 4, rest: 1 }]) }; }
-function skyLand(K, f, got, log) {
-  f.skyN = (f.skyN || 0) + 1; f.fate = ''; const id = got.slice(4), i = f.pals.findIndex(u => u.id === id && u.off); if (i < 0) { if (log) log.push({ by: '', k: 'note', n: '', t: 4, x: [], hits: [], pop: [], d: '脚步声从街口过去了，是一个跑着躲雪的人。', s: mark(f) }); return; }
-  const u = f.pals[i], no = taken(f), cell = [...adjacentTiles(f.cell), ...battleTiles.slice().reverse()].find(q => !no.has(q) && !rockAt(f, q)); u.off = 0; u.hp = u.keep ?? u.hpM; u.cell = cell ?? u.cell; if (log) log.push({ by: 'pal', i, mute: 1, n: '赶来了', d: COMING[id].replace(/。$/, ''), k: 'ward', t: 12, x: [], hits: [], pop: [], s: mark(f) });
 }
 // 盘停了，照停下的那一格往下走
 function qiSpun(K, f, a, got, log) {

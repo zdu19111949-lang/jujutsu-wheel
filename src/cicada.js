@@ -5,7 +5,7 @@ const BRIEF = ['era', 'kind', 'clan', 'art', 'lost', 'trait', 'heaven'];
 // 每走进一个时间节点之前记一份。长的描述不记，读回来的时候再按编号找
 function remember(c) {
   // 新的剧情另有一套（road.js 的 rdMark），这里的一份会把前面的都再装一遍，越滚越大
-  if (!blessed(c, 'cicada') || c.st.rd) return; const st = c.st, k = st.i + 1, at = st.i, { past, log, combos, st: _, ...x } = c, { ch, say, fight, ev, ...s } = st;
+  if (!blessed(c, 'cicada')) return; const st = c.st, k = st.i + 1, at = st.i, { past, log, combos, st: _, ...x } = c, { ch, say, fight, ev, ...s } = st;
   const j = JSON.parse(JSON.stringify({ ...x, st: { ...s, tags: [...st.tags] } })); for (const f of BRIEF) if (j[f]) j[f] = { id: j[f].id, n: j[f].n, t: j[f].t };
   j.skills = j.skills.map(({ id, n, t, p, free, s }) => ({ id, n, t, p, free, s })); st.i = k; const a = ageText(c); st.i = at;
   c.past = [...(past || []).slice(0, k), { id: st.path[k], a, g: gradeThen(c, k), j }];
@@ -89,7 +89,7 @@ function goBack(c, o) {
   // 上一世见过谁出事，这一世都还记得
   Object.assign(c, x, { past: k === undefined ? [] : cur.past.slice(0, k), lives: (cur.lives || 0) + 1, known: [...new Set([...(cur.known || []), ...Object.keys(life)])] });
   // 重活一回，世界还是原来那个世界，只是从头走起
-  if (c.web && !c.st.web) { c.st.web = { r: {} }; const w = lmNew(c.st.seed); if (w) c.st.w = { ...w, q: cur.st.w?.q || w.q }; }
+
   c.st.woke = at; c.st.say = [{ t: `春秋蝉带着你逆着光阴往回走，一路走回了${NODES[o.node].date}。`, k: 'up' }];
 }
 // 醒过来的第一件事
@@ -101,11 +101,11 @@ function wokeUp(c, n) {
 // 第一次必成，第二次三成五，之后每次少半成，最少一成
 const cicadaOdds = c => c.lives ? Math.max(10, 40 - 5 * c.lives) : 100;
 function cicadaStep(c) {
-  const st = c.st, p = cicadaOdds(c), rest = () => { st.ph = 'over'; st.end = { ...st.died, dead: 1 }; delete c.past; delete c.back; delete st.died; };
+  const st = c.st, p = cicadaOdds(c), rest = () => { st.ph = 'over'; st.end = { ...st.died, dead: 1 }; delete c.past; delete st.died; };
   if (p < 100 && !st.sung) return { key: 'sing', title: '催动春秋蝉', btn: '催动春秋蝉', ms: 1.1, ask: `第${cn2(c.lives + 1)}次催动，有${p}%能成，没成的话故事就到这里。`, list: [{ id: 'ok', n: '成了', t: 12, w: p }, { id: 'no', n: '没成', t: 2, w: 100 - p }], put: o => {
     if (o.id === 'ok') { st.sung = 1; return note(c, '春秋蝉成了，你又能回去一次。', 'up'); }
     rest(); note(c, '春秋蝉这次没成，你没能再睁开眼睛。');
   } };
-  const L = c.back ? rdTimes(c) : timesOf(c), stop = { id: 'stop', n: '不回去了', go: '不回去了', t: 3, w: 1, h: '这一世就停在这里' };
-  return { key: 'cicada', head: c.lives ? '春秋蝉成了' : '春秋必成', title: '回到什么时候', btn: '挑个时候', ms: .9, ask: '', askPick: '你想回到什么时候？', dense: L.length > 5 ? 1 : 0, list: L, pick: [...L, stop], put: o => o.id === 'stop' ? rest() : c.back ? rdBack(c, o.k) : goBack(c, o) };
+  const L = timesOf(c), stop = { id: 'stop', n: '不回去了', go: '不回去了', t: 3, w: 1, h: '这一世就停在这里' };
+  return { key: 'cicada', head: c.lives ? '春秋蝉成了' : '春秋必成', title: '回到什么时候', btn: '挑个时候', ms: .9, ask: '', askPick: '你想回到什么时候？', dense: L.length > 5 ? 1 : 0, list: L, pick: [...L, stop], put: o => o.id === 'stop' ? rest() : goBack(c, o) };
 }

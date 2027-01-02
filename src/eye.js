@@ -17,7 +17,7 @@ function pactSays(c) {
 }
 
 // 头一回没有签的人，老死之前他还会再来一次。只有古代的人才等得到
-const lastDue = c => !!(here(c).old || here(c).pact) && flesh(c) && !foreverOf(c) && !c.st.reborn && !c.st.seen.lastcall && !webOn(c) && !c.st.rd && whenOf(c) + restLeft(c) < 2018;
+const lastDue = c => !!(here(c).old || here(c).pact) && flesh(c) && !foreverOf(c) && !c.st.reborn && !c.st.seen.lastcall && whenOf(c) + restLeft(c) < 2018;
 function lastCall(c) {
   const st = c.st; st.seen.lastcall = 1; st.ph = 'last';
   note(c, `${fullYears(c)}岁这一年，你病得下不了床。羂索推开门走了进来，又换了一张你没有见过的脸。他在床边坐下，说上次的话还算数，现在签也还来得及，下次睁开眼睛就是一个热闹得多的年代。`);

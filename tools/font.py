@@ -16,10 +16,9 @@ def collect():
     for m in re.finditer(r"\b(?:n|s|dom|max|rev|ext|title|full|date)\s*:\s*[^'`\n]*?['`]([^'`]*)['`]",s): keep|=set(m.group(1))
     for m in re.finditer(r"const (?:TIER|GIFT) = \[(.*?)\]",s): keep|=set(m.group(1))
     keep|=set(subprocess.check_output(['node','tools/names.js'],text=True))
-    if os.path.exists('tools/loom.cjs'): keep|=set(subprocess.check_output(['node','tools/loom.cjs','glyphs'],text=True))
     for m in re.finditer(r"['`]([^'`]*[\u4e00-\u9fff][^'`]*)['`]",JS('ui','engine')+rd('tools/boot.js')): keep|=set(m.group(1))
     # 按钮、选项、招式、特效里的短字全收
-    st=JS('story','fight','realm','fx','artfx','forge','ties','dolls','strolls','lives','hidden','web','night','cicada','vows','loom')+''.join(rd(f) for f in sorted(glob.glob('src/fx/*.js')+glob.glob('src/scenes/*.js')))
+    st=JS('story','fight','realm','fx','artfx','forge','ties','dolls','strolls','lives','hidden','night','cicada','vows')+''.join(rd(f) for f in sorted(glob.glob('src/fx/*.js')+glob.glob('src/scenes/*.js')))
     for m in re.finditer(r"'([^'\n]{1,16})'",st): keep|=set(m.group(1))
     for m in re.finditer(r'`([^`\n]{1,30})`',st): keep|=set(m.group(1))
     return {c for c in keep|set('0123456789.%?，、·—+−一二三四五六G零无有抽取下看评定再个跳过联动记录概率') if c.strip() and ord(c)>31}

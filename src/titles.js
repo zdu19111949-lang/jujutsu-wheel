@@ -39,7 +39,7 @@ const RENAME = {
 const chapMark = c => { const st = c.st; st.t0 = { i: st.i, f: st.flags.length, l: saved(c).map(F => F.id) }; };
 const NOTHING = () => false;
 function chapName(c, id, now) {
-  const R = RENAME[id], n = NODES[id].n; if (!R || webOn(c) || c.st.rd) return n;
+  const R = RENAME[id], n = NODES[id].n; if (!R) return n;
   const st = c.st, t = now && st.t0?.i === st.i ? st.t0 : null, F = t ? st.flags.slice(t.f) : [], L = t ? saved(c).map(x => x.id).filter(x => !t.l.includes(x)) : [];
   const T = { c, st: now ? st : { reborn: st.reborn }, f: F.length ? (...a) => a.some(x => F.includes(x)) : NOTHING, l: L.length ? (...a) => a.some(x => L.includes(x)) : NOTHING };
   return (R.find(([is]) => is(T)) || [0, n])[1];
@@ -48,10 +48,10 @@ function chapName(c, id, now) {
 const chapPrep = (c, id) => { const n = chapName(c, id); return n === '玉未折' ? '2007年的夏天' : id === 'shibuya' && drunkOn(c) ? '万圣夜' : n; };
 // 每走一步看一眼：这个节点的标题该不该换
 function chapStep(c) {
-  const st = c.st, h = st.ch?.[st.ch.length - 1], id = st.path?.[st.i]; if (!h || h.id !== id || st.rd || !NODES[id]) return; const n = chapName(c, id, 1); if (h.n === n) { if (NODES[id].swap) h.alt = 1; return; }
+  const st = c.st, h = st.ch?.[st.ch.length - 1], id = st.path?.[st.i]; if (!h || h.id !== id || !NODES[id]) return; const n = chapName(c, id, 1); if (h.n === n) { if (NODES[id].swap) h.alt = 1; return; }
   h.n = n; if (n === NODES[id].n && !NODES[id].swap) delete h.alt; else h.alt = 1;
 }
-const chapNow = c => { const st = c.st, h = st?.ch?.[st.ch.length - 1]; return h && h.id === st.path[st.i] && !st.rd ? h : { n: here(c)?.n || '' }; };
+const chapNow = c => { const st = c.st, h = st?.ch?.[st.ch.length - 1]; return h && h.id === st.path[st.i] ? h : { n: here(c)?.n || '' }; };
 
 // 结局的标题也跟着走：救过谁、改了什么，后来就多出一种过法。if 说的是要做到哪件事
 const notLost = (c, ...L) => !L.some(k => c.st.life?.[k] === 'no'), TWO = c => lifeOk(c, 'geto') && notLost(c, 'geto_h', 'geto_h2', 'geto_u', 'geto18', 'gojo24') && !c.st.seen.won_x12;

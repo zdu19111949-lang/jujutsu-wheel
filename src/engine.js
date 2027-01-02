@@ -11,7 +11,7 @@ const LEVELS = [
   { n: '地狱', off: '还没有做好', k: '比困难还要难，以后再开。', h: '还没有做好', t: 13 },
 ];
 // 这一局是不是困难。新剧情记在剧情里，老剧情记在人身上
-const isHard = c => !!(c.st?.rd ? c.st.hard : c.hard);
+const isHard = c => !!(c.hard);
 
 // 开局天赋：开始之前先选三个，成就拿得多了还能多选。luck 是能左右转盘的次数，up 是直接涨的属性
 // 头六个谁都有，往下的拿成就换：f 是哪个成就，how 写怎么拿，lv 是只有哪个难度才给挑
@@ -88,7 +88,7 @@ const sexText = c => { const o = c.sex && c.kind && SEX[flesh(c) ? 'person' : c.
 const bandOf = a => BAND.find(b => a < b.to), rung = (L, y) => L.filter(o => o.y <= y + .01).pop();
 const ageK = c => c.age === undefined || !c.kind ? null : c.kind.id === 'curse' ? rung(AGE_CURSE, c.age).k : c.kind.id === 'corpse' ? rung(AGE_CORPSE, c.age).k : c.age > 129 ? (AGE_SOUL.find(o => c.era && o.at < c.era.y - c.age + 9 && o.at > c.era.y - c.age - 9) || AGE_SOUL[0]).k : bandOf(c.age).k;
 // 现在多大了：开局的年纪，加上从那以后过去的年数
-const livedOf = c => !c.st || c.st.i < 0 ? 0 : c.st.rd?.from ? Math.max(0, yearAt(c.st.rd.day) - yearAt(c.st.rd.from)) : Math.max(0, whenOf(c) - WHEN[c.st.path[0]]), ageNow = c => c.age === undefined ? undefined : c.still !== undefined && c.lab?.life > 1 ? c.still : c.age + livedOf(c);
+const livedOf = c => !c.st || c.st.i < 0 ? 0 : Math.max(0, whenOf(c) - WHEN[c.st.path[0]]), ageNow = c => c.age === undefined ? undefined : c.still !== undefined && c.lab?.life > 1 ? c.still : c.age + livedOf(c);
 const ageText = (c, n = ageNow(c)) => n === undefined || !c.kind ? null : flesh(c) ? (n < 130 ? Math.floor(n + 1e-6) + '岁' : longFor(n).replace('年', '岁')) : n < .3 ? (c.kind.id === 'curse' ? '刚诞生' : '刚做好') : n < 1 ? '几个月' : n < 10 ? '几年' : n < 20 ? '十几年' : n < 100 ? '几十年' : longFor(n);
 function ageList(c) {
   const k = c.kind.id, b = c.branch.id, lived = livedOf(c);

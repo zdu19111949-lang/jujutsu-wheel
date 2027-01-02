@@ -2193,7 +2193,7 @@ function stake(K, f, s, log) {
   if (s === 'w') { const w = f.wild; if (!(w?.hp > 0) || !foesUp(f).length) return 0; const {t,o}=wildPlan(K,f); return wildBane(K, f, t, o) && wildHit(K, f, t, o) ? wait({ k: 'bane', on: t.me ? '你' : t.p !== undefined ? f.pals[t.p].nm : f.foes[t.i].nm }, raise({ by: 'wild' })) : 0; }
   if (s[0] === 'p') { const i = +s.slice(1), p = f.pals[i]; if (!palOk(f, i) || !p.learn || !foesUp(f).length) return 0; retarget(f); const o = palPick(K, f, p), L = o.n === EXOR && !palStride(f,p,aimAt(f),o)?.wait ? aims(K, f, o,p,palStride(f,p,aimAt(f),o)?.cell).filter(j => pure(f.foes[j]) && !palStop(f, p, o, f.foes[j])) : []; return L.length ? wait({ k: 'bane', on: listOf(L.map(j => f.foes[j].nm)) }, raise({ by: 'pal', i })) : 0; }
   const [a, b] = s.slice(1).split('>'), i = +a, u = f.foes[i]; if (!(u.hp > 0)) return 0;
-  if (f.qi && qiOf(f).foe) { const z = skyStake(K, f) || qiOf(f).stake?.(K, f, i); return z ? wait({ k: 'qi', i, t: z.t, L: z.L, say: z.say }, { by: 'foe', i, ...(z.mute ? { mute: 1 } : {}), n: z.n, d: z.d, k: z.k || 'hit', t: 12 }) : 0; }
+  if (f.qi && qiOf(f).foe) { const z = qiOf(f).stake?.(K, f, i); return z ? wait({ k: 'qi', i, t: z.t, L: z.L, say: z.say }, { by: 'foe', i, ...(z.mute ? { mute: 1 } : {}), n: z.n, d: z.d, k: z.k || 'hit', t: 12 }) : 0; }
   const {o,to,step}=enemyDecision(K,f,i,b),p=to==='w'?f.wild:f.pals[to];
   if (o.dom && f.dom) return wait({ k: 'clash', i }, { by: 'foe', i, n: o.n, d: o.d, k: 'dom', t: o.t }, i);
   if (o.n !== EXOR || approachPlan(f,u,p||f,o)?.wait) return 0; const zone=hostileArea(f,i,o,to,step), L = [...(zone.hit.includes(f) && !submerged(f) && K.bane && onMe(K, f, i, o) ? ['你'] : []), ...zone.hit.filter(q=>q!==f&&pure(q)).map(q => q.nm)];
@@ -2224,7 +2224,6 @@ function flow(K, f, log) {
       const j=parseInt(s.slice(1),10);
       patchUp(K,f,j,log);foeVow(K,f,j,log);
     }
-    if (f.sky && String(f.fate || '').startsWith('sky_')) skyLand(K, f, f.fate, log);
     if (K.spin && !f.fate && stake(K, f, s, log)) return 2;
     let wildTrace;
     if(K.forecast&&f.wild?.hp>0&&(s==='x'||s==='w')){
@@ -2705,7 +2704,7 @@ function settleFight(c, w) {
   if (f.r > endOf(f)) note(c, f.foes.some(u=>u.regrow)?c.art?.id==='shadow'?'十五轮过完了，魔虚罗还站着，调伏没有成。':'轮子转了十五格，你们身上全是伤，它身上一道口子都没有留下。':'打到这里，两边都已经站不稳了，谁身上的伤轻一点，谁就赢了。');
   if (f.hun && !c.hun) { c.hun = 1; note(c, '玉犬散了一只，剩下的那只接过了它的力量。从今往后，你从影子里叫出来的都是玉犬·浑。'); }
   jarHome(c, f); f.film = null;
-  f.dom = 0; f.foes.forEach(u => u.dom = 0); f.over = 1; didFight(c, f, w); if (bleeds(c)) c.bag = f.bag || 0; if (c.st.rd && c.st.ev?.road) { roadFought(c, w); return; } if (w > 0) won(c); else lost(c); if (!st.end) dollsBack(c, w, f);
+  f.dom = 0; f.foes.forEach(u => u.dom = 0); f.over = 1; didFight(c, f, w); if (bleeds(c)) c.bag = f.bag || 0;  if (w > 0) won(c); else lost(c); if (!st.end) dollsBack(c, w, f);
 }
 function startFight(c, id) {
   const st = c.st, e = st.ev, [lead, ...crew] = broodCast(c, e, [id, ...crewOf(c, e, id)]); id = lead;

@@ -12,10 +12,10 @@ function betOdds(c) {
 /* ---------- 一共转几盘，每一盘有哪几格 ---------- */
 // 一格是 [编号, 写在盘上的字, 多大, 颜色, 往哪边推]。推是后面几盘的赢面跟着挪多少
 function betPans(c, p) {
-  const f = c.st.fight, K = kit(c), R = c.st.rd, mine = !!K.on.domain, his = K.foes.some((k, i) => f.foes[i].hp > 0 && !f.foes[i].off && k.domS), simple = ['simple', 'petal', 'basket', 'amplify'].some(id => owns(c, id)), lit = !noCE(c) && !!K.flash, dark = f.foes.some(u => BLACK.has(u.id)), W = { end: 1 };
+  const f = c.st.fight, K = kit(c), mine = !!K.on.domain, his = K.foes.some((k, i) => f.foes[i].hp > 0 && !f.foes[i].off && k.domS), simple = ['simple', 'petal', 'basket', 'amplify'].some(id => owns(c, id)), lit = !noCE(c) && !!K.flash, dark = f.foes.some(u => BLACK.has(u.id)), W = { end: 1 };
   if (f.kill === 0 || c.st.ev?.qi || !f.big) return W;
   W.up = [['good', '你压着他打', .15 + .5 * p, 9, .9], ['even', '打得有来有回', .32, 6, 0], ['bad', '被他压着打', .15 + .5 * (1 - p), 3, -.9]];
-  const top = f.two || R && PLOT[R.big]?.last || Math.max(...f.foes.map(u => FOE[u.id] ? foeGrade(u.id) : 0)) > 12;
+  const top = f.two || Math.max(...f.foes.map(u => FOE[u.id] ? foeGrade(u.id) : 0)) > 12;
   if (mine || his) W.den = [...(mine ? [['mine', '你的领域罩住他', his ? .36 : .5, 12, 1.2]] : []), ['even', mine && his ? '两个领域全碎了' : mine ? '他冲了出去' : '你打断了他', mine && his ? .34 : .5, 6, mine && !his ? 0 : .1], ...(his ? simple ? [['hold', '简易领域撑住了', mine ? .18 : .3, 8, -.1]] : [] : []), ...(his ? [['his', '他的领域罩住你', simple ? .12 : mine ? .3 : .5, 2, -1.2]] : [])];
   if (top || !W.den) W.spark = lit || dark ? [...(lit ? [['good', '你打出黑闪', blessed(c, 'flash') ? .4 : owns(c, 'flash') ? .28 : .16, 12, .9]] : []), ['even', '谁都没打出来', .6, 6, 0], ...(dark ? [['bad', '他打出黑闪', .16, 2, -.9]] : [])] : [['good', '打了个结实', .3 + .3 * p, 9, .7], ['even', '都躲开了', .34, 6, 0], ['bad', '挨了个结实', .3 + .3 * (1 - p), 3, -.7]];
   if (f.two) W.form = [['good', '趁他换手打中了', .3, 11, .8], ['even', '他换完了', .7, 4, -.25]];

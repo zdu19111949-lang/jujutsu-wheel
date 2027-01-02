@@ -29,40 +29,6 @@ QI.bigbuddha = {
   mood: f => f.qs.pen || 0, lean: f => { const u = f.foes[0], m = wardOf(f, 'monk'); return m ? -.05 * cellGap(f.cell, m.cell) - .05 * cellGap(f.cell, u.cell) + .2 * f.qs.pen : 0; },
 };
 
-/* ---------- 1582 年，本能寺 ---------- */
-// 信长站在正当中，影子站在他背后。砍影子砍不动，得站到信长跟前逗他笑，他一笑影子就矮一截。火从外圈往里烧，铁炮一轮打两列，下一轮打哪两列先举起枪来给你看
-QI.bonno = {
-  n: '本能寺', short: '影子抬起了胳膊', scene: 'honnoji', turns: 4, stay: 1, goal: '四轮之内把他的影子笑没', me: cellAt(2, 4), pal: [cellAt(1, 3), cellAt(4, 3), cellAt(3, 4)], stand: [cellAt(2, 1)],
-  land: () => ({}), kids: () => [{ id: 'nobuO', nm: '织田信长', cell: cellAt(2, 2) }],
-  open: f => { const u = f.foes[0]; u.root = 1; Object.assign(f.qs, { tall: 3, joke: 0 }); QI.bonno.shade(f); },
-  shade: f => { f.foes[0].tough = { 3: .22, 2: .45, 1: .8, 0: 1.35 }[f.qs.tall]; f.foes[0].nm = ['影子只剩一张皮', '矮了两截的影子', '矮了一截的影子', '第六天魔王'][f.qs.tall]; },
-  aim(f, i) {
-    if (i) return null; const S = []; for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) S.push([...colCells(a), ...colCells(b)]); const A = packed(f, S)[0];
-    if (f.r % 2 === 0) { const T = oursOf(f), t = T.map(q => ({ q, v: cellGap(q.u.cell, f.foes[0].cell) })).sort((a, b) => a.v - b.v)[0]?.q, C = t ? ringCells(t.u.cell, 1) : []; return { sign: 'fist', n: '影子按下来', d: '影子的手有半间屋子那么大，从梁上按了下来，柱子一根一根地响', cells: C.filter(q => q !== cellAt(2, 2)), v: .13 + .04 * f.qs.tall, k: 'smash', t: 13 }; }
-    return { sign: 'two', n: '三排铁炮', d: '院子里的兵分成三排轮着放，那两列的纸门全打成了筛子', cells: A.C.filter(q => q !== cellAt(2, 2)), v: .19, thru: 1, k: 'beam', t: 12 };
-  },
-  foe(K, f, i, log) { return strike(K, f, 0, QI.bonno.aim(f, 0), log); },
-  folk: () => { },
-  acts(f) {
-    const near = adjacentTiles(f.cell), L = [], beside = near.includes(cellAt(2, 2));
-    if (beside && f.qs.tall > 0) L.push({ id: 'joke', n: '逗他笑', d: '站在他跟前讲一句，他一笑，背后那个影子就矮一截', fee: 2, k: 'ward', t: 12, ask: '信长笑没笑', spin: f => slots([{ id: 'yes', n: '他笑出了声', k: 4 + (f.qs.sake ? 2 : 0) + f.qs.joke, t: 13 }, { id: 'nose', n: '鼻子里哼了一声', k: 3, t: 8 }, { id: 'no', n: '没有笑', k: 3, t: 3, rest: 1 }, { id: 'cut', n: '他拔了刀', k: 2, t: 1, bad: 1 }]),
-      done(K, f, got, x, hits) {
-        if (got === 'yes') { f.qs.tall--; f.qs.joke = 0; QI.bonno.shade(f); return ['信长笑得直不起腰，影子像纸一样卷了起来，掉在了地上', '信长笑得拿扇子打你，影子缩到了门槛那么高', '信长笑了，说你这个人留着有用，影子矮下去一大截'][f.qs.tall]; }
-        if (got === 'nose') { f.qs.joke += 2; return '信长鼻子里哼了一声，说接着讲，影子晃了一晃'; } if (got === 'no') { f.qs.joke++; return '信长看着你，一点都没有笑，火苗在他眼睛里一跳一跳的'; }
-        hits.push({ me: 1, v: hurtMe(f, Math.round(f.hpM * .12)) }); return '信长说不好笑，拔刀就在你肩膀上来了一下，来完自己笑了，说这个好笑';
-      } });
-    if (f.qs.tall < 1 && f.qs.called !== f.r) L.push({ id: 'call', n: '喊作兵卫上', d: '安田作兵卫端着长枪守在走廊上，影子没有了，正是他的时候', fee: 3, k: 'cut', t: 12, run(K, f, cell, x, hits) { f.qs.called = f.r; hits.push({ i: 0, v: hurtFoe(f.foes[0], Math.round(f.foes[0].hpM * .3)) }); return '安田作兵卫从走廊那头一路冲了过来，长枪扎穿了三扇纸门，扎在了影子肚子上'; } });
-    return L;
-  },
-  round(K, f, say) {
-    if (f.r % 2) return; const n = f.r > 3 ? 1 : 0, C = battleTiles.filter(i => Math.min(colOf(i), 5 - colOf(i), rowOf(i), 5 - rowOf(i)) <= n); for (const i of C) if (i !== cellAt(2, 2)) f.land[i] = 'F';
-    say(n ? '火烧到了信长脚底下，房梁一根接一根往下掉。' : '最外头一圈的纸门全着了，热风往里灌，衣角自己卷了起来。', { t: 4 });
-  },
-  over: f => f.hp <= 0 ? -1 : f.foes[0].hp <= 0 || f.r > 4 ? 1 : 0,
-  pan: f => { const d = 3 - f.qs.tall; return slots([{ id: 'sword', n: '只剩一把刀', k: 1 + d, t: 11, rest: 1 }, { id: 'ship', n: '从后门走了', k: f.qs.sake ? 3 : 1, t: 9 }, { id: 'burn', n: '跟着寺一起烧没了', k: 2, t: 6 }, { id: 'wild', n: '影子还站着', k: f.foes[0].hp <= 0 ? 0 : [6, 4, 2, 1][d], t: 1, bad: 1 }]); },
-  mood: f => (f.r > 2 ? 1 : 0) + (f.qs.tall < 1 ? 2 : 0), lean: f => -.1 * cellGap(f.cell, cellAt(2, 2)) + .5 * (3 - f.qs.tall),
-};
-
 /* ---------- 江户，大雨里的破庙 ---------- */
 // 鹿紫云一每打中一个人，那人身上就多一道电，攒满三道，轮末天上落雷，躲不开。铁钟搁在谁旁边，雷就先劈钟
 QI.thunder = {

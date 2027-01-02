@@ -61,7 +61,7 @@ function eveSays(c) {
 }
 // 每走一步看一眼：前面的事一改，还没走到的百鬼夜行当场换成平安夜
 function eveSwap(c) {
-  const st = c.st; if (webOn(c) || st.rd || !st.path) return; if (st.seen.won_h6) st.tags.add('f:getobody'); if (!noParade(c)) return;
+  const st = c.st; if (!st.path) return; if (st.seen.won_h6) st.tags.add('f:getobody'); if (!noParade(c)) return;
   st.life ||= {}; if (lifeOk(c, 'war17')) st.life.getoD ||= 'ok'; const k = st.path.indexOf('parade', st.i + 1); if (k > 0) st.path[k] = 'eve17';
   if (st.side === 'A' && st.path[st.i] === 'eve17') st.life.hakari ||= 'ok';
 }

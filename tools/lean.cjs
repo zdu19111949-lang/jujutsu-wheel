@@ -62,7 +62,6 @@ function fill(h,n,body){
   return h.replace(spot(n),()=>body===null?'':`<!--${n}-->\n${body}\n<!--/${n}-->\n`);
 }
 const pics=()=>fs.readdirSync('pic').filter(n=>n.endsWith('.webp')).sort(),maps=()=>fs.readdirSync('map').filter(n=>n.endsWith('.webp')).sort();
-const loom=fs.existsSync('tools/loom.cjs')?require('./loom.cjs').blocks():'';
 const FACE=(url,x='')=>`@font-face{font-family:Stamp;src:url(${url}) format("woff2");font-weight:900;font-display:swap${x}}`, CHANT=url=>`@font-face{font-family:Zhouci;src:url(${url}) format('woff2')}`;
 // 特效小文件开头那一行写着用到哪些画笔，这里照正文重新排一遍，加了新画法不用自己去改那一行
 const KIT=read('src/artfx.js').match(/  const K = \{\n([\s\S]*?)\n  \};/)[1].split(/[\s,]+/).filter(Boolean),PEN=['g','W','H','A0','B0','WHO','TO'];
@@ -79,10 +78,8 @@ function web(){
   }
   for(const n of pics())parts.pic[n.slice(0,-5)]=tag('pic/'+n);
   for(const n of maps())parts.map[n.slice(0,-5)]=tag('map/'+n);
-  // 推演文本一个年代一个文件，跟代码一起装
-  const woven=[...loom.matchAll(/<script type="text\/plain" id="loom-([\w-]+)">([\s\S]*?)<\/script>/g)].map(([,id,s])=>{const f='src/loom/'+id+'.js';out[f]=`(globalThis.LOOM_DATA||={})['${id}']=${s};\n`;return [f,crypto.createHash('sha1').update(out[f]).digest('hex').slice(0,8),s.length];});
   const mods=w=>ORDER.filter(n=>+WAVE[n]===w).map(n=>['src/'+n,tag('src/'+n),read('src/'+n).length]);
-  const code=[mods(1),[...woven,...mods(2)]].flatMap((L,i)=>L.map(([f,v,z])=>[f+'?v='+v,Math.ceil(z/1024),i+1]));
+  const code=[mods(1),mods(2)].flatMap((L,i)=>L.map(([f,v,z])=>[f+'?v='+v,Math.ceil(z/1024),i+1]));
   let h=read('index.html');
   h=fill(h,'preload',code.filter(x=>x[2]===1).map(([u])=>`<link rel="preload" as="script" href="${u}">`).join('\n'));
   h=fill(h,'fonts','<style>\n'+cut.list.map(([f,r])=>FACE(`font/${f}?v=${tag('font/'+f)}`,';unicode-range:'+r)).join('\n')+'\n'+CHANT('src/chant.woff2?v='+tag('src/chant.woff2'))+'\n</style>');
@@ -97,7 +94,7 @@ function offline(h,sim){
   for(const n of ORDER){all.push(block(n,render(n,sim)));if(n==='artfx.js')for(const f of stage.pieces())all.push(block(f,render(f)));}
   h=fill(h,'preload',null);
   h=fill(h,'fonts',`<style>\n${FACE(data('src/stamp.woff2','font/woff2'))}\n${CHANT(data('src/chant.woff2','font/woff2'))}\n</style>`);
-  h=fill(h,'code',(loom&&!sim?loom+'\n':'')+all.join('\n'));
+  h=fill(h,'code',all.join('\n'));
   h=once(h,'href="tools/icon180.png"',`href="${data('tools/icon180.png','image/png')}"`);
   h=h.replace('<script>',()=>`<script>window.NPC_FACES=${faces}</script><script>window.MAP_PICS=${ground}</script><script>`);
   if(sim){h=fill(h,'title',null);h=once(h,'<title>咒术回战转盘</title>','<title>咒术回战 对战模拟器</title>');h=once(h,'<body>\n','<body>'+read('tools/duel.html'));}

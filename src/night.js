@@ -30,8 +30,8 @@ const EVE = {
   T: ['八点半', '九点四十', '十点五十', '十一点二十'], M: [0, 0, 0, 1, 2, 2, 3], NET: [['hanami', 'gojo'], ['dagon', 'naobito', 'awake'], ['jogo', 'toge', 'girls2', 'haruta', 'nanami', 'nobara'], ['todo', 'miwa', 'mahito']],
   LIFE: { hanami: [0, 'b5'], gojo: [0, 'b5'], naobito: [1, 'b1'], dagon: [1, 'b1'], toge: [2, 'sq'], girls2: [2, 'b1'], jogo: [2, 'sq'], haruta: [2, 'up'], nanami: [2, 'b1'], nobara: [2, 'b1'], todo: [3, 'b1'], miwa: [3, 'tn'], mahito: [3, 'b1'] },
 };
-const eveOn = c => !webOn(c), nightT = c => eveOn(c) ? EVE.T : NIGHT_T, nightLife = c => eveOn(c) ? EVE.LIFE : NIGHT_LIFE, nRes = (c, id) => eveOn(c) ? lifeOk(c, id) ? 'ok' : c.st.life?.[id] : netRec(c, id)?.r;
-const sukUp = c => flagged(c, 'host') || (eveOn(c) ? !!c.st.night?.suk : netRec(c, 'awake')?.r === 'no'), gojoOut = c => eveOn(c) ? lifeOk(c, 'gojo') || flagged(c, 'gojofree') : netRec(c, 'gojo')?.r === 'ok';
+const eveOn = c => true, nightT = c => EVE.T, nightLife = c => EVE.LIFE, nRes = (c, id) => lifeOk(c, id) ? 'ok' : c.st.life?.[id];
+const sukUp = c => flagged(c, 'host') || (!!c.st.night?.suk), gojoOut = c => lifeOk(c, 'gojo') || flagged(c, 'gojofree');
 // 你不在场的时候，那边的结果是这样传过来的：前一句照原著，后一句是变了的
 const NIGHT_HEAR = {
   hanami: ['花御在站台上被五条悟按进墙里，碾碎了。', '花御被五条悟扯掉了眼睛里的树枝，丢下半边身子，从墙缝里逃走了。'],
@@ -75,23 +75,23 @@ const NIGHT_NEW = [
   { id: 'sn16', at: [3, 3, 'b5', {}, '羂索会记得是谁替他守的'], if: c => nRes(c, 'gojo') === 'no' && !noBrain(c), n: '搬不动的方块', go: '守着狱门疆', s: 'B', w: 11, t: 9, d: '狱门疆把站台砸出了一个坑，羂索搬了两下没有搬动，说它还在消化里面那个人。你坐在坑边守着，方块上的眼睛一直睁着看你，看得你后脖子发凉。', up: { eff: 1 }, rel: { kenjaku: 1 } },
   { id: 'sn17', at: [4, 4, 'sq'], if: c => sukUp(c) && !flagged(c, 'host'), n: '低下头去', go: '在宿傩面前跪下', s: 'B', w: 11, t: 8, d: '宿傩坐在楼顶上，说底下的头都抬得太高了。你把额头贴住路面，头顶的广告牌和路灯齐刷刷短了一截，掉下来砸在你手边。', up: { eff: 1 } },
   { id: 'sn18', at: [5, 6, 'up', { nanami: -.4, nobara: -.5, naobito: -.3 }, '伤员送不出去，就活不下来'], n: '堵路', go: '把路口堵死', s: 'B', no: ['curse'], w: 9, t: 6, d: '帐外的救护车排成了一长条，等着往里开。你把三辆公交车横在路口，钥匙全扔进了下水道，司机们下来推了半个钟头，一辆都没有推动。', up: { body: 1 } },
-  { id: 'sn19', at: [6, 6, 'tn'], if: c => !noBrain(c) && !gojoOut(c) && (webOn(c) || inGeto(c)), n: '放出来的咒灵', go: '站在羂索旁边看着', s: 'B', w: 11, t: 10, d: '羂索张开手，把他攒了很多年的咒灵全放了出去，黑压压的一片从隧道口涌上了东京的天。他问你好不好看，你抬着头一直看到脖子发酸。', up: { cap: 1 }, rel: { kenjaku: 1 } },
+  { id: 'sn19', at: [6, 6, 'tn'], if: c => !noBrain(c) && !gojoOut(c) && (inGeto(c)), n: '放出来的咒灵', go: '站在羂索旁边看着', s: 'B', w: 11, t: 10, d: '羂索张开手，把他攒了很多年的咒灵全放了出去，黑压压的一片从隧道口涌上了东京的天。他问你好不好看，你抬着头一直看到脖子发酸。', up: { cap: 1 }, rel: { kenjaku: 1 } },
   { id: 'sn20', at: [6, 6, 'up'], n: '亮着灯的便利店', go: '去亮着灯的那家店', s: 'C', w: 10, t: 6, d: '整条街只有一家便利店还亮着灯，店员给每个进来的人倒一杯热水，什么都不问。你喝完帮他把倒了的货架一排一排扶起来，外面一直有救护车开过去。', up: { body: 1 } },
   { id: 'sn21', at: [5, 6, 'up'], n: '坐在花坛边的小孩', go: '陪走散的小孩等人', s: 'C', w: 10, t: 6, d: '有个小孩坐在花坛边上，头上戴着一只兔子耳朵，说妈妈让他在这里等。你陪他数开过去的救护车，数到第四十辆，他妈妈光着脚从人堆里跑了过来。', up: { eff: 1 } },
   { id: 'sn22', at: [4, 6, 'b1'], n: '响个不停的手机', go: '把地上的手机捡起来', s: 'C', w: 9, t: 6, d: '地上的手机一直在响，屏幕上亮着的名字大多是妈妈。你捡起一部接了，告诉对面你在哪一层捡到的，挂断以后又去接下一部，一直接到所有的手机都没了电。', up: { ctl: 1 } },
   { id: 'sn23', at: [5, 6, 'sq'], if: c => nRes(c, 'jogo') === 'no' && sukUp(c), n: '烧剩下的火', go: '吃掉漏瑚烧剩下的火', s: 'B', tag: ['curse'], w: 10, t: 9, d: '漏瑚跟宿傩比过火的那条街还在烧，柏油化成了一摊一摊的黑水。你趴在坑边把火苗一口一口吞了下去，肚子从里面亮了起来。', up: { out: 1 } },
   { id: 'sn24', at: [4, 6, 'b1'], n: '空下来的车站', go: '在空车站里接着吃', s: 'B', tag: ['curse'], w: 8, t: 6, d: '人都跑光了，害怕的味道还留在扶手和墙上，比街上的更浓。你顺着换乘通道一路舔过去，舔到天快亮，身子胀得卡在了检票口。', up: { cap: 1 } },
-  { id: 'sn26', at: [6, 6, 'b1', {}, '羂索收不到真人，死灭回游就开不成'], if: c => eveOn(c) && !noBrain(c) && nRes(c, 'mahito') !== 'ok', n: '抢在羂索前面', go: '和虎杖悠仁一起祓除真人', s: 'A', lv: [7, 99], w: 14, t: 12, d: '真人被虎杖悠仁和东堂葵打得只剩下半截，拖着身子往隧道里爬。羂索就站在隧道口，等着把他收走。', foe: ['mahitoB'], big: 1, kill: 2, ally: ['yuji', 'todo'], flag: '抢在羂索前面祓除了真人', win: '真人碎成了一摊水，再也没有长回来。羂索赶到的时候什么都没有收到，他把狱门疆丢在站台上，转身走进隧道，从那以后再也没有人见过他。' },
+  { id: 'sn26', at: [6, 6, 'b1', {}, '羂索收不到真人，死灭回游就开不成'], if: c => !noBrain(c) && nRes(c, 'mahito') !== 'ok', n: '抢在羂索前面', go: '和虎杖悠仁一起祓除真人', s: 'A', lv: [7, 99], w: 14, t: 12, d: '真人被虎杖悠仁和东堂葵打得只剩下半截，拖着身子往隧道里爬。羂索就站在隧道口，等着把他收走。', foe: ['mahitoB'], big: 1, kill: 2, ally: ['yuji', 'todo'], flag: '抢在羂索前面祓除了真人', win: '真人碎成了一摊水，再也没有长回来。羂索赶到的时候什么都没有收到，他把狱门疆丢在站台上，转身走进隧道，从那以后再也没有人见过他。' },
   { id: 'sn25', at: [2, 5, 'b1'], n: '没人要的咒具', go: '在站里捡咒具', s: 'B', no: ['curse'], w: 8, t: 6, d: '站里打了一晚上，地上扔着不少没有主人的咒具。你挑了最顺手的一把别在腰上，又把剩下的全踢进了铁轨底下，省得有人回来拿。', up: { fight: 1 } },
 ];
-const NIGHT_BY = Object.fromEntries(NIGHT_NEW.map(e => [e.id, e])), nightSpec = (id, c) => { const x = NIGHT_BY[id]?.at || NIGHT_EV[id] || [0, 5, 'b1']; return c && eveOn(c) ? [EVE.M[x[0]], EVE.M[x[1]], ...x.slice(2)] : x; };
+const NIGHT_BY = Object.fromEntries(NIGHT_NEW.map(e => [e.id, e])), nightSpec = (id, c) => { const x = NIGHT_BY[id]?.at || NIGHT_EV[id] || [0, 5, 'b1']; return c ? [EVE.M[x[0]], EVE.M[x[1]], ...x.slice(2)] : x; };
 const nightOn = c => !!c?.st?.night && !c.st.night.done && c.st.path[c.st.i] === 'shibuya', nightDue = c => nightOn(c) || c.st.path[c.st.i] === 'shibuya' && !c.st.night && !c.st.meddled;
 const nightPush = (c, id) => nightOn(c) ? c.st.night.x[id] || 0 : 0;
 
 /* ---------- 走路 ---------- */
 // 九点以后通往地下五层的楼梯全堵死了，下去和上来都要多花一段时间。神宫前站的铁轨直通地下五层，回地面却远
 function nightGap(c, to) {
-  const N = c.st.night, a = N.at; if (eveOn(c)) return 0; if (c.st.side === 'B' || !a || a === to || to === 'tn' || !N.k) return 0;
+  const N = c.st.night, a = N.at; return 0; if (c.st.side === 'B' || !a || a === to || to === 'tn' || !N.k) return 0;
   if (a === 'mj' || to === 'mj') return a === 'b5' || to === 'b5' ? 0 : 1;
   return (a === 'b5' || to === 'b5') && N.k > 2 && !N.map ? 1 : 0;
 }
@@ -99,7 +99,7 @@ function nightGap(c, to) {
 /* ---------- 眼下能做的事 ---------- */
 function nightItems(c) {
   const st = c.st, N = st.night, T = tags(c), out = [], fit = (lo, hi, at) => { const g = nightGap(c, at), k = N.k + g; return k >= lo && k <= hi ? { g, at, hi } : null; };
-  const pool = [...evsOf(c).filter(e => !e.hid && !gone(c, e, T)), ...(flagged(c, 'host') ? [HOST_RISE] : []), ...(L => eveOn(c) ? L : netEvs(c, L))(NIGHT_NEW.filter(e => !e.if || e.if(c)))].filter(e => !st.seen['ev_' + e.id] && !(st.hurt && e.foe && e.id !== 's14') && fits(c, { ...e, lv: e.id === 's9' ? null : e.lv && [e.lv[0] - 1.5, 99] }, T));
+  const pool = [...evsOf(c).filter(e => !e.hid && !gone(c, e, T)), ...(flagged(c, 'host') ? [HOST_RISE] : []), ...(L => L)(NIGHT_NEW.filter(e => !e.if || e.if(c)))].filter(e => !st.seen['ev_' + e.id] && !(st.hurt && e.foe && e.id !== 's14') && fits(c, { ...e, lv: e.id === 's9' ? null : e.lv && [e.lv[0] - 1.5, 99] }, T));
   const R = atRisk(c, 1).filter(F => nightLife(c)[F.id] && !st.tried.includes(F.id) && (!['toge', 'girls2', 'jogo', 'haruta'].includes(F.id) || sukUp(c)) && !(F.id === 'miwa' && gojoOut(c)));
   for (const e of pool) {
     if (Object.values(NIGHT_DUEL).includes(e.id) || e.id === 's8' && !sukUp(c)) continue;
@@ -107,7 +107,7 @@ function nightItems(c) {
     out.push({ ...x, id: e.id, e: { ...v, ally: v.ally?.filter(q => !N.out.includes(q)), s: '' } });
   }
   // 一段连歇着一共摆七条，要出事的人先摆
-  const most = eveOn(c) ? Math.max(2, 6 - R.filter(F => nightLife(c)[F.id][0] === N.k).length) : 99; if (out.length > most) { const MUST = ['sn3', 'sn4', 's8', 's14', 'sn26', 's4'], v = x => (MUST.includes(x.id) ? 9 : 0) + hash([N.seed, N.k, x.id].join()) % 1000 / 1000; out.sort((a, b) => v(b) - v(a)); out.length = most; }
+  const most = Math.max(2, 6 - R.filter(F => nightLife(c)[F.id][0] === N.k).length); if (out.length > most) { const MUST = ['sn3', 'sn4', 's8', 's14', 'sn26', 's4'], v = x => (MUST.includes(x.id) ? 9 : 0) + hash([N.seed, N.k, x.id].join()) % 1000 / 1000; out.sort((a, b) => v(b) - v(a)); out.length = most; }
   for (const F of R) { const [k, at] = nightLife(c)[F.id], x = N.k === k ? { g: nightGap(c, at), at, hi: k } : null; if (x && waysOf(c, F).length) out.push({ ...x, id: 'L' + F.id, F }); }
   // 五条悟出来了，羂索正往隧道里跑
   if (N.k === nightT(c).length - 1 && st.side === 'A' && gojoOut(c) && !noBrain(c) && !st.hurt && !evWon(c, 's7')) out.push({ g: 0, at: 'tn', hi: 6, id: 'K4', e: { ...brainEv(c, THEN.K4), s: '' } });
@@ -120,11 +120,11 @@ function nightStart(c) {
   const st = c.st, drunk = drunkOn(c); kidAway(c); st.tried = []; st.risk = null; st.hands = { me: 1, doll: [], pal: 1 };
   st.night = { seed: hash([st.seed, 'night'].join()), k: 0, at: { A: 'up', B: 'b5', C: 'b1' }[st.side], f: 0, calm: 0, x: {}, why: {}, out: [], map: !drunk && st.saga?.window?.k === 3 && st.side !== 'B' ? 1 : 0, last: '', done: 0, ...(drunk ? { drunk: 1, got: [], beat: [], home: [] } : {}) };
   if (drunk) return note(c, drunkSay(c, 0));
-  if (eveOn(c)) { for (const [id, x] of [['fisher', { naobito: .8 }], ['tunnel', { nanami: .8 }], ['shrine', { awake: 1.2 }], ['bros', { awake: 1 }], ['mecha', { nanami: .5, nobara: .5, naobito: .5 }]]) if (lifeOk(c, id)) for (const k in x) st.night.x[k] = (st.night.x[k] || 0) + x[k]; note(c, eveSay(c, 0)); }
+  for (const [id, x] of [['fisher', { naobito: .8 }], ['tunnel', { nanami: .8 }], ['shrine', { awake: 1.2 }], ['bros', { awake: 1 }], ['mecha', { nanami: .5, nobara: .5, naobito: .5 }]]) if (lifeOk(c, id)) for (const k in x) st.night.x[k] = (st.night.x[k] || 0) + x[k]; note(c, eveSay(c, 0));
   if (st.night.map) note(c, '你救出来的那个窗发来一张楼层图。停车场里有一段楼梯没有封死，能一直下到地下五层。', 'rel');
 }
 function nightStep(c) {
-  const st = c.st; if (!st.night) nightStart(c); if (st.night.drunk) return drunkStep(c); const N = st.night, k = N.k, I = nightItems(c).sort((a, b) => eveOn(c) ? (b.F ? 1 : 0) - (a.F ? 1 : 0) : 0), T = nightT(c), next = T[k + 1] || '天亮';
+  const st = c.st; if (!st.night) nightStart(c); if (st.night.drunk) return drunkStep(c); const N = st.night, k = N.k, I = nightItems(c).sort((a, b) => (b.F ? 1 : 0) - (a.F ? 1 : 0)), T = nightT(c), next = T[k + 1] || '天亮';
   // 这一段哪里都没有事，你也不累，时间自己就过去了
   if (!I.length && !st.hurt && !N.f) { nightRest(c); return storyNext(c); }
   const far = x => x.g ? `要绕远路，${T[k + 1]}才到` : '';
@@ -135,8 +135,8 @@ function nightStep(c) {
   });
   const heal = st.hurt && (st.side === 'A' || c.kind.id === 'curse' || rctLv(c));
   L.push({ id: '~', n: '歇一会儿', s: '歇一会儿', go: heal ? '先把伤治好' : '找个地方歇一会儿', t: 3, w: st.hurt ? 14 : 2 + 2 * N.f, h: heal ? '养好伤，体力也恢复' : N.f ? `恢复体力，不然下一仗只有${Math.round((1 - nightTire(N)) * 100)}%的血` : `什么都不做，等到${next}` });
-  const late = I.filter(x => x.F).map(x => x.F.n), ask = (late.length ? eveOn(c) ? `没有人管的话，${listOf(late)}在${next}以前就会出事。` : `${listOf(late)}撑不到${next}。` : '') + (st.hurt ? '你受了伤，打不了仗。' : '') + (st.hands.pal && late.length && castOf(c).some(id => good(c, id) && !HAND[id] && !N.out.includes(id)) ? '你去一个地方，还能托一个人去别处。' : '你去哪里？');
-  return { key: 'night', head: T[k], title: T[k], btn: '接着走', ms: .7, ask: '', askPick: ask, list: L, pick: L, dense: L.length > 7 ? 1 : 0, clock: { k, at: NIGHT_AT[N.at], f: nightLast(N), ...(eveOn(c) ? { S: EVE.T } : {}) }, put: o => nightGo(c, o.id) };
+  const late = I.filter(x => x.F).map(x => x.F.n), ask = (late.length ? `没有人管的话，${listOf(late)}在${next}以前就会出事。` : '') + (st.hurt ? '你受了伤，打不了仗。' : '') + (st.hands.pal && late.length && castOf(c).some(id => good(c, id) && !HAND[id] && !N.out.includes(id)) ? '你去一个地方，还能托一个人去别处。' : '你去哪里？');
+  return { key: 'night', head: T[k], title: T[k], btn: '接着走', ms: .7, ask: '', askPick: ask, list: L, pick: L, dense: L.length > 7 ? 1 : 0, clock: { k, at: NIGHT_AT[N.at], f: nightLast(N), ...({ S: EVE.T }) }, put: o => nightGo(c, o.id) };
 }
 function nightGo(c, id) {
   const st = c.st, N = st.night; if (id === '~') return nightRest(c);
@@ -158,11 +158,11 @@ function nightWay(c, F, o) {
   const at = nightLife(c)[F.id][1], g = nightGap(c, at);
   // 人只撑到这一段，绕路就来不及了
   if (g) { note(c, `你从${NIGHT_AT[N.at]}往${NIGHT_AT[at]}赶，路上绕了一大圈，没有赶上。`); st.tried.push(F.id); (st.life ||= {})[F.id] = 'no'; note(c, sayOf(c, F.no)); N.at = at; nightNext(c); return 1; }
-  N.at = at; if (o.id !== 'fight') return 0; st.tried.push(F.id); N.last = o.ev.id; N.duel = F.id; doEvent(c, { ...o.ev, ...(eveOn(c) ? { d: '' } : {}) }); return 1;
+  N.at = at; if (o.id !== 'fight') return 0; st.tried.push(F.id); N.last = o.ev.id; N.duel = F.id; doEvent(c, { ...o.ev, ...({ d: '' }) }); return 1;
 }
 function nightRest(c) {
   const st = c.st, N = st.night, K = c.kind.id === 'curse', A = st.side === 'A';
-  const Q = eveOn(c) && !st.hurt ? EVE_IDLE : st.hurt ? NIGHT_MEND[A ? 'A' : K ? 'K' : rctLv(c) ? 'R' : 'M'] : NIGHT_IDLE[K ? 'K' : 'M']; note(c, Q[((N.rest = (N.rest || 0) + 1) + hash([c.web, 'rest'].join())) % Q.length]);
+  const Q = !st.hurt ? EVE_IDLE : st.hurt ? NIGHT_MEND[A ? 'A' : K ? 'K' : rctLv(c) ? 'R' : 'M'] : NIGHT_IDLE[K ? 'K' : 'M']; note(c, Q[((N.rest = (N.rest || 0) + 1) + hash([undefined, 'rest'].join())) % Q.length]);
   if (st.hurt && (A || K || rctLv(c))) st.hurt = 0; N.f = 0; if (A) N.at = 'up'; nightNext(c);
 }
 
@@ -172,7 +172,7 @@ function nightTurn(c) {
   const st = c.st, N = st.night, id = N.last;
   if (id) {
     const F = N.duel && LIFE[N.duel]; if (F && !lifeOk(c, F.id)) (st.life ||= {})[F.id] = 'no';
-    if (evWon(c, id)) { const X = nightSpec(id, c)[3] || {}, nm = NIGHT_BY[id]?.n || here(c).ev.find(e => e.id === id)?.n || ''; for (const k in X) { N.x[k] = (N.x[k] || 0) + X[k]; (N.why[k] ||= []).push([nm, X[k]]); } if (id === 'sn26') { (st.life ||= {}).mahito = 'no'; if (!gojoOut(c)) st.box = 1; brainGone(c, 'out'); } if (eveOn(c)) { if (id === 'sn4') N.noj = 1; } else if (id === 'sn4' || id === 'tj4') { netLife(c, 'jogo', 'no'); netPut(c, 'jogo', 'no', 'me', { k: 1, t: '漏瑚倒在你手里，十根手指滚了一地。' }); } }
+    if (evWon(c, id)) { const X = nightSpec(id, c)[3] || {}, nm = NIGHT_BY[id]?.n || here(c).ev.find(e => e.id === id)?.n || ''; for (const k in X) { N.x[k] = (N.x[k] || 0) + X[k]; (N.why[k] ||= []).push([nm, X[k]]); } if (id === 'sn26') { (st.life ||= {}).mahito = 'no'; if (!gojoOut(c)) st.box = 1; brainGone(c, 'out'); } if (id === 'sn4') N.noj = 1; }
   }
   N.last = N.duel = ''; st.ev = null; nightNext(c);
 }
@@ -180,8 +180,8 @@ const nightNext = c => { nightPass(c, c.st.night.k + 1); if (nightOn(c)) c.st.ph
 function nightPass(c, to) {
   const st = c.st, N = st.night;
   while (N.k < to && !N.done) {
-    if (N.drunk) drunkSettle(c); else { const ids = (eveOn(c) ? EVE.NET : NIGHT_NET)[N.k], L = atRisk(c, 1).filter(F => ids.includes(F.id)); if (eveOn(c)) eveSettle(c, L, ids); else netSettle(c, L, new Set(ids)); } N.k++; st.hands.me = st.hands.pal = 1;
-    if (N.k >= nightT(c).length) return nightEnd(c); note(c, N.drunk ? drunkSay(c, N.k) : eveOn(c) ? eveSay(c, N.k) : nightSay(c, N.k));
+    if (N.drunk) drunkSettle(c); else { const ids = (EVE.NET)[N.k], L = atRisk(c, 1).filter(F => ids.includes(F.id)); eveSettle(c, L, ids); } N.k++; st.hands.me = st.hands.pal = 1;
+    if (N.k >= nightT(c).length) return nightEnd(c); note(c, N.drunk ? drunkSay(c, N.k) : eveSay(c, N.k));
   }
 }
 // 这一段没有人管的那些人：多半照原著走。前面办成的事（N.x）会让他们自己撑过去的机会大一些
@@ -213,7 +213,7 @@ function nightSay(c, k) {
 }
 // 天亮了，把这一晚谁活着、谁没回来说一遍，再接着往下走
 function nightEnd(c) {
-  const st = c.st, N = st.night; N.done = 1; if (N.drunk) { drunkEnd(c); st.meddled = 1; st.hands = st.tried = st.risk = null; return turn(c); } if (eveOn(c)) for (const F of atRisk(c, 1)) (st.life ||= {})[F.id] = 'no'; else netSettle(c); st.meddled = 1; st.hands = st.tried = st.risk = null;
+  const st = c.st, N = st.night; N.done = 1; if (N.drunk) { drunkEnd(c); st.meddled = 1; st.hands = st.tried = st.risk = null; return turn(c); } for (const F of atRisk(c, 1)) (st.life ||= {})[F.id] = 'no'; st.meddled = 1; st.hands = st.tried = st.risk = null;
   const P = ['gojo', 'nanami', 'nobara', 'naobito', 'toge', 'todo'], ok = P.filter(id => lifeOk(c, id)).map(id => LIFE[id].n), dead = ['nanami'].filter(id => st.life?.[id] === 'no' && !lifeOk(c, id)).map(id => LIFE[id].n);
   if (st.side !== 'B') note(c, '天亮的时候，帐已经散了。' + (ok.length ? `${listOf(ok)}平安走出了涩谷。` : '') + (dead.length ? `${listOf(dead)}没有回来。` : ''));
   else note(c, '天亮的时候，涩谷已经空了。' + (gojoOut(c) ? '五条悟还活着，这一晚算是白忙了。' : '五条悟不在了，往后的日子会好过很多。'));

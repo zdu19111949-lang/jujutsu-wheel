@@ -3,7 +3,7 @@
 // 头一个节点在日常之前问，往后都在那个节点的事办完以后问。答应了就接着转在哪里调伏、有没有人看见（src/eye.js），再动手
 // 打赢了可以接着打下一只，打输了等下个节点再来。身上有重伤的先养好再问。剧情走完以后的余生里不问
 const riteKey = c => c.st.i + (c.st.next === 'turn' ? 'b' : 'a');
-const riteDue = c => { const st = c.st; return !st.rd && !st.rest && st.i >= 0 && !st.hurt && (st.ph === 'daily' || st.ph === 'turn') && st.riteAt !== riteKey(c) && !here(c).pact && !!nextShiki(c); };
+const riteDue = c => { const st = c.st; return !st.rest && st.i >= 0 && !st.hurt && (st.ph === 'daily' || st.ph === 'turn') && st.riteAt !== riteKey(c) && !here(c).pact && !!nextShiki(c); };
 const wildLeft = c => SHIKI.filter(q => !q.fuse && !tamedOf(c).includes(q.id)).length;
 function riteAsk(c) {
   const st = c.st, q = nextShiki(c), last = q.id === 'mahoraga', n = wildLeft(c);

@@ -22,9 +22,7 @@ function plainRd(c) {
     cull: been('culling') ? 'on' : 0, old, via: !old || !p.some((id, i) => i <= st.i && MODERN.includes(id)) ? '' : st.reborn ? 'pact' : 'live', done: been('shinjuku') && st.end ? 1 : 0, gojo: dead.gojo ? 'dead' : 'live', geto: lifeOk(c, 'geto') ? 'stay' : 0 } };
 }
 function featNew(c, end) {
-  if (c.mine || c.st.sim) return []; const got = featList(), rd = c.st.rd, R = rd || plainRd(c), k = c.st.lit, hard = isHard(c), out = [], E = c.st.end && (rd ? c.st.end : { ...c.st.end, t: 8 }); c.st.lit = '';
-  for (const f of FEATS) if (!got[f.id] && featFits(f, hard) && (end || f.now || k && f.ok.keys?.includes(k)) && !(rd ? f.st : f.rd) && f.ok(R.w, R, c, E)) { got[f.id] = new Date().toISOString().slice(0, 10); out.push(f); }
+  if (c.mine || c.st.sim) return []; const got = featList(), R = plainRd(c), k = c.st.lit, hard = isHard(c), out = [], E = c.st.end && ({ ...c.st.end, t: 8 }); c.st.lit = '';
+  for (const f of FEATS) if (!got[f.id] && featFits(f, hard) && (end || f.now || k && f.ok.keys?.includes(k)) && !(f.rd) && f.ok(R.w, R, c, E)) { got[f.id] = new Date().toISOString().slice(0, 10); out.push(f); }
   if (out.length) { (c.st.won9 ||= []).push(...out.map(f => f.id)); try { localStorage.setItem(FEAT_KEY, JSON.stringify(got)); } catch {} } return out;
 }
-// 能不能从新剧情开局：有内容，而且是 2018 年以前的现代，或者那个古代已经写好了
-const roadReady = c => { mindInit(); if (!Object.values(PLOT).some(b => b.last && b.out.some(o => o.end))) return 0; const o = OLD_OF[c.era.id]; if (o) return EV[OLD[o].die] && Object.values(PLOT).some(p => p.old === o) ? 1 : 0; const y = WHEN[pathOf(c.era.id)[0]]; return y >= 1989 && y < 2018.9 ? 1 : 0; };

@@ -1,4 +1,4 @@
-// 存档：压了再解一个字不差，自动存的只留最近几份，浏览器放满了先丢自动存的；先挑难度和进了剧情再挑，开出来是同一局
+// 存档：压了再解一个字不差，自动存的只留最近几份，浏览器放满了先丢自动存的；去掉的那两版剧情留下的存档接得到现在的剧情里
 const assert=require('assert'),fs=require('fs'),path=require('path'),vm=require('vm');
 const src=fs.readFileSync(path.join(__dirname,'../src/saves.js'),'utf8');
 let cap=Infinity;const M=new Map(),used=()=>[...M].reduce((a,[k,v])=>a+k.length+v.length,0);
@@ -9,5 +9,11 @@ const B=box('t');for(let i=0;i<6;i++)B.add({id:1,at:i,kind:1},'{"i":'+i+'}');con
 assert.deepEqual([...B.list()].map(e=>e.kind).join(''),'20111','自动存的应该一局留三份，读档之前留一份');assert.equal(B.read(mine.k).me,1);assert.equal(B.read('没有'),null);
 cap=used()+10;const late=B.add({id:2,at:40,kind:0},'{"late":"'+'甲乙丙丁'.repeat(4)+'"}');assert(late&&B.read(late.k),'放满了应该先丢自动存的');assert(B.list().some(e=>e.k===mine.k),'自己存的不能丢');cap=5;assert.equal(B.add({id:3,at:50,kind:0},'{}'),null);cap=Infinity;
 for(let n=B.list().length;n>0;n--)B.drop(e=>e.k===B.list()[0].k);assert.equal(B.list().length,0);assert.equal(M.size,0,'删干净以后不该剩东西');
-const {g,S}=require('../tools/roadrun.cjs');
-for(const [era,seed] of [['plasma',3],['finger',5],['heian',4],['kashimo',9]])for(const hard of [0,1]){const h=S.hero(seed,era,'sorcerer'),open=pre=>{const c=g.revive(JSON.parse(JSON.stringify(h)));c.road=1;delete c.web;if(pre)c.hard=hard;g.startStory(c);const s=g.storyNext(c);if(!pre){assert.equal(s.title,'选难度');s.put(s.pick[hard]);g.finish(c);}else assert.equal(s.key,'turn');const j=JSON.parse(JSON.stringify(g.snap(c)));delete j.hard;return JSON.stringify(j);};assert.equal(open(1),open(0),era+' 两种开法不一样');}
+// 去掉的那两版剧情留下的存档：一天一天过的接到离那天最近的一站，带推演的原地接着走，都要能走到结局
+const H=require('../tools/simhero.cjs'),g=H.g,day=s=>Math.round(Date.parse(s)/864e5);
+for(const [era,kind,when,next] of [['plasma','sorcerer','2007-03-01','geto'],['finger','curse','2018-10-05','bridge'],['heian','sorcerer','',null],['plasma','sorcerer','web',null]]){
+  const h=H.hero(7,era,kind);let snap=null,n=0;H.run(h,0,7,{on:(c)=>{if(++n===9)snap=g.snap(c);},stop:()=>!!snap});const old=JSON.parse(JSON.stringify(snap));
+  if(when==='web')Object.assign(old.st,{web:{r:{}},w:{q:'',r:[],t:'',v:1}});else Object.assign(old.st,{rd:{day:when?day(when):0,w:{}},ph:'road'});
+  let c=g.revive(old),s=g.storyNext(c),k=0;assert(!c.st.rd&&!c.st.web&&!c.st.w,'老剧情的东西要去干净');if(next)assert.equal(c.st.path[c.st.i+1],next,'应该接到离那天最近的一站');
+  while(s&&k++<3000){const P=s.pick?.length?s.pick.filter(x=>!x.off):s.list,q=s.key==='act'?g.seek(s,'!'+s.best())||s.list[0]:P[Math.floor(H.rnd()*P.length)];c.st.say=[];c.st.fresh=0;c.st.seed=(c.st.seed*31+g.hash(String(q.id)))>>>0;s.put(q);g.finish(c);s=g.storyNext(c);}
+  assert(c.st.end,'老存档走不到结局');}

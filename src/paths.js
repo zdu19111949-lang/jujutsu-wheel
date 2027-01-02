@@ -223,7 +223,7 @@ const relicStep = c => { const g = c.ghosts[c.st.gh], w = 'ghost' + c.st.gh; ret
 /* ---------- 大战之前的准备 ---------- */
 function comingFoes(c) {
   const st = c.st, inPre = st.next === 'who' || st.next === 'month', at = st.i + (inPre ? 0 : 1), n = NODES[st.path[at]]; if (!n || n.pact || !n.ev) return null;
-  const T = tags(c), cnt = {}; for (const e of n.ev) if (e.foe && (!e.s || e.s.includes(st.side)) && fits(c, { ...e, lv: null }, T)) for (const f of e.foe) if (!(FOE[f].who && (good(c, FOE[f].who) || lmGone(c, FOE[f].who)))) cnt[f] = (cnt[f] || 0) + (e.big ? 3 : 1);
+  const T = tags(c), cnt = {}; for (const e of n.ev) if (e.foe && (!e.s || e.s.includes(st.side)) && fits(c, { ...e, lv: null }, T)) for (const f of e.foe) if (!(FOE[f].who && (good(c, FOE[f].who)))) cnt[f] = (cnt[f] || 0) + (e.big ? 3 : 1);
   const L = Object.keys(cnt).sort((a, b) => Math.abs(fpow(FOE[a]) - c.power - 1) - cnt[a] - (Math.abs(fpow(FOE[b]) - c.power - 1) - cnt[b])).slice(0, 5); return L.length ? { at, n, L } : null;
 }
 // 到时候自己也抽不开身的，约不来
@@ -338,7 +338,8 @@ const fullYears = c => Math.floor(trueAge(c) + 1e-6);
 const restStride = c => { const s = lifeSpan(c), l = restLeft(c), R = c.st.rest; if (s === Infinity) return 100; if (R.of !== s) { R.of = s; R.s = Math.max(1, Math.ceil(l / 10)); } return Math.min(R.s, l); };
 // 新宿那一仗最后是怎么赢的。自己打完的不用再说，没有上场或者上去输了的，也得知道宿傩后来怎么样
 function lastWord(c) {
-  const st = c.st; if (webOn(c) || st.path[st.i] !== 'shinjuku' || st.seen.lastWord) return; st.seen.lastWord = 1;
+  const st = c.st; if (st.path[st.i] !== 'shinjuku' || st.seen.lastWord) return; st.seen.lastWord = 1;
+const SUK_WON = ['亲手终结了两面宿傩', '代替五条悟战胜了全盛的两面宿傩', '和五条悟联手打赢了全盛的两面宿傩', '在最后关头从背后捅了宿傩一刀', '在新宿正面打赢了全盛的两面宿傩', '在新宿接连打赢了五条悟和两面宿傩'];
   if (st.flags.some(f => SUK_WON.includes(f)) || ['x10', 'x11', 'x12', 'x13'].some(id => evWon(c, id))) return;
   const host = flagged(c, 'host'), nail = `天黑以前，钉崎野蔷薇${st.life?.nobara === 'no' ? '在医院里醒了过来，' : ''}把钉子敲进了最后一根手指。宿傩僵住的那一下，${host ? '乙骨忧太和禅院真希一起' : '虎杖悠仁一拳'}把他从伏黑惠的身体里打了出来。`;
   const away = st.side === 'C' || evWon(c, 'x8');

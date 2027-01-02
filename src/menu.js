@@ -29,7 +29,7 @@ const Menu = (() => {
     const mine = D.Box.list().filter(e => e.id === S.id).length, left = D.PAST.filter(r => r.p && r.id !== S.id).length, done = D.PAST.filter(r => r.b).length, got = Object.keys(featList()).length;
     put('b-save', isHard(c) ? '困难只留走一步记一步的那一份' : '走一步记一步，也能自己多存几份', mine ? `这局${mine}份` : left ? `${left}局没打完` : '');
     put('b-past', '打完的每一局，还有拿到的成就', part(done && `${done}局`, got && `成就${got}个`));
-    put('b-net', $('b-net').classList.contains('dim') ? '走完一件事才有' : '走过的事，哪几件让你改掉了');
+    put('b-net', $('b-net').classList.contains('dim') ? '改掉一件事才有' : '你改掉了什么，别人又换了什么打算');
     put('b-odds', '仗怎么打，每一格有多大');
     const lv = full && c.stats?.ctl ? rctLv(c) : 0; $('b-rct').querySelector('b').textContent = full ? rctName(c) : '反转术式';
     put('b-rct', lv ? `一次回${Math.round(playerMend(lv) * 100)}%的血，看特性和下一级` : '还不会，看看怎么学', lv ? TIER[lv] : '');
