@@ -199,19 +199,19 @@ const PURGE = {
 };
 // 会一起上的对手，按事件写，冒号前面是领头的那个
 const PACK = {
-  n1: { ekiki: ['ekiki', 'ekiki'], g3: ['g4'], g2: ['ekiki'] }, d4: { guard: ['guard', 'guard'] }, e5: { s1: ['s2'], fuji1: ['s2'] }, e12: { curser1: ['thug'], s2: ['s3'] }, e15: { gokyo: ['fuji1'], fuji1: ['fuji1'] },
-  i2: { kamoG: ['kamoG', 's2'], s1: ['kamoG'], s2: ['s3'] }, i7: { curserS: ['curser1', 'thug'], curser1: ['thug', 'thug'], sg: ['g1'], g1: ['g2'] }, i8: { kamoG: ['s2', 's2'], s1: ['kamoG'], s2: ['s3'] },
+  n1: { ekiki: ['ekiki', 'ekiki'] }, d4: { guard: ['guard', 'guard'] }, e5: { s1: ['s2'], fuji1: ['s2'] }, e12: { curser1: ['thug'], s2: ['s3'] }, e15: { gokyo: ['fuji1'], fuji1: ['fuji1'] },
+  i2: { kamoG: ['kamoG', 's2'], s1: ['kamoG'], s2: ['s3'] }, i7: { curserS: ['curser1', 'thug'], curser1: ['thug', 'thug'] }, i8: { kamoG: ['s2', 's2'], s1: ['kamoG'], s2: ['s3'] },
   b1: { curserS: ['curser1'], curser1: ['thug', 'thug'], thug: ['thug'] }, b4: { guard: ['guard', 's2'], s1: ['s2'], s2: ['s3'] }, p2: { kokun: ['bayer'], bayer: ['kokun'] }, p5: { gojo06: ['geto06'], s2: ['s3'] },
   g8: { curserS: ['curser1', 'thug'], curser1: ['thug', 'thug'], thug: ['thug'] }, y6: { maki17: ['panda', 'toge'], panda: ['toge'], toge: ['panda'] }, h6: { maki17: ['panda', 'toge'], panda: ['toge'], toge: ['panda'] },
   h5: { nanami: ['ino'], kusakabe: ['s2'], ino: ['s2'], s2: ['s3'] }, h7: { nanami: ['ino'], ino: ['s3'], s2: ['s3', 's3'], s3: ['s3'] }, f7: { megumi: ['s3'], s1: ['s2'], s2: ['s3'], s3: ['s3'] },
   m1: { mahitoA: ['kaizo', 'kaizo'] }, m2: { mahitoA: ['kaizo'] }, m3: { kaizo: ['kaizo', 'kaizo'], kaizoB: ['kaizo'] }, m4: { nanami: ['yujiA'], yujiA: ['nanami'] }, m7: { kaizo: ['kaizo'], g3: ['g4'] },
-  k1: { mai: ['miwa'], miwa: ['mai'], momo: ['mechamaru'], mechamaru: ['momo'], kamoN: ['momo'], panda: ['toge'], toge: ['panda'], maki18: ['panda'] }, k3: { curser1: ['thug', 'thug'] }, k7: { megumi: ['kamoN'], kamoN: ['megumi'], toge: ['kamoN', 'megumi'] },
-  r1: { eso: ['kechizu'], kechizu: ['eso'] }, r6: { yujiA: ['megumiB', 'nobaraA'], megumiB: ['yujiA', 'nobaraA'], nobaraA: ['yujiA', 'megumiB'] },
-  s1: { ogami: ['awasaka'], awasaka: ['ogami'] }, s2: { kaizoB: ['kaizo', 'kaizo'], hopper: ['kaizo', 'kaizo'], mahitoC: ['kaizoB'] }, s5: { mahitoB: ['kaizoB'] },
+  k1: { mai: ['miwa'], miwa: ['mai'], momo: ['mechamaru'], mechamaru: ['momo'], kamoN: ['momo'], panda: ['toge'], toge: ['panda'], maki18: ['panda'] }, k7: { megumi: ['kamoN'], kamoN: ['megumi'], toge: ['kamoN', 'megumi'] },
+  r1: { eso: ['kechizu'], kechizu: ['eso'] }, r3: {}, r6: { yujiA: ['megumiB', 'nobaraA'], megumiB: ['yujiA', 'nobaraA'], nobaraA: ['yujiA', 'megumiB'] },
+  s1: { ogami: ['awasaka'], awasaka: ['ogami'] }, s2: { kaizoB: ['kaizo', 'kaizo'], hopper: ['kaizo', 'kaizo'] }, s5: { mahitoB: ['kaizoB'] },
   s11: { ino: ['megumiB'], megumiB: ['ino'], nanami: ['megumiB', 'ino'], panda: ['kusakabe'], kusakabe: ['panda'], meimei: ['yujiB'], yujiB: ['meimei'] }, s15: { jogo: ['dagon'], dagon: ['haruta'], mahitoB: ['haruta'] },
   c1: { haba: ['hanyu'], hanyu: ['haba'], amai: ['remi'], remi: ['amai'], hari: ['remi'], reggie: ['hari', 'hazenoki'], hazenoki: ['hari'] }, c10: { haba: ['hanyu'], hanyu: ['haba'], remi: ['amai'], hazenoki: ['hari'], s2: ['s3'] },
   c3: { ryu: ['uro', 'kurourushi'], uro: ['ryu', 'kurourushi'], kurourushi: ['ryu', 'uro'] }, c3b: { ryu: ['uro'], uro: ['ryu'] }, c3r: { ryu: ['uro'], uro: ['ryu'] }, c16: { s1: ['s2'], hari: ['s2'], s2: ['s2'] }, x6: { kusakabe: ['ino'], ino: ['s1'], s1: ['ino'], choso: ['yujiC'], yujiC: ['choso'] },
-  x10: { yuta: ['yujiC', 'makiZ'], yujiC: ['yuta', 'makiZ'], makiZ: ['yuta', 'yujiC'] }, o4: { tsurugi: ['yuka'], yuka: ['tsurugi'], s1: ['s2'], s2: ['s2'] }, q2: { oski: ['cross'], cross: ['oski'] }, z5: { tsurugi: ['yuka'], yuka: ['tsurugi'], s1: ['s1'] },
+  x10: { yuta: ['yujiC', 'makiZ'], yujiC: ['yuta', 'makiZ'], makiZ: ['yuta', 'yujiC'] }, o4: { tsurugi: ['yuka'], yuka: ['tsurugi'], s1: ['s2'], s2: ['s2'] }, d6: { sekiga: ['sekiga', 'sekiga'] }, i3: { saigoG: ['saigoG', 'saigoG'] }, dx2: { s1: ['s2'], s2: ['s2'] }, xb6: { nanami: ['ino'], ino: ['nanami'] }, qx1: { runaway: ['runaway', 'runaway'] }, z5: { tsurugi: ['yuka'], yuka: ['tsurugi'], s1: ['s1'] },
 };
 // 平常的任务里，这些对手有一半的时候不是一个人来的
 const MOB = {

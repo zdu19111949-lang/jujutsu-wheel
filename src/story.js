@@ -131,9 +131,10 @@ const HOST_RISE = { id: 's14', n: '宿傩苏醒', w: 40, t: 12, d: '有人把十
 
 const hash = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h; };
 // 从几种说法里挑一句，尽量不和刚用过的重复
+// 都说过了，就挑最久没有说过的那一句
 function say1(c, arr) {
-  const used = c.st.used; let l = arr.filter(x => !used.includes(x)); if (!l.length) l = arr.length > 1 ? arr.filter(x => x !== used[used.length - 1]) : arr;
-  const s = l[((c.st.seed = (c.st.seed * 1103515245 + 12345) >>> 0) >>> 8) % l.length]; used.push(s); if (used.length > 14) used.shift(); return s;
+  const used = c.st.used, at = x => used.lastIndexOf(hash(x)), m = Math.min(...arr.map(at)), l = arr.filter(x => at(x) === m);
+  const s = l[((c.st.seed = (c.st.seed * 1103515245 + 12345) >>> 0) >>> 8) % l.length]; used.push(hash(s)); if (used.length > 240) used.shift(); return s;
 }
 const fpow = f => { const [b, o, t, a, e, g] = f.v, C = .34 * o + .26 * t + .22 * a + .18 * e, B = (b + g) / 2; return .68 * Math.max(C, B) + .32 * Math.min(C, B) + f.b; };
 const gradeOf = p => 1 + CUT.filter(x => p >= x).length;
@@ -405,12 +406,12 @@ const riteEv = c => {
     win: last ? '法阵停住了。魔虚罗低下头，一点一点沉进你的影子里。' + (whenOf(c) < 1700 ? '从来没有一个人能调伏它' : '禅院家几百年里没有一个人能调伏它') + '，从今往后它只听你一个人的。' : spotted(c, q.win) };
 };
 function planList(c) {
-  const k = c.kind.id === 'curse' ? 'K' : c.st.side, old = here(c).old, e = jobEv(c), sp = sparWith(c), se = sp && sparEv(c, sp), P = isK(c) ? [] : drillList(c, 'phys'), E = bodyOnly(c) || isK(c) ? [] : drillList(c, 'ce'), s = studyList(c), W = sum(s.map(o => o.w)), top = s.find(o => o.t === 12), up = s.find(o => o.up);
+  const k = c.kind.id === 'curse' ? 'K' : c.st.side, old = here(c).old, e = jobEv(c), sp = sparWith(c), se = sp && sparEv(c, sp), P = isK(c) ? [] : drillList(c, 'phys'), E = bodyOnly(c) || isK(c) || !sees(c) ? [] : drillList(c, 'ce'), s = sees(c) ? studyList(c) : [], W = sum(s.map(o => o.w)), top = s.find(o => o.t === 12), up = s.find(o => o.up);
   return [
     ...pupilPlans(c),
     lazy({ id: 'job', n: '出任务', t: 7, via: 'job', ev: e, go: { A: old ? '接一件差事' : '出任务', B: '接一单活', K: '出去觅食', C: '去闹鬼的地方看看' }[k] }, () => ''),
     sp && lazy({ id: 'spar', n: '切磋', t: 7, via: 'job', ev: se, go: `找${WHO[sp.w].n}切磋` }, () => ''),
-    canWake(c) && { id: 'wakey', n: '觉醒术式', t: 12, via: 'wakey', p: tryRate(c), go: '试着觉醒术式', h: `这次有${Math.round(tryRate(c) * 100)}%的机会，不成下次更高` },
+    canWake(c) && sees(c) && { id: 'wakey', n: '觉醒术式', t: 12, via: 'wakey', p: tryRate(c), go: '试着觉醒术式', h: `这次有${Math.round(tryRate(c) * 100)}%的机会，不成下次更高` },
     ...pathPlans(c),
     P.length && { id: 'phys', n: '练身体', t: 7, via: 'drill', go: k === 'K' ? '磨利爪牙' : '苦练拳脚', h: '体质或体术' },
     E.length && { id: 'ce', n: '练咒力', t: 7, via: 'drill', go: '打磨咒力', h: '咒力四项里的一项' },
@@ -477,8 +478,7 @@ function goPlan(c, o) {
 const YIELD_NO = ['你练得很勤，可是没什么效果。', '折腾了这么久，还是原来的水平。', '道理你都明白，手上就是跟不上。', '这段时间没有练出什么名堂。'], YIELD_FLAT = ['可惜实力没有跟着涨上去。', '过后再试，和从前没有什么两样。', '热闹是热闹，本事没什么长进。'];
 // 一件事做完，还有时间就接着安排
 function spent(c, quiet) {
-
-  const st = c.st; if (st.rest) quiet = 1; st.gain = null; st.fight = null; st.ev = null; if (st.ph === 'over') return; if (c.gut) c.gut--; if (!quiet && !st.molt && !st.shell && roam(c)) return;
+  const st = c.st; sawIt(c); if (st.rest) quiet = 1; st.gain = null; st.fight = null; st.ev = null; if (st.ph === 'over') return; if (c.gut) c.gut--; if (!quiet && !st.molt && !st.shell && roam(c)) return;
   const nx = --st.days > 0 ? 'daily' : st.next || 'who'; if (!quiet && !st.hurt && bumps(c)) { st.resume = nx; st.ph = 'meet'; } else st.ph = nx;
 }
 // 见完一个人。专门去找人的，这个空闲日子就过去了；平时的话，有一半机会接着再碰见一个
@@ -624,8 +624,7 @@ function doEvent(c, e) {
 function finishBack(c) { const st = c.st, b = st.back; st.back = ''; if (b === 'spent') spent(c); else if (b === 'cool') wrap(c); else if (b) st.ph = b; else turn(c); }
 // 一个节点的事办完了，到下一个节点之前还有一段空闲的日子
 function turn(c) {
-
-  const st = c.st;
+  const st = c.st; sawIt(c);
   // 刚调伏完一只，还有力气的话接着来
   if (st.ev?.rite && st.won && nextShiki(c)) { st.then = 'rite'; st.ev = null; st.fight = null; st.ph = 'more'; return; }
   if (st.prizeG) { const g = st.prizeG; st.prizeG = 0; st.resume = '@'; st.fight = null; return found(c, g); }
@@ -966,13 +965,13 @@ function storyNext(c) {
     case 'bond': {
       if (isPupil(st.who) && st.rel[st.who]?.k === 'pupil') return pupilTeach(c, parted); const id = st.who, w = WHO[id], r = st.rel[id], cross = st.side !== 'B' ? DARK.has(id) : !(NODES[st.path[st.i]].cast.B || []).includes(id);
       if (r && BOND[r.k].g && r.lv >= 3 && !st.seen['max_' + id]) return masterStep(c, id);
-      const L = !r ? Object.keys(BOND).filter(k => BOND[k][cross ? 'x' : 'w'] && (BOND[k].side || st.side) === st.side && !(BOND[k].junior && w.p * 4 + 3.4 > c.power) && !(CIVIL.has(id) && CIVIL_NO.has(k)) && !(k === 'mentor' && SENIOR.has(id) && w.p * 4 + 3.4 <= c.power) && !(k === 'use' && !cross && st.side !== 'B' && !SLY.has(id))).map(k => ({ id: k, n: BOND[k].n, t: BOND[k].t, w: BOND[k][cross ? 'x' : 'w'] * (id === 'naoya' && k === 'dislike' ? 3 : 1) * (blessed(c, 'charm') ? { friend: 2.5, partner: 1.8, mentor: 1.8, dislike: .3, nemesis: .2, hunt: .2 }[k] || 1 : 1) }))
+      const L = !r ? Object.keys(BOND).filter(k => BOND[k][cross ? 'x' : 'w'] && (BOND[k].side || st.side) === st.side && !(BOND[k].junior && w.p * 4 + 3.4 > c.power) && !(CIVIL.has(id) && CIVIL_NO.has(k)) && !(k === 'mentor' && SENIOR.has(id) && w.p * 4 + 3.4 <= c.power) && !(k === 'use' && !cross && st.side !== 'B' && !SLY.has(id)) && bondFit(c, id, k, cross)).map(k => ({ id: k, n: BOND[k].n, t: BOND[k].t, w: BOND[k][cross ? 'x' : 'w'] * (id === 'naoya' && k === 'dislike' ? 3 : 1) * (blessed(c, 'charm') ? { friend: 2.5, partner: 1.8, mentor: 1.8, dislike: .3, nemesis: .2, hunt: .2 }[k] || 1 : 1) }))
         : BOND[r.k].g || r.k === 'use' ? BOND_NEXT.filter(o => r.lv < 3 || !o.id.startsWith('up')).map(o => ({ ...o, w: o.id === 'down' && r.lv >= 3 ? st.follow?.[id] !== undefined ? 0 : 3 : o.w * (blessed(c, 'charm') ? { up: 1.5, up2: 1.3, down: .3 }[o.id] || 1 : 1) })).filter(o => o.w > 0) : [{ id: 'peace', n: '和解', w: blessed(c, 'charm') ? 90 : 40, t: 7 }, { id: 'same', n: '还是老样子', w: 34, t: 4 }, { id: 'worse', n: '仇更深了', w: 26, t: 2 }];
       if (!r) L.push({ id: 'none', n: '没什么交情', t: 3, w: sum(L.map(o => o.w)) * .5 });
       const tell = l => say1(c, l).replace(/\{n\}/g, w.n);
       const inv = r && (BOND[r.k].g || r.k === 'use') && r.lv < 3; return { key: 'bond', title: inv ? `邀${w.n}一起` : `和${w.n}的关系`, btn: inv ? '邀约一起' : '看关系', ms: .6, ask: r ? `你们现在是${BOND[r.k].as}。` : '', list: L, put: o => {
         if (o.id === 'none') { note(c, '说完这几句，你们就各自忙去了。'); return parted(c); }
-        if (!r) { const b = BOND[o.id]; st.rel[id] = { k: o.id, lv: 1 }; note(c, tell(o.id === 'mentor' && w.p * 4 + 3.4 <= c.power ? b.low : b.d)); note(c, o.id === 'fan' ? `${w.n}把你当成了榜样。` : o.id === 'hunt' ? `${w.n}盯上了你。` : `和${w.n}成了${b.as}。`, 'rel'); return parted(c); }
+        if (!r) { const b = BOND[o.id]; st.rel[id] = { k: o.id, lv: 1 }; note(c, tell(o.id === 'mentor' && w.p * 4 + 3.4 <= c.power ? b.low : bondTell(c, id, o.id, cross))); note(c, o.id === 'fan' ? `${w.n}把你当成了榜样。` : o.id === 'hunt' ? `${w.n}盯上了你。` : `和${w.n}成了${b.as}。`, 'rel'); return parted(c); }
         if (inv) note(c, say1(c, CIVIL.has(id) ? INVITE_SOFT : INVITE).replace(/\{n\}/g, w.n));
         if (o.id[0] === 'u') { deepen(r); if (o.id === 'up2') deepen(r); note(c, `你和${w.n}的交情${o.id === 'up2' ? '一下子深了两层' : '又深了一层'}，现在是${BOND[r.k].as}。`, 'rel'); if (r.lv >= 3 && !st.seen['max_' + id]) return void heart(c, id); return parted(c); }
         note(c, tell(BOND_SAY[o.id]), o.id === 'same' ? '' : 'rel');

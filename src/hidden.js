@@ -88,9 +88,11 @@ const RETOLD = {
 // 夏油杰没有叛逃，或者羂索不在了，这些事就不会发生
 const GONE_G = new Set(['h3', 'h4', 'h5', 'h6', 'g2', 'g5', 'g7', 'g9', 'y5', 'y6']), GONE_B = new Set(['s7', 't5', 'x4', 'x7']);
 // 这个节点眼下有哪些事
+// 同一件事，术师这边有人一起去，别人是自己去的
+const SIDED = { e9: { A: { go: '跟剩下的人一起打两面宿傩', d: '日月星进队和五虚将倒下了一大半，还站得起来的只剩下三个人。宿傩放下手里的碗站起来，四条手臂一张开，两边的山壁就开始往下塌石头，山里的鸟兽拼命往外逃。' }, X: { ally: [] } } };
 function evsOf(c) {
   const st = c.st, star = here(c) === NODES.plasma && st.camp;
-  const L = here(c).ev.filter(e => (!e.if || e.if(c)) && !(star && ['p10', 'p11'].includes(e.id))).map(({ if: _, ...e }) => noBrain(c) && RETOLD[e.id] ? { ...e, ...RETOLD[e.id] } : flagged(c, 'host') && HOSTED[e.id] ? { ...e, ...HOSTED[e.id] } : e);
+  const side = c.kind.id === 'curse' ? 'K' : st.side, L = here(c).ev.filter(e => (!e.if || e.if(c)) && !(star && ['p10', 'p11'].includes(e.id))).map(({ if: _, ...x }) => ({ ...x, ...(SIDED[x.id] && (side === 'A' ? SIDED[x.id].A : SIDED[x.id].X)) })).map(e => noBrain(c) && RETOLD[e.id] ? { ...e, ...RETOLD[e.id] } : flagged(c, 'host') && HOSTED[e.id] ? { ...e, ...HOSTED[e.id] } : e);
   return L;
 }
 // 节点开头的话
@@ -126,7 +128,9 @@ function onArrive(c, id) {
 }
 
 /* ---------- 怀玉篇 ---------- */
-const campDue = c => here(c) === NODES.plasma && !c.st.camp && c.kind.id !== 'curse';
+const campDue = c => here(c) === NODES.plasma && !c.st.camp && c.kind.id !== 'curse' && sees(c);
+// 普通人是怎么被卷进来的
+const GUARD_WHY = { window: '高专的人手全派了出去，夜蛾正道让你这个窗来给两个学生开车。', cult: '你在盘星教里听见有人在数那三千万，当天夜里就跑到高专报了信。五条悟让你留下来认人。', broker: '孔时雨把这一单的价钱漏给了你，你转手就把消息卖给了高专。五条悟说钱照付，人也得跟着走。', awake: '你的术式刚醒过来没有多久，夜蛾正道让你跟着两个学生学怎么当术师。', vessel: '夜蛾正道怕你身体里的那个人趁乱跑出来，让五条悟把你也带在身边。', none: '黑井美里带着天内理子买东西，路上被两个诅咒师围住，是你先冲上去帮的忙。五条悟赶到以后，让你留下来帮着拿行李。' };
 function campStep(c) {
   const st = c.st, B = st.side === 'B', star = c.trait?.id === 'plasma', own = id => { const e = evAt('plasma', id); return lazy({ ...e, go: GO[id], s: '' }, () => hint(c, e)); };
   const L = [
@@ -139,7 +143,7 @@ function campStep(c) {
     if (o.id === 'aside') { st.camp = 'aside'; return; }
     if (o.id === 'guard') {
       st.camp = 'guard'; if (B) { st.side = 'A'; note(c, `你收下孔时雨的定金，转头就去找了五条悟。他问你图什么，你说这笔钱烫手。`); }
-      note(c, evAt('plasma', 'p1').d); meet(c, evAt('plasma', 'p1').rel); st.ph = 'post'; return;
+      if (st.side === 'C') note(c, GUARD_WHY[c.branch?.id] || GUARD_WHY.none); note(c, evAt('plasma', 'p1').d); meet(c, evAt('plasma', 'p1').rel); st.ph = 'post'; return;
     }
     if (o.id === 'hunt') {
       st.camp = 'hunt'; if (!B) { note(c, '你找到孔时雨，把名字写在了悬赏单上。' + (st.side === 'A' ? '消息当天就传回了高专，' + '五条悟打来电话，你没有接。' : '')); st.side = 'B'; }
