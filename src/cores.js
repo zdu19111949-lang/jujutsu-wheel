@@ -19,35 +19,35 @@ const ARTX = {
   hair: { w: 1.24, on: 'me', n: '盘旋', max: 2, gain: { 急转: 1 }, per: { dodge: .14 }, pop: { 俯冲: .6 }, t: '在天上盘旋得越久越难打中，俯冲把盘旋的势头全用上。' },
   doll: { w: 0.76, on: 'foe', n: '绞索', max: 4, gain: { 收绳: 1, 缠手: 1 }, per: { weak: .03 }, full: { boom: 1.4, stun: 1, clear: 1 }, t: '绳子一圈圈收紧，他出手越来越轻，收满四圈会把他整个吊起来。' },
   gpen: { w: 0.95, on: 'me', n: '分镜', max: 2, gain: { 读分镜: 1 }, evade: { back: 0, say: '你早就看过这一格，侧身让开了' }, pop: { 收尾大格: .45 }, t: '提前看见下一格会发生什么。每存一格，就能完整躲开一次攻击。' },
-  straw: { w: 1.3 },
-  ratio: { w: 1.2 },
-  boogie: { w: 1.2 },
-  puppetry: { w: 1.2 },
-  ice: { w: 1.2 },
+  straw: { w: 1.15 },
+  ratio: { w: 1.5 },
+  boogie: { w: 1.3 },
+  puppetry: { w: 1.45 },
+  ice: { w: .85 },
   rot: { w: 1.12, on: 'foe', n: '腐蚀', max: 5, gain: { 溅血: 2, 翅王: 2 }, per: { dot: .12 }, pop: { 朽: .3 }, t: '沾上血的地方开始溃烂，朽让所有烂掉的地方一起发作。' },
-  build: { w: 1.2 },
+  build: { w: 1.5 },
   solo: { w: 1.31, on: 'me', n: '仪式', max: 4, gain: { 起舞: 2 }, per: { all: .07, cost: .05, crew: .08 }, t: '仪式越完整，你和队友的每一招都越重，花的咒力也越少。' },
   hakuna: { w: 1.27, on: 'me', n: '节奏', max: 5, any: 1, per: { hit: .08, dodge: .045 }, t: '踩着节拍打，节奏一直往上走，出手越来越重，人也越来越难打中。' },
   receipt: { w: 0.57, on: 'me', n: '收据', max: 6, start: 5, gain: { 菜刀: 1 }, pop: { 卡车: .26 }, cheat: 6, t: '开打就带着一叠收据。卡车把手里的全用掉，攒满六张能把自己变回两天前的样子，挡下要命的一击。' },
   star5: { w: 0.72, on: 'foe', n: '星', max: 3, gain: { 标星: 1 }, per: { weak: .08 }, pop: { 相邻的星: .5 }, t: '给对手标上星，顺序不对就碰不到你，他出手越来越轻，标满以后把几颗星一起撞上去。' },
   seance: { w: 1.34, on: 'me', n: '附身', max: 3, gain: { 降下拳师: 2, 降下暴君: 3 }, fade: 1, per: { fist: .16, take: .05 }, t: '降下来的人会在你身上留几轮，这几轮你的拳脚跟着他一起变重。' },
   sky: { w: 0.55, on: 'me', n: '天幕', max: 2, gain: { 扭转天空: 2 }, evade: { back: .4, cut: .45, say: '天空在你面前折了一道，这一招拐了弯' }, pop: { 碎空: .4 }, t: '把面前的天空折起来，打过来的招被掰弯，一半落空，一半回到他自己身上。' },
-  blast: { w: 1.2 },
+  blast: { w: 1.5 },
   track: { w: 0.75, on: 'foe', n: '轨迹', max: 4, gain: { 双式神: 2 }, per: { dot: .08 }, pop: { 绞杀: .4 }, t: '两只式神跑过的路线都是领域，对手踩在里面一直挨必中，绞杀把路线一起收拢。' },
   warp: { w: 0.85, on: 'me', n: '标记', max: 2, gain: { 闪身: 1 }, evade: { back: 0, say: '你已经不在原来的地方了' }, pop: { 带到半空: .55 }, t: '提前留好标记，对手打过来时人已经走了。带到半空会把标记全用上。' },
-  infinity: { w: 1.3 },
-  shadow: { w: 1.01, on: 'me', n: '影', max: 3, round: 1, per: { dodge: .05 }, pop: { 影中突袭: .4 }, t: '影子每一轮都在往外铺，铺得越开越难打中你，影中突袭从最深的地方冲出来。' },
+  infinity: { w: .88 },
+  shadow: { w: 1.3, on: 'me', n: '影', max: 3, round: 1, per: { dodge: .05 }, pop: { 影中突袭: .4 }, t: '影子每一轮都在往外铺，铺得越开越难打中你，影中突袭从最深的地方冲出来。' },
   frame: { w: 1.5, on: 'me', n: '帧速', max: 5, any: 1, per: { hit: .08, dodge: .05 }, t: '每打中一下帧速就加一层，最多五层。帧速越高出手越重，也越难被打中。加到三层以后走一格只用一帧，从人身边穿过去用两帧，拍掌用六帧，推走用三帧。' },
-  blood: { w: 1.3 },
-  speech: { w: 1.2 },
-  shrine: { w: 1.5 },
+  blood: { w: 1.1 },
+  speech: { w: .6 },
+  shrine: { w: 1.2 },
   spirit: { w: 0.92, on: 'me', n: '护身', max: 8, start: 3, round: 1, gain: { 假想怨灵: 1 }, per: { take: .025 }, t: '收下来的咒灵全存在肚子里，每一轮放出来几只替你挡着，也能挑厉害的放到场上打。漩涡从肚子里挑多少只都行，伤害是它们总血量的百分之一，用掉就没了。' },
-  copy: { w: 1.2 },
-  mass: { w: 1.2 },
-  soul: { w: 1.2 },
+  copy: { w: 1.3 },
+  mass: { w: .55 },
+  soul: { w: 1.15 },
   gravity: { w: 0.8, on: 'foe', n: '重力', max: 4, gain: { 反重力: 2 }, per: { weak: .06 }, pop: { 重压: .24 }, t: '他身上的重力乱成一团，出手越来越轻，重压把加在他身上的一次压到底。' },
-  gamble: { w: 1.2 },
-  court: { w: 1.2 },
+  gamble: { w: 1.05 },
+  court: { w: 1.25 },
   amber: { w: 1.88, on: 'me', n: '', max: 0, t: '' },
   comic: { w: 0.58, on: 'me', n: '笑点', max: 5, hurt: 1, gain: { 吐槽: 1 }, per: { take: .07 }, pop: { 漫才舞台: .2 }, cheat: 3, t: '你觉得好笑的事都会成真。挨打也算笑点，攒到三层，要命的那一下也只是个梗。' },
   ladder: { w: 1.2, on: 'foe', n: '抹消', max: 3, gain: { 洒下的光: 1 }, per: { weak: .08, dot: .06 }, pop: { 邪去侮之梯: .2 }, full: { seal: 1, clear: 1 }, t: '光照到的地方，术式一点点被抹掉，照满三次他的术式就熔断了。' },
@@ -56,11 +56,11 @@ const ARTX = {
   volcano: { w: 1.2, on: 'foe', n: '熔岩', max: 5, gain: { 火山口: 2, 火砾虫: 2 }, per: { dot: .15 }, pop: { '极之番·陨': .28 }, t: '脚下的地面化成熔岩，他每一轮都在烧，陨落下来的时候整片熔岩一起炸开。' },
   flora: { w: 1.34, on: 'foe', n: '种子', max: 4, grow: 1, gain: { 咒之种子: 1, 树根: 1 }, per: { dot: .05, leech: .009 }, pop: { 供花: .32 }, t: '种子在他身体里自己发芽，吸他的力气来补你的血，供花把长出来的全抽回来打出去。' },
   tide: { w: 1.36, on: 'me', n: '水位', max: 6, round: 1, gain: { 大浪: 1 }, per: { hit: .05 }, pop: { 死累累涌军: .16 }, t: '水位每一轮都在涨，水越深，你的招越重。' },
-  pox: { w: 0.55, on: 'foe', n: '倒数', max: 3, grow: 1, gain: { 棺木: 1, 数三声: 1 }, full: { cut: .15, stun: 1, clear: 1 }, t: '棺材盖上以后开始倒数，数到三，病当场发作，剩下的血去掉一成半，还会少出一招。' },
+  pox: { w: .75, on: 'foe', n: '倒数', max: 3, grow: 1, gain: { 棺木: 1, 数三声: 1 }, full: { cut: .15, stun: 1, clear: 1 }, t: '棺材盖上以后开始倒数，数到三，病当场发作，剩下的血去掉一成半，还会少出一招。' },
   roach: { w: 1.48, on: 'me', n: '虫群', max: 6, start: 1, round: 1, gain: { 虫潮: 1 }, per: { take: .04, swarm: .035 }, pop: { 烂生刀: .2 }, cheat: 5, t: '虫子自己会繁殖，围在身上替你挨打，也一直在咬对手。数量够多，被打散了还能重新聚起来。' },
   ask: { w: 0.61, on: 'foe', n: '没答', max: 2, gain: { 提问: 1 }, per: { weak: .1 }, stun: { 提问: 1 }, pop: { 剪刀: .55 }, t: '她问的话必须回答。答不上来的人动不了，剪刀会冲着没答的人剪下去。' },
 };
-const coresOf = c => noCE(c) || !c.art ? [] : [c.art.id, ...(c.arts || [])].filter(id => ARTX[id]?.t).map(id => ({ id, ...ARTX[id] }));
+const coresOf = c => noCE(c) || !c.art ? [] : [c.art.id, ...(c.arts || [])].filter(id => ARTX[id]?.t).map(id => lineCore(c, { id, ...ARTX[id] }));
 const layers = (f, u, r) => (r.on === 'foe' ? u?.mk : f.mk)?.[r.id] || 0;
 const orig = o => o.n0 || o.n;
 function stackUp(f, u, r, n) { const box = r.on === 'foe' ? u.mk ||= {} : f.mk ||= {}, a = box[r.id] || 0, b = Math.max(0, Math.min(r.max, a + n)); box[r.id] = b; return b - a; }
@@ -94,7 +94,7 @@ function coreAfter(K, f, o, live, dealt, x, stun) {
     if (r.pay?.[n0] && f.bank) { const v = Math.round(f.bank * r.pay[n0]); let s = 0; for (const i of live) s += hurtFoe(f.foes[i], v); f.bank = 0; if (s) x.push(`定在身上的伤一口气还了回去，多掉${s}血`); }
     if (r.clear === n0 && f.bank) { f.bank = Math.round(f.bank / 2); x.push('定住的伤消掉了一半'); }
     if (r.self?.[n0]) { const v = Math.min(f.hp - 1, Math.round(f.hpM * r.self[n0])); if (v > 0) { f.hp -= v; x.push(`你自己也掉了${v}血`); } }
-    if (r.pop?.[n0]) { if (r.id === 'infinity') f.lastColor = ''; const s = Math.max(0, ...T.map(u => layers(f, u, r))); if (s) { x.push(`${s}层${r.n}全用了上去`); for (const u of T) stackUp(f, u, r, -r.max); } continue; }
+    if (r.pop?.[n0]) { if (r.id === 'infinity') f.lastColor = ''; const s = Math.max(0, ...T.map(u => layers(f, u, r))); if (s) { x.push(r.keep ? `${s}层${r.n}全压了上去，用完一层都没有少` : `${s}层${r.n}全用了上去`); if (!r.keep) for (const u of T) stackUp(f, u, r, -r.max); } if (r.back && live.length) { f.ap = Math.min(9, apLeft(f) + 1); x.push('又回了1点行动点'); } continue; }
     if (r.only && !r.only.includes(n0)) continue;
     const key = r.id === 'infinity' ? 'lastColor' : 'mkLast';
     const g = r.gain?.[n0] ?? (r.any && o.base ? r.any : r.fresh && (f[key] ?? f.mkLast) !== n0 ? 1 : 0); if (r.fresh) f[key] = n0; if (!g) continue;

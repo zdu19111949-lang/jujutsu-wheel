@@ -210,7 +210,7 @@ function shadowMoves(c, base, put) {
   put('m' + base, '影中突袭', '从对手的影子里钻出来捅了一刀', .85, { k: 'cut', cost: Math.round(co(1.35) * .75) });
   put('m' + (base + 3), '影缚', '让对手脚下的影子活过来，缠住了他的手脚', .45, { bindShadow: 1, cost: Math.round(co(.7) * .75), weak: .65, cd: 2 });
   put('m' + (base + 4), '潜影', '钻进了影子里，这一轮谁都打不着你，你也不能再动', 0, { k: 'ward', cost: Math.round(co(0) * .75), hideInShadow:1, cd:0, t: 8 });
-  if (packOf(f).length) put('m' + (base + 1), '一起扑上去', '你一挥手，场上的式神一起扑了上去', 0, { k: 'call', t: 9, pack: 1, cd: 1, cost: Math.round(co(.5 * packOf(f).length) * 1.25) });
+  if (packOf(f).length) put('m' + (base + 1), '一起扑上去', '你一挥手，场上的式神一起扑了上去', 0, { k: 'call', t: 9, pack: 1, cd: lineLv(c, 'shadow', 0) > 2 ? 0 : 1, apFix: lineLv(c, 'shadow', 0) > 2 ? 2 : 3, cost: Math.round(co(.5 * packOf(f).length) * 1.25) });
   // 鵺和虾蟆的手影连着结出来，融成一群长翅膀的虾蟆。只是影子拟态，不算在十种里面，被打散了也能再叫
   const stock = fuseStock(c);
   if (owns(c, 'ext') && SK.k_well.mix.every(id => stock.includes(id))) put('w' + SHIKI.length, '不知井底', SK.k_well.say, 0, { gi: 3, k: 'call', t: SK.k_well.t, join: 'k_well', weak: 0, cd: 0, cost: summonCost(c,'k_well') });
@@ -239,7 +239,7 @@ function shadowMoves(c, base, put) {
 const shikiStats = c => (c.stats.out || 0) + (c.stats.eff || 0);
 const summonRate = { k_hare:.7, k_elephant:1.4, k_deer:1.25, k_ox:1.2, k_tiger:1.25, k_fuse:1.25, mahoraga:2 };
 function summonCost(c,id,weight=SK[id].c){
-  const base=(5+8*weight)*SWELL(c.stats.out||1)*thrift(c);
+  const base=(5+8*weight)*SWELL(c.stats.out||1)*thrift(c)*(lineLv(c, 'shadow',0)?.7:1);
   return Math.round(Math.min(base*(summonRate[id]??1),tank(c.stats.cap||0)*.9));
 }
 // 同格脱兔共用指令，数量独立记录。单只只有1血，不能用治疗替代复制。
@@ -349,10 +349,10 @@ function myMoves(c) {
         if (n === '赤鳞跃动') { const up = f.scale || 0; return put(id, up ? '赤鳞跃动·载' : n, up ? '把血全催到了眼睛里，对手的动作一下子慢了下来' : d, 0, { k: 'scale', gear: 1, quick: 8, t: up ? 12 : 10, c: '#FF3B4E', blood: 1, cost: costOf(c, id, .9) }); }
         if (n === '不可侵') return put(id, f.hold ? '解除不可侵' : n, f.hold ? '收起了不可侵' : d, 0, { k: 'ward', hold: 1, quick: 16, t: 12, cost: holdCost(c) });
         if (n === '苍·附拳') return put(id, n, d, 0, { k: 'rise', blue: 1, quick: 512, t: 10, cost: costOf(c, id, 1.1) });
-        if (n === '极之番·漩涡') { if (!k) own.add(need); if (canUzu(c)) put(id, n, d, 0, { uzu: 1, flat: 1, base: jarHit(jarFree(f)), wide: 1, t: 12, cd: 2, cost: Math.round(costOf(c, id, p) * .62) }); return; }
+        if (n === '极之番·漩涡') { if (!k) own.add(need); if (canUzu(c)) put(id, n, d, 0, { uzu: 1, flat: 1, base: jarHit(jarFree(f), c), wide: 1, t: 12, cd: 2, cost: Math.round(costOf(c, id, p) * .62) }); return; }
         if (need && need !== 'last') { if (!k) own.add(need); if (!owns(c, need)) return; }
         if (OPS[n]) { if (need === 'last' && !k) own.add('last'); put(id, n, d, p * (art === 'infinity' && c.trait?.id !== 'eyes' ? .8 : 1), { op: n, ...OPS[n].x, ...(need === 'last' ? { last: 1 } : 0) }); const q = out[out.length - 1]; if (q?.id === id) [q.n, q.d] = eraMove(c, art, n, d, j); return; }
-        put(id, n, d, p * (art === 'infinity' && c.trait?.id !== 'eyes' ? .8 : 1), art === 'shrine' ? { ...SHRINE[n], ...(n === '开' ? { cd: 0, cost: costOf(c, id, 2.6) } : 0) } : art === 'blood' ? { blood: n === '超新星' ? 2 : 1 } : art === 'spirit' && n === '咒灵群' && f.jar ? { more: swarmUp(f) } : need === 'last' ? { last: 1 } : 0);
+        put(id, n, d, p * (art === 'infinity' && c.trait?.id !== 'eyes' ? .8 : 1), art === 'shrine' ? { ...SHRINE[n], ...(n === '开' ? { cd: 0, cost: costOf(c, id, 2.6) } : 0) } : art === 'blood' ? { blood: n === '超新星' ? 2 : 1 } : art === 'spirit' && n === '咒灵群' && f.jar ? { more: swarmUp(f) * (lineLv(c, 'spirit', 0) > 1 ? 1.4 : 1) } : need === 'last' ? { last: 1 } : 0);
         const q = out[out.length - 1]; [q.n, q.d] = eraMove(c, art, n, d, j);
       });
       if (art === 'spirit') jarMoves(c, k * 10, put); if (art === 'frame') filmMoves(c, k * 10, put);
@@ -552,6 +552,7 @@ function apInfo(K, f, o) {
   else if (o.id === 'max' || n.startsWith('极之番')) cost = 4;
   else if (o.gi === 4 || o.fist || o.need) cost = K.zero ? 1 : 2;
   else if (o.tech || o.ar) cost = o.p0 >= 2.5 ? 4 : o.p0 >= 1.5 ? 3 : 2;
+  if (o.uzu && K.lines?.spirit?.[2] > 1) cost = Math.max(1, cost - 2);
   if (cost >= 3 && K.tr === 'eyes' && (o.tech || o.ar || o.dom) && !o.join && !o.wild && !o.fuseAsk) cost--;
   if (o.op && tied(f, o)) cost = Math.max(0, cost - 3); else if (tied(f, o) && cost <= 5 && !o.join && !o.fuseAsk) cost = 0;
   if (cost > 1 && linked(f, o)) cost = Math.max(1, cost - atStep(f.st, 'after', knackOf(o).after, 1));
@@ -970,14 +971,14 @@ function kit(c) {
   c.st.fight.bodyTier=c.stats.body; c.st.fight.st={body:c.stats.body,fight:c.stats.fight,out:c.stats.out,cap:c.stats.cap,ctl:c.stats.ctl,eff:c.stats.eff}; if (hasJar(c)) c.st.fight.jar ||= { ...c.jar };
   settleCells(c.st.fight);
   const f = c.st.fight, mine = myMoves(c), lv = rctLv(c), pk = {};
-  return { c, mine, lines: noCE(c) ? {} : Object.fromEntries(lineArts(c).map(a => [a, c.lines3?.[a] || [0, 0, 0]])), ctl: c.stats.ctl || 0, jar: hasJar(c) ? { g: c.grade, late: jarLate(c), max: jarMax(c.stats.ctl || 1), sim: !!c.st.sim } : null, film: filmKit(c, ['二十四帧', '冻结一秒'].map(n => mine.find(o => o.ar === 'frame' && !o.film && o.n0 === n))), shadowRate:SWELL(c.stats.out||1)*thrift(c), stock: hasArt(c, 'shadow') ? fuseStock(c) : [], practice: c.apPractice || {}, on: { ...Object.fromEntries(fieldSteps(f).map(o=>[o.id,o])), ...Object.fromEntries(mine.map(o => [o.id, o])), ...Object.fromEntries(qiActs(c, f).map(o => [o.id, o])), apEnd: { id:'apEnd', pass:1, n:'结束行动' } }, fire: mine.find(o => o.fire)?.base || 0, boost: c.st.ev?.boost || 1, bane: c.kind.id === 'curse' && c.branch?.id !== 'maou', curse: c.kind.id === 'curse', edge: blessed(c, 'edge') ? 1 : 0, zero: noCE(c), tune: tuneOf(c), cores: coresOf(c), sp: Math.max(value(c, 'rush', 1), c.art && !noCE(c) ? value(c, 'm0', 1) : 0), tr: c.trait?.id, volts: c.trait?.id === 'thunder' ? 1 : 0, bolt: c.trait?.id === 'thunder' ? Math.round(value(c, 'haunt', 5.5) * favorOf(c, 'ce')) : 0, revive: { soulbody: .4, spare: .5 }[c.trait?.id] || 0, ceGen: ({ bound: .3, core: .15 }[c.trait?.id] || 0) + tuneOf(c).ce, hpGen: c.trait?.id === 'fairy' ? .1 : 0, rika: c.trait?.id === 'haunt' ? value(c, 'haunt', 2.4) : 0, favor: favorMap(c), nimble: noCE(c) ? DODGE * frame(c) : 0, fixN: fixOf(lv), rt: lv ? c.rt : '', regen: lv ? regenOf(lv, c.rt) : 0, amber: hasArt(c, 'amber'), last: hasArt(c, 'amber') && !endless(c), blood: bleeds(c), makeCost: Math.round(9 * SWELL(blendOf(c).C) * thrift(c)), pow: c.power, dot: dotOf(c.power),
+  return { c, mine, lines: noCE(c) ? {} : Object.fromEntries(lineArts(c).map(a => [a, c.lines3?.[a] || [0, 0, 0]])), ctl: c.stats.ctl || 0, jar: hasJar(c) ? { g: c.grade, late: jarLate(c), max: jarMax(c.stats.ctl || 1), sim: !!c.st.sim } : null, film: filmKit(c, ['二十四帧', '冻结一秒'].map(n => mine.find(o => o.ar === 'frame' && !o.film && o.n0 === n))), shadowRate:SWELL(c.stats.out||1)*thrift(c)*(lineLv(c, 'shadow',0)?.7:1), stock: hasArt(c, 'shadow') ? fuseStock(c) : [], practice: c.apPractice || {}, on: { ...Object.fromEntries(fieldSteps(f).map(o=>[o.id,o])), ...Object.fromEntries(mine.map(o => [o.id, o])), ...Object.fromEntries(qiActs(c, f).map(o => [o.id, o])), apEnd: { id:'apEnd', pass:1, n:'结束行动' } }, fire: mine.find(o => o.fire)?.base || 0, boost: c.st.ev?.boost || 1, bane: c.kind.id === 'curse' && c.branch?.id !== 'maou', curse: c.kind.id === 'curse', edge: blessed(c, 'edge') ? 1 : 0, zero: noCE(c), tune: tuneOf(c), cores: coresOf(c), sp: Math.max(value(c, 'rush', 1), c.art && !noCE(c) ? value(c, 'm0', 1) : 0), tr: c.trait?.id, volts: c.trait?.id === 'thunder' ? 1 : 0, bolt: c.trait?.id === 'thunder' ? Math.round(value(c, 'haunt', 5.5) * favorOf(c, 'ce')) : 0, revive: { soulbody: .4, spare: .5 }[c.trait?.id] || 0, ceGen: ({ bound: .3, core: .15 }[c.trait?.id] || 0) + tuneOf(c).ce, hpGen: c.trait?.id === 'fairy' ? .1 : 0, rika: c.trait?.id === 'haunt' ? value(c, 'haunt', 2.4) : 0, favor: favorMap(c), nimble: noCE(c) ? DODGE * frame(c) : 0, fixN: fixOf(lv), rt: lv ? c.rt : '', regen: lv ? regenOf(lv, c.rt) : 0, amber: hasArt(c, 'amber'), last: hasArt(c, 'amber') && !endless(c), blood: bleeds(c), makeCost: Math.round(9 * SWELL(blendOf(c).C) * thrift(c)), pow: c.power, dot: dotOf(c.power),
     hold: holdCost(c), guards: guardsOf(c), punch: value(c, 'rush', 1), ghost: (g => g && { n: g.n, v: gearHit(c, g) * halfOf(g) * favorOf(c, 'body'), thru: g.q.some(q => q === 'tangle' || q === 'seal') })(relicOf(c, 'ghost')), casts: castsFor(c), flash: flashRate(c), domS: c.art ? gripOf(c.stats.out || 0, c.stats.eff || 0, owns(c, 'barrier'), owns(c, 'open')) : 0, tick: value(c, 'domain', 1) * favorOf(c, 'ce'), art: !!c.art,
     foes: f.foes.map((u, i) => {
       const v = FOE[u.id].v, his = foeMoves(c, u);
       return { his, focus: focusOf(c.stats.eff || 0, v[4]), ease: focusOf(c.stats.ctl || 0, v[2]), domS: his.some(o => o.dom) ? gripOf(v[1], v[4], BARRIER.has(u.id), OPEN.has(moveKey(c, u.id))) : 0, ftick: Math.round(worth(u.F) * fierce(u.id, u.F) * (his.some(o => o.void) ? .5 : .9)), soft: fierce(u.id, u.F) ** (SPARE - 1), flash: BLACK.has(u.id) ? .06 : 0, hold: HOLDER.has(u.id) ? Math.round(HOLD * SWELL(v[1]) * waste(v[2]) * .25 * SIX) : 0, zero: !v[1] && !v[4], fixer: FIXER.has(u.id) ? 4 : 0, fixCost: Math.round(8 * SWELL(v[1]) * waste(v[2]) * (/^gojo/.test(u.id) ? .25 : 1)), healN: u.bare ? 0 : HEALS[u.id] ?? (GREAT.has(u.id) ? 3 : f.big && f.foes.length < 2 ? 2 : 1) };
     }),
     wild: hasArt(c, 'shadow') ? WILD.map((x, i) => { const [n, d] = x.slice(1).split('|'); return { id: 'm' + i, n, d, way: wayOf(n), base: Math.round(HEAVY[x[0]] * grain(n) * worth(clamp(c.power + 1, 14.2, 18)) * 1.4), cd: { 4: 2, 3: 1 }[x[0]], t: hue(HEAVY[x[0]]), sweep:n==='横扫', k: i ? 'hit' : 'cut' }; }) : [],
-    hun: c.hun, beast: () => ({ ...makora(c, HP, 1.2), loose: 1 }), pal: p => pk[p.id + (p.mix || '') + (p.hun || '')] ??= isDoll(p) ? dollMoves(c, dollById(c, p.doll)) : palMoves(c, p), fz: mix => fuseCost(c, mix), fuse: mix => shikiUp(c, fused(c, mix, HP)), recruit: id => SK[id]?.jar ? newCurse(SK[id].jar, HP) : SK[id] ? (q => shikiUp(c, { ...q, p: q.p * favorOf(c, 'ce') }))(id === 'mahoraga' ? makora(c, HP, 1.2) : newShiki(c, SK[id], HP)) : newPal(allies(c).find(a => a.id === id), HP) };
+    hun: c.hun, beast: () => ({ ...makora(c, HP, 1.2), loose: 1 }), pal: p => pk[p.id + (p.mix || '') + (p.hun || '')] ??= isDoll(p) ? dollMoves(c, dollById(c, p.doll)) : palMoves(c, p), fz: mix => fuseCost(c, mix), fuse: mix => lineBeast(c, shikiUp(c, fused(c, mix, HP))), recruit: id => lineBeast(c, SK[id]?.jar ? newCurse(SK[id].jar, HP) : SK[id] ? (q => shikiUp(c, { ...q, p: q.p * favorOf(c, 'ce') }))(id === 'mahoraga' ? makora(c, HP, 1.2) : newShiki(c, SK[id], HP)) : newPal(allies(c).find(a => a.id === id), HP)) };
 }
 const agile = (g, t) => t ? (g + t) / 2 : g;
 // 体术和咒操压过对手，每一轮就能多出一招
@@ -2753,7 +2754,7 @@ function round1(c, go, id) {
   if (o && K.spentMove === id && apInfo(K, f, o).rank) {
     const xp = c.apPractice ||= {}, k = apKey(o); xp[k] = (xp[k] || 0) + 1;
   }
-  { const q = K.on[K.spentMove]; if (q?.op) lineXp(c, q.ar, 1); }
+  { const q = K.on[K.spentMove]; if (q?.ar && hasLines(q.ar) && !q.recall && !q.gulp) lineXp(c, q.ar, 1); }
   const kind = FAV[id.replace(/\d?[+x]?$/, '')]; if (kind) f.fav[kind] = 1.8; if (o?.life && K.spentMove === id) st.tags.add('last');
   if ((id === 'mend' || id === 'aid') && (f.rxn = (f.rxn || 0) + 1) < 4) { const up = train(c, 1); if (up) st.say.push({ t: `${rctName(c)}越用越顺，升到了${TIER[up]}。`, k: 'up' }); }
   if (log.some(e => e.by === 'me' && e.spark) && !owns(c, 'flash')) { learn(c, 'flash'); st.say.push({ t: '你打出了人生中第一记黑闪，往后再打就容易多了。', k: 'up' }); }

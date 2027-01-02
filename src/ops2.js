@@ -39,7 +39,7 @@ OPWORTH.speech = (K, f) => -.012 * (f.op?.throat || 0) - (f.op?.hush ? .3 : 0);
 LINES.straw = [
   ['布钉', ['飞钉一次能敲出四根。', '踩到钉子的人被钉在原地。', '簪把地上的钉子炸开以后，钉子顺着钉进去的方向再穿三格。']],
   ['簪', ['钉在人身上的钉子炸开的时候，连他身边一圈一起炸。', '钉子一根接一根炸，后一根比前一根重一成半。', '簪打倒人，当场回2点行动点。']],
-  ['共鸣', ['掉下来的那一块自己飞到手里，不用走过去捡。', '他身上每多一根钉子，共鸣就多重三成半。', '共鸣打中的人少出一招。']]
+  ['共鸣', ['掉下来的那一块自己飞到手里，不用走过去捡。', '他身上每多一根钉子，共鸣就再重四分之一。', '共鸣打中的人少出一招。']]
 ];
 const nailsOn = u => u.nail || 0, pegs = f => (f.mines || []).filter(m => m.n === '钉子');
 THING.flesh = { n: '掉下来的一块', r: 4, c: '#FF8A7A', say: '走过去捡起来，就能隔着多远都放共鸣', worth: () => .03 };
@@ -57,15 +57,15 @@ OPS.簪 = {
   x: { k: 'art', t: 11, cd: 0 }, ap: () => 2, why: S => S.up.some(i => nailsOn(S.f.foes[i])) || pegs(S.f).length ? '' : '还没有钉子', tries: () => [[]],
   run(S) {
     const { f } = S; let m = 1, k = 0; const up = S.lv(1) > 1 ? 1.15 : 1.05, T = S.up.filter(i => nailsOn(f.foes[i])).sort((a, b) => nailsOn(f.foes[a]) - nailsOn(f.foes[b]));
-    for (const i of T) { const u = f.foes[i], n = nailsOn(u), c = u.cell; u.nail = 0; k++; S.beat('opburst', { P: [c], n, R: S.lv(1) ? nearOf(c, 1) : [c], ms: 520, land: .36, c: '#FFC23C', chain: k }); let q = 0; for (let j = 0; j < n; j++) { q += m; m *= up; } S.hit(i, q * .62); if (S.lv(1)) for (const j of S.near(c, 1)) if (j !== i) S.hit(j, q * .35); }
-    const L = pegs(f); f.mines = (f.mines || []).filter(q => q.n !== '钉子'); for (const q of L) { const d = dirTo(S.me, q.cell), R = [...new Set([...nearOf(q.cell, 1), ...(S.lv(0) > 2 && d >= 0 ? rayIn(f, q.cell, d, 3) : [])])]; k++; S.beat('opburst', { P: [q.cell], n: 1, R, ms: 430, land: .36, c: '#FFC23C', chain: k }); for (const i of S.on(R)) S.hit(i, .7 * m); m *= up; }
+    for (const i of T) { const u = f.foes[i], n = nailsOn(u), c = u.cell; u.nail = 0; k++; S.beat('opburst', { P: [c], n, R: S.lv(1) ? nearOf(c, 1) : [c], ms: 520, land: .36, c: '#FFC23C', chain: k }); let q = 0; for (let j = 0; j < n; j++) { q += m; m *= up; } S.hit(i, q * .36); if (S.lv(1)) for (const j of S.near(c, 1)) if (j !== i) S.hit(j, q * .22); }
+    const L = pegs(f); f.mines = (f.mines || []).filter(q => q.n !== '钉子'); for (const q of L) { const d = dirTo(S.me, q.cell), R = [...new Set([...nearOf(q.cell, 1), ...(S.lv(0) > 2 && d >= 0 ? rayIn(f, q.cell, d, 3) : [])])]; k++; S.beat('opburst', { P: [q.cell], n: 1, R, ms: 430, land: .36, c: '#FFC23C', chain: k }); for (const i of S.on(R)) S.hit(i, .5 * m); m *= up; }
     if (S.lv(1) > 2 && S.killed()) S.ap(2, '簪打倒了人，');
   },
   after: fleshDrop, tip: S => ['人身上的钉子和地上的钉子全部炸开，一根接一根', '', `人身上扎着${two(sum(S.up.map(i => nailsOn(S.f.foes[i])))) || '零'}根，地上还有${two(pegs(S.f).length) || '零'}根`]
 };
 OPS.共鸣 = {
   x: { k: 'art', t: 13, cd: 0, thru: 1, pierce: 1 }, ap: () => 3, why: S => S.up.some(i => S.f.foes[i].held) ? '' : '手里没有他的一块', pick: S => S.p.length ? null : { t: 'cell', L: S.up.filter(i => S.f.foes[i].held).map(S.cell), say: '点一个人，他躲在哪儿都会挨到' }, tries: S => S.up.filter(i => S.f.foes[i].held).map(i => [S.cell(i)]),
-  run(S) { const i = S.who(S.p[0]), u = S.f.foes[i], n = nailsOn(u); u.held = 0; S.beat('resonance', { P: [S.p[0]], to: i, ms: 1400, land: .54, c: '#7FD8FF', z: 1.3, big: 1 }); S.hit(i, 1 + n * (S.lv(2) > 1 ? .35 : .15)); if (S.lv(2) > 2) S.stun(i, '疼得直不起腰'); if (n) S.say(`他身上的${two(n)}根钉子跟着一起疼`); },
+  run(S) { const i = S.who(S.p[0]), u = S.f.foes[i], n = nailsOn(u); u.held = 0; S.beat('resonance', { P: [S.p[0]], to: i, ms: 1400, land: .54, c: '#7FD8FF', z: 1.3, big: 1 }); S.hit(i, 1 + n * (S.lv(2) > 1 ? .25 : .12)); if (S.lv(2) > 2) S.stun(i, '疼得直不起腰'); if (n) S.say(`他身上的${two(n)}根钉子跟着一起疼`); },
   tip: () => ['把他掉下来的那一块钉进稻草人，不管他躲在哪儿、挡着什么，都会疼到灵魂里', '', '一下打掉他一成多的血，地上就会掉下他的一块，走过去捡起来']
 };
 OPWORTH.straw = (K, f) => sum(f.foes.map(u => u.hp > 0 ? .035 * nailsOn(u) + (u.held ? .12 : 0) : 0)) + .02 * pegs(f).length;
@@ -79,7 +79,7 @@ LINES.soul = [
 const PART = [{ id: 'a', n: '胳膊', d: '下一招减半' }, { id: 'b', n: '腿', d: '走不了路' }, { id: 'c', n: '脑袋', d: '放不出大招' }, { id: 'd', n: '身子', d: '最疼' }], partBit = { a: 1, b: 2, c: 4 }, bentOf = u => [1, 2, 4].filter(b => (u.bent || 0) & b).length;
 OPSTART.soul = (c, f, L) => { f.op = { ...f.op, men: 3 + (L[2] ? 3 : 0) }; };
 OPS.触碰 = {
-  x: { k: 'hit', t: 10, cd: 0 }, ap: () => 2, close: 1, why: S => S.near(S.me, 1).length ? '' : '身边没有人', opts: () => PART, pick: S => S.p.length ? null : foePick(S, 1, '点身边的一个人'), tries: S => foeTries(S, 1).filter(p => !(S.f.foes[S.who(p[0])].bent & partBit[S.opt])), bad: S => S.opt !== 'd' && S.f.foes[S.who(S.p[0])]?.bent & partBit[S.opt] ? '这一处已经捏坏了' : '',
+  x: { k: 'hit', t: 10, cd: 0 }, ap: () => 2, close: 1, reach: () => 1, opts: () => PART, pick: S => S.p.length ? null : foePick(S, 1, '点身边的一个人'), tries: S => foeTries(S, 1).filter(p => !(S.f.foes[S.who(p[0])].bent & partBit[S.opt])), bad: S => S.opt !== 'd' && S.f.foes[S.who(S.p[0])]?.bent & partBit[S.opt] ? '这一处已经捏坏了' : '',
   run(S) {
     const i = S.who(S.p[0]), u = S.f.foes[i], n = bentOf(u), m = S.lv(0) ? 1 + .2 * n : 1; S.beat('touch', { P: [S.p[0]], to: i, ms: 1000, land: .42, c: '#9FE0D0', z: 1.2 }); S.hit(i, (S.opt === 'd' ? 1.15 : .85) * m); if (S.dead(i) || stuck(S.f, S.o, u)) return;
     if (S.opt === 'a') S.weak(i, .5, '的胳膊拧成了麻花，'); if (S.opt === 'b') S.pin(i); if (S.opt === 'c') S.sick(i, 'mute'); if (S.opt === 'd' || u.bent > 7) return; u.bent = (u.bent || 0) | partBit[S.opt];
@@ -170,13 +170,13 @@ OPS.液态金属 = {
   pick: S => S.p.length || S.opt === 'c' ? null : { t: 'cells', n: metalNow(S), end: 0, L: nearOf(S.me, 3).filter(c => c !== S.me && (S.opt === 'b' ? !S.busy(c) : !wallCells(S.f).includes(c) && !rockAt(S.f, c))), say: `点格子，手里有${two(metalNow(S))}格金属` },
   tries(S) { const n = metalNow(S), q = OPS.液态金属.pick(S); if (!q) return [[]]; const L = new Set(q.L), by = S.near(S.me, 3); if (S.opt === 'b') { const p = S.up[0] === undefined ? null : S.near(S.me, 9)[0], W = p === null ? [] : adjacentTiles(S.me).filter(c => L.has(c)).sort((a, b) => cellGap(a, S.cell(p)) - cellGap(b, S.cell(p))).slice(0, 2); return W.length ? [[W]] : []; } const T = by.map(S.cell), M = [...new Set(by.flatMap(i => adjacentTiles(S.cell(i))))].filter(c => L.has(c) && !T.includes(c)).sort((a, b) => cellGap(a, S.me) - cellGap(b, S.me)); return T.length ? [[T.slice(0, n)], [[...T, ...M].slice(0, n)]] : M.length ? [[M.slice(0, n)]] : []; },
   run(S) {
-    const L = S.p[0] || [], { f } = S, n = metalNow(S), left = S.opt === 'c' ? 0 : n - L.length; S.set('metal', left); S.name = '液态金属'; if (S.opt === 'c') { const v = Math.round(f.hpM * .034 * n); f.hull = { ...f.hull, v: (f.hull?.v || 0) + v }; S.tell = '液态金属顺着手臂爬满全身，结成了铠甲'; S.beat('opboon', { P: [S.me], ms: 560, land: .5, c: '#C6CEDA' }); S.say(`铠甲能替你挡${v}血`); if (S.lv(1) > 2) S.boon('thorn'); return; }
+    const L = S.p[0] || [], { f } = S, n = metalNow(S), left = S.opt === 'c' ? 0 : n - L.length; S.set('metal', left); S.name = '液态金属'; if (S.opt === 'c') { const v = Math.round(f.hpM * .024 * n); f.hull = { ...f.hull, v: (f.hull?.v || 0) + v }; S.tell = '液态金属顺着手臂爬满全身，结成了铠甲'; S.beat('opboon', { P: [S.me], ms: 560, land: .5, c: '#C6CEDA' }); S.say(`铠甲能替你挡${v}血`); if (S.lv(1) > 2) S.boon('thorn'); return; }
     S.beat('oprise', { P: L, R: L, o: S.opt === 'b' ? 'wall' : 'spike', ms: 620, land: .45, c: '#C6CEDA' }); if (S.opt === 'b') { S.tell = '液态金属立起来，凝成了一道墙'; wallsUp(S, L, '金属墙', 2); S.say(`立起${two(L.length)}格墙`); } else { for (const i of S.on(L)) S.hit(i, 1); S.turf('spike', L, .3, S.lv(1) > 1 ? 3 : 2, '尖刺'); }
   },
   tip: S => ['摆在地上是刺，站在上面的人马上挨扎，踩进来的人也挨扎。竖起来是墙，贴在身上是铠甲', '', `手里有${two(metalNow(S)) || '零'}格，下一轮会自己收回来`]
 };
 OPS.虫铠 = {
-  x: { k: 'hit', t: 10, cd: 1 }, ap: () => 2, why: S => S.near(S.me, 4).length ? '' : '四格之内没有人', pick: S => S.p.length ? null : foePick(S, 4, '点一个人，顶着犄角撞过去'), tries: S => foeTries(S, 4),
+  x: { k: 'hit', t: 10, cd: 1 }, ap: () => 2, reach: () => 4, pick: S => S.p.length ? null : foePick(S, 4, '点一个人，顶着犄角撞过去'), tries: S => foeTries(S, 4),
   run(S) { const i = S.who(S.p[0]), from = S.me, c = S.p[0], to = cellGap(from, c) <= 1 ? from : adjacentTiles(c).filter(j => !S.busy(j)).sort((a, b) => cellGap(a, from) - cellGap(b, from) || manhattan6(a, c) - manhattan6(b, c))[0] ?? from, n = cellGap(from, to); S.beat('bug', { P: [from, c], to: i, ms: 1050, land: .5, c: '#8FD14F', z: 1.1 + n * .08 }); if (to !== from) S.go(to); S.hit(i, 1 + .15 * n); S.f.hull = { ...S.f.hull, v: (S.f.hull?.v || 0) + Math.round(S.f.hpM * .05) }; if (n) S.say(`冲了${two(n)}格，重了${breakOf(.15 * n)}`); if (!S.dead(i)) { const r = S.push(i, dirTo(S.me, S.cell(i)), 1); S.crash(i, r, .4); } },
   tip: () => ['扣上虫壳冲过去把人顶开，冲得越远越重，撞完壳还能替你挡一点', '', '']
 };

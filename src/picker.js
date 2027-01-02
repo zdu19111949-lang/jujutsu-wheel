@@ -54,7 +54,7 @@ const Picker = (() => {
     const kill = jarFor(f, top), go = body.querySelector('.ok'), say = body.querySelector('.foot p'), big = body.querySelector('.top strong'); if (!kill) body.querySelector('[data-q=kill]').disabled = true; let poke = () => {};
     const show = () => {
       for (const li of body.querySelectorAll('li')) { const id = li.dataset.id, n = took(id); li.classList.toggle('none', !n); const r = li.querySelector('input'), t = li.querySelector('.tick'); if (r) { r.value = n; r.style.setProperty('--v', `calc(13px + (100% - 26px) * ${n / have(id)})`); li.querySelector('output').textContent = n; const [d, i] = li.querySelectorAll('.num button'); d.disabled = !n; i.disabled = n >= have(id); } else { t.setAttribute('aria-pressed', !!n); t.textContent = n ? '放进去了' : '放进去'; } }
-      const n = jarCount(E), key = 'uz:' + jarWrite(E), hit = n ? jarHit(E) : 0; let t = '还没有挑。'; big.textContent = hit || '';
+      const n = jarCount(E), key = 'uz:' + jarWrite(E), hit = n ? jarHit(E, c) : 0; let t = '还没有挑。'; big.textContent = hit || '';
       if (n) { const KK = { ...K, on: { ...K.on } }; jarOnK(KK, key, f); const o = KK.on[key], v = stuck(f, o, u) ? 0 : Math.min(topOf(u, o), power1(KK, f, o, u)), best = pullOf(E), more = card.count > 1 ? `范围里${card.count}个对手都会挨。` : ''; t = `${n}只，总血量${jarSum(E)}。${!v ? `${esc(u.nm)}外面那层你现在打不穿，打出去也白打。` : v >= u.hp ? `能把${esc(u.nm)}打倒。` : `${esc(u.nm)}现在${u.hp}血，打完剩${u.hp - v}。`}${more}${best ? `还能从${jarName(best)}身上抽出${pullMove(best).n}，这一场放一次。` : ''}`; }
       say.textContent = t; go.disabled = !n; go.textContent = n ? `轰出去，打${hit}` : '轰出去'; poke();
     };
@@ -77,7 +77,7 @@ const Picker = (() => {
   function book() {
     const c = Desk.now.c, J = c.st?.fight?.jar || c.jar || {}, all = jarAll(), n = jarCount(J), seen = all.filter(id => id in J).length; let on = '';
     const AGE = { nara: '奈良', heian: '平安', edo: '江户', meiji: '明治', modern: '现代' }, tell = id => { const M = FMOVE[id].map(x => x.slice(1).split('|')[0]), p = foeGrade(id) > 5 ? pullMove(id) : null, w = FOE[id].when; return id in J ? `<b style="color:${hue(id)}">${jarName(id)}</b>，${gradeOfOne(id)}，每只${jarHp(id)}血。${FOE[id].say || ''}会${M.join('、')}。${(q => q ? `<br><b>${q.n}</b>，${q.d}。` : '')(quirkTell({ id }, 1))}${p ? `拧进漩涡能抽出${p.n}。` : ''}${J[id] ? `肚子里有${J[id]}只。` : '肚子里已经没有了。'}` : `还没见过，${gradeOfOne(id)}。${FOE[id].who ? '有名有姓的，涩谷以后才收得下来。' : id in JAR_W || FOE[id].like ? w ? `${w.split(' ').map(x => AGE[x]).join('、')}碰得到，低你两级就收得下来。` : '平时到处都碰得到，低你两级就收得下来。' : JAR_AT[id] ? `听说在${JAR_AT[id]}。` : ''}`; };
-    const b = open('肚子里的咒灵', `<p>${n ? `一共${n}只，总血量${jarSum(J)}，全拧成漩涡能打${jarHit(J)}。` : '肚子里是空的。'}认得${seen}种，还差${all.length - seen}种。${canUzu(c) ? '' : `攒到${JAR_WAKE}只，咒操够用的话，自己就会悟出漩涡。`}</p><div class="book">${all.map(id => `<button data-id="${id}" class="${id in J ? '' : 'no'}" aria-expanded="false">${mug(id, !(id in J))}<span${id in J ? ` style="color:${hue(id)}"` : ''}>${id in J ? jarName(id) : '没见过'}</span><i>${id in J ? J[id] + '只' : gradeOfOne(id)}</i></button>`).join('')}</div>`), g = b.querySelector('.book');
+    const b = open('肚子里的咒灵', `<p>${n ? `一共${n}只，总血量${jarSum(J)}，全拧成漩涡能打${jarHit(J, c)}。` : '肚子里是空的。'}认得${seen}种，还差${all.length - seen}种。${canUzu(c) ? '' : `攒到${JAR_WAKE}只，咒操够用的话，自己就会悟出漩涡。`}</p><div class="book">${all.map(id => `<button data-id="${id}" class="${id in J ? '' : 'no'}" aria-expanded="false">${mug(id, !(id in J))}<span${id in J ? ` style="color:${hue(id)}"` : ''}>${id in J ? jarName(id) : '没见过'}</span><i>${id in J ? J[id] + '只' : gradeOfOne(id)}</i></button>`).join('')}</div>`), g = b.querySelector('.book');
     b.onclick = e => { const x = e.target.closest('[data-id]'); if (!x) return; g.querySelector('.tell')?.remove(); g.querySelectorAll('[aria-expanded=true]').forEach(q => q.setAttribute('aria-expanded', false)); if (on === x.dataset.id) return on = ''; on = x.dataset.id; x.setAttribute('aria-expanded', true); const L = [...g.querySelectorAll('button')], i = L.indexOf(x), y = x.offsetTop; let j = i; while (L[j + 1] && L[j + 1].offsetTop === y) j++; L[j].insertAdjacentHTML('afterend', `<p class="tell">${tell(on)}</p>`); g.querySelector('.tell').scrollIntoView({ block: 'nearest' }); };
   }
 
@@ -86,7 +86,7 @@ const Picker = (() => {
   let P = null; const ACT = { go: '走', cross: '穿', hit: '拳', palm: '掌', push: '推' }, FULLN = { go: '走一格', cross: '穿过去', hit: '出拳', palm: '拍掌', push: '推走' };
   const ABOUT = {
     hit: F => `点身边的对手打他一拳。出拳以前连着跑的格子越多，这一拳越重，每跑一格重${Math.round(F.run * 100)}%。`,
-    palm: F => `点身边的对手拍他一掌，他会被定住，少出一招。你接着打他的话这一拳重${Math.round((F.crack - 1) * 100)}%，不过他也会醒过来，那一招还是放得出来。同一个人隔一轮才能再定一次。`,
+    palm: F => `点身边的对手拍他一掌，他会被定住，少出一招。你接着打他的话这一拳重${Math.round((F.crack - 1) * 100)}%，不过他也会醒过来，那一招还是放得出来。${F.gap > 1 ? '同一个人隔一轮才能再定一次。' : ''}`,
     push: F => `点被定住的对手，把他朝前推出去，最多${CN[F.far].replace('二', '两')}格。撞到别人两个人都掉血，撞到墙或者棋盘边上他自己掉血，撞完他就醒了。`,
     wait: (F, n) => `后面的动作先不做，等对手朝你出手的时候再做。他的招要过${CN[n] || n}帧才打下来，在那之前走开就打不中你。`
   };
@@ -137,7 +137,7 @@ const Picker = (() => {
     let say = '', bad = 0; const nth = P.L.slice(0, bad0 + 1).filter(a => a.t !== 'wait').length;
     if (P.walk.why) { say = `第${nth}个动作做不了，${P.walk.why}。点它一下就能删掉或者改掉。`; bad = 1; }
     else if (P.note) say = ABOUT[P.note](F, P.land);
-    else if (!P.L.length) say = `点棋盘上亮着的格子走过去，点身边的对手打他。二十四帧正好用完的话，最后一下重五成。${cap < FILM.max ? `你还剩${apLeft(f)}点行动点，最多能排${cap}帧。` : ''}`;
+    else if (!P.L.length) say = `点棋盘上亮着的格子走过去，点身边的对手打他。二十四帧正好用完的话，最后一下重${K.film.full > .5 ? '一倍' : '五成'}。${cap < FILM.max ? `你还剩${apLeft(f)}点行动点，最多能排${cap}帧。` : ''}`;
     else if (w === P.L.length - 1) say = !foe ? '看样子这一轮没有人要打你。你排好的动作会在这一轮的最后自己做完。' : P.see.kind === 'seek' ? `${foe}会走到图上这个位置，朝你放${P.see.n}。这一招追着人打，走开也躲不掉，要在第${P.land}帧以前拍中他，把他定住。` : `${foe}会走到图上这个位置，朝你放${P.see.n}，红格子是他打得到的地方。他抬手以后过${P.land}帧才打下来，接着排你那时候要做的动作。`;
     else if (!P.L.some(filmHit)) say = '光走路不行，至少要打一下。';
     else if (t?.why) { say = `现在做不了，${t.why}。`; bad = 1; }

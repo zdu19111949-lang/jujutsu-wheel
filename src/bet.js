@@ -67,5 +67,5 @@ function betDone(c, id) {
   const x = []; if (w > 0) for (const [i, u] of f.foes.entries()) if (!u.off) { u.hp = 0; jarCatch(K, f, i, x); } for (const t of x) note(c, t + '。');
   // 队友也会倒下，越悬的架倒得越多。困难里倒下就是死了
   const fall = w < 0 ? .3 : p > .9 ? .05 : p > .75 ? .1 : p > .5 ? .17 : .28; f.pals.forEach((q, i) => { if (!q.off && q.hp > 0 && betDice(c, 'fall' + i) < fall) q.hp = 0; });
-  if (id === 'bleed') note(c, '你身上也见了血，袖子湿了半边。'); if (id === 'last') note(c, '你也只剩下一口气，扶着膝盖站了很久。'); settleFight(c, w);
+  if (id === 'bleed') note(c, '你身上也见了血，袖子湿了半边。'); if (id === 'last') note(c, '你也只剩下一口气，扶着膝盖站了很久。'); for (const a of lineArts(c)) lineXp(c, a, a === c.art?.id ? 8 : 3); settleFight(c, w);
 }

@@ -1,7 +1,7 @@
 // 无下限咒术自己动手的那几招：留在格子上的苍、一路弹出去的赫、合成的茈
 // x.P 是点过的那几格的位置，x.R 是打得到的格子，每个点后面带着大小和一格有多宽
 ArtFx.add('op-infinity', K => {
-  const { TAU, out, lerp, rng, seg, poly, boom, ring, fork, jolt, white, spin, tape, rays, crack, night, sin, cos, min, max, PI, def, shards } = K; let g, H; K.live(v => ({ g, H } = v));
+  const { TAU, out, lerp, rng, seg, poly, boom, ring, fork, jolt, white, spin, tape, rays, night, sin, cos, min, max, PI, def, shards } = K; let g, H; K.live(v => ({ g, H } = v));
   const ball = (x, y, r, C) => { if (r <= .5) return; const G = g.createRadialGradient(x - r * .22, y - r * .26, r * .04, x, y, r); C.forEach((k, i) => G.addColorStop(i / (C.length - 1), k)); g.beginPath(); g.arc(x, y, r + max(2.5, r * .07), 0, TAU); g.fillStyle = '#000'; g.fill(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = G; g.fill(); };
   const BLUE = ['#fff', '#A9C2FF', '#2F4DF0', '#0B1266'], RED = ['#fff', '#FFB0B0', '#FF2B3D', '#5A0010'], VIO = ['#fff', '#F0D9FF', '#B95CFF', '#6A12D6', '#1C0440'];
   // 苍：地上的东西打着旋往那一格里灌，灌满了留下一颗蓝球
@@ -20,12 +20,6 @@ ArtFx.add('op-infinity', K => {
     if (p < .55) { const q = seg(p, .34, .53), H = [lerp(F[0], B[0], q), lerp(F[1], B[1], q)], L = max(0, q - .75), T1 = [lerp(F[0], B[0], L), lerp(F[1], B[1], L)]; tape([T1, [(T1[0] + H[0]) / 2, (T1[1] + H[1]) / 2], H], 3, d * .5, '#FF2B3D', '#000', 2); tape([T1, H], 1, d * .2, '#fff', '', 0); ball(...H, d * .29, RED); }
     const u = seg(p, .53, 1); if (u <= 0 || !hit) return; white(u < .1 ? .5 : 0); for (let i = 0; i < 12; i++) { const k = an + (i / 11 - .5) * 2.1 + (R() - .5) * .14, e = out(u * 1.3), l = (1.5 + R() * 1.5) * d, P = Array.from({ length: 5 }, (_, j) => spin(B[0], B[1], lerp(l * e * .3, l * e, j / 4), k + (j / 4) ** 2 * .4 * (i % 2 ? 1 : -1))); g.globalAlpha = 1 - u ** 2; tape(P, d * .2 * (1 - u), .5, i % 4 ? '#FF2B3D' : '#fff', '#000', 1.5); } g.globalAlpha = 1;
     boom(B[0], B[1], d * 1.05, u, '#FF2B3D', s); for (let i = 0; i < 2; i++) ring(B[0], B[1], (2.1 - i * .6) * d * out(u * 1.2 - i * .1), 11 * (1 - u), i ? '#fff' : '#FF2B3D', u > i * .1 ? 1 - u : 0);
-  });
-  // 被弹出去的人撞在什么东西上
-  def('opslam', 520, .55, (a, b, p, x, s) => {
-    const A = x.P[0], B = x.P[1], d = A[3], an = (x.d || 0) * PI / 4, E = spin(B[0], B[1], d * (x.Q?.[0] ? .5 : .46), an), R = rng(s), q = seg(p, 0, .5);
-    if (q < 1) for (let i = 0; i < 9; i++) { const o = (R() - .5) * d * .8, t = min(1, q * 1.4 - R() * .25); if (t <= 0) continue; const P0 = [lerp(A[0], B[0], max(0, t - .5)) - sin(an) * o, lerp(A[1], B[1], max(0, t - .5)) + cos(an) * o], P1 = [lerp(A[0], B[0], t) - sin(an) * o, lerp(A[1], B[1], t) + cos(an) * o]; g.globalAlpha = .9 * (1 - q * .5); tape([P0, P1], .5, 2 + R() * 4, i % 3 ? '#fff' : '#FF8A7A', '#000', 1); } g.globalAlpha = 1;
-    const u = seg(p, .5, 1); if (u <= 0) return; white(u < .12 ? .28 : 0); crack(E[0], E[1], d * 1.15, u, '#fff', s, 9); boom(E[0], E[1], d * .8, u, '#FFC23C', s); rays(E[0], E[1], d * 1.25, u, '#FFE9A8', s, 12); if (x.edge) shards(E[0], E[1], d * 1.3, u, ['#8B8578', '#6D675C', '#A79F8F'], s, 12); ring(E[0], E[1], d * 1.5 * out(u), 8 * (1 - u), '#fff', 1 - u);
   });
   // 茈炸开以前把四周的人吸过来
   def('opsuck', 500, .9, (a, b, p, x, s) => {

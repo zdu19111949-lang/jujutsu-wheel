@@ -844,6 +844,7 @@ function storyNext(c) {
   while (st.wreck?.length && !['act', 'bout', 'fate', 'over', 'cicada', 'way', 'bet'].includes(st.ph)) { const s = wreckStep(c); if (s) return s; }
   if (riteDue(c)) return riteAsk(c);
   const own = pathStep(c); if (own) return own;
+  { const s = lineStep(c); if (s) return s; }
   const n = here(c), f = st.fight;
   switch (st.ph) {
     case 'turn': return { key: 'turn', card: 1, title: '', ask: '', btn: st.woke ? '睁开眼睛' : st.i < 0 ? '开始剧情' : st.rd ? '往下走' : '下个节点', list: [{ id: 'go', n: '', w: 1, t: 5 }], put: () => { remember(c); enter(c); } };

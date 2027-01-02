@@ -8,20 +8,20 @@
 const FILM = { max: 24, per: 8, k: .26, slap: .24, bump: .42, full: .5, runs: 8, quick: 3, land: 12, rush: 4, least: 4 };
 // 这几样不再是单独的招，全化在胶片里了
 const FILM_IN = new Set(['二十四帧', '冻结一秒', '叠加加速']);
-// 每样动作占几帧，前一份是平常，后一份是帧速叠到三层以后
-const FRAMES = [{ go: 2, cross: 4, hit: 6, palm: 8, push: 4, wait: 0 }, { go: 1, cross: 2, hit: 6, palm: 6, push: 3, wait: 0 }];
+// 每样动作占几帧，前一份是平常，第二份是帧速叠到三层以后，第三份是抢帧练到第三步、帧速又叠到四层以后
+const FRAMES = [{ go: 2, cross: 4, hit: 6, palm: 8, push: 4, wait: 0 }, { go: 1, cross: 2, hit: 6, palm: 6, push: 3, wait: 0 }, { go: 1, cross: 2, hit: 4, palm: 5, push: 2, wait: 0 }];
 // 排好的动作写成一串：数字是走到哪一格，x 拳，p 掌，s 推，t 穿，后面跟着第几个对手，w 是等他出手的记号
 const FILM_T = { x: 'hit', p: 'palm', s: 'push', t: 'cross' }, FILM_K = { hit: 'x', palm: 'p', push: 's', cross: 't' };
 const filmRead = s => (s || '').split('.').filter(Boolean).map(t => /^\d+$/.test(t) ? { t: 'go', c: +t } : t === 'w' ? { t: 'wait' } : { t: FILM_T[t[0]], i: +t.slice(1) }).filter(a => a.t), filmWrite = L => L.map(a => a.t === 'go' ? a.c : a.t === 'wait' ? 'w' : FILM_K[a.t] + a.i).join('.');
 const filmLen = (L, q = 0) => sum(L.map(a => FRAMES[q][a.t])), filmAp = (L, q = 0) => Math.ceil(filmLen(L, q) / FILM.per), filmHit = a => a.t !== 'go' && a.t !== 'wait' && a.t !== 'cross';
 // 帧速够不够快。排的时候和演的时候要是一样的，不然帧数对不上
-const filmQuick = (K, f) => { const r = K.cores.find(r => r.id === 'frame'); return r && layers(f, null, r) >= FILM.quick ? 1 : 0; };
+const filmQuick = (K, f) => { const r = K.cores.find(r => r.id === 'frame'); const n = r ? layers(f, null, r) : 0, F = K.film; return n >= (F?.rush || 99) ? 2 : n >= (F?.quick || FILM.quick) ? 1 : 0; };
 // 等他出手的话，他抬手以后第几帧落下来。一轮接一轮地等，他就看惯了，落得越来越快
 const filmTurn = f => f.filmW === f.r - 1 ? (f.filmN || 0) + 1 : 0, filmLand = n => Math.max(FILM.least, FILM.land - FILM.rush * n);
 // 从第 j 个动作数起，他的招落下来以前来得及做到第几个
 const filmDue = (L, j = 0, q = 0, land = FILM.land) => { let t = 0; for (let n = j; n < L.length; n++) if ((t += FRAMES[q][L[n].t]) > land) return n; return L.length; };
 // 眼下谁被定住了，谁刚被定过、这一轮定不住
-const celOn = (f, u) => !!u?.cel && u.hp > 0 && f.r <= u.cel.til, celTough = (f, u) => u.celR !== undefined && f.r - u.celR < 2;
+const celOn = (f, u) => !!u?.cel && u.hp > 0 && f.r <= u.cel.til, celTough = (f, u) => u.celR !== undefined && f.r - u.celR < (f.celGap || 2);
 // 谁站在哪一格。等他出手的时候要看的是他走过来以后的位置
 const filmSeats = (f, K, run = 0) => ({ me: f.cell, run, far: K?.film?.far || 3, foes: f.foes.map(u => u.hp > 0 && !u.off ? u.cell : -1), cel: f.foes.map(u => celOn(f, u) ? 1 : 0), tough: f.foes.map(u => celTough(f, u) ? 1 : 0), busy: [...fieldUnits(f).filter(a => a.u !== f).map(a => a.u.cell), ...wallCells(f)] });
 // 顺着一个方向的下一格，出了棋盘就是 -1
@@ -50,12 +50,12 @@ function filmWalk(L, S, later) {
 const filmMoves = (c, base, put) => put('m' + (base + 5), '二十四帧', '把接下来一秒里要做的动作一个一个排好了', 0, { film: 1, n0: '排动作', k: 'art', t: 10, cd: 0, cost: 0, apFix: 1 });
 // 能力值练上去，推得更远、打定住的人更重、跑起来那一拳更重
 const FILM_UP = { far: ['out', [2, 3, 4, 5], v => '能把定住的人推出' + CN[v] + '格'], crack: ['ctl', [1.8, 2, 2.2, 2.5], v => '打定住的人重' + Math.round((v - 1) * 100) + '%'], run: ['fight', [.12, .15, .19, .24], v => '每跑一格下一拳重' + Math.round(v * 100) + '%'] };
-const filmKit = (c, m) => m[0] ? { m0: m[0], m1: m[1] || m[0], ...Object.fromEntries(Object.entries(FILM_UP).map(([k, [w, v]]) => [k, v[stepOf(c.stats[w])]])) } : null;
+const filmKit = (c, m) => { if (!m[0]) return null; const F = lineFilm(c, { m0: m[0], m1: m[1] || m[0], ...Object.fromEntries(Object.entries(FILM_UP).map(([k, [w, v]]) => [k, v[stepOf(c.stats[w])]])) }); c.st.fight.celGap = F.gap; return F; };
 const filmNow = F => Object.entries(FILM_UP).map(([k, q]) => q[2](F[k])).join('，'), filmMore = st => Object.values(FILM_UP).map(([w, v, say]) => { const n = stepOf(st?.[w]); return n < 3 ? WHICH[w] + '到' + TIER[STEPS[n]] + say(v[n + 1]) : ''; }).filter(Boolean).join('，');
 // 排好的一套写成招的名字：fr:帧速快不快:动作
 const filmId = (L, q = 0) => 'fr:' + q + ':' + filmWrite(L);
 function filmOn(K, id) {
-  if (!id.startsWith('fr:')) return; const [, m, s] = id.split(':'), b = K.mine.find(o => o.film), F = K.film, q = m === '1' ? 1 : 0; let L = filmRead(s); if (m === 'w' && !L.some(a => a.t === 'wait')) L = [{ t: 'wait' }, ...L];
+  if (!id.startsWith('fr:')) return; const [, m, s] = id.split(':'), b = K.mine.find(o => o.film), F = K.film, q = +m || 0; let L = filmRead(s); if (m === 'w' && !L.some(a => a.t === 'wait')) L = [{ t: 'wait' }, ...L];
   const w = L.findIndex(a => a.t === 'wait'); if (!b || !F || !L.length || filmLen(L, q) > FILM.max || !L.some(filmHit) || w === L.length - 1 || L.filter(a => a.t === 'wait').length > 1) return;
   const n = t => L.filter(a => a.t === t).length; K.on[id] = { ...b, id, src: b.id, n: '二十四帧', acts: L, q, wait: w >= 0 ? 1 : 0, apFix: filmAp(L, q), cost: Math.round(F.m0.cost * .5 * n('hit') + F.m1.cost * (.55 * n('palm') + .2 * n('push'))) };
 }
@@ -83,15 +83,15 @@ function filmRun(K, f, P, log, i = -1) {
     const a = L[j]; if (a.t === 'wait') continue; const u = f.foes[a.i], gone = a.t !== 'go' && (!u || u.hp <= 0 || u.off);
     if (gone) { if (a.t !== 'cross' || !u) continue; const to = filmNear(u.cell, ...filmWay(f.cell, u.cell)); if (cellGap(f.cell, u.cell) > 1 || to < 0 || filmSeats(f, K).busy.includes(to)) { bad = '前面那一格过不去'; break; } f.cell = to; run += 2; reel.push({ c: to }); continue; }
     if ((a.t === 'go' || a.t === 'cross') && pinnedHere(f, f)) { bad = '你被捆在原地走不了'; break; }
-    const s = filmStep(filmSeats(f, K, run), a), peak = full && j === last ? FILM.full : 0;
+    const s = filmStep(filmSeats(f, K, run), a), peak = full && j === last ? F.full : 0;
     if (s.why) { bad = a.t === 'go' ? '那一格已经有人了' : a.t === 'cross' && !s.why.startsWith('够') ? `${u.nm}背后那一格过不去` : a.t === 'push' && !s.why.startsWith('够') ? `${u.nm}没有被定住，你推不动他` : `${u.nm}不在你排好的位置上`; break; }
     run = s.S.run; if (a.t === 'go' || a.t === 'cross') { f.cell = s.S.me; reel.push({ c: f.cell, ...(a.t === 'cross' ? { x: 1 } : 0) }); continue; }
     if (a.t === 'push') {
       const e = { i: a.i, to: s.to, u: 1, v: 0 }; reel.push(e); if (s.slide) moveTo(f, u, s.to, `你把${u.nm}推出去${CN[s.slide].replace('二', '两')}格`, x);
-      if (s.bump === undefined) { if (!celOn(f, u)) x.push(`${u.nm}醒了过来`); continue; } const w = f.foes[s.bump], h = strike(a.i, F.m1, F.m1.base * FILM.bump * (1 + peak)); e.v = h.v; e.b = 1; if (peak) e.m = 1; filmWake(f, a.i);
-      if (w?.hp > 0) { const g = strike(s.bump, F.m1, F.m1.base * FILM.bump * (1 + peak)); e.w = s.bump; e.wv = g.v; x.push(`${u.nm}撞在${w.nm}身上，两个人都掉了血`); } else x.push(`${u.nm}撞在了${filmNear(s.to, ...filmWay(f.cell, s.to)) < 0 ? '边上' : '前面的东西上'}，掉了血，也醒了过来`); if (r) stackUp(f, null, r, 1); continue;
+      if (s.bump === undefined) { if (!celOn(f, u)) x.push(`${u.nm}醒了过来`); continue; } const w = f.foes[s.bump], h = strike(a.i, F.m1, F.m1.base * F.bump * (1 + peak)); e.v = h.v; e.b = 1; if (peak) e.m = 1; filmWake(f, a.i);
+      if (w?.hp > 0) { const g = strike(s.bump, F.m1, F.m1.base * F.bump * (1 + peak)); e.w = s.bump; e.wv = g.v; x.push(`${u.nm}撞在${w.nm}身上，两个人都掉了血`); } else x.push(`${u.nm}撞在了${filmNear(s.to, ...filmWay(f.cell, s.to)) < 0 ? '边上' : '前面的东西上'}，掉了血，也醒了过来`); if (r) stackUp(f, null, r, 1); continue;
     }
-    const palm = a.t === 'palm', h = palm ? strike(a.i, F.m1, F.m1.base * FILM.slap * (1 + peak)) : strike(a.i, F.m0, F.m0.base * FILM.k * ((1 + F.run * Math.min(FILM.runs, s.run)) * (s.crack ? F.crack : 1) + peak)), e = { i: a.i, v: h.v, ...(palm ? { p: 1 } : 0), ...(h.stop ? { s: 1 } : 0), ...(peak && !h.stop ? { m: 1 } : 0), ...(s.run > 2 && !palm ? { r: s.run } : 0) }; reel.push(e);
+    const palm = a.t === 'palm', h = palm ? strike(a.i, F.m1, F.m1.base * F.slap * (1 + peak)) : strike(a.i, F.m0, F.m0.base * FILM.k * ((1 + F.run * Math.min(FILM.runs, s.run)) * (s.crack ? F.crack : 1) + peak)), e = { i: a.i, v: h.v, ...(palm ? { p: 1 } : 0), ...(h.stop ? { s: 1 } : 0), ...(peak && !h.stop ? { m: 1 } : 0), ...(s.run > 2 && !palm ? { r: s.run } : 0) }; reel.push(e);
     if (h.stop) { bad = `${u.nm}面前隔着一层打不穿的东西`; break; } f.rise = 1; f.fguard = 1; if (r) stackUp(f, null, r, 1);
     if (s.crack) { e.b = 1; filmWake(f, a.i); if (u.hp > 0) x.push(`这一拳打在定住的${u.nm}身上，重了${Math.round((F.crack - 1) * 100)}%，${u.nm}也醒了过来`); }
     if (palm && s.set && u.hp > 0) { e.z = 1; filmFreeze(f, a.i, a.i === i); sums[a.i].numb = 1; x.push(`${u.nm}跟不上二十四帧，被定在了原地`); }
@@ -138,7 +138,7 @@ function filmBest(K, f, m, S, cap, at = f.at) {
   const q = filmQuick(K, f), C = FRAMES[q], F = K.film, t = S.foes[at], lim = Math.min(FILM.max, cap), land = filmLand(filmTurn(f)); if (!(t >= 0) || lim < C.hit) return null;
   const walk = from => { const d = new Map([[from, []]]), Q = [from]; for (const a of Q) { const P = d.get(a); if ((P.length + 1) * C.go > lim - C.hit) continue; for (const b of adjacentTiles(a)) if (!d.has(b) && !S.busy.includes(b)) { d.set(b, [...P, b]); Q.push(b); } } return d; };
   const stay = pinnedHere(f, f), one = c => new Map([[c, []]]), go = P => P.map(c => ({ t: 'go', c })), beat = { t: 'hit', i: at }, slap = { t: 'palm', i: at }, shove = { t: 'push', i: at }; let best = null, top = -1e9;
-  const worth = L => { let s = S, v = 0; const last = L.map(filmHit).lastIndexOf(true), full = filmLen(L, q) === FILM.max; for (let j = 0; j < L.length; j++) { const r = filmStep(s, L[j]); if (r.why) return null; const p = full && j === last ? FILM.full : 0; if (L[j].t === 'hit') v += (1 + F.run * Math.min(FILM.runs, r.run)) * (r.crack ? F.crack : 1) + p; if (L[j].t === 'palm') v += 1.1 * (1 + p); if (r.bump !== undefined) v += 1.9 * (1 + p) * (r.bump >= 0 ? 2 : 1); s = r.S; } return { v, S: s }; };
+  const worth = L => { let s = S, v = 0; const last = L.map(filmHit).lastIndexOf(true), full = filmLen(L, q) === FILM.max; for (let j = 0; j < L.length; j++) { const r = filmStep(s, L[j]); if (r.why) return null; const p = full && j === last ? F.full : 0; if (L[j].t === 'hit') v += (1 + F.run * Math.min(FILM.runs, r.run)) * (r.crack ? F.crack : 1) + p; if (L[j].t === 'palm') v += 1.1 * (1 + p); if (r.bump !== undefined) v += 1.9 * (1 + p) * (r.bump >= 0 ? 2 : 1); s = r.S; } return { v, S: s }; };
   for (const [a, P] of stay ? one(S.me) : walk(S.me)) {
     if (cellGap(a, t) > 1) continue; const A = go(P);
     for (const [b, Z] of stay ? one(a) : walk(a)) {

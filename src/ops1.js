@@ -127,7 +127,7 @@ OPS.凝血 = {
   tip: S => [`放出自己的血凝成${S.lv(1) ? '三' : '两'}颗血珠。带在身上能让穿血打得更远更重，摆在地上谁踩到就炸谁`, '', `身上带着${two(S.n('bead')) || '零'}颗，最多六颗`]
 };
 OPS.赤缚 = {
-  x: { k: 'art', t: 7, cd: 1, blood: 1 }, ap: () => 1, why: S => S.near(S.me, 4).length ? '' : '四格之内没有人', pick: S => S.p.length ? null : { t: 'cell', L: S.near(S.me, 4).filter(S.seen).map(S.cell), say: '点一个人，用血绳捆住他' }, tries: S => S.near(S.me, 4).map(i => [S.cell(i)]),
+  x: { k: 'art', t: 7, cd: 1, blood: 1 }, ap: () => 1, reach: () => 4, pick: S => S.p.length ? null : { t: 'cell', L: S.near(S.me, 4).filter(S.seen).map(S.cell), say: '点一个人，用血绳捆住他' }, tries: S => S.near(S.me, 4).map(i => [S.cell(i)]),
   run(S) { const i = S.who(S.p[0]); S.beat('opbind', { P: [S.me, S.p[0]], to: i, ms: 640, land: .6, c: '#C8102E' }); S.hit(i, 1); if (!S.dead(i) && !stuck(S.f, S.o, S.f.foes[i])) { S.pin(i); S.f.foes[i].tied = S.f.r + 1; S.say('捆着的人挨穿血重四成'); } },
   tip: () => ['捆住四格之内的一个人，他走不了路，捆着的时候挨穿血重四成', '', '']
 };

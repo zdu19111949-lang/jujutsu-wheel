@@ -100,7 +100,7 @@ OPS.转盘 = {
   tag: S => `${Math.round(spinOdds(S) * 100)}%中`, tip: S => ['花一颗保留珠转一次。三个数字一样就中大奖，四轮之内咒力用不完，伤口自己长好', '', `这一次有${Math.round(spinOdds(S) * 100)}%能中。前两个数字一样叫听牌，能白转一次，机会多三成`]
 };
 OPS.大奖 = {
-  x: { k: 'hit', t: 14, cd: 0, pierce: 1 }, ap: () => 2, close: 1, why: S => S.f.jack > 0 ? S.near(S.me, 1).length ? '' : '身边没有人' : '要先中大奖', pick: S => S.p.length ? null : foePick(S, 1, '点身边的一个人'), tries: S => foeTries(S, 1),
+  x: { k: 'hit', t: 14, cd: 0, pierce: 1 }, ap: () => 2, close: 1, reach: () => 1, why: S => S.f.jack > 0 ? '' : '要先中大奖', pick: S => S.p.length ? null : foePick(S, 1, '点身边的一个人'), tries: S => foeTries(S, 1),
   run(S) { const i = S.who(S.p[0]); S.beat('jackpot', { P: [S.p[0]], to: i, ms: 1300, land: .6, c: '#FFD85C', z: 1.5, big: 1 }); S.hit(i, 1); if (!S.dead(i)) { const r = S.push(i, dirTo(S.me, S.cell(i)), 2); S.crash(i, r, .35); } }, tip: S => ['趁着大奖还没过去，裹着满身咒力砸下去，把人打退两格', '', S.f.jack > 0 ? `大奖还剩${two(S.f.jack)}轮` : '转盘中了大奖才能用']
 };
 OPBELL.gamble = (K, f, rec) => { if (!(f.jack > 0)) return; f.jack--; f.ce = f.ceM; const h = Math.min(f.hpM - f.hp, Math.round(f.hpM * .15)); f.hp += h; if (K.lines.gamble[2] > 1 && f.jack > 0) f.apLoss = (f.apLoss || 0) - 3; rec({ by: 'me', mute: 1, n: '大奖', d: `大奖还在，伤口自己长好，咒力又满了${f.jack ? '' : '。这一次的大奖到头了'}`, k: 'tick', fx: 'heal', t: 10, h }, [{ me: 1, v: 0 }]); };
@@ -117,7 +117,7 @@ LINES.mass = [
 const LAYER = [{ id: 'a', n: '一层', d: '1点' }, { id: 'b', n: '两层', d: '2点' }, { id: 'c', n: '三层', d: '3点' }], layerN = { a: 1, b: 2, c: 3 };
 THING.hole = { n: '黑洞', r: 3, c: '#B07CFF', say: '每一轮把全场的人往这边拖两格，拖到身边就碾碎', worth: (f, t) => .1 + .06 * f.foes.filter(u => u.hp > 0 && !u.off).length };
 OPS.加重一拳 = {
-  x: { k: 'hit', t: 11, cd: 0, fist3: 1 }, ap: S => layerN[S.opt || 'a'], close: 1, why: S => S.near(S.me, 1).length ? '' : '身边没有人', opts: () => LAYER, pick: S => S.p.length ? null : foePick(S, 1, '点身边的一个人'), tries: S => foeTries(S, 1),
+  x: { k: 'hit', t: 11, cd: 0, fist3: 1 }, ap: S => layerN[S.opt || 'a'], close: 1, reach: () => 1, opts: () => LAYER, pick: S => S.p.length ? null : foePick(S, 1, '点身边的一个人'), tries: S => foeTries(S, 1),
   run(S) { const n = layerN[S.opt], i = S.who(S.p[0]), was = S.cell(i), ring = S.lv(0) > 2 && n > 2; S.beat('heavy', { P: [was], to: i, R: ring ? nearOf(was, 1) : undefined, ms: 960, land: .44, c: '#B07CFF', z: 1 + n * .25, big: n > 1 }); S.hit(i, { 1: .5, 2: 1.12, 3: 1.85 }[n]); if (ring) for (const j of S.near(was, 1)) if (j !== i) S.hit(j, .8); if (S.dead(i) || !S.lv(0)) return; const d = dirTo(S.me, was), r = S.push(i, d, n); S.beat('opslam', { P: [was, r.to], Q: r.met >= 0 ? [S.cell(r.met)] : [], d, edge: r.edge, ms: 460, land: .55, c: '#B07CFF' }); S.crash(i, r, .3 * n * (S.lv(0) > 1 ? 2 : 1)); },
   tip: () => ['给拳头加上虚拟质量再打，加得越多越重，行动点也花得越多', '', '']
 };
@@ -179,7 +179,7 @@ OPS.拔刀 = {
   tip: S => ['用刀里装着的那一招，打得到哪儿照着那一招来，用完刀就断', '', blades(S.f).length ? `手里有${blades(S.f).join('、')}` : '对手用过的招会变成刀插在地上，走过去就能拔出来']
 };
 OPS.借来的咒言 = {
-  x: { k: 'art', t: 9, cd: 0 }, ap: S => S.lv(2) > 2 && !opTimes(S.f, '借来的咒言') ? 0 : 2, why: S => S.lv(2) && !S.near(S.me, 3).length ? '三格之内没有人' : '', pick: S => S.p.length || S.lv(2) ? null : { t: 'cell', L: S.up.filter(S.seen).map(S.cell), say: '点一个人，说给他听' }, tries: S => S.lv(2) ? [[]] : S.up.filter(S.seen).map(i => [S.cell(i)]),
+  x: { k: 'art', t: 9, cd: 0 }, ap: S => S.lv(2) > 2 && !opTimes(S.f, '借来的咒言') ? 0 : 2, reach: S => S.lv(2) ? 3 : 0, pick: S => S.p.length || S.lv(2) ? null : { t: 'cell', L: S.up.filter(S.seen).map(S.cell), say: '点一个人，说给他听' }, tries: S => S.lv(2) ? [[]] : S.up.filter(S.seen).map(i => [S.cell(i)]),
   run(S) { const L = S.lv(2) ? S.near(S.me, 3) : [S.who(S.p[0])], R = S.lv(2) ? nearOf(S.me, 3) : [S.p[0]]; S.beat('opvoice', { P: [S.me], R, o: { t: '停下', w: S.lv(2) ? 'b' : 'a' }, ms: 860, land: .5, c: '#F247A8' }); for (const i of L) { S.hit(i, S.lv(2) ? .8 : 1); if (S.dead(i)) continue; S.pin(i); if (L.length < 2 || S.lv(2) > 1) S.stun(i, '停在了半步上'); if (S.lv(2) > 1) S.sick(i, 'crack'); } }, tip: () => ['用复制来的咒言喊一声，听见的人走不了路，只说给一个人听他还会少出一招', '', '']
 };
 THING.rika = { n: '里香', r: 3, c: '#E8D8FF', say: '每一轮自己去打离你最近的人', worth: () => .18 };
@@ -213,7 +213,15 @@ const CASES = [
   ['我听见声音才跑过去看的。', ['隔壁的人说那晚一点声音都没有', '他家离那里很远', '他养了一条狗'], '根本没有声音，他却说听见了'],
   ['咒具是路边捡来的，我不知道是什么。', ['他在上面刻了自己的名字', '他没有把咒具交上去', '那条路晚上没有灯'], '捡来的东西，不会刻着他的名字']
 ];
-const caseOf = (f, i) => { const u = f.foes[i] || {}, k = (hash((u.id || '') + (f.op?.trial || 0) + (f.seed0 || f.hpM)) >>> 0), C = CASES[k % CASES.length], T = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [0, 2, 1], [1, 0, 2], [2, 1, 0]][(k >>> 5) % 6]; return { say: C[0], L: T.map(j => C[1][j]), good: T.indexOf(0), soft: T.indexOf(1), why: C[2] }; };
+const CASES2 = [
+  ['我一直待在山里，没有进过城。', ['商场的监控拍到了它', '山里的动物都怕它', '它比去年大了一圈'], '它说没进过城，可是商场里有人拍到了它'],
+  ['那条隧道里的事跟我没有关系。', ['隧道的墙上全是它的残秽', '隧道晚上没有灯', '隧道去年就封了'], '残秽骗不了人，它就在那里待过'],
+  ['那些人是自己走丢的。', ['他们的手机都在它的巢里', '他们都是一个人出门', '那几天一直在下雨'], '自己走丢的人，手机不会全在它那里'],
+  ['我从来没有碰过术师。', ['它身上扎着半截断刀，是高专的', '它见到术师就躲', '附近没有术师住'], '没有碰过术师，身上不会有高专的刀'],
+  ['我只吓人，从来不动手。', ['医院收了二十几个被它打伤的人', '它长得很吓人', '它白天不出来'], '只吓人的话，不会有人被打伤'],
+  ['我是昨天才生出来的。', ['三年前的报案里就有它的画像', '它的领域还没有成形', '它不认得路'], '昨天才生出来的，三年前不会有人画过它']
+];
+const caseOf = (f, i) => { const u = f.foes[i] || {}, k = (hash((u.id || '') + (f.op?.trial || 0) + f.hpM) >>> 0), B = CURSED.has(u.id) ? CASES2 : CASES, C = B[k % B.length], T = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [0, 2, 1], [1, 0, 2], [2, 1, 0]][(k >>> 5) % 6]; return { say: C[0], L: T.map(j => C[1][j]), good: T.indexOf(0), soft: T.indexOf(1), why: C[2] }; };
 OPS.没收 = {
   x: { k: 'art', t: 12, cd: 2, n0: '没收' }, ap: S => S.lv(1) ? 2 : 3, hush: 0, tall: 1, why: S => S.near(S.me, 5).length ? '' : '没有人可以审', opts(S) { const q = caseOf(S.f, S.f.at), soft = S.lv(0) > 1 && S.n('proof') > 0; return q.L.map((n, j) => ({ id: 'abc'[j], n, d: soft && j !== q.good && j !== q.soft ? '跟案子没关系' : '' })); }, hear: S => `${S.f.foes[S.f.at].nm}说：「${caseOf(S.f, S.f.at).say}」`,
   tries: () => [[]], guess: 1,
@@ -224,7 +232,7 @@ OPS.没收 = {
   tip: S => ['开庭审他。他会说一句话，从三样证据里挑一样能戳穿他的交上去', '', '戳穿了判死刑，处刑人之剑归你，他的术式也没收。对不上就判他无罪']
 };
 OPS.处刑人之剑 = {
-  x: { k: 'cut', t: 16, cd: 0, pierce: 1, thru: 1 }, ap: () => 2, why: S => S.n('exec') >= S.f.r && S.n('exec') ? S.near(S.me, S.lv(2) > 1 ? 3 : 2).length ? '' : '够不着人' : '要先判他死刑', pick: S => S.p.length ? null : foePick(S, S.lv(2) > 1 ? 3 : 2, '点一个人，一剑刺过去'), tries: S => foeTries(S, S.lv(2) > 1 ? 3 : 2),
+  x: { k: 'cut', t: 16, cd: 0, pierce: 1, thru: 1 }, ap: () => 2, reach: S => S.lv(2) > 1 ? 3 : 2, why: S => S.n('exec') >= S.f.r && S.n('exec') ? '' : '要先判他死刑', pick: S => S.p.length ? null : foePick(S, S.lv(2) > 1 ? 3 : 2, '点一个人，一剑刺过去'), tries: S => foeTries(S, S.lv(2) > 1 ? 3 : 2),
   run(S) { const i = S.who(S.p[0]), u = S.f.foes[i]; S.beat('execution', { P: [S.p[0]], to: i, ms: 1400, land: .54, c: '#FFFBE8', z: 1.7, big: 1 }); S.hit(i, 1); if (!S.dead(i) && u.hp < u.hpM * (S.lv(2) > 2 ? .45 : .3) && !u.lid && !u.regrow) { S.hit(i, 1, { flat: u.hp }); S.say(`处刑人之剑碰到了${u.nm}，判决当场执行`); } }, tip: S => [`判了死刑才拿得到的剑。血剩${S.lv(2) > 2 ? '四成五' : '三成'}以下的人碰到就倒`, '', S.n('exec') >= S.f.r ? `还能用${two(S.n('exec') - S.f.r + 1)}轮` : '']
 };
 OPWORTH.court = (K, f) => f.op?.exec >= f.r ? .16 : 0;
@@ -235,17 +243,17 @@ LINES.ratio = [
   ['瓦落瓦落', ['瓦落瓦落塌下来的范围再大一圈。', '被碎石埋住的人少出一招。', '站在碎石上的人挨七比三，重四成。']],
   ['加班', ['打到第三轮就开始加班，原来是第五轮。', '加班的时候每一轮多1点行动点。', '加班的时候，每过一轮再重一成。']]
 ];
-const overTime = (K, f) => roundsOf(f) >= (K.lines.ratio[2] ? 3 : 5) ? 1.25 + (K.lines.ratio[2] > 2 ? .1 * (roundsOf(f) - (K.lines.ratio[2] ? 3 : 5)) : 0) : 1, GRADE7 = ['偏了', '差一点', '正好七比三'], timePick = S => ({ t: 'time', L: [0, 1, 2], at: .7, w: S.lv(0) ? [.06, .17] : [.038, .12], say: '尺子量到七的时候点一下' });
+const overTime = (K, f) => roundsOf(f) >= (K.lines.ratio[2] ? 3 : 5) ? 1.25 + (K.lines.ratio[2] > 2 ? .1 * (roundsOf(f) - (K.lines.ratio[2] ? 3 : 5)) : 0) : 1, GRADE7 = ['偏了', '差一点', '正好七比三'], timePick = S => ({ t: 'time', L: [0, 1, 2], at: .7, w: S.lv(0) ? [.085, .2] : [.052, .15], say: '停在红的地方' });
 OPS.七比三 = {
-  x: { k: 'cut', t: 11, cd: 0 }, ap: () => 2, close: 1, again: 1, why: S => S.near(S.me, 1).length ? '' : '身边没有人', pick: S => !S.p.length ? foePick(S, 1, '点身边的一个人') : S.p.length < 2 ? timePick(S) : null, tries: S => foeTries(S, 1).map(p => [...p, 1]),
-  run(S) { const i = S.who(S.p[0]), q = S.p[1] ?? 1, u = S.f.foes[i], sit = turfAt(S.f, S.cell(i))?.k === 'rubble' && S.lv(1) > 2 ? 1.4 : 1, hot = S.lv(0) > 2 ? 1 + .3 * Math.min(4, S.n('hot')) : 1; S.name = q > 1 ? '七比三' : '钝刀一砍'; S.tier = q > 1 ? 14 : 9; S.beat(q > 1 ? 'ratio' : 'blunt', { P: [S.p[0]], to: i, ms: q > 1 ? 1050 : 760, land: .44, c: '#F0C24B', z: 1 + q * .3, big: q > 1 }); S.hit(i, [.6, 1.05, 1.9][q] * sit * (q > 1 ? hot : 1) * overTime(S.K, S.f), q > 1 ? { pierce: 1, thru: 1 } : 0); S.say(`尺子停在了${GRADE7[q]}的地方`); S.mark('e-f' + i, GRADE7[q]); if (q > 1) { S.set('hot', S.n('hot') + 1); if (S.lv(0) > 1) S.ap(1, '这一刀正好，'); } else S.set('hot', 0); },
+  x: { k: 'cut', t: 11, cd: 0 }, ap: () => 2, close: 1, again: 1, reach: () => 1, pick: S => !S.p.length ? foePick(S, 1, '点身边的一个人') : S.p.length < 2 ? timePick(S) : null, tries: S => foeTries(S, 1).map(p => [...p, 1]),
+  run(S) { const i = S.who(S.p[0]), q = S.p[1] ?? 1, u = S.f.foes[i], sit = turfAt(S.f, S.cell(i))?.k === 'rubble' && S.lv(1) > 2 ? 1.4 : 1, hot = S.lv(0) > 2 ? 1 + .3 * Math.min(4, S.n('hot')) : 1; S.name = q > 1 ? '七比三' : q ? '差一点' : '砍偏了'; if (q < 2) S.tell = q ? '一刀砍下去，离七比三的位置差了一点' : '一刀砍偏了，落在了最硬的地方'; S.tier = q > 1 ? 14 : 9; S.beat(q > 1 ? 'ratio' : 'blunt', { P: [S.p[0]], to: i, ms: q > 1 ? 1050 : 760, land: .44, c: '#F0C24B', z: 1 + q * .3, big: q > 1 }); S.hit(i, [.6, 1.05, 1.9][q] * sit * (q > 1 ? hot : 1) * overTime(S.K, S.f), q > 1 ? { pierce: 1, thru: 1 } : 0); S.mark('e-f' + i, GRADE7[q]); if (q > 1) { S.set('hot', S.n('hot') + 1); if (S.lv(0) > 1) S.ap(1, '这一刀正好，'); } else S.set('hot', 0); },
   tip: S => ['砍之前身上会出现一把尺子，量到七比三的那一下点住，砍在弱点上，什么都挡不住。偏了就是普通一刀', '', overTime(S.K, S.f) > 1 ? `已经在加班了，出手重${breakOf(overTime(S.K, S.f) - 1)}` : '']
 };
 OPS.钝面 = {
-  x: { k: 'hit', t: 7, cd: 0 }, ap: () => 1, close: 1, why: S => S.near(S.me, 1).length ? '' : '身边没有人', pick: S => S.p.length ? null : foePick(S, 1, '点身边的一个人'), tries: S => foeTries(S, 1), run(S) { const i = S.who(S.p[0]); S.beat('blunt', { P: [S.p[0]], to: i, ms: 760, land: .42, c: '#F0C24B' }); S.hit(i, overTime(S.K, S.f)); if (!S.dead(i)) S.weak(i, .6, '的胳膊断了，'); }, tip: () => ['用刀背砸断他的胳膊，他下一招轻四成', '', '']
+  x: { k: 'hit', t: 7, cd: 0 }, ap: () => 1, close: 1, reach: () => 1, pick: S => S.p.length ? null : foePick(S, 1, '点身边的一个人'), tries: S => foeTries(S, 1), run(S) { const i = S.who(S.p[0]); S.beat('blunt', { P: [S.p[0]], to: i, ms: 760, land: .42, c: '#F0C24B' }); S.hit(i, overTime(S.K, S.f)); if (!S.dead(i)) S.weak(i, .6, '的胳膊断了，'); }, tip: () => ['用刀背砸断他的胳膊，他下一招轻四成', '', '']
 };
 OPS.瓦落瓦落 = {
   x: { k: 'art', t: 13, cd: 1 }, ap: () => 3, pick: S => !S.p.length ? { t: 'cell', L: nearOf(S.me, 3).filter(c => c !== S.me), say: '点一格，墙往那一片塌' } : S.p.length < 2 ? timePick(S) : null, tries: S => footTries(S, { L: nearOf(S.me, 3).filter(c => c !== S.me) }).slice(0, 8).map(p => [...p, 1]),
-  run(S) { const c = S.p[0], q = S.p[1] ?? 1, R = nearOf(c, S.lv(1) ? 2 : 1); S.beat('collapse', { P: [c], R, to: S.who(c) >= 0 ? S.who(c) : undefined, gap: S.who(c) < 0 ? c : undefined, ms: 1250, land: .48, c: '#F0C24B', z: 1.3 + q * .2, big: 1 }); for (const i of S.on(R)) { S.hit(i, [.65, 1, 1.6][q] * overTime(S.K, S.f)); if (S.lv(1) > 1 && !S.dead(i)) S.stun(i, '被碎石埋住了'); } S.turf('rubble', R, .3); S.say(`尺子停在了${GRADE7[q]}的地方`); }, tip: () => ['把整面墙敲碎，碎石裹着咒力塌在选好的那一片上，地上全是碎石，踩上去会绊住脚', '', '敲之前也要停尺子，停得越准越重']
+  run(S) { const c = S.p[0], q = S.p[1] ?? 1, R = nearOf(c, S.lv(1) ? 2 : 1); S.beat('collapse', { P: [c], R, to: S.who(c) >= 0 ? S.who(c) : undefined, gap: S.who(c) < 0 ? c : undefined, ms: 1250, land: .48, c: '#F0C24B', z: 1.3 + q * .2, big: 1 }); for (const i of S.on(R)) { S.hit(i, [.65, 1, 1.6][q] * overTime(S.K, S.f)); if (S.lv(1) > 1 && !S.dead(i)) S.stun(i, '被碎石埋住了'); } S.turf('rubble', R, .3); S.say(q > 1 ? '墙正好从七比三的地方断开' : q ? '墙塌的位置差了一点' : '墙塌偏了'); }, tip: () => ['把整面墙敲碎，碎石裹着咒力塌在选好的那一片上，地上全是碎石，踩上去会绊住脚', '', '敲之前也要停尺子，停得越准越重']
 };
 OPBELL.ratio = (K, f) => { if (K.lines.ratio[2] > 1 && roundsOf(f) + 1 >= 3) f.apLoss = (f.apLoss || 0) - 1; };

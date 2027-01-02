@@ -11,7 +11,7 @@ const jarAll = () => jarAll.L ||= [...CURSED].filter(id => FOE[id] && FMOVE[id] 
 const JAR_HP = {}, jarHp = id => JAR_HP[id] ??= (() => { const v = FOE[id].v, F = fpow(FOE[id]); return Math.round(bulk(F + (TOUGH[id] ?? EDGE[id] ?? 0), v[0], v[1], v[3], blend(v[1], v[2], v[3], v[4], v[0], v[5]).mid) * HP * stout(id, F) * THEIRS); })();
 const jarCount = J => sum(Object.values(J || {})), jarSum = J => sum(Object.entries(J || {}).map(([id, n]) => jarHp(id) * n));
 // 漩涡打出去的是总血量的百分之几
-const JAR_RATE = .01, jarHit = J => Math.max(1, Math.round(jarSum(J) * JAR_RATE));
+const JAR_RATE = .01, jarHit = (J, c) => Math.max(1, Math.round(jarSum(J) * JAR_RATE * (c && lineLv(c, 'spirit', 2) ? 1.3 : 1)));
 
 /* ---------- 平时怎么攒 ---------- */
 // 路上碰得到的多半是低级的。w 是碰上的机会，低你两级以上的才收得下来
@@ -104,10 +104,11 @@ function jarFor(f, need, keep = 99) {
 const PULL = { mahitoB: '3无为转变|把手按在对手身上，把他的灵魂拧成了一团麻花', hanami: '4供花|借走整片草木的生命，聚成了一发咒力炮', naoyaC: '4三倍音速|以三倍音速撞了过去', dagon: '3死累累涌军|放出数不清的鱼把对手埋在了下面' };
 const pullOf = E => Object.keys(E).filter(id => foeGrade(id) > 5).sort((a, b) => fpow(FOE[b]) - fpow(FOE[a]))[0] || '';
 const pullMove = id => { const x = PULL[id] || ['4', '3', '2'].map(k => FMOVE[id].find(m => m[0] === k)).find(Boolean), [n, d] = x.slice(1).split('|'); return { n, d: d.replace(/你/g, '对手'), p: { 4: 2.5, 3: 1.9, 2: 1.4 }[x[0]] }; };
+const jarOut = (c, s) => Math.max(1, jarAp(s) - (lineLv(c, 'spirit', 0) > 2 ? 1 : 0));
 function jarMoves(c, base, put) {
   const f = c.st.fight, u = n => Math.round(n * SWELL(c.stats.out || 1) * thrift(c));
   put('m' + (base + 5), '收服', '抬手把它捏成一颗黑球，仰头吞了下去', 0, { gulp: 1, k: 'art', t: 9, cd: 0, cost: u(5) });
-  put('m' + (base + 6), '放出咒灵', '从肚子里放出了一只咒灵', 0, { jarOut: 1, k: 'call', t: 8, cd: 0, cost: u(4), apFix: Math.min(3, ...Object.keys(jarFree(f)).map(jarAp)) });
+  put('m' + (base + 6), '放出咒灵', '从肚子里放出了一只咒灵', 0, { jarOut: 1, k: 'call', t: 8, cd: 0, cost: u(4), apFix: Math.min(3, ...Object.keys(jarFree(f)).map(s => jarOut(c, s))) });
   if (f.drawn) { const m = pullMove(f.drawn); put('m' + (base + 7), m.n, m.d, m.p, { drawn: f.drawn, cd: 0 }); }
   for (const id of new Set(jarOn(f).map(p => p.id))) put('back_' + id, '收回' + SK[id].n, '收回咒灵', 0, { recall: id, gi: 3, k: 'call', cost: 0, cd: 0 });
 }
@@ -120,15 +121,16 @@ for (const F of LIVES) if (['mahito', 'jogo', 'hanami', 'dagon'].includes(F.who)
 // 点名要哪一只、挑了哪些去拧漩涡，都是挑完才有的招：js:种类，uz:种类*几只+种类*几只
 function jarOnK(K, id, f) {
   const [k, s] = [id.slice(0, 3), id.slice(3)];
-  if (k === 'js:') { const b = K.mine.find(o => o.jarOut); if (!b || !jarFree(f)[s]) return; K.on[id] = { ...b, id, src: b.id, jar: s, join: 'j_' + s, n: '放出' + jarName(s), d: '从肚子里放出了' + jarName(s), apFix: jarAp(s), cost: Math.round(b.cost * (.75 + .22 * foeGrade(s)) / 1.2) }; }
-  if (k === 'uz:') { const b = K.mine.find(o => o.uzu), E = jarRead(s); if (!b || !jarOk(f, E)) return; K.on[id] = { ...b, id, src: b.id, eat: E, base: jarHit(E) }; }
+  if (k === 'js:') { const b = K.mine.find(o => o.jarOut); if (!b || !jarFree(f)[s]) return; K.on[id] = { ...b, id, src: b.id, jar: s, join: 'j_' + s, n: '放出' + jarName(s), d: '从肚子里放出了' + jarName(s), apFix: jarOut(K.c, s), cost: Math.round(b.cost * (.75 + .22 * foeGrade(s)) / 1.2) }; }
+  if (k === 'uz:') { const b = K.mine.find(o => o.uzu), E = jarRead(s); if (!b || !jarOk(f, E)) return; K.on[id] = { ...b, id, src: b.id, eat: E, base: jarHit(E, K.c) }; }
 }
 // 漩涡轰完：挑中的全没了，剩下的记回去，该抽的术式抽出来
 function jarSpend(K, f, E, x) {
   const J = { ...f.jar }, n = jarCount(E), p = pullOf(E); for (const id in E) J[id] = Math.max(0, (J[id] || 0) - E[id]); f.jar = J;
   // 收回来养伤的那几只要是也被拧了进去，就叫不出来了
   for (const q of f.pals) if (q.jar && q.off === 1 && q.hp > 0 && f.pals.filter(p => p.jar === q.jar && p.hp > 0).length > (J[q.jar] || 0)) { q.hp = 0; q.off = 2; }
-  x.push(`${n}只咒灵拧成了一股，肚子里还剩${jarCount(J)}只`);
+  let back = 0; if (lineLv(K.c, 'spirit', 2) > 2) for (const id in E) { const m = Math.floor(E[id] * .3 + .5); J[id] += m; back += m; }
+  x.push(`${n}只咒灵拧成了一股，${back ? two(back) + '只又爬了回来，' : ''}肚子里还剩${jarCount(J)}只`);
   if (p) { f.drawn = p; x.push(`从${jarName(p)}身上抽出了${pullMove(p).n}，这一场能放一次`); }
 }
 // 从最弱的挑起，挑到总血量的几成为止
@@ -145,7 +147,7 @@ function jarAdvise(K, f) {
   const all = jarFree(f), dying = f.hp < f.hpM * .35, risky = f.F > K.pow + .4 || dying, must = f.big || J.sim, some = must ? dying ? all : jarRest(all) : jarPart(all, .4);
   if (uz && !block(K, f, uz)) for (const i of A.slice().sort((a, b) => f.foes[a].hp - f.foes[b].hp)) {
     const h = { ...f, at: i }, u = f.foes[i], need = Math.min(u.hp, topOf(u, uz)); if (stuck(f, uz, u) || friendlyArea(h, f, uz).reason) continue;
-    const E = jarFor(f, need, 6) || jarFor(f, need) || (risky && jarCount(some) && jarHit(some) >= u.hp * .2 ? some : null), last = A.length < 2 && need >= u.hp && !u.next; if (E && jarSum(E) / jarSum(all) <= (risky ? 1 : last && f.big ? .75 : last && hard ? .4 : hard ? .2 : .08)) return `uz:${jarWrite(E)}@${i}`;
+    const E = jarFor(f, need, 6) || jarFor(f, need) || (risky && jarCount(some) && jarHit(some, K.c) >= u.hp * .2 ? some : null), last = A.length < 2 && need >= u.hp && !u.next; if (E && jarSum(E) / jarSum(all) <= (risky ? 1 : last && f.big ? .75 : last && hard ? .4 : hard ? .2 : .08)) return `uz:${jarWrite(E)}@${i}`;
   }
   if (out && hard && f.r < 5 && jarOn(f).length < Math.min(2, J.max) && apLeft(f) > 1) {
     const F = jarFree(f), L = jarAll().filter(id => F[id] && foeGrade(id) > 4 && (f.big || !FOE[id].who)).reverse();

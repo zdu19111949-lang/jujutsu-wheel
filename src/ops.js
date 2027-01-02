@@ -4,7 +4,8 @@
 //   why(S) 眼下用不了的原因   run(S) 照着选的做   tries(S) 替玩家想几种选法，最好的那种当默认，「替我出招」也从里头挑
 // S 是出这一招那一刻的样子，常用的动作都在 opS 里。留在地上的东西放 f.things，攒着的数目放 f.op，改的时候一律换新的，别动旧的
 const OPS = {}, THING = {}, LINES = {}, OPSTART = {}, OPBELL = {}, OPSTRUCK = {}, OPWORTH = {}, OPSLIP = {}, OPFOOT = {}, OPGO = {}, OPSEEN = {}, OPFIRST = {};
-const reDone = art => !!LINES[art];
+// 前三种的玩法是早先重做的，招还是老写法，只多了流派
+const KEPT = new Set(['frame', 'shadow', 'spirit']), hasLines = art => !!LINES[art], reDone = art => hasLines(art) && !KEPT.has(art);
 const DIR8 = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]], DIRN = ['右边', '右下', '下面', '左下', '左边', '左上', '上面', '右上'];
 const xyCell = (x, y) => x < 0 || y < 0 || x > 5 || y >= boardRows ? -1 : x + 6 * y, stepTo = (c, d, n = 1) => xyCell(c % 6 + DIR8[d][0] * n, Math.floor(c / 6) + DIR8[d][1] * n);
 const dirTo = (a, b) => { const x = b % 6 - a % 6, y = Math.floor(b / 6) - Math.floor(a / 6); return x || y ? (Math.round(Math.atan2(y, x) / (Math.PI / 4)) + 8) % 8 : -1; };
@@ -36,8 +37,10 @@ function opFits(q, v) {
   if (q.t === 'path') { let at = q.from, was = -1, turn = 0; if (q.first && !q.first.includes(v[0])) return false; for (const c of v) { if (!L.has(c) || at !== undefined && cellGap(at, c) !== 1) return false; const d = at === undefined ? -1 : dirTo(at, c); if (was >= 0 && d !== was) turn++; was = d; at = c; } return turn <= (q.bends ?? 99); }
   return false;
 }
+// 只打得到几格之内的人：够不着的时候说还差几格，棋盘上就会把走过去能打到的格子圈出来
+const farWhy = (S, r) => { if (!r || S.near(S.me, r).length) return ''; const g = Math.min(99, ...S.up.filter(S.seen).map(i => cellGap(S.me, S.cell(i)))); return g < 99 ? `还差${g - r}格` : '看不见他在哪'; };
 function opWhy(K, f, o) {
-  const O = OPS[o.op], S = opS(K, f, o), why = O.why?.(S); if (why) return why; if (!o.p) return '';
+  const O = OPS[o.op], S = opS(K, f, o), why = O.why?.(S) || farWhy(S, O.reach?.(S)); if (why) return why; if (!o.p) return '';
   const opt = opOpts(K, f, o); if (opt.length) { const q = opt.find(q => q.id === o.opt); if (!q) return '还没挑好'; if (q.off) return q.off; }
   for (let k = 0; k < o.p.length; k++) if (!opFits(O.pick?.(opS(K, f, { ...o, p: o.p.slice(0, k) })), o.p[k])) return '选的地方不对';
   const q = O.pick?.(S); return q && !q.end ? '还没选好' : O.bad?.(S) || '';
@@ -149,11 +152,12 @@ const opBegin = (c, f) => { const L = [c.art?.id, ...(c.arts || [])].filter(a =>
 // 每种术式有三条路，每条路三步。术式用得多了就悟出一步，走哪条自己挑。会扩张术式和极之番的人各多悟一步
 const LINE_AT = [0, 8, 20, 36, 56, 80, 108, 140, 176], linesOf3 = c => c.lines3 || {};
 const lineGot = (c, a) => sum(c.lines3?.[a] || []), lineDue = (c, a) => { const n = c.xp3?.[a] || 0, own = a === c.art?.id ? ['ext', 'max'].filter(k => owns(c, k)).length : 0; return Math.min(9, LINE_AT.filter(v => n >= v).length + own) - lineGot(c, a); };
-const lineArts = c => [c.art?.id, ...(c.arts || [])].filter(a => a && reDone(a)), lineNext = c => noCE(c) ? undefined : lineArts(c).find(a => lineDue(c, a) > 0 && lineGot(c, a) < 9);
-const lineAdd = (c, a, k) => { const L = [...(c.lines3?.[a] || [0, 0, 0])]; L[k] = Math.min(3, L[k] + 1); c.lines3 = { ...c.lines3, [a]: L }; }, lineXp = (c, a, n) => { if (reDone(a)) c.xp3 = { ...c.xp3, [a]: (c.xp3?.[a] || 0) + n }; };
+const lineArts = c => [c.art?.id, ...(c.arts || [])].filter(a => a && hasLines(a)), lineNext = c => noCE(c) ? undefined : lineArts(c).find(a => lineDue(c, a) > 0 && lineCards(c, a).length);
+const lineAdd = (c, a, k) => { const L = [...(c.lines3?.[a] || [0, 0, 0])]; L[k] = Math.min(3, L[k] + 1); c.lines3 = { ...c.lines3, [a]: L }; }, lineXp = (c, a, n) => { if (hasLines(a)) c.xp3 = { ...c.xp3, [a]: (c.xp3?.[a] || 0) + n }; };
+const lineOpen = (c, a, k) => !LINES[a][k][2] || !!LINES[a][k][2](c);
 // 人家替自己练好的：差几步就轮着补几步，给模拟器和队友用
-const lineFill = (c, n) => { for (const a of lineArts(c)) for (let k = 0; lineGot(c, a) < Math.min(9, n) && k < 27; k++) { const L = c.lines3?.[a] || [0, 0, 0], i = (hash(c.name || a) + k) % 3; if (L[i] < 3 && (L[i] <= Math.min(...L) || k % 2)) lineAdd(c, a, i); } };
-const lineCards = (c, a) => LINES[a].map(([n, L], k) => { const v = c.lines3?.[a]?.[k] || 0; return v < 3 ? { k, n, v: v + 1, d: L[v] } : null; }).filter(Boolean);
+const lineFill = (c, n) => { for (const a of lineArts(c)) for (let k = 0; lineGot(c, a) < Math.min(9, n) && k < 27; k++) { const L = c.lines3?.[a] || [0, 0, 0], i = (hash(c.name || a) + k) % 3; if (L[i] < 3 && lineOpen(c, a, i) && (L[i] <= Math.min(...L) || k % 2)) lineAdd(c, a, i); } };
+const lineCards = (c, a) => LINES[a].map(([n, L], k) => { const v = c.lines3?.[a]?.[k] || 0; return v < 3 && lineOpen(c, a, k) ? { k, n, v: v + 1, d: L[v] } : null; }).filter(Boolean);
 
 /* ---------- 牌面 ---------- */
 const OP_TAG = { cell: '点一格', dir: '选方向', line: '划一道', path: '拉一条线', cells: '点几格' };
@@ -161,5 +165,36 @@ function opCard(c, K, f, o, off) {
   const O = OPS[o.op], S = opS(K, f, o), ap = apInfo(K, f, o), best = off ? null : opBest(K, f, o), val = best ? best.dealt : 0, q = O.pick?.(S), L = opOpts(K, f, o), tips = (O.tip?.(S) || [o.d, '', '']).map(t => t || ''), cost = Math.round(price(f, o) * coreCost(K, f, o));
   const pay = o.blood && K.blood ? purse(K, f, o.blood) : null, more = [pay && [pay.bag && `用掉${two(pay.bag)}袋血`, pay.make && `花${pay.make * K.makeCost}咒力造血`, pay.life && `流掉自己${Math.round(DROP * pay.life * 100)}%的血`].filter(Boolean).join('，'), tied(f, o) && '跟在上一个术式后面，咒力六折', o.cd && `放完要再出${two(o.cd)}招才能再放`].filter(Boolean); if (more.length) tips[2] = [tips[2], ...more].filter(Boolean).join('。');
   if (ap.boost) ap.values = AP_GAIN.map(m => Math.round(val * m)); const ways = (K.lines?.[o.ar] || []).map((v, i) => v ? LINES[o.ar][i][0] + CN[v] : '').filter(Boolean);
-  return { ap, knack: '', tips, next: ways.length ? '练到了' + ways.join('、') : '', zone: [], range: '', span: null, on: 'me', count: best ? best.hurt.filter(Boolean).length : 0, summon: 0, risk: 0, ask: '', op: o.op, again: O.again ? 1 : 0, id: o.id, way: o.way, n: o.n, t: o.t, w: 1, val: val || '', cost, off, tip: tips.filter(Boolean).join('。'), up: '', k: o.k, held: 0, tie: !off && tied(f, o) ? 1 : 0, domainPower: 0, s: nick(o.n), g: groupOf({ ...o, k: 'art' }), all: false, one: false, pay: off || !pay ? '' : pay.life ? '命' : pay.make ? '造血' : pay.bag ? '袋' : '', tag: off ? '' : O.tag?.(S) || OP_TAG[L.length ? '' : q?.t] || (L.length ? '先挑一样' : '直接放'), volt: '' };
+  return { ap, knack: '', tips, next: ways.length ? '练到了' + ways.join('、') : '', zone: [], range: O.reach ? O.reach(S) < 2 ? '近身' : `${O.reach(S)}格之内` : '', span: O.reach ? O.reach(S) < 2 ? ['melee', 1] : ['single', O.reach(S)] : null, on: 'me', count: best ? best.hurt.filter(Boolean).length : 0, summon: 0, risk: 0, ask: '', op: o.op, again: O.again ? 1 : 0, id: o.id, way: o.way, n: o.n, t: o.t, w: 1, val: val || '', cost, off, tip: tips.filter(Boolean).join('。'), up: '', k: o.k, held: 0, tie: !off && tied(f, o) ? 1 : 0, domainPower: 0, s: nick(o.n), g: groupOf({ ...o, k: 'art' }), all: best ? best.hurt.filter(Boolean).length > 1 : false, one: false, pay: off || !pay ? '' : pay.life ? '命' : pay.make ? '造血' : pay.bag ? '袋' : '', tag: off ? '' : O.tag?.(S) || OP_TAG[L.length ? '' : q?.t] || (L.length ? '先挑一样' : '直接放'), volt: '' };
 }
+
+/* ---------- 悟出一步 ---------- */
+// 一句话说清这家怎么打，挑术式和看人物的时候用
+const PLAY3 = {
+  infinity: '把苍放在格子上拖人，用赫把人弹飞，赫打进还留着的苍里就合成茈。', shrine: '手指在棋盘上划一道就是一记解，划过的地方留着刀口，刀口连成一片以后放开，火顺着刀口烧。', blood: '放血凝成血珠，带在身上能让穿血拐着弯打得更远，摆在地上能用超新星一颗接一颗炸。',
+  speech: '先挑说给谁听，再把话说出口。话说得越狠，嗓子坏得越快，坏到头就哑。', straw: '把钉子敲在人身上和地上，攒够了一起炸。打掉他一大截血会掉下一块，捡起来就能隔着多远放共鸣。', soul: '碰到人以后一处一处地捏，捏坏几处灵魂就散架。自己的身体也能改，还能吐出改造人。',
+  boogie: '点两样东西让它们换位置，自己、对手、队友和墙都行，还能等他出手的时候把别人换到他的招底下。', build: '左轮打空以后凭空再造一发，液态金属能当刺、当墙、当铠甲，领域练成以后还能推出一颗真球。', ice: '寒气把地面冻成冰，冰上的人一推就滑出去，冰柱砸在冰上，连着的冰整片碎开。',
+  crow: '把乌鸦放到场上盯人，被盯的人挨打更疼。给一只乌鸦画一条线，它就带着全部咒力撞过去。', puppetry: '开炮以前先定灌进去几年的咒力，灌得越多打得越宽，用掉就没有了。机体打坏了能换一台。', gamble: '打中人攒保留珠，花珠子转三个数字，中了大奖以后几轮之内咒力用不完，伤口自己长好。',
+  mass: '出拳和踢凰轮以前先加几层质量，加得越多越重。血快见底的时候能在脚下张开黑洞。', blast: '先定蓄几成再开炮，蓄得越满打得越宽。追踪弹照着你画的路拐弯。', copy: '对手用过的招会变成刀插在地上，走过去拔出来就能原样还给他。',
+  court: '开庭审人，从三样证据里挑一样能戳穿他的，判了死刑就能拿到处刑人之剑。', ratio: '砍之前身上会出现一把尺子，量到七比三的那一下点住，砍在弱点上什么都挡不住。'
+};
+const lineTold = (c, a) => (c?.lines3?.[a] || []).map((v, i) => v ? LINES[a]?.[i][0] + CN[v] : '').filter(Boolean).join('、');
+function lineStep(c) {
+  const st = c.st, a = st.sim || st.i < 0 || !['turn', 'daily', 'who', 'ev', 'month'].includes(st.ph) ? '' : lineNext(c); if (!a) return null; const A = artById(a), got = lineGot(c, a);
+  const L = lineCards(c, a).map(q => ({ id: 'l' + q.k, n: q.n + CN[q.v], w: 33, t: 5 + q.v * 2, go: `${q.n}，第${CN[q.v]}步`, h: q.d, k: q.k, v: q.v, line: q.n }));
+  return { key: 'hone', head: '悟出一步', title: A.n, btn: '悟出一步', ms: .6, ask: '', askPick: got ? `${A.n}越用越顺手，你又悟出了一步。这一步往哪条路走？` : `${A.n}有三条路可以练，每条路有三步，打得越多悟得越多。先往哪条路走一步？`, list: L, pick: L, put: o => { lineAdd(c, a, o.k); note(c, `你在${A.n}上悟出了一步，${o.line}练到了第${CN[o.v]}步。${o.h}`, 'up'); } };
+}
+
+/* ---------- 手里有多少 ---------- */
+// 战斗里行动点底下那一排小牌子：血珠几颗、嗓子坏到几分、存着几年咒力
+const OPCHIP = {
+  infinity: f => [[f.burn ? '熔断中' : wallUp(f) ? '不可侵开着' : '不可侵没开', '#9FC9FF'], ...(f.things || []).filter(t => t.k === 'blue').map(t => [`苍还留${two(Math.max(1, t.due - f.r + 1))}轮`, '#83BDFF']), f.op?.calm && [`攒了${two(f.op.calm)}层，茈重${breakOf(.25 * f.op.calm)}`, '#D3ACFF'], f.blue && !f.burn && ['拳头裹着苍', '#99CFFF']],
+  shrine: f => { const n = (f.things || []).filter(t => t.k === 'cut').length; return [[n ? `刀口${n}格` : '地上没有刀口', '#FF9A92'], f.op?.chant && [`咒词念了${two(f.op.chant)}轮`, '#FFD0A0']]; },
+  blood: f => [[`身上血珠${f.op?.bead || 0}颗`, '#FF8D98'], beadsOn(f).length && [`地上${beadsOn(f).length}颗`, '#FF8D98']], speech: f => [f.op?.hush >= f.r ? ['嗓子哑了', '#FF6F6F'] : [`嗓子坏了${f.op?.throat || 0}分，十分就哑`, (f.op?.throat || 0) > 6 ? '#FF9A92' : '#FFB3CF']],
+  straw: f => [[`人身上钉子${sum(f.foes.map(u => u.hp > 0 ? nailsOn(u) : 0))}根`, '#FFD98A'], pegs(f).length && [`地上${pegs(f).length}根`, '#FFD98A'], ...f.foes.filter(u => u.hp > 0 && u.held).map(u => [`手里有${u.nm}的一块`, '#FF9A7A'])], soul: f => [[`改造人${f.op?.men || 0}个`, '#9FE0D0'], f.hull?.v && [`硬壳还能挡${f.hull.v}血`, '#9FE0D0']],
+  boogie: f => [f.op?.feint ? ['他的下一招会打空', '#B9A6FF'] : f.op?.waits ? [`等着跟${f.foes[f.op.waitFor]?.nm}换位置`, '#B9A6FF'] : ['还没有准备', '#8d8797']], build: (f, L) => [[(f.op?.shot || 0) >= (L[0] ? 4 : 6) ? '下一发凭空造出来' : `再打${two((L[0] ? 4 : 6) - (f.op?.shot || 0))}发就有那一发`, '#FFD98A'], [`液态金属${f.op?.metal ?? metalMax(L)}格`, '#C6CEDA'], f.hull?.v && [`铠甲还能挡${f.hull.v}血`, '#C6CEDA']],
+  ice: f => [[`地上结冰${iceCells(f).length}格`, '#8FE0FF'], ...f.foes.filter(u => u.hp > 0 && u.cold && !frozen(f, u)).map(u => [`${u.nm}冻了${two(u.cold)}层`, '#8FE0FF'])], crow: f => [[`身边乌鸦${f.op?.bird || 0}只`, '#A9B4FF'], [`场上${(f.things || []).filter(t => t.k === 'crow').length}只`, '#A9B4FF']], puppetry: f => [[`存着${f.op?.year || 0}年咒力`, '#FFB45C'], [`备用机体${f.op?.spare || 0}台`, '#FFB45C']],
+  gamble: f => [f.jack > 0 ? [`大奖还剩${two(f.jack)}轮`, '#FFD85C'] : [`保留珠${f.op?.ball || 0}颗`, '#FFD85C'], f.op?.near && !(f.jack > 0) && ['听牌了', '#FF9A7A']], mass: f => (f.things || []).filter(t => t.k === 'hole').map(t => [`黑洞还开${two(Math.max(1, t.due - f.r + 1))}轮`, '#C9A0FF']), copy: f => [[blades(f).length ? `手里有${blades(f).join('、')}` : '手里没有刀', '#F7A6CF'], (f.things || []).some(t => t.k === 'rika') && ['里香在你身后', '#E8D8FF']],
+  court: f => [[`罪证${f.op?.proof || 0}份`, '#E8C46E'], f.op?.exec >= f.r && [`处刑人之剑还能用${two(f.op.exec - f.r + 1)}轮`, '#FFFBE8']], ratio: (f, L) => [[roundsOf(f) >= (L[2] ? 3 : 5) ? '加班中，出手更重' : `第${CN[L[2] ? 3 : 5]}轮开始加班`, '#F0C24B'], f.op?.hot > 1 && [`连着停准${two(f.op.hot)}次`, '#FFD98A']]
+};
+const opChips = (c, f) => noCE(c) ? [] : lineArts(c).flatMap(a => (OPCHIP[a]?.(f, c.lines3?.[a] || [0, 0, 0]) || []).filter(Boolean));

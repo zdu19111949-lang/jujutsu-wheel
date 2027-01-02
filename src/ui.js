@@ -289,7 +289,7 @@ function say(list, more, max = 9) {
 // 抽到术式的时候说一声它擅长打一个还是打一群
 const reachOf = id => { const L = [...(MOVES[id] || []), ...(id === 'amber' ? BEAST : [])], w = L.filter(m => fromName(m[0]) ?? WIDE.has(m[0])).length; return !L.length ? '' : !w ? '招式都是冲着一个人去的。' : w === L.length ? '每一招都打得到一群人。' : w * 2 > L.length ? '打一群人比打一个人更拿手。' : '单打和群攻的招都有。'; };
 // 咒灵抽到幻兽琥珀，规矩和人不一样
-const tellOf = (o, c) => (o.by ? `${o.d}（${o.by}）` : o.d) + (Parts.whole() ? ARTX[o.id]?.t || (o.by ? reachOf(o.id) : '') : '') + (o.id === 'amber' && c?.kind?.id === 'curse' ? '不过你是咒灵，身体垮了还能再长回来，想开几次就开几次。' : '');
+const tellOf = (o, c) => (o.by ? `${o.d}（${o.by}）` : o.d) + (Parts.whole() ? PLAY3[o.id] || ARTX[o.id]?.t || (o.by ? reachOf(o.id) : '') : '') + (Parts.whole() && lineTold(c, o.id) ? `练到了${lineTold(c, o.id)}。` : '') + (o.id === 'amber' && c?.kind?.id === 'curse' ? '不过你是咒灵，身体垮了还能再长回来，想开几次就开几次。' : '');
 // 手点：换盘途中、刚停下的一瞬间不响应，免得把下一抽也点掉
 function tap() { if (phase === 'swap' || (phase === 'done' || phase === 'card') && performance.now() - landed < 260) return; press(); }
 function press() {
@@ -707,6 +707,7 @@ function reAim(){
   if(phase!=='pick'||now.step?.key!=='act'||a.r!==f.r||deck.placing&&deck.placing.id!==a.id||deck.film||!Glance.slim())return;
   const o=now.step.pick.find(q=>q.id===a.id);if(!o||o.off&&!TOO_FAR.test(o.off))return;
   const b=a.pet!=null?[...document.querySelectorAll('#pick .pet-act')].find(x=>x.dataset.command===a.id):[...document.querySelectorAll('#pick .deck [data-i]')].find(x=>now.step.pick[x.dataset.i]===o);
+  if(b&&o.op&&!o.off)return OpUI.start(o);
   if(b)(deck.placing?spotOn:aimOn)(b,asCast(o),f);
 }
 function aimTap(b){
@@ -1101,30 +1102,7 @@ function deck() {
     (f.apCharge ? '正攒着力气，再点一次这一招就放出来，换别的招就白攒了' :
     deck.ritual ? '术式重' + Math.round((AP_GAIN[deck.ritual]-1)*100) + '%，紫色的数字把多花的也算进去了' :
     '红格是要挨打的地方，点「看范围」先比划一下，不花行动点') + '</div>' + (t => t ? '<div class="ground-note" style="flex-basis:100%;color:#cfcbd8;font-size:12px;line-height:1.55">' + t + '</div>' : '')(GROUND.note(f));
-  if (hasArt(now.c,'infinity')) {
-    const n = f.mk?.infinity || 0, badge = document.createElement('div'); badge.className = 'mks';
-    badge.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;flex-basis:100%;align-items:center;font-size:12px;color:#ddd';
-    const chip = (label,color) => {
-      const el = document.createElement('span');
-      el.style.cssText='padding:3px 7px;border:1px solid '+color+'66;border-radius:5px;background:'+color+'13;color:'+color;
-      el.textContent=label; badge.append(el);
-    };
-    chip(f.burn?'熔断中':wallUp(f)?'不可侵 · 每轮 '+holdCost(now.c):'不可侵没开',wallUp(f)?'#9FC9FF':'#B8B5C4');
-    if(L.some(o=>o.chantBlue))chip(deck.ritual>=2?'苍 · 最大输出':'苍 · 咏唱就是最大输出','#94cbff');
-    if (f.blue && !f.burn) chip('附拳 +50%','#99CFFF');
-    if (owns(now.c,'rev')) {
-      chip((n===2 || n===1 && (f.lastColor??f.mkLast)==='苍'?'● ':'○ ')+'苍','#83BDFF');
-      chip((n===2 || n===1 && (f.lastColor??f.mkLast)==='赫'?'● ':'○ ')+'赫','#FF909A');
-      chip(n?'茈 +'+n*22+'%':'茈 · 基础','#D3ACFF');
-    }
-    if (L.some(o=>o.id==='domain+' || o.id==='open+')) {
-      const note = document.createElement('small');
-      note.textContent='多灌的咒力只管领域对上的时候更容易赢，伤害不变';
-      note.style.cssText='color:#c5c2d7;font-size:12px;white-space:normal';
-      badge.append(note);
-    }
-    bar.append(badge);
-  }
+  { const C = opChips(now.c, f); if (C.length) { const badge = document.createElement('div'); badge.className = 'mks'; badge.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;flex-basis:100%;align-items:center;font-size:12px;color:#ddd'; for (const [t, k] of C) { const el = document.createElement('span'); el.style.cssText = 'padding:3px 7px;border:1px solid ' + k + '66;border-radius:5px;background:' + k + '13;color:' + k; el.textContent = t; badge.append(el); } bar.append(badge); } }
   if (!now.c.st.sim) { markTurn(f, now.c); const n = backLeft(now.c), can = !!backTo(now.c); if (backMax(now.c)) { bar.insertAdjacentHTML('beforeend', `<button type="button" data-back ${n < 1 || !can ? 'disabled' : ''} style="width:auto;padding:6px 9px;min-height:34px;color:#ffe3a6;border:1px solid #7a6536;border-radius:6px;background:#2a2417">倒回这一轮 · ${n}</button>`); bar.querySelector('[data-back]').onclick = e => { e.stopPropagation(); backTurn(); }; } }
   box.querySelector('[data-all]').hidden = isHard(now.c); $('go').style.visibility = isHard(now.c) ? 'hidden' : '';
   bar.querySelector('select').onchange = e => { deck.ritual = +e.target.value; deck(); };
