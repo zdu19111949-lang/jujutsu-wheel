@@ -1,12 +1,13 @@
-// 成就。新成就往 FEATS 里加一条：{ id, n: '名字', d: '做了什么', lv: 0 正常才有、1 困难才有、不写就都能拿, now: 1 打完一场当场就给, rd: 1 一天一天走的局才有, st: 1 照时间节点走的局才有, ok(W, R, c, E) }
-// 成就换什么天赋写在 engine.js 的 BOONS 里
-// ok 说这一局算不算：W 是世界，R.past 是走过的大事和结果（'parade.free' 这样），R.big 是决战，R.ln 是各条线走到第几步，E 是结局
+// 成就。单子在 ln-feats.js，一条是 { id, g: 归在哪一类, at: 类里的小标题, n: '名字', d: '怎么拿', lv: 0 正常才有、1 困难才有、不写就都能拿, now: 1 打完一场当场就给, hid: '藏着的，没拿到只给这句提示', p: c => [这一局做到几个, 要几个, 量词], ok(W, R, c, E) }
+// 成就换什么天赋写在 engine.js 的 BOONS 里，那边的 how 跟这里的 d 是同一句话，改一边要改两边，tests/feats.cjs 会对
+// ok 说这一局算不算：W 是世界，R.past 是走过的节点和大事记，E 是结局
 const FEATS = [];
 // 打架时候的事，打完一场记一笔。w 是输赢
 function didFight(c, f, w) {
   if (!f || f.kill === 0) return; if (!f.bet) c.st.hands9 = (c.st.hands9 || 0) + 1; else return; const D = c.st.did ||= {}, big = c.st.ev?.big && !c.st.sim; if ((f.sparkN || 0) > (D.spark || 0)) D.spark = f.sparkN; if (w <= 0) return;
   if (big && !f.bled) D.clean = 1; if (f.hp / f.hpM < .1) D.last = 1; if (f.opened) D.den = 1; if ((f.rew || 0) > 2) D.rew = 1;
   if (Math.max(...f.foes.map(u => FOE[u.id] ? foeGrade(u.id) : 0)) - c.grade > 1) D.up = 1;
+  const M = (f.pals || []).filter(p => WHO[p.id]); if (big && M.length > 1 && M.every(p => p.hp <= 0)) D.alone = 1;
 }
 // 又拿到了哪几个。end 是打完了，全数一遍；平时只数自己动手的和自己在场的，别处发生的等打完再说，免得提前漏了底
 const featFits = (f, hard) => f.lv === undefined || f.lv === (hard ? 1 : 0);

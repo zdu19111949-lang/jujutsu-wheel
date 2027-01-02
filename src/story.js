@@ -271,6 +271,14 @@ function older(c) {
   if (n - was < 5 && t.length < 2) return;
   note(c, t.join('，') + '。'); apply(c, up);
 }
+// 旧照片：到了现代头一回碰上，五条悟和夏油杰只要还在，一见面就是挚友。死了的、被封着的先不算，等放出来再说
+function photoed(c, id) {
+  const at = orderOf(id), S = c.st.seen; if (!blessed(c, 'b_photo') || at < MODERN.indexOf('plasma')) return;
+  const on = { gojo: !['shibuya', 'culling'].includes(id) || lifeOk(c, 'gojo') || flagged(c, 'gojofree'), geto: at <= MODERN.indexOf('parade') || ['geto', 'getoD'].some(k => lifeOk(c, k)) || freeG(c) };
+  const L = ['gojo', 'geto'].filter(k => on[k] && !S['photo_' + k] && !buried(c, k) && !aloof(c, k)); for (const k of L) S['photo_' + k] = 1;
+  const N = L.filter(k => !['friend', 'partner', 'mentor', 'savior'].includes(c.st.rel[k]?.k)); if (!N.length) return;
+  note(c, `${N.map(k => WHO[k].n).join('和')}见过那张旧照片，一见面就把你当成了老朋友。`, 'rel'); for (const k of N) c.st.rel[k] = { k: 'friend', lv: c.st.rel[k]?.lv || 1 };
+}
 function enter(c) {
   if (c.st.rd) return roadEnter(c);
   const st = c.st; if (st.i >= 0) planLeft(c, st.path[st.i]); st.i++; const id = st.path[st.i], n = NODES[id]; catchUp(c, id); lmEnter(c, id);
@@ -284,7 +292,7 @@ function enter(c) {
   let t = typeof n.in === 'string' ? (st.path.indexOf(id) < st.i && n.again) || (x && n['in' + x]) || n.in : (st.reborn && ((x && n.in['R' + x]) || n.in.R)) || n.in[st.side];
   t = lmIntro(c, id) || retold(c, id) || t;
   if (id === 'yuta' && flagged(c, 'geto') && st.side === 'A' && !lmIntro(c, id)) t += '夏油杰也来看他，隔着窗户和五条悟争论里香到底算不算特级。';
-  if (st.i) jarPass(c, id); note(c, t); lmSaid(c, id); if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); clanEye(c, id); echoes(c, id); afterEv(c, id); kenSays(c, id); planEnter(c, id); nightEcho(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
+  if (st.i) jarPass(c, id); note(c, t); lmSaid(c, id); if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); clanEye(c, id); echoes(c, id); afterEv(c, id); kenSays(c, id); planEnter(c, id); nightEcho(c, id); photoed(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
   st.fresh = 1; st.month = 0; st.fight = null; st.ev = null; const first = !st.i || st.land; st.land = 0; st.days = !first || n.pact ? 0 : lmNode(c) ? 1 : PRE[id] ?? 2; st.next = id === 'train' ? 'month' : 'who';
   // 中间那三个年代只挑往哪边去，不再另外安排日子
   if (!first && QUICK.has(id) || id === 'shibuya' && !webOn(c)) st.next = 'ev';

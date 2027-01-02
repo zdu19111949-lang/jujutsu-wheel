@@ -3,7 +3,7 @@
 
 /* ---------- 羂索的名单 ---------- */
 const bornTo = c => c.clan && c.clan.id !== 'none' && !['curse', 'corpse'].includes(c.kind.id) ? c.clan.n : '';
-function markYou(c, t) { const s = c.st.seen; if (s.ken_eye || noBrain(c)) return; s.ken_eye = 1; note(c, t, 'web'); }
+function markYou(c, t) { const s = c.st.seen; if (s.ken_eye || noBrain(c) || blessed(c, 'b_card')) return; s.ken_eye = 1; note(c, t, 'web'); }
 // 开局头一个节点，世家的孩子名字已经在他的纸上了
 function clanEye(c, id) {
   const st = c.st, n = bornTo(c); if (st.i || !n || NODES[id].ship) return;

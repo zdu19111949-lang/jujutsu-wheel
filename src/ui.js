@@ -31,8 +31,8 @@ const CHAIN = { bond: 1000, what: 700, drill: 380, study: 380, ages: 380, yield:
 
 // base 是上一个存档点，每进一个时间节点存一次；picks 是那之后的结果；hero 是刚抽完属性的样子，重走剧情从这里开始
 let S = { v: 5, base: null, hero: null, id: 0, picks: [], on: false, auto: false, spd: 0 }, PAST = [];
-// 新开的局走哪一种剧情：平常照时间节点走，old 记成 2 才是一天一天过。成就页照这个收起眼下拿不到的
-const byDay = () => S.old === 2, bagsNow = () => BOONS.filter(b => b.bag && (byDay() || !b.rd));
+// 新开的局走哪一种剧情：平常照时间节点走，old 记成 2 才是一天一天过
+const byDay = () => S.old === 2, bagsNow = () => BOONS.filter(b => b.bag);
 let now, segs = [], rim = BONE, ang = 0, phase = 'ready', raf = 0, timer = 0, jump = false, landed = 0, last = '', chained = false, arena = false, deep = false, view = null;
 
 // 点醒开始界面那只眼睛挑好的术式，只管一局。这一局已经转过术式的话，先记着留给下一局
@@ -2365,7 +2365,7 @@ function hallEnd(c) {
 // 结局页上这一局新拿到的成就，连着换来的天赋，再挑三个下回可以去拿的
 function wonList(F, hard) {
   const N = boonsLeft(+hard).slice(0, 3);
-  return (F.length ? `<h2>这一局拿到的成就</h2><ul class="won">${F.map(f => { const b = giftOf(f.id); return `<li${b ? ' class="gift"' : ''}><b>${esc(f.n)}</b><small>${esc(f.d)}</small>${b ? `<i>换来${b}</i>` : ''}</li>`; }).join('')}</ul>` : '')
+  return (F.length ? `<h2>这一局拿到的成就</h2><ul class="won">${F.map(f => { const b = giftOf(f.id); return `<li${b ? ' class="gift"' : ''}><b>${esc(f.n)}</b><small>${esc(f.d)}</small>${b ? `<i>${gaveOf(f.id)}</i>` : ''}</li>`; }).join('')}</ul>` : '')
     + (N.length ? `<h2>下一局可以去拿</h2><ul class="won next">${N.map(b => `<li><b>${b.n}</b><small>${b.d}</small><i>${b.how}</i></li>`).join('')}</ul>` : '');
 }
 // 开局先挑天赋，不想挑就随机。能挑哪些看拿到过什么成就，没到手的列在底下，写着怎么拿
@@ -2394,11 +2394,11 @@ function endow() {
 // 刚拿到的成就从顶上落下来一条，几个一起拿到就挨个来。点一下收走
 const boonBy = id => BOONS.find(b => (b.f === id || b.f1 === id) && !b.gone), WON = [];
 // 一个成就换来什么，写成一句
-const giftOf = id => { const b = boonBy(id); return b ? `${b.bag ? '行李' : '天赋'}「${b.n}」，${b.d}` : PLUS_ONE[id] ? `开局${nameOf(PLUS_ONE[id])}高一级` : PLUS_ANY.includes(id) ? '开局多给一级，给哪一项由转盘定' : ''; };
+const giftOf = id => { const b = boonBy(id); return b ? `${b.bag ? '行李' : '天赋'}「${b.n}」，${b.d}` : PLUS_ONE[id] ? `以后每次开局，${nameOf(PLUS_ONE[id])}都高一级` : PLUS_ANY.includes(id) ? '以后每次开局多给一级，给哪一项由转盘定' : ''; }, gaveOf = (id, w = '换来') => (boonBy(id) ? w : '') + giftOf(id);
 function award() { if (!S.on || !now?.c?.st || typeof featNew !== 'function') return; for (const f of featNew(now.c)) WON.push(f); if (WON.length && !award.on) tipWon(); }
 function tipWon() {
   const f = WON.shift(), e = $('won'); award.on = !!f; if (!f) return; const b = giftOf(f.id);
-  e.innerHTML = `<small>拿到成就</small><b>${esc(f.n)}</b><span>${esc(b ? '换来' + b : f.d)}</span>`; e.hidden = false; e.className = ''; void e.offsetWidth; e.className = 'in';
+  e.innerHTML = `<small>拿到成就</small><b>${esc(f.n)}</b><span>${esc(b ? gaveOf(f.id) : f.d)}</span>`; e.hidden = false; e.className = ''; void e.offsetWidth; e.className = 'in';
   const off = () => { clearTimeout(tipWon.t); e.className = 'out'; tipWon.t = setTimeout(() => { e.hidden = true; tipWon(); }, 260); }; e.onclick = off; clearTimeout(tipWon.t); tipWon.t = setTimeout(off, b ? 5200 : 3600);
 }
 // 重转和指定管的都是眼前这个盘：重转是再转一遍，指定是自己把指针挪到想要的那一格
@@ -2813,12 +2813,18 @@ function past(tab = 'save') {
     : featPage(got, n);
   if (!$('past').open) { $('past').showModal(); $('past').scrollTop = 0; }
 }
-// 成就分开摆：正常才有、困难才有、都能拿。能换天赋的排前头，写清楚怎么拿；别的没拿到只给名字
+// 成就：上面九个格子挑一类，底下每一条都写着怎么拿。藏着的没拿到只给一句提示。正走着的这一局做到几个了也写出来
+const FEAT_TABS = [['gift', '有奖励'], ['save', '救人'], ['beat', '强敌'], ['fight', '打法'], ['life', '活法'], ['old', '古代'], ['grow', '练级'], ['lv', '难度'], ['hid', '藏着的']]; let featAt = 'gift'; const GIFT_BY = ['开局天赋', '开局行李', '开局底子'];
+const giftKind = f => { const b = boonBy(f.id); return b ? b.bag ? '开局行李' : '开局天赋' : '开局底子'; };
 function featPage(got, n) {
-  const G = [['正常才有', f => f.lv === 0], ['困难才有', f => f.lv === 1 && !f.hid], ['困难里藏着的', f => !!f.hid], ['哪个难度都能拿', f => f.lv === undefined]], next = FEAT_STEP.find(x => n < x), how = f => f.hid || boonBy(f.id)?.how || (giftOf(f.id) ? f.d : '');
-  const A = FEATS.filter(f => got[f.id] || !(byDay() ? f.st : f.rd)), row = f => { const g = got[f.id], b = giftOf(f.id), hid = f.hid && !g; return `<li class="${[g && 'got', b && 'gift', f.lv === 1 && 'hard'].filter(Boolean).join(' ')}"><b>${hid ? '？？？' : esc(f.n)}</b><small>${g ? esc(f.d) + '，' + g : how(f) || '还没有拿到'}</small>${hid ? '<i>换来一件行李</i>' : b ? `<i>${g ? '换来' : '能换'}${b}</i>` : ''}</li>`; };
-  return `<h3>一共${A.length}个，拿到了${n}个</h3><p class="fbar"><s><i style="width:${Math.min(100, n / (next || A.length) * 100)}%"></i></s>${next ? `满${next}个，开局能多带一个天赋` : `开局能带${TEN[boonMax(got)]}个天赋`}</p>`
-    + G.map(([t, is]) => { const L = A.filter(is), k = L.filter(f => got[f.id]).length, w = f => (giftOf(f.id) ? 0 : 2) + (got[f.id] ? 0 : 1); return `<h3>${t}　<span>${k}/${L.length}</span></h3><ul class="feats">${L.map((f, i) => [f, i]).sort((a, b) => w(a[0]) - w(b[0]) || a[1] - b[1]).map(x => row(x[0])).join('')}</ul>`; }).join('');
+  const A = FEATS, next = FEAT_STEP.find(x => n < x), of = t => A.filter(f => t === 'gift' ? giftOf(f.id) : f.g === t), L = of(featAt), head = f => featAt === 'gift' ? giftKind(f) : f.at || '', live = S.on && now.c?.st && !now.c.st.end && !now.c.mine ? now.c : null;
+  const row = f => {
+    const g = got[f.id], hid = f.hid && !g, b = giftOf(f.id), k = live && !g && f.p && featFits(f, isHard(live)) ? f.p(live) : null;
+    return `<li class="${[g && 'got', f.lv === 1 && 'hard'].filter(Boolean).join(' ')}"><b>${hid ? '？？？' : esc(f.n)}</b>${f.lv === undefined ? '' : `<em>${LEVELS[f.lv].n}</em>`}${g ? `<time>${g.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日')}</time>` : ''}<p>${esc(hid ? f.hid : f.d)}</p>${k?.[0] ? `<small>${k[0] < k[1] ? `这一局到现在${k[0]}${k[2]}，还差${k[1] - k[0]}${k[2]}` : '这一局已经够数了，活着打完就拿到'}</small>` : ''}${hid ? '<i>换来一件行李</i>' : b ? `<i>${gaveOf(f.id, g ? '换来' : '能换')}</i>` : ''}</li>`;
+  };
+  let was = null; const list = L.slice().sort((a, b) => featAt === 'gift' ? GIFT_BY.indexOf(giftKind(a)) - GIFT_BY.indexOf(giftKind(b)) : 0).map(f => { const h = head(f), t = h !== was ? (was === null ? '' : '</ul>') + (h ? `<h3>${h}</h3>` : '') + '<ul class="feats">' : ''; was = h; return t + row(f); }).join('') + '</ul>';
+  return `<div class="fsum"><b>${n}<small>/${A.length}</small></b><p>${next ? `再拿${next - n}个，开局能多带一个天赋` : `开局能带${TEN[boonMax(got)]}个天赋`}<s><i style="width:${Math.min(100, n / (next || A.length) * 100)}%"></i></s></p></div>`
+    + `<div class="ftabs" role="tablist">${FEAT_TABS.map(([id, t]) => { const X = of(id); return `<button role="tab" data-feat="${id}" aria-selected="${id === featAt}"><b>${t}</b><small>${X.filter(f => got[f.id]).length}/${X.length}</small></button>`; }).join('')}</div>` + list;
 }
 function sheet(c) {
   const t = id => lvn(id, c.stats[id]);
@@ -2862,6 +2868,7 @@ document.querySelectorAll('dialog:not(#start)').forEach(d => d.onclick = e => { 
 $('past-t').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { past(b.dataset.tab); $('past').scrollTop = 0; } };
 $('past').addEventListener('close', () => { if (titleScreen.open) ready(true); });
 $('past-b').onclick = e => {
+  const tab = e.target.closest('[data-feat]'); if (tab) { featAt = tab.dataset.feat; past('feat'); $('past-b').querySelector(`[data-feat="${featAt}"]`)?.focus({ preventScroll: true }); return; }
   const hit = s => e.target.closest(s), box = hit('[data-id]'), r = box && PAST.find(r => String(r.id) === box.dataset.id); if (!r) return;
   // 删东西点两下才算
   const twice = b => { if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = '再点一下'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '删掉'; } }, 2500); return false; };
