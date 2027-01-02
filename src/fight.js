@@ -958,6 +958,7 @@ function takeStep(K,f,o,log){
   // 走到了藏着人的那一格：撞上去，人站在前一格，他也藏不住了
   if(ghost){const prev=new Map();strideMap(f,actor.u,o.steps,prev);const back=prev.get(o.cell);if(back!==undefined&&back!==actor.u.cell)strideTo(f,actor.u,back,o.steps-1);else{const was=actor.u.movedRound===f.r?actor.u.stepsUsed||0:0;if(cost)actor.u.paidMoveRound=f.r;actor.u.movedRound=f.r;actor.u.stepsUsed=was+o.steps;}qiShow(f,ghost,x,(actor.u===f?'你':actor.name)+'一头撞在什么东西上，那里站着个人');}
   else strideTo(f,actor.u,o.cell,o.steps);
+  if(actor.u===f)opFoot(K,f,x);
   if(cost)f.ap=apLeft(f)-cost;
   if(actor.u===f)quirkWalk(K,f,f,from,o.steps,x);else tread(f,actor.u,trail(f,actor.u,from,actor.u.cell),x);if(actor.u===f && f.apCharge){delete f.apCharge;x.push('移动中断了蓄力')}
   if(log)log.push({by:'me',id:o.id,n:cost?'再移动':'移动',d:(actor.u===f?'':'指挥'+actor.name)+'移动了'+o.steps+'格'+(cost?'，花费1行动点':''),k:'ward',t:5,x,hits:[],s:mark(f)});
@@ -2002,7 +2003,7 @@ function foeAct(K, f, i, to, log, fall) {
     return queueMeteor(f,{...o,meteorWeight},'foe',i,(p||f).cell,log,{vent:isVent(u,o)});
   }
   }
-  const lucky = !fall && !!k.flash && !o.heal && !o.dom && swung(o) && !!K.dice && K.dice() < k.flash * (bf(u, 'keen') ? 2 : 1), dark = lucky || /黑闪/.test(o.n), base = onPal(K, f, i, o) * (lucky ? SPARK : 1), fate = o.dom ? '' : f.fate, sword = o.n === EXOR, mine0 = Math.round(onMe(K, f, i, o) * (lucky ? SPARK : 1)), mine = sword && K.bane && mine0 ? bane(fate, mine0, f.hp) : mine0; if (!o.dom) f.fate = ''; if(!fall)u.last = o.id;
+  const lucky = !fall && !!k.flash && !o.heal && !o.dom && swung(o) && !!K.dice && K.dice() < k.flash * (bf(u, 'keen') ? 2 : 1), dark = lucky || /黑闪/.test(o.n), base = onPal(K, f, i, o) * (lucky ? SPARK : 1), fate = o.dom ? '' : f.fate, sword = o.n === EXOR, mine0 = Math.round(onMe(K, f, i, o) * (lucky ? SPARK : 1)), mine = sword && K.bane && mine0 ? bane(fate, mine0, f.hp) : mine0; if (!o.dom) f.fate = ''; if(!fall){u.last = o.id;opSeen(K,f,i,o,x);}
   if (u.id === 'sukunaO') {
     if (parallelChant(u, o)) x.push('另一张嘴早就念完了咒词，这一下斩击重了一成半');
     u.chant = o.n === '四臂连拳';
@@ -2036,6 +2037,7 @@ function foeAct(K, f, i, to, log, fall) {
   if (o.shield && !miss && !safe) { f.fguard = .5; x.push('你下一招只剩一半力气'); }
   if (dark && !miss && (!safe||P.length||w)) { if (lucky && e) { e.n = '黑闪'; e.k = 'dark'; e.t = 12; e.d += `，${spotOf(o)}上炸开了黑色的火花`; } const h = Math.min(u.hpM - u.hp, Math.round(u.hpM * SPARK_HP)), d = Math.min(u.ceM - u.ce, Math.round(u.ceM * SPARK_CE)); u.hp += h; u.ce += d; const l = [d && `咒力回了${d}`, h && `血回了${h}`].filter(Boolean); if (l.length) x.push(`${u.nm}${l.join('，')}`); }
   if (miss) { opStruck(K, f, i, o, 0, x, pop); hits.push({ me: 1, v: 0, stop: 1 }); const q = ringOf(u); if (q && ++q.turn < 3) x.push(q.turn < 2 ? '可是停在了你面前一寸，头顶的法阵转了一格' : `又停在了你面前，法阵再转一格，${u.learn ? '它' : '他'}已经适应了`); else x.push('可是停在了你面前一寸，怎么都挤不进来'); }
+  else if (hero && !safe && !o.dom && mine > 0 && opSlip(K, f, i, o, mine, hits, x, pop)) f.guard = 1;
   // 看不清的打空，等着他的先还一下
   else if (hero && !safe && knackMeet(K, f, i, o, x, hits, pop)) {}
   // 虾蟆在场，致命的那一下能把你拽开，一场一次
@@ -2424,7 +2426,7 @@ function advise(K, f) {
   const shadow=K.mine.find(o=>o.hideInShadow);
   if(dangerCost(f,f.cell)>=9&&shadow&&!block(K,f,shadow))return shadow.id;
   if(dodge&&dangerCost(f,f.cell)<9)return dodge.id;
-  { const own = jarAdvise(K, f); if (own) return own; }
+  { const own = jarAdvise(K, f) || opFirst(K, f); if (own) return own; }
   const pet=suggestPet(K,f);
   if(pet)return pet.id;
   { const own = filmAdvise(K, f); if (own) return own; }

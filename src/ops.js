@@ -3,7 +3,7 @@
 //   x 固定的属性   ap(S) 花几点   opts(S) 先挑的几个按钮   pick(S) 还要在棋盘上选什么，选够了返回 null
 //   why(S) 眼下用不了的原因   run(S) 照着选的做   tries(S) 替玩家想几种选法，最好的那种当默认，「替我出招」也从里头挑
 // S 是出这一招那一刻的样子，常用的动作都在 opS 里。留在地上的东西放 f.things，攒着的数目放 f.op，改的时候一律换新的，别动旧的
-const OPS = {}, THING = {}, LINES = {}, OPSTART = {}, OPBELL = {}, OPSTRUCK = {}, OPWORTH = {};
+const OPS = {}, THING = {}, LINES = {}, OPSTART = {}, OPBELL = {}, OPSTRUCK = {}, OPWORTH = {}, OPSLIP = {}, OPFOOT = {}, OPGO = {}, OPSEEN = {}, OPFIRST = {};
 const reDone = art => !!LINES[art];
 const DIR8 = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]], DIRN = ['右边', '右下', '下面', '左下', '左边', '左上', '上面', '右上'];
 const xyCell = (x, y) => x < 0 || y < 0 || x > 5 || y >= boardRows ? -1 : x + 6 * y, stepTo = (c, d, n = 1) => xyCell(c % 6 + DIR8[d][0] * n, Math.floor(c / 6) + DIR8[d][1] * n);
@@ -30,10 +30,10 @@ const opOpts = (K, f, o) => OPS[o.op].opts?.(opS(K, f, o)) || [], opAp = (K, f, 
 function opStep(K, f, o) { return OPS[o.op].pick?.(opS(K, f, o)) || null; }
 function opFits(q, v) {
   if (!q) return false; const L = new Set(q.L || []);
-  if (q.t === 'cell' || q.t === 'dir') return L.has(v); if (!Array.isArray(v) || !v.length || v.length > q.n) return false;
+  if (q.t === 'cell' || q.t === 'dir' || q.t === 'time') return L.has(v); if (!Array.isArray(v) || !v.length || v.length > q.n) return false;
   if (q.t === 'cells') return v.every(c => L.has(c)) && (q.rep || new Set(v).size === v.length);
   if (q.t === 'line') { const d = v.length > 1 ? dirTo(v[0], v[1]) : 0; return v.every((c, i) => L.has(c) && (!i || stepTo(v[i - 1], d) === c)); }
-  if (q.t === 'path') { let at = q.from, was = -1, turn = 0; for (const c of v) { if (!L.has(c) || at !== undefined && cellGap(at, c) !== 1) return false; const d = at === undefined ? -1 : dirTo(at, c); if (was >= 0 && d !== was) turn++; was = d; at = c; } return turn <= (q.bends ?? 99); }
+  if (q.t === 'path') { let at = q.from, was = -1, turn = 0; if (q.first && !q.first.includes(v[0])) return false; for (const c of v) { if (!L.has(c) || at !== undefined && cellGap(at, c) !== 1) return false; const d = at === undefined ? -1 : dirTo(at, c); if (was >= 0 && d !== was) turn++; was = d; at = c; } return turn <= (q.bends ?? 99); }
   return false;
 }
 function opWhy(K, f, o) {
@@ -88,7 +88,7 @@ function opS(K, f, o, log) {
     },
     // 撞在一起，两边都掉血
     crash(i, r, m, q) { if (r.met >= 0) { S.hit(i, m, q); S.hit(r.met, m, q); S.say(`${f.foes[i].nm}撞在${f.foes[r.met].nm}身上，两个人都掉了血`); } else if (r.edge) { S.hit(i, m, q); S.say(`${f.foes[i].nm}撞在了${stepTo(r.to, r.d) < 0 ? '场边' : '前面的东西上'}，又掉了一截血`); } return r.met >= 0 || r.edge; },
-    go(c, say) { moveTo(f, f, c, say || '', x); if (!say) x.pop(); },
+    go(c, say) { moveTo(f, f, c, say || '', x); if (!say) x.pop(); opFoot(K, f, x); },
     // 让他少出一招。同一个人隔一轮才能再来一次，不然谁都不用打了
     stun(i, t) { const u = f.foes[i]; if (!(u.hp > 0) || (u.stunAt ?? -9) > f.r - 2) return false; u.stunAt = f.r; let k = -1; f.q.forEach((s, j) => { if (j && s.startsWith('f' + i)) k = j; }); if (k > 0) f.q.splice(k, 1); else u.numb = Math.max(1, u.numb || 0); S.say(`${u.nm}${t}，少出一招`); pop.push(['e-f' + i, '少一招']); return true; },
     pin(i) { return pinDown(f, f.foes[i], x, 2); }, weak(i, m, t) { const u = f.foes[i]; u.weak = Math.min(u.weak ?? 1, m); S.say(`${u.nm}${t || ''}下一招轻${breakOf(1 - m)}`); },
@@ -126,6 +126,7 @@ function opBest(K, f, o, opt) {
 }
 // 「替我出招」：每张牌的每种选法都比一比。够不着的贴身招，先算上走过去那一步
 function opAdvise(K, f, consider) {
+  { const G = new Set(Object.keys(OPGO).filter(a => K.lines?.[a]).flatMap(a => OPGO[a](K, f))); if (G.size && !f.apCharge) for (const o of fieldSteps(f)) if (o.walk === 'me' && o.cell != null && G.has(o.cell) && !o.ap.cost) consider(o.id, cloneF(f), .15); }
   for (const o of K.mine) { if (!o.op || OPS[o.op].hush) continue; if (!block(K, f, o)) for (const id of opIdeas(K, f, o)) { opOn(K, id, f); if (!block(K, f, K.on[id])) consider(id, cloneF(f)); } if (!OPS[o.op].close || S_near(f)) continue; const to = pinnedHere(f, f) || submerged(f) ? null : walkPath(f, f, aimAt(f)); if (!to?.length || to.length > walkAllowance(f, f)) continue; const g = cloneF(f), via = stepIn(g, to), k = { ...K, on: { ...K.on }, opBox: null }; if (block(k, g, o)) continue; const t = opBest(k, g, o); if (t) { opOn(k, t.id, g); if (!block(k, g, k.on[t.id])) consider(t.id, g, 0, via, k); } }
 }
 const S_near = f => foesUp(f).some(i => cellGap(f.cell, f.foes[i].cell) <= 1);
@@ -139,6 +140,9 @@ function opBell(K, f, rec) {
 function opTick(K, f, rec, art, q, fn) { const b = K.mine.find(o => o.ar === art && o.op === q.op) || K.mine.find(o => o.ar === art && o.base); if (!b) return; const S = opS(K, f, { ...b, n: q.n, n0: q.n, base: q.base ?? b.base }, 1); fn(S); S.shut(); const H = Object.values(S.sums); if (H.length || S.x.length || S.beats.length) rec({ by: 'me', ar: art, n: q.n, d: q.d, k: 'art', t: q.t || 9, op: 1, bell: 1, beats: S.beats, x: S.x, pop: S.pop }, H); }
 // 对手这一下打在你身上，或者停在了你面前
 const opStruck = (K, f, i, o, v, x, pop) => { for (const a in OPSTRUCK) if (K.lines?.[a]) OPSTRUCK[a](K, f, i, o, v, x, pop); };
+// 他这一下本来打得到你，被你骗过去了；你走到了一格上，脚边有东西
+const opSlip = (K, f, i, o, v, hits, x, pop) => Object.keys(OPSLIP).some(a => K.lines?.[a] && OPSLIP[a](K, f, i, o, v, hits, x, pop)), opFoot = (K, f, x) => { for (const a in OPFOOT) if (K.lines?.[a]) OPFOOT[a](K, f, x); };
+const opSeen = (K, f, i, o, x) => { for (const a in OPSEEN) if (K.lines?.[a]) OPSEEN[a](K, f, i, o, x); }, opFirst = (K, f) => { for (const a in OPFIRST) if (K.lines?.[a]) { const id = OPFIRST[a](K, f); if (id) return id; } };
 const opBegin = (c, f) => { const L = [c.art?.id, ...(c.arts || [])].filter(a => a && reDone(a)); for (const a of L) OPSTART[a]?.(c, f, linesOf3(c)[a] || [0, 0, 0]); };
 
 /* ---------- 流派 ---------- */

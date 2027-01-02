@@ -31,7 +31,7 @@ const OpUI = (() => {
   const two2 = L => L.length > 2 ? L.slice(0, 2).join('、') + '几个人' : L.join('、');
   function told() {
     const f = F(), t = P.t; if (P.why) return { no: 1, t: /^还没|^选的/.test(P.why) ? P.q?.say || P.why : '现在放不了，' + P.why }; if (!t) return { t: P.q?.say || '' }; const fell = f.foes.filter((u, i) => t.fell[i]).map(u => u.nm), stun = t.g.foes.filter((u, i) => u.stunAt === f.r && f.foes[i].stunAt !== f.r).map(u => u.nm);
-    const say = fell.length ? `打得倒${two2(fell)}` : t.dealt ? `一共打掉${t.dealt}血${stun.length ? '，' + two2(stun) + '少出一招' : ''}` : OPS[P.b.op].calm?.(opS(P.K, f, P.K.on[P.key])) || (P.q ? '这样放打不到人' : ''); return { t: P.fresh && P.q ? P.q.say + '。' + say : say };
+    const say = fell.length ? `打得倒${two2(fell)}` : t.dealt ? `一共打掉${t.dealt}血${stun.length ? '，' + two2(stun) + '少出一招' : ''}` : t.S.x[0] || (P.q ? '这样放打不到人' : ''); return { t: P.fresh && P.q ? P.q.say + '。' + say : say };
   }
   function arm(b) {
     const f = F(), L = opOpts(P.K, f, { ...P.b, opt: P.opt, p: P.p }), can = r => r < AP_RITUAL.length && P.ap && P.ap + r <= apLeft(f), R = Desk.deck.ritual || 0, k = P.o.ap.boost && P.ap ? { on: R > 0, n: R ? AP_RITUAL[R] + ' +' + R + '点' : '追加施法', go() { Desk.deck.ritual = can(R + 1) ? R + 1 : 0; arm(b); paint(); } } : null; if (R && !can(R)) Desk.deck.ritual = 0;
@@ -96,7 +96,7 @@ const OpUI = (() => {
     if (!B.length) later(() => show(e.s), 200);
     for (const [j, b] of B.entries()) {
       const ms = b.ms || 620, land = b.land ?? .5, last = j === B.length - 1, heavy = b.big || b.hits.some(h => h.v > f.foes[h.i].hpM * .16); n = b.chain || n;
-      later(() => { const to = b.to !== undefined ? 'e-f' + b.to : b.hits[0] ? 'e-f' + b.hits[0].i : 'e-me'; Fx.lit = !!b.R; if (b.R?.length) GROUND.lit($('stage'), { c: b.R, o: (b.P || b.R)[0] }, b.c || '#63f7db', Math.max(420, ms * .8) * k); Fx.play(b.fx, 'e-me', to, b.c || '', b.z || 1, ms * k, { a: eye('e-me'), b: eye(to), P: pts(b.P), Q: pts(b.Q), R: pts(b.R), d: b.d, n: b.n, edge: b.edge, keep: b.keep, w: b.w, o: b.o }); if (b.chain > 1) Desk.blow('连锁 ×' + b.chain, Math.min(14, 7 + b.chain), 'me up'); else if (b.name) Desk.blow(b.name, b.t || e.t, 'me up'); }, t);
+      later(() => { if (b.gap !== undefined) Desk.emptySpot(b.gap); const to = b.gap !== undefined ? 'e-gap' : b.to !== undefined ? 'e-f' + b.to : b.hits[0] ? 'e-f' + b.hits[0].i : 'e-me'; Fx.lit = !!b.R; if (b.R?.length) GROUND.lit($('stage'), { c: b.R, o: (b.P || b.R)[0] }, b.c || '#63f7db', Math.max(420, ms * .8) * k); Fx.play(b.fx, 'e-me', to, b.c || '', b.z || 1, ms * k, { a: eye('e-me'), b: eye(to), P: pts(b.P), Q: pts(b.Q), R: pts(b.R), d: b.d, n: b.n, edge: b.edge, keep: b.keep, w: b.w, o: b.o, all: b.all, fist: b.fist, from: b.from !== undefined ? spot(b.from) : null }); if (b.chain > 1) Desk.blow('连锁 ×' + b.chain, Math.min(14, 7 + b.chain), 'me up'); else if (b.name) Desk.blow(b.name, b.t || e.t, 'me up'); }, t);
       later(() => { show(b.s, b.hits); if (heavy) Desk.quake(); }, t + ms * land); t += last ? ms : Math.max(140, ms * Math.min(1, b.step ?? land + .3));
     }
     later(() => { show(e.s); (e.pop || []).forEach(([id, s], i) => setTimeout(() => Desk.pop(id, s, ' trait'), i * 150)); if (e.fell > 1) Desk.blow(two(e.fell) + '个一起倒下', 14, 'me up'); }, Math.max(t - 120, 160));
