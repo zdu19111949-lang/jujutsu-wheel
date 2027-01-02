@@ -601,14 +601,6 @@ const ArtFx = (() => {
         shape(i%2?gold:hot,d,0,d+34*(1-t),-2,d,-4*(1-t));
       });
     }
-    function fire(x,y,h,t){
-      local(x,y,0,h/100,()=>{
-        for(const [s,c] of [[1,red],[.73,gold],[.42,hot]]){
-          const w=sin(t)*16;
-          local(0,0,0,s,()=>shape(c,-21,0,-26,-39,-11,-30,w,-100,15,-43,24,-56,20,0));
-        }
-      });
-    }
     function move(n,key,ms,hit,draw){
       NAME[n]=key;
       def(key,ms,hit,(a,b,p)=>{
@@ -641,16 +633,154 @@ const ArtFx = (() => {
         }
       });
     });
-    move('火烧比叡山','azuchiPeak',1520,.55,(a,b,p,s)=>{
-      local(b[0],b[1],0,s,()=>{
-        const w=min(W*.65/s,310)*out(phase(p,0,.33));
-        shape(ink,-w,54,-w*.55,-36,-w*.38,-14,0,-104,w*.6,4,w*.71,-19,w,54);
-        for(let i=-8;i<=8;i++){
-          const t=phase(p,.08+(8-abs(i))*.041,.55);
-          fire(i*w/9,56,(105+75*cos(i*2)**2)*sin(PI*t),p*25+i);
-        }
-      });
-    });
+    // 比叡山演出只覆盖特效层，余火跟随实际受击坐标
+    const hiei = (() => {
+      const {sin,cos,PI,pow,abs,min,max,floor}=Math;
+      const rnd=i=>{let a=sin(i*43.13+2)*9812;return a-floor(a)},cl=x=>max(0,min(1,x)),ease=x=>(x=cl(x),x*x*(3-2*x)),S=(x,y,t)=>ease((t-x)/(y-x));
+      let t,g;
+      function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+      function path(c,d){g.fillStyle=c;g.fill(new Path2D(d))}
+      function circle(x,y,r,c){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=c;g.fill()}
+      function gradient(y,h,...cs){let l=g.createLinearGradient(0,y,0,h);cs.forEach((c,i)=>l.addColorStop(i/(cs.length-1),c));return l}
+      function glow(x,y,r,c){let l=g.createRadialGradient(x,y,0,x,y,r);l.addColorStop(0,c);l.addColorStop(1,'#ff480000');rect(x-r,y-r,2*r,2*r,l)}
+      function group(x,y,z,f,alpha=1){if(alpha<=0||z<=0)return;g.save();g.translate(x,y);g.scale(z,z);g.globalAlpha*=min(1,alpha);f();g.restore()}
+      const ink='#140f19';
+      function pine(x,y,s,c){
+       group(x,y,s,()=>{rect(-2,-72,4,74,c);for(let j=0;j<6;j++){
+       let w=7+3*j,h=-90+11*j;path(c,`M0 ${h} l${w} 24 -${w*.65} -4 -${w*.25} 6 -${w*1.1} -2Z`)}})
+      }
+      function ridge(x,i){return 268+i*52+sin(x*.009+i*3)*40+cos(x*.021+i)*14+sin(x*.067)*4}
+      const hills=[];
+      function mountain(i,c){
+       if(!hills[i]){
+       const old=g, tile=hills[i]=document.createElement('canvas');
+       tile.width=1200;tile.height=700;g=tile.getContext('2d');g.translate(100,0);
+       paintHill(i,c);g=old;
+       }
+       g.drawImage(hills[i],-100,0)
+      }
+      function paintHill(i,c){
+       g.beginPath();g.moveTo(-100,680);for(let x=-100;x<=1100;x+=6)g.lineTo(x,ridge(x,i)+rnd(x)*6);g.lineTo(1100,680);g.fillStyle=c;g.fill();
+       for(let j=0;j<112;j++){let x=j*11-120;pine(x,ridge(x,i)+12,.12+rnd(j+6*i)*(.24+i*.07),c)}
+      }
+      function roof(y,w){
+       group(0,y,w/100,()=>{
+       path(ink,'M-105 -11 Q-80 3 -26 -32 L-23 -37H23L26 -32Q80 3 105 -11L96 1Q65 13 0 9Q-65 13 -96 1Z');
+       path('#68322e','M-104 -10Q-76 0 -24 -33H24Q76 0 104 -10Q79 4 22 -29H-22Q-79 4 -104 -10');
+       path('#bd5030','M-102 -6 Q0 10 102 -6Q0 15 -102 -6');
+       for(let j=-8;j<=8;j++){rect(j*10,6-abs(j)*.5,4,7,ink);rect(j*10,7-abs(j)*.5,1,5,'#98422d')}
+       })
+      }
+      function temple(x,y,z,n,burn){
+       group(x,y,z,()=>{
+       rect(-89,-8,178,11,ink);rect(-79,-16,158,9,ink);
+       for(let k=0;k<n;k++){
+       let w=69-k*6,h=-k*50-14;
+       rect(-w,h-51,w*2,53,ink);
+       rect(-w+4,h-40,w*2-8,33,gradient(h-40,h-7,'#451420',burn>0?'#ffb026':'#ad4424'));
+       for(let j=-5;j<=5;j++)rect(j*w/5-3,h-41,6,38,ink);
+       for(let j=1;j<4;j++)rect(-w,h-40+j*8,w*2,2,ink);
+       rect(-w-11,h-9,2*w+22,5,ink);
+       for(let j=-4;j<=4;j++)rect(j*w/4,h-15,3,12,ink);
+       roof(h-49,w*1.52)
+       }
+       let top=-n*50-28;
+       if(n>1){rect(-2,top-60,4,63,ink);for(let i=0;i<8;i++)rect(i-10,top-10-i*5,20-2*i,3,ink);circle(0,top-54,4,ink)}
+       })
+      }
+      function flame(x,y,w,h,i){
+       if(h<1)return;
+       let f=t*(10+5*rnd(i))+i*2.31,lean=sin(f*.45)*.48+.26,twist=sin(f)*.36;
+       group(x,y,1,()=>{
+       g.scale(w*(.74+rnd(i+2)*.56),h*(.93+.15*sin(f)));
+       for(let k=0;k<3;k++){
+       g.save();g.scale(1-k*.22,1-k*.29);
+       path(['#d62913','#ff7611','#ffe674'][k],`M-1 .1 C-1.4 -.17 -.36 -.32 -.68 -.61 Q-.15 -.37 -.29 -.26 C${-.5+twist} -.64 ${lean-.35} -.67 ${lean} -1 C${lean-.06} -.7 ${.8+twist} -.6 .47 -.31 Q.9 -.41 1 -.58 Q.86 -.38 1.03 -.2 Q1.18 .04 .6 .1Z`);
+       g.restore()}
+       })
+      }
+      function smoke(x,y,j,v){
+       if(v<=0)return;
+       for(let k=11;k>=0;k--){
+       let p=(k/12+t*.36+rnd(j))%1,u=p*v,r=(17+u*58)*v;
+       group(x+u*128+sin(j+k*3+u*6)*31,y-u*315,1,()=>{
+       circle(0,4,r+2,'#a93321');circle(0,0,r,k%2?'#37212a':'#281c26');circle(-r*.52,-r*.18,r*.6,'#30202a')
+       },(1-p*p)*.96*S(0,.12,p))
+       }
+      }
+      function sky(){
+       rect(-160,-150,1300,840,gradient(0,420,'#161326','#8a2934','#ff8b41'));
+       glow(356,193,310,'#ff6611bc');circle(356,193,104,'#ffbe66');
+       for(let j=0;j<33;j++){
+       let x=rnd(j)*1300-240+t*(6+j%3*4),y=rnd(j+77)*230,w=35+220*rnd(j+4);
+       group(x,y,1,()=>path('#40182a',`M0 0l${w*.38} -4q12 -14 37 -5L${w} -4Z`),.5)
+       }
+      }
+      function scene(){
+       let push=S(0,3.1,t),z=1+push*.12+S(2.65,3.32,t)*.17;
+       sky();
+       group(480,270,1+push*.05,()=>{g.translate(-480,-270);mountain(0,'#823139');mountain(1,'#50202b')});
+       group(480,270,z,()=>{
+       g.translate(-480,-270);
+       const buildings=[[116,390,.63,1],[267,369,.85,1],[426,400,.72,1],[615,386,.89,4],[829,410,1.1,1]];
+       for(let [x,y,s,n] of buildings)smoke(x,y-60,x,S(.83+x*.0017,1.66+x*.0017,t));
+       for(let j=0;j<54;j++){let x=j*21-60;flame(x,397,25,S(.51+x*.0016,.99+x*.0016,t)*(80+92*rnd(j)),j)}
+       mountain(2,'#261522');
+       for(let [x,y,s,n] of buildings){
+       let v=S(.88+x*.0018,1.39+x*.0018,t);
+       if(v)glow(x,y-60,172,'#ff7700c0');
+       temple(x,y,s,n,v);
+       for(let j=-4;j<=4;j++)flame(x+j*17*s,y-10,20*s,v*(47+rnd(x+j)*100)*s,x+j);
+       if(n>1)for(let j=0;j<14;j++)flame(x+sin(j*4)*52,y-53-floor(j/4)*45,14,S(2.2+j*.042,2.57+j*.042,t)*(40+rnd(j)*60),j)
+       }
+       let tip=-40+1120*cl((t-.32)/1.46);
+       for(let x=-40;x<tip;x+=5)rect(x,ridge(x,2)+6,6,4,'#ffc14e');
+       glow(tip,ridge(tip,2),75,'#ffeb73');
+       for(let j=0;j<63;j++){let x=j*17-30;flame(x,ridge(x,2)+42+12*sin(j*32),21,S(0,250,tip-x)*(24+96*rnd(j)),j)}
+       mountain(3,ink);
+       for(let j=0;j<9;j++){pine(8+j*19,498,3.4-j*.26,ink);pine(962-j*17,515,3-j*.22,ink)}
+       for(let j=0;j<45;j++)flame(j*24-33,522,36,S(1.88+j*.014,3.38,t)*(130+150*rnd(j)),j);
+       })
+      }
+      
+      let layer,buffer;
+      function draw(ctx,w,h,b,p){
+       if(!layer){
+         layer=document.createElement('canvas');buffer=document.createElement('canvas');
+         layer.width=buffer.width=864;layer.height=buffer.height=486;
+       }
+       g=layer.getContext('2d');g.clearRect(0,0,864,486);t=p*5.25;
+       g.save();g.scale(.9,.9);
+       let impact=S(3.05,3.24,t),a=S(0,.37,t)*(1-S(3.19,3.46,t));
+       if(a>0)group(sin(t*91)*impact*9,cos(t*68)*impact*7,1,scene,a);
+       if(t>3.15)group(b[0]*960/w,b[1]*540/h,cl(b[2]*960/w)*.8+.2,()=>{
+       glow(0,0,370,'#ff5900b0');
+       for(let i=0;i<21;i++){let r=90+rnd(i)*148;g.rotate(2.4);path('#0c0910','M25 0L84 -10L101 -6L'+r+' -20L100 0L83 -5Z')}
+       for(let j=0;j<18;j++)flame((j-9)*18,60+sin(j)*18,17,(35+rnd(j)*86)*(1-S(3.68,4.72,t)),j)
+       },1-S(4.14,5.18,t));
+       if(a>.8&&t>1.05){
+       buffer.getContext('2d').drawImage(g.canvas,0,0); const c=buffer,h=c.height,w=c.width;
+       for(let y=0;y<h;y+=4){let dx=sin(y*.09+t*11)*sin(y*.031-t*7)*w*.004*S(1.05,2.56,t);
+       g.drawImage(c,0,y,w,4,dx*960/w,y*540/h,960,4*540/h)}
+       }
+       if(t>2.61&&t<3.82){
+       let w=S(2.61,3.32,t),y=630-850*S(3.2,3.84,t);
+       for(let j=0;j<30;j++)flame(j*37-45,y,55,w*(435+335*rnd(j))*(1-.37*sin(j*.18)),j);
+       glow(500,y-170,720,'#ffbd3699')
+       }
+       group(0,0,1,()=>rect(0,0,960,540,'#fff6cf'),S(3.12,3.25,t)*(1-S(3.31,3.64,t)));
+       for(let i=0;i<184;i++){
+       let u=(rnd(i)+t*(.27+.35*rnd(i+19)))%1,x=rnd(i+32)*1150-170+u*180+20*sin(t*4+i),y=580-640*u;
+       let z=(1+3*rnd(6*i))*sin(PI*u);
+       group(x,y,z,()=>{g.rotate(.42+sin(i+t*5)*.45);rect(-.52,-1,1.2,2+impact*2,t>3.95?'#cdb7a2':i%4?'#ffab28':'#fff8ba')},S(.5,2,t)*(1-S(4.2,5.2,t)))
+       }
+       g.restore();
+       ctx.drawImage(layer,0,0,w,h)
+      }
+      return draw;
+    })();
+    NAME['火烧比叡山']='azuchiPeak';
+    def('azuchiPeak',5250,3.25/5.25,(a,b,p)=>hiei(g,W,H,b,p));
     move('压切长谷部','azuchiEdge',940,.55,(a,b,p,s)=>{
       local(b[0],b[1],-.32,s,()=>{
         const y=-88+172*phase(p,.47,.16);
