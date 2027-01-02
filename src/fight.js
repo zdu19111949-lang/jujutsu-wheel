@@ -25,7 +25,7 @@ const artLift = p => 1.04 + .23 * Math.max(0, Math.min(1, 1.5 - p));
 // 同样分量的招式也不会一模一样，各差一点
 const grain = n => 1 + (hash(n) % 61 - 30) / 750;
 // 咒灵只怕咒力：身上没有咒力的人空着手，打在咒灵身上只剩四成。会反转外放的人反过来，正能量专烧咒灵
-const CURSED = new Set(['fly', 'g4', 'g3', 'g2', 'g1h', 'g1', 'sg', 'tengu', 'shuten', 'sutoku', 'land', 'fingerb', 'rashomon', 'ikiryo', 'ekiki', 'hoso', 'nagaya', 'sekiga', 'saigoG', 'mahitoA', 'mahitoB', 'mahitoC', 'jogo', 'hanami', 'dagon', 'naoyaC', 'kurourushi', 'rika', 'hanako', 'kappa', 'teke', 'kuchi', 'hachi', 'mukade', 'gyuki', 'umi', 'tama', 'tsuchi', 'gasha', 'orochi8', 'maou', 'shingen', ...Object.keys(BROOD)]);
+const CURSED = new Set(['fly', 'g4', 'g3', 'g2', 'g1h', 'g1', 'sg', 'sg2', 'sg3', 'sg4', 'tengu', 'shuten', 'sutoku', 'land', 'fingerb', 'rashomon', 'ikiryo', 'ekiki', 'hoso', 'nagaya', 'sekiga', 'saigoG', 'mahitoA', 'mahitoB', 'mahitoC', 'jogo', 'hanami', 'dagon', 'naoyaC', 'kurourushi', 'rika', 'hanako', 'kappa', 'teke', 'kuchi', 'hachi', 'mukade', 'gyuki', 'umi', 'tama', 'tsuchi', 'gasha', 'orochi8', 'maou', 'shingen', ...Object.keys(BROOD)]);
 const BARE = new Set(['捏刀', '飞踢', '重拳']), FIST = new Set(['rush', 'throw', 'wall']), NO_HURT = '，可惜没有咒力的拳头伤不了咒灵多少';
 // 咒灵的身体垮了还能再长，幻兽琥珀想开几次就开几次
 const endless = c => hasArt(c, 'amber') && c.kind.id === 'curse';
@@ -491,7 +491,7 @@ function foeMoves(c, u) {
   for (const o of out) if (o.base && !o.dom && !o.wide && !contactMove(o) && !oneHit(SCOPE[o.n] || castPatterns[o.n] || scopeOf(o))) o.wide = 1;
   if (KICKER.has(u.id)) out.push({ id: 'm90', n: '飞踢', way: 'body', d: '不等术式恢复就贴到了你面前，一脚把你踢进了楼里', base: Math.round(1.1 * W), cost: 0, spare: 1, cd: 0, t: 8, k: 'hit' });
   else if (!zero) out.push({ id: 'm90', n: u.learn ? '冲撞' : cursed ? '扑咬' : '近身缠斗', way: 'body', d: u.learn ? '低下头，整个身子撞了过来' : cursed ? '丢开术式，整个身子扑了上来' : '干脆丢开术式，抡起拳头贴了上来', base: Math.round(.95 * W), cost: 0, spare: 1, cd: 0, t: 6, k: 'hit' });
-  if (HEALER[u.id]) { const l = clamp(Math.round((v[2] + v[4]) / 2), 1, MAX); out.push({ id: 'm91', n: cursed ? '再生' : '反转术式', way: 'ce', d: HEALER[u.id], base: 0, heal: mendOf(l), cost: Math.round(28 * mendOf(l) * SWELL(blend(v[1], v[2], v[3], v[4], v[0], v[5]).C) * waste(v[2]) * (/^gojo/.test(u.id) ? .25 : 1)), cd: 2, t: 9, k: 'heal' }); }
+  const regrow = HEALER[u.id] || HEALER[FOE[u.id]?.like]; if (regrow) { const l = clamp(Math.round((v[2] + v[4]) / 2), 1, MAX); out.push({ id: 'm91', n: cursed ? '再生' : '反转术式', way: 'ce', d: regrow, base: 0, heal: mendOf(l), cost: Math.round(28 * mendOf(l) * SWELL(blend(v[1], v[2], v[3], v[4], v[0], v[5]).C) * waste(v[2]) * (/^gojo/.test(u.id) ? .25 : 1)), cd: 2, t: 9, k: 'heal' }); }
   if (u.tn) out.push({ id: 'm92', n: '魔虚罗', way: 'ce', d: '抬起双拳念完咒词，魔虚罗从他的影子里站了起来', base: 0, call: 1, tech: true, cost: 0, cd: 0, t: 12, k: 'call' });
   return out;
 }
@@ -995,9 +995,9 @@ const newShiki = (c, q, H) => { const lv = Math.max(1, c.power + q.lv), hpM = Ma
 // 四条手臂，每一轮多出一招
 const ARMS = { sukunaO: 1 };
 function newFoe(c, ids, i, H, more) {
-  const o = foeOf(c, ids[i]), v = o.v, F = fpow(o) + (EDGE[ids[i]] || 0), m = blend(v[1], v[2], v[3], v[4], v[0], v[5]), k = ids.length, twin = ids.filter(x => x === ids[i]).length > 1, acts = paceOf(c, v, ids[i])[1];
+  const o = foeOf(c, ids[i]), v = o.v, F = fpow(o) + (EDGE[ids[i]] || 0), m = blend(v[1], v[2], v[3], v[4], v[0], v[5]), k = ids.length, same = x => foeOf(c, x).nm === o.nm, twin = ids.filter(same).length > 1, acts = paceOf(c, v, ids[i])[1];
   const hpM = Math.round(bulk(fpow(o) + (TOUGH[ids[i]] ?? EDGE[ids[i]] ?? 0), v[0], v[1], v[3], m.mid) * H * more * stout(ids[i], fpow(o)) * THEIRS), ceM = tank(v[3]);
-  return { chill: 0, zip: 0, seen: 0, id: ids[i], F, nm: o.nm + (twin ? '甲乙丙'[ids.slice(0, i).filter(x => x === ids[i]).length] : ''), m: (k < 2 ? acts : i ? 1 : Math.min(2, acts)) + (ARMS[ids[i]] || 0), hpM, hp: hpM, ceM, ce: ceM, burn: 0, dom: 0, weak: 1, last: '', cd: {}, heals: 0, fix: 0, soul: 0, volt: 0, crack: 0, searV: 0, searN: 0, numb: 0, slit: 0, wall: HOLDER.has(ids[i]) ? 1 : 0, raw: 0, turn: 0, dazed: 0, learn: ids[i] === 'mahoraga' ? {} : null };
+  return { chill: 0, zip: 0, seen: 0, id: ids[i], F, nm: o.nm + (twin ? '甲乙丙'[ids.slice(0, i).filter(same).length] : ''), m: (k < 2 ? acts : i ? 1 : Math.min(2, acts)) + (ARMS[ids[i]] || 0), hpM, hp: hpM, ceM, ce: ceM, burn: 0, dom: 0, weak: 1, last: '', cd: {}, heals: 0, fix: 0, soul: 0, volt: 0, crack: 0, searV: 0, searN: 0, numb: 0, slit: 0, wall: HOLDER.has(ids[i]) ? 1 : 0, raw: 0, turn: 0, dazed: 0, learn: ids[i] === 'mahoraga' ? {} : null };
 }
 // 事件里写好会和你一起上的人，最多两个。排出场顺序的那几场照名单的先后来，其余的挑最能打的
 function matesOf(c, e, ids) { const was = c.st.ev; c.st.ev = e; const l = allies(c, ids).filter(a => a.inEv && !HAND[a.id]); c.st.ev = was; if (e.at !== undefined) l.sort((a, b) => e.ally.indexOf(a.id) - e.ally.indexOf(b.id)); return l.slice(0, e.mates || 2); }
@@ -2674,7 +2674,7 @@ const pctS = p => (p < .1 ? (p * 100).toFixed(1) : Math.round(p * 100)) + '%';
 const listOf = L => { const l = [...L].sort((a, b) => /和/.test(a) - /和/.test(b)), z = l.at(-1); return l.length > 1 ? l.slice(0, -1).join('、') + (l.some(x => /和/.test(x)) ? '，还有' : '和') + z : l[0]; };
 const UNIT = id => CURSED.has(id) ? '只' : '个';
 // 一伙人怎么称呼：一样的合起来数，不一样的挨个念名字
-function gangName(c, ids, key = 'n') { const cnt = {}; ids.forEach(x => cnt[x] = (cnt[x] || 0) + 1); return listOf(Object.keys(cnt).map(x => (cnt[x] > 1 ? '零一两三'[cnt[x]] + UNIT(x) : '') + foeOf(c, x)[key])); }
+function gangName(c, ids, key = 'n') { const cnt = {}; ids.forEach(x => (cnt[foeOf(c, x)[key]] ||= []).push(x)); return listOf(Object.keys(cnt).map(n => (cnt[n].length > 1 ? '零一两三'[cnt[n].length] + UNIT(cnt[n][0]) : '') + n)); }
 const F_ = (c, t) => t.replace(/\{f\}/g, gangName(c, c.st.fight.foes.filter(u => !u.off).map(u => u.id), 'nm'));
 // 同样的事又做了一遍，在谁做的后面添个又字
 const actOf = (who, e) => !e.again || e.mute ? who + e.d : who ? who + '又' + e.d : e.d.replace(/^你?/, m => m + '又');

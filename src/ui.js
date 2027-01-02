@@ -1684,7 +1684,7 @@ const CAST = {
   edo: { s1: 'pu_old_f_07 pu_edo_m_04', s2: 'pu_edo_m_04 pu_edo_f_07', s3: 'pu_edo_f_05 pu_edo_f_10', thug: 'pu_edo_m_06', curser1: 'pu_edo_f_06', curserS: 'pu_old_f_06 pu_edo_f_04', guard: 'pu_edo_m_04' },
   meiji: { s1: 'pu_meiji_m_03 pu_old_f_10', s2: 'pu_meiji_m_07 pu_meiji_f_05', s3: 'pu_meiji_m_04 pu_meiji_f_03', thug: 'pu_meiji_m_05', curser1: 'pu_meiji_f_04 pu_old_m_10', curserS: 'pu_old_f_09 pu_meiji_f_10' },
   modern: { s1: 'pu_modern_m_01 pu_modern_f_07', s2: 'pu_modern_m_05 pu_modern_f_01', s3: 'np_bow pu_modern_m_04', thug: 'pu_modern_m_06 pu_modern_f_05', curser1: 'np_fur pu_modern_m_08', curserS: 'np_red pu_modern_f_10' },
-}, foeFace = (u, i, w) => u.id === 'maou' ? w?.fu === 0 ? 'maou' : 'maou_f' : CAST[u.id] || TROUPE.modern[u.id] ? u.id + '#' + i : u.id, castOf = id => { const [k, i = 0] = id.split('#'), L = ((now?.c ? TROUPE[dynasty(now.c)] : TROUPE.modern)?.[k] || CAST[k])?.split(' '); return L && FACE0[L[i % L.length]] || ''; };
+}, foeFace = (u, i, w) => u.id === 'maou' ? w?.fu === 0 ? 'maou' : 'maou_f' : CAST[u.id] || TROUPE.modern[FOE[u.id]?.like || u.id] ? u.id + '#' + i : u.id, castOf = id => { const [k, i = 0] = id.split('#'), L = ((now?.c ? TROUPE[dynasty(now.c)] : TROUPE.modern)?.[FOE[k]?.like || k] || CAST[k])?.split(' '); return L && FACE0[L[i % L.length]] || ''; };
 const faceId = i => { i = i.replace(/^j_|#\d+$/g, ''); const id = FOE[i]?.who || i; return SAME[WHO[id]?.n || FOE[id]?.nm || FOE[id]?.n] || id; }, faceOf = id => { const k = faceId(id), late = k === SAME['禅院真希'] && now?.c?.st && whenOf(now.c) >= WHEN.shibuya; return FACE[k] || useArt && (late && FACE0.maki_late || id === 'sukunaT' && FACE0.sukuna_ten || k === 'gojo' && FACE0[gojoLook(id)] || (id === 'geto06' || id === 'geto07' || id === 'geto' && now?.c?.st && whenOf(now.c) < WHEN.geto) && FACE0.geto_young || k === SAME['羂索'] && now?.c?.st && Math.floor(whenOf(now.c) / 100) === 18 && FACE0.kamo_meiji || k === SAME['羂索'] && now?.c?.st?.path && !now.c.st.sim && !inGeto(now.c) && FACE0.kenjaku_old || id === 'sg' && now?.c?.st?.ev?.id === 'f2' && FACE0.sg_juvenile || FACE0[k] || impOf(k) || castOf(id)) || stitchFace(k); }, thumb = id => { const s = faceOf(id); return s ? `<img class="fc" src="${s}" alt="" loading="lazy" onerror="this.remove()">` : ''; };
 // 图到了没有。没到就去下，先留着眼珠子，下完再把等着它的那几只换上
 const DREW = new Set(), coming = {}, drew = s => { if (s.startsWith('data:') || DREW.has(s)) return true; coming[s] ||= Object.assign(new Image(), { onload() { DREW.add(s); document.querySelectorAll('.eye[data-due]').forEach(e => { if (faceOf(e.dataset.due) === s) dress(e, e.dataset.due); }); }, onerror() { setTimeout(() => { delete coming[s]; }, 5000); }, src: s }); return false; };
@@ -2454,6 +2454,8 @@ const naraPlaces={
  p12:['薨星宫入口','薨星宫　沿着石阶往下走，穿过古树下的入口。'],
  p9:['冲绳海水浴场','海里的影子　救生员说，水底下有手。']
 };
+// 古代的小任务和支线在哪儿打，照着事情里写的地方来。现代的由 maps.js 认字
+const OLD_AT={arc_bride:'d13',arc_salt:'d13',arc_temple:'i1',arc_dolly:'e4',arc_village:'d17',arc_oldhouse:'n3',go1:'d11',go2:'d17',go9:'d17',go10:'southGate',go11:'e7',go12:'d13',go13:'mw1',go14:'n11',go27:'i1',go28:'d3',go34:'e2',go3:'n5',go4:'d4',go15:'e4',go16:'d9',go17:'d11',go18:'d10',go29:'n5',go30:'d14',go5:'e8',go6:'e8',go19:'n2',go20:'e8',go21:'e8',go22:'d6',go31:'e8',go32:'e8',go7:'i1',go8:'n11',go23:'e7',go24:'i7',go25:'e4',go26:'d17',go33:'i7',go35:'n11'};
 function naraPlace(c){
  const st=c?.st,id=st?.ev?.id;
  if(st?.sim)return Object.hasOwn(naraPlaces,c.battleScene)?c.battleScene:'';
@@ -2461,6 +2463,7 @@ function naraPlace(c){
  const far=typeof mapPlace==='function'?mapPlace(c):'';if(far&&Object.hasOwn(naraPlaces,far))return far;
  const chapter=st?.path?.[st.i],own=typeof NODES==='undefined'?'':NODES[chapter]?.ev?.find(e=>e.id===id)?.place;
  if(own&&Object.hasOwn(naraPlaces,own))return own;
+ const old=typeof NODES!=='undefined'&&NODES[chapter]?.old&&OLD_AT[String(id||'').replace(/^(arc_[a-z]+)\d+$/,'$1')];if(old&&Object.hasOwn(naraPlaces,old))return old;
  if(chapter==='edo2'&&['d8','d9','d10','d11','d13'].includes(id))return id;
  if(chapter==='edo3'&&['d14','d17','d18'].includes(id))return id;
  if(chapter==='birth'&&['b1','b4','b6','b7'].includes(id))return id;
@@ -2962,6 +2965,12 @@ hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 /* ---------- 开始界面和公告 ---------- */
 // 最新的写在最前面，版本号和日期跟着第一条走。写给玩家看，一条说一件事，点三下大眼睛那个不写
 const PATCH_NOTES = [
+  { v: '2.3.1', d: '2027.01.02', l: [
+    '平常的小任务和分三回的支线也都对上了，河神娶亲打的就是河神，琴盖里伸出来的那双手也不会变成别的东西🧐',
+    '没有名字的特级咒灵、特级诅咒师和特别一级术师各多了几档，你越强，碰见的对手也越强',
+    '咒骸有了自己的结局，放下刀投到宿傩门下的人也有了',
+    '已经在场的人和正好脱不开身的人，不能再托他去救人。大仗那天也不会有人来找你闲坐'
+  ] },
   { v: '2.3', d: '2027.01.02', l: [
     '以前分了好几批写的剧情现在只剩一套，旧的全删了，从奈良一直到2086年每一站都重新读了一遍，前后对不上的地方都改掉了🧐',
     '同一站里好几个人要出事的时候，按谁先谁后排好。先去救后面的那一个，前面的就来不及了，选项上会写明白',

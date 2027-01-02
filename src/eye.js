@@ -13,7 +13,7 @@ function clanEye(c, id) {
 function pactSays(c) {
   const st = c.st, met = st.rel.kenjaku || st.path.indexOf('pact') < st.i || st.seen.ken_eye && st.seen.ken_met; if (met) return '';
   const end = { curse: '他说可以用结界把你封起来，等到真正热闹的年代，再放你出来。', corpse: '他说可以把你封进箱子，等到真正热闹的年代，再让人拆开。' }[c.kind.id] || '他说可以把你做成咒物，等到真正热闹的年代，再让你醒过来。';
-  return `${formOf(c) ? '许多年过去了。' : '许多年过去，你知道自己剩下的日子已经不多了。'}一个额头上有缝合线的人来找你，他叫羂索，${st.seen.ken_eye ? '从你小时候起就一直在等这一天' : '这些年里全天下的术师他都去见过一面'}。${end}`;
+  return `${!formOf(c) && restLeft(c) < 15 ? '你知道自己剩下的日子已经不多了。' : ''}一个额头上有缝合线的人来找你，他叫羂索，${st.seen.ken_eye ? '从你小时候起就一直在等这一天' : '这些年里全天下的术师他都去见过一面'}。${end}`;
 }
 
 // 头一回没有签的人，老死之前他还会再来一次。只有古代的人才等得到
@@ -61,7 +61,7 @@ function seenBy(c, id) {
   }
   if (id === 'ours') { const g = WHEN[st.path[st.i]] >= 2006 ? 'gojo' : 'yaga'; note(c, g === 'gojo' ? '五条悟坐在树上从头看到了尾，说他不会告诉别人，还指出来你有哪一步站错了位置。' : '夜蛾正道正好从山上下来，他说他不会告诉别人，还指出来你有哪一步站错了位置。'); return meet(c, { [g]: 1 }); }
   if (id === 'zen') {
-    if (c.clan?.id === 'zenin') { note(c, '家里的长辈站在廊下看完了全场。第二天，家里把历代十影留下来的笔记送到了你屋里。'); if (!st.seen.ten_book) { st.seen.ten_book = 1; apply(c, { ctl: 1 }); } return; }
+    if (c.clan?.id === 'zenin') { note(c, '家里派来的人躲在暗处看完了全场。第二天，历代十影留下来的笔记送到了你屋里。'); if (!st.seen.ten_book) { st.seen.ten_book = 1; apply(c, { ctl: 1 }); } return; }
     note(c, '远处站着一个穿和服的人，腰带上是禅院家的家纹。他看清楚了你的影子，转身就走。'); if (!st.ten) { st.ten = 1; note(c, '用不了多久，禅院家就会知道外面有人会十种影法术。', 'web'); } return;
   }
   note(c, '有个额头上有缝合线的人坐在对面，从头看到了尾，还把这只式神的名字写在了你的名字后面。'); st.seen.ken_met = 1; markYou(c, '他叫羂索。从今天起，他盯上了你。');

@@ -3,8 +3,11 @@
 /* ---------- 通用 ---------- */
 const chanceOf = (c, tag, p) => hash([c.st.seed, c.st.i, tag].join('|')) % 1000 < p * 10;
 const V_ID = ['body', 'out', 'ctl', 'cap', 'eff', 'fight'];
-// 从某一类人里挑实力最接近的，dl 是比你高出多少
-function near(c, key, dl = 0) {
+// 没有名字的那些，按强弱排，什么场面都放得进去。G 是总监部派来的人
+const PLAIN = { K: 'g3 g2 g1h g1 sg sg2 sg3 sg4', D: 'thug curser1 curserS cu2 cu3', S: 's3 s2 s1 so2 so3 so4', G: 's2 s1 so2 warden so4' };
+// 从某一类人里挑实力最接近的，dl 是比你高出多少。plain 只从没有名字的里头挑，写明了对手是什么样子的时候用
+function near(c, key, dl = 0, plain) {
+  if (plain || !POOL[key]) return PLAIN[key].split(' ').sort((a, b) => Math.abs(fpow(FOE[a]) - c.power - dl) - Math.abs(fpow(FOE[b]) - c.power - dl))[0];
   const L = poolOf(c, key).filter(id => { const w = FOE[id].who; return !w || !good(c, w) && !buried(c, w) && !unwoken(c, w); }), at = c.power + dl;
   const S = [...new Set(L)].sort((a, b) => Math.abs(fpow(FOE[a]) - at) - Math.abs(fpow(FOE[b]) - at)).slice(0, 3); return S[hash([c.st.seed, key].join()) % S.length] || 'g1';
 }
@@ -131,7 +134,7 @@ function labRoll(c) {
 // 做完实验，可能有人找上门
 function labEnd(c) {
   const st = c.st;
-  if (st.side === 'A' && !here(c).old && chanceOf(c, 'caught', 13)) { if (!st.seen.labout) { st.seen.labout = 1; flag(c, '因为私下做实验被总监部悬赏'); } return pathJob(c, { id: 'labA' + st.i, n: '总监部来人', foe: [near(c, 'Z', .3)], d: '总监部的人踹开了实验室的门，说有人举报你，要把你和这一屋子的东西一起带走。', win: '你把来的人赶了出去，连夜把笔记搬到了别的地方。' }); }
+  if (st.side === 'A' && !here(c).old && chanceOf(c, 'caught', 13)) { if (!st.seen.labout) { st.seen.labout = 1; flag(c, '因为私下做实验被总监部悬赏'); } return pathJob(c, { id: 'labA' + st.i, n: '总监部来人', foe: [near(c, 'G', .3)], d: '总监部的人踹开了实验室的门，说有人举报你，要把你和这一屋子的东西一起带走。', win: '你把来的人赶了出去，连夜把笔记搬到了别的地方。' }); }
   if (st.side === 'B' && !st.seen.labken && !noBrain(c) && !st.calm && chanceOf(c, 'ken', 24)) { st.seen.labken = 1; note(c, '羂索自己推门进来，翻了翻你的笔记，在最后一页替你改了两个字，说这样就能成。'); meet(c, { kenjaku: 'respect' }); }
   spent(c);
 }
@@ -253,12 +256,13 @@ function holdGrudge(c, id) {
 // 漏瑚他们几个过了涩谷那一晚多半就不在了，进了你肚子的也不会再来找你
 const pastIt = (c, w) => jarHas(c.jar, w) || KIN.has(w) && !lifeOk(c, w) && (!!c.st.night?.done || orderOf(c.st.path[c.st.i]) > MODERN.indexOf('shibuya'));
 const avengers = c => Object.values(c.st.grudge || {}).filter(g => FOE[g.id] && !!here(c).old === !!g.old && !here(c).ship && !(FOE[g.id].who && (good(c, FOE[g.id].who) || buried(c, FOE[g.id].who) || unwoken(c, FOE[g.id].who) || pastIt(c, FOE[g.id].who))) && fpow(FOE[g.id]) < c.power + 2.5 && fpow(FOE[g.id]) > c.power - 3 && g.at >= c.st.i - 2);
-// 羂索盯上你身边的人
-const snatchable = c => !blessed(c, 'b_card') && !here(c).old && c.st.side !== 'B' && !noBrain(c) && !c.st.calm && c.power >= 9 && !c.st.seen.snatch && ['event', 'bridge', 'culling', 'train'].includes(c.st.path[c.st.i]) && Object.keys(c.st.rel).some(id => good(c, id) && !HAND[id] && id !== 'gojo');
+// 羂索盯上你身边的人：还活着、本事不算太大、又不是他自己那一边的
+const heldBy = c => Object.keys(c.st.rel).filter(x => good(c, x) && !HAND[x] && !DARK.has(x) && !KIN.has(x) && !buried(c, x) && !unwoken(c, x) && !isKid(c, x) && WHO[x].p <= 1).sort((a, b) => c.st.rel[b].lv - c.st.rel[a].lv);
+const snatchable = c => !blessed(c, 'b_card') && !here(c).old && c.st.side !== 'B' && !noBrain(c) && !c.st.calm && c.power >= 9 && !c.st.seen.snatch && ['event', 'bridge', 'culling', 'train'].includes(c.st.path[c.st.i]) && heldBy(c).length > 0;
 function snatchStep(c) {
-  const st = c.st, id = Object.keys(st.rel).filter(x => good(c, x) && !HAND[x] && x !== 'gojo').sort((a, b) => st.rel[b].lv - st.rel[a].lv)[0], n = WHO[id]?.n || '他', L = [{ id: 'go', n: '去救人', go: `去救${n}`, t: 11, w: 60, h: '要打一场，赢了交情会更深' }, { id: 'no', n: '不去', go: '看穿是圈套，不去', t: 4, w: 30, h: `${n}会受伤，交情也会变淡` }];
+  const st = c.st, id = heldBy(c)[0], n = WHO[id]?.n || '他', L = [{ id: 'go', n: '去救人', go: `去救${n}`, t: 11, w: 60, h: '要打一场，赢了交情会更深' }, { id: 'no', n: '不去', go: '看穿是圈套，不去', t: 4, w: 30, h: `${n}会受伤，交情也会变淡` }];
   return { key: 'snatch', head: '羂索盯上了你', title: '羂索盯上了你', btn: '怎么办', ms: .7, ask: '', askPick: `${['geto', 'getoD', 'body', 'geto_h', 'geto_h2', 'geto_u', 'geto_f', 'riko_h', 'you_h', 'mecha', 'mole'].some(x => lifeOk(c, x)) ? '你坏过羂索的事，他一直记着。' : '你越来越能打，羂索不想让你插手接下来的事。'}他派人截住了${n}，又特地让你知道地方，就等着你一个人过去。你怎么办？`, list: L, pick: L, put: o => {
-    st.seen.snatch = 1; if (o.id === 'go') return pathJob(c, { id: 'snatch', n: '去救' + n, foe: [near(c, 'D', .8)], pays: id, d: `你赶到约定的仓库，${n}被绑在柱子上，看守的人慢慢站了起来。`, win: `你解开绳子，${n}活动了一下手腕，说下一次轮到自己来救你。` });
+    st.seen.snatch = 1; if (o.id === 'go') return pathJob(c, { id: 'snatch', n: '去救' + n, foe: [near(c, 'D', .8, 1)], as: '仓库的看守', pays: id, d: `你赶到约定的仓库，${n}被绑在柱子上，看守的人慢慢站了起来。`, win: `你解开绳子，${n}活动了一下手腕，说下一次轮到自己来救你。` });
     if (st.rel[id]) st.rel[id].lv = 1; note(c, `${n}自己逃了出来，在医院躺了两个月，后来见到你只点了点头。`, 'down'); spent(c);
   } };
 }

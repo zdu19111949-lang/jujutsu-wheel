@@ -12,7 +12,7 @@ function riteAsk(c) {
     { id: 'no', n: '不调伏', t: 4, w: last ? 85 : 30, go: '不调伏', h: '影子里的先放着，到下个节点再问你' },
   ];
   return { key: 'tame', head: '调伏', title: '调不调伏', btn: '调伏式神', ms: .7, ask: '', tens: 1, list: L, pick: L,
-    askPick: (last ? `影子里只剩下魔虚罗了，${whenOf(c) < 1700 ? '从来没有一个人调伏过它' : '禅院家几百年里没有一个人调伏过它'}。` : `影子里还有${cn2(n)}种式神不听你的，下一只是${q.n}。`) + '这一回调伏还是不调伏？',
+    askPick: (last ? `影子里只剩下魔虚罗了，${whenOf(c) < 1700 ? '从来没有一个人调伏过它' : '禅院家几百年里没有一个人调伏过它'}。` : `影子里还有${n === 2 ? '两' : cn2(n)}种式神不听你的，下一只是${q.n}。`) + '这一回调伏还是不调伏？',
     put: o => { st.riteAt = riteKey(c); st.riteTo = st.ph; if (o.id === 'yes') doEvent(c, riteEv(c)); } };
 }
 // 调伏完了，回到刚才问的地方，接着过平时日常

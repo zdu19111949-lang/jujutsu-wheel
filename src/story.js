@@ -129,6 +129,21 @@ const COMMON_GO = {
   go5: '赶走登门的阴阳师', go6: '跟闯进来的咒灵打一场', go19: '占下那座没人管的神社', go20: '赶走念经的僧人', go21: '赶走来领赏的人', go22: '去战场上吃怨气', go31: '从搜山的人手里逃掉', go32: '应付进山的炳',
   go7: '在破庙里避雨', go8: '提着灯笼赶夜路', go23: '背一具尸体回老家', go24: '住进山里的客栈', go25: '去替人守灵', go26: '去给敲门的人开门', go33: '应付客栈里的恶客', go35: '躲开要抓你的人',
 };
+// 大仗当天没有工夫串门，见面的事都算在前一天
+const DAY_BEFORE = { parade: '圣诞夜的前一天，', shinjuku: '决战的前一天，', modulo3: '决斗的前一天，' }, PASSING = ['你们没有再多聊，各自忙去了。', '打过招呼以后，你们各走各的路。', '那天以后你们各忙各的，没有再约。'], ALONE = ['这段时间你一直独来独往。', '这阵子你忙着自己的事，谁都没有见。', '这段日子没有人来找你，你也没有去找别人。'];
+// 平常的任务里写了那东西长什么样，有名字的对手要对得上才会来，没写在这里的就只碰得上没名字的
+const NAMELESS = new Set('fly g4 g3 g2 g1h g1 sg sg2 sg3 sg4 thug curser1 curserS cu2 cu3 overseas s3 s2 s1 so2 noname'.split(' '));
+const SUIT = {
+  ga1: 'hachi tsuchi tama', ga2: 'teke kuchi hachi tama', ga3: 'umi teke tsuchi', ga4: 'hanako hachi', ga5: 'tama tengu kuchi hachi', ga6: 'tama tengu', ga7: 'umi', ga8: 'teke hanako kuchi sutoku', ga9: 'tsuchi gasha tengu mukade gyuki', ga10: 'gyuki mukade tsuchi tama', ga11: 'tsuchi mukade teke gasha', ga12: 'tama kuchi hachi', ga13: 'tengu tsuchi mukade hachi', ga14: 'hachi sutoku tama', ga15: 'teke mukade tsuchi gyuki',
+  ga16: 'dealer priest dollman oni kokun bayer juzo haruta awasaka ogami', ga17: 'dealer priest dollman oni kokun bayer juzo haruta awasaka ogami', ga19: 'dollman oni juzo haruta', ga21: 'gaku todo',
+  gb1: 'priest dollman oni juzo awasaka kokun bayer', gb2: 'dollman oni juzo haruta awasaka', gb3: 'dealer dollman oni haruta juzo', gb4: 'warden kukuru hei nobu jinichi ogi naoya meimei nanami kusakabe ino', gb5: 'dealer dollman oni priest juzo haruta ogami awasaka', gb6: 'oni awasaka kokun bayer', gb8: 'nanami kusakabe ino meimei warden', gb9: 'warden kusakabe ino nanami guard', gb10: 'oni', gb11: 'warden', gb13: 'nanami kusakabe ino', gb14: 'dealer dollman oni haruta juzo',
+  gk1: 'nanami kusakabe ino todo', gk2: 'gyuki mukade tsuchi gasha', gk3: 'dealer', gk4: 'hanako teke kuchi hachi', gk6: 'hachi teke gasha sutoku tama', gk7: 'dollman oni', gk8: 'nanami kusakabe ino todo meimei gaku', gk9: 'tama umi', gk11: 'kusakabe',
+  gc1: 'kuchi hachi teke tama', gc2: 'hanako teke', gc3: 'kuchi', gc4: 'teke hachi', gc5: 'tama hachi', gc6: 'kuchi', gc7: 'teke kuchi', gc8: 'umi', gc9: 'hanako hachi', gc10: 'gasha mukade tsuchi', gc11: 'dealer oni juzo', gc12: 'kuchi', gc14: 'dealer',
+  go1: 'kappa umi', go2: 'tengu tama', go9: 'tama kappa', go10: 'shuten rashomon tsuchi', go11: 'gasha tengu sutoku', go12: 'kappa umi gyuki', go13: 'sutoku tengu tama', go14: 'shuten tengu gasha rashomon tsuchi gyuki', go27: 'dealer priest dollman', go34: 'onmyo fuji1 gokyo raiko jstar kamoG',
+  go3: 'priest dollman oni', go4: 'oni', go15: 'priest dollman oni', go16: 'kebii onmyo guard', go17: 'onmyo fuji1 kamoG', go18: 'oni', go29: 'kebii raiko batto',
+  go5: 'onmyo', go6: 'gyuki mukade tsuchi shuten', go19: 'tengu tsuchi gyuki', go20: 'sohei', go21: 'priest oni', go22: 'gasha tsuchi gyuki', go31: 'kebii onmyo sohei raiko',
+  go7: 'shuten tama tengu', go8: 'tama rashomon', go24: 'tama', go26: 'tama', go33: 'dealer dollman oni', go35: 'onmyo kebii',
+};
 // 这类事件写明了会碰上哪一类人，没写的照立场来：术师和普通人碰咒灵，诅咒师碰同行，咒灵碰同类。对手从 POOL 里按年代挑
 function common(c) {
   const st = c.st, side = c.kind.id === 'curse' ? 'K' : st.side, own = { A: 'K', B: 'D', C: 'C', K: 'K' }[side], by = {};
@@ -136,7 +151,7 @@ function common(c) {
   // 六成碰上照立场该碰的，四成是别的几类人
   const rest = Object.keys(by).filter(k => k !== own), roll = (st.seed >>> 4) % 100, k = rest.length && (!by[own] || roll < 40) ? rest[roll % rest.length] : own, fresh = by[k].filter(e => !st.seen[e[0]]), P = fresh.length ? fresh : by[k];
   const e = P[(st.seed >>> 7) % P.length];
-  return { id: e[0], n: e[1], w: 5, t: 5, d: e[2], foe: poolOf(c, k), any: 1, kill: e[4] ?? 1 };
+  const fit = (SUIT[e[0]] || '').split(' '); return { id: e[0], n: e[1], w: 5, t: 5, d: e[2], foe: poolOf(c, k).filter(id => k === 'Z' || NAMELESS.has(id) || fit.includes(id)), any: 1, kill: e[4] ?? 1 };
 }
 const HOST_RISE = { id: 's14', n: '宿傩苏醒', w: 40, t: 12, d: '有人把十根手指塞进了你嘴里，宿傩在你身体里站了起来。你在黑暗中听见涩谷一层一层往下塌，拼了命地往上游。', foe: ['sukuna15'], kill: 1, flag: '从宿傩手里抢回了自己的身体', win: '你抢回了自己的身体。四周已经没有一栋完整的楼，你跪在地上，手里的碎石被攥成了粉。' };
 
@@ -190,7 +205,9 @@ function apply(c, up) {
 
 /* ---------- 记事 ---------- */
 const SOBER = [['请你喝了一罐啤酒', '请你喝了一罐汽水'], ['递给你一根烟', '递给你一张名片']];
-function note(c, text, k = '') { if (text) { text = bareKen(c, text); if (flesh(c) && ageNow(c) < 20) for (const [a, b] of SOBER) text = text.replace(a, b); c.st.ch[c.st.ch.length - 1].p.push({ t: text, k }); c.st.say.push({ t: text, k }); } }
+// 已经认识的人，不再当成头一回听说
+const NAMED = [['yuta', '那个叫乙骨忧太的少年', '乙骨忧太'], ['junpei', '有个叫吉野顺平的学生，额头上', '吉野顺平额头上'], ['junpei', '一个叫吉野顺平的高中生', '吉野顺平'], ['yuji', '学校里有个叫虎杖悠仁的学生吞下了', '虎杖悠仁在学校里吞下了']];
+function note(c, text, k = '') { if (text) { text = bareKen(c, text); if (text.includes('个叫')) for (const [id, a, b] of NAMED) if (c.st.rel[id]) text = text.replace(a, b); if (flesh(c) && ageNow(c) < 20) for (const [a, b] of SOBER) text = text.replace(a, b); c.st.ch[c.st.ch.length - 1].p.push({ t: text, k }); c.st.say.push({ t: text, k }); } }
 function flag(c, f) { if (!c.st.flags.includes(f)) { c.st.flags.push(f); c.st.lit = f; c.st.ch[c.st.ch.length - 1].flag = f; note(c, `大事记添了一笔，${f}。`, 'flag'); if (FLAG_ID[f]) c.st.tags.add('f:' + FLAG_ID[f]);  if (f === KILLED) brainGone(c, 'dead'); } }
 function learn(c, id, free = 1) { const s = SKILLS.find(s => s.id === id) || TOOLS.find(s => s.id === id); if (!owns(c, id)) c.skills.push({ ...s, free }); return s; }
 function bond(c, id, k) { if (aloof(c, id)) return; const r = c.st.rel[id]; if (!r) c.st.rel[id] = { k, lv: 1 }; else if (BOND[r.k].g) { if (hash([c.st.seed, c.st.i, c.st.say.length, id].join()) % 100 < 50) r.lv = Math.min(3, r.lv + 1); } else if (['dislike', 'hunt'].includes(r.k)) r.k = 'rival'; }
@@ -302,6 +319,8 @@ function enter(c) {
    st.pupDue = 1;
   let t = typeof n.in === 'string' ? (st.path.indexOf(id) < st.i && n.again) || (x && n['in' + x]) || n.in : (st.reborn && ((x && n.in['R' + x]) || n.in.R)) || n.in[st.side];
   t = retold(c, id) || t;
+  // 签约那回见过他的人，叫得出他的名字。本事不够的人还上不了那份名单
+  if (id === 'edo3') { if (st.rel.kenjaku || st.path.slice(0, st.i).includes('pact') || st.seen.ken_eye) t = t.replace('有个额头带缝合线的人到处', '羂索到处'); if (c.power < 6.5) t = t.replace('今年这份名单上有你', '那份名单已经换了好几张'); }
   if (id === 'yuta' && flagged(c, 'geto') && st.side === 'A') t += '夏油杰也来看他，隔着窗户和五条悟争论里香到底算不算特级。';
   if (st.i) jarPass(c, id); note(c, t);  if (st.pupDue) { st.pupDue = 0; pupilsEnter(c); } onArrive(c, id); clanEye(c, id); echoes(c, id); afterEv(c, id); kenSays(c, id); planEnter(c, id); nightEcho(c, id); photoed(c, id); st.twice = st.meddled = 0; st.hands = st.tried = st.risk = null;
   st.fresh = 1; st.month = 0; st.fight = null; st.ev = null; const first = !st.i || st.land; st.land = 0; st.days = !first || n.pact ? 0 : PRE[id] ?? 2; st.next = id === 'train' ? 'month' : 'who';
@@ -534,6 +553,8 @@ function pickList(c) {
 const ASK = c => { const id = c.st.path[c.st.i], q = PICK[id]; if (here(c) === NODES.geto && flagged(c, 'geto')) return '这个夏天你想做什么？'; return typeof q === 'string' ? q : q[c.st.side]; };
 function foeOf(c, id) {
   let f = FOE[id]; if (c.st?.ev?.lift) f = { ...f, b: f.b + c.st.ev.lift };
+  // 事情里给对手起了称呼，就照那个称呼叫他
+  if (c.st?.ev?.as && id === c.st.ev.foe?.[0]) f = { ...f, n: c.st.ev.as, nm: c.st.ev.as };
   // 古代碰见的宿傩，还有冰里刚走出来的那个，都还没有跟五条悟打过
 
   if (id === 'kenjaku' && !inGeto(c)) f = { ...f, b: 2.5, a: ['抬手压下重力，你整个人陷进了地板', '展开没有外壳的领域，四周的楼一起往下塌', '用上一具身体留下的术式，逼得你退到了墙角'] };
@@ -542,7 +563,7 @@ function foeOf(c, id) {
 // 跟着他一起上的有谁：写好的照写好的来，平常的任务看运气。和你有交情的不会站到对面
 function crewOf(c, e, id) {
   const p = PACK[e?.id], m = MOB[id], sane = l => l.filter(x => !(e.kill !== 0 && FOE[x].who && good(c, FOE[x].who))); if (!e) return [];
-  if (e.gang) return sane(e.gang.filter(x => x !== id)); if (p) return sane(p[id] || []); if (!m || e.kill === 0 || e.big || e.boost) return [];
+  if (e.gang) return sane(e.gang.filter(x => x !== id)); if (p) return sane(p[id] || []); if (!m || e.kill === 0 || e.big || e.boost || e.as) return [];
   const h = hash([e.id, c.st.i, id, c.st.wins, c.st.loss].join('|')) % 100; return sane(m.slice(0, h < 25 ? 1 : h < 50 ? 2 : 0));
 }
 function foeList(c, e) {
@@ -708,7 +729,8 @@ function fate(c, o) {
   if (o.id === 'dead') {
     if (st.ev?.catch) return finale(c, '咒灵球', `${foe.nm}把手按在你头上，你被揉成了一颗黑色的球。吞下去的时候他皱了皱眉，说这东西的味道永远都像擦过呕吐物的抹布。`, 2, 1);
     const n = here(c), sk = FOE[last].who === 'sukuna';
-    return finale(c, c.kind.id === 'curse' ? '被祓除' : `倒在${n.n}`, sk ? '宿傩说你打得漂亮，他这辈子都不会忘记你，说完就转身去找下一个人。你倒在满地碎石中间，再也没有站起来。' : c.kind.id === 'curse' ? `${foe.nm}收了手。你的身体从伤口开始散成黑灰，风一吹就什么都没有剩下。` : c.kind.id === 'corpse' ? `${foe.nm}收了手。你的核碎成了两半，棉花撒了一地，再也没有动过。` : `${foe.nm}收了手。你靠着断墙坐了下去，血流了一地，等有人赶到的时候已经没有了呼吸。`, 2, 1);
+    if (st.ev?.rite && c.kind.id !== 'curse') return finale(c, `停在${n.n}`, `${foe.nm}收了手，慢慢沉回了影子里。你躺在地上，看着天一点一点亮起来，没有能再站起来。`, 2, 1);
+    return finale(c, c.kind.id === 'curse' ? '被祓除' : `停在${n.n}`, sk ? '宿傩说你打得漂亮，他这辈子都不会忘记你，说完就转身去找下一个人。你倒在满地碎石中间，再也没有站起来。' : c.kind.id === 'curse' ? `${foe.nm}收了手。你的身体从伤口开始散成黑灰，风一吹就什么都没有剩下。` : c.kind.id === 'corpse' ? `${foe.nm}收了手。你的核碎成了两半，棉花撒了一地，再也没有动过。` : `${foe.nm}收了手。你靠着断墙坐了下去，血流了一地，等有人赶到的时候已经没有了呼吸。`, 2, 1);
   }
   if (o.id === 'spare') { note(c, c.art?.id === 'brain' ? '你的身体当场就没了。半个月后，一个额头上带着缝合线的人推开医院的门走了出来，那是换了一具身体的你。' : '你的身体碎了一地。远处的库房里，另一具一模一样的身体睁开了眼睛。'); apply(c, { body: -1 }); }
   const flesh = c.kind.id === 'human' || c.kind.id === 'sorcerer';
@@ -969,9 +991,9 @@ function storyNext(c) {
       const seek = st.visit, all = castOf(c).filter(id => !(seek && st.rel[id]) && !(st.twice && id === st.who)).map(id => ({ id, n: WHO[id].n, w: good(c, id) ? 7 : 10, t: clamp(Math.round(4 + WHO[id].p * 2.4), 4, 10), d: '' })), some12 = all.length > 12 ? some(c, all, 12).map(o => o.id) : 0, L = some12 ? all.filter(o => some12.includes(o.id)) : all;
       if (!seek || !L.length) L.push({ id: '-', n: '谁也没遇到', w: 5, t: 2, d: '' });
       return { key: 'who', title: seek ? '认识了谁' : st.twice ? '又遇到了谁' : '这段时间遇到谁', btn: seek ? '看认识了谁' : st.twice ? '还遇到了谁' : '人物关系', ms: .55, chain: seek ? 380 : 0, ask: '', list: L, put: o => {
-        if (o.id === '-') { if (seek) { st.visit = 0; note(c, '你在外面转了一天，谁都没有遇到。'); return spent(c, 1); } if (!st.twice) note(c, '这段时间你一直独来独往。'); st.ph = 'ev'; return; }
+        if (o.id === '-') { if (seek) { st.visit = 0; note(c, '你在外面转了一天，谁都没有遇到。'); return spent(c, 1); } if (!st.twice && !DAY_BEFORE[st.path[st.i]]) note(c, say1(c, ALONE)); st.ph = 'ev'; return; }
         st.who = o.id; const w = WHO[o.id];
-        const m = metLine(c, o.id); note(c, st.rel[o.id] || st.ch.some(h => h.p.some(p => p.t === m)) ? say1(c, !st.rel[o.id] ? AGAIN_NO : BOND[st.rel[o.id].k].g || st.rel[o.id].k === 'use' ? AGAIN : AGAIN_BAD).replace('{n}', w.n) : m); st.ph = 'bond';
+        const m = metLine(c, o.id), eve = !seek && !st.twice && DAY_BEFORE[st.path[st.i]] || ''; note(c, eve + (st.rel[o.id] || st.ch.some(h => h.p.some(p => p.t === m)) ? say1(c, !st.rel[o.id] ? (st.side !== 'B' && DARK.has(o.id) ? AGAIN_FAR : AGAIN_NO) : BOND[st.rel[o.id].k].g || st.rel[o.id].k === 'use' ? AGAIN : w.p * 4 + 3.4 > c.power + 3 ? AGAIN_HIDE : AGAIN_BAD).replace('{n}', w.n) : m)); st.ph = 'bond';
       } };
     }
     case 'bond': {
@@ -982,7 +1004,7 @@ function storyNext(c) {
       if (!r) L.push({ id: 'none', n: '没什么交情', t: 3, w: sum(L.map(o => o.w)) * .5 });
       const tell = l => say1(c, l).replace(/\{n\}/g, w.n);
       const inv = r && (BOND[r.k].g || r.k === 'use') && r.lv < 3; return { key: 'bond', title: inv ? `邀${w.n}一起` : `和${w.n}的关系`, btn: inv ? '邀约一起' : '看关系', ms: .6, ask: r ? `你们现在是${BOND[r.k].as}。` : '', list: L, put: o => {
-        if (o.id === 'none') { note(c, cross && (KIN.has(id) || ['sukuna', 'kenjaku', 'uraume'].includes(id)) ? `${w.n}没有再理你，转身走了。` : '说完这几句，你们就各自忙去了。'); return parted(c); }
+        if (o.id === 'none') { note(c, cross && (KIN.has(id) || ['sukuna', 'kenjaku', 'uraume'].includes(id)) ? `${w.n}没有再理你，转身走了。` : say1(c, PASSING)); return parted(c); }
         if (!r) { const b = BOND[o.id]; st.rel[id] = { k: o.id, lv: 1 }; note(c, tell(o.id === 'mentor' && w.p * 4 + 3.4 <= c.power ? b.low : bondTell(c, id, o.id, cross))); note(c, o.id === 'fan' ? `${w.n}把你当成了榜样。` : o.id === 'hunt' ? `${w.n}盯上了你。` : `和${w.n}成了${b.as}。`, 'rel'); return parted(c); }
         if (inv) note(c, say1(c, c.kind.id === 'curse' ? INVITE_K : CIVIL.has(id) ? INVITE_SOFT : INVITE).replace(/\{n\}/g, w.n));
         if (o.id[0] === 'u') { deepen(r); if (o.id === 'up2') deepen(r); note(c, `你和${w.n}的交情${o.id === 'up2' ? '一下子深了两层' : '又深了一层'}，现在是${BOND[r.k].as}。`, 'rel'); if (r.lv >= 3 && !st.seen['max_' + id]) return void heart(c, id); return parted(c); }
@@ -1031,7 +1053,8 @@ function storyNext(c) {
     case 'after': {
       const curse = c.kind.id === 'curse', key = n.ship ? (curse ? 'Zcurse' : 'Z') : n.old ? (curse ? 'curse' : 'old') : curse ? 'curse' : st.side;
       const span = lifeSpan(c), fin = span && span !== Infinity && restLeft(c) < 1, age = fullYears(c), at = st.rest?.age ?? ageNow(c), P = pupilsOf(c), labs = sum(Object.values(c.lab || {}));
-      const L = [...AFTER[key].filter(o => (!o.if || o.if(c)) && (!o.need || o.need.some(f => st.flags.includes(f))) && !(o.many && saved(c).length < o.many)),
+      const ends = c.kind.id === 'corpse' ? [...AFTER[key].filter(o => !(NO_DOLL[key] || '').split(' ').includes(o.id)), ...AFTER_DOLL[n.ship ? 'Z' : n.old ? 'old' : 'now']] : AFTER[key];
+      const L = [...ends.filter(o => (!o.if || o.if(c)) && (!o.need || o.need.some(f => st.flags.includes(f))) && !(o.many && saved(c).length < o.many)),
         labs > 2 && { id: 'zlab', n: '研究了一辈子', w: 14 * labs, t: 12, d: '你留下来的笔记装了满满三大箱，后来的术师做实验之前都要先翻一遍。' },
         (P.length || st.heirs) && st.taught > 1 && { id: 'zpup', n: '桃李满天下', w: 16 * st.taught, t: 11, d: `${P.length ? pupNames(c) + (P.length > 1 ? '后来都' : '后来也') + '收了自己的徒弟' : '你的徒弟都收了自己的徒弟'}，徒弟又收徒弟。你过寿那天，来道贺的人从院子里一直排到了街口。` }].filter(Boolean);
       return { key: 'after', title: '故事的后来', btn: '后来呢', ask: '该打的仗都打完了。', list: L.map(o => ({ ...o, d: flesh(c) && (at < 19 && o.y || at > 59 && at < 130 && o.o) || o.d })), put: o => { finale(c, o.n, o.d + (fin ? `你活到了${age}岁。` : ''), o.t); if (fin && st.end) st.end.over = 1; } };

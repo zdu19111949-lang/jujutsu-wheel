@@ -79,10 +79,19 @@ for (const id in BROOD) { const [like, n, say, mv, when] = BROOD[id]; FOE[id] = 
 const BROOD_AT = {
   n11: { g4: 'ancient_07', g3: 'ancient_04' }, e7: { fly: 'low_48', g4: 'ancient_13', g3: 'ancient_15' }, e19: { g4: 'ancient_08', g3: 'ancient_06' }, d13: { g4: 'low_46', g3: 'low_12', g2: 'low_25' }, i5: { g4: 'low_40', g3: 'low_36', g2: 'ancient_16' }, i11: { g4: 'low_39', g3: 'low_22', g2: 'low_23' },
   b7: { fly: 'low_48', g4: 'low_40', g3: 'low_26' }, p9: { g4: 'low_11', g3: 'low_27', g2: 'low_20' }, y8: { g4: 'low_33', g3: 'low_34' }, h8: { fly: 'low_47', g4: 'low_04' }, f9: { fly: 'low_30', g4: 'low_02', g3: 'low_16' }, m7: { g4: 'low_10', g3: 'low_34' }, k9: { g4: 'low_06', g3: 'low_37' }, s12: { fly: 'low_03', g4: 'low_06' }, t7: { g4: 'low_35' }, o6: { fly: 'low_01', g4: 'low_09', g3: 'low_38' }, v9: { g4: 'low_45', g3: 'low_37', g2: 'low_15' },
+  // 平常的任务
+  ga1: { g4: 'low_40', g3: 'low_36', g2: 'low_29' }, ga2: { g4: 'low_09', g3: 'low_16' }, ga3: { g4: 'low_35', g3: 'low_21', g2: 'low_15' }, ga4: { g4: 'low_04', g2: 'ancient_03' }, ga5: { g4: 'ancient_11', g3: 'low_18' }, ga6: { g4: 'low_33', g3: 'low_36', g2: 'ancient_09' }, ga7: { fly: 'low_31', g4: 'low_46', g3: 'low_32', g2: 'low_20' }, ga8: { fly: 'low_01', g4: 'low_13', g3: 'low_12', g2: 'low_42' },
+  ga9: { g4: 'low_43', g3: 'low_26', g2: 'low_23', g1: 'buke_ghost' }, ga10: { g4: 'low_14', g3: 'low_44', g2: 'low_42' }, ga11: { g4: 'low_28', g3: 'low_22', g2: 'low_15' }, ga12: { g4: 'low_02', g3: 'ancient_10' }, ga13: { g4: 'low_45', g3: 'low_26', g2: 'low_23' }, ga14: { g4: 'ancient_13', g3: 'low_26', g2: 'low_42' }, ga15: { g4: 'low_06', g3: 'low_21', g2: 'low_20', g1h: 'living_katana' },
+  gk4: { g4: 'low_33', g3: 'ancient_04', g2: 'ancient_03' }, gk6: { g4: 'low_14', g3: 'low_26', g2: 'low_42' }, gk9: { g4: 'low_28', g3: 'low_34', g2: 'ancient_09' },
+  gc1: { g4: 'low_06', g3: 'low_21', g2: 'low_29' }, gc2: { g4: 'low_45', g3: 'low_37', g2: 'low_15' }, gc3: { g4: 'low_28', g2: 'low_15' }, gc4: { g4: 'low_33', g3: 'low_34', g2: 'low_25' }, gc5: { g4: 'low_13', g3: 'low_12', g2: 'ancient_09' }, gc6: { g4: 'low_40', g3: 'low_37', g2: 'low_42' }, gc7: { fly: 'low_41', g4: 'low_33', g3: 'low_34' }, gc8: { g4: 'low_11' }, gc9: { g3: 'low_37', g2: 'low_29' }, gc10: { g4: 'low_07', g3: 'low_22', g2: 'low_15' }, gc12: { g4: 'low_02', g3: 'low_16' },
+  go1: { g4: 'low_11', g3: 'low_18', g2: 'low_25' }, go2: { g4: 'low_13', g3: 'low_12' }, go9: { g4: 'low_11', g3: 'ancient_10', g2: 'ancient_09' }, go10: { fly: 'low_31', g4: 'low_40' }, go11: { g4: 'ancient_13', g3: 'ancient_15' }, go12: { g4: 'low_11', g3: 'low_18', g2: 'low_25' }, go13: { fly: 'low_48', g4: 'low_39', g3: 'ancient_06', g2: 'ancient_14' }, go14: { fly: 'low_48', g4: 'ancient_07', g3: 'ancient_04', g2: 'ancient_01' },
+  go7: { fly: 'low_48', g4: 'ancient_08', g2: 'ancient_16' }, go8: { g4: 'ancient_07', g3: 'low_34', g2: 'ancient_09' }, go24: { g4: 'ancient_08', g3: 'ancient_06', g2: 'low_42' }, go26: { g4: 'ancient_11', g3: 'ancient_10' }, go22: { g2: 'ashigaru_ghost', g1: 'buke_ghost' },
 };
 const broodWhen = (id, age) => !FOE[id].when || FOE[id].when.split(' ').includes(age);
 // 普通咒灵上场的时候换成一只有名字的：先看这件事写没写它的样子，没写就从自己年代里来一只，同一场不重样
 function broodCast(c, e, ids) {
-  if (c.st.sim || !e) return ids; const used = new Set(), at = BROOD_AT[e.id] || {}, age = dynasty(c), r = dicer((hash([c.st.seed || 0, c.st.i, c.st.days, e.id, 'brood'].join('|')) ^ 0x2545f491) >>> 0); r();
-  return ids.map(id => { if (!BROOD_OF[id]) return id; const P = [id, ...BROOD_OF[id]].filter(x => !used.has(x) && broodWhen(x, age)), x = at[id] && !used.has(at[id]) ? at[id] : P[Math.floor(r() * P.length)] || id; used.add(x); return x; });
+  if (c.st.sim || !e || e.as) return ids; const used = new Set(), at = BROOD_AT[e.id] || {}, age = dynasty(c), r = dicer((hash([c.st.seed || 0, c.st.i, c.st.days, e.id, 'brood'].join('|')) ^ 0x2545f491) >>> 0); r();
+  // 平常的任务写明了那东西的样子，对不上就用没有名字的。只说来了一只同类的那两件随便谁都行
+  const strict = COMMON_GO[e.id] && !['gk2', 'go6', 'go19'].includes(e.id);
+  return ids.map(id => { if (!BROOD_OF[id] || strict && !at[id]) return id; if (strict) return at[id]; const P = [id, ...BROOD_OF[id]].filter(x => !used.has(x) && broodWhen(x, age)), x = at[id] && !used.has(at[id]) ? at[id] : P[Math.floor(r() * P.length)] || id; used.add(x); return x; });
 }

@@ -106,7 +106,7 @@ function sewn(c, n) {
   note(c, `你做好了一具${SHAPE[x.shape].n}模样的咒骸，给它取名叫${n}。评级${TIER[x.grade]}${art ? `，会用${art.n}` : ''}${t ? `，特性是${t.n}` : ''}，往后打仗它跟你一起上。`, 'up'); if (x.core === 'mutant') flag(c, `做出了会自己长大的咒骸${n}`);
   if (x.grade >= 9) flag(c, `亲手做出了${TIER[x.grade]}咒骸${n}`);
   if (c.dolls.length > DOLL_MAX) st.ph = 'dfull';
-  else if (x.core === 'mutant' && trioOut(c)) pathJob(c, { id: 'trioA', n: '来抢' + n + '的人', foe: [near(c, 'Z', .4)], d: `总监部听说你做出了会自己长大的咒骸，派人来要${n}和制作方法。${n}躲到了你身后。`, win: `你把来的人打了回去，跟他们说这具咒骸是捡来的。${n}从门后探出头，问你什么叫捡来的。` });
+  else if (x.core === 'mutant' && trioOut(c)) pathJob(c, { id: 'trioA', n: '来抢' + n + '的人', foe: [near(c, 'G', .4)], d: `总监部听说你做出了会自己长大的咒骸，派人来要${n}和制作方法。${n}躲到了你身后。`, win: `你把来的人打了回去，跟他们说这具咒骸是捡来的。${n}从门后探出头，问你什么叫捡来的。` });
   else spent(c);
 }
 // 突变咒骸：三个合得来的灵魂，三颗核互相看着。知道方法也不是每次都成

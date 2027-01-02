@@ -4,7 +4,7 @@ const hasJar = c => !noCE(c) && hasArt(c, 'spirit');
 // 收不下来的那几个，写清楚为什么
 const JAR_NO = { rika: '它有主人', mahitoC: '只是分身' };
 // 真人和他打起来以后的样子算同一只
-const jarKey = id => id === 'mahitoA' ? 'mahitoB' : id, jarName = id => FOE[id].nm || FOE[id].n;
+const jarKey = id => id === 'mahitoA' ? 'mahitoB' : /^sg[2-4]$/.test(id) ? 'sg' : id, jarName = id => FOE[id].nm || FOE[id].n;
 // 全部收得到的种类，按强弱排
 const jarAll = () => jarAll.L ||= [...CURSED].filter(id => FOE[id] && FMOVE[id] && !JAR_NO[id] && jarKey(id) === id).sort((a, b) => fpow(FOE[a]) - fpow(FOE[b]));
 // 每一只有多少血，跟它当对手的时候一样多

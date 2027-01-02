@@ -197,6 +197,9 @@ const TEN = ['4颚吐|叠起四种式神的影子，颚吐带着一身的雷扑�
 const PURGE = {
   yuta: '4反转外放|把正能量灌进你的身体，碰到的地方像蜡一样往下淌',
 };
+// 叫法一样、本事更大的那几档，招照底子的来，多一样压箱底的
+const RANKS = { sg2: ['sg', '3砸落|从高处砸下来，地面裂开了十几米'], sg3: ['sg', '4吞咽|嘴一直裂到了胸口，把你连着脚下的地面一起咬了下去'], sg4: ['sg', '4吞咽|嘴一直裂到了胸口，把你连着脚下的地面一起咬了下去'], cu2: ['curserS', '3断后路|绕到背后割断了你的退路，顺手在你腰上划了一刀'], cu3: ['curserS', '4咒杀|拿着你掉下的一缕头发念完了咒'], so2: ['s1'], so3: ['s1'], so4: ['s1', '4咒力灌注|把咒力全压进拳头，一拳打在你胸口'] };
+for (const k in RANKS) { const [like, mv] = RANKS[k]; FOE[k].like = like; FMOVE[k] = [...(mv ? [mv] : []), ...FMOVE[like]]; }
 // 会一起上的对手，按事件写，冒号前面是领头的那个
 const PACK = {
   n1: { ekiki: ['ekiki', 'ekiki'] }, d4: { guard: ['guard', 'guard'] }, e5: { s1: ['s2'], fuji1: ['s2'] }, e12: { curser1: ['thug'], s2: ['s3'] }, e15: { gokyo: ['fuji1'], fuji1: ['fuji1'] },
@@ -215,16 +218,16 @@ const PACK = {
 };
 // 平常的任务里，这些对手有一半的时候不是一个人来的
 const MOB = {
-  fly: ['fly', 'fly'], g4: ['fly', 'fly'], g3: ['g4', 'g4'], g2: ['g3', 'g3'], g1h: ['g2', 'g3'], g1: ['g1h', 'g2'], sg: ['g1', 'g1h'], tengu: ['sg'], shuten: ['tengu'], sutoku: ['sg', 'sg'], maou: ['sekiga'], thug: ['thug'], curser1: ['thug', 'thug'], curserS: ['curser1', 'thug'], overseas: ['curserS'],
-  s3: ['s3'], s2: ['s3', 's3'], s1: ['s2', 's3'], warden: ['s1', 's1'], fuji1: ['s2'], sekiga: ['sekiga', 'sekiga'], saigoG: ['saigoG', 'saigoG'], samurai: ['samurai'], kamoG: ['s2', 's2'], kaizo: ['kaizo', 'kaizo'], ekiki: ['ekiki', 'ekiki'],
+  fly: ['fly', 'fly'], g4: ['fly', 'fly'], g3: ['g4', 'g4'], g2: ['g3', 'g3'], g1h: ['g2', 'g3'], g1: ['g1h', 'g2'], sg: ['g1', 'g1h'], sg2: ['sg', 'g1'], sg3: ['sg', 'sg'], sg4: ['sg2', 'sg'], tengu: ['sg'], shuten: ['tengu'], sutoku: ['sg', 'sg'], maou: ['sekiga'], thug: ['thug'], curser1: ['thug', 'thug'], curserS: ['curser1', 'thug'], cu2: ['curserS', 'curser1'], cu3: ['curserS', 'curserS'], overseas: ['curserS'],
+  s3: ['s3'], s2: ['s3', 's3'], s1: ['s2', 's3'], so2: ['s1', 's2'], warden: ['s1', 's1'], fuji1: ['s2'], sekiga: ['sekiga', 'sekiga'], saigoG: ['saigoG', 'saigoG'], samurai: ['samurai'], kamoG: ['s2', 's2'], kaizo: ['kaizo', 'kaizo'], ekiki: ['ekiki', 'ekiki'],
   kappa: ['kappa'], mukade: ['g2', 'g2'], gyuki: ['g1h'], tsuchi: ['g1'], orochi8: ['sg'], kukuru: ['kukuru', 'kukuru'], nobu: ['kukuru', 'kukuru'], hei: ['kukuru'], choju: ['kukuru'], ranta: ['kukuru'], jinichi: ['hei'], ogi: ['hei'],
   sohei: ['sohei'], kebii: ['kebii', 'kebii'], raiko: ['kebii'], jstar: ['fuji1'], ninja: ['ninja'], batto: ['batto', 'batto'], dealer: ['thug'], priest: ['thug', 'thug'], runaway: ['runaway'],
 };
 // 平常的任务会碰上谁：K 咒灵，D 诅咒师，S 术师，Z 禅院家的炳，H 雇来的人。all 哪个年代都有，后面按年代加
 const POOL = {
-  K: { all: 'g4 g3 g2 g1h g1 sg mukade gyuki orochi8', nara: 'kappa tsuchi', heian: 'kappa tsuchi tengu shuten rashomon', edo: 'kappa tsuchi tengu shuten umi tama sutoku', meiji: 'kappa tengu umi tama sutoku gasha', now: 'hanako teke kuchi hachi umi tama tengu gasha sutoku tsuchi' },
-  D: { all: 'thug curser1 curserS dealer priest dollman oni', edo: 'overseas', meiji: 'overseas', now: 'overseas', '06': 'kokun bayer', 17: 'juzo haruta awasaka ogami', Z: 'kidold runaway' },
-  S: { all: 's3 s2 s1', nara: 'onmyo sohei', heian: 'onmyo kebii fuji1 raiko gokyo jstar', edo: 'kukuru hei ninja guard', meiji: 'kukuru hei kamoG batto warden', now: 'warden', 89: 'guard kukuru hei gaku naobito', '06': 'kukuru nobu jinichi ogi naobito gaku meimei', 17: 'kukuru nobu choju ranta jinichi ogi naoya naobito gaku meimei nanami kusakabe todo ino yuki', late: 'meimei kusakabe ino hazenoki hari charles yuki yuta', Z: 'tsurugi yuka' },
+  K: { all: 'g4 g3 g2 g1h g1 sg sg2 sg3 sg4 mukade gyuki orochi8', nara: 'kappa tsuchi', heian: 'kappa tsuchi tengu shuten rashomon', edo: 'kappa tsuchi tengu shuten umi tama sutoku', meiji: 'kappa tengu umi tama sutoku gasha', now: 'hanako teke kuchi hachi umi tama tengu gasha sutoku tsuchi' },
+  D: { all: 'thug curser1 curserS cu2 cu3 dealer priest dollman oni', edo: 'overseas', meiji: 'overseas', now: 'overseas', '06': 'kokun bayer', 17: 'juzo haruta awasaka ogami' },
+  S: { all: 's3 s2 s1 so2', nara: 'onmyo sohei', heian: 'onmyo kebii fuji1 raiko gokyo jstar', edo: 'kukuru hei ninja guard', meiji: 'kukuru hei kamoG batto warden', now: 'warden', 89: 'guard kukuru hei gaku naobito', '06': 'kukuru nobu jinichi ogi naobito gaku meimei', 17: 'kukuru nobu choju ranta jinichi ogi naoya naobito gaku meimei nanami kusakabe todo ino yuki', late: 'meimei kusakabe ino hazenoki hari charles yuki yuta', Z: 'tsurugi yuka' },
   Z: { edo: 'kukuru hei', meiji: 'kukuru hei', 89: 'kukuru hei naobito', '06': 'kukuru nobu hei jinichi ogi naobito', 17: 'kukuru nobu choju ranta jinichi ogi naoya naobito' },
 };
 const eraKey = c => { const p = c.st.path, id = p[c.st.i] === 'pact' ? p[c.st.i - 1] || 'edo1' : p[c.st.i]; return (/^(nara|heian|edo|meiji)/.exec(id) || [])[1] || (/^modulo/.test(id) ? 'Z' : ['birth', 'y90'].includes(id) ? '89' : ['plasma', 'geto', 'y00', 'y08'].includes(id) ? '06' : ['culling', 'november', 'train', 'shinjuku'].includes(id) ? 'late' : '17'); };

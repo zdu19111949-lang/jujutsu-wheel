@@ -78,7 +78,8 @@ BOND.pupil = { c: '#FFC83D', n: '徒弟', as: '师徒', t: 9, g: 1, p: .8, w: 0,
 const PUPIL_MAX = 3, isPupil = id => !!PUPIL[id], pupilsOf = c => Object.keys(c.st?.rel || {}).filter(id => isPupil(id) && c.st.rel[id].k === 'pupil'), pupNames = c => listOf(pupilsOf(c).map(id => WHO[id].n));
 const pupilLv = (c, id) => Math.max(1, Math.min(c.power - .4, 3.6 + (c.st.pup?.[id]?.g || 0)));
 const pupilPool = c => Object.keys(PUPIL).filter(id => (PUPIL[id].era ? PUPIL[id].era === dynasty(c) : !!PUPIL[id].old === !!here(c).old) && !c.st.pup?.[id]);
-const canTake = c => c.kind.id !== 'curse' && c.power >= 6 && pupilsOf(c).length < PUPIL_MAX && pupilPool(c).length > 0;
+// 自己还没长大，或者刚做出来的咒骸，没有人会来拜师
+const canTake = c => c.kind.id !== 'curse' && !(c.kind.id === 'corpse' ? c.st.i < 1 : flesh(c) && ageNow(c) < 16) && c.power >= 6 && pupilsOf(c).length < PUPIL_MAX && pupilPool(c).length > 0;
 function gainPupil(c, id, g = 0) { const st = c.st; (st.pup ||= {})[id] = { g, y: whenOf(c) }; st.rel[id] = { k: 'pupil', lv: 1 }; st.taught = (st.taught || 0) + 1; note(c, WHO[id].m); note(c, `你收下了${WHO[id].n}，往后就是师徒了。`, 'rel'); }
 // 收徒弟：来了几个人，挑一个
 function takePupil(c) {

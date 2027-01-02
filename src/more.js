@@ -129,7 +129,7 @@ const MORE = {
   ],
   yuta: [
     { id: 'yx1', n: '来收咒灵的人', go: '赶走来收咒灵的人', s: 'B', tag: ['curse'], if: leftG, w: 11, t: 7, d: '夏油杰要在年底以前攒够两千只咒灵，这一带的同类一只接一只地不见了。你不想变成他手里的一颗黑球，就守在巢穴门口，等着来收你的人。', foe: ['curserS', 'larue', 'curser1'], kill: 2, win: '来的人丢下帐跑了，这座山再也没有人来收过。夏油杰手里的咒灵已经攒到了一千九百多只，里面没有你这一只。' },
-    { id: 'yx2', n: '教主的名片', go: '跟同事去一趟盘星教', s: 'C', if: leftG, w: 10, t: 7, d: '同事拉你去盘星教看肩膀疼，教主收走了他肩上的咒灵，也收走了他半年的工资。你跟着教主走到后门，听见他管满屋子的信徒叫猴子。他回头看见你，知道你也看得见，递给你一张名片，说今年的圣诞节别待在新宿。', up: { ctl: 1 }, rel: { geto: 1 } },
+    { id: 'yx2', n: '教主的名片', go: '跟同事去一趟盘星教', s: 'C', no: ['cult'], if: c => leftG(c) && !c.st.rel.geto, w: 10, t: 7, d: '同事拉你去盘星教看肩膀疼，教主收走了他肩上的咒灵，也收走了他半年的工资。你跟着教主走到后门，听见他管满屋子的信徒叫猴子。他回头看见你，知道你也看得见，递给你一张名片，说今年的圣诞节别待在新宿。', up: { ctl: 1 }, rel: { geto: 1 } },
     { id: 'yx3', n: '羂索看好的结局', go: '去听羂索说今年的圣诞节', s: 'B', if: c => leftG(c) && !noBrain(c), w: 9, t: 8, d: '羂索听说夏油杰要在圣诞节去抢里香，高兴得多喝了两杯茶。他说夏油杰一定会输，也一定会死在五条悟手里，五条悟又一定舍不得把他的遗体处理干净。他要的就是那具身体，所以这一年他哪里都不去，就在高专附近等着。', up: { ctl: 1 }, rel: { kenjaku: 1 } },
     { id: 'yx4', n: '落了空的打算', go: '去看羂索怎么找下一具身体', s: 'B', if: c => stayG(c) && !noBrain(c), w: 9, t: 8, d: '夏油杰没有叛逃，羂索等了十年也没有等到他要的那具身体。他不想再等了，打算自己动手，这一年都在高专附近看夏油杰几点出门、身边跟着谁。他让你帮他记时间，顺便教了你怎么不被六眼发现。', up: { ctl: 1 }, rel: { kenjaku: 1 } },
   ],
@@ -258,12 +258,14 @@ const NOT_MAN = new Set(['kenjaku', 'uraume', 'sukuna', 'choso', 'eso', 'kechizu
 function bondFit(c, id, k, cross) {
   if (c.kind.id === 'curse' && !KIN.has(id) && !NOT_MAN.has(id) && !['use', 'respect', 'rival', 'dislike', 'nemesis', 'hunt'].includes(k)) return false;
   if ((NO_BOND[id] || '').split(' ').includes(k) || k === 'client' && !TRADE.has(id)) return false;
+  // 特级咒灵和宿傩那边的人，跟人处不成挚友，也搭不成伙
+  if (cross && c.st.side !== 'B' && ['friend', 'partner', 'mentor'].includes(k) && (KIN.has(id) || ['sukuna', 'kenjaku', 'uraume'].includes(id))) return false;
   if (!cross && c.st.side !== 'B' && (k === 'nemesis' || k === 'hunt' && !PLOT.has(id))) return false;
   // 本事差得太远，做不成对手，也搭不成伙
   const far = WHO[id].p * 4 + 3.4 - c.power; if (['rival', 'respect'].includes(k) && far > 3 || k === 'partner' && far > 4.5) return false;
   return !(c.kind.id === 'curse' && cross && ['friend', 'partner', 'mentor', 'pal', 'meal', 'client', 'fan'].includes(k));
 }
-const bondTell = (c, id, k, cross) => { const B = BOND[k], K = c.kind.id === 'curse'; return k === 'nemesis' ? cross ? DARK.has(id) ? B.d : K ? B.heroK : B.hero : B.own : k === 'debt' && WHO[id].p >= 1.2 ? B.big : k === 'pal' && KIN.has(id) ? B.kin : B.d; };
+const bondTell = (c, id, k, cross) => { const B = BOND[k], K = c.kind.id === 'curse'; return k === 'nemesis' ? cross ? DARK.has(id) ? B.d : K ? B.heroK : B.hero : WHO[id].p * 4 + 3.4 > c.power + 1 ? B.ownBig : B.own : k === 'debt' && WHO[id].p >= 1.2 ? B.big : k === 'pal' && KIN.has(id) ? B.kin : B.d; };
 // 毫不知情的人看不见咒灵。头一回被它逼到跟前才看得见，往后就一直看得见了
 // 那几年还是小孩子的人，不会来跟你切磋，也托不了他们去救人
 const isKid = (c, id) => (KID_AT[c.st.path[c.st.i]] || '').split(' ').includes(id), canFight = (c, id) => !CIVIL.has(id) || id === 'junpei' && lifeOk(c, 'junpei');
@@ -299,6 +301,7 @@ const WHO_THEN = {
   birth: { toji: '禅院家的后门口蹲着一个没有咒力的少年，他说他叫甚尔，家里今天又没有给他留饭。你把手里的饭团分了一半给他。', gakuganji: '乐岩寺嘉伸请你喝茶，说五条家出了六眼，往后总监部说的话就没有那么管用了。' },
   y90: { toji: '禅院甚尔坐在后门口磨一把没有人要的刀，嘴角有一道新长好的疤。他问你，没有咒力的人在外面能不能活得下去。', gakuganji: SIX_EYES_SAY },
   y00: { toji: '禅院甚尔刚在赛马上输光了钱，开口就向你借五千。', yaga: '夜蛾正道刚当上高专的老师，口袋里装着一只缝到一半的咒骸，问你觉得它应该长几只眼睛。', gakuganji: SIX_EYES_SAY },
+  meiji1: { kenjaku: '加茂宪伦请你喝酒，喝到后半夜，他摸着额头上的缝合线告诉你，他的真名叫羂索，这已经不是他的头一具身体了。' }, meiji2: { kenjaku: '一个没有见过的人坐到了你对面，额头上也有一道缝合线。他说自己叫羂索，上一具身体姓加茂。' },
   edo3: { tenkai: '天海和尚站在上野的山坡上看人盖寺院。他年轻的时候在比叡山念过经，那座山后来烧光了，他想照着原来的样子再盖一座。' },
 };
 const metLine = (c, id) => WHO_THEN[c.st.path[c.st.i]]?.[id] || WHO[id].m;

@@ -125,10 +125,12 @@ function masterGift(c, id) {
   return null;
 }
 function masterStep(c, id) {
-  const st = c.st, w = WHO[id], L = [{ id: 'follow', n: '让他跟着你', t: 9, w: 1, go: '请' + w.n + '跟着你', h: '往后走到哪都能叫上，打起来优先上场，最多两个人' }, { id: 'learn', n: '请他传授本事', t: 9, w: 1, go: '请' + w.n + '传授', h: MASTER[id] && !owns(c, MASTER[id]) ? '学一样他的看家本事' : '把他会的再往深里教你一遍' }];
+  // 本事比你大的不会跟在你后面，只说随叫随到。有自己一摊子事要办的那几个连这个都不答应
+  const st = c.st, w = WHO[id], big = w.p * 4 + 3.4 > c.power + .5, own = ['kenjaku', 'sukuna', 'tengen'].includes(id) || id === 'geto' && !flagged(c, 'geto') && whenOf(c) > WHEN.geto;
+  const L = [!own && { id: 'follow', n: big ? '有事叫上他' : '让他跟着你', t: 9, w: 1, go: big ? '请' + w.n + '随叫随到' : '请' + w.n + '跟着你', h: '往后走到哪都能叫上，打起来优先上场，最多两个人' }, { id: 'learn', n: '请他传授本事', t: 9, w: 1, go: '请' + w.n + '传授', h: MASTER[id] && !owns(c, MASTER[id]) ? '学一样他的看家本事' : '把他会的再往深里教你一遍' }].filter(Boolean);
   return { key: 'bond', head: '交情满了', title: `和${w.n}的交情满了`, btn: '怎么选', ms: .6, ask: '', askPick: `你和${w.n}已经没什么可生分的了。`, list: L, pick: L, put: o => {
     st.seen['max_' + id] = 1;
-    if (o.id === 'follow') { const F = st.follow ||= {}, old = Object.keys(F); if (old.length > 1) { delete F[old[0]]; note(c, `${WHO[old[0]].n}回去忙自己的事了。`); } F[id] = !!NODES[st.path[st.i]].old; note(c, `${w.n}决定往后跟着你。`, 'rel'); return parted(c); }
+    if (o.id === 'follow') { const F = st.follow ||= {}, old = Object.keys(F); if (old.length > 1) { delete F[old[0]]; note(c, `${WHO[old[0]].n}回去忙自己的事了。`); } F[id] = !!NODES[st.path[st.i]].old; note(c, big ? `${w.n}说，往后你只要开口，随叫随到。` : `${w.n}决定往后跟着你。`, 'rel'); return parted(c); }
     const got = masterGift(c, id);
     if (got) { if (got.x === 'golem') { const cap = YAGA_CAP[3]; if (sewXp(c) < cap) sewUp(c, Math.min(3, cap - sewXp(c))); } note(c, `${w.n}把看家的本事传给了你，你学会了${got.n}。`, 'up'); }
     else { note(c, `${w.n}把自己的心得从头到尾讲给了你。`); apply(c, HEART[id]?.[1].up || { ctl: 1, out: 1 }); apply(c, { fight: 1 }); }
