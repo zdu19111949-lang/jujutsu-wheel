@@ -651,14 +651,6 @@ const ArtFx = (() => {
         }
       });
     });
-    move('他化自在','azuchiDrain',1190,.28,(a,b,p,s)=>{
-      for(let i=0;i<9;i++){
-        const t=phase(p,i*.037,.65),v=sin(PI*t);
-        const x=lerp(b[0],a[0],t)+s*cos(i*2.4+p*6)*(55+55*v),y=lerp(b[1],a[1],t)+s*sin(i*2.4+p*6)*(55+55*v);
-        dot(x,y,s*(7+6*v),ink);dot(x,y,s*(4+5*v),i%2?red:gold);
-      }
-      local(a[0],a[1],0,a[2],()=>sparks(phase(p,.59,.41),23));
-    });
     move('压切长谷部','azuchiEdge',940,.55,(a,b,p,s)=>{
       local(b[0],b[1],-.32,s,()=>{
         const y=-88+172*phase(p,.47,.16);
