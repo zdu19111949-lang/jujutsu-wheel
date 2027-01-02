@@ -40,17 +40,22 @@ const GROUND = (() => {
   const pic = d => `<svg viewBox="0 0 60 60" aria-hidden="true">${d}</svg>`, at = c => `grid-area:${Math.floor(c / 6) + 1}/${c % 6 + 1}`;
   let sheet;
   // v 是那一刻的样子。没有变就不重画
+  function tenkaIcon(w){
+    const k=w.lord?'buke_ghost':'ashigaru_ghost',src=window.NPC_FACES?.[k]||Parts.pics()[k];
+    const color=w.lord?'#ffc666':'#ff5835';
+    return pic('<circle cx="30" cy="30" r="26" fill="#290917" stroke="'+color+'" stroke-width="3"/><text x="30" y="38" font-size="22" text-anchor="middle" fill="'+color+'">'+(w.lord?'武':'足')+'</text>'+(src?'<image x="6" y="6" width="48" height="48" href="'+src+'"/>':''));
+  }
   function paint(stage, v) {
-    let e = stage.querySelector('.ground-layer'); const T = v.turf || [], M = v.mines || [], W = v.walls || [], Q = v.things || []; if (!e && !T.length && !M.length && !W.length && !Q.length) return;
+    let e = stage.querySelector('.ground-layer'); const T = v.turf || [], M = v.mines || [], W = [...(v.walls||[]),...(v.tenkaUnits||v.tenka?.units||[])], Q = v.things || []; if (!e && !T.length && !M.length && !W.length && !Q.length) return;
     if (!e) { e = document.createElement('div'); e.className = 'ground-layer'; e.setAttribute('aria-hidden', 'true'); const s = document.createElement('style'); s.textContent = css + tiles(); stage.append(s); const ink = stage.querySelector('.board-ink'); ink ? ink.after(e) : stage.prepend(e); }
     const key = v.r + JSON.stringify([T.map(t => [t.cell, t.k, t.by, t.due]), M.map(m => [m.cell, m.n]), W.map(w => [w.cell, w.n]), Q.map(t => [t.k, t.c, t.n, t.due])]); if (e.dataset.key === key) return; e.dataset.key = key;
-    e.innerHTML = T.map(t => `<i class="${t.k} ${t.by} v${(t.cell * 7 + Math.floor(t.cell / 6) * 3) % 4}" style="${at(t.cell)}">${BARE.has(t.k) && MapArt.has(`t_${TILE[t.k]}_0`) ? '' : pic(ART[t.k] || '')}<b>${TURF[t.k].s}${Math.max(1, t.due - v.r + 1)}</b></i>`).join('') + Q.map(t => `<i class="thing t-${t.k}" style="${at(t.k === 'rika' ? v.cells?.me ?? v.cell ?? t.c : t.c)}">${pic(THINGS[t.k]?.(t) || '')}${THING[t.k]?.show ? `<b>${THING[t.k].show(t, v)}</b>` : ''}</i>`).join('') + M.map(m => `<i class="mine" style="${at(m.cell)}">${pic(MINE[m.n] || MINE.咒具)}</i>`).join('') + W.map(w => `<i class="wall" style="${at(w.cell)}">${pic(WALL[w.n] || WALL.石手)}</i>`).join('');
+    e.innerHTML = T.map(t => `<i class="${t.k} ${t.by} v${(t.cell * 7 + Math.floor(t.cell / 6) * 3) % 4}" style="${at(t.cell)}">${BARE.has(t.k) && MapArt.has(`t_${TILE[t.k]}_0`) ? '' : pic(ART[t.k] || '')}<b>${TURF[t.k].s}${Math.max(1, t.due - v.r + 1)}</b></i>`).join('') + Q.map(t => `<i class="thing t-${t.k}" style="${at(t.k === 'rika' ? v.cells?.me ?? v.cell ?? t.c : t.c)}">${pic(THINGS[t.k]?.(t) || '')}${THING[t.k]?.show ? `<b>${THING[t.k].show(t, v)}</b>` : ''}</i>`).join('') + M.map(m => `<i class="mine" style="${at(m.cell)}">${pic(MINE[m.n] || MINE.咒具)}</i>`).join('') + W.map(w => `<i class="wall" style="${at(w.cell)}">${w.lord!=null||w.n==='足轻怨灵'?tenkaIcon(w):pic(WALL[w.n] || WALL.石手)}</i>`).join('');
     e.hidden = !e.innerHTML;
   }
   // 棋盘底下的一行说明：地上现在有什么，踩上去会怎么样
   function note(f) {
     const L = []; for (const by of ['foe', 'me']) for (const k of new Set((f.turf || []).filter(t => t.by === by).map(t => t.k))) L.push(`<span style="color:${by === 'me' ? '#8ff0d8' : '#ff9c8c'}">${by === 'me' ? '你的' : '他的'}${TURF[k].n}</span> ${TURF[k].d}`);
-    for (const k of new Set((f.things || []).map(t => t.k))) if (THING[k]?.say) L.push(`<span style="color:${THING[k].c}">${THING[k].n}</span> ${THING[k].say}`); if (f.walls?.length) L.push(`<span style="color:#8ff0d8">${f.walls[0].n}</span> 谁都走不过去，躲在后面挨远处的打只有一半`); if (f.mines?.length) L.push(`<span style="color:#8ff0d8">埋着的${f.mines[0].n}</span> 他踩上去就炸`); return L.join('<br>');
+    for (const k of new Set((f.things || []).map(t => t.k))) if (THING[k]?.say) L.push(`<span style="color:${THING[k].c}">${THING[k].n}</span> ${THING[k].say}`); if (f.tenka?.units?.length) L.push('天下布武 · 两名足轻贴身触发追斩，攻击可击散身边一名怨灵'); if (f.walls?.length) L.push(`<span style="color:#8ff0d8">${f.walls[0].n}</span> 谁都走不过去，躲在后面挨远处的打只有一半`); if (f.mines?.length) L.push(`<span style="color:#8ff0d8">埋着的${f.mines[0].n}</span> 他踩上去就炸`); return L.join('<br>');
   }
   // 一招打了哪几格：地从近到远亮一下，头像盖在上面。c 是格子，o 是从哪一格亮起
   function lit(stage, { c, o }, tone, ms) {

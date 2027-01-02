@@ -1318,7 +1318,7 @@ function artShown(f, e, src, dst) {
   if (e.k === 'dark' || e.k === 'dom' || e.vow || e.fx) return null; const n = e.n0 || e.n, me = e.by === 'me', g = me && /^[tug]\d/.test(e.id || '') && now.c.gear?.[+e.id.slice(1)], own = me && !e.hits?.length && (ArtFx.SELF[e.id] || g && ArtFx.HELD[typeOf(g).id]);
   if (!me && n === '贴身' && /^gojo/.test(actorOf(f, e).id || '')) return null;
   const v = own || (e.ar === 'hair' && n === '俯冲' ? 'hairdive' : e.ar === 'mass' && e.id === 'max' ? 'hole' : ArtFx.NAME[n] || g && ArtFx[e.id[0] === 'u' ? 'CRY' : 'GEAR'][typeOf(g).id] || me && !BYNAME[e.n] && OWN[e.id]), [k, o] = Array.isArray(v) ? v : [v];
-  return k ? [k, typeof o === 'string' ? o : { a: whoseEye(f, src), b: whoseEye(f, dst), m: e.ar || now.c.art?.id, o, n: e.ate }] : null;
+  return k ? [k, typeof o === 'string' ? o : { a: whoseEye(f, src), b: whoseEye(f, dst), m: e.ar || now.c.art?.id, o, steps:e.steps, n: e.ate }] : null;
 }
 function kinShown(f, e, H) {
   const k = BYNAME[e.n], me = e.by === 'me', who = me ? 'me' : actorOf(f, e).id || '', to = H[0]?.i !== undefined ? f.foes[H[0].i]?.id : H[0]?.p !== undefined ? f.pals[H[0].p]?.id : 'me';
@@ -1387,7 +1387,8 @@ function scene(e) {
   if (e.clash) { show(); blow({ win: '你赢了', tie: '平手', lose: shortOf(f.foes[e.vs].nm) + '赢了' }[e.clash], e.clash === 'win' ? 8 : 10, ''); quake(); if (v) { hurt(); fx('tick', '#fff', z, 620); } (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 300)); return 1250 * k; }
   if (e.k === 'dom' && (e.pend || e.s.dom || e.s.foes.some(u => u.dom))) {
     // 开领域。对方的领域也开着的话，舞台劈成两半，等着转盘分高下
-    view = e.pend ? e.s : oldHp(e.s, view); gauge(1); realm(); unfold(me ? '' : nm, me ? artById(e.den)?.dom || domName(c) : e.n); quake(); on(src, 'cast'); if (e.pend) return 1700 * k;
+    view = e.pend ? e.s : oldHp(e.s, view); gauge(1); realm(); unfold(me ? '' : nm, me ? e.den==='maou'?'天下布武':artById(e.den)?.dom || domName(c) : e.n); quake(); on(src, 'cast'); if (e.pend) return 1700 * k;
+    if(e.den==='maou'||e.n.includes('天下布武'))Fx.play('tenkaSeal',src,dst,'',1,1550*k);
     if(e.n.includes('盖棺铁围山')||e.den==='volcano')later(()=>volcanoFX('盖棺铁围山',src,ids,k),1050);
     later(() => { show(); if (v) { hurt(); fx('tick', '#fff', z, 620); } (e.pop || []).forEach(([id, t]) => pop(id, t, ' trait')); }, 1500); return 2400 * k;
   }
@@ -1437,7 +1438,7 @@ function scene(e) {
   Fx.lit = !!e.swath; if (e.swath && k) GROUND.lit($('stage'), e.swath, ours ? low || '#63f7db' : '#FF4A3D', Math.max(620, Math.min(run, 1100)) * k);
   blow(e.n, e.t, (ours ? 'me' : 'foe') + (PLAIN_LOOK.has(kind) ? '' : ' up')); on(src, 'cast'); (e.pop || []).forEach(([id, t]) => later(() => pop(id, t, ' trait'), 430));
   // 第六天魔王把你的好状态吃掉的那一下，冒出一个紫色的欲字
-  if ((e.pop || []).some(q => q[1] === '他化自在')) later(() => Fx.play('script', src, ids[aim] || dst, '', z, 1100 * k, { o: ArtFx.NAME['他化自在'][1] }), (run * land + 160) * k);
+  if ((e.pop || []).some(q => q[1] === '他化自在')) later(() => Fx.play('azuchiDesire', src, ids[aim] || dst, '', z, 2200 * k, {}), (run * land + 160) * k);
   // 停在无下限前面的那些招：打不进去，只亮一圈
   const shut = H.filter(h => h.stop && h.cell === undefined).map(hitEye); if (shut.length) later(() => shut.forEach(id => { const m = H.find(h => hitEye(h) === id); Fx.play(m?.miss || m?.me && !e.s.hold ? 'ward' : 'halt', src, id, '', 1, 720 * k); pop(id, m?.miss || '碰不到', ' shut'); }), 260);
   if (shut.length && shut.length === H.length) { if (e.k !== 'tick') Fx.play('hit', src, dst, '#8FB0FF', .45, 420 * k); later(show, 380); return 860 * k; }
@@ -1684,8 +1685,8 @@ const CAST = {
   edo: { s1: 'pu_old_f_07 pu_edo_m_04', s2: 'pu_edo_m_04 pu_edo_f_07', s3: 'pu_edo_f_05 pu_edo_f_10', thug: 'pu_edo_m_06', curser1: 'pu_edo_f_06', curserS: 'pu_old_f_06 pu_edo_f_04', guard: 'pu_edo_m_04' },
   meiji: { s1: 'pu_meiji_m_03 pu_old_f_10', s2: 'pu_meiji_m_07 pu_meiji_f_05', s3: 'pu_meiji_m_04 pu_meiji_f_03', thug: 'pu_meiji_m_05', curser1: 'pu_meiji_f_04 pu_old_m_10', curserS: 'pu_old_f_09 pu_meiji_f_10' },
   modern: { s1: 'pu_modern_m_01 pu_modern_f_07', s2: 'pu_modern_m_05 pu_modern_f_01', s3: 'np_bow pu_modern_m_04', thug: 'pu_modern_m_06 pu_modern_f_05', curser1: 'np_fur pu_modern_m_08', curserS: 'np_red pu_modern_f_10' },
-}, foeFace = (u, i, w) => u.id === 'maou' ? w?.fu === 0 ? 'maou' : 'maou_f' : CAST[u.id] || TROUPE.modern[FOE[u.id]?.like || u.id] ? u.id + '#' + i : u.id, castOf = id => { const [k, i = 0] = id.split('#'), L = ((now?.c ? TROUPE[dynasty(now.c)] : TROUPE.modern)?.[FOE[k]?.like || k] || CAST[k])?.split(' '); return L && FACE0[L[i % L.length]] || ''; };
-const faceId = i => { i = i.replace(/^j_|#\d+$/g, ''); const id = FOE[i]?.who || i; return SAME[WHO[id]?.n || FOE[id]?.nm || FOE[id]?.n] || id; }, faceOf = id => { const k = faceId(id), late = k === SAME['禅院真希'] && now?.c?.st && whenOf(now.c) >= WHEN.shibuya; return FACE[k] || useArt && (late && FACE0.maki_late || id === 'sukunaT' && FACE0.sukuna_ten || k === 'gojo' && FACE0[gojoLook(id)] || (id === 'geto06' || id === 'geto07' || id === 'geto' && now?.c?.st && whenOf(now.c) < WHEN.geto) && FACE0.geto_young || k === SAME['羂索'] && now?.c?.st && Math.floor(whenOf(now.c) / 100) === 18 && FACE0.kamo_meiji || k === SAME['羂索'] && now?.c?.st?.path && !now.c.st.sim && !inGeto(now.c) && FACE0.kenjaku_old || id === 'sg' && now?.c?.st?.ev?.id === 'f2' && FACE0.sg_juvenile || FACE0[k] || impOf(k) || castOf(id)) || stitchFace(k); }, thumb = id => { const s = faceOf(id); return s ? `<img class="fc" src="${s}" alt="" loading="lazy" onerror="this.remove()">` : ''; };
+}, foeFace = (u, i, w) => u.id === 'maou' ? (w?.fu ?? u.qd) ? 'maou_f' : 'maou' : CAST[u.id] || TROUPE.modern[FOE[u.id]?.like || u.id] ? u.id + '#' + i : u.id, castOf = id => { const [k, i = 0] = id.split('#'), L = ((now?.c ? TROUPE[dynasty(now.c)] : TROUPE.modern)?.[FOE[k]?.like || k] || CAST[k])?.split(' '); return L && FACE0[L[i % L.length]] || ''; };
+const faceId = i => { if(i==='me'&&now?.c?.branch?.id==='maou')return 'maou'; i = i.replace(/^j_|#\d+$/g, ''); const id = FOE[i]?.who || i; return SAME[WHO[id]?.n || FOE[id]?.nm || FOE[id]?.n] || id; }, faceOf = id => { const k = faceId(id), late = k === SAME['禅院真希'] && now?.c?.st && whenOf(now.c) >= WHEN.shibuya; return FACE[k] || useArt && (late && FACE0.maki_late || id === 'sukunaT' && FACE0.sukuna_ten || k === 'gojo' && FACE0[gojoLook(id)] || (id === 'geto06' || id === 'geto07' || id === 'geto' && now?.c?.st && whenOf(now.c) < WHEN.geto) && FACE0.geto_young || k === SAME['羂索'] && now?.c?.st && Math.floor(whenOf(now.c) / 100) === 18 && FACE0.kamo_meiji || k === SAME['羂索'] && now?.c?.st?.path && !now.c.st.sim && !inGeto(now.c) && FACE0.kenjaku_old || id === 'sg' && now?.c?.st?.ev?.id === 'f2' && FACE0.sg_juvenile || FACE0[k] || impOf(k) || castOf(id)) || stitchFace(k); }, thumb = id => { const s = faceOf(id); return s ? `<img class="fc" src="${s}" alt="" loading="lazy" onerror="this.remove()">` : ''; };
 // 图到了没有。没到就去下，先留着眼珠子，下完再把等着它的那几只换上
 const DREW = new Set(), coming = {}, drew = s => { if (s.startsWith('data:') || DREW.has(s)) return true; coming[s] ||= Object.assign(new Image(), { onload() { DREW.add(s); document.querySelectorAll('.eye[data-due]').forEach(e => { if (faceOf(e.dataset.due) === s) dress(e, e.dataset.due); }); }, onerror() { setTimeout(() => { delete coming[s]; }, 5000); }, src: s }); return false; };
 // 自带头像原本朝哪边：打起来我方要朝右看、对面朝左看，反了的就翻过来。正脸的不动
@@ -2093,8 +2094,8 @@ function mood(c, f, v) {
 /* ---------- 领域 ---------- */
 // 眼下谁的领域还开着，舞台就换成谁的景
 function realm(quiet) {
-  const c = now.c, f = arena && phase !== 'end' ? c.st?.fight : null, v = f && (view || f), d = v ? v.foes.findIndex(u => u.dom > 0 && u.hp > 0) : -1, his = d < 0 ? '' : (FMOVE[moveKey(c, f.foes[d].id)].find(x => x[0] === 'D') || '').slice(1).split('|')[0];
-  const den = v?.dom && artById(v.den) || c.art; Realm.set(v?.dom ? { name: den?.dom || '', art: den?.n || '', id: den?.id, tone: FILL[den?.t ?? 8] } : null, d >= 0 ? { name: his, art: '', tone: FILL[10] } : null, quiet || !SPEED[S.spd].ms);
+  const c = now.c, f = arena && phase !== 'end' ? c.st?.fight : null, v = f && (view || f), d = v ? v.foes.findIndex(u => u.dom > 0 && u.hp > 0) : -1, his = d < 0 ? '' : v.tenkaEnemy || v.tenka && !v.tenka.mine ? '天下布武' : (FMOVE[moveKey(c, f.foes[d].id)].find(x => x[0] === 'D') || '').slice(1).split('|')[0];
+  const den = v?.dom && v.den==='maou'?{dom:'天下布武',id:'maou',n:'第六天魔王',t:10}:v?.dom && artById(v.den) || c.art; Realm.set(v?.dom ? { name: den?.dom || '', art: den?.n || '', id: den?.id, tone: FILL[den?.t ?? 8] } : null, d >= 0 ? { name: his, art: '', tone: FILL[10] } : null, quiet || !SPEED[S.spd].ms);
   deep = !!v?.dom || d >= 0; $('stage').classList.toggle('inside', deep);
 }
 // 展开的那一下，领域的名字砸满整个舞台
