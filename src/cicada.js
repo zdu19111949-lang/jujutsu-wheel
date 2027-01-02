@@ -17,8 +17,8 @@ function gradeThen(c, k) {
 }
 
 /* ---------- 开局以前的那些年 ---------- */
-const OLDEN = ['nara1', 'nara2', 'heian1', 'heian2', 'heian3', 'sengoku1', 'sengoku2', 'edo1', 'edo2', 'edo3', 'meiji1', 'meiji2'], AGE_KEY = id => id.replace(/\d/, '');
-const ERA_AT = { nara: 'nara', heian: 'heian', sengoku: 'sengoku', edo1: 'keicho', edo2: 'kashimo', edo3: 'kashimo', meiji: 'meiji', mahito: 'finger', bridge: 'event', train: 'culling' };
+const OLDEN = ['nara1', 'nara2', 'heian1', 'heian2', 'heian3', 'edo1', 'edo2', 'edo3', 'meiji1', 'meiji2'], AGE_KEY = id => id.replace(/\d/, '');
+const ERA_AT = { nara: 'nara', heian: 'heian', edo1: 'keicho', edo2: 'kashimo', edo3: 'kashimo', meiji: 'meiji', mahito: 'finger', bridge: 'event', train: 'culling' };
 // 多大年纪大概有几成本事。小时候样样都嫩，身子骨二十来岁最好，咒操和咒效越老越细
 const RAMP = {
   body: [[0, .04], [6, .28], [12, .6], [15, .78], [18, .95], [22, 1.05], [35, 1.05], [50, .96], [62, .86], [76, .72], [90, .58]], fight: [[0, .03], [6, .24], [12, .55], [15, .72], [20, .92], [28, 1.02], [45, 1.02], [60, .92], [90, .7]],

@@ -247,7 +247,7 @@ CLASS.eve17 = CLASS.parade;
 // 传家宝：一开局手里就有一件一级咒具
 const gotHeir = c => { if (blessed(c, 'heir') && !c.gear?.length) rollGear(c, 4); if (blessed(c, 'b_blade')) c.gear = [...(c.gear || []), { n: '释魂刀', g: 5, k: 'blade', m: 1, b: 1, s: 0, q: ['soul'] }]; };
 function firstLine(c, id, n) {
-  const st = c.st, r = n.old && ROLE[c.branch.id], key = c.era?.id === 'sengoku' ? 'sengoku' : id.replace(/\d/, ''), role = r ? c.sex === 'f' && r.f?.[key] || r.any || r[key] || '四处云游的术师' : '', a = Math.floor(c.age); st.aged = a;
+  const st = c.st, r = n.old && ROLE[c.branch.id], key = id.replace(/\d/, ''), role = r ? c.sex === 'f' && r.f?.[key] || r.any || r[key] || '四处云游的术师' : '', a = Math.floor(c.age); st.aged = a;
   if (c.age === undefined) { st.aged = undefined; return role && note(c, `你是${role}。`); }
   if (c.kind.id === 'curse') return note(c, a < 1 && c.age < .3 ? '你刚刚诞生，连自己叫什么都不知道。' : `你已经在这世上待了${ageText(c)}。`);
   if (c.kind.id === 'corpse') return note(c, c.age < .3 ? '你刚刚被做出来，身上的棉花还是新的。' : `你被做出来已经${ageText(c)}了。`);
@@ -725,12 +725,12 @@ const SEAL = {
   flesh: { h: '在死灭回游里受肉醒来，接着往下走', d: '你点了头。他把手按在你的额头上，你最后听见的是檐角的雨声。', no: '在这个年代过完一生', nd: '你说活一辈子就够了。他也不勉强，撑开伞走进雨里，说你要是改了主意，他还会再来一次。' },
 };
 const sealOf = c => ({ ...SEAL.flesh, ...SEAL[c.kind.id] });
-// 不会老死的那几种，可以一直活着，自己走到后面的年代：咒灵、咒骸，还有天元那样的不死和羂索那样的换脑
+// 不会老死的那几种，不用签约，自己走到后面的年代：咒灵、咒骸，还有天元那样的不死和羂索那样的换脑
 const foreverOf = c => c.kind.id === 'curse' || c.kind.id === 'corpse' ? c.kind.id : ['undying', 'brain'].includes(c.art?.id) ? c.art.id : labLv(c, 'life') > 2 ? 'lab' : '';
 // 寿数：一出生就定下来的，体质好、会反转术式的人活得久一些，延寿能把它拉长几倍。身体里住着别人的不算
 const lifeSpan = c => {
   if (foreverOf(c)) return Infinity; if (!flesh(c) || c.age === undefined || c.branch?.id === 'vessel') return 0;
-  const h = hash('寿' + c.log.slice(0, 9).map(l => l.o.id).join()), l = labLv(c, 'life'); x = c.st?.lived || 0; if (l) return x + (l > 1 ? 900 + h % 26 * 10 : 300 + h % 8 * 10);
+  const h = hash('寿' + c.log.slice(0, 9).map(l => l.o.id).join()), l = labLv(c, 'life'), x = c.st?.lived || 0; if (l) return x + (l > 1 ? 900 + h % 26 * 10 : 300 + h % 8 * 10);
   const n = (oldAge(c) ? 56 : 74) + h % 20 + Math.round(Math.max(0, (c.stats.body || 0) - 5) * 1.5) + (owns(c, 'rct') ? 12 : 0); return x + Math.max(n, Math.floor(c.age) + 4 + h % 9);
 };
 // 真正活过的年头，封在咒物里睡过去的那些年不算
@@ -738,35 +738,11 @@ const trueAge = (c, y) => { if (c.st.rd) { const R = c.st.rd; return c.st.i < 0 
 // 靠自己能活到后面的哪些年代
 const reachEras = c => { const L = laterEras(c), s = lifeSpan(c); return s === Infinity ? L : s ? L.filter(e => trueAge(c, e.y) <= s) : []; };
 const formOf = c => foreverOf(c) || (reachEras(c).length ? 'long' : ''), spanText = c => { const s = lifeSpan(c); return s === Infinity ? '不会老死' : s && c.st?.reborn ? s - trueAge(c) < 1 ? '到头了' : `还能活${Math.floor(s - trueAge(c))}年` : s ? `能活到${s > 129 ? '约' : ''}${Math.max(s, Math.ceil(c.st ? trueAge(c) : c.age))}岁` : ''; };
-const LIVE_SAY = {
-  curse: '你说你又不会老死，用不着他来封。他想了想，觉得也有道理，撑开伞走进雨里，说那就到时候见。',
-  corpse: '你说你又不会老死，放多久都一样。他拿指节敲了敲你的脑壳，觉得也有道理，撑开伞走进雨里，说那就到时候见。',
-  undying: '你说你想死都死不了，用不着他来安排。他听完笑了半天，撑开伞走进雨里，说那就到时候见。',
-  lab: '你说你自己就能活到那时候，用不着他来封。他翻了翻你的笔记，看到最后一页笑了起来，撑开伞走进雨里，说那就到时候见。',
-  long: '你说你的命还长，用不着他来封。他打量了你一会儿，撑开伞走进雨里，说那就到时候见。',
-  brain: '你说换身体这种事你自己就会。他摸了摸额头上的缝合线，笑出了声，撑开伞走进雨里，说那就到时候见。',
-};
+const LIVE_SAY = '你说你的命还长，用不着他来封。他打量了你一会儿，撑开伞走进雨里，说那就到时候见。';
 // 第二次、第三次碰见他
 const LIVE_AGAIN = ['你还是那句用不着。他也不意外，坐下来和你聊了一晚上这些年的新鲜事，天亮之前拍拍衣服走了。', '他话还没说完你就摇了头。他笑着撑开伞，说那你可得撑到那一天，别倒在半路上。'];
 // 这些年怎么过的。up 写涨在哪里：any 随便哪项，one 只涨一级
 const AGES = {
-  curse: [
-    { id: 'g1', n: '吃遍乱世', w: 38, t: 10, up: 'any', d: '打仗的年头你去战场，闹灾的年头你去荒村，哪里死人多你就去哪里，一路吃下来身体越长越大。' },
-    { id: 'g2', n: '被人供成神', w: 20, t: 8, up: 'cap', d: '山脚下的人给你盖了一座小庙，求雨求子都来找你。香火断过几回，你一直没有挪过窝。' },
-    { id: 'g3', n: '被追着祓除', w: 22, t: 7, up: 'war', d: '每隔几十年就有人找上门来祓除你，你打赢过也逃过，住过的巢穴多到自己都数不清。' },
-    { id: 'g4', n: '睡了过去', w: 20, t: 4, up: 'one', d: '你找了个没有人的山洞睡下，中间醒过几回，嫌外面太吵，翻个身又接着睡。' },
-  ],
-  corpse: [
-    { id: 'g5', n: '到处干重活', w: 30, t: 7, up: 'phys', d: '你在码头扛过货，在戏班里演过木偶，谁家有搬不动的东西都来找你，力气越干越大。' },
-    { id: 'g6', n: '守着旧屋子', w: 32, t: 10, up: 'any', d: '做出你的人早就不在了，你还守着那间屋子，半夜闯进来的东西全被你扔了出去。' },
-    { id: 'g7', n: '补了又补', w: 20, t: 8, up: 'body', d: '你身上的料子换过十几回，针脚一层压着一层，只有里面的核还是当年那一颗。' },
-    { id: 'g8', n: '坐在架子上', w: 18, t: 4, up: 'one', d: '你在一户人家的架子上坐了很多年，每一代小孩都抱过你，没有一个发现你会眨眼睛。' },
-  ],
-  undying: [
-    { id: 'g9', n: '徒弟的徒弟', w: 40, t: 10, up: 'any', d: '你收过的徒弟全老死了，徒弟的徒弟也老死了，他们琢磨出来的招式都留在了你手里。' },
-    { id: 'g10', n: '隐居深山', w: 34, t: 8, up: 'ce', d: '你在山里盖了间草屋住下来，每天打坐练功，屋子塌了就再盖一间，咒力一年比一年深厚。' },
-    { id: 'g11', n: '老得走不动', w: 26, t: 3, up: 'one', d: '你照样会老，老到后来连站起来都费劲，就是怎么也死不了。' },
-  ],
   lab: [
     { id: 'g15', n: '接着做研究', w: 38, t: 10, up: 'any', d: '你换了一间又一间屋子，笔记从纸写到了硬盘，每隔几十年就把从前的结论推翻一遍。' },
     { id: 'g16', n: '到处拜师', w: 32, t: 8, up: 'war', d: '你把各地有名的武师和术师挨个拜访了一遍，他们老了，你又去拜访他们的徒弟。' },
@@ -777,20 +753,15 @@ const AGES = {
     { id: 'g19', n: '干到干不动为止', s: '干到老', w: 32, t: 7, up: 'any', d: '你一直干到七十多岁，后来膝盖不行了，才改成隔一天出一次门。' },
     { id: 'g20', n: '搬去海边', w: 30, t: 5, up: 'one', d: '你搬去了海边，早上钓鱼，下午睡觉，邻居家的孩子每天跑来听你讲从前的事。' },
   ],
-  brain: [
-    { id: 'g12', n: '换过几十具身体', s: '换了又换', w: 40, t: 10, up: 'any', d: '每过几十年你就换一具身体，用过的名字和脸都记不清了，只有额头上那道缝合线一直跟着你。' },
-    { id: 'g13', n: '挑中一具好身体', s: '好身体', w: 28, t: 8, up: 'phys', d: '你等了很久，终于等到一具像样的身体，换上去的第二天，你一只手就掀翻了一辆牛车。' },
-    { id: 'g14', n: '钻研结界', w: 32, t: 8, up: 'ctl', d: '你把这些年全花在了琢磨结界上，写满的纸堆满了三间屋子，后来再也没有哪个结界拦得住你。' },
-  ],
 };
 const GROW_AT = { any: () => STATS.map(x => x.id), one: () => STATS.map(x => x.id), phys: () => ['body', 'fight'], war: () => ['fight', 'eff', 'body'], ce: () => CE, cap: () => ['cap'], body: () => ['body'], ctl: () => ['ctl'] };
 // 每个年代最后一个节点大概是哪一年，用来算中间隔了多久
-const YEAR = { nara2: 752, heian3: 1000, sengoku2: 1582, edo2: 1612, edo3: 1625, meiji2: 1890, shinjuku: 2018.99 };
+const YEAR = { nara2: 752, heian3: 1000, edo2: 1612, edo3: 1625, meiji2: 1890, shinjuku: 2018.99 };
 // 结局以后又多活的那些年
 const restOf = c => c.st.rest && c.st.rest.at === c.st.i ? c.st.rest.y : 0;
 const yearOf = c => { for (let i = c.st.i; i >= 0; i--) if (YEAR[c.st.path[i]]) return YEAR[c.st.path[i]] + restOf(c); return 2086 + restOf(c); };
 // 每个节点具体是哪一年，用来算年纪。羂索的契约写的是许多年以后，算多过了十二年
-const WHEN = { nara1: 737, nara2: 752, heian1: 994, heian2: 997, heian3: 1000, sengoku1: 1571.7, sengoku2: 1582.5, edo1: 1605, edo2: 1612, edo3: 1625, meiji1: 1870, meiji2: 1890, birth: 1989.93, y90: 1991.3, y00: 2000.1, plasma: 2006.5, geto: 2007.7, y08: 2008.3, yuta: 2017.3, parade: 2017.98, eve17: 2017.98, finger: 2018.45, november: 2018.87, mahito: 2018.7, event: 2018.72, bridge: 2018.8, shibuya: 2018.83, culling: 2018.87, train: 2018.93, shinjuku: 2018.98, modulo1: 2086.3, modulo2: 2086.55, modulo3: 2086.8 };
+const WHEN = { nara1: 737, nara2: 752, heian1: 994, heian2: 997, heian3: 1000, edo1: 1605, edo2: 1612, edo3: 1625, meiji1: 1870, meiji2: 1890, birth: 1989.93, y90: 1991.3, y00: 2000.1, plasma: 2006.5, geto: 2007.7, y08: 2008.3, yuta: 2017.3, parade: 2017.98, eve17: 2017.98, finger: 2018.45, november: 2018.87, mahito: 2018.7, event: 2018.72, bridge: 2018.8, shibuya: 2018.83, culling: 2018.87, train: 2018.93, shinjuku: 2018.98, modulo1: 2086.3, modulo2: 2086.55, modulo3: 2086.8 };
 const whenOf = c => { if (c.st.rd?.day) return yearAt(c.st.rd.day); const p = c.st.path; for (let i = c.st.i, more = 0; i >= 0; i--) { if (WHEN[p[i]]) return WHEN[p[i]] + more + restOf(c); more = 12; } return WHEN[p[0]]; };
 const spanOf = c => { const p = c.st ? c.st.path : pathOf(c.era.id), L = p.filter(id => WHEN[id]); return Math.max(...L.map(id => WHEN[id])) - WHEN[L[0]] + (p.includes('pact') ? 12 : 0); };
 const laterEras = c => ERAS.filter(e => e.y > yearOf(c) + 1);
@@ -811,7 +782,7 @@ function pactList(c) {
   const seal = sealOf(c), self = !FORM_OF[c.kind.id] && (owns(c, 'object') || owns(c, 'science'));
   const live = formOf(c), cut = live ? .34 : 1;
   return [
-    live && { id: 'live', n: '一直活着', w: 56, t: 10, via: 'live', d: tongue(c) < 2 ? '你听不太懂他在说什么，冲他吼了一声。他等了一会儿，撑开伞走进雨里，说那就到时候见。' : LIVE_AGAIN[c.st.path.slice(0, c.st.i).filter(id => id === 'pact').length - 1] || (c.st.path.indexOf('pact') < c.st.i ? LIVE_AGAIN[1] : LIVE_SAY[live]) },
+    live && { id: 'live', n: '一直活着', w: 56, t: 10, via: 'live', d: LIVE_AGAIN[c.st.path.slice(0, c.st.i).filter(id => id === 'pact').length - 1] || (c.st.path.indexOf('pact') < c.st.i ? LIVE_AGAIN[1] : LIVE_SAY) },
     { id: 'sign', n: '签下契约', w: 62 * cut, t: 8, d: seal.d, ...(c.st.seen.ken_eye ? { up: { cap: 1 } } : {}) },
     tongue(c) > 1 && { id: 'deal', n: '讨价还价', w: 18, t: 10, d: '你提了三个条件，他笑着全答应了，还多送了你一样，说谈价钱的人往往活得比较久。', up: { cap: 1, ctl: 1 } },
     self && { id: 'self', n: '自己动手', w: 40, t: 12, d: '你没有让他碰你。你照着自己琢磨出来的法子，把自己一节一节封进了一块骨头里，他在旁边看完，难得鼓了掌。', up: { ctl: 1 } },
@@ -850,11 +821,12 @@ function storyNext(c) {
   // 身上每多一道刻印咒操加两级，还没给过的在这里补上
   const less = c.st.end ? 0 : (c.arts?.length || 0) - (c.arted || 0); if (less > 0) { c.arted = c.arts.length; if (!c.heaven && c.stats.ctl) { c.stats.ctl = Math.min(TIER.length - 1, c.stats.ctl + 2 * less); finish(c); } }
   const st = c.st;
-  // 咒灵用不着被做成咒物，碰不上羂索的契约；后面的年代只能一年一年活过去，不能自己挑
+  // 不会老死的（咒灵、咒骸、不死、换脑、延寿延到头的）用不着羂索来封，碰不上他的契约；后面的年代一年一年自己活过去，不能挑
   if (st.rd && !st.end && st.ph === 'road') return roadNext(c);
-  if (c.kind?.id === 'curse' && !st.rd) {
+  if (c.kind && !st.rd && foreverOf(c)) {
     if (st.path.indexOf('pact', st.i + 1) > 0) st.path = st.path.filter((id, k) => k <= st.i || id !== 'pact');
-    if (!st.end && (st.ph === 'pact' || st.ph === 'live')) { if (st.rest) st.ph = 'rest'; else turn(c); }
+    if (!st.end && st.ph === 'ages' && st.to) jumpEra(c);
+    else if (!st.end && (st.ph === 'pact' || st.ph === 'live')) { if (st.rest) st.ph = 'rest'; else turn(c); }
     else if (!st.end && !st.fight && !st.path[st.i + 1] && (st.ph === 'turn' || st.ph === 'daily' && !st.rest)) toEnd(c);
   }
   if (st.end) return null;
@@ -880,22 +852,22 @@ function storyNext(c) {
     case 'haggle': return { key: 'ev', title: '讨价还价', btn: '谈得怎么样', ms: .85, ask: '你提了三个条件，他正在考虑。', list: [
       { ...pactList(c).find(o => o.id === 'deal'), n: '谈成了', w: 52, t: 10 }, { ...pactList(c).find(o => o.id === 'sign'), n: '各退一步', w: 28, t: 6 }, { id: 'sour', n: '谈崩了', w: 20, t: 2, d: '他听完你的第三个条件，摇了摇头，说只有原来的那一份，签不签都随你。' }], put: o => { if (o.id !== 'sour') return pact(c, o); note(c, o.d); st.sour = 1; st.ph = 'pact'; } };
     case 'last': return lastStep(c);
-    case 'pact': { const L = pactList(c).filter(o => o.id !== 'deal' || !st.sour); return { key: 'ev', title: '羂索的契约', btn: '怎么选', ask: formOf(c) ? '签了就封到死灭回游，不签也能自己一直活下去。' : '签下去，下次睁眼就是死灭回游。', askPick: foreverOf(c) ? '签了就封到死灭回游，不签也能自己一直活下去。你怎么选？' : formOf(c) ? `签下去，下次睁眼就是死灭回游。不签的话，你${spanText(c)}，够自己走到${reachEras(c).pop().n}。你怎么选？` : `签下去，下次睁眼就是死灭回游。${lifeSpan(c) ? `不签的话，你${spanText(c)}，等不到后面的年代。` : ''}你怎么选？`, list: L, pick: [
-      formOf(c) && { ...L.find(o => o.id === 'live'), go: foreverOf(c) ? '不签，自己一直活下去' : '不签，靠自己活下去', h: foreverOf(c) ? '活到后面哪个年代由你挑，中间这些年也会长本事' : `还剩${Math.max(1, Math.round(lifeSpan(c) - trueAge(c)))}年寿命，活到哪个年代由你挑` },
+    case 'pact': { const L = pactList(c).filter(o => o.id !== 'deal' || !st.sour); return { key: 'ev', title: '羂索的契约', btn: '怎么选', ask: '签下去，下次睁眼就是死灭回游。', askPick: formOf(c) ? `签下去，下次睁眼就是死灭回游。不签的话，你${spanText(c)}，够自己走到${reachEras(c).pop().n}。你怎么选？` : `签下去，下次睁眼就是死灭回游。${lifeSpan(c) ? `不签的话，你${spanText(c)}，等不到后面的年代。` : ''}你怎么选？`, list: L, pick: [
+      formOf(c) && { ...L.find(o => o.id === 'live'), go: '不签，靠自己活下去', h: `还剩${Math.max(1, Math.round(lifeSpan(c) - trueAge(c)))}年寿命，活到哪个年代由你挑` },
       { ...L.find(o => o.id === 'sign'), go: '签下契约', h: sealOf(c).h + (c.st.seen.ken_eye ? '。他盯了你很多年，封起来以前会先替你把身体养好，咒总量会涨' : '') },
       tongue(c) > 1 && !st.sour && { id: 'deal', n: '讨价还价', t: 10, go: '和他讨价还价', h: '谈成了多拿两级属性，谈崩了就只剩原来那一份', via: 'haggle' },
       L.some(o => o.id === 'self') && { ...L.find(o => o.id === 'self'), go: '自己动手，不让他碰', h: '用自己的本事变成咒物，咒操会涨' },
       { ...L.find(o => o.id === 'no'), go: formOf(c) ? '哪里也不去' : '拒绝', h: formOf(c) ? '留在这个年代，故事到这里结束' : sealOf(c).no }].filter(Boolean), put: o => { if (o.via) { if (o.via === 'live') note(c, o.d); st.ph = o.via; } else pact(c, o); } }; }
-    // 不会老死的，挑一个后面的年代接着走
+    // 寿数够长的，挑一个后面的年代接着走
     case 'live': {
       const E = reachEras(c), old = here(c).old || here(c).pact, stop = { id: 'stop', n: '到此为止', w: 50, t: 5, go: '就停在这里', h: '看看故事的后来' };
-      return { key: 'live', head: '一直活着', title: '活到哪一年', btn: '一直活着', ms: .9, dense: old ? 1 : 0, ask: '', askPick: foreverOf(c) ? old ? '你不会老死，想从后面哪个年代接着走？' : '你不会老死，宿傩的事过去之后，日子还长着。' : `你${spanText(c)}，${old ? '想活到哪个年代？' : '还等得到2086年。'}`,
+      return { key: 'live', head: '一直活着', title: '活到哪一年', btn: '一直活着', ms: .9, dense: old ? 1 : 0, ask: '', askPick: `你${spanText(c)}，${old ? '想活到哪个年代？' : '还等得到2086年。'}`,
         list: old ? E : [...E.map(e => ({ ...e, w: 50 })), stop], pick: old ? E : [...E.map(e => ({ ...e, go: '接着活到2086年', h: '天上来了一艘外星人的船' })), stop], put: o => {
           if (o.id === 'stop') { toEnd(c); return; }
           st.to = o.id; st.gapY = Math.round(o.y - yearOf(c)); st.ph = 'ages';
         } };
     }
-    case 'ages': return { key: 'ages', title: `这${longFor(st.gapY)}怎么过的`, btn: '这些年', ms: .7, ask: '', list: AGES[foreverOf(c) || (labLv(c, 'life') ? 'lab' : 'old')], put: o => {
+    case 'ages': return { key: 'ages', title: `这${longFor(st.gapY)}怎么过的`, btn: '这些年', ms: .7, ask: '', list: AGES[labLv(c, 'life') ? 'lab' : 'old'], put: o => {
       note(c, o.d); ageUp(c, o.up, st.gapY); jumpEra(c);
     } };
     case 'daily': {
@@ -1084,6 +1056,8 @@ function revive(j) {
   if (c.heaven) c.skills = c.skills.filter(s => !['rct', 'rctout', 'rev', 'repair'].includes(s.id));
   // 试玩里有一版在现代也排过签约，那一版的存档把那一页拿掉，接着往下走
   if (c.st?.path && !c.st.rd && typeof NODES !== 'undefined') for (let k; (k = c.st.path.findIndex(id => !NODES[id])) >= 0;) { const st = c.st; st.path.splice(k, 1); if (k > st.i) continue; st.ch.splice(k, 1); if (k === st.i) Object.assign(st, { ph: st.i ? 'daily' : 'turn', days: 1, next: 'turn', ev: null, fight: null }); st.i--; }
+  // 战国那个年代删掉了，正活在里面的接到江户去
+  if (c.st?.path && !c.st.rd && c.st.i < 0 && (!c.st.path.length || c.st.path[0] === 'pact')) c.st.path.unshift('edo1', 'edo2');
   // 天赋到妖孽就封顶
   if (c.over === 'gift') { c.over = ''; c.stats.gift = 12; } if (c.stats.gift > 12) c.stats.gift = 12; if (c.first?.gift > 12) c.first.gift = 12;
   if (c.lab?.life > 3) c.lab.life = 3; if (c.st?.ph === 'swap') c.st.ph = 'daily';

@@ -228,7 +228,7 @@ function land(st, s, o, own) {
   const link = next && (next.key === 'act' ? 1100 : next.chain ?? CHAIN[next.key]), flag = S.on && c.st.flags.length > had; chained = !!link;
   $('go').textContent = link ? '跳过' : next ? (S.on ? next.btn : '下一抽') : S.on ? '看结局' : '看评定';
   charms();
-  if (flashy() && (o.id === 'g6' || st.key === 'fname')) { unfold('', o.id === 'g6' ? '神兵' : o.n, o.id === 'g6' ? '炉子里炼出了' : '神兵出世'); quake(); }
+  if (flashy() && (st.key === 'fgrade' && o.g > 5 || st.key === 'fname')) { unfold('', st.key === 'fgrade' ? '神兵' : o.n, st.key === 'fgrade' ? '炉子里炼出了' : '神兵出世'); quake(); }
   if (st.key === 'dname') $('toys').classList.add('on');
   if (flashy() && next?.key !== 'act' && (flag || t >= 10 && !['foe', 'who'].includes(st.key))) burst(flag ? 12 : t);
   // 去调伏魔虚罗也得先把咒词念一遍
@@ -334,8 +334,8 @@ function offer() {
   if (st.tens) box.insertAdjacentHTML('afterbegin', tenRow(c));
   if (st.clock) box.insertAdjacentHTML('afterbegin', `<div class="clock"><ol>${(st.clock.S || NIGHT_S).map((t, i) => `<li class="${i < st.clock.k ? 'past' : i === st.clock.k ? 'now' : ''}">${t}</li>`).join('')}</ol><p>你在${st.clock.at}${st.clock.f ? '，' + st.clock.f : ''}</p></div>`);
 }
-// 选时代：二十个年份串在一条线上，一行五个，来回拐着往下走。点一个点，转盘就转过去，上面写那一年出了什么事，按红按钮才真的去
-const ERA_AT = { nara: '八世纪', heian: '一千年前', sengoku: '1568年', keicho: '1605年', kashimo: '1620年', meiji: '1870年', birth: '1989年', y90: '1991年', y00: '2000年', plasma: '2006年', geto: '2007年', y08: '2008年', yuta: '2017年春', parade: '17年12月', finger: '18年6月', event: '18年9月', shibuya: '10月31日', culling: '18年11月', shinjuku: '12月24日', modulo: '2086年' };
+// 选时代：十九个年份串在一条线上，一行五个，来回拐着往下走。点一个点，转盘就转过去，上面写那一年出了什么事，按红按钮才真的去
+const ERA_AT = { nara: '八世纪', heian: '一千年前', keicho: '1605年', kashimo: '1620年', meiji: '1870年', birth: '1989年', y90: '1991年', y00: '2000年', plasma: '2006年', geto: '2007年', y08: '2008年', yuta: '2017年春', parade: '17年12月', finger: '18年6月', event: '18年9月', shibuya: '10月31日', culling: '18年11月', shinjuku: '12月24日', modulo: '2086年' };
 const ERA_ASK = '点一个年份，转盘就会转过去，再按红按钮就从那一年开始。能当什么人要看去了哪一年，懒得挑就交给转盘。';
 let eraOn = -1;
 function eraLine(st) {
@@ -2534,10 +2534,10 @@ function naraPlace(c){
  return commonPlace(st,chapter,id);
 }
 // 没有专门画过的遭遇，从同一个年代的景里挑一处。咒灵和人各有常去的地方，现代多半还是夜里的路口
-const COMMON={nara:['n11 n2','n5 southGate'],heian:['e7 e1','e19 e4'],sengoku:['d17 d6','d5 mw1'],edo:['d17 d6 d14','d5 d18'],meiji:['i11 i5','i5 i3'],now:['','']};
+const COMMON={nara:['n11 n2','n5 southGate'],heian:['e7 e1','e19 e4'],edo:['d17 d6 d14','d5 d18'],meiji:['i11 i5','i5 i3'],now:['','']};
 function commonPlace(st,chapter='',id){
  const foe=st?.fight?.foes?.[0]?.id||[].concat(st?.ev?.foe||[])[0];if(!id||!foe)return '';
- const age=/^(nara|heian|sengoku|edo|meiji)\d/.exec(chapter)?.[1]||'now';
+ const age=/^(nara|heian|edo|meiji)\d/.exec(chapter)?.[1]||'now';
  if(foe==='umi')return age==='now'?'p9':'d13';if(foe==='dojo')return 'd10';
  const L=COMMON[age][typeof isFiend==='function'&&!isFiend(foe)?1:0].split(' ');let h=7;for(const q of chapter+id+(st.days??''))h=(h*31+q.charCodeAt(0))>>>0;
  return L[h%L.length];
@@ -3037,6 +3037,21 @@ hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 /* ---------- 开始界面和公告 ---------- */
 // 最新的写在最前面，版本号和日期跟着第一条走。写给玩家看，一条说一件事，点三下大眼睛那个不写
 const PATCH_NOTES = [
+  { v: '2.1', d: '2027.01.02', l: [
+    '剧情换回一站一站往前走的走法，每一站都会停下来让你自己选去做什么🧐',
+    '每一站能做的事补到了三四件以上，看不懂的剧情都重新写过，前面做过的事后面会有人提起来',
+    '选年代改成一条时间线，想从哪一年开始就点哪一年',
+    '战国删掉了，第六天魔王改成在江户、明治和2018年出现，它会当着你的面把沙门信玄吞下去，两只的本事一起用',
+    '咒灵、咒骸和不会老死的人不用再签羂索的契约，一年一年自己活到后面的年代',
+    '出云多了八岐大蛇，八颗头全砍下来能拿到天丛云',
+    '想和五条悟一起打宿傩，要先转一个实力鉴定的盘，他觉得你够强才会让你一起上',
+    '成就全部重写，一共一百三十七个，每一个都写清楚怎么拿',
+    '调伏式神单独成了一个环节，先定在哪里调伏，再看有没有人看见',
+    '百鬼夜行可以不发生，没有羂索的涩谷也会换成另外一晚',
+    '现代的战场换成了五十多张新地图，很多招式的特效重新画过',
+    '手机上的菜单和打仗界面重新排过，走路的时候会写还能走几步',
+    '2.0 里没打完的那一局还在，打开就能接着玩',
+  ] },
   { v: '2.0', d: '2027.01.01', l: [
     '剧情整个重写了，从开局那年一天天往下走，一直走到新宿决战🧐',
     '五条悟、夏油杰、羂索他们都会自己拿主意，没人插手就照原作走，你改了一处，后面跟着全变',

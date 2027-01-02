@@ -110,7 +110,7 @@ PLOT.parade = { by: 'geto', n: '百鬼夜行', book: 1, on: '2017-12-24', need: 
 - 古代改的就是同一个世界 `W`，现代的人等玩家到了 2006 年才动，所以直接 `set` 现代的名字，后面自己跟着变。要钉死一样东西写 `f: W => nail(W, { womb: 'none' })`。
 - 到了现代，`W.old` 是哪辈子，`W.via` 是怎么来的。回响写成平常的 `EV`，用 `if: W => W.old === 'nara' && W.naga === 'me'` 拦住。
 - 古代平常盘的字在 `RD_OLD`，睡觉和买咒具在 `RD_ANY.old_sleep`、`RD_ANY.old_shop`。
-- 试：`node tools/roadrun.cjs 6 nara`，年代写开局盘的 id（nara heian sengoku keicho kashimo meiji）。
+- 试：`node tools/roadrun.cjs 6 nara`，年代写开局盘的 id（nara heian keicho kashimo meiji）。
 
 ## 仗从哪儿来
 剧情里能写的仗分六路，都接在 `src/ln-fights.js` 上，每局平均十来场。
