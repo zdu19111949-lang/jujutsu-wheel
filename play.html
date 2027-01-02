@@ -4592,7 +4592,7 @@ const chance = (c, F, L, top) => clamp(1 / (1 + Math.exp(-(L + leadOf(c, F) - F.
 // 要去拦的就是这些人，不能托他们自己去
 const VS = { toji0: 'naobito', riko: 'toji', kuroi: 'toji', toji: 'gojo', getoD: 'gojo', body: 'kenjaku', yujiF: 'sukuna', nagi: 'kenjaku mahito', junpei: 'mahito', guards: 'mahito', mecha: 'mahito kenjaku', bros: 'yuji megumi nobara', nanami: 'mahito', nobara: 'mahito', gojo: 'kenjaku mahito jogo hanami', naobito: 'jogo', toge: 'sukuna', todo: 'mahito', girls2: 'sukuna', jogo: 'sukuna', hanami: 'gojo', dagon: 'toji', mahito: 'kenjaku', yaga: 'gakuganji', mai: 'naoya naobito', tsumiki: 'yorozu sukuna', hana: 'sukuna', yuki: 'kenjaku', naoya: 'maki', gojo24: 'sukuna', kashimo24: 'sukuna', choso24: 'sukuna', kenjaku24: 'yuta', yorozu: 'sukuna uraume', mother: 'kenjaku', youth: 'kashimo kenjaku', hoshi: 'tengen', nine: 'kenjaku', mole: 'kenjaku mahito', miwa: 'kenjaku' };
 // 当时就在场的，或者正好脱不开身的，也托不了
-const THERE = { riko: 'gojo geto kuroi', kuroi: 'gojo riko', haibara: 'nanami', girls: 'geto', hakari: 'gojo yuta maki', getoD: 'yuta maki', body: 'geto', yujiF: 'gojo megumi nobara', okazaki: 'gojo yuji megumi nobara', north: 'gojo', nagi: 'junpei', junpei: 'yuji', guards: 'gojo yuji todo megumi maki kamoN', mecha: 'gojo', nanami: 'maki', nobara: 'maki', naobito: 'maki nanami megumi', toge: 'maki', todo: 'yuji maki', girls2: 'geto maki', miwa: 'maki', jogo: 'maki', mahito: 'yuji todo maki', haruta: 'nanami maki', mai: 'maki', tsumiki: 'megumi', hana: 'megumi yuji', yuki: 'choso tengen', choso24: 'yuji', uraume24: 'yuji', kenjaku24: 'takaba', megu: 'toji', mai2: 'maki naoya', bath: 'utahime', hotta: 'toji', kanamori: 'geto', war17: 'gojo maki toge panda', war17b: 'gojo yuta', sendai: 'mahito', tunnel: 'mahito', fisher: 'dagon jogo', shrine: 'jogo' };
+const THERE = { riko: 'gojo geto kuroi', kuroi: 'gojo riko', haibara: 'nanami', girls: 'geto', hakari: 'gojo yuta maki toge panda', getoD: 'yuta maki toge panda', body: 'geto', yujiF: 'gojo megumi nobara', okazaki: 'gojo yuji megumi nobara', north: 'gojo', nagi: 'junpei', junpei: 'yuji', guards: 'gojo yuji todo megumi maki kamoN', mecha: 'gojo', nanami: 'maki', nobara: 'maki', naobito: 'maki nanami megumi', toge: 'maki', todo: 'yuji maki', girls2: 'geto maki', miwa: 'maki', jogo: 'maki', mahito: 'yuji todo maki', haruta: 'nanami maki', mai: 'maki', tsumiki: 'megumi', hana: 'megumi yuji', yuki: 'choso tengen', choso24: 'yuji', uraume24: 'yuji', kenjaku24: 'takaba', megu: 'toji', mai2: 'maki naoya', bath: 'utahime', hotta: 'toji', kanamori: 'geto', war17: 'gojo maki toge panda', war17b: 'gojo yuta', sendai: 'mahito', tunnel: 'mahito', fisher: 'gojo dagon jogo', shrine: 'jogo' };
 // 特级咒灵和宿傩那边的，只肯帮自己人，不会去救人
 const OWN_KIND = new Set(['jogo', 'hanami', 'dagon', 'mahito', 'uraume', 'sukuna', 'haruta', 'juzo']);
 // 去帮忙的熟人：不能是自己也正在出事的那几个
@@ -5237,7 +5237,7 @@ const WIN = {
   f1: '走廊里的咒灵清干净了。伏黑惠在墙角捡到一只撕开了封条的空盒子，说那个人当时想都没有想就咽了下去。虎杖悠仁听说你替他收拾了一夜，第二天专门跑来道谢。', f3: '废楼里的咒灵散了以后，你们在墙角找到一个被困住的小男孩。钉崎野蔷薇把他背了下去，五条悟请所有人吃了一顿寿司。', f9: '衣柜里的东西散了。你搬出了那间屋子，第二天就有几个穿黑西装的人来贴了封条，还给你留了一个电话，说往后再碰上这种事就打过来。',
   m1: '真人被你们打散了一半，剩下的从排水口溜走了。七海建人说它还在长本事，下一次只会更难对付，当天就把案子往上报成了特级。', m3: '改造人全都倒下了。家入硝子检查完以后告诉你们，他们到最后都还是活人。七海建人听完，说一定要把真人找出来。', m4: '你替真人挡住了来帮忙的术师。吉野顺平站在走廊那头，他还以为真人是来帮他的。', m7: '井底下的东西散了，三个叠在一起的声音一起停了。警察后来在下水道里找到了三张学生证，家里人总算等到了消息。',
   k1: '你赢下了这一段路，替自己的学校多拿了一分。', k3: '混进来的诅咒师被你捆了起来。他一边笑一边说，他们只负责添乱，真正来偷东西的人这会儿已经到忌库门口了。', k7: '你挡住了从东边赶过来的学生。等那层帐散掉的时候，真人已经带着东西离开了高专。', k9: '楼上的脚步声停在你家门口，然后散掉了。高专的人第三天才打电话回来，说他们那边也出了事。',
-  r1: '桥底下的结界碎了，被盯上的人当天夜里就不再做噩梦。伏黑惠从咒灵留下的灰里捡到了一根宿傩的手指。', r7: '自动门关上了，门外什么都没有留下。你给当年一起去过八十八桥的同学打电话，剩下的几个都还活着。',
+  r1: { eso: '坏相和血涂一前一后倒在了桥底下，胀相隔着很远感觉到了。伏黑惠从结界里的咒灵身上捡到了一根宿傩的手指，被盯上的人当天夜里就不再做噩梦。', kechizu: '坏相和血涂一前一后倒在了桥底下，胀相隔着很远感觉到了。伏黑惠从结界里的咒灵身上捡到了一根宿傩的手指，被盯上的人当天夜里就不再做噩梦。', '': '桥底下的结界碎了，被盯上的人当天夜里就不再做噩梦，伏黑惠从咒灵留下的灰里捡到了一根宿傩的手指。另一头，坏相和血涂死在了虎杖悠仁和钉崎野蔷薇手里，胀相隔着很远感觉到了。' }, r7: '自动门关上了，门外什么都没有留下。你给当年一起去过八十八桥的同学打电话，剩下的几个都还活着。',
   s1: '尾神婆倒下以后，帐从最高的那一层开始碎开。外面的增援顺着大街跑了进来。', s2: '站台上的改造人清干净了，冥冥带着人继续往下走。从这里到地下五层，路已经通了。', s3: '重面春太再也爬不起来了。你把伊地知洁高背到了家入硝子那里，他醒过来的头一件事，就是替各处的术师把电话重新接通。', s12: '帘子外面的东西散了。你从试衣间出来，把躲在柜台底下的三个店员一起带去了楼上。',
   c1: '小金飞过来报出了你的点数。第1结界里的人都听说了你，收点数的时候全绕着你走。', c2: '港口安静了下来，你成了东京第2结界里点数最多的人。', c4: '禅院直哉从天上掉进了海里，再也没有浮上来。真希躺在沟底喘气，说禅院家的事到今天总算全都了结了。', c7: '院子里的咒灵都散了。加茂宪纪接过行李，没有回头再看那座宅子，跟着你去了东京。', c9: '禅院直哉断了两根肋骨，被人抬了回去。虎杖悠仁的死刑还在，敢来领这份功劳的人却一个都没有了。', c10: '他的点数全归了你，小金说你暂时不用担心术式被收走了。', c14: '万退到了湖对岸，说等见过宿傩再来收拾你。御所湖结界里，再也没有人敢挡你的路。', c16: '泳者的点数归了你，他的恐惧也归了你。这条地铁线从此都是你的地方。',
   t3: '你赢了这一场。日下部在本子上把你的名次往前挪了一格，决战那天谁先上谁后上，就照这个本子来排。', t7: '后面那辆车里的东西散了。你带着一车的人往前开，赶在天黑以前出了东京。', t8: '守墓的东西倒下了，你和里梅从石棺里抬出了那件兵器。宿傩接过去掂了掂，说决战那天正好用得上。',
@@ -9222,7 +9222,7 @@ function older(c) {
   const n = Math.floor(ageNow(c) + 1e-6), was = st.aged ?? Math.floor(c.age); st.aged = n; if (n - was < 1 || n > 129) return;
   const up = {}, t = [`转眼${n - was === 2 ? "两" : cn2(n - was)}年过去，你从${was}岁走到了${n}岁`];
   if (!c.heaven || c.heaven.id === 'force') {
-    if (was < 18 && n > 19 && !c.grown) { up.body = 1; t.push('个子和力气都长开了'); }
+    if (was < 18 && n > 19 && !c.grown) { up.body = 1; if (n < 56) t.push('个子和力气都长开了'); }
     for (const [at, k] of [[60, 'eff'], [75, 'ctl']]) if (was < at && n >= at) { up.body = (up.body || 0) - 1; if (c.stats[k] > 0) up[k] = 1; }
     if (up.body < 0) t.push('身子骨大不如前，出手倒是越来越省力');
   }
@@ -9445,6 +9445,8 @@ function spent(c, quiet) {
 // 见完一个人。专门去找人的，这个空闲日子就过去了；平时的话，有一半机会接着再碰见一个
 function parted(c) { const st = c.st; heart(c, st.who); if (st.visit) { st.visit = 0; return spent(c, 1); } if (!st.twice && hash([st.seed, 'twice'].join()) % 100 < 55) { st.twice = 1; st.ph = 'who'; } else st.ph = 'ev'; }
 const SEEK_K = ['你去{n}待的地方找它，你们一直待到了天黑。', '你去的时候，{n}正好闲着。', '你陪{n}换了一个新地方住，路上说了很多话。', '你带着{n}去没有人的街上转了一圈。'];
+// 处得不好的人，去找他是为了把话说开
+const SEEK_BAD = ['你去找{n}，想把从前的事说清楚。', '你在{n}常去的地方等了一下午，{n}看见你，皱着眉头走了过来。'];
 const SEEK = ['你带着点心去找{n}，两个人一直聊到了天黑。', '你去的时候，{n}正好闲着。', '你帮{n}搬了一整天的东西，搬完一起坐在台阶上吃饭。', '你陪{n}跑了一趟腿，回来的路上说了很多话。', '你约{n}出来吃饭，到了付钱的时候，两个人抢了半天。'];
 function eventList(c) {
   const n = here(c), T = tags(c);
@@ -9508,6 +9510,8 @@ function foeList(c, e) {
   // 谁领头都是同一伙人的，只留最强的那个来领头
   const G = ids.map(i => [i, ...crewOf(c, e, i)]), same = (a, b) => [...a].sort().join() === [...b].sort().join(), strong = i => fpow(foeOf(c, i));
   const L = G.filter((g, i) => !G.some((o, j) => j !== i && same(o, g) && (strong(o[0]) > strong(g[0]) || strong(o[0]) === strong(g[0]) && j < i))).map(g => { const i = g[0], f = foeOf(c, i), F = fpow(f) + .25 * (g.length - 1), r = f.who && c.st.rel[f.who], n = gangName(c, g), s = f.n.replace(/^.*的(?=.{3,})/, ''); return { id: i, n, s: g.length < 2 ? s.slice(0, 7) : n.length < 8 ? n : s.slice(0, 5) + (CURSED.has(i) ? '一群' : '一伙'), w: cnt[i] * ((r ? { nemesis: 4, hunt: 2.5 }[r.k] || 1 : 1) * Math.exp(-(((F - c.power + (e.any ? .5 : .1)) / (e.any ? 2.1 : 1.6)) ** 2)) + (e.any ? .0004 : .015)), t: foeGrade(i), d: `对手是${n}，${g.length > 1 ? '领头的' : ''}评级${TIER[foeGrade(i)]}。` }; });
+  // 叫法一样、本事不一样的只留跟你最合适的那一个，免得牌上看着是两张一样的
+  if (e.any) for (let i = L.length; i--;) if (L.some((o, j) => j !== i && o.n === L[i].n && (o.w > L[i].w || o.w === L[i].w && j < i))) L.splice(i, 1);
   if (!e.any || L.length < 5) return L;
   // 同一件事不管看几遍都是这四个
   let q = hash([e.id, c.st.i, c.st.wins, c.st.loss].join('|')) % 2147483646 + 1; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647; rnd();
@@ -9615,7 +9619,9 @@ function finale(c, n, d, t, dead) {
 
 function won(c) {
   const st = c.st, e = st.ev, f = st.fight; st.won = 1; st.wins++; st.seen['won_' + e.id] = 1; if (!e.job) st.ch[st.ch.length - 1].win = 1;
-  note(c, jarEnd(c, f, e.win) || F_(c, say1(c, f.kill === 0 ? TALK.spar : TALK.end))); jarTell(c, f);
+  // 打赢的是谁，后面的话跟着他走
+  const win = typeof e.win === 'object' && e.win ? e.win[f.id] || e.win[''] : e.win;
+  note(c, jarEnd(c, f, win) || F_(c, say1(c, f.kill === 0 ? TALK.spar : TALK.end))); jarTell(c, f);
   if (f.wild?.hp > 0) note(c, '魔虚罗打完了人，自己沉回了你的影子里。');
   if (e.any && f.kill !== 0 && FOE[f.id].who) note(c, `有人赶来把${FOE[f.id].n}背走了，你没有再追。`);
   if (e.rite) { c.shiki = [...tamedOf(c), e.rite]; if (e.flag) flag(c, e.flag); if (SHIKI.some(q => q.fuse && q.fuse.includes(e.rite) && q.fuse.every(x => c.shiki.includes(x)))) note(c, '鵺、大蛇、圆鹿和虎葬都到齐了。会了扩张术式，把这四种嵌合起来就是颚吐。', 'up'); turn(c); st.fight = f; return; }
@@ -9894,7 +9900,7 @@ function storyNext(c) {
     case 'meddle': return meddleStep(c);
     case 'how': return howStep(c);
     case 'fatal': return fatalStep(c);
-    case 'visit': { const L = visitList(c); return { key: 'visit', head: '去找谁', title: '去找谁', btn: '去找谁', ms: .6, ask: '', askPick: '这一天你想去找谁？', list: L, pick: L, put: o => { st.visit = 1; if (o.id === '+') { st.ph = 'who'; return; } st.who = o.id; note(c, say1(c, c.kind.id === 'curse' ? SEEK_K : SEEK).replace('{n}', WHO[o.id].n)); st.ph = 'bond'; } }; }
+    case 'visit': { const L = visitList(c); return { key: 'visit', head: '去找谁', title: '去找谁', btn: '去找谁', ms: .6, ask: '', askPick: '这一天你想去找谁？', list: L, pick: L, put: o => { st.visit = 1; if (o.id === '+') { st.ph = 'who'; return; } st.who = o.id; note(c, say1(c, c.kind.id === 'curse' ? SEEK_K : ['dislike', 'nemesis', 'hunt'].includes(st.rel[o.id]?.k) ? SEEK_BAD : SEEK).replace(/\{n\}/g, WHO[o.id].n)); st.ph = 'bond'; } }; }
     // 感悟心得，走战后提升那一套，机会小一些
     case 'fgrow': return { key: 'fgrow', title: '感悟心得', btn: '看感悟到了什么', ms: .6, ask: '', list: forgeGrow(c), put: o => {
       if (o.id === 'none') { note(c, say1(c, FORGE_FLAT)); return wrap(c); }

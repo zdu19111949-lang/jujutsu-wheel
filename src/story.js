@@ -291,7 +291,7 @@ function older(c) {
   const n = Math.floor(ageNow(c) + 1e-6), was = st.aged ?? Math.floor(c.age); st.aged = n; if (n - was < 1 || n > 129) return;
   const up = {}, t = [`转眼${n - was === 2 ? "两" : cn2(n - was)}年过去，你从${was}岁走到了${n}岁`];
   if (!c.heaven || c.heaven.id === 'force') {
-    if (was < 18 && n > 19 && !c.grown) { up.body = 1; t.push('个子和力气都长开了'); }
+    if (was < 18 && n > 19 && !c.grown) { up.body = 1; if (n < 56) t.push('个子和力气都长开了'); }
     for (const [at, k] of [[60, 'eff'], [75, 'ctl']]) if (was < at && n >= at) { up.body = (up.body || 0) - 1; if (c.stats[k] > 0) up[k] = 1; }
     if (up.body < 0) t.push('身子骨大不如前，出手倒是越来越省力');
   }
@@ -514,6 +514,8 @@ function spent(c, quiet) {
 // 见完一个人。专门去找人的，这个空闲日子就过去了；平时的话，有一半机会接着再碰见一个
 function parted(c) { const st = c.st; heart(c, st.who); if (st.visit) { st.visit = 0; return spent(c, 1); } if (!st.twice && hash([st.seed, 'twice'].join()) % 100 < 55) { st.twice = 1; st.ph = 'who'; } else st.ph = 'ev'; }
 const SEEK_K = ['你去{n}待的地方找它，你们一直待到了天黑。', '你去的时候，{n}正好闲着。', '你陪{n}换了一个新地方住，路上说了很多话。', '你带着{n}去没有人的街上转了一圈。'];
+// 处得不好的人，去找他是为了把话说开
+const SEEK_BAD = ['你去找{n}，想把从前的事说清楚。', '你在{n}常去的地方等了一下午，{n}看见你，皱着眉头走了过来。'];
 const SEEK = ['你带着点心去找{n}，两个人一直聊到了天黑。', '你去的时候，{n}正好闲着。', '你帮{n}搬了一整天的东西，搬完一起坐在台阶上吃饭。', '你陪{n}跑了一趟腿，回来的路上说了很多话。', '你约{n}出来吃饭，到了付钱的时候，两个人抢了半天。'];
 function eventList(c) {
   const n = here(c), T = tags(c);
@@ -577,6 +579,8 @@ function foeList(c, e) {
   // 谁领头都是同一伙人的，只留最强的那个来领头
   const G = ids.map(i => [i, ...crewOf(c, e, i)]), same = (a, b) => [...a].sort().join() === [...b].sort().join(), strong = i => fpow(foeOf(c, i));
   const L = G.filter((g, i) => !G.some((o, j) => j !== i && same(o, g) && (strong(o[0]) > strong(g[0]) || strong(o[0]) === strong(g[0]) && j < i))).map(g => { const i = g[0], f = foeOf(c, i), F = fpow(f) + .25 * (g.length - 1), r = f.who && c.st.rel[f.who], n = gangName(c, g), s = f.n.replace(/^.*的(?=.{3,})/, ''); return { id: i, n, s: g.length < 2 ? s.slice(0, 7) : n.length < 8 ? n : s.slice(0, 5) + (CURSED.has(i) ? '一群' : '一伙'), w: cnt[i] * ((r ? { nemesis: 4, hunt: 2.5 }[r.k] || 1 : 1) * Math.exp(-(((F - c.power + (e.any ? .5 : .1)) / (e.any ? 2.1 : 1.6)) ** 2)) + (e.any ? .0004 : .015)), t: foeGrade(i), d: `对手是${n}，${g.length > 1 ? '领头的' : ''}评级${TIER[foeGrade(i)]}。` }; });
+  // 叫法一样、本事不一样的只留跟你最合适的那一个，免得牌上看着是两张一样的
+  if (e.any) for (let i = L.length; i--;) if (L.some((o, j) => j !== i && o.n === L[i].n && (o.w > L[i].w || o.w === L[i].w && j < i))) L.splice(i, 1);
   if (!e.any || L.length < 5) return L;
   // 同一件事不管看几遍都是这四个
   let q = hash([e.id, c.st.i, c.st.wins, c.st.loss].join('|')) % 2147483646 + 1; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647; rnd();
@@ -684,7 +688,9 @@ function finale(c, n, d, t, dead) {
 
 function won(c) {
   const st = c.st, e = st.ev, f = st.fight; st.won = 1; st.wins++; st.seen['won_' + e.id] = 1; if (!e.job) st.ch[st.ch.length - 1].win = 1;
-  note(c, jarEnd(c, f, e.win) || F_(c, say1(c, f.kill === 0 ? TALK.spar : TALK.end))); jarTell(c, f);
+  // 打赢的是谁，后面的话跟着他走
+  const win = typeof e.win === 'object' && e.win ? e.win[f.id] || e.win[''] : e.win;
+  note(c, jarEnd(c, f, win) || F_(c, say1(c, f.kill === 0 ? TALK.spar : TALK.end))); jarTell(c, f);
   if (f.wild?.hp > 0) note(c, '魔虚罗打完了人，自己沉回了你的影子里。');
   if (e.any && f.kill !== 0 && FOE[f.id].who) note(c, `有人赶来把${FOE[f.id].n}背走了，你没有再追。`);
   if (e.rite) { c.shiki = [...tamedOf(c), e.rite]; if (e.flag) flag(c, e.flag); if (SHIKI.some(q => q.fuse && q.fuse.includes(e.rite) && q.fuse.every(x => c.shiki.includes(x)))) note(c, '鵺、大蛇、圆鹿和虎葬都到齐了。会了扩张术式，把这四种嵌合起来就是颚吐。', 'up'); turn(c); st.fight = f; return; }
@@ -963,7 +969,7 @@ function storyNext(c) {
     case 'meddle': return meddleStep(c);
     case 'how': return howStep(c);
     case 'fatal': return fatalStep(c);
-    case 'visit': { const L = visitList(c); return { key: 'visit', head: '去找谁', title: '去找谁', btn: '去找谁', ms: .6, ask: '', askPick: '这一天你想去找谁？', list: L, pick: L, put: o => { st.visit = 1; if (o.id === '+') { st.ph = 'who'; return; } st.who = o.id; note(c, say1(c, c.kind.id === 'curse' ? SEEK_K : SEEK).replace('{n}', WHO[o.id].n)); st.ph = 'bond'; } }; }
+    case 'visit': { const L = visitList(c); return { key: 'visit', head: '去找谁', title: '去找谁', btn: '去找谁', ms: .6, ask: '', askPick: '这一天你想去找谁？', list: L, pick: L, put: o => { st.visit = 1; if (o.id === '+') { st.ph = 'who'; return; } st.who = o.id; note(c, say1(c, c.kind.id === 'curse' ? SEEK_K : ['dislike', 'nemesis', 'hunt'].includes(st.rel[o.id]?.k) ? SEEK_BAD : SEEK).replace(/\{n\}/g, WHO[o.id].n)); st.ph = 'bond'; } }; }
     // 感悟心得，走战后提升那一套，机会小一些
     case 'fgrow': return { key: 'fgrow', title: '感悟心得', btn: '看感悟到了什么', ms: .6, ask: '', list: forgeGrow(c), put: o => {
       if (o.id === 'none') { note(c, say1(c, FORGE_FLAT)); return wrap(c); }
