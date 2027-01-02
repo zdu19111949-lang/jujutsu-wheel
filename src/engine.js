@@ -49,7 +49,7 @@ const plusOf = (got = featList()) => { const s = {}, n = PLUS_ANY.filter(f => go
 const FEAT_STEP = [25, 50], boonMax = (got = featList()) => 3 + FEAT_STEP.filter(n => Object.keys(got).length >= n).length;
 // 先前安排过的开局：头两道刻印定死是无下限和十种影法术。现在不再给了，正走着的那一局照旧
 // 开局前自己挑好的术式，只管出生时抽的那一回
-const wished = c => c.wish && !c.st ? ['common', 'strong', 'clan', 'special', 'origin'].find(t => artsIn(t).some(a => a.id === c.wish)) : '', artsIn = t => t === 'origin' ? Object.values(ARTS.origin) : ARTS[t];
+const wished = c => c.wish && !c.st ? ['common', 'strong', 'clan', 'special', 'origin'].find(t => artsIn(t).some(a => a.id === c.wish)) : '', artsIn = t => (t === 'origin' ? Object.values(ARTS.origin) : ARTS[t]).filter(a => !RESTED.has(a.id));
 const FATE_ART = ['infinity', 'shadow'], fated = c => !!c.boon?.includes('pair');
 const blessed = (c, id) => !!c.boon?.includes(id), noRct = c => c.kind?.id === 'corpse' || !!c.heaven;
 // 天赋给的本事用不上的时候，改成涨体质或者体术
@@ -79,7 +79,7 @@ const kindList = c => KINDS.map(o => o.id === 'human' && SWARM[c.era?.id] ? { ..
 // 觉醒和受肉都是羂索在2018年弄出来的，别的年代没有这两种人
 const branchList = c => BRANCH[c.kind.id].list.filter(o => o.id === 'awake' ? c.era.y > 2018.85 && c.era.y < 2020 : o.id === 'vessel' ? c.era.y > 2018.6 : true).map(o => asIn(c, { ...o, w: o.w * (SWARM[c.era.id]?.[o.id] || 1) }));
 // 五条家是菅原道真的后代，奈良时代还没有这一家，也没有无下限
-const absent = (c, id) => oldAge(c) && MODERN_ART.has(id) || ageOf(c) === 'nara' && id === 'infinity';
+const absent = (c, id) => RESTED.has(id) || oldAge(c) && MODERN_ART.has(id) || ageOf(c) === 'nara' && id === 'infinity';
 
 // 性别和年纪
 const flesh = c => ['sorcerer', 'human'].includes(c.kind?.id), cn2 = n => n <= 10 ? CN[n] : n < 20 ? '十' + CN[n % 10] : CN[Math.floor(n / 10)] + '十' + (n % 10 ? CN[n % 10] : '');
@@ -196,7 +196,7 @@ function artKey(c) {
 const thenD = (c, a) => a?.dOld && (a.id === 'seance' ? (c.st ? whenOf(c) : c.era.y) < 2007 : c.st ? NODES[c.st.path[c.st.i]]?.old : oldAge(c)) ? { ...a, d: a.dOld } : a, artList = c => artsFor(c).map(a => thenD(c, a));
 function artsFor(c) {
   const clan = c.clan?.id;
-  if (c.tier === 'origin') return ARTS.origin[c.branch.id] ? [ARTS.origin[c.branch.id]] : ARTS.strong;
+  if (c.tier === 'origin') return ARTS.origin[c.branch.id] ? [ARTS.origin[c.branch.id]] : artsIn('strong');
   if (c.tier === 'clan') {
     const all = ARTS.clan.filter(a => !absent(c, a.id)), own = all.filter(a => a.clan === clan);
     return own.length ? own : all;

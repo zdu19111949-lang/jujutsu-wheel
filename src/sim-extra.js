@@ -1,4 +1,4 @@
-function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly}){
+function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly,lines}){
   newChar.wish=art; newChar.boon=[];
   const picks=[]; let res;
   for(let i=0;i<90;i++){res=replay(null,picks,false);if(!res.step)break;let s=res.step;let o=s.list.find(q=>q.id===art)||s.list.find(q=>q.id==='sorcerer')||s.list[0];picks.push(o.id)}
@@ -26,7 +26,7 @@ function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly}){
   if(custom)for(const key of axes)stats[key]=custom[key]??stats[key];
   c.stats=stats;
   if(panelOnly)return finish(c);
-  lineFill(c,clamp(Math.round((lv-5)*1.1),1,9));
+  lineFill(c,lines??clamp(Math.round((lv-5)*1.1),1,9));
   finish(c);startStory(c);c.st.i=0;c.st.sim=true;c.st.ch=[{n:'模拟对战',d:'',p:[]}];
   c.st.ev={id:'sim',n:'模拟对战',foe:[foe],gang:group?['g2','g2']:[],ally:ally?[ally]:[],...(foe==='maou'?{feast:'shingen',acts:2,soft:[3.5,1.2]}:{}),kill:1,full:1};
   c.st.seed=Math.floor(Math.random()*2147483646)+1;if(art==='spirit')c.jar=jarStock(c);startFight(c,foe);return c;
@@ -47,7 +47,7 @@ function sheet(title,cls,groups,now,done){
  $('simArena').append(e);e.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'center'});
  e.onclick=v=>{const b=v.target.closest('button');if(!b)return;if(b.dataset.k)done(b.dataset.k);e.remove()};
 }
-$('pickArt').onclick=()=>{const T=t=>t==='origin'?Object.values(ARTS.origin):ARTS[t],seen=new Set();sheet('挑一个术式','',[['有人用过的',Object.keys(portraits).map(artById)],...['clan','special','strong','common','origin'].map(t=>[t==='origin'?'咒灵的本源':ART_TIERS[t].n,T(t)])].map(([h,L])=>[h,L.filter(a=>a&&MOVES[a.id]&&!seen.has(a.id)&&seen.add(a.id)).map(a=>[a.id,a.n])]),choice.art,k=>{choice.art=k;syncDuel()})};
+$('pickArt').onclick=()=>{const T=artsIn,seen=new Set();sheet('挑一个术式','',[['有人用过的',Object.keys(portraits).map(artById)],...['clan','special','strong','common','origin'].map(t=>[t==='origin'?'咒灵的本源':ART_TIERS[t].n,T(t)])].map(([h,L])=>[h,L.filter(a=>a&&MOVES[a.id]&&!seen.has(a.id)&&seen.add(a.id)).map(a=>[a.id,a.n])]),choice.art,k=>{choice.art=k;syncDuel()})};
 $('pickFoe').onclick=()=>{const L=Object.keys(FMOVE).filter(id=>FOE[id]&&!id.startsWith('k_')||id==='mahoraga').sort((a,b)=>fpow(FOE[b])-fpow(FOE[a])),G=[['人',id=>!CURSED.has(id)],['咒灵',id=>CURSED.has(id)&&!BROOD[id]],['小咒灵',id=>!!BROOD[id]]].flatMap(([n,own])=>{const M=new Map();for(const id of L.filter(own)){const g=TIER[foeGrade(id)];M.has(g)?M.get(g).push(id):M.set(g,[id])}return [...M].map(([g,A])=>[n+'　'+g,A.map(id=>[id,faceTag(faceUrl(id),foeName(id))+foeName(id)])])});
  sheet('挑一个对手','foes',G,choice.foe,k=>{choice.foe=k;syncDuel()})};
 const duelAxes={body:'体质',out:'咒强',fight:'体术',ctl:'咒操',eff:'咒效',cap:'咒总量'};

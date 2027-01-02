@@ -2741,7 +2741,7 @@ function odds() {
   const e = { era: now.c.era || ERAS.find(e => e.id === 'finger') }, B = id => branchList({ ...e, kind: { id } });
   const G = [['时代', ERAS], ['身份', kindList(e)], ['咒术师的立场', B('sorcerer')], ['咒灵的诞生根源', B('curse')], ['普通人的处境', B('human')], ['咒骸的构造', B('corpse')], ['性别，人', SEX.person], ['性别，咒灵', SEX.curse], ['年龄，高专教师', ageList({ ...e, kind: { id: 'sorcerer' }, branch: { id: 'teacher' }, log: [], sex: 'm' })], ['诞生了多久，咒灵', ageList({ ...e, kind: { id: 'curse' }, branch: { id: 'school' } })],
     ['家族，咒术高层', cl('elder')], ['家族，其他咒术师', cl('other')], ['术式档次，普通家庭', at('base')], ['术式档次，五条家', at('gojo')], ['术式档次，禅院家', at('zenin')], ['术式档次，加茂家', at('kamo')], ['术式档次，大海森林大地的咒灵', at('bigcurse')],
-    ['寻常术式', ARTS.common], ['强力术式', ARTS.strong], ['相传术式，没有对应家族时', ARTS.clan], ['特级术式', ARTS.special], ['身上有几道刻印', SEALS],
+    ['寻常术式', artsIn('common')], ['强力术式', artsIn('strong')], ['相传术式，没有对应家族时', artsIn('clan')], ['特级术式', artsIn('special')], ['身上有几道刻印', SEALS],
     ['有没有特殊体质', [{ n: '有', w: TRAIT_RATE.base, t: 9 }, { n: '没有', w: 100 - TRAIT_RATE.base, t: 3 }]], ['特殊体质，人类', TRAITS.person.filter(t => t.w)], ['特殊体质，咒灵', TRAITS.curse.filter(t => t.w)], ['特殊体质，咒骸', TRAITS.corpse], ['天与咒缚', HEAVEN],
     ['属性等级', [...STAT_W.map((w, i) => ({ n: TIER[i + 1], w, t: i + 1 })), { n: '超特之上', w: OVER_W, t: 13 }]], ['超特之上加几', OVER.map((w, i) => ({ n: TIER[13 + i], w, t: 13 + i }))], ['天赋', STAT_W.map((w, i) => ({ n: GIFT[i + 1], w, t: i + 1 }))], ['技巧数量，咒术师', SKILL_N.map((o, i) => ({ ...o, w: SKILL_N_W.sorcerer[i] }))], ['技巧', SKILLS],
     ['制作咒骸，做成什么样子', SHAPES], ['制作咒骸，特性', TRICK], ['新认识的人', Object.values(BOND).filter(b => b.w)], ['立场对立的人', Object.values(BOND).filter(b => b.x).map(b => ({ ...b, w: b.x }))],

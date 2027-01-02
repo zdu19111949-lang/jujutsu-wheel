@@ -9,7 +9,7 @@ const cases = function () {
 const assert = require('node:assert/strict'); let count = 0;
 const test = (name, fn) => { fn(); count++; console.log('ok', name); };
 function duel(art, foe, lv = 9, group = false) {
-  Math.random = dicer(20261230); const c = simChar({ art, foe, lv, shiki: [], group }), f = c.st.fight, u = f.foes[0]; let K = kit(c);
+  Math.random = dicer(20261230); const c = simChar({ art, foe, lv, shiki: [], group, lines: 0 }), f = c.st.fight, u = f.foes[0]; let K = kit(c);
   f.q = ['me', 'f0']; f.ap = f.apMax = 6; f.at = 0; f.cell = 14; u.cell = 16; f.ce = f.ceM; f.pals = []; u.cd = {}; return { c, f, u, K, again: () => kit(c) };
 }
 const id = (K, k) => K.mine.find(o => o[k])?.id;
@@ -121,7 +121,7 @@ test('排的时候看到的和真做出来的一样', () => {
   for (const foe of ['nanami', 'jogo', 'toji']) { const x = duel('frame', foe), s = filmScout(x.K, x.f), L = filmBest(x.K, x.f, 'w', s.S, 24, s.i ?? 0); if (!L) continue; const k = filmId([{ t: 'wait' }, ...L]), t = filmTry(x.K, x.f, k); assert.equal(t.why, ''); doMove(x.c, k + '@0'); const E = x.f.log.filter(e => e.film); assert.equal(sum(E.flatMap(e => e.hits.map(h => h.v || 0))), t.dealt, foe); assert.equal(E.some(e => e.wait), t.met); }
 });
 test('替你出招能一路打完，不会卡住', () => {
-  for (const [art, foe] of [['spirit', 'jogo'], ['spirit', 'sg'], ['frame', 'jogo'], ['frame', 'toji']]) { Math.random = dicer(99); const c = simChar({ art, foe, lv: 9, shiki: [] }), f = c.st.fight; let n = 0; while (c.st.ph !== 'simEnd' && n++ < 300) { if (c.st.ph === 'bout') { goOn(c, boutList(c)[0].id); continue; } const k = advise(kit(c), f), was = JSON.stringify(f); doMove(c, k); assert.notEqual(JSON.stringify(f), was, art + ' ' + foe + ' 出了招却什么都没变 ' + k); } assert.equal(c.st.ph, 'simEnd', art + ' ' + foe); }
+  for (const [art, foe] of [['spirit', 'jogo'], ['spirit', 'sg'], ['frame', 'jogo'], ['frame', 'toji']]) { Math.random = dicer(99); const c = simChar({ art, foe, lv: 9, shiki: [], lines: 0 }), f = c.st.fight; let n = 0; while (c.st.ph !== 'simEnd' && n++ < 300) { if (c.st.ph === 'bout') { goOn(c, boutList(c)[0].id); continue; } const k = advise(kit(c), f), was = JSON.stringify(f); doMove(c, k); assert.notEqual(JSON.stringify(f), was, art + ' ' + foe + ' 出了招却什么都没变 ' + k); } assert.equal(c.st.ph, 'simEnd', art + ' ' + foe); }
 });
 console.log(count + ' 项都过了');
 })();

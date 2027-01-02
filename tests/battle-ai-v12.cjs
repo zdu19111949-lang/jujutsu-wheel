@@ -16,7 +16,7 @@ let count=0;
 const test=(name,fn)=>{fn();count++;console.log('ok',name)};
 function duel(foe='nanami',art='shadow',lv=10){
  Math.random=dicer(314159);
- const c=simChar({art,foe,lv,shiki:['k_dog','k_nue','k_toad','k_hare','k_elephant','k_orochi']});
+ const c=simChar({art,foe,lv,lines:0,shiki:['k_dog','k_nue','k_toad','k_hare','k_elephant','k_orochi']});
  const f=c.st.fight,K=kit(c),u=f.foes[0];
  f.q=['me','f0','me','f0'];f.at=0;f.cell=13;u.cell=16;u.movedRound=0;u.last='';u.ce=u.ceM;u.cd={};f.meteors=[];u.hp=u.hpM;
  return {c,f,K,u};
@@ -436,7 +436,7 @@ test('中场起步，超特影缚接两格贯牛无法单独击杀',()=>{
 // 开打它先动了一下手，摆站位的测试把两边放回原处，要看它先动手的传 raw
 function ritualLayout(lv,raw){
  Math.random=dicer(314159);
- const c=simChar({art:'shadow',lv,foe:'mahoraga',shiki:SHIKI.filter(q=>!q.fuse&&q.id!=='mahoraga').map(q=>q.id)});
+ const c=simChar({art:'shadow',lv,lines:0,foe:'mahoraga',shiki:SHIKI.filter(q=>!q.fuse&&q.id!=='mahoraga').map(q=>q.id)});
  c.st.ev=riteEv(c);startFight(c,'mahoraga');
  const f=c.st.fight,u=f.foes[0];if(!raw){f.cell=13;u.cell=15;f.hp=f.hpM;u.movedRound=0}
  return {c,f,u};
@@ -573,7 +573,7 @@ test('欠费可连续选收，结清只扣一次，不占行动点，托管可�
 });
 test('模拟器逐步托管和完整回放结果一致',()=>{
  const {c}=ritualLayout(11);
- const sim=simChar({art:'shadow',lv:11,foe:'mahoraga',shiki:c.shiki});
+ const sim=simChar({art:'shadow',lv:11,lines:0,foe:'mahoraga',shiki:c.shiki});
  const base=snap(sim),inputs=[];
  let live=replay(base,[],true);
  for(let i=0;i<160&&live.step?.key==='act';i++){
@@ -599,7 +599,7 @@ test('敌情按行动队列逐招展示，路线绕开占位，预演不消耗�
  }
 });
 test('多人交错行动、强制目标与轮末陨石',()=>{
- const c=simChar({art:'shadow',foe:'jogo',lv:10,group:true,shiki:['k_hare']});
+ const c=simChar({art:'shadow',foe:'jogo',lv:10,lines:0,group:true,shiki:['k_hare']});
  const f=c.st.fight,K=kit(c);f.hp=f.hpM=999999;
  f.q=['me','f1','f0','me','f2','f0'];
  f.meteors=[{by:'foe',i:0,cell:14,due:f.r,o:{n:'极之番·陨'}}];

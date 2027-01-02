@@ -1392,6 +1392,9 @@ const ARTS = {
     { id: 'tsukumo', n: '付丧操术', by: '西宫桃', w: 8, t: 5, d: '能操控器物，骑扫帚飞行、挥扫帚扬起风刃靠的都是它。' },
     { id: 'orizuki', n: '淀月', by: '吉野顺平', w: 8, t: 5, d: '召出水母式神，触手带毒，伞盖能吸掉大部分打击。' },
     { id: 'crow', n: '黑鸟操术', by: '冥冥', w: 8, t: 6, d: '操控乌鸦并共享视野，用束缚逼乌鸦赴死时，一撞能击杀特级的疱疮神。', ext: '神风' },
+    { id: 'ratio', n: '十划咒法', by: '七海建人', w: 7, t: 5, d: '把对手的长度划成十等分，打中七比三的位置就会强行变成弱点。', ext: '瓦落瓦落' },
+    { id: 'build', n: '构筑术式', by: '禅院真依、万', w: 6, t: 5, d: '用咒力凭空造出实物，术式停了也不会消失，代价是咒力消耗大得吓人。', dom: '三重疾苦' },
+    { id: 'blast', n: '咒力放出', by: '石流龙', w: 6, t: 5, d: '把咒力直接轰出去，没有花样，威力全看你的咒力强度。' },
     { id: 'beast', n: '来访瑞兽', by: '猪野琢真', w: 7, t: 6, d: '遮住脸充当灵媒，能借来獬豸、灵龟、麒麟和龙四种瑞兽的力量。' },
     { id: 'reverse', n: '颠倒', by: '粟坂二良', w: 7, t: 5, d: '在限度之内，越重的攻击打在你身上越轻，轻的攻击反而会变重。' },
     { id: 'freeze', n: '伤势定格', by: '新田新', w: 6, t: 4, d: '经你处理的伤口从那一刻起不再恶化，能替重伤员抢回时间。' },
@@ -1408,19 +1411,16 @@ const ARTS = {
   ],
   strong: [
     { id: 'straw', n: '刍灵咒法', by: '钉崎野蔷薇', w: 7, t: 7, d: '把咒力灌进钉子和稻草人，拿到对方身体的一部分就能隔空钉进灵魂。' },
-    { id: 'ratio', n: '十划咒法', by: '七海建人', w: 7, t: 7, d: '把对手的长度划成十等分，打中七比三的位置就会强行变成弱点。', ext: '瓦落瓦落' },
     { id: 'boogie', n: '不义游戏', by: '东堂葵', w: 6, t: 8, d: '拍一下手，就能让范围内两个带咒力的东西对调位置。' },
     { id: 'puppetry', n: '傀儡操术', by: '与幸吉', w: 7, t: 7, dOld: '隔着老远也能操控傀儡替自己打，傀儡造得越大越结实，能打的东西就越大。', d: '远程操控傀儡作战，造得出究极机械丸那种机体就能正面打特级。' },
     { id: 'ice', n: '冰凝咒法', by: '里梅', w: 6, t: 8, d: '把咒力化成寒气，一口气就能冻住在场的所有人。' },
     { id: 'rot', n: '蚀烂腐术', by: '坏相、血涂', w: 6, t: 7, d: '沾上你的血的人会从接触的地方开始腐烂，撑不了多久就会没命。', max: '翅王' },
-    { id: 'build', n: '构筑术式', by: '禅院真依、万', w: 6, t: 7, d: '用咒力凭空造出实物，术式停了也不会消失，代价是咒力消耗大得吓人。', dom: '三重疾苦' },
     { id: 'solo', n: '单独禁区', by: '庵歌姬', w: 6, t: 7, d: '跳完仪式能暂时抬高范围内术师的咒力总量和输出，自己也算在内。' },
     { id: 'hakuna', n: '祈祷之歌', by: '米格尔', w: 6, t: 8, d: '用全身踏出的节拍搅乱对手的术式效果，同时强化自己的肉体。' },
     { id: 'receipt', n: '再契象', by: '雷吉·史达', w: 6, t: 7, d: '消耗收据就能把买过的东西重新变出来，菜刀、卡车、一次旅馆住宿都行。' },
     { id: 'star5', n: '星间飞行', by: '星绮罗罗', w: 6, t: 7, d: '给人和物标上南十字座的星星，不按星星的顺序就没法互相靠近。' },
     { id: 'seance', n: '降灵术', by: '尾神婆', w: 6, t: 7, dOld: '把死人的信息降到自己或别人身上，生前越能打的人，降下来越费咒力。', d: '把死者的信息降到自己或别人身上，伏黑甚尔就是这么被她叫回来的。' },
     { id: 'sky', n: '操控天空', by: '乌鹭亨子', w: 5, t: 8, d: '把天空当成布面来抓，能扭开飞来的攻击，也能把空间像薄冰一样敲碎。' },
-    { id: 'blast', n: '咒力放出', by: '石流龙', w: 6, t: 7, d: '把咒力直接轰出去，没有花样，威力全看你的咒力强度。' },
     { id: 'track', n: '轨迹领域', by: '多鲁布·拉克达瓦拉', w: 5, t: 8, d: '式神飞过的轨迹都会变成你的领域，绕着敌人转一圈就能绞杀。' },
     { id: 'warp', n: '瞬间移动', by: '忧忧', w: 5, t: 8, dOld: '能带着碰到的人瞬间换个地方，逃命和救人都用得上。', d: '能带着碰到的人瞬间换个地方，新宿决战里的伤员就是这样送下去的。' },
   ],
@@ -1455,6 +1455,8 @@ const ARTS = {
     legend: { id: 'ask', n: '强制提问', by: '裂口女', w: 1, t: 6, d: '对方回答你的问题之前谁也不能动手，答完之后剪刀会直接剪在身上。', p: .7 },
   },
 };
+// 还没重做的术式先收起来，转盘上、三下眼睛里、多出来的刻印里都抽不到。已经拿着它们的存档照样能打。重做好一种，就从这里拿走一种
+const RESTED = new Set('tsukumo orizuki beast reverse freeze miracle melody glare hands fists flame bomb hair doll gpen rot solo hakuna receipt star5 seance sky track warp gravity amber comic ladder undying brain'.split(' '));
 ARTS.origin.man = { ...ARTS.special.find(a => a.id === 'soul') };
 
 // 特殊体质：先抽有没有，再抽是哪一种
@@ -1678,7 +1680,7 @@ const plusOf = (got = featList()) => { const s = {}, n = PLUS_ANY.filter(f => go
 const FEAT_STEP = [25, 50], boonMax = (got = featList()) => 3 + FEAT_STEP.filter(n => Object.keys(got).length >= n).length;
 // 先前安排过的开局：头两道刻印定死是无下限和十种影法术。现在不再给了，正走着的那一局照旧
 // 开局前自己挑好的术式，只管出生时抽的那一回
-const wished = c => c.wish && !c.st ? ['common', 'strong', 'clan', 'special', 'origin'].find(t => artsIn(t).some(a => a.id === c.wish)) : '', artsIn = t => t === 'origin' ? Object.values(ARTS.origin) : ARTS[t];
+const wished = c => c.wish && !c.st ? ['common', 'strong', 'clan', 'special', 'origin'].find(t => artsIn(t).some(a => a.id === c.wish)) : '', artsIn = t => (t === 'origin' ? Object.values(ARTS.origin) : ARTS[t]).filter(a => !RESTED.has(a.id));
 const FATE_ART = ['infinity', 'shadow'], fated = c => !!c.boon?.includes('pair');
 const blessed = (c, id) => !!c.boon?.includes(id), noRct = c => c.kind?.id === 'corpse' || !!c.heaven;
 // 天赋给的本事用不上的时候，改成涨体质或者体术
@@ -1708,7 +1710,7 @@ const kindList = c => KINDS.map(o => o.id === 'human' && SWARM[c.era?.id] ? { ..
 // 觉醒和受肉都是羂索在2018年弄出来的，别的年代没有这两种人
 const branchList = c => BRANCH[c.kind.id].list.filter(o => o.id === 'awake' ? c.era.y > 2018.85 && c.era.y < 2020 : o.id === 'vessel' ? c.era.y > 2018.6 : true).map(o => asIn(c, { ...o, w: o.w * (SWARM[c.era.id]?.[o.id] || 1) }));
 // 五条家是菅原道真的后代，奈良时代还没有这一家，也没有无下限
-const absent = (c, id) => oldAge(c) && MODERN_ART.has(id) || ageOf(c) === 'nara' && id === 'infinity';
+const absent = (c, id) => RESTED.has(id) || oldAge(c) && MODERN_ART.has(id) || ageOf(c) === 'nara' && id === 'infinity';
 
 // 性别和年纪
 const flesh = c => ['sorcerer', 'human'].includes(c.kind?.id), cn2 = n => n <= 10 ? CN[n] : n < 20 ? '十' + CN[n % 10] : CN[Math.floor(n / 10)] + '十' + (n % 10 ? CN[n % 10] : '');
@@ -1825,7 +1827,7 @@ function artKey(c) {
 const thenD = (c, a) => a?.dOld && (a.id === 'seance' ? (c.st ? whenOf(c) : c.era.y) < 2007 : c.st ? NODES[c.st.path[c.st.i]]?.old : oldAge(c)) ? { ...a, d: a.dOld } : a, artList = c => artsFor(c).map(a => thenD(c, a));
 function artsFor(c) {
   const clan = c.clan?.id;
-  if (c.tier === 'origin') return ARTS.origin[c.branch.id] ? [ARTS.origin[c.branch.id]] : ARTS.strong;
+  if (c.tier === 'origin') return ARTS.origin[c.branch.id] ? [ARTS.origin[c.branch.id]] : artsIn('strong');
   if (c.tier === 'clan') {
     const all = ARTS.clan.filter(a => !absent(c, a.id)), own = all.filter(a => a.clan === clan);
     return own.length ? own : all;
@@ -9449,13 +9451,13 @@ const canSeal = c => !!c.art && !bodyOnly(c) && (c.arts?.length || 0) < 3, sealL
 // 转盘上放十二个，每次不一样，越厉害的格子越小
 function sealList(c) {
   let s = c.st.seed % 2147483646 + 1; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, take = (l, n, w) => l.filter(a => !hasArt(c, a.id)).map(a => [rnd(), a]).sort((x, y) => x[0] - y[0]).slice(0, n).map(([, a]) => ({ ...a, w }));
-  return [...take(ARTS.common, 4, 12), ...take(ARTS.strong, 4, 9), ...take(ARTS.clan, 2, 5), ...take(ARTS.special, 2, 3)];
+  return [...take(artsIn('common'), 4, 12), ...take(artsIn('strong'), 4, 9), ...take(artsIn('clan'), 2, 5), ...take(artsIn('special'), 2, 3)];
 }
 function gainArt(c, id) {
   const a = thenD(c, artById(id)); c.arts = [...(c.arts || []), id]; if (id === 'spirit') c.jar ||= {}; note(c, `你的身体里又多了一道刻印，生得术式${a.n}。${a.d}`, 'up'); apply(c, { ctl: 2 }); c.arted = (c.arted || 0) + 1; flag(c, `得到了第${CN[c.arts.length + 1]}个生得术式，${a.n}`);
 }
 // 对手是哪个术式的主人
-const artFrom = (c, id) => { if (FOE[id].art) return artById(FOE[id].art); const nm = [foeOf(c, id).n, WHO[FOE[id].who]?.n].filter(Boolean); return allArts.find(a => a.by && MOVES[a.id] && nm.some(n => a.by.split('、').some(b => n.includes(b)))); };
+const artFrom = (c, id) => { if (FOE[id].art) return artById(FOE[id].art); const nm = [foeOf(c, id).n, WHO[FOE[id].who]?.n].filter(Boolean); return allArts.find(a => a.by && MOVES[a.id] && !RESTED.has(a.id) && nm.some(n => a.by.split('、').some(b => n.includes(b)))); };
 // 人用赤血操术要流自己的血，出门得带血袋。咒灵和咒骸拿咒力化成血，不用带
 const bleeds = c => hasArt(c, 'blood') && !['curse', 'corpse'].includes(c.kind.id), BAG = 3, bagOf = c => c.bag ?? BAG;
 function studyList(c) { const l = studyBase(c), w = sum(l.map(o => o.w)) * sealLuck(c); return w ? [...l, { id: 'q9', n: '第二道刻印', s: '刻印', w, t: 13, d: '你试招的时候，身体里忽然亮起了另一道从来没有见过的刻印。' }] : l; }
@@ -33360,7 +33362,7 @@ function odds() {
   const e = { era: now.c.era || ERAS.find(e => e.id === 'finger') }, B = id => branchList({ ...e, kind: { id } });
   const G = [['时代', ERAS], ['身份', kindList(e)], ['咒术师的立场', B('sorcerer')], ['咒灵的诞生根源', B('curse')], ['普通人的处境', B('human')], ['咒骸的构造', B('corpse')], ['性别，人', SEX.person], ['性别，咒灵', SEX.curse], ['年龄，高专教师', ageList({ ...e, kind: { id: 'sorcerer' }, branch: { id: 'teacher' }, log: [], sex: 'm' })], ['诞生了多久，咒灵', ageList({ ...e, kind: { id: 'curse' }, branch: { id: 'school' } })],
     ['家族，咒术高层', cl('elder')], ['家族，其他咒术师', cl('other')], ['术式档次，普通家庭', at('base')], ['术式档次，五条家', at('gojo')], ['术式档次，禅院家', at('zenin')], ['术式档次，加茂家', at('kamo')], ['术式档次，大海森林大地的咒灵', at('bigcurse')],
-    ['寻常术式', ARTS.common], ['强力术式', ARTS.strong], ['相传术式，没有对应家族时', ARTS.clan], ['特级术式', ARTS.special], ['身上有几道刻印', SEALS],
+    ['寻常术式', artsIn('common')], ['强力术式', artsIn('strong')], ['相传术式，没有对应家族时', artsIn('clan')], ['特级术式', artsIn('special')], ['身上有几道刻印', SEALS],
     ['有没有特殊体质', [{ n: '有', w: TRAIT_RATE.base, t: 9 }, { n: '没有', w: 100 - TRAIT_RATE.base, t: 3 }]], ['特殊体质，人类', TRAITS.person.filter(t => t.w)], ['特殊体质，咒灵', TRAITS.curse.filter(t => t.w)], ['特殊体质，咒骸', TRAITS.corpse], ['天与咒缚', HEAVEN],
     ['属性等级', [...STAT_W.map((w, i) => ({ n: TIER[i + 1], w, t: i + 1 })), { n: '超特之上', w: OVER_W, t: 13 }]], ['超特之上加几', OVER.map((w, i) => ({ n: TIER[13 + i], w, t: 13 + i }))], ['天赋', STAT_W.map((w, i) => ({ n: GIFT[i + 1], w, t: i + 1 }))], ['技巧数量，咒术师', SKILL_N.map((o, i) => ({ ...o, w: SKILL_N_W.sorcerer[i] }))], ['技巧', SKILLS],
     ['制作咒骸，做成什么样子', SHAPES], ['制作咒骸，特性', TRICK], ['新认识的人', Object.values(BOND).filter(b => b.w)], ['立场对立的人', Object.values(BOND).filter(b => b.x).map(b => ({ ...b, w: b.x }))],
@@ -33753,7 +33755,7 @@ const PATCH_NOTES = [
   };
   badge();
 }
-function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly}){
+function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly,lines}){
   newChar.wish=art; newChar.boon=[];
   const picks=[]; let res;
   for(let i=0;i<90;i++){res=replay(null,picks,false);if(!res.step)break;let s=res.step;let o=s.list.find(q=>q.id===art)||s.list.find(q=>q.id==='sorcerer')||s.list[0];picks.push(o.id)}
@@ -33781,7 +33783,7 @@ function simChar({art,foe,lv,shiki,ally,group,custom,panelOnly}){
   if(custom)for(const key of axes)stats[key]=custom[key]??stats[key];
   c.stats=stats;
   if(panelOnly)return finish(c);
-  lineFill(c,clamp(Math.round((lv-5)*1.1),1,9));
+  lineFill(c,lines??clamp(Math.round((lv-5)*1.1),1,9));
   finish(c);startStory(c);c.st.i=0;c.st.sim=true;c.st.ch=[{n:'模拟对战',d:'',p:[]}];
   c.st.ev={id:'sim',n:'模拟对战',foe:[foe],gang:group?['g2','g2']:[],ally:ally?[ally]:[],...(foe==='maou'?{feast:'shingen',acts:2,soft:[3.5,1.2]}:{}),kill:1,full:1};
   c.st.seed=Math.floor(Math.random()*2147483646)+1;if(art==='spirit')c.jar=jarStock(c);startFight(c,foe);return c;
@@ -33802,7 +33804,7 @@ function sheet(title,cls,groups,now,done){
  $('simArena').append(e);e.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'center'});
  e.onclick=v=>{const b=v.target.closest('button');if(!b)return;if(b.dataset.k)done(b.dataset.k);e.remove()};
 }
-$('pickArt').onclick=()=>{const T=t=>t==='origin'?Object.values(ARTS.origin):ARTS[t],seen=new Set();sheet('挑一个术式','',[['有人用过的',Object.keys(portraits).map(artById)],...['clan','special','strong','common','origin'].map(t=>[t==='origin'?'咒灵的本源':ART_TIERS[t].n,T(t)])].map(([h,L])=>[h,L.filter(a=>a&&MOVES[a.id]&&!seen.has(a.id)&&seen.add(a.id)).map(a=>[a.id,a.n])]),choice.art,k=>{choice.art=k;syncDuel()})};
+$('pickArt').onclick=()=>{const T=artsIn,seen=new Set();sheet('挑一个术式','',[['有人用过的',Object.keys(portraits).map(artById)],...['clan','special','strong','common','origin'].map(t=>[t==='origin'?'咒灵的本源':ART_TIERS[t].n,T(t)])].map(([h,L])=>[h,L.filter(a=>a&&MOVES[a.id]&&!seen.has(a.id)&&seen.add(a.id)).map(a=>[a.id,a.n])]),choice.art,k=>{choice.art=k;syncDuel()})};
 $('pickFoe').onclick=()=>{const L=Object.keys(FMOVE).filter(id=>FOE[id]&&!id.startsWith('k_')||id==='mahoraga').sort((a,b)=>fpow(FOE[b])-fpow(FOE[a])),G=[['人',id=>!CURSED.has(id)],['咒灵',id=>CURSED.has(id)&&!BROOD[id]],['小咒灵',id=>!!BROOD[id]]].flatMap(([n,own])=>{const M=new Map();for(const id of L.filter(own)){const g=TIER[foeGrade(id)];M.has(g)?M.get(g).push(id):M.set(g,[id])}return [...M].map(([g,A])=>[n+'　'+g,A.map(id=>[id,faceTag(faceUrl(id),foeName(id))+foeName(id)])])});
  sheet('挑一个对手','foes',G,choice.foe,k=>{choice.foe=k;syncDuel()})};
 const duelAxes={body:'体质',out:'咒强',fight:'体术',ctl:'咒操',eff:'咒效',cap:'咒总量'};

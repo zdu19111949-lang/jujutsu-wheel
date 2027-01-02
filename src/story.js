@@ -364,13 +364,13 @@ const canSeal = c => !!c.art && !bodyOnly(c) && (c.arts?.length || 0) < 3, sealL
 // 转盘上放十二个，每次不一样，越厉害的格子越小
 function sealList(c) {
   let s = c.st.seed % 2147483646 + 1; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, take = (l, n, w) => l.filter(a => !hasArt(c, a.id)).map(a => [rnd(), a]).sort((x, y) => x[0] - y[0]).slice(0, n).map(([, a]) => ({ ...a, w }));
-  return [...take(ARTS.common, 4, 12), ...take(ARTS.strong, 4, 9), ...take(ARTS.clan, 2, 5), ...take(ARTS.special, 2, 3)];
+  return [...take(artsIn('common'), 4, 12), ...take(artsIn('strong'), 4, 9), ...take(artsIn('clan'), 2, 5), ...take(artsIn('special'), 2, 3)];
 }
 function gainArt(c, id) {
   const a = thenD(c, artById(id)); c.arts = [...(c.arts || []), id]; if (id === 'spirit') c.jar ||= {}; note(c, `你的身体里又多了一道刻印，生得术式${a.n}。${a.d}`, 'up'); apply(c, { ctl: 2 }); c.arted = (c.arted || 0) + 1; flag(c, `得到了第${CN[c.arts.length + 1]}个生得术式，${a.n}`);
 }
 // 对手是哪个术式的主人
-const artFrom = (c, id) => { if (FOE[id].art) return artById(FOE[id].art); const nm = [foeOf(c, id).n, WHO[FOE[id].who]?.n].filter(Boolean); return allArts.find(a => a.by && MOVES[a.id] && nm.some(n => a.by.split('、').some(b => n.includes(b)))); };
+const artFrom = (c, id) => { if (FOE[id].art) return artById(FOE[id].art); const nm = [foeOf(c, id).n, WHO[FOE[id].who]?.n].filter(Boolean); return allArts.find(a => a.by && MOVES[a.id] && !RESTED.has(a.id) && nm.some(n => a.by.split('、').some(b => n.includes(b)))); };
 // 人用赤血操术要流自己的血，出门得带血袋。咒灵和咒骸拿咒力化成血，不用带
 const bleeds = c => hasArt(c, 'blood') && !['curse', 'corpse'].includes(c.kind.id), BAG = 3, bagOf = c => c.bag ?? BAG;
 function studyList(c) { const l = studyBase(c), w = sum(l.map(o => o.w)) * sealLuck(c); return w ? [...l, { id: 'q9', n: '第二道刻印', s: '刻印', w, t: 13, d: '你试招的时候，身体里忽然亮起了另一道从来没有见过的刻印。' }] : l; }
