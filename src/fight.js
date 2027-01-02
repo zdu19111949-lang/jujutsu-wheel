@@ -2682,7 +2682,7 @@ function lineOf(K, f, e) {
   if (!e.by) return e.x.map(t => t + '。').join('');
   const me = e.by === 'me', who = e.mute ? '' : me ? (e.k === 'call' && !e.wild || e.full ? '' : '你') : e.by === 'wild' ? f.wild.nm : (e.by === 'pal' ? f.pals : f.foes)[e.i].nm, tail = [];
   for (const h of e.hits) if (h.v) tail.push(`${h.me ? '你' : h.w ? f.wild.nm : (h.p !== undefined ? f.pals[h.p] : f.foes[h.i]).nm}掉了${h.v}血`); if (e.h) tail.push(`血量回了${e.h}`);
-  return [actOf(who, e), ...tail, ...e.x].join('，') + '。';
+  return [actOf(who, e), ...tail, ...e.x].filter(Boolean).join('，').replace(/，{2,}/g, '，') + '。';
 }
 // 这一步里发生的事写成句子，一轮打完记进时间轴
 function tellLog(c, K, log) {
@@ -2713,7 +2713,7 @@ function startFight(c, id) {
   // 涩谷那一晚接连打下去，越打越没有力气
   if (nightOn(c)) { const t = 1 - nightTire(st.night); f.hp = Math.max(1, Math.round(f.hp * t)); f.ce = Math.round(f.ce * t); st.night.f++; }
   f.s0 = mark(f);
-  firstSight(c, [id, ...crew]); if (!e.rite) note(c, say1(c, new Set(e.foe).size > 1 ? [...TALK.meet, ...TALK.first] : TALK.meet).replace('{f}', gangName(c, [id, ...crew])) + (f.pals.length ? `${listOf(f.pals.map(p => p.nm))}站在你身边。` : ''));
+  firstSight(c, [id, ...crew]); if (!e.rite) note(c, say1(c, new Set(e.foe).size > 1 ? [...TALK.meet, ...TALK.first] : TALK.meet).replace('{f}', gangName(c, [id, ...crew])) + (e.id === 's7' && f.pals.some(p => p.id === 'gojo') ? '五条悟被狱门疆咬着，只腾得出一只手来帮你。' : f.pals.length ? `${listOf(f.pals.map(p => p.nm))}站在你身边。` : ''));
   const wall = f.foes.find(u => u.wall), wheel = f.foes.find(u => u.learn && !u.off);
   if (wall) note(c, `${wall.nm}的无下限一直撑着，等他术式熔断，不然只有领域和专门破术式的招碰得到他。`); if (wheel) note(c, '式神的牙和爪子算斩击，冲撞和踩压算打击，跟你自己的招算在一起，同一类打到第二下就只剩四成，往后更轻。' + (c.kind.id !== 'curse' ? '' : c.branch?.id === 'maou' ? '它的退魔之剑砍在你身上只是普通一刀。' : '它的退魔之剑专克咒灵，砍中你要转一次盘。'));
   // 手机上只露最后一句，最要紧的放在后面说

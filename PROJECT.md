@@ -1,4 +1,4 @@
-# v1.2 快速定位
+# 快速定位
 
 在仓库根目录用 Node 18+，无需安装依赖。
 
@@ -22,8 +22,7 @@
 | 头像 | pic/编号.webp，一人一张，256×256。换图直接换文件 |
 | 模拟器的选人页、预设、开局和招式范围 | src/sim-extra.js · sheet（挑术式、挑对手的单子）、syncDuel、drawSpans、simChar，样子在 tools/duel.html，仅模拟器 |
 | 评级、流程 | src/engine.js、src/story.js · storyNext |
-| 剧情数据 | src/nodes.js、daily.js、arcs.js、lives.js、web.js |
-| 新剧情 | src/mind.js 想，road.js 走，ln-*.js 一条线一份，写法见 docs/road.md，进度见 docs/story-progress.md |
+| 剧情 | 节点 src/nodes.js，多出来的选项和打赢以后的话 src/more.js，谁要出事 src/lives.js，别人的打算 src/plans.js，涩谷 src/night.js，平时 src/daily.js、strolls.js、arcs.js。怎么走、怎么加、怎么写看 docs/story.md |
 | 敌人、技能、属性 | src/foes.js、moves.js、data.js |
 
 - 查调用点用 `node tools/lean.cjs find 贯牛 fight`，最多 10 行。

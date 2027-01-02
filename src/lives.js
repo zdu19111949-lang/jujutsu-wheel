@@ -239,7 +239,9 @@ function atRisk(c, all) {
   if (all || L.length < 6) return L; const pick = some(c, L.map(F => ({ F, w: (F.who && good(c, F.who) ? 6 : 1) * (F.who && c.st.rel[F.who] && !good(c, F.who) ? .5 : 1) * F.t })), 5).map(o => o.F); return L.filter(F => pick.includes(F));
 }
 // 羂索不在了，有几个人的事要换一种说法
-const lifeFor = (c, F) => F.id === 'mahito' && !noBrain(c) && !inGeto(c) ? { ...F, was: '被羂索拿走术式' } : F.nb && (noBrain(c)) ? { ...F, ...F.nb } : F;
+// 跟着夏油杰下到薨星宫的那一回，黑井美里留在了电梯口，打完了才回得去找她
+const KUROI_UP = { lv: 7, was: '流干了血，死在电梯口', go: '背黑井美里上去找家入硝子', d: '黑井美里送到电梯口就停了下来，一个人替你们挡后面。伏黑甚尔是从她身上跨过去追下来的，她躺在血里，还有一口气。', ok: '家入硝子缝了一整夜。黑井美里断了一条胳膊，命保住了，她醒过来头一件事就是打听理子在哪里。', no: '你们回到电梯口的时候，黑井美里已经没有了呼吸，那根拖把断成了两截。' };
+const lifeFor = (c, F) => F.id === 'kuroi' && (c.st.seen.ev_p14 || c.st.seen.ev_p13 && !c.st.seen.won_p13) ? { ...F, ...KUROI_UP } : F.id === 'mahito' && !noBrain(c) && !inGeto(c) ? { ...F, was: '被羂索拿走术式' } : F.nb && (noBrain(c)) ? { ...F, ...F.nb } : F;
 const sayOf = (c, x) => typeof x === 'function' ? x(c) : x, sceneOf = (c, F) => sayOf(c, F.d);
 
 /* ---------- 派谁去 ---------- */
@@ -247,7 +249,7 @@ const sayOf = (c, x) => typeof x === 'function' ? x(c) : x, sceneOf = (c, F) => 
 const leadOf = (c, F) => sum(Object.keys(F.by || {}).filter(x => lifeOk(c, x)).map(x => F.by[x])) + (F.who && good(c, F.who) || (F.kin || []).some(x => good(c, x)) ? .7 : 0) + (F.at === 'shibuya' && F.s !== 'B' && lifeOk(c, 'mecha') ? .6 : 0) + (c.known?.includes(F.id) ? 1 : 0) + (c.st.seen.won_xa3 && /^geto_[hu]$/.test(F.id) ? 1.2 : 0) + .7 * nightPush(c, F.id);
 const chance = (c, F, L, top) => clamp(1 / (1 + Math.exp(-(L + leadOf(c, F) - F.lv) / 1.3)), .03, top);
 // 要去拦的就是这些人，不能托他们自己去
-const VS = { toji0: 'naobito', riko: 'toji', kuroi: 'toji', toji: 'gojo', getoD: 'gojo', body: 'kenjaku geto', yujiF: 'sukuna', nagi: 'kenjaku mahito junpei', junpei: 'mahito', guards: 'mahito', mecha: 'mahito kenjaku', bros: 'yuji megumi nobara', nanami: 'mahito', nobara: 'mahito', gojo: 'kenjaku mahito jogo hanami', naobito: 'jogo', toge: 'sukuna', todo: 'mahito', girls2: 'sukuna', jogo: 'sukuna', hanami: 'gojo', dagon: 'toji', mahito: 'kenjaku yuji', yaga: 'gakuganji', mai: 'naoya naobito', tsumiki: 'yorozu sukuna megumi', hana: 'sukuna megumi', yuki: 'kenjaku choso tengen', naoya: 'maki', gojo24: 'sukuna', kashimo24: 'sukuna', choso24: 'sukuna yuji', kenjaku24: 'yuta', yorozu: 'sukuna uraume', mother: 'kenjaku', youth: 'kashimo kenjaku', hoshi: 'tengen', nine: 'kenjaku', girls: 'geto', haibara: 'nanami', mole: 'kenjaku mahito', miwa: 'kenjaku' };
+const VS = { toji0: 'naobito', riko: 'toji gojo', kuroi: 'toji gojo', okazaki: 'gojo', north: 'gojo', hakari: 'gojo', toji: 'gojo', getoD: 'gojo', body: 'kenjaku geto', yujiF: 'sukuna gojo', nagi: 'kenjaku mahito junpei', junpei: 'mahito', guards: 'mahito gojo', mecha: 'mahito kenjaku', bros: 'yuji megumi nobara', nanami: 'mahito', nobara: 'mahito', gojo: 'kenjaku mahito jogo hanami', naobito: 'jogo', toge: 'sukuna', todo: 'mahito', girls2: 'sukuna', jogo: 'sukuna', hanami: 'gojo', dagon: 'toji', mahito: 'kenjaku yuji', yaga: 'gakuganji', mai: 'naoya naobito', tsumiki: 'yorozu sukuna megumi', hana: 'sukuna megumi', yuki: 'kenjaku choso tengen', naoya: 'maki', gojo24: 'sukuna', kashimo24: 'sukuna', choso24: 'sukuna yuji', kenjaku24: 'yuta', yorozu: 'sukuna uraume', mother: 'kenjaku', youth: 'kashimo kenjaku', hoshi: 'tengen', nine: 'kenjaku', girls: 'geto', haibara: 'nanami', mole: 'kenjaku mahito', miwa: 'kenjaku' };
 // 特级咒灵和宿傩那边的，只肯帮自己人，不会去救人
 const OWN_KIND = new Set(['jogo', 'hanami', 'dagon', 'mahito', 'uraume', 'sukuna', 'haruta', 'juzo']);
 // 去帮忙的熟人：不能是自己也正在出事的那几个
@@ -280,7 +282,7 @@ const openLives = c => riskNow(c).filter(F => !c.st.tried?.includes(F.id) && way
 
 /* ---------- 伸手 ---------- */
 function meddleStep(c) {
-  const st = c.st, L = openLives(c).map(F => { const W = waysOf(c, F), best = W.reduce((a, b) => b.p > a.p ? b : a), B = before(c, F.id); return { id: F.id, n: F.n, s: F.n.slice(0, 7), go: F.go, t: F.t, w: 2 + 8 * best.p, h: `${F.plan ? `没有人管的话，${F.n}会` : `${F.n}原本会`}${F.was}。${best.go}有${Math.round(best.p * 100)}%能成${c.known?.includes(F.id) ? '，上一世你见过这件事' : ''}${B.length ? `。这件事发生得晚，去管它就来不及救${B.map(x => x.n).join('和')}了` : ''}` }; });
+  const st = c.st, O = openLives(c), L = O.map(F => { const W = waysOf(c, F), best = W.reduce((a, b) => b.p > a.p ? b : a), B = before(c, F.id).filter(x => O.some(y => y.id === x.id)); return { id: F.id, n: F.n, s: F.n.slice(0, 7), go: F.go, t: F.t, w: 2 + 8 * best.p, h: `${F.plan ? `没有人管的话，${F.n}会` : `${F.n}原本会`}${F.was}。${best.go}有${Math.round(best.p * 100)}%能成${c.known?.includes(F.id) ? '，上一世你见过这件事' : ''}${B.length ? `。这件事发生得晚，去管它就来不及救${B.map(x => x.n).join('和')}了` : ''}` }; });
   L.push({ id: '-', n: '不再插手', go: '不再插手', t: 3, w: 4, h: '剩下的人照原来的路走' });
   return { key: 'meddle', head: st.pre ? '轮到你之前' : st.tried?.length ? '还来得及管谁' : '还有人要出事', title: '还来得及管谁', btn: '看看还有谁要出事', ms: .6, ask: '', list: L, pick: L, askPick: st.tried?.length ? '你手上还腾得出人，还要管谁？' : (st.pre ? '他们都排在你前面，等你上场就晚了。' : `${here(c).n}这边还有人会出事，`) + (dollsOut(c).length || castOf(c).some(id => good(c, id) && !HAND[id]) ? '你可以自己去，也可以派人去。' : '你一个人只来得及管一个。'), put: o => { if (o.id === '-') return settleLives(c); st.whose = o.id; const k = 'sc_' + o.id; if (!st.seen[k]) { st.seen[k] = 1; jot(c, (st.tried?.length ? '' : '另一头，') + sceneOf(c, lifeFor(c, LIFE[o.id]))); } st.ph = 'how'; } };
 }

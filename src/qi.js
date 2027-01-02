@@ -1,4 +1,5 @@
 // 棋盘上除了把人打光，还有别的事要干。每张图写清楚：摆什么、谁站哪儿、几轮、对手照什么规矩走、每轮末了图上变什么、怎样算完
+// 眼下剧情里没有用到这样的图，要加一张就往 QI 里放。困难难度只看得见手势，用的也是这里的 SIGN
 // 图的本子在 QI 里，战斗那边只在五个地方问它：开打摆人、轮到对手、一轮结束、算不算完、你能多做什么
 const LAND = {
   W: { n: '墙', r: 1, l: 1 }, P: { n: '柱子', r: 1, l: 1, push: 1 }, C: { n: '车', r: 1, l: 1, push: 1 }, B: { n: '冷藏车', r: 1, l: 1, push: 1 }, M: { n: '行人', r: 1, soft: 1 },
@@ -9,7 +10,7 @@ const LAND = {
 // 一张盘分十二格，份数加起来不对就从最大的那一格里扣或者补
 const slots = L => { L = L.map(o => ({ ...o, k: Math.max(0, Math.round(o.k)) })); let n = sum(L.map(o => o.k)); const big = () => L.reduce((a, b) => b.k > a.k ? b : a); while (n > 12) { big().k--; n--; } const last = L.find(o => o.rest) || big(); if (n < 12) last.k += 12 - n; return L; };
 const QI = {}, qiOf = f => f?.qi ? QI[f.qi] : null, cellAt = (x, y) => y * 6 + x, colOf = i => i % boardSize, rowOf = i => Math.floor(i / boardSize), onBoard = (x, y) => x >= 0 && y >= 0 && x < boardSize && y < boardRows;
-const landCells = (f, k) => Object.keys(f.land || {}).filter(i => f.land[i] === k).map(Number), wardOf = (f, id) => f.kids?.find(k => k.id === id && !k.gone);
+
 // 开打以前把图铺好。手数和血量还用原来那一套
 function qiLay(c, f, e) {
   const Q = QI[e.qi]; if (!Q) { if (isHard(c)) { f.hard = 1; if (!e.lift) for (const u of f.foes) { u.hpM = Math.round(u.hpM * 1.3); u.hp = Math.round(u.hp * 1.3); u.F += .8; } } return f; } Object.assign(f, { qi: e.qi, rows: Q.rows || 6, qs: { ...(e.qs || {}) }, hard: isHard(c) ? 1 : 0 }); layBoard(f);
@@ -21,15 +22,7 @@ function sightLine(f, a, b) {
   if (!f.land) return true; let x = colOf(a), y = rowOf(a); const X = colOf(b), Y = rowOf(b), n = Math.max(Math.abs(X - x), Math.abs(Y - y));
   for (let i = 1; i < n; i++) if (lineAt(f, cellAt(Math.round(x + (X - x) * i / n), Math.round(y + (Y - y) * i / n)))) return false; return true;
 }
-// 直线上的人也算挡：偷偷开枪的那种招用
-const openLine = (f, a, b, skip = []) => { if (!sightLine(f, a, b)) return false; const x = colOf(a), y = rowOf(a), X = colOf(b), Y = rowOf(b), n = Math.max(Math.abs(X - x), Math.abs(Y - y)), S = new Set(fieldUnits(f).filter(q => !skip.includes(q.u)).map(q => q.u.cell)); for (let i = 1; i < n; i++) if (S.has(cellAt(Math.round(x + (X - x) * i / n), Math.round(y + (Y - y) * i / n)))) return false; return true; };
-const straight = (a, b) => { const x = colOf(b) - colOf(a), y = rowOf(b) - rowOf(a); return !x || !y || Math.abs(x) === Math.abs(y); }, square = (a, b) => colOf(a) === colOf(b) || rowOf(a) === rowOf(b);
-// 推倒一样东西：顺着推的方向倒过去，压着谁谁掉血，倒下以后不再挡路
-function topple(f, from, cell, x) {
-  const dx = Math.sign(colOf(cell) - colOf(from)), dy = Math.sign(rowOf(cell) - rowOf(from)), n = LAND[f.land[cell]].n; f.land[cell] = 'R'; const hit = [];
-  for (let i = 1; i < 3; i++) { const X = colOf(cell) + dx * i, Y = rowOf(cell) + dy * i; if (!onBoard(X, Y) || rockAt(f, cellAt(X, Y))) break; const j = cellAt(X, Y); f.land[j] ||= 'R'; for (const a of fieldUnits(f)) if (a.u.cell === j) hit.push(a); }
-  x.push(n + '倒了下去'); return hit;
-}
+
 // 你在这张图上能多做的事。fee 是花几点，cells 是要挑一个格子，挑好以后走 run
 function qiActs(c, f) {
   const Q = qiOf(f); if (!Q?.acts || f.over) return []; return Q.acts(f, c).map(o => ({ qi: 1, base: 0, cost: 0, t: 8, k: 'ward', s: o.n.slice(0, 5), ...o, id: 'qi_' + o.id }));
@@ -64,28 +57,7 @@ function qiHurt(K, f, i, t, frac, E, o = {}) {
 }
 // 自己人倒下了：人躺在原地，拖得走就不算没了
 function qiFall(f, u, x) { if (u.fell) return; u.fell = 1; x.push(u.nm + '倒下了'); (f.kids ||= []).push({ id: u.id, nm: u.nm, cell: u.cell, down: 1, mate: 1, hp: 1, hpM: 1 }); }
-// 一群格子里谁在：先比人数，人数一样挑有你的那一片
-const crowdIn = (f, C) => sum(oursOf(f).filter(t => C.includes(t.u.cell)).map(t => t.me ? .95 : 1)) + sum(standOf(f).filter(k => C.includes(k.cell)).map(() => .6));
-const packed = (f, S) => S.map(C => ({ C, v: crowdIn(f, C) })).sort((a, b) => b.v - a.v || a.C[0] - b.C[0]);
-const colCells = (x, a = 0, b = boardRows - 1) => Array.from({ length: b - a + 1 }, (_, i) => cellAt(x, a + i)), ringCells = (c, n) => battleTiles.filter(i => cellGap(i, c) <= n);
-// 从一格直着打到头，碰到挡得住的东西停下
-function rayCells(f, a, b) { const dx = colOf(b) - colOf(a), dy = rowOf(b) - rowOf(a), n = Math.max(Math.abs(dx), Math.abs(dy)) || 1, L = []; for (let i = 1; i < 12; i++) { const X = Math.round(colOf(a) + dx * i / n), Y = Math.round(rowOf(a) + dy * i / n); if (!onBoard(X, Y)) break; const j = cellAt(X, Y); if (lineAt(f, j)) break; L.push(j); } return L; }
-// 推一把或者拽一把，碰到人碰到东西就停
-function shove(f, u, dx, dy, n) { let k = 0; const no = taken(f, u); while (k < n) { const X = colOf(u.cell) + dx, Y = rowOf(u.cell) + dy; if (!onBoard(X, Y) || no.has(cellAt(X, Y))) break; u.cell = cellAt(X, Y); k++; } return k; }
-// 让开几格：站在上面的人挤到最近的空格子去
-function clearOff(f, C) { const no = new Set([...taken(f), ...C]); for (const a of fieldUnits(f)) if (C.includes(a.u.cell) && a.enemy === undefined) { const j = battleTiles.filter(i => !no.has(i)).sort((p, q) => cellGap(p, a.u.cell) - cellGap(q, a.u.cell) || p - q)[0]; if (j !== undefined) { a.u.cell = j; no.add(j); } } }
-// 朝一格直着走，最多几步，到了旁边就停
-function walkTo(f, u, cell, n) { let at = u.cell; const no = taken(f, u); for (let k = 0; k < n && cellGap(at, cell) > 1; k++) { const j = adjacentTiles(at).filter(q => !no.has(q) && cellGap(q, cell) < cellGap(at, cell)).sort((p, q) => manhattan6(p, cell) - manhattan6(q, cell))[0]; if (j === undefined) break; at = j; } return at; }
-// 照着 aim 打一回：走过去，打那几格，再做这一招自己的后手
-function strike(K, f, i, A, log) {
-  const u = f.foes[i], Q = qiOf(f), E = { x: [], hits: [], pop: [] }; if (!A) { if (log) log.push({ by: 'foe', i, n: '看着', d: '站着没有动', k: 'ward', t: 5, ...E, s: mark(f) }); return true; }
-  if (A.go !== undefined && A.go !== u.cell) u.cell = A.go; A.before?.(K, f, E);
-  if (A.v) { for (const t of oursOf(f)) if (A.cells.includes(t.u.cell)) qiHurt(K, f, i, t, A.v * (t.key === A.prime ? A.up || 1 : 1), E, A); for (const k of standOf(f)) if (A.cells.includes(k.cell)) Q.folk ? Q.folk(f, k, E) : (k.gone = 1, f.qs.dead = (f.qs.dead || 0) + 1, E.x.push(k.nm + '没有躲开')); }
-  A.after?.(K, f, E); if (log) log.push({ by: 'foe', i, n: A.n, d: A.d, k: A.k || 'hit', t: A.t || 10, fx: A.fx, ...E, s: mark(f) }); return true;
-}
-// 领走一个人、拖走一个倒下的人，大多数图都用得上
-const leadAct = (f, near, o = {}) => { const L = standOf(f).filter(k => near.includes(k.cell) && (o.only ? o.only(k) : 1)); return L.length ? [{ id: 'lead', n: '送去地铁口', d: '把他送下去，后面就伤不着他了', fee: o.fee || 2, cells: L.map(k => k.cell), k: 'ward', t: 7, run: (K, f, cell) => { const k = standOf(f).find(q => q.cell === cell); k.gone = 1; k.saved = 1; f.qs.saved = (f.qs.saved || 0) + 1; return `你把${k.nm}送进了地铁口`; } }] : []; };
-// 一轮打完，图上该变的变
+
 // 站在火里、站在线上的，轮末掉血
 function qiScald(K, f, log) { const by = {}; for (const t of oursOf(f)) { const L = LAND[f.land[t.u.cell]]; if (L?.hurt) (by[f.land[t.u.cell]] ||= []).push(t); } for (const k in by) { const E = { x: [], hits: [], pop: [] }; for (const t of by[k]) qiHurt(K, f, 0, t, LAND[k].hurt, E, { thru: 1 }); if (log) log.push({ by: '', k: 'note', n: '', d: LAND[k].say + '。', t: 9, ...E, s: mark(f) }); } }
 function qiBell(K, f, log) { const Q = qiOf(f); if (!Q) return; qiScald(K, f, log); if (f.hp <= 0) return; Q.round?.(K, f, (d, o = {}) => { if (log) log.push({ by: '', k: 'note', n: '', t: 6, x: [], hits: [], pop: [], ...o, d, s: mark(f) }); }); }
@@ -94,48 +66,8 @@ function qiOver(K, f, log) { const Q = qiOf(f); if (!Q || !Q.over) return 0; for
 // 挂在棋盘上头的小转盘：下完这一盘，大转盘上每一格有多宽。走一步变一步
 const qiPan = f => qiOf(f)?.pan?.(f) || null;
 
-/* ---------- 2006 年，薨星宫前面的路 ---------- */
-// 理子从最下面往上走到门口，五轮。甚尔藏着，只贴着四边和柱子走，停下来旁边的叶子会翻个面。他要横着或者竖着对准理子，中间没有人也没有柱子，才开得了枪。让人找出来的那一轮只顾着躲，开不了枪
-const RIKO_STEP = [1, 1, 1, 1, 1];
-const hugs = (f, i) => rowOf(i) > 0 && colOf(i) === 0 || rowOf(i) > 0 && (colOf(i) === 5 || rowOf(i) === boardRows - 1 || adjacentTiles(i).some(j => rockAt(f, j)));
-QI.gate06 = {
-  n: '薨星宫前的路', short: '护住天内理子', scene: 'gate06', turns: 5, stay: 1, goal: '护着理子走到最上面的门口', me: cellAt(3, 4), pal: [cellAt(1, 4), cellAt(3, 5)], stand: [cellAt(5, 3)],
-  land: () => ({ [cellAt(1, 2)]: 'P', [cellAt(4, 2)]: 'P', [cellAt(2, 0)]: 'D', [cellAt(3, 0)]: 'D' }), kids: () => [{ id: 'riko', cell: cellAt(2, 5) }, { id: 'gojo', nm: '倒下的五条悟', cell: cellAt(5, 5), down: 1 }],
-  open: f => { f.foes[0].veil = 1; Object.assign(f.qs, { shot: 0, found: 0, slept: f.qs.slept || 0 }); f.signs = [{ cell: cellAt(4, 3), t: 'leaf' }]; },
-  acts(f, c) {
-    const near = adjacentTiles(f.cell), used = new Set(fieldUnits(f).filter(a => !a.u.veil).map(a => a.u.cell)), blank = near.filter(i => !used.has(i) && !rockAt(f, i)), riko = wardOf(f, 'riko'), L = [];
-    if (f.foes[0].hp > 0 && f.foes[0].veil) L.push({ id: 'slash', n: '往空处砍一刀', d: '他要是正好在那儿，就藏不住了', fee: 2, cells: blank, k: 'hit', t: 9, run: qiSlash });
-    if (near.some(i => f.land[i] === 'P')) L.push({ id: 'push', n: '推倒柱子', d: '扬起来的灰会让他现形，柱子也没了', fee: 3, cells: near.filter(i => f.land[i] === 'P'), run: (K, f, cell, x, hits) => { const T = topple(f, f.cell, cell, x), u = f.foes[0]; for (const a of T) if (a.enemy !== undefined) hits.push({ i: a.enemy, v: hurtFoe(a.u, Math.round(a.u.hpM * .12)) }); if (u.hp > 0 && u.veil && cellGap(u.cell, cell) < 4) qiShow(f, u, x, '灰里站着一个人'); return '你把柱子推倒了'; } });
-    if (riko && near.includes(riko.cell)) { const side = adjacentTiles(riko.cell).filter(i => rowOf(i) === rowOf(riko.cell) && !taken(f).has(i)); L.push({ id: 'pull', n: '拉理子挪一步', d: '往旁边挪一格，躲开那条线', fee: 1, cells: side, run: (K, f, cell) => { const r = wardOf(f, 'riko'); if (r) r.cell = cell; return '你拽着理子的袖子往旁边让了一步'; } }); }
-    return L;
-  },
-  // 贴着边走三格以内，先找得到直线的地方，找不到就去砍挡路的人
-  foe(K, f, i, log) {
-    const u = f.foes[i], r = wardOf(f, 'riko'), Q = f.qs; if (Q.acted === f.r) return true; Q.acted = f.r; const x = [], hits = [], pop = [], out = (o) => { if (log) log.push({ by: 'foe', i, x, hits, pop, t: 10, ...o, s: mark(f) }); return true; };
-    if (!r) return out({ k: 'ward', n: '站住', d: '看着门，没有动' });
-    if (!u.veil && u.seen === f.r) { const T = [...(f.hp > 0 ? [f] : []), ...palsUp(f).map(j => f.pals[j])], go = [...strideMap(f, u, 3).keys()].filter(j => hugs(f, j)).map(j => ({ j, v: Math.min(...T.map(t => cellGap(j, t.cell))) })).sort((a, b) => b.v - a.v)[0]; if (go) strideTo(f, u, go.j); u.veil = 1; qiLeaf(f, u); return out({ k: 'ward', n: '退开了', d: '往后一退，人又不见了' }); }
-    const S = strideMap(f, u, 3), C = [[u.cell, 0], ...S].filter(([j]) => hugs(f, j)), best = C.map(([j, n]) => ({ j, n, v: (square(j, r.cell) && cellGap(j, r.cell) > 1 && openLine(f, j, r.cell, [u, r]) ? 100 : 0) - Math.abs(rowOf(j) - rowOf(r.cell)) * 2 - n * .3 })).sort((a, b) => b.v - a.v)[0];
-    if (best && best.v > 50) { if (best.j !== u.cell) strideTo(f, u, best.j); Q.shot++; Q.line = [best.j, r.cell]; u.veil = 1; qiLeaf(f, u); return out({ k: 'shot', n: '开枪', d: '找到了一条没有人挡着的直线，子弹擦着理子的头发打了过去', fx: 'bullet', from: best.j, to: r.cell }); }
-    // 没有直线：谁挡在中间砍谁，先砍最能打的
-    const T = [...(f.hp > 0 ? [{ u: f, me: 1, v: f.hpM }] : []), ...palsUp(f).map(j => ({ u: f.pals[j], p: j, v: f.pals[j].hpM }))].filter(t => C.some(([j]) => cellGap(j, t.u.cell) < 2)).sort((a, b) => b.v - a.v), t = T[0];
-    if (!t) { const go = C.map(([j, n]) => ({ j, v: -cellGap(j, r.cell) - n * .1 })).sort((a, b) => b.v - a.v)[0]; if (go && go.j !== u.cell) strideTo(f, u, go.j); u.veil = 1; qiLeaf(f, u); return out({ k: 'ward', n: '没了动静', d: '不知道去了哪里' }); }
-    const at = C.filter(([j]) => cellGap(j, t.u.cell) < 2).sort((a, b) => a[1] - b[1])[0][0]; if (at !== u.cell) strideTo(f, u, at); const v = Math.round((t.me ? f.hpM : t.u.hpM) * (f.hard ? .3 : .24));
-    if (t.me) hits.push({ me: 1, v: hurtMe(f, v) }); else { t.u.hp = Math.max(0, t.u.hp - v); hits.push({ p: t.p, v }); if (t.u.hp <= 0) x.push(t.u.nm + '倒下了'); }
-    u.veil = 0; u.seen = f.r; qiLeaf(f, u); return out({ k: 'cut', n: '一刀', d: t.me ? '从空处伸出一截刀，捅进了你的后腰' : `从空处伸出一截刀，捅在${t.u.nm}身上` });
-  },
-  round(K, f, say) {
-    const r = wardOf(f, 'riko'), u = f.foes[0]; if (u.hp > 0 && !u.veil && u.seen < f.r) { u.veil = 1; }
-    if (f.r === 5 && f.qs.slept && u.hp > 0) { const g = f.kids.find(k => k.id === 'gojo'); g.down = 0; u.hp = 0; u.veil = 0; f.qs.rose = 1; for (const i of landCells(f, 'P')) f.land[i] = 'R'; say('五条悟从地上站了起来，满脸是血，还在笑。他抬起手，一整排柱子连着地砖全没了，甚尔少了半边身子，跌坐在地上。', { fx: 'purple', big: 1 }); }
-    if (!r) return; let left = RIKO_STEP[f.r - 1] || 1; while (left-- > 0) { const y = rowOf(r.cell); if (!y) break; const no = taken(f, r), W = [0, -1, 1].map(d => colOf(r.cell) + d).filter(X => X >= 0 && X < 6).map(X => cellAt(X, y - 1)).filter(j => !no.has(j)).sort((a, b) => Math.abs(colOf(a) - 2.5) - Math.abs(colOf(b) - 2.5) + (colOf(a) === colOf(r.cell) ? -.6 : 0) - (colOf(b) === colOf(r.cell) ? -.6 : 0)); if (!W.length) { say('前面有人挡着，理子停了下来。'); break; } r.cell = W[0]; }
-  },
-  over: f => { const r = wardOf(f, 'riko'); if (f.hp <= 0) return -1; if (r && rowOf(r.cell) === 0) return 1; return f.r > 5 && !f.q.length ? 1 : 0; },
-  pan(f) { const Q = f.qs, gun = Q.rose || f.foes[0].hp <= 0 ? 0 : clamp(3 + Q.shot - (Q.found > 2 ? 2 : Q.found > 0 ? 1 : 0), 1, 8), rest = 12 - gun, a = Math.round(rest * .38), b = Math.round(rest * .38); return [{ id: 'go', n: '往前走', k: a, t: 7 }, { id: 'back', n: '回头跑过来', k: b, t: 11 }, { id: 'cry', n: '站着哭', k: rest - a - b, t: 5 }, { id: 'gun', n: '枪响', k: gun, t: 13, bad: 1 }]; },
-};
 // 他现了形，这一轮看得见，也打得着
 function qiShow(f, u, x, t) { u.veil = 0; u.seen = f.r; f.qs.found = (f.qs.found || 0) + 1; x.push(t); f.signs = []; f.at = f.foes.indexOf(u); }
-function qiSlash(K, f, cell, x, hits) { const u = f.foes.find(q => q.hp > 0 && q.veil && q.cell === cell); if (!u) return '一刀砍空了，什么都没有'; const v = hurtFoe(u, Math.max(Math.round(K.punch * 1.2), Math.round(u.hpM * .04))); hits.push({ i: f.foes.indexOf(u), v }); qiShow(f, u, x, '刀砍进了什么东西里，空处渗出一道血，人藏不住了'); return '你往空处砍了一刀'; }
-// 他停在哪儿，旁边就有一片叶子翻个面
-function qiLeaf(f, u) { const no = taken(f), L = adjacentTiles(u.cell).filter(i => !no.has(i)); f.signs = L.length ? [{ cell: L[(u.cell * 7 + f.r * 3) % L.length], t: 'leaf' }] : []; }
 
 /* ---------- 图上的替我出招 ---------- */
 // 每一样能做的都试一遍：做完就收手，让对手走完这一轮，看局面好了还是坏了。大盘上好格子多了多少、自己还剩多少血，都算进去

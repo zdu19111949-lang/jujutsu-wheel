@@ -39,7 +39,6 @@ jar.js 2
 film.js 2
 story.js 1
 qi.js 2
-boards.js 2
 bet.js 2
 span.js 2
 ops.js 2

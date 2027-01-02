@@ -132,7 +132,7 @@ const COMMON_GO = {
 // 这类事件写明了会碰上哪一类人，没写的照立场来：术师和普通人碰咒灵，诅咒师碰同行，咒灵碰同类。对手从 POOL 里按年代挑
 function common(c) {
   const st = c.st, side = c.kind.id === 'curse' ? 'K' : st.side, own = { A: 'K', B: 'D', C: 'C', K: 'K' }[side], by = {};
-  for (const e of COMMON[(here(c).old ? 'o' : '') + side]) if (!(['gc3', 'gc7'].includes(e[0]) && teen(c)) && poolOf(c, e[3] || own).length) (by[e[3] || own] ??= []).push(e);
+  for (const e of COMMON[(here(c).old ? 'o' : '') + side]) if (!(['gc3', 'gc7'].includes(e[0]) && teen(c)) && !(['gc11', 'gc13', 'go35'].includes(e[0]) && !sees(c)) && poolOf(c, e[3] || own).length) (by[e[3] || own] ??= []).push(e);
   // 六成碰上照立场该碰的，四成是别的几类人
   const rest = Object.keys(by).filter(k => k !== own), roll = (st.seed >>> 4) % 100, k = rest.length && (!by[own] || roll < 40) ? rest[roll % rest.length] : own, fresh = by[k].filter(e => !st.seen[e[0]]), P = fresh.length ? fresh : by[k];
   const e = P[(st.seed >>> 7) % P.length];

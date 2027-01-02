@@ -266,7 +266,7 @@ function bondFit(c, id, k, cross) {
 const bondTell = (c, id, k, cross) => { const B = BOND[k], K = c.kind.id === 'curse'; return k === 'nemesis' ? cross ? DARK.has(id) ? B.d : K ? B.heroK : B.hero : B.own : k === 'debt' && WHO[id].p >= 1.2 ? B.big : k === 'pal' && KIN.has(id) ? B.kin : B.d; };
 // 毫不知情的人看不见咒灵。头一回被它逼到跟前才看得见，往后就一直看得见了
 // 那几年还是小孩子的人，不会来跟你切磋，也托不了他们去救人
-const KIDS = { y90: ['gojo'], y00: ['gojo'], y08: ['megumi', 'tsumiki', 'maki', 'mai'] }, isKid = (c, id) => !!KIDS[c.st.path[c.st.i]]?.includes(id), canFight = (c, id) => !CIVIL.has(id) || id === 'junpei' && lifeOk(c, 'junpei');
+const isKid = (c, id) => (KID_AT[c.st.path[c.st.i]] || '').split(' ').includes(id), canFight = (c, id) => !CIVIL.has(id) || id === 'junpei' && lifeOk(c, 'junpei');
 const sees = c => c.kind?.id !== 'human' || c.branch?.id !== 'none' || !!c.art || !!c.st?.seen.eyes;
 function firstSight(c, ids) { if (sees(c) || !ids.some(id => CURSED.has(id))) return; c.st.seen.eyes = 1; note(c, '你从前看不见这种东西。普通人只有快要没命的时候才看得见咒灵，现在它就站在你面前，你连它有几颗牙都数得清。'); }
 function sawIt(c) { if (c.st.seen.eyes !== 1) return; c.st.seen.eyes = 2; note(c, '从这天起，你走在街上也看得见咒灵了。'); }
